@@ -158,7 +158,7 @@ function session(ws)
         return
     end
     lock(() -> push!(CLIENTS, ws), LOCK)
-    HTTP.WebSockets.send(ws, JSON.json(Dict("event" => "welcome", "ready" => WORKER.ready)))
+    HTTP.WebSockets.send(ws, JSON.json(Dict("event" => "welcome", "ready" => WORKER.ready, "invited" => !isempty(AGENTKEY[]))))
     try
         for msg in ws
             LASTSEEN[] = time()

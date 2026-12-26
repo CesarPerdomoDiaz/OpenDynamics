@@ -159,7 +159,7 @@ function readsignal(s, a)
 end
 
 function compactchecks(r)
-    f(c) = filter(p -> !(p.second === nothing || p.second == "" || p.second == [] || p.first in ("relativeMargin", "title")), c)
+    f(c) = filter(p -> !(p.second === nothing || p.second == "" || p.second == [] || p.first in ("relativeMargin", "title") || (p.first == "set" && isempty(p.second))), c)
     q = merge(r, Dict{String,Any}("checks" => f.(r["checks"])))
     haskey(q, "detail") && (q["detail"] = [merge(s, Dict{String,Any}("checks" => f.(s["checks"]))) for s in q["detail"]])
     delete!(q, "versions"); delete!(q, "seconds"); delete!(q, "format"); delete!(q, "formatVersion")

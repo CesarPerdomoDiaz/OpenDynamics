@@ -40,7 +40,7 @@ function mutants(m::Model)
                 for (f, w) in ((1e3, "1000 times too large"), (1e-3, "1000 times too small"))
                     f < 1 && q.name in (:Ts, :Tf, :tau) && continue        # only makes the run longer, hardly changes it
                     v = prm[q.name] * f
-                    q.min <= v <= q.max && add(path, "$(b.name): $(lowercase(q.label)) $w (a unit slip)", String(q.name) => v)
+                    q.min <= v <= q.max && add(path, "$(b.name): $(plainlabel(q.label)) $w (a unit slip)", String(q.name) => v)
                 end
             end
         end
@@ -173,19 +173,20 @@ function explaincheck(m::Model, e, id::AbstractString; most=12)
     return Dict{String,Any}("check" => row, "influences" => first(found, most), "message" => isempty(found) ? "None of these parameters changes the value." :
         "$(row["message"]) $(capital(found[1]["helps"])) $(found[1]["parameter"]) first: 5 % moves the margin by $(short(abs(found[1]["marginChange"]))).")
 end
-"Numbers a designer could change: every scalar the author set outside the sources, or all of them in a small model."
+"Numbers a designer could change: every scalar outside the sources. In a large model, only those the author set and those of controllers and plants."
 function scalarparams(m::Model)
-    out = String[]
-    for (prefix, g) in levels(m)
-        for (id, b) in g.blocks
-            dd = blockdef(b.type)
-            (dd === nothing || dd.category == "Sources") && continue
-            for q in dd.params
-                (q.kind === :real || (q.kind === :vector && q.name === :K)) && !q.structural && (haskey(b.params, String(q.name)) || dd.category == "Plants") && push!(out, string(joinpathid(prefix, id), ".", q.name))
-            end
+    all_, main_ = String[], String[]
+    for (prefix, g) in levels(m), (id, b) in g.blocks
+        dd = blockdef(b.type)
+        (dd === nothing || dd.category == "Sources") && continue
+        for q in dd.params
+            (q.kind === :real || (q.kind === :vector && q.name === :K)) && !q.structural || continue
+            key = string(joinpathid(prefix, id), ".", q.name)
+            push!(all_, key)
+            (haskey(b.params, String(q.name)) || dd.category in ("Plants", "Controllers")) && push!(main_, key)
         end
     end
-    return sort!(out)
+    return sort!(length(all_) <= 80 ? all_ : main_)
 end
 
 # ---------------------------------------------------------------- sweeps

@@ -7,6 +7,7 @@ import { Dock, download } from './Dock'
 import { isDirty, useStore } from './store'
 import { engine } from './api'
 import { emptyDoc, formatNumber, graphAt } from './doc'
+import { ReviewPanel } from './Review'
 
 function Menu({ label, items }: { label: string; items: ([string, () => void, string?] | null)[] }) {
   const [open, setOpen] = useState(false)
@@ -45,9 +46,11 @@ function TopBar() {
         ['Import model file…', () => file.current?.click()], ['Download model', async () => download(`${s.doc.id}.od.json`, await engine.call('text', { model: s.doc }), 'application/json')],
         ['Export Julia script', async () => { try { download(`${s.doc.id}.jl`, await engine.call('julia', { model: s.doc, file: s.file })) } catch (e) { s.toast((e as Error).message, 'error') } }],
         ['Export project bundle', async () => { try { const r = await engine.call('bundle', { model: s.doc, file: s.file, path: s.doc.id, runId: s.current ?? '' }); s.toast(`Bundle written to ${r.path}`) } catch (e) { s.toast((e as Error).message, 'error') } }]]} />
-      <Menu label="Edit" items={[['Undo', s.undo, 'Ctrl Z'], ['Redo', s.redo, 'Ctrl Y'], null, ['Cut', s.cut, 'Ctrl X'], ['Copy', s.copy, 'Ctrl C'], ['Paste', s.paste, 'Ctrl V'], ['Duplicate', s.duplicate, 'Ctrl D'], ['Delete', s.removeSelected, 'Del'], null, ['Flip', s.flip, 'F'], ['Group into subsystem', s.group, 'Ctrl G']]} />
+      <Menu label="Edit" items={[['Undo', s.undo, 'Ctrl Z'], ['Redo', s.redo, 'Ctrl Y'], null, ['Cut', s.cut, 'Ctrl X'], ['Copy', s.copy, 'Ctrl C'], ['Paste', s.paste, 'Ctrl V'], ['Duplicate', s.duplicate, 'Ctrl D'], ['Delete', s.removeSelected, 'Del'], null, ['Flip', s.flip, 'F'], ['Group into subsystem', s.group, 'Ctrl G'], ['Arrange the diagram', s.arrange]]} />
+      <Menu label="Agent" items={s.invited ? [['How to connect', () => s.set({ dialog: 'agent' })], ['End the invitation', () => s.invite(false)]] : [['Invite an agent', () => s.invite(true)]]} />
       <Menu label="Help" items={[['Keyboard and mouse', () => s.set({ dialog: 'help' })], [s.theme === 'dark' ? 'Light theme' : 'Dark theme', () => s.set({ theme: s.theme === 'dark' ? 'light' : 'dark' })]]} />
       <input ref={file} type="file" accept=".json" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; try { const r = await engine.call('parse', { text: await f.text() }); guard(() => s.load(r.model, null)) } catch (x) { s.toast((x as Error).message, 'error') } }} />
+      {s.invited && <span className="invited" data-testid="invited" title="An agent may read this diagram and propose changes. It cannot change anything itself.">Agent invited</span>}
       <div className="doc-name" data-testid="doc-name">{s.doc.name}{isDirty(s) && <span title="Not saved to a file"> •</span>}</div>
       <div className="iconset"><button onClick={s.undo} disabled={!s.past.length} aria-label="Undo" title="Undo (Ctrl Z)"><svg viewBox="0 0 20 20"><path d="M7 4L3 8l4 4M3 8h9a5 5 0 010 9H8" /></svg></button><button onClick={s.redo} disabled={!s.future.length} aria-label="Redo" title="Redo (Ctrl Y)"><svg viewBox="0 0 20 20"><path d="M13 4l4 4-4 4M17 8H8a5 5 0 000 9h4" /></svg></button></div>
       <div className="runbar">
@@ -69,6 +72,10 @@ function Horizon() {
   return <label className="horizon">Stop at<input data-testid="horizon" value={v} onChange={(e) => setV(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === 'Enter' && commit()} />s</label>
 }
 
+function Copy({ text }: { text: string }) {
+  const [done, setDone] = useState(false)
+  return <div className="copy"><pre>{text}</pre><button onClick={async () => { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1500) }}>{done ? 'Copied' : 'Copy'}</button></div>
+}
 function Crumbs() {
   const path = useStore((s) => s.path), doc = useStore((s) => s.doc)
   if (!path) return null
@@ -95,6 +102,10 @@ function Dialogs() {
       <ul className="files">{list?.map((f: any) => <li key={f.path}><button data-testid={`file-${f.path}`} onClick={() => guard(() => s.open({ path: f.path, source: s.dialog === 'examples' ? 'example' : 'home' }))}><strong>{f.name}</strong><span>{f.path}</span>{f.description && <p>{f.description}</p>}</button></li>)}{list && !list.length && <li className="quiet">No models saved here yet.</li>}{!list && <li className="quiet">Reading files…</li>}</ul></>}
     {s.dialog === 'save' && <form method="dialog" onSubmit={(e) => { e.preventDefault(); if (name.trim()) s.save(name.trim(), s.overwrite) }}><h2>Save model</h2><label className="field wide">File name<input autoFocus data-testid="save-name" value={name} onChange={(e) => { setName(e.target.value); s.set({ overwrite: false }) }} /></label><p className="quiet">Saved in {s.hello?.home}</p>
       {s.overwrite && <p className="diag warning">A file with this name exists. Save again to replace it; the old version is kept as a .bak file.</p>}<div className="row end"><button type="button" onClick={close}>Cancel</button><button className="primary" data-testid="save-ok">{s.overwrite ? 'Replace' : 'Save'}</button></div></form>}
+    {s.dialog === 'agent' && <><h2>Work with an agent</h2><p>While the invitation lasts, an agent on this computer can read the diagram you have open and propose changes to it. You see every proposal with your checks before and after, and only you can accept it.</p>
+      <p>Add this to the settings of your agent once. It is a standard MCP server and works with any client that supports it:</p><Copy text={JSON.stringify({ mcpServers: { opendynamics: { command: s.hello?.launcher ?? 'opendynamics', args: ['mcp', '--workspace', s.hello?.home ?? '.'] } } }, null, 2)} />
+      <p>Or, for Claude Code, run:</p><Copy text={`claude mcp add opendynamics -- "${s.hello?.launcher ?? 'opendynamics'}" mcp --workspace "${s.hello?.home ?? '.'}"`} />
+      <p>Then ask it, for example: <i>Read the model “studio” and reduce the peak current without breaking my checks.</i></p><p className="quiet">The agent can also edit model files in {s.hello?.home}. The agent program itself may send what it reads to its own provider.</p></>}
     {s.dialog === 'help' && <><h2>Keyboard and mouse</h2><table className="mini-table keys"><tbody>{[['Add a block', 'Double-click the diagram, or press / and type'], ['Connect', 'Drag from one terminal to another, or use Connections in the inspector'], ['Branch a wire', 'Drag from an input and drop on the wire'], ['Run', 'Ctrl Enter'], ['Move a block', 'Drag, or arrow keys (Shift for larger steps)'], ['Pan and zoom', 'Scroll, Ctrl scroll, or drag with the right button'], ['Select several', 'Drag on the background, or Shift-click'], ['Undo, redo', 'Ctrl Z, Ctrl Y'], ['Cut, copy, paste, duplicate', 'Ctrl X, C, V, D'], ['Flip a block', 'F'], ['Group into a subsystem', 'Ctrl G; double-click to open it, Escape to leave'], ['Save', 'Ctrl S'], ['Walk through blocks', 'Tab, Enter to select']].map(([a, b]) => <tr key={a}><th scope="row">{a}</th><td>{b}</td></tr>)}</tbody></table></>}
     {s.dialog !== 'save' && <div className="row end"><button onClick={close}>Close</button></div>}
   </dialog>
@@ -104,7 +115,7 @@ function useShortcuts() {
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
       const s = useStore.getState(), t = e.target as HTMLElement, typing = t.matches?.('input:not([type=checkbox]):not([type=range]),textarea,select'), mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase()
-      if (s.dialog) return
+      if (s.dialog || (s.preview && k !== 'escape')) return
       const go = (fn: () => void) => { e.preventDefault(); fn() }
       if (mod && k === 'enter') return go(() => { (document.activeElement as HTMLElement)?.blur(); s.run() })
       if (mod && k === 's') return go(() => { (document.activeElement as HTMLElement)?.blur(); useStore.getState().save() })
@@ -121,6 +132,7 @@ function useShortcuts() {
       if (k === 'delete' || k === 'backspace') return go(s.removeSelected)
       if (k === '/') return go(() => document.getElementById('palette-search')?.focus())
       if (k === 'f' && s.selected.length) return go(s.flip)
+      if (k === 'escape' && s.preview) return s.look(null)
       if (k === 'escape') return s.selected.length || s.selectedWires.length ? s.select([]) : s.path ? s.enter(s.path.includes('/') ? s.path.slice(0, s.path.lastIndexOf('/')) : '') : undefined
       const step = e.shiftKey ? 50 : 10, d = { arrowleft: [-step, 0], arrowright: [step, 0], arrowup: [0, -step], arrowdown: [0, step] }[k]
       if (d && s.selected.length && !t.closest('[role=tablist],[role=menu]')) { e.preventDefault(); e.stopPropagation(); s.nudge(d[0], d[1]) }
@@ -134,6 +146,7 @@ function useShortcuts() {
 
 export function App() {
   useShortcuts()
+  const preview = useStore((s) => s.preview), proposals = useStore((s) => s.proposals), shown = proposals.find((p) => p.id === preview?.id), open = proposals.filter((p) => p.status === 'open')
   const theme = useStore((s) => s.theme), toasts = useStore((s) => s.toasts), recovered = useStore((s) => s.recovered), state = useStore((s) => s.engine)
   useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('od-theme', theme) }, [theme])
   return (
@@ -144,8 +157,10 @@ export function App() {
         <main className="work"><Crumbs />
           {recovered && <div className="notice" role="status">Your unsaved diagram from last time was restored.<button className="link" onClick={() => useStore.getState().load(emptyDoc(), null)}>Start empty</button><button className="link" onClick={() => useStore.getState().set({ recovered: false })}>Keep</button></div>}
           {(state === 'lost' || state === 'denied') && <div className="notice bad" role="alert">{state === 'lost' ? 'The engine is not reachable. Your diagram is safe here; reconnecting…' : 'This page was opened without its access key. Use the address printed by the launcher.'}</div>}
+          {!shown && open.length > 0 && <div className="notice offer" role="status" data-testid="offer"><b>{open[0].author} proposes a change.</b> <span className="clip">{open[0].intent}</span><button onClick={() => useStore.getState().look(open[0])} data-testid="review-open">Review</button></div>}
+          {shown && <div className="notice" role="status">{preview!.side === 'proposed' ? 'This is the proposal. Your diagram has not changed.' : 'This is your diagram.'}</div>}
           <Canvas /></main>
-        <Inspector />
+        {shown ? <ReviewPanel p={shown} /> : <Inspector />}
         <Dock />
         <Dialogs />
         <div className="toasts" aria-live="polite">{toasts.map((t) => <div key={t.id} className={`toast ${t.tone}`}>{t.text}</div>)}</div>

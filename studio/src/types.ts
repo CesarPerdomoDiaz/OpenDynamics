@@ -30,6 +30,6 @@ export interface RunSummary {
   runId: string; revision: number; status: 'success' | 'cancelled' | 'failed' | 'infeasible'; message: string; samples: number; signals: Signal[]
   events: { t: number; kind: string; block: string; message: string }[]; eventCount: number; ledger: Partial<Ledger>; warnings: string[]; meta: Record<string, any>
 }
-export interface Run extends RunSummary { label: string; slot: number; pinned: boolean; mathKey: string; elapsed: number }
+export interface Run extends RunSummary { label: string; slot: number; pinned: boolean; mathKey: string; elapsed: number; /** run of a changed copy, such as a worst case or a proposal */ variant?: boolean }
 export interface Trace { runId: string; signals: string[]; t: number[]; v: number[][]; full: boolean }
 export interface FileRef { path: string; source: 'home' | 'example' }

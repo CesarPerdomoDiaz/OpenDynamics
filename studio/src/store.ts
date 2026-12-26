@@ -2,10 +2,12 @@ import { create } from 'zustand'
 import { engine, EngineError } from './api'
 import * as D from './doc'
 import type { BlockType, Diagnostic, Doc, End, FileRef, Json, Run, RunSummary, Terminals } from './types'
+import { applySet, checkKey, experimentOf, type Proposal, type Verdict, type Verification } from './demands'
 
-export type Tab = 'scopes' | 'signals' | 'problems' | 'equations' | 'analysis' | 'energy' | 'runs'
+export type Mark = 'added' | 'removed' | 'changed'
+export type Tab = 'scopes' | 'signals' | 'checks' | 'explore' | 'problems' | 'equations' | 'analysis' | 'energy' | 'runs'
 export interface Toast { id: number; text: string; tone: 'info' | 'error' }
-export type Dialog = null | 'open' | 'save' | 'examples' | 'help' | 'design'
+export type Dialog = null | 'open' | 'save' | 'examples' | 'help' | 'design' | 'agent'
 
 interface State {
   engine: typeof engine.state
@@ -39,6 +41,13 @@ interface State {
   focusRequest: { path: string; n: number } | null
   recovered: boolean
   overwrite: boolean
+  verification: { key: string; result: Verification } | null
+  job: { id: string; label: string; fraction: number } | null
+  plotRange: { a: number; b: number; n: number } | null
+  invited: boolean
+  proposals: Proposal[]
+  /** A proposal on show: the diagram drawn is `doc`, not the one being edited, and it cannot be changed. */
+  preview: { id: string; side: 'now' | 'proposed'; doc: Doc; terminals: Record<string, Terminals>; marks: Record<string, Mark>; wires: Record<string, Mark> } | null
 }
 interface Actions {
   commit: (d: Doc) => void
@@ -67,6 +76,15 @@ interface Actions {
   save: (as?: string, overwrite?: boolean) => Promise<boolean>
   open: (f: FileRef) => Promise<void>
   set: (p: Partial<State>) => void
+  work: <T>(label: string, method: string, params: Record<string, unknown>) => Promise<T | null>
+  verify: () => Promise<void>
+  runVariant: (doc: Doc, label: string) => Promise<Run | null>
+  showCase: (v: Verdict & { set?: Record<string, Json> }) => Promise<void>
+  arrange: () => Promise<void>
+  invite: (on: boolean) => Promise<void>
+  look: (p: Proposal | null, side?: 'now' | 'proposed') => Promise<void>
+  decide: (id: string, decision: 'accepted' | 'rejected', keys: string[] | null, note: string) => Promise<{ theirs: string; message: string }[] | null>
+  compareProposal: (p: Proposal) => Promise<void>
 }
 
 const RECOVERY = 'od-recovery'
@@ -107,6 +125,10 @@ export const useStore = create<State & Actions>((set, get) => {
   const scheduleRecovery = () => { clearTimeout(saveTimer); saveTimer = window.setTimeout(writeRecovery, 250) }
   const edit = (f: (d: Doc, path: string) => Doc) => { const s = get(); const d = f(s.doc, s.path); if (d !== s.doc) s.commit(d) }
 
+  let shareTimer = 0
+  const share = () => { clearTimeout(shareTimer); shareTimer = window.setTimeout(() => { const s = get(); if (s.invited) engine.call('share', { on: true, model: s.doc, file: s.file, selected: s.selected.map((id) => D.join(s.path, id)) }).catch(() => {}) }, 120) }
+  setTimeout(() => useStore.subscribe((s, p) => { if (s.invited && (s.doc !== p.doc || s.selected !== p.selected || !p.invited)) share() }))
+
   const setCatalog = (c: BlockType[]) => set({ catalog: c, types: Object.fromEntries(c.map((b) => [b.type, b])) })
   // The built-in blocks come with the editor, so a diagram can be drawn while Julia is still starting.
   fetch('/catalog.json').then((r) => r.json()).then((c) => { if (!get().catalog.length) setCatalog(c) }).catch(() => { /* the engine sends it anyway */ })
@@ -118,9 +140,16 @@ export const useStore = create<State & Actions>((set, get) => {
         engine.call('hello').then((hello) => set({ hello }))
         engine.call<BlockType[]>('catalog').then(setCatalog)
         scheduleCheck()
+        if (get().invited) share()
       }
+    } else if (m.event === 'welcome') {
+      set({ invited: !!m.invited })
+    } else if (m.event === 'proposal') {
+      set({ proposals: [...get().proposals, m.proposal] })
+    } else if (m.event === 'progress' && get().job?.id === m.runId) {
+      set({ job: { ...get().job!, fraction: m.fraction } })
     } else if (m.event === 'worker-exit') {
-      set({ running: null, runs: [], current: null })
+      set({ running: null, runs: [], current: null, job: null, proposals: [], preview: null })
       get().toast(m.restarting ? 'The engine stopped and is restarting. Your diagram is unchanged; run it again when it is ready.' : 'The engine keeps stopping. Restart OpenDynamics Studio.', 'error')
     } else if (get().running?.id === m.runId) {
       if (m.event === 'progress') set({ running: { ...get().running!, fraction: m.fraction } })
@@ -135,6 +164,7 @@ export const useStore = create<State & Actions>((set, get) => {
     terminals: {}, equations: {}, diagnostics: [], checkedRevision: 0, runs: [], current: null, running: null, live: false,
     tab: 'scopes', dock: true, dialog: null, toasts: [], theme: (localStorage.getItem('od-theme') as 'light' | 'dark') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
     picked: [], cursor: { a: null, b: null }, focusRequest: null, recovered: !!recovery, overwrite: false,
+    verification: null, job: null, plotRange: null, invited: false, proposals: [], preview: null,
 
     set: (p) => set(p),
     commit: (doc) => {
@@ -160,7 +190,7 @@ export const useStore = create<State & Actions>((set, get) => {
       scheduleCheck(); scheduleRecovery()
     },
     load: (doc, file) => {
-      set({ doc, file, savedDoc: file ? doc : null, past: [], future: [], revision: get().revision + 1, path: '', selected: [], selectedWires: [], runs: [], current: null, picked: [], cursor: { a: null, b: null }, dialog: null, recovered: false, terminals: {}, diagnostics: [], tab: 'scopes' })
+      set({ doc, file, savedDoc: file ? doc : null, past: [], future: [], revision: get().revision + 1, path: '', selected: [], selectedWires: [], runs: [], current: null, picked: [], cursor: { a: null, b: null }, dialog: null, recovered: false, terminals: {}, diagnostics: [], tab: 'scopes', verification: null, plotRange: null, preview: null })
       runNumber = 1
       scheduleCheck(); scheduleRecovery()
       set({ focusRequest: { path: '', n: Date.now() } })
@@ -291,6 +321,90 @@ export const useStore = create<State & Actions>((set, get) => {
         const r = await engine.call('open', { path: f.path, source: f.source })
         get().load(r.model, f)
       } catch (e) { get().toast((e as Error).message, 'error') }
+    },
+
+    work: async <T,>(label: string, method: string, params: Record<string, unknown>) => {
+      const s = get(), id = crypto.randomUUID()
+      if (s.job) return null
+      set({ job: { id, label, fraction: 0 } })
+      try { return await engine.call<T>(method, { model: s.doc, file: s.file, jobId: id, ...params }) } catch (e) { get().toast((e as Error).message, 'error'); return null } finally { if (get().job?.id === id) set({ job: null }) }
+    },
+    verify: async () => {
+      const doc = get().doc, key = D.mathKey(doc) + checkKey(doc)
+      const result = await get().work<Verification>('Checking', 'verify', {})
+      if (result) set({ verification: { key, result } })
+    },
+    runVariant: async (doc, label) => {
+      const id = crypto.randomUUID(), t0 = performance.now()
+      try {
+        const r = await engine.call<RunSummary>('run', { model: doc, runId: id, revision: -1, file: get().file })
+        const runs = get().runs.filter((q) => q.label !== label), used = new Set(runs.map((q) => q.slot))
+        let slot = 0
+        while (used.has(slot)) slot++
+        const run: Run = { ...r, label, slot, pinned: true, variant: true, mathKey: D.mathKey(doc), elapsed: performance.now() - t0 }
+        set({ runs: [...runs, run], current: get().current ?? id })
+        return run
+      } catch (e) { get().toast((e as Error).message, 'error'); return null }
+    },
+    showCase: async (v) => {
+      const s = get(), e = experimentOf(s.doc), varied = Object.keys(v.set ?? {}).length > 0
+      const doc = { ...applySet(s.doc, v.set ?? {}), experiment: { ...s.doc.experiment, ...((e.run as Record<string, Json>) ?? {}) } }
+      const run = await get().runVariant(doc, varied ? 'Worst case' : 'Checked')
+      if (!run) return
+      const names = run.signals.map((q) => q.name).filter((n) => v.signal === n || v.signal.includes(n)), t1 = Number(doc.experiment.tStop), t0 = Number(doc.experiment.tStart ?? 0), w = (t1 - t0) * 0.08
+      set({ tab: 'signals', dock: true, picked: names.slice(0, 8), plotRange: v.at != null && v.status !== 'passed' ? { a: Math.max(t0, v.at - w), b: Math.min(t1, v.at + w), n: Date.now() } : null, cursor: { a: v.at, b: null } })
+    },
+    arrange: async () => {
+      const s = get()
+      try { const r = await engine.call('arrange', { model: s.doc, file: s.file }); if (get().doc === s.doc) { s.commit({ ...s.doc, layout: r.model.layout }); set({ focusRequest: { path: '', n: Date.now() } }) } } catch (e) { s.toast((e as Error).message, 'error') }
+    },
+
+    invite: async (on) => {
+      try {
+        await engine.call('agent.invite', { on })
+        if (!on) await engine.call('share', { on: false })
+        set({ invited: on, proposals: on ? get().proposals : [], preview: on ? get().preview : null, dialog: on ? 'agent' : get().dialog })
+      } catch (e) { get().toast((e as Error).message, 'error') }
+    },
+    look: async (p, side = 'proposed') => {
+      if (!p) return set({ preview: null })
+      const s = get(), doc = side === 'proposed' ? p.model : s.doc, marks: Record<string, Mark> = {}, wires: Record<string, Mark> = {}
+      for (const c of p.changes) {
+        if (c.cosmetic) continue
+        if (c.kind === 'block-added' || c.kind === 'block-removed') marks[c.block!] = c.kind === 'block-added' ? 'added' : 'removed'
+        else if (c.kind === 'parameter') marks[c.block!] ??= 'changed'
+      }
+      const ends = (g: Doc) => new Map(Object.entries(g.wires).map(([id, w]) => [`${w.from.block}.${w.from.port}>${w.to.block}.${w.to.port}`, id]))
+      const [a, b] = [ends(s.doc), ends(p.model)]
+      for (const [k, id] of side === 'proposed' ? b : a) if (!(side === 'proposed' ? a : b).has(k)) wires[id] = side === 'proposed' ? 'added' : 'removed'
+      const old = s.preview, same = old?.id === p.id && old.side === side
+      set({ preview: { id: p.id, side, doc, terminals: same ? old.terminals : side === 'now' ? s.terminals : {}, marks, wires }, selected: [], selectedWires: [], path: '', focusRequest: { path: '', n: Date.now() } })
+      if (side === 'proposed') {
+        const r = await engine.call('check', { model: doc, revision: 0, file: s.file }).catch(() => null), now = get().preview
+        if (r && now?.id === p.id && now.side === side) set({ preview: { ...now, terminals: r.terminals } })
+      }
+    },
+    decide: async (id, decision, keys, note) => {
+      const s = get()
+      try {
+        if (decision === 'accepted') {
+          const r = await engine.call('proposal.apply', { id, model: s.doc, file: s.file, ...(keys ? { changes: keys } : {}) })
+          if (r.conflicts.length) return r.conflicts
+          if (get().doc !== s.doc) { s.toast('The diagram changed while the proposal was applied. Accept again.', 'error'); return null }
+          set({ preview: null })
+          get().commit(r.model)
+          if (r.verification) set({ verification: { key: D.mathKey(r.model) + checkKey(r.model), result: r.verification } })
+          s.toast(r.verification && r.verification.status !== 'passed' ? 'Applied. Not every check passes; see Checks.' : 'Applied. Undo with Ctrl Z.')
+        }
+        await engine.call('proposal.decide', { id, decision, note })
+        set({ preview: null, proposals: get().proposals.map((p) => (p.id === id ? { ...p, status: decision, note } : p)) })
+      } catch (e) { s.toast((e as Error).message, 'error') }
+      return null
+    },
+    compareProposal: async (p) => {
+      const s = get()
+      const [a, b] = [await s.runVariant(s.doc, 'Now'), await s.runVariant(p.model, 'Proposed')]
+      if (a && b) set({ current: a.runId, tab: 'scopes', dock: true })
     },
   }
 })

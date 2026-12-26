@@ -7,9 +7,9 @@ import { BlockSymbol, paramValue } from './Symbol'
 import type { Block, BlockType, End } from './types'
 import { QuickAdd } from './Palette'
 
-type Data = { block: Block; def?: BlockType; shape: Shape; problem: 'error' | 'warning' | null; full: string; flip: boolean }
+type Data = { block: Block; def?: BlockType; shape: Shape; problem: 'error' | 'warning' | null; full: string; flip: boolean; mark?: string }
 type BlockNode = Node<Data, 'block'>
-type WireEdge = Edge<{ drawn: Drawn }, 'wire'>
+type WireEdge = Edge<{ drawn: Drawn; mark?: string }, 'wire'>
 const sides = { left: Position.Left, right: Position.Right, top: Position.Top, bottom: Position.Bottom }
 
 // React Flow does not draw a wire that starts at a 'target'. Pins and bus terminals have no direction.
@@ -18,13 +18,14 @@ const handleType = (q: { dir: 'in' | 'out'; port: { kind: string } }) => (q.dir 
 const BlockView = memo(function BlockView({ data, selected }: NodeProps<BlockNode>) {
   const { block, def, shape, problem, flip } = data
   const kind = def?.shape ?? 'unknown', role = def?.role ?? 'block'
-  const cls = ['blk', `shape-${role === 'bus' ? 'bus' : role === 'device' || role === 'ems' ? 'device' : kind}`, selected && 'selected', problem && `has-${problem}`, flip && 'flip', role === 'ems' && 'ems'].filter(Boolean).join(' ')
+  const cls = ['blk', `shape-${role === 'bus' ? 'bus' : role === 'device' || role === 'ems' ? 'device' : kind}`, selected && 'selected', problem && `has-${problem}`, flip && 'flip', role === 'ems' && 'ems', data.mark && `mark-${data.mark}`].filter(Boolean).join(' ')
   const signs = kind === 'sum' ? String(paramValue(block, def, 'signs')) : ''
+  const many = (dir: 'in' | 'out') => Object.values(shape.spots).filter((q) => q.port.kind === 'signal' && q.dir === dir).length > 1
   const labelled = kind !== 'sum' && kind !== 'bar' && kind !== 'scope', chars = role === 'device' || role === 'ems' ? 10 : 14
   return (
     <div className={cls} style={{ width: shape.w, height: shape.h }} data-testid={`block-${leafOf(data.full)}`}>
       {kind === 'gain' && <svg className="outline" viewBox="0 0 60 60" preserveAspectRatio="none"><path d={flip ? 'M59 1L1 30l58 29z' : 'M1 1l58 29L1 59z'} /></svg>}
-      {kind === 'note' ? <div className="note-text">{String(paramValue(block, def, 'text'))}</div> : role === 'bus' ? null : <div className="face"><BlockSymbol block={block} def={def} /></div>}
+      {kind === 'note' ? <div className="note-text">{String(paramValue(block, def, 'text'))}</div> : role === 'bus' ? null : <div className={`face ${labelled && role === 'block' && kind !== 'subsystem' && kind !== 'element' && many('in') !== many('out') ? (many('in') !== flip ? 'aside-right' : 'aside-left') : ''}`}><BlockSymbol block={block} def={def} /></div>}
       {Object.values(shape.spots).map((s) => (
         <div key={s.port.name}>
           <Handle id={s.port.name} type={handleType(s)} position={sides[s.side]} className={`port ${s.port.kind} ${s.dir} side-${s.side} ${role === 'bus' && s.port.kind === 'power' ? 'rail' : ''}`}
@@ -49,7 +50,7 @@ const WireView = memo(function WireView({ data, selected, id }: EdgeProps<WireEd
   const e = d.pts[d.pts.length - 1], f = d.pts[d.pts.length - 2] ?? e
   const a = Math.abs(e.x - f.x) >= Math.abs(e.y - f.y) ? (e.x >= f.x ? 0 : 180) : e.y > f.y ? 90 : -90
   return (
-    <g className={`wire ${d.kind} ${selected ? 'selected' : ''} ${d.broken ? 'broken' : ''}`} data-wire={id} data-testid={`wire-${id}`}>
+    <g className={`wire ${d.kind} ${selected ? 'selected' : ''} ${d.broken ? 'broken' : ''} ${data!.mark ? `mark-${data!.mark}` : ''}`} data-wire={id} data-testid={`wire-${id}`}>
       <path d={path} className="wire-hit" />
       <path d={path} className="wire-line" />
       {d.kind === 'signal' && <path d="M-8 -4L0 0L-8 4z" className="arrow" transform={`translate(${e.x} ${e.y}) rotate(${a})`} />}
@@ -61,7 +62,7 @@ const nodeTypes = { block: BlockView }
 const edgeTypes = { wire: WireView }
 
 export function Canvas() {
-  const doc = useStore((s) => s.doc), path = useStore((s) => s.path), types = useStore((s) => s.types), terminals = useStore((s) => s.terminals)
+  const preview = useStore((s) => s.preview), own = useStore((s) => s.doc), doc = preview?.doc ?? own, path = useStore((s) => s.path), types = useStore((s) => s.types), ownTerminals = useStore((s) => s.terminals), terminals = preview?.terminals ?? ownTerminals, marks = preview?.marks
   const selected = useStore((s) => s.selected), selectedWires = useStore((s) => s.selectedWires), diagnostics = useStore((s) => s.diagnostics)
   const focus = useStore((s) => s.focusRequest)
   const [drag, setDrag] = useState<Record<string, Pt>>({})
@@ -93,7 +94,7 @@ export function Canvas() {
     const sel = new Set(selected), next = new Map<string, { key: unknown[]; node: BlockNode }>()
     const r = Object.entries(g.blocks).map(([id, block]) => {
       const full = join(path, id), place = doc.layout[full], p = drag[id] ?? place ?? { x: 0, y: 0 }
-      const key = [block, place, term[full], types[block.type], sel.has(id), problems[full] ?? null, p.x, p.y]
+      const key = [block, place, term[full], types[block.type], sel.has(id), problems[full] ?? null, p.x, p.y, marks?.[full]]
       const old = cache.current.get(full)
       if (old && old.key.every((v, i) => v === key[i])) { next.set(full, old); return old.node }
       const sh = shapes[id]
@@ -105,14 +106,14 @@ export function Canvas() {
           return { id: q.port.name, type: handleType(q), position: sides[q.side], x: rail ? 0 : q.x - w / 2, y: rail ? 0 : q.y - h / 2, width: w, height: h }
         }),
         id, type: 'block', position: { x: p.x, y: p.y }, selected: sel.has(id), width: sh.w, height: sh.h, zIndex: roles[id] === 'bus' ? 0 : 1,
-        ariaLabel: `${block.name}, ${types[block.type]?.title ?? block.type}`, data: { block, def: types[block.type], shape: sh, problem: problems[full] ?? null, full, flip: !!place?.flip },
+        ariaLabel: `${block.name}, ${types[block.type]?.title ?? block.type}`, data: { block, def: types[block.type], shape: sh, problem: problems[full] ?? null, full, flip: !!place?.flip, mark: marks?.[full] },
       }
       next.set(full, { key, node })
       return node
     })
     cache.current = next
     return r
-  }, [g, doc.layout, path, drag, term, types, selected, problems, shapes, roles])
+  }, [g, doc.layout, path, drag, term, types, selected, problems, shapes, roles, marks])
 
   const settled = useMemo(() => routeAll(g, doc, path, shapes, roles, {}), [g, doc.layout, path, shapes, roles])
   const drawn = useMemo(() => (Object.keys(drag).length ? routeAll(g, doc, path, shapes, roles, drag, settled) : settled), [settled, drag])
@@ -120,18 +121,19 @@ export function Canvas() {
   const edges = useMemo(() => {
     const sel = new Set(selectedWires), next = new Map<string, WireEdge>()
     const r = drawn.map((d) => {
-      const w = g.wires[d.id], old = edgeCache.current.get(d.id)
-      if (old && old.selected === sel.has(d.id) && old.source === w.from.block && old.target === w.to.block && (old.data!.drawn === d || JSON.stringify(old.data!.drawn) === JSON.stringify(d))) { next.set(d.id, old); return old }
-      const e: WireEdge = { id: d.id, type: 'wire', source: w.from.block, target: w.to.block, sourceHandle: w.from.port, targetHandle: w.to.port, selected: sel.has(d.id), data: { drawn: d } }
+      const w = g.wires[d.id], old = edgeCache.current.get(d.id), mark = preview?.wires[d.id]
+      if (old && old.data!.mark === mark && old.selected === sel.has(d.id) && old.source === w.from.block && old.target === w.to.block && (old.data!.drawn === d || JSON.stringify(old.data!.drawn) === JSON.stringify(d))) { next.set(d.id, old); return old }
+      const e: WireEdge = { id: d.id, type: 'wire', source: w.from.block, target: w.to.block, sourceHandle: w.from.port, targetHandle: w.to.port, selected: sel.has(d.id), data: { drawn: d, mark } }
       next.set(d.id, e)
       return e
     })
     edgeCache.current = next
     return r
-  }, [drawn, g, selectedWires])
+  }, [drawn, g, selectedWires, preview])
 
   const onNodesChange: OnNodesChange<BlockNode> = useCallback((changes) => {
     const s = useStore.getState()
+    if (s.preview) return
     const move: Record<string, Pt> = {}
     let done = false, sel: Set<string> | null = null
     for (const c of changes) {
@@ -173,7 +175,7 @@ export function Canvas() {
 
   const drop = (e: React.DragEvent) => {
     const type = e.dataTransfer.getData('application/x-od-block')
-    if (!type) return
+    if (!type || preview) return
     e.preventDefault()
     const p = flow.screenToFlowPosition({ x: e.clientX, y: e.clientY })
     const def = types[type]
@@ -188,9 +190,10 @@ export function Canvas() {
   const empty = !Object.keys(g.blocks).length
   const run = useStore(currentRun)
   return (
-    <div className={far ? 'canvas far' : 'canvas'} ref={box} onDrop={drop} onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy' }} data-testid="canvas">
+    <div className={`canvas${far ? ' far' : ''}${preview ? ' previewing' : ''}`} ref={box} onDrop={drop} onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy' }} data-testid="canvas">
       <ReactFlow<BlockNode, WireEdge>
         nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} onNodesChange={onNodesChange}
+        nodesDraggable={!preview} nodesConnectable={!preview}
         onEdgesChange={(cs) => { const s = useStore.getState(); const sel = new Set(s.selectedWires); let hit = false; for (const c of cs) { if (c.type === 'select') { hit = true; c.selected ? sel.add(c.id) : sel.delete(c.id) } } if (hit) s.select(s.selected, [...sel]) }}
         connectionMode={ConnectionMode.Loose} connectionRadius={18} snapToGrid snapGrid={[10, 10]} minZoom={0.1} maxZoom={3} deleteKeyCode={null} selectionMode={SelectionMode.Partial} selectionOnDrag panOnDrag={[1, 2]} panOnScroll zoomOnDoubleClick={false}
         disableKeyboardA11y={false} nodesFocusable edgesFocusable elevateNodesOnSelect={false} onlyRenderVisibleElements={!far && nodes.length > 150 /* seen from afar nearly all are visible, and checking each one costs more than drawing it */} multiSelectionKeyCode={['Shift', 'Control', 'Meta']} selectionKeyCode={null}
@@ -216,7 +219,7 @@ export function Canvas() {
           if ((e.target as Element)?.closest?.('.react-flow__pane')) quickAt(pt.clientX, pt.clientY, from)
         }}
         onNodeDoubleClick={(_, n) => { if (n.data.block.graph) useStore.getState().enter(n.data.full) }}
-        onDoubleClick={(e) => { if ((e.target as Element).closest('.react-flow__pane')) quickAt(e.clientX, e.clientY) }}
+        onDoubleClick={(e) => { if (!preview && (e.target as Element).closest('.react-flow__pane')) quickAt(e.clientX, e.clientY) }}
         onPaneClick={() => { setQuick(null); useStore.getState().select([]) }}
         onMoveStart={() => box.current?.classList.add('moving')} onMoveEnd={() => box.current?.classList.remove('moving')}
         proOptions={{ hideAttribution: false }}

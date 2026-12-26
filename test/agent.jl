@@ -100,7 +100,7 @@ end
     ok, r = OD.calltool(s, "edit_model", OD.parsejson(g[i:j])); @test ok && r["ready"] && isempty(r["layout"])
     ok, v = call("verify"; model="loop"); @test ok && v["status"] == "passed"
     ok, r = call("edit_model"; model="loop", edits=E((op="set", param="gain.K", value=2)), base_revision="000000000000"); @test !ok && r["code"] == "changed-meanwhile"
-    ok, r = call("edit_model"; model="loop", edits=E((op="set", param="gain.K", value=2)), dry_run=true); @test ok && !r["saved"] && r["changes"] == ["Gain: gain k from 9 to 2."]
+    ok, r = call("edit_model"; model="loop", edits=E((op="set", param="gain.K", value=2)), dry_run=true); @test ok && !r["saved"] && r["changes"] == ["Gain: gain K from 9 to 2."]
     @test call("verify"; model="loop")[2]["evidence"] == v["evidence"]                                                      # the dry run changed nothing
     ok, r = call("simulate"; model="loop", set=Dict("gain.K" => 4)); @test ok && abs(only(q for q in r["signals"] if q["signal"] == "plant.y")["end"] - 0.8) < 1e-6
     ok, q = call("read_signal"; run=r["run"], signals=["plant.y"], from=0, to=1, points=11); @test ok && length(q["t"]) <= 12 && q["t"][1] == 0
@@ -179,7 +179,7 @@ end
     @test code(() -> propose((op="disconnect", to="motor.v"))) == "breaks-model" && code(() -> propose((op="set", param="pi.Kp", value=0.3))) == "no-change" && code(() -> propose((op="set", param="pi.Kp", value=1); base="ffffffffffff")) == "unknown-revision"
     # the person changes something else, then the same thing
     m2 = applyedits(m, E((op="set", param="ref.final", value=50))); share(m2)
-    p2 = propose((op="set", param="pi.Kp", value=0.2); base=rev); @test p2["changes"] == ["Speed controller: proportional gain kp from 0.3 to 0.2."]
+    p2 = propose((op="set", param="pi.Kp", value=0.2); base=rev); @test p2["changes"] == ["Speed controller: proportional gain Kp from 0.3 to 0.2."]
     m3 = applyedits(m2, E((op="set", param="pi.Kp", value=0.35))); share(m3)
     @test code(() -> propose((op="set", param="pi.Kp", value=0.2); base=rev)) == "conflict"
     r = W.applyproposal(Dict("id" => p2["proposal"], "model" => OD.todict(m3))); @test length(r["conflicts"]) == 1 && !haskey(r, "model")

@@ -214,6 +214,8 @@ function comparemodels(a::Model, b::Model)
     rank = Dict("wire-removed" => 1, "block-removed" => 2, "block-added" => 3, "parameter" => 4, "wire-added" => 5)
     return out[sortperm(Int[get(rank, d["kind"], 6) for d in out]; alg=MergeSort)]
 end
+"A label inside a sentence: only its first letter becomes small, so that Kp stays Kp."
+plainlabel(s) = isempty(s) ? s : lowercase(first(s)) * s[nextind(s, 1):end]
 function change!(out::Vector{Dict{String,Any}}, kind::String, key::String, text::String, edits::Vector{Any}, cosmetic::Bool, @nospecialize(more...))
     d = Dict{String,Any}("kind" => kind, "key" => key, "text" => text, "edits" => edits, "cosmetic" => cosmetic)
     for i in 1:2:length(more); d[more[i]::String] = more[i+1]; end
@@ -280,7 +282,7 @@ function compareparams!(out, a::Model, b::Model, path::String, p::Block, q::Bloc
         unit = spec === nothing || isempty(spec.unit) ? "" : " " * spec.unit
         same = spec !== nothing && try canonicalvalue(spec, x, a) == canonicalvalue(spec, y, b) catch; false end
         say(v) = v === nothing && spec !== nothing ? valuetext(jsonable(spec.default)) * unit : valuetext(v) * (v isa AbstractDict ? "" : unit)
-        change!(out, "parameter", "param:$path.$k", "$(q.name): $(spec === nothing ? k : lowercase(spec.label)) from $(say(x)) to $(say(y)).", Any[Dict{String,Any}("op" => "set", "param" => "$path.$k", "value" => y)], same, "block", path, "param", k, "before", x, "after", y)
+        change!(out, "parameter", "param:$path.$k", "$(q.name): $(spec === nothing ? k : plainlabel(spec.label)) from $(say(x)) to $(say(y)).", Any[Dict{String,Any}("op" => "set", "param" => "$path.$k", "value" => y)], same, "block", path, "param", k, "before", x, "after", y)
     end
 end
 canonicalvalue(q, raw, m) = (v = convertparam(q, raw === nothing ? q.default : raw, q.unit, m.basedir); v isa Profile ? v.digest : repr(v))

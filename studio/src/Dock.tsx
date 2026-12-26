@@ -5,6 +5,9 @@ import { linesFor, TimePlot, type Range } from './Plot'
 import { engine } from './api'
 import { AnalysisPanel } from './Analysis'
 import { EnergyPanel } from './Energy'
+import { ChecksPanel } from './Checks'
+import { ExplorePanel } from './Explore'
+import { checkKey } from './demands'
 import type { Doc, Run, Signal } from './types'
 
 export function download(name: string, text: string, type = 'text/plain') {
@@ -17,7 +20,8 @@ export function download(name: string, text: string, type = 'text/plain') {
 
 function Plots({ runs, names, height }: { runs: Run[]; names: string[]; height: number }) {
   const theme = useStore((s) => s.theme)
-  const [range, setRange] = useState<Range | null>(null)
+  const asked = useStore((s) => s.plotRange), [range, setRange] = useState<Range | null>(asked)
+  useEffect(() => { if (asked) setRange(asked) }, [asked])
   const groups = useMemo(() => {
     const m = new Map<string, string[]>()
     for (const n of names) {
@@ -125,19 +129,20 @@ function Details() {
       <table className="mini-table"><tbody>{run.events.slice(0, 200).map((e, i) => <tr key={i}><td>{formatNumber(e.t, 7)} s</td><td><button className="link" onClick={() => useStore.getState().locate(e.block)}>{blockAt(doc, e.block)?.name ?? e.block}</button></td><td>{e.message}</td></tr>)}</tbody></table></div></div>
 }
 
-const tabs: [Tab, string][] = [['scopes', 'Scopes'], ['signals', 'Signals'], ['problems', 'Problems'], ['equations', 'Equations'], ['analysis', 'Linear analysis'], ['energy', 'Energy'], ['runs', 'Run details']]
+const tabs: [Tab, string][] = [['scopes', 'Scopes'], ['signals', 'Signals'], ['checks', 'Checks'], ['explore', 'Explore'], ['problems', 'Problems'], ['equations', 'Equations'], ['analysis', 'Linear analysis'], ['energy', 'Energy'], ['runs', 'Run details']]
 export function Dock() {
   const tab = useStore((s) => s.tab), open = useStore((s) => s.dock), diags = useStore((s) => s.diagnostics), doc = useStore((s) => s.doc), run = useStore(currentRun)
   const [h, start] = useHeight()
-  const errors = diags.filter((d) => d.severity === 'error').length
-  const stale = useMemo(() => !!run && run.mathKey !== mathKey(doc), [run, doc])
+  const errors = diags.filter((d) => d.severity === 'error').length, ver = useStore((s) => s.verification)
+  const failing = useMemo(() => (ver && ver.key === mathKey(doc) + checkKey(doc) ? ver.result.checks.filter((c) => c.status !== 'passed').length : 0), [ver, doc])
+  const stale = useMemo(() => !!run && !run.variant && run.mathKey !== mathKey(doc), [run, doc])
   return (
     <section className={`dock ${open ? '' : 'closed'}`} style={open ? { height: h } : undefined} aria-label="Results">
       <div className="grip" onPointerDown={start} role="separator" aria-orientation="horizontal" />
-      <div className="tabs" role="tablist">{tabs.map(([t, l]) => <button key={t} role="tab" aria-selected={open && tab === t} data-testid={`tab-${t}`} onClick={() => useStore.getState().set(open && tab === t ? { dock: false } : { tab: t, dock: true })}>{l}{t === 'problems' && errors > 0 && <span className="count">{errors}</span>}</button>)}
+      <div className="tabs" role="tablist">{tabs.map(([t, l]) => <button key={t} role="tab" aria-selected={open && tab === t} data-testid={`tab-${t}`} onClick={() => useStore.getState().set(open && tab === t ? { dock: false } : { tab: t, dock: true })}>{l}{t === 'problems' && errors > 0 && <span className="count">{errors}</span>}{t === 'checks' && failing > 0 && <span className="count">{failing}</span>}</button>)}
         <span className="spacer" /><RunStrip />{stale && <span className="stale" data-testid="stale">Results are from before your last change</span>}</div>
       {open && <div className={`dock-body ${stale && ['scopes', 'signals', 'energy', 'runs'].includes(tab) ? 'is-stale' : ''}`} role="tabpanel">
-        {tab === 'scopes' && <Scopes height={h - 40} />}{tab === 'signals' && <Signals height={h - 40} />}{tab === 'problems' && <Problems />}{tab === 'equations' && <Equations />}
+        {tab === 'scopes' && <Scopes height={h - 40} />}{tab === 'signals' && <Signals height={h - 40} />}{tab === 'checks' && <ChecksPanel />}{tab === 'explore' && <ExplorePanel height={h - 40} />}{tab === 'problems' && <Problems />}{tab === 'equations' && <Equations />}
         {tab === 'analysis' && <AnalysisPanel height={h - 40} />}{tab === 'energy' && <EnergyPanel />}{tab === 'runs' && <Details />}
       </div>}
     </section>

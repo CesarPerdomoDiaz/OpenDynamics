@@ -27,6 +27,13 @@ const MAXRUNS = 24
 home() = get(ENV, "OPENDYNAMICS_HOME", joinpath(homedir(), "OpenDynamics"))
 examples() = joinpath(pkgdir(OD), "examples")
 
+"Path of the start script: next to the depot in a packaged copy, else in the project folder."
+function launcher()
+    name = Sys.iswindows() ? "opendynamics.cmd" : "opendynamics"
+    packed = normpath(joinpath(pkgdir(OD), "..", "..", "..", name))
+    return isfile(packed) ? packed : joinpath(pkgdir(OD), name)
+end
+
 keeprun(id, r) = lock(STATE) do
     RUNS[id] = r
     push!(RUNORDER, id)
@@ -195,7 +202,7 @@ end
 sharednow() = something(lock(() -> SHARED[], STATE), Some(nothing)) === nothing ? OD.fail("no-studio", "The person has not shared a diagram.") : lock(() -> SHARED[], STATE)
 sharedread(q) = (s = sharednow(); Dict{String,Any}("model" => OD.todict(s.model), "revision" => s.revision, "selected" => s.selected))
 
-judged(m, e) = e === nothing ? nothing : try OD.compactchecks(OD.verify(m, e)) catch err
+judged(m, e) = e === nothing ? nothing : try OD.verify(m, e) catch err
     err isa ModelError || rethrow()
     Dict{String,Any}("status" => "invalid", "summary" => first(err.diagnostics).message, "checks" => Any[], "counterexample" => nothing)
 end
@@ -272,7 +279,7 @@ function job(f, q)
         lock(() -> delete!(CANCEL, id), STATE)
     end
 end
-checksof(q, m) = q["experiment"] isa AbstractDict ? OD.parseexperiment(q["experiment"]) : something(OD.modelchecks(m), OD.parseexperiment(Dict{String,Any}()))
+checksof(q, m) = get(q, "experiment", nothing) isa AbstractDict ? OD.parseexperiment(q["experiment"]) : something(OD.modelchecks(m), OD.parseexperiment(Dict{String,Any}()))
 
 const METHODS = Dict{String,Function}(
     "share" => share, "shared.read" => sharedread, "shared.propose" => propose, "shared.proposals" => sharedproposals, "proposal.apply" => applyproposal, "proposal.decide" => decideproposal,
@@ -287,7 +294,7 @@ const METHODS = Dict{String,Function}(
     "arrange" => q -> Dict("model" => OD.todict(OD.arrange!(readmodel(q)))),
     "protect" => q -> OD.protectdigests(readmodel(q), String.(q["blocks"])),
 
-    "hello" => q -> Dict("protocol" => PROTOCOL, "versions" => OD.versions(), "home" => home(), "solvers" => OD.SOLVERS, "plugins" => OD.pluginreport(), "threads" => Threads.nthreads(), "pid" => getpid()),
+    "hello" => q -> Dict("protocol" => PROTOCOL, "versions" => OD.versions(), "home" => home(), "solvers" => OD.SOLVERS, "plugins" => OD.pluginreport(), "launcher" => launcher(), "threads" => Threads.nthreads(), "pid" => getpid()),
     "catalog" => q -> OD.catalog(),
     "check" => function (q)
         m = readmodel(q)

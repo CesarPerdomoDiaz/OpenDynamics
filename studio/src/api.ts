@@ -49,6 +49,7 @@ class Engine {
   private receive(m: any) {
     if (m.event === 'welcome') {
       this.retry = 300
+      this.emit(m)
       this.set(m.ready ? 'ready' : 'starting')
       this.backlog.splice(0).forEach((s) => this.ws?.send(s))
     } else if (m.event === 'denied') this.set('denied')

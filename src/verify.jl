@@ -641,7 +641,7 @@ function result(m, e, scen, problems, detail, seconds)
         isempty(scen) && (push!(rows, verdict(c, "invalid", "message" => "Not evaluated.")); continue)
         # the scenario that comes closest to breaking the check, or breaks it most
         k = argmax(i -> (q = scen[i]["checks"][j]; (STATUSORDER[q["status"]], -something(q["relativeMargin"], -Inf))), eachindex(scen))
-        push!(rows, merge(scen[k]["checks"][j], Dict{String,Any}("scenario" => scen[k]["id"], "passedIn" => count(s -> s["checks"][j]["status"] == "passed", scen), "of" => length(scen))))
+        push!(rows, merge(scen[k]["checks"][j], Dict{String,Any}("scenario" => scen[k]["id"], "set" => scen[k]["set"], "passedIn" => count(s -> s["checks"][j]["status"] == "passed", scen), "of" => length(scen))))
     end
     counter = nothing
     if status in ("failed", "inconclusive", "invalid") && !isempty(scen)
