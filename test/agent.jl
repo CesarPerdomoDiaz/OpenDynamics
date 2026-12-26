@@ -190,3 +190,59 @@ end
     W.share(Dict("on" => false)); @test code(() -> propose((op="set", param="pi.Kp", value=0.2))) == "no-studio"
     W.REALOUT[] = devnull
 end
+
+@testset "A09 nonsense from an agent never breaks the program" begin
+    dir = mktempdir(); s = OD.Service(dir); rng = Xoshiro(11)
+    g = OD.guidetext("start"); base = OD.parsejson(g[findfirst("{\"model\"", g)[1]:findfirst("}]}}]}", g)[end]]); @test OD.calltool(s, "edit_model", base)[1]
+    before = read(joinpath(dir, "loop.od.json"), String)
+    junk() = rand(rng, Any[nothing, true, -1, 0, 1e308, "", "x", "plant.y", "../..", "plant.", ".y", "a.b.c", [], [1, "a"], [nothing], Dict{String,Any}(), Dict{String,Any}("a" => 1), "\0", "ü", ["plant.y"], Dict{String,Any}("checks" => [Dict{String,Any}()]), Dict{String,Any}("value" => "z", "unit" => "ms"), repeat("(", 50)])
+    # half of the arguments are right, so that the nonsense gets past the first door
+    good = Dict{String,Any}("model" => "loop", "run" => "run-1", "signals" => ["plant.y"], "check" => "end", "over" => Dict{String,Any}("gain.K" => [5, 9]), "tunable" => Dict{String,Any}("gain.K" => [1, 20]), "evaluations" => 20, "edits" => Any[Dict{String,Any}("op" => "set", "param" => "gain.K", "value" => 3)], "experiment" => base["edits"][end]["set"], "points" => 5, "dry_run" => true)
+    OD.calltool(s, "simulate", Dict("model" => "loop")); internal = String[]; n = 0
+    for t in OD.TOOLS, _ in 1:40
+        t.name in ("tune", "check_strength") && rand(rng) < 0.7 && continue
+        a = Dict{String,Any}(k => rand(rng) < 0.6 && haskey(good, k) ? deepcopy(good[k]) : junk() for k in keys(t.schema["properties"]) if k in t.schema["required"] || rand(rng) < 0.4)
+        t.name == "edit_model" && (a["dry_run"] = true)
+        # and nonsense deeper down
+        haskey(a, "edits") && a["edits"] isa Vector && !isempty(a["edits"]) && a["edits"][1] isa AbstractDict && rand(rng) < 0.7 && (a["edits"][1][rand(rng, ["op", "param", "value", "id", "zz"])] = junk())
+        haskey(a, "experiment") && a["experiment"] isa AbstractDict && haskey(a["experiment"], "checks") && !isempty(a["experiment"]["checks"]) && a["experiment"]["checks"][1] isa AbstractDict && rand(rng) < 0.7 && (a["experiment"]["checks"][1][rand(rng, ["signal", "kind", "limit", "target", "from", "to", "unit", "where", "id"])] = junk())
+        ok, r = OD.calltool(s, t.name, a); n += 1
+        ok || r["code"] != "internal" || push!(internal, "$(t.name) $(JSON.json(a; allownan=true)): $(r["message"])")
+        JSON.parse(OD.mcpjson(r))                                         # whatever comes back can be sent
+    end
+    println("      $n calls with nonsense, $(length(internal)) without a proper explanation"); foreach(q -> println("      ", first(q, 300)), first(unique(q -> first(split(q, ": ")) |> x -> last(split(q, ": ")), internal), 12))
+    @test read(joinpath(dir, "loop.od.json"), String) == before
+    record("A09", "calls that failed without a proper explanation", length(internal), 0)
+end
+
+@testset "A10 what the first agents stumbled over" begin
+    # Every item was reported by an agent of the study in studies/agents.
+    dir = mktempdir(); s = OD.Service(dir)
+    run_(a...; input=nothing) = cd(dir) do; o, e = IOBuffer(), IOBuffer(); c = OD.main(collect(String, a); out=o, err=e); (c, String(take!(o)), String(take!(e))); end
+    for dd in values(OD.REGISTRY)                                                       # describe crashed on blocks with an empty default
+        c, o, _ = run_("describe", dd.type); @test c == 0 && all(q -> occursin(String(q.name), o), dd.params)
+    end
+    g = OD.guidetext("start"); write(joinpath(dir, "loop.json"), g[findfirst("{\"model\"", g)[1]:findfirst("}]}}]}", g)[end]])
+    @test run_("call", "edit_model", "loop.json")[1] == 0
+    for c in ("run", "check", "equations", "show", "verify"); @test run_(c, "loop")[1] == 0; end                    # names without the ending
+    before = read(joinpath(dir, "loop.od.json"), String)
+    write(joinpath(dir, "e.json"), JSON.json(Dict("model" => "loop", "edits" => E((op="set", param="gain.K", value=1)))))
+    c, _, e = run_("call", "edit_model", "e.json", "--dry-run"); @test c == 2 && occursin("dry_run", e) && read(joinpath(dir, "loop.od.json"), String) == before
+    @test run_("find_blocks", "{\"query\": \"motor\"}")[1] == 0                                                 # operations work as commands
+    @test occursin("blocks", run_("block", "motor")[3]) && occursin("\"type\"", OD.calltool(s, "describe", Dict())[2]["hint"]) && occursin("type?", OD.calltool(s, "find_blocks", Dict("describe" => "x"))[2]["hint"])
+    @test occursin("control.zoh", OD.likelyblocks("control.zero_order_hold")) && occursin("microgrid.battery", OD.likelyblocks("lithium_battery"))
+    @test OD.calltool(s, "compare", Dict())[2]["code"] == "missing-argument"
+    twice = Dict("checks" => [Dict("kind" => "stable")], "scenarios" => [Dict("id" => "heavy", "set" => Dict("plant.tau" => 2))], "vary" => Dict("plant.tau" => Dict("relative" => 0.3)))
+    @test occursin("applied twice", OD.calltool(s, "verify", Dict("model" => "loop", "experiment" => twice))[2]["message"])
+    ok, r = OD.calltool(s, "tune", Dict("model" => "loop", "tunable" => Dict("gain.K" => [1, 5]), "evaluations" => 20)); @test r["status"] == "no-solution" && occursin("no proof", r["notes"][1]) && occursin("widen", r["notes"][1])
+    # the complete example on energy, as printed in the guide, and the meter task of the study solved with the program itself
+    q = OD.guidetext("energy"); house = OD.parsejson(q[findfirst("{\"model\"", q)[1]:findfirst("}}]}", q)[end]]); ok, r = OD.calltool(s, "edit_model", house); @test ok && r["ready"]
+    d = JSON.parsefile(joinpath(@__DIR__, "..", "studies", "agents", "meters.json")); L, P = Float64.(d["load"]), Float64.(d["pv"])
+    open(io -> (println(io, "time,load,pv"); for k in 0:96; println(io, lpad(k ÷ 4, 2, '0'), ":", lpad(15 * (k % 4), 2, '0'), ",", L[k+1], ",", P[k+1]); end), joinpath(dir, "meters.csv"), "w")
+    meter(c) = Dict("path" => "meters.csv", "column" => c, "unit" => "kWh", "kind" => "cumulative")
+    @test OD.calltool(s, "edit_model", Dict("model" => "house", "edits" => E((op="set", param="load.profile", value=meter("load")), (op="set", param="pv.profile", value=meter("pv")))))[1]
+    ok, r = OD.calltool(s, "simulate", Dict("model" => "house", "signals" => ["bat.soc"])); @test ok
+    # reference: an independent interval calculation (studies/agents/reference.jl) gave these three numbers
+    record("A10", "battery and meters: import against the reference [kWh]", abs(r["energy"]["flows"]["grid.import"] / 3.6e6 - 5.995000000004439), 1e-6)
+    record("A10", "export against the reference [kWh]", abs(r["energy"]["export"] / 3.6e6 - 10.702789473686655), 1e-6)
+end

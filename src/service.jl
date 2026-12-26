@@ -72,12 +72,20 @@ getrun(s::Service, id) = lock(() -> get(s.runs, string(id), nothing), s.lock) |>
 
 # ---------------------------------------------------------------- the operations
 
+"Block types that were probably meant: by spelling, else by the words in the name."
+function likelyblocks(type)
+    s = didyoumean(type, keys(REGISTRY))
+    isempty(s) && (s = didyoumean(split(string(type), '.')[end], keys(REGISTRY)))
+    isempty(s) || return s
+    found = findblocks(nothing, Dict{String,Any}("query" => replace(split(string(type), '.')[end], r"[_\W]+" => " ")))["blocks"]
+    return isempty(found) ? "Search the library with find_blocks." : "Perhaps $(join((q["type"] for q in first(found, 3)), ", "))."
+end
 function describeblock(type)
     dd = blockdef(type)
-    dd === nothing && fail("unknown-block", "There is no block type \"$type\"."; hint=(s = didyoumean(type, keys(REGISTRY)); isempty(s) ? didyoumean(split(string(type), '.')[end], keys(REGISTRY)) : s))
+    dd === nothing && fail("unknown-block", "There is no block type \"$type\"."; hint=likelyblocks(type))
     ins, outs = dd.ports(defaultparams(dd))
     f(q) = filter(p -> p.second != "" && p.second !== nothing && p.second !== false, Dict{String,Any}("name" => String(q.name), "label" => q.label == String(q.name) ? "" : q.label, "unit" => startswith(q.unit, "~") ? "same as the other ports marked with it" : q.unit, "kind" => q.kind === :signal ? "" : String(q.kind), "optional" => q.optional, "internal" => q.probe, "doc" => q.doc))
-    prms = [filter(p -> !(p.second === nothing || p.second == "" || p.second == String[]), Dict{String,Any}("name" => String(q.name), "label" => q.label, "default" => jsonable(q.default), "unit" => q.unit, "kind" => String(q.kind), "options" => q.options, "min" => finite(q.min), "max" => finite(q.max), "doc" => q.doc)) for q in dd.params]
+    prms = [filter(p -> p.first == "default" || !(p.second === nothing || p.second == "" || p.second == String[]), Dict{String,Any}("name" => String(q.name), "label" => q.label, "default" => jsonable(q.default), "unit" => q.unit, "kind" => String(q.kind), "options" => q.options, "min" => finite(q.min), "max" => finite(q.max), "doc" => q.doc)) for q in dd.params]
     eq = try dd.equations(Inst("b", dd.title, dd, defaultparams(dd))) catch; String[] end
     return Dict{String,Any}("type" => dd.type, "title" => dd.title, "category" => dd.category, "doc" => dd.doc, "inputs" => f.([q for q in ins if !q.hidden]), "outputs" => f.([q for q in outs if !q.hidden]), "parameters" => prms, "equations" => eq, "provider" => dd.origin,
         "example" => Dict{String,Any}("op" => "add_block", "id" => replace(split(dd.type, '.')[end], r"[^A-Za-z0-9_]" => "_"), "type" => dd.type, "params" => Dict{String,Any}(String(q.name) => jsonable(q.default) for q in first([q for q in dd.params if q.kind in (:real, :vector, :string, :enum)], 2))))
@@ -141,7 +149,8 @@ function simulate_(s, a)
     names = isempty(asked) ? first([q.name for q in r.signals if !q.probe], 24) : asked
     d = Dict{String,Any}("run" => id, "status" => String(r.status), "message" => r.message, "signals" => summarise(r, names), "events" => [Dict{String,Any}("t" => q.t, "block" => q.block, "message" => q.message) for q in first(r.events, 12)], "eventCount" => length(r.events),
         "revision" => first(mathdigest(m), 12), "warnings" => r.warnings, "samples" => length(r.t), "note" => "Extremes are read from recorded samples. A finished run is no evidence that the model is right; use verify for limits.")
-    isempty(r.ledger) || (d["energy"] = Dict{String,Any}(k => r.ledger[k] for k in ("input", "served", "export", "loss", "storedChange", "unserved", "curtailed", "relativeResidual")))
+    isempty(r.ledger) || (d["energy"] = Dict{String,Any}(k => r.ledger[k] for k in ("input", "served", "export", "loss", "storedChange", "unserved", "curtailed", "relativeResidual"));
+        d["energy"]["flows"] = Dict{String,Any}(string(q["block"], ".", q["name"]) => q["energy"] for q in r.ledger["flows"] if q["role"] != "info"); d["energy"]["unit"] = "J")
     length(r.signals) > length(names) && isempty(asked) && (d["moreSignals"] = [q.name for q in r.signals if !(q.name in names)])
     return d
 end
@@ -206,10 +215,12 @@ function tune_(s, a)
     q["checks"] = [Dict{String,Any}("id" => c["id"], "status" => c["status"], "message" => c["message"]) for c in r["after"]["checks"]]
     r["holdout"] === nothing || (q["holdout"] = Dict{String,Any}("status" => r["holdout"]["status"], "summary" => r["holdout"]["summary"]))
     q["edits"] = [Dict{String,Any}("op" => "set", "param" => k, "value" => round(v; sigdigits=4)) for (k, v) in sort!(collect(r["set"]); by=first)]
-    q["next"] = "The model is unchanged. Apply \"edits\" if you want these values, then verify again: they are rounded."
+    q["next"] = r["status"] == "no-solution" ? "Read the notes. Widen the ranges and search again before you call the demands impossible." : "The model is unchanged. Apply \"edits\" if you want these values, then verify again: they are rounded."
     return q
 end
 function compare_(s, a)
+    haskey(a, "runs") || haskey(a, "models") || fail("missing-argument", "compare needs \"models\" (two paths) or \"runs\" (two run ids).")
+    length(get(a, "runs", get(a, "models", []))) == 2 || fail("bad-argument", "compare takes exactly two.")
     if haskey(a, "runs")
         x, y = getrun(s, a["runs"][1]), getrun(s, a["runs"][2])
         rows = Dict{String,Any}[]
@@ -248,8 +259,8 @@ const EDITSCHEMA = Dict{String,Any}("type" => "array", "minItems" => 1, "descrip
     "value" => Dict{String,Any}("description" => "new value; {\"value\": 20, \"unit\": \"ms\"} converts"), "from" => prop("string", "block.port"), "to" => prop("string", "block.port"), "replace" => prop("boolean", "replace the wire already there"), "at" => prop("array", "[x, y]"), "set" => Dict{String,Any}("description" => "run settings, or the experiment to store"), "description" => prop("string", "text"))))
 
 const TOOLS = [
-    Tool("guide", "Guide", "How to work with OpenDynamics. Read \"start\" once before anything else. Topics: start, edits, checks, blocks, units, studio, limits.", object(["topic" => prop("string", "the topic"; enum=["start", "edits", "checks", "blocks", "units", "studio", "limits"])]), false, (s, a) -> Dict{String,Any}("text" => guidetext(string(get(a, "topic", "start"))))),
-    Tool("find_blocks", "Find blocks", "Search the block library, or describe one block type in full: ports, parameters with units and defaults, equations and an example.", object(["query" => prop("string", "words to look for; leave out to list everything"), "type" => prop("string", "a block type to describe, for example control.discrete_pid")]), false, findblocks),
+    Tool("guide", "Guide", "How to work with OpenDynamics. Read \"start\" once before anything else. Topics: start, edits, checks, data, energy, shell, blocks, units, studio, limits.", object(["topic" => prop("string", "the topic"; enum=["start", "edits", "checks", "data", "energy", "shell", "blocks", "units", "studio", "limits"])]), false, (s, a) -> Dict{String,Any}("text" => guidetext(string(get(a, "topic", "start"))))),
+    Tool("find_blocks", "Find blocks", "Search the block library, or describe one block type in full: ports, parameters with units and defaults, equations and an example.", object(["query" => prop("string", "words to look for; leave out to list everything"), "type" => prop("string", "describe this block type in full, for example control.discrete_pid")]), false, findblocks),
     Tool("list_models", "List models", "List the models and experiment files in the workspace.", object([]), false, listmodels),
     Tool("read_model", "Read a model", "Show a model as a short text: blocks with the parameters that differ from the defaults, wires, checks and problems. `focus` limits a large model to one block and its neighbours.", object([MODELARG, "focus" => prop("string", "a block id"), "depth" => prop("integer", "how many wires away from the focus"; minimum=0), "format" => prop("string", "outline, or json for the complete document"; enum=["outline", "json"])], ["model"]), false, readmodel_),
     Tool("edit_model", "Edit a model file", "Apply edits to a model file, all or none, and report what changed and any problems. Blocks without a position are placed automatically. The previous version is kept as a .bak file.", object([MODELARG, "edits" => EDITSCHEMA, "create" => prop("boolean", "make the file if it does not exist"), "base_revision" => prop("string", "refuse if the model is no longer at this revision"), "dry_run" => prop("boolean", "show the outcome without saving")], ["model", "edits"]), true, editmodel),
@@ -265,10 +276,12 @@ const TOOLS = [
     Tool("proposal_status", "Status of proposals", "Whether proposals were accepted or rejected, with the reviewer's note.", object([]), false, (s, a) -> studiocall(s, "shared.proposals", Dict{String,Any}()))]
 const TOOLOF = Dict(t.name => t for t in TOOLS)
 
+argumentlist(t::Tool) = isempty(t.schema["properties"]) ? "none" : join((string(k, k in t.schema["required"] ? "" : "?") for k in sort!(collect(keys(t.schema["properties"])); by=k -> (!(k in t.schema["required"]), k))), ", ")
+
 "Check arguments against the schema of a tool, as far as is useful for a clear message."
 function checkarguments(t::Tool, a)
     ps = t.schema["properties"]
-    for k in keys(a); haskey(ps, k) || fail("bad-argument", "$(t.name) has no argument \"$k\"."; hint=(s = didyoumean(k, keys(ps)); isempty(s) ? "Arguments: $(join(sort!(collect(keys(ps))), ", "))." : s)); end
+    for k in keys(a); haskey(ps, k) || fail("bad-argument", "$(t.name) has no argument \"$k\"."; hint=(s = didyoumean(k, keys(ps)); (isempty(s) ? "" : s * " ") * "Arguments: $(argumentlist(t)).")); end
     for k in t.schema["required"]; haskey(a, k) || fail("missing-argument", "$(t.name) needs \"$k\": $(get(ps[k], "description", ""))"); end
     for (k, v) in a
         ty = get(ps[k], "type", nothing)
@@ -286,7 +299,7 @@ Run an operation. Problems of the request or the model come back as data, never 
 function calltool(s::Service, name::AbstractString, args)
     t = get(TOOLOF, String(name), nothing)
     try
-        t === nothing && fail("unknown-tool", "There is no operation \"$name\"."; hint=didyoumean(name, keys(TOOLOF)))
+        t === nothing && fail("unknown-tool", "There is no operation \"$name\"."; hint=(s = didyoumean(name, keys(TOOLOF)); (isempty(s) ? "" : s * " ") * "Operations: $(join((t.name for t in TOOLS), ", ")).$(name in ("describe", "blocks") ? " To describe a block type use find_blocks with \"type\"." : "")"))
         a = asdict(args)
         checkarguments(t, a)
         return true, Base.invokelatest(t.run, s, a)::Dict{String,Any}

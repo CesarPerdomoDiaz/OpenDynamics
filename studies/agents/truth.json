@@ -1,0 +1,39 @@
+{
+ "T1": {
+  "peak_current": 10.525530737757665,
+  "overshoot_percent": 6.450389554135794,
+  "min_speed_after_load": 58.81544871734214,
+  "settling_time": 2.5094999999999996
+ },
+ "T2": {
+  "peak_current": 10.525530737757665,
+  "overshoot_percent": 6.450389554135794,
+  "min_speed_after_load": 58.81544871734214,
+  "settling_time": 2.5094999999999996
+ },
+ "T4": {
+  "possible": false,
+  "store_change_kJ": -11.27000000000001,
+  "sustainable_load_kW": 1.2892020317876454
+ },
+ "T5": {
+  "voltage_at_900W": 46.0454076850486,
+  "critical_power_W": 1044.8979591836733,
+  "lowest_voltage": 40.19772155861884
+ },
+ "T6": {
+  "critical_sample_time": 0.7393362589381439
+ },
+ "T7": {
+  "period_s": 1123.100000000001,
+  "room_min": 19.15855927620332,
+  "room_max": 20.841440724144643,
+  "mean_power_W": 1499.9999999999986
+ },
+ "T8": {
+  "grid_import_kWh": 5.995000000004439,
+  "grid_export_kWh": 10.702789473686655,
+  "final_soc": 0.2,
+  "hours_at_lower_limit": 8.542042056079277
+ }
+}

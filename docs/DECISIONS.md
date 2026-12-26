@@ -23,3 +23,17 @@ Each entry says what was decided, why, and what would change it.
 **10. No proprietary libraries.** Intel MKL is optional in the solver packages, proprietary and 400 MB. It is switched off, and OpenBLAS is used.
 
 **11. The package is a relocatable folder, not a compiled image.** The application lives inside its own Julia depot, so compiled code stays valid wherever the folder is put. A system image would start faster but must be rebuilt for every change and processor type.
+
+**12. A check needs more margin than the solution has error.** Every check is run a second time with a hundredth of the tolerance, and it looks inside the solver's steps instead of at plot samples. The difference is its uncertainty. A margin smaller than that is reported as undecided. On 15 second-order systems with known overshoot the true error was inside the stated uncertainty every time. *Limit:* this covers the numerical solution, not the choice of equations.
+
+**13. Nothing passes by default.** A missing signal, a run that stopped, a window outside the run and an experiment without checks are all *invalid*. A misspelt field is an error, because a limit that is silently ignored would look like a pass.
+
+**14. Checks are tested by making mistakes.** `check_strength` applies typical modelling errors to a copy of the model and lists the ones the checks miss. This is mutation testing, an established method in software; the choice of mistakes is ours. A high score does not prove that the checks are complete.
+
+**15. People, scripts and agents share one set of operations.** The command line, the MCP server and the editor's shared session call the same functions, and the guide for agents is written from the same tables. There is no second language to learn or keep in step. The MCP layer is about 150 lines, so replacing it would cost little.
+
+**16. An agent proposes; the person decides.** The editor owns the open diagram. The agent has its own key, may call three methods, and loses access when the invitation ends. Proposals are typed edits against a known version. Edits to different things are combined, edits to the same thing are refused. A proposal that changes the checks is judged by the original ones.
+
+**17. Diagrams made without looking are laid out by the program.** An agent cannot see that two blocks overlap. In a published study of agents building Simulink models, experts rated layouts of otherwise good models as severely disordered ([SimuVerity](https://arxiv.org/abs/2610.02304)). New blocks therefore get a free place, and a new diagram is laid out as a whole.
+
+**18. Continuous delays are Padé approximations.** The engine keeps no history of the solution. The block says so, and the sampled delay is exact.

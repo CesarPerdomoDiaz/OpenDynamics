@@ -29,7 +29,6 @@ function resolveprofile(raw, unit, basedir)
     raw isa Profile && return raw
     raw isa Real && return Profile([0.0], [Float64(raw)])
     raw isa AbstractDict || throw(ArgumentError("expected a profile"))
-    k = isempty(unit) ? 1.0 : unitfactor(string(get(raw, "unit", unit)), unit)
     interp = Symbol(get(raw, "interp", "zoh"))
     period = Float64(get(raw, "period", 0))
     if haskey(raw, "path")
@@ -42,10 +41,11 @@ function resolveprofile(raw, unit, basedir)
         want = get(raw, "sha256", nothing)
         got = bytes2hex(sha256(bytes))
         want === nothing || want == got || throw(ArgumentError("profile $rel changed since the model was saved (digest mismatch)"))
-        pr = readprofile(String(bytes); column=get(raw, "column", nothing))
+        pr = readprofile(String(bytes); column=get(raw, "column", nothing), unit=get(raw, "unit", nothing), kind=get(raw, "kind", nothing), sign=get(raw, "sign", nothing), missing_policy=get(raw, "missing", nothing), timezone=get(raw, "timezone", nothing), interp=get(raw, "interp", nothing))
         return Profile(pr.t, pr.v .* unitfactor(pr.unit, isempty(unit) ? pr.unit : unit); interp=pr.interp, period, source=rel, unit=isempty(unit) ? pr.unit : unit)
     end
     (haskey(raw, "t") && haskey(raw, "v")) || throw(ArgumentError("a profile needs \"t\" and \"v\", or \"path\""))
+    k = isempty(unit) ? 1.0 : unitfactor(string(get(raw, "unit", unit)), unit)
     return Profile(Float64[tofloat(e) for e in raw["t"]], Float64[tofloat(e) for e in raw["v"]] .* k; interp, period, unit=isempty(unit) ? string(get(raw, "unit", "")) : unit)
 end
 
@@ -122,7 +122,15 @@ struct ProfileData
     notes::Vector{String}
 end
 
-parsetime(s) = (x = tryparse(Float64, s); x !== nothing && return x; parsestamp(s))
+const CLOCKTIME = r"^(\d{1,2}):([0-5]\d)(?::([0-5]\d(?:\.\d+)?))?$"
+"Seconds, a time of day such as 07:45 (24:00 is allowed), or a date and time."
+function parsetime(s)
+    x = tryparse(Float64, s)
+    x === nothing || return x
+    m = match(CLOCKTIME, strip(s))
+    m === nothing && return parsestamp(s)
+    return 3600parse(Int, m[1]) + 60parse(Int, m[2]) + (m[3] === nothing ? 0.0 : parse(Float64, m[3]))
+end
 function parsestamp(s)
     str = strip(s)
     off = 0.0
@@ -176,7 +184,7 @@ function readprofile(text::AbstractString; column=nothing, unit=nothing, sign=no
     miss in ("error", "hold", "zero") || throw(ArgumentError("missing must be error, hold or zero"))
     notes = String[]
     ts, vs = Float64[], Float64[]
-    textual = tryparse(Float64, rows[2][1]) === nothing
+    textual = tryparse(Float64, rows[2][1]) === nothing && !occursin(CLOCKTIME, rows[2][1])      # a time of day has no date to be ambiguous about
     if textual && !occursin(r"(Z|[+-]\d{2}:?\d{2})$", rows[2][1]) && !(tz in ("UTC", "utc"))
         throw(ArgumentError("timestamps carry no UTC offset, so daylight-saving changes are ambiguous; add offsets or declare \"# timezone: UTC\""))
     end

@@ -42,6 +42,11 @@ Add --json to any command of the first two groups for a machine-readable result 
 Exit status: 0 done or passed, 1 the model cannot run or the request failed, 2 wrong usage, 3 a check failed,
 4 a check is inconclusive or invalid."""
 
+# Options each command understands. Any other is refused: an ignored --dry-run would write a file.
+const OPTIONS = Dict("run" => ["--set", "--stop", "--csv", "--quiet", "--signals"], "check" => String[], "verify" => ["--detail"], "strength" => String[], "explain" => String[], "sweep" => ["--over"],
+    "tune" => ["--range", "--minimize", "--maximize", "--evaluations", "--seed"], "batch" => String[], "lock" => String[], "blocks" => String[], "describe" => String[], "show" => ["--focus"],
+    "edit" => ["--create", "--dry-run", "--base"], "diff" => String[], "equations" => String[], "arrange" => String[], "export" => ["--force"], "migrate" => String[], "bundle" => String[], "unbundle" => String[],
+    "opsd" => ["--column", "--from", "--days"], "plugin" => String[], "mcp" => ["--workspace", "--read-only"], "call" => String[], "guide" => ["--all"], "version" => String[], "help" => String[])
 const VERDICTCODE = Dict("passed" => 0, "failed" => 3, "inconclusive" => 4, "invalid" => 4, "cancelled" => 1)
 
 readarg(x) = x == "-" ? read(stdin, String) : isfile(x) ? read(x, String) : throw(ArgumentError("no such file: $x"))
@@ -73,6 +78,13 @@ function main(args::Vector{String}; out::IO=stdout, err::IO=stderr)
                 push!(plain, a)
             end
             i += 1
+        end
+        known = get(OPTIONS, !haskey(OPTIONS, cmd) && haskey(TOOLOF, cmd) ? "call" : cmd, nothing)
+        if known !== nothing
+            for (k, _) in options
+                k in known || k in ("--json", "--help") || throw(ArgumentError("$cmd does not know the option $k. $(isempty(known) ? "It has none" : "It knows $(join(known, ", "))").$(k == "--dry-run" ? " For an operation write \"dry_run\": true among its arguments." : "")"))
+            end
+            any(q -> q.first == "--help", options) && return (println(out, USAGE); 0)
         end
         cmd == "plugin" || loadplugins!()
         return Base.invokelatest(command, cmd, plain, options, json, out, err)
@@ -112,7 +124,7 @@ function command(cmd, plain, options, json, out, err)
 
     if cmd == "run"
         need(1, "model")
-        m = loadmodel(plain[1])
+        m = loadmodel(modelfile(plain[1]))
         for a in all_("--set"); k, v = pairarg(a); m = withparams(m, Dict{String,Any}(String(k) => scalararg(v))); end
         opt("--stop") === nothing || (m.experiment["tStop"] = parse(Float64, opt("--stop")))
         r = simulate(m)
@@ -129,7 +141,7 @@ function command(cmd, plain, options, json, out, err)
         return r.status === :success ? 0 : 1
     elseif cmd == "check"
         need(1, "model")
-        ds = check(loadmodel(plain[1]))
+        ds = check(loadmodel(modelfile(plain[1])))
         if json
             println(out, mcpjson(Dict{String,Any}("ok" => true, "command" => cmd, "result" => Dict{String,Any}("ready" => !haserrors(ds), "problems" => diagnosticsof(ds)))))
         else
@@ -178,7 +190,7 @@ function command(cmd, plain, options, json, out, err)
     elseif cmd == "lock"
         need(3, "model, experiment and blocks")
         e = parsejson(read(plain[2], String)); parseexperiment(e)
-        m = loadmodel(plain[1])
+        m = loadmodel(modelfile(plain[1]))
         foreach(b -> blockat(m, b), plain[3:end])
         e["protected"] = protectdigests(m, plain[3:end])
         atomicwrite(plain[2], canonical(e))
@@ -219,26 +231,26 @@ function command(cmd, plain, options, json, out, err)
         end
     elseif cmd == "equations"
         need(1, "model")
-        ls = [l["code"] for l in readablecode(compile(loadmodel(plain[1]); native=false))["lines"]]
+        ls = [l["code"] for l in readablecode(compile(loadmodel(modelfile(plain[1])); native=false))["lines"]]
         json ? println(out, mcpjson(Dict{String,Any}("ok" => true, "command" => cmd, "result" => ls))) : foreach(l -> println(out, l), ls)
         return 0
     elseif cmd == "arrange"
         need(1, "model")
-        savemodel(plain[1], arrange!(loadmodel(plain[1])))
+        savemodel(modelfile(plain[1]), arrange!(loadmodel(modelfile(plain[1]))))
         return 0
     elseif cmd == "export"
         need(2)
         ispath(plain[2]) && !has("--force") && throw(ArgumentError("$(plain[2]) already exists; add --force to replace it"))
-        write(plain[2], exportjulia(loadmodel(plain[1])))
+        write(plain[2], exportjulia(loadmodel(modelfile(plain[1]))))
         return 0
     elseif cmd == "migrate"
         need(2)
         ispath(plain[2]) && throw(ArgumentError("$(plain[2]) already exists"))
-        savemodel(plain[2], loadmodel(plain[1]))
+        savemodel(plain[2], loadmodel(modelfile(plain[1])))
         return 0
     elseif cmd == "bundle"
         need(2)
-        println(out, writebundle(plain[2], loadmodel(plain[1]))["path"])
+        println(out, writebundle(plain[2], loadmodel(modelfile(plain[1])))["path"])
         return 0
     elseif cmd == "unbundle"
         need(2)
@@ -273,7 +285,7 @@ function command(cmd, plain, options, json, out, err)
         mcpserve(s; input=stdin, output=out)
         return 0
     elseif cmd == "call"
-        isempty(plain) && (foreach(t -> println(out, rpad(t.name, 18), t.doc), TOOLS); return 0)
+        isempty(plain) && (foreach(t -> println(out, t.name, " {", argumentlist(t), "}\n    ", t.doc), TOOLS); return 0)
         ok, r = calltool(Service(pwd()), plain[1], length(plain) > 1 ? parsejson(plain[2] == "-" || isfile(plain[2]) ? readarg(plain[2]) : plain[2]) : Dict{String,Any}())
         println(out, mcpjson(Dict{String,Any}("ok" => ok, "command" => plain[1], (ok ? "result" : "error") => r)))
         return ok ? 0 : 1
@@ -285,9 +297,15 @@ function command(cmd, plain, options, json, out, err)
         json ? println(out, mcpjson(Dict{String,Any}("ok" => true, "command" => cmd, "result" => v))) : foreach(((k, q),) -> println(out, k, " ", q), sort!(collect(v)))
         return 0
     end
-    println(out, USAGE)
-    return cmd in ("help", "--help", "-h") ? 0 : 2
+    cmd in ("help", "--help", "-h") && (println(out, USAGE); return 0)
+    # the operations of `call` also work as commands of their own
+    haskey(TOOLOF, cmd) && return command("call", [cmd; plain], options, json, out, err)
+    names = [m[1] for m in eachmatch(r"(?:^  |\| )([a-z]+) "m, USAGE)]
+    s = didyoumean(cmd, names)
+    throw(ArgumentError("there is no command $cmd. $(isempty(s) ? "" : s * " ")`opendynamics help` lists them."))
 end
+"A model may be named without its ending, as the operations do."
+modelfile(p) = isfile(p) || !isfile(p * ".od.json") ? p : p * ".od.json"
 # commands name files relative to the current folder, wherever that is
 relativemodel(p) = isabspath(p) ? relpath(p, pwd()) : p
 

@@ -84,7 +84,7 @@ function edit!(m::Model, op, e, stop, strict)
     if op == "add_block"
         id, type = string(e["id"]), string(e["type"])
         dd = blockdef(type)
-        dd === nothing && stop("there is no block type \"$type\"."; hint=(s = didyoumean(type, keys(REGISTRY)); isempty(s) ? didyoumean(split(type, '.')[end], keys(REGISTRY)) : s))
+        dd === nothing && stop("there is no block type \"$type\"."; hint=likelyblocks(type))
         haskey(e, "at") && !(e["at"] isa AbstractVector && length(e["at"]) == 2) && stop("\"at\" must be [x, y].")
         prms = asdict(get(e, "params", nothing))
         b = add_block!(m, id, type; name=haskey(e, "name") ? string(e["name"]) : freshname(m, id, dd.title), at=get(e, "at", nothing))

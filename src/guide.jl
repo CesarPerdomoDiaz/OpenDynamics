@@ -32,6 +32,8 @@ A complete first model, built with one call of edit_model:
 
 Then verify {"model": "loop"}.
 
+In a terminal the same call is `opendynamics call edit_model file.json`, or `-` instead of the file name to read it from standard input. The topic "shell" lists shorter commands. Other topics: "data" for measured data and profiles, "energy" for storage and dispatch over hours or days, "checks" for every kind of check.
+
 Rules that save time
 - Signals and parameters are written block.port and block.parameter. Inside a subsystem: sub/block.port.
 - An input takes one wire. Use a Sum block to add signals.
@@ -57,10 +59,13 @@ Each check has "id", "kind" and the fields of its kind. Optional in all: "from" 
 Other parts of an experiment
 - "run": run settings used for every scenario, for example {"tStop": 20}.
 - "scenarios": [{"id": "heavy", "set": {"motor.J": 0.02}}, ...]. All checks must hold in all of them. Without it there is one, "nominal".
+- A parameter belongs either in scenarios or in "vary", not in both.
 - "vary": {"motor.R": {"relative": 0.2}, "load.final": {"min": 0, "max": 0.1}} adds the corners of these ranges around each scenario, and "samples": 50 adds random points. "seed" makes them repeatable.
 - "tunable": {"pi.Kp": [0.01, 10]}: the only parameters tune may change. verify refuses values outside.
 - "objective": {"minimize": "settle"}: which check tune makes best while all pass.
 - "protected": blocks that must stay as they were. Written by the instructor's tools, not by hand.
+
+Times are times of the simulation, not since a step. "Within 3 s after the reference changes at 0.5 s" means "from": 0.5 with "limit": 3 in a settling check, or a window from 3.5 s in a between check. The simplest way to demand a settled value is settling with "from" at the moment of the change.
 
 Choosing checks that mean something
 - Give a lower and an upper bound where both matter. A limit far from the real value shows nothing.
@@ -69,6 +74,62 @@ Choosing checks that mean something
 - For models with energy flows add energy_balance, and compare designs at equal final stored energy.
 """,
 "blocks" => () -> "# Blocks\n\n" * join(("**$c**\n" * join(("- $(dd.type): $(dd.title). $(first(split(dd.doc, ". ")))" for dd in sort!([dd for dd in values(REGISTRY) if dd.category == c]; by=dd -> dd.type)), "\n") for c in sort!(unique(dd.category for dd in values(REGISTRY)))), "\n\n") * "\n",
+"data" => () -> """
+# Data and profiles
+
+Blocks that play back data (control.profile, and the power, price and weather inputs of microgrid blocks) take an object:
+
+- Typed in: {"t": [0, 3600, 7200], "v": [500, 1300, 900]}, times in seconds. Values are held until the next time. Add "interp": "linear" for straight lines, "period": 86400 to repeat, "unit": "kW" to convert.
+- From a CSV file next to the model: {"path": "meters.csv", "column": "load_kWh"}. The first column is the time: seconds, a time of day such as 07:45, or a date and time with its UTC offset.
+
+Options for a file, in the object or as lines "# key: value" at the top of the file:
+- "unit": the unit of the column, W unless stated.
+- "kind": "cumulative" for meter readings. Differences between readings become the power of each interval, so the energy is exact. "power" (the default) is for average power per interval.
+- "sign": "negative" to reverse, "missing": "hold" or "zero" to fill gaps (an error unless stated), "timezone": "UTC" for dates without an offset.
+
+A meter reading that falls, a repeated time or a missing value is reported, never repaired silently.
+
+Example, a load metered in kWh:
+{"op": "add_block", "id": "load", "type": "microgrid.load", "params": {"profile": {"path": "meters.csv", "column": "load_meter_kWh", "unit": "kWh", "kind": "cumulative"}}}
+""",
+"energy" => () -> """
+# Energy over hours and days
+
+For storage, tariffs and self-consumption use the energy level: set the run setting "mode" to "dispatch" and "dispatchInterval" to the length of an interval in seconds. Each interval balances energy exactly and there are no voltages or controllers to tune. For bus voltages and currents over seconds use the default mode "dynamic".
+
+A house with PV, battery and grid, complete:
+
+{"model": "house", "create": true, "edits": [
+  {"op": "add_block", "id": "bus", "type": "microgrid.bus"},
+  {"op": "add_block", "id": "load", "type": "microgrid.load", "params": {"sheddable": 0, "profile": {"t": [0, 25200, 64800], "v": [400, 900, 2200]}}},
+  {"op": "add_block", "id": "pv", "type": "microgrid.pv", "params": {"profile": {"t": [0, 28800, 61200], "v": [0, 2500, 0]}}},
+  {"op": "add_block", "id": "bat", "type": "microgrid.store", "params": {"energy": 5, "soc0": 0.5, "socmin": 0.2, "socmax": 0.9, "etac": 0.95, "etad": 0.95, "Pmax": 2000}},
+  {"op": "add_block", "id": "grid", "type": "microgrid.grid", "params": {"importmax": 10000, "exportmax": 10000}},
+  {"op": "add_block", "id": "ems", "type": "microgrid.ems", "params": {"policy": "rule"}},
+  {"op": "connect", "from": "load.bus", "to": "bus.bus"}, {"op": "connect", "from": "pv.bus", "to": "bus.bus"}, {"op": "connect", "from": "bat.bus", "to": "bus.bus"},
+  {"op": "connect", "from": "grid.bus", "to": "bus.bus"}, {"op": "connect", "from": "ems.bus", "to": "bus.bus"},
+  {"op": "settings", "set": {"mode": "dispatch", "dispatchInterval": 900, "tStop": 86400}}]}
+
+- "rule" charges from any surplus and discharges for any deficit as far as the battery can, and uses the grid for the rest. "predictive" plans ahead with a forecast and prices.
+- simulate returns the energy of the whole run under "energy", in joules: "input" is generation plus import, "export", "served", "loss", "storedChange", "unserved", "curtailed". "flows" there lists each device, for example the import of the grid.
+- Generators and loads give power in W at the bus. Storage limits, taper and response time that belong to the dynamic level are ignored here.
+- Compare designs at equal stored energy at the end, or state the difference.
+""",
+"shell" => () -> """
+# In a terminal
+
+A model is named with or without its ending: `loop` means loop.od.json in the current folder.
+
+- opendynamics call: list the operations with their arguments. `opendynamics call verify '{"model": "loop"}'` runs one.
+- opendynamics blocks WORDS: search. opendynamics describe TYPE: ports, parameters with units and defaults, equations.
+- opendynamics edit MODEL edits.json --create: apply a list of edits. `-` reads them from standard input, --dry-run only shows the outcome.
+- opendynamics show MODEL, check MODEL, equations MODEL
+- opendynamics run MODEL --set gain.K=4 --stop 20 --csv out.csv --signals plant.y
+- opendynamics verify MODEL, strength MODEL, explain MODEL CHECK, sweep MODEL --over gain.K=1,2,4, tune MODEL --range gain.K=0.1,10
+
+Add --json for one JSON document on standard output. Exit status: 0 done or passed, 1 the request or the model failed, 2 wrong usage, 3 a check failed, 4 undecided or invalid.
+Each start takes a few seconds. For many calls connect to the MCP server (opendynamics mcp), which answers in milliseconds.
+""",
 "units" => () -> "# Units\n\nA plain number is in the unit the block declares. {\"value\": 20, \"unit\": \"ms\"} is converted. Wires between different units of the same quantity need a control.convert block; different quantities are refused.\n\n" *
     join(("- $(isempty(d) ? "plain numbers" : d): $(join(sort!([k for (k, v) in UNIT_TABLE if v[1] == d && !isempty(k)]), ", "))" for d in sort!(unique(first.(values(UNIT_TABLE))))), "\n") * "\n",
 "studio" => () -> """
@@ -90,7 +151,8 @@ You cannot change it directly. propose_change offers edits with a reason. The pe
 - phase_margin and gain_margin need a continuous model. stable also works for sampled models.
 - The energy-dispatch level has no dynamics: do not judge voltages or currents with it.
 - Files outside the workspace cannot be read. Nothing here uses the network.
+- An equilibrium that exists need not be stable. Ask for stability with a "stable" check instead of deriving it by hand; a sweep over the parameter shows where it is lost.
 """)
 guidetext(topic) = haskey(GUIDE, topic) ? Base.invokelatest(GUIDE[topic]) : fail("unknown-topic", "There is no topic \"$topic\"."; hint="Topics: $(join(sort!(collect(keys(GUIDE))), ", ")).")
 "All topics as one document, checked in as docs/AGENTS.md."
-guidedocument() = "<!-- Written by `opendynamics guide --all`. Change src/guide.jl instead. -->\n" * join((guidetext(t) for t in ("start", "edits", "checks", "studio", "units", "limits", "blocks")), "\n")
+guidedocument() = "<!-- Written by `opendynamics guide --all`. Change src/guide.jl instead. -->\n" * join((guidetext(t) for t in ("start", "edits", "checks", "data", "energy", "shell", "studio", "units", "limits", "blocks")), "\n")

@@ -100,6 +100,10 @@ function parseexperiment(doc)
         q = asdict(r)
         haskey(q, "relative") || (haskey(q, "min") && haskey(q, "max")) || experimenterror("The variation of \"$k\" needs \"relative\", or \"min\" and \"max\".")
     end
+    # A scenario that sets a parameter which is also varied would silently widen the range: 30 % of a value already 30 % higher.
+    for s in scen, k in keys(s["set"])
+        haskey(d["vary"], k) && experimenterror("\"$k\" is set by scenario \"$(s["id"])\" and also varied, so its range would be applied twice."; hint="Leave it to \"vary\", which includes the extremes, or list the values as scenarios.")
+    end
     n = get(d, "samples", 0)
     n isa Integer && 0 <= n <= 100_000 || experimenterror("\"samples\" must be a whole number up to 100000.")
     return d

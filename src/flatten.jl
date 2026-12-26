@@ -324,7 +324,8 @@ function buildcircuits!(flat::Flat, netlist)
         end
         msg = checkcircuit(inst)
         msg === nothing || push!(flat.diags, Diagnostic(:error, "singular-circuit", msg; block=parts[1].path, related=[i.path for i in parts],
-            hint="Look for ideal voltage sources or capacitors in a closed loop, or inductors and current sources feeding the same node. Add a small series or parallel resistance."))
+            hint="Look for ideal voltage sources or capacitors in a closed loop, or inductors and current sources feeding the same node. Add a small series or parallel resistance." *
+                 (any(i -> i.def.traits[:element] === :voltmeter, parts) ? " A voltage sensor carries no current: connect it across an element, never in line with one." : "")))
     end
     sort!(flat.insts; by=i -> i.path)
 end

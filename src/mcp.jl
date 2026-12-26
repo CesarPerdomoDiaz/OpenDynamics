@@ -42,7 +42,7 @@ function mcpreply(s::Service, q)
         text = ok && haskey(r, "text") ? r["text"] : mcpjson(r)
         return done(Dict{String,Any}("content" => [Dict{String,Any}("type" => "text", "text" => text)], "structuredContent" => r, "isError" => !ok))
     elseif method == "resources/list"
-        return done(Dict{String,Any}("resources" => [Dict{String,Any}("uri" => "opendynamics://guide/$t", "name" => "guide-$t", "title" => "Guide: $t", "mimeType" => "text/markdown") for t in ("start", "edits", "checks", "blocks", "units", "studio", "limits")]); cache=true)
+        return done(Dict{String,Any}("resources" => [Dict{String,Any}("uri" => "opendynamics://guide/$t", "name" => "guide-$t", "title" => "Guide: $t", "mimeType" => "text/markdown") for t in ("start", "edits", "checks", "data", "energy", "shell", "blocks", "units", "studio", "limits")]); cache=true)
     elseif method == "resources/templates/list"
         return done(Dict{String,Any}("resourceTemplates" => []); cache=true)
     elseif method == "resources/read"

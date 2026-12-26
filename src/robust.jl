@@ -295,9 +295,14 @@ function tune(m::Model, e; evaluations::Int=600, seed::Int=1, holdout::Int=20, c
     edge = [ks[i] for i in eachindex(ks) if bestz[i] < 1e-3 || bestz[i] > 1 - 1e-3]
     ok = after["status"] == "passed" && (held === nothing || held["status"] == "passed")
     notes = String[]
-    isempty(edge) || push!(notes, "$(join(edge, ", ")) ended at the edge of the permitted range; a wider range might do better.")
+    if after["status"] != "passed"
+        push!(notes, "No values were found that pass every check. This is no proof that none exist." * (isempty(edge) ? " Try more evaluations or another seed, and question each demand: does its time window start where it should?" : " $(join(edge, ", ")) ended at the edge of the permitted range: widen it and search again before concluding anything."))
+        push!(notes, "Closest result: " * join((c["message"] for c in after["checks"] if c["status"] != "passed"), " "))
+    elseif !isempty(edge)
+        push!(notes, "$(join(edge, ", ")) ended at the edge of the permitted range; a wider range might do better.")
+    end
     held === nothing && push!(notes, "The experiment states no variation (\"vary\"), so the result was judged only on the scenarios it was tuned for.")
-    held !== nothing && held["status"] != "passed" && push!(notes, "The tuned settings do not pass all $holdout variations kept back from the search: $(held["counterexample"] === nothing ? held["summary"] : held["counterexample"]["message"])")
+    held !== nothing && after["status"] == "passed" && held["status"] != "passed" && push!(notes, "The tuned settings do not pass all $holdout variations kept back from the search: $(held["counterexample"] === nothing ? held["summary"] : held["counterexample"]["message"])")
     isempty(outside) || push!(notes, "$(join(outside, ", ")) started outside the permitted range.")
     return Dict{String,Any}("status" => cancel[] ? "cancelled" : ok ? "passed" : after["status"] == "passed" ? "not-robust" : "no-solution", "set" => best, "start" => Dict{String,Any}(ks[i] => start[i] for i in eachindex(ks)),
         "objective" => j == 0 ? "largest smallest margin" : (dir > 0 ? "smallest " : "largest ") * e["checks"][j]["id"], "valueBefore" => value(before), "valueAfter" => value(after), "before" => before, "after" => after, "holdout" => held,
