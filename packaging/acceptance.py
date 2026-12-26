@@ -1,0 +1,52 @@
+# Writes docs/ACCEPTANCE.md and docs/validation/evidence.json from the results of the last test runs.
+#   python packaging/acceptance.py
+# Nothing here is typed in by hand except the requirement texts: a missing result shows as "not run".
+import json, pathlib, subprocess
+ROOT = pathlib.Path(__file__).resolve().parent.parent; EV = ROOT / "build" / "evidence"
+CASES = [
+    ("G01", "Build the first loop in the editor, undo, save, reopen, run in the command line and as exported Julia", "G01", "test/, browser"), ("G02", "Invalid models are explained at the block before running", "G02", ""),
+    ("G03", "Subsystems, extensions, migration, interrupted save, cancellation, crash", "G03", ""), ("C01", "First loop, y(t) = 2(1 − e^−3t)/3", None, ""), ("C02", "Gain 4: final value 0.8, no rebuild", None, ""),
+    ("C03", "Sampled integrator, x[k] = 1 − 0.9^k", None, ""), ("C04", "Two clocks, 51 and 21 ticks", None, ""), ("C05", "Motor against a matrix exponential", None, ""), ("C06", "Saturating PI with anti-windup", None, ""),
+    ("C07", "Bode, LQR, uncontrollable case", None, ""), ("P01", "RC circuit", None, ""), ("P02", "Stiff solver", None, ""), ("M01", "Store efficiencies", None, ""), ("M02", "Cumulative meter readings", None, ""), ("M03", "Lossless wind cycle", None, ""),
+    ("M04", "Shortage: import cap and unserved energy", None, ""), ("M05", "Bus energy", None, ""), ("M06", "Supercapacitor cell", None, ""), ("M07", "Reversible drive, both directions", None, ""), ("M08", "Two-slot optimal dispatch", None, ""),
+    ("M09", "Ten dynamic cycles under refinement", None, ""), ("levels", "Dispatch and dynamic models agree where both apply", None, ""), ("X01", "Random linear networks", None, ""), ("X02", "Random direct loops are found", None, ""), ("X03", "5,000 switches", None, ""),
+    ("X04", "Error follows the tolerance", None, ""), ("X05", "Order of the fixed-step solver", None, ""), ("X06", "Runs end exactly at the stop time", None, ""), ("FIX", "Checked-in fixtures and exported scripts", None, "")]
+SUITES = {"engine": ("engine.txt", "julia --project=. test/runtests.jl"), "predictive": ("predictive.txt", "julia --project=bridge test/runtests.jl predictive stiff"), "extended": ("extended.txt", "julia --project=. test/runtests.jl extended")}
+def num(x): return "0" if x == 0 else f"{x:.3g}"
+rec = {}
+for f in EV.glob("*.json"):
+    d = json.loads(f.read_text(encoding="utf8"))
+    if isinstance(d, list) and d and "id" in d[0]: rec[f.stem] = d
+browser = []
+def walk(s, file):
+    for t in s.get("specs", []): browser.append({"file": file, "title": t["title"], "pass": t["ok"]})
+    for q in s.get("suites", []): walk(q, file)
+for f in EV.glob("*.json"):
+    d = json.loads(f.read_text(encoding="utf8"))
+    if isinstance(d, dict) and "suites" in d and f.stem != "e2e": walk(d, f.stem)
+rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+L = ["# Acceptance matrix", "", f"Written by `packaging/acceptance.py` from the test results of revision {rev}. Requirements are those of section 8 of the [development plan](DEVELOPMENT_PLAN.md). Raw values are in [validation/evidence.json](validation/evidence.json).", "",
+     "All cases are synthetic. They show that the software solves the stated equations, not that a model matches a real machine.", "", "## Suites", "", "| Suite | Command | Result |", "|---|---|---|"]
+for n, (log, cmd) in SUITES.items():
+    p = ROOT / "build" / log; line = next((x for x in p.read_text(encoding="utf8", errors="replace").splitlines() if x.startswith("OpenDynamics ")), "") if p.exists() else ""
+    c = line.split("|")[1].split() if "|" in line else []
+    hd = next((x for x in p.read_text(encoding="utf8", errors="replace").splitlines() if x.startswith("Test Summary")), "") if p.exists() else ""
+    ok = "Fail" not in hd and "Error" not in hd
+    L.append(f"| {n} | `{cmd}` | " + (f"{'pass' if ok else '**FAIL**'}, {c[0]} of {c[1]} checks |" if len(c) > 1 else "not run |"))
+L.append(f"| browser | `node e2e/all.mjs` in `studio` | {'pass' if browser and all(b['pass'] for b in browser) else '**FAIL**' if browser else 'not run'}, {sum(b['pass'] for b in browser)} of {len(browser)} tests |")
+pk = EV / "package.json"; pack = json.loads(pk.read_text(encoding="utf8")) if pk.exists() else []
+L.append(f"| clean install, Windows | `node e2e/package.mjs <folder>` in `studio` | {('pass' if all(q['pass'] for q in pack) else '**FAIL**') + f', {sum(q['pass'] for q in pack)} of {len(pack)} checks' if pack else 'not run'} |")
+L += ["", "## Required cases", "", "| ID | Requirement | Check | Measured | Limit | |", "|---|---|---|---:|---:|---|"]
+for i, what, gui, _ in CASES:
+    rows = [(e["check"], num(e["value"]), num(e["limit"]), e["pass"]) for e in rec.get(i, [])]
+    rows += [("browser: " + b["title"].split(": ", 1)[-1], "", "", b["pass"]) for b in browser if gui and gui in b["title"].split(":")[0]]
+    if not rows: L.append(f"| {i} | {what} | | | | not run |")
+    for k, (c, v, lim, ok) in enumerate(rows): L.append(f"| {i if k == 0 else ''} | {what if k == 0 else ''} | {c.replace('|', '¦')} | {v} | {lim} | {'pass' if ok else '**FAIL**'} |")
+L += ["", "Checks of exact counts, messages and files (ticks, diagnostic codes, migration, atomic save) have no single number. They are part of the suites above.", "", "## Clean install", "", "An empty user profile, a folder name with spaces and accents, no Julia, Node or Git on the path, and all outside addresses blocked by a dead proxy.", "", "| Check | Detail | |", "|---|---|---|"]
+L += [f"| {q['name']} | {q['detail'].splitlines()[0][:90].replace('|', '¦') if q['detail'] else ''} | {'pass' if q['pass'] else '**FAIL**'} |" for q in pack] or ["| | | not run |"]
+L += ["", "## Platforms", "", "| Platform | Status |", "|---|---|", "| Windows 11, x86-64 | Tested as listed above |", "| Linux | **Not tested.** Launcher and packaging script are written; no Linux system was available |", "| macOS | **Not tested.** |", ""]
+(ROOT / "docs" / "validation").mkdir(exist_ok=True)
+(ROOT / "docs" / "validation" / "evidence.json").write_text(json.dumps({"revision": rev, "measured": rec, "browser": browser, "cleanInstall": pack}, indent=1, ensure_ascii=False), encoding="utf8", newline="\n")
+(ROOT / "docs" / "ACCEPTANCE.md").write_text("\n".join(L), encoding="utf8", newline="\n")
+bad = [x for x in L if "FAIL" in x or "not run" in x]
+print(len(L), "lines;", "problems:" if bad else "no failure and nothing missing"); print("\n".join(bad))

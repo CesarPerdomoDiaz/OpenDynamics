@@ -1,0 +1,68 @@
+{
+  "blocks": {
+    "fast": {
+      "name": "fast",
+      "params": {
+        "Ts": { "unit": "ms", "value": 20 },
+        "x0": 0
+      },
+      "type": "control.unit_delay",
+      "version": 1
+    },
+    "scope": {
+      "name": "scope",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "slow": {
+      "name": "slow",
+      "params": {
+        "Ts": { "unit": "ms", "value": 50 },
+        "x0": 0
+      },
+      "type": "control.unit_delay",
+      "version": 1
+    },
+    "src": {
+      "name": "src",
+      "params": { "time": 0.1 },
+      "type": "control.step",
+      "version": 1
+    }
+  },
+  "description": "",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.02,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 1
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "two-clocks",
+  "layout": {},
+  "name": "Two clocks",
+  "wires": {
+    "fast-y--scope-u1": {
+      "from": { "block": "fast", "port": "y" },
+      "to": { "block": "scope", "port": "u1" }
+    },
+    "slow-y--scope-u2": {
+      "from": { "block": "slow", "port": "y" },
+      "to": { "block": "scope", "port": "u2" }
+    },
+    "src-y--fast-u": {
+      "from": { "block": "src", "port": "y" },
+      "to": { "block": "fast", "port": "u" }
+    },
+    "src-y--slow-u": {
+      "from": { "block": "src", "port": "y" },
+      "to": { "block": "slow", "port": "u" }
+    }
+  }
+}

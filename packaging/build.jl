@@ -40,12 +40,17 @@ Sys.ARCH === :x86_64 && (env["JULIA_CPU_TARGET"] = "generic;haswell,-rdrnd,clone
 
 step("packages")
 run(setenv(`$exe --startup-file=no --project=$(joinpath(APP, "bridge")) -e "using Pkg; Pkg.instantiate(; allow_autoprecomp=false)"`, env))
-# Intel MKL is switched off in bridge/LocalPreferences.toml; its files are proprietary and not shipped.
-for a in readdir(joinpath(DEPOT, "artifacts"); join=true)
-    isdir(a) && any(f -> occursin(r"^(lib)?mkl_|^(lib)?iomp5"i, f), [f for (_, _, fs) in walkdir(a) for f in fs]) && rm(a; recursive=true)
+# Intel MKL and its OpenMP library are proprietary, 470 MB, and switched off in bridge/LocalPreferences.toml.
+# Compiling the packages that could use them fetches them again, so they are removed afterwards as well.
+function removeintel()
+    for a in readdir(joinpath(DEPOT, "artifacts"); join=true)
+        isdir(a) && any(f -> occursin(r"^(lib)?(mkl_|iomp5)"i, f), [f for (_, _, fs) in walkdir(a) for f in fs]) && rm(a; recursive=true)
+    end
 end
+removeintel()
 step("compiling")
 run(setenv(`$exe --startup-file=no --project=$(joinpath(APP, "bridge")) -e "using Pkg; Pkg.precompile()"`, env))
+removeintel()
 for d in ("registries", "logs", "clones", "scratchspaces"); rm(joinpath(DEPOT, d); recursive=true, force=true); end
 
 step("licences")
@@ -61,6 +66,11 @@ rows, texts = Tuple{String,String,String,String}[], joinpath(OUT, "licenses")
 mkpath(texts)
 function note(group, name, version, dir)
     kind, s = licence(dir)
+    pkg = joinpath(dir, "package.json")            # some npm packages state their licence only here
+    if isempty(kind) && isfile(pkg)
+        q = match(r"\"license\"\s*:\s*\"([^\"]+)\"", read(pkg, String))
+        q === nothing || (kind = q[1] * " (stated in package.json)")
+    end
     isempty(s) || write(joinpath(texts, replace("$group-$name.txt", r"[^A-Za-z0-9._-]" => "_")), s)
     push!(rows, (group, name, version, isempty(kind) ? "NOT FOUND" : kind))
 end

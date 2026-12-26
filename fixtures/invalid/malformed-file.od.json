@@ -1,0 +1,22 @@
+{
+  "blocks": {
+    "err": {
+      "name": "Error",
+      "params": { "signs": "+-" },
+      "type": "control.sum",
+      "version": 1
+    },
+    "gain": {
+      "name": "Controller",
+      "params": { "K": 2 },
+      "type": "control.gain",
+      "version": 1
+    },
+    "plant": {
+      "name": "Plant",
+      "params": {
+        "K": 1,
+        "tau": 1,
+        "x0": 0
+      },
+      "type": "co

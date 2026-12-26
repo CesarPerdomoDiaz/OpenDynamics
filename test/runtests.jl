@@ -1,8 +1,8 @@
-# julia --project=. test/runtests.jl [group ...]   groups: document control hierarchy plugins worker microgrids, extended, and predictive and stiff (with --project=bridge)
+# julia --project=. test/runtests.jl [group ...]   groups: document control hierarchy plugins worker microgrids fixtures, extended, and predictive and stiff (with --project=bridge)
 using Test
 include("models.jl")
 include("evidence.jl")
-const GROUPS = isempty(ARGS) ? ["document", "control", "hierarchy", "plugins", "worker", "microgrids"] : ARGS
+const GROUPS = isempty(ARGS) ? ["document", "control", "hierarchy", "plugins", "worker", "microgrids", "fixtures"] : ARGS
 @testset "OpenDynamics $(join(GROUPS, " "))" verbose = true begin
     for g in GROUPS
         @testset "$g" begin

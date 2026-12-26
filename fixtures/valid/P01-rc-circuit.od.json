@@ -1,0 +1,104 @@
+{
+  "blocks": {
+    "c": {
+      "name": "C",
+      "params": {
+        "C": { "unit": "mF", "value": 1 }
+      },
+      "type": "electrical.capacitor",
+      "version": 1
+    },
+    "gnd": {
+      "name": "Ground",
+      "type": "electrical.ground",
+      "version": 1
+    },
+    "r": {
+      "name": "R",
+      "params": {
+        "R": { "unit": "kΩ", "value": 1 }
+      },
+      "type": "electrical.resistor",
+      "version": 1
+    },
+    "scope": {
+      "name": "Scope",
+      "type": "control.scope",
+      "version": 1
+    },
+    "src": {
+      "name": "Source",
+      "type": "electrical.voltage_source",
+      "version": 1
+    },
+    "step": {
+      "name": "1 V step",
+      "params": { "unit": "V" },
+      "type": "control.step",
+      "version": 1
+    },
+    "vm": {
+      "name": "Capacitor voltage",
+      "type": "electrical.voltmeter",
+      "version": 1
+    }
+  },
+  "description": "A physical network: pins carry voltage and current together, unlike signal wires.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.02,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 1
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "rc-circuit",
+  "layout": {
+    "c": { "x": 500, "y": 100 },
+    "gnd": { "x": 330, "y": 230 },
+    "r": { "x": 330, "y": 20 },
+    "scope": { "x": 800, "y": 100 },
+    "src": { "x": 160, "y": 100 },
+    "step": { "x": 0, "y": 100 },
+    "vm": { "x": 640, "y": 100 }
+  },
+  "name": "RC circuit",
+  "wires": {
+    "c-n--gnd-p": {
+      "from": { "block": "c", "port": "n" },
+      "to": { "block": "gnd", "port": "p" }
+    },
+    "c-p--vm-p": {
+      "from": { "block": "c", "port": "p" },
+      "to": { "block": "vm", "port": "p" }
+    },
+    "r-n--c-p": {
+      "from": { "block": "r", "port": "n" },
+      "to": { "block": "c", "port": "p" }
+    },
+    "src-n--gnd-p": {
+      "from": { "block": "src", "port": "n" },
+      "to": { "block": "gnd", "port": "p" }
+    },
+    "src-p--r-p": {
+      "from": { "block": "src", "port": "p" },
+      "to": { "block": "r", "port": "p" }
+    },
+    "step-y--src-u": {
+      "from": { "block": "step", "port": "y" },
+      "to": { "block": "src", "port": "u" }
+    },
+    "vm-n--gnd-p": {
+      "from": { "block": "vm", "port": "n" },
+      "to": { "block": "gnd", "port": "p" }
+    },
+    "vm-v--scope-u1": {
+      "from": { "block": "vm", "port": "v" },
+      "to": { "block": "scope", "port": "u1" }
+    }
+  }
+}

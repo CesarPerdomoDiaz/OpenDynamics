@@ -1,0 +1,70 @@
+{
+  "blocks": {
+    "err": {
+      "name": "err",
+      "params": {
+        "final": 0,
+        "initial": 2,
+        "time": 1
+      },
+      "type": "control.step",
+      "version": 1
+    },
+    "pi": {
+      "name": "pi",
+      "params": {
+        "Kd": 0,
+        "Ki": 1,
+        "Kp": 1,
+        "Ts": 0.1,
+        "antiwindup": "conditional",
+        "lower": -1,
+        "method": "forward",
+        "upper": 1
+      },
+      "type": "control.discrete_pid",
+      "version": 1
+    },
+    "scope": {
+      "name": "scope",
+      "type": "control.scope",
+      "version": 1
+    },
+    "zero": {
+      "name": "zero",
+      "params": { "value": 0 },
+      "type": "control.constant",
+      "version": 1
+    }
+  },
+  "description": "",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.05,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 2
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "saturating-pi",
+  "layout": {},
+  "name": "Saturating PI",
+  "wires": {
+    "err-y--pi-r": {
+      "from": { "block": "err", "port": "y" },
+      "to": { "block": "pi", "port": "r" }
+    },
+    "pi-u--scope-u1": {
+      "from": { "block": "pi", "port": "u" },
+      "to": { "block": "scope", "port": "u1" }
+    },
+    "zero-y--pi-y": {
+      "from": { "block": "zero", "port": "y" },
+      "to": { "block": "pi", "port": "y" }
+    }
+  }
+}

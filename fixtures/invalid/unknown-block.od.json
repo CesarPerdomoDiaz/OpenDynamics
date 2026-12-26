@@ -1,0 +1,80 @@
+{
+  "blocks": {
+    "err": {
+      "name": "Error",
+      "params": { "signs": "+-" },
+      "type": "control.sum",
+      "version": 1
+    },
+    "gain": {
+      "name": "Controller",
+      "params": { "K": 2 },
+      "type": "nowhere.gain",
+      "version": 1
+    },
+    "plant": {
+      "name": "Plant",
+      "params": {
+        "K": 1,
+        "tau": 1,
+        "x0": 0
+      },
+      "type": "control.first_order",
+      "version": 1
+    },
+    "ref": {
+      "name": "Reference",
+      "type": "control.step",
+      "version": 1
+    },
+    "scope": {
+      "name": "Scope",
+      "type": "control.scope",
+      "version": 1
+    }
+  },
+  "description": "A proportional controller around a first-order plant. The exact response is K/(1+K)·(1 − exp(−(1+K)t)).",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.01,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 5
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "first-loop",
+  "layout": {
+    "err": { "x": 170, "y": 80 },
+    "gain": { "x": 280, "y": 70 },
+    "plant": { "x": 430, "y": 70 },
+    "ref": { "x": 0, "y": 70 },
+    "scope": { "x": 640, "y": 70 }
+  },
+  "name": "First loop",
+  "wires": {
+    "err-y--gain-u": {
+      "from": { "block": "err", "port": "y" },
+      "to": { "block": "gain", "port": "u" }
+    },
+    "gain-y--plant-u": {
+      "from": { "block": "gain", "port": "y" },
+      "to": { "block": "plant", "port": "u" }
+    },
+    "plant-y--err-u2": {
+      "from": { "block": "plant", "port": "y" },
+      "to": { "block": "err", "port": "u2" }
+    },
+    "plant-y--scope-u1": {
+      "from": { "block": "plant", "port": "y" },
+      "to": { "block": "scope", "port": "u1" }
+    },
+    "ref-y--err-u1": {
+      "from": { "block": "ref", "port": "y" },
+      "to": { "block": "err", "port": "u1" }
+    }
+  }
+}

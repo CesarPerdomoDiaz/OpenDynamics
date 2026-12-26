@@ -1,0 +1,55 @@
+{
+  "blocks": {
+    "motor": {
+      "name": "Motor",
+      "type": "control.dc_motor",
+      "version": 1
+    },
+    "scope": {
+      "name": "Scope",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "supply": {
+      "name": "Supply",
+      "params": { "unit": "V", "value": 12 },
+      "type": "control.constant",
+      "version": 1
+    }
+  },
+  "description": "",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.4,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 20
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "motor-open",
+  "layout": {
+    "motor": { "x": 180, "y": 50 },
+    "scope": { "x": 420, "y": 50 },
+    "supply": { "x": 0, "y": 60 }
+  },
+  "name": "DC motor at constant voltage",
+  "wires": {
+    "motor-i--scope-u2": {
+      "from": { "block": "motor", "port": "i" },
+      "to": { "block": "scope", "port": "u2" }
+    },
+    "motor-w--scope-u1": {
+      "from": { "block": "motor", "port": "w" },
+      "to": { "block": "scope", "port": "u1" }
+    },
+    "supply-y--motor-v": {
+      "from": { "block": "supply", "port": "y" },
+      "to": { "block": "motor", "port": "v" }
+    }
+  }
+}
