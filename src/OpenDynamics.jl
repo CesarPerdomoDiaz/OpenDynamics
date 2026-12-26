@@ -1,0 +1,43 @@
+"""
+OpenDynamics: block-diagram modelling and simulation.
+
+    using OpenDynamics
+    m = loadmodel("examples/first_loop.od.json")
+    r = simulate(m)
+    r["plant.y"]
+"""
+module OpenDynamics
+
+using Dates, LinearAlgebra, Random, SHA
+using FunctionWrappers: FunctionWrapper
+using JSON
+import SciMLBase
+using SciMLBase: ODEFunction, ODEProblem, init, step!, add_tstop!
+using OrdinaryDiffEqTsit5: OrdinaryDiffEqTsit5, Tsit5
+using OrdinaryDiffEqLowOrderRK: RK4, Euler
+using DiffEqBase: DEVerbosity
+import SciMLLogging
+using PrecompileTools: @setup_workload, @compile_workload
+
+export Model, Block, BlockDef, Diagnostic, ModelError, Profile, RunResult
+export add_block!, connect!, setparam!, removeblock!, experiment!, loadmodel, savemodel, simulate, compile, check, samples, register_block!, param, port
+export linearize, lqr, observergain
+
+include("diagnostics.jl")
+include("units.jl")
+include("model.jl")
+include("profiles.jl")
+include("blocks.jl")
+include("flatten.jl")
+include("compile.jl")
+include("simulate.jl")
+include("linear.jl")
+include("../toolboxes/Control/control.jl")
+include("precompile.jl")
+
+function __init__()
+    noop = (a...) -> nothing
+    EMPTY_PROGRAM[] = Program(VecFun(noop), VecFun(noop), VecFun(noop), VecFun(noop), VecFun(noop), ActFun(noop), 0.0)
+end
+
+end

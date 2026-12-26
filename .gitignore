@@ -1,0 +1,8 @@
+node_modules/
+build/
+*.tmp-*
+*.bak
+test-results/
+playwright-report/
+.claude/
+Manifest-v*.toml

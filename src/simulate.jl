@@ -1,0 +1,490 @@
+# The hybrid run loop. Continuous integration is delegated to OrdinaryDiffEq between boundaries;
+# boundaries (ticks, source events, output instants, end time) are integers on one exact time base.
+
+struct EventRecord
+    t::Float64
+    kind::String
+    block::String
+    message::String
+end
+
+mutable struct RunOptions
+    t0::Float64
+    t1::Float64
+    solver::Symbol
+    reltol::Float64
+    abstol::Float64
+    dt::Float64
+    dtmax::Float64
+    outdt::Float64
+    limits::Symbol        # :auto :all :none — log left and right limits at boundaries
+    seed::Int
+    maxevents::Int
+end
+
+const SOLVERS = Dict("tsit5" => "Tsit5 — adaptive explicit 5(4), default", "rk4" => "RK4 — fixed step", "euler" => "Euler — fixed step, first order",
+    "rodas5p" => "Rodas5P — adaptive implicit, for stiff models")
+const FIXED = (:rk4, :euler)
+const QUIET = DEVerbosity(SciMLLogging.None())
+
+function runoptions(ex::AbstractDict)
+    num(k, def) = (v = get(ex, k, def); v isa Real && !(v isa Bool) && isfinite(v) ? Float64(v) : fail("bad-setting", "Run setting \"$k\" must be a finite number."))
+    t0, t1 = num("tStart", 0), num("tStop", 10)
+    t1 > t0 || fail("bad-setting", "The stop time must be later than the start time.")
+    sol = string(get(ex, "solver", "tsit5"))
+    haskey(SOLVERS, sol) || fail("bad-setting", "Unknown solver \"$sol\"."; hint="Available: $(join(sort!(collect(keys(SOLVERS))), ", ")).")
+    outdt = num("outputInterval", (t1 - t0) / 500)
+    outdt > 0 || fail("bad-setting", "The output interval must be positive.")
+    (t1 - t0) / outdt <= 5e7 || fail("bad-setting", "That output interval would record more than 50 million samples.")
+    dt = num("dt", 0)
+    Symbol(sol) in FIXED && dt <= 0 && fail("bad-setting", "Solver $sol needs a positive fixed step (\"dt\").")
+    rt, at = num("reltol", 1e-8), num("abstol", 1e-10)
+    (0 < rt < 1 && at > 0) || fail("bad-setting", "Tolerances must be positive, and the relative tolerance below 1.")
+    return RunOptions(t0, t1, Symbol(sol), rt, at, dt, num("dtmax", 0), outdt, Symbol(get(ex, "limits", "auto")), Int(num("seed", 1)), Int(num("maxEvents", 100_000)))
+end
+
+mutable struct RunResult
+    status::Symbol                     # :success :cancelled :failed :infeasible
+    message::String
+    t::Vector{Float64}
+    data::Vector{Float64}              # nsignals × length(t), column major
+    signals::Vector{SignalInfo}
+    index::Dict{String,Int}
+    ticks::Vector{Vector{Float64}}     # sample instants per clock
+    tickdata::Vector{Vector{Float64}}  # values of that clock's discrete signals at each instant
+    tickcols::Vector{Vector{Int}}
+    events::Vector{EventRecord}
+    ledger::Dict{String,Any}
+    warnings::Vector{String}
+    xend::Vector{Float64}
+    meta::Dict{String,Any}
+end
+
+nsig(r::RunResult) = length(r.signals)
+
+"""
+    result["block.port"]
+
+The recorded trace of a signal, on `result.t`.
+"""
+Base.getindex(r::RunResult, name::AbstractString) = r.data[signalindex(r, name):nsig(r):end]
+Base.haskey(r::RunResult, name::AbstractString) = haskey(r.index, name)
+signalindex(r, name) = get(r.index, String(name)) do
+    throw(KeyError("$name — available: $(join(first(sort!(collect(keys(r.index))), 12), ", "))…"))
+end
+
+"`(times, values)` of a sampled signal at its own ticks."
+function samples(r::RunResult, name::AbstractString)
+    k = signalindex(r, name)
+    c = r.signals[k].clock
+    c > 0 || throw(ArgumentError("$name is not a sampled signal"))
+    j = findfirst(==(k), r.tickcols[c])
+    return r.ticks[c], r.tickdata[c][j:length(r.tickcols[c]):end]
+end
+
+function Base.show(io::IO, r::RunResult)
+    print(io, "RunResult(", r.status, ", ", length(r.t), " samples × ", nsig(r), " signals, t = ", isempty(r.t) ? "–" : "$(r.t[1])…$(r.t[end]) s", ")")
+end
+
+struct KernelEnv
+    seed::Int
+    path::String
+    events::Vector{EventRecord}
+end
+
+function rundata(cm::Compiled, opts::RunOptions, events)
+    ks = Any[cm.insts[i].def.kernel(cm.insts[i], KernelEnv(opts.seed, cm.insts[i].path, events)) for i in cm.kernels]
+    ub = [zeros(sum(length(v) for v in values(cm.insts[i].src); init=0)) for i in cm.kernels]
+    return RunData(copy(cm.p), copy(cm.z0), fill(false, length(cm.clocks)), cm.idx, cm.tabs, ks, ub, zeros(8))
+end
+
+"""
+    simulate(model; tStop, solver, reltol, ..., cancel, progress)
+
+Run a model and return a [`RunResult`](@ref). Keywords override the model's experiment settings for
+this run only. A run that stops early is returned with a status other than `:success`.
+"""
+function simulate(m::Model; cancel=Threads.Atomic{Bool}(false), progress=nothing, kw...)
+    ex = merge(m.experiment, Dict{String,Any}(String(k) => (v isa Symbol ? String(v) : v) for (k, v) in kw))
+    get(ex, "mode", "dynamic") == "dispatch" && return dispatch(m; experiment=ex, cancel, progress)
+    prepare(m)
+    return Base.invokelatest(simulate, compile(m), ex; cancel, progress)
+end
+
+# Hook for optional packages (stiff solver, optimiser) loaded only when a model needs them.
+prepare(m::Model) = nothing
+
+function simulate(cm::Compiled, ex::AbstractDict=cm.model.experiment; cancel=Threads.Atomic{Bool}(false), progress=nothing, record=true)
+    opts = runoptions(ex)
+    alg = algorithm(Val(opts.solver))
+    return runloop(alg, cm, opts, cancel, progress, record)
+end
+
+algorithm(::Val{:tsit5}) = Tsit5()
+algorithm(::Val{:rk4}) = RK4()
+algorithm(::Val{:euler}) = Euler()
+algorithm(::Val{:rodas5p}) = fail("solver-missing", "The stiff solver package is not loaded."; hint="Add OrdinaryDiffEqRosenbrock to the environment and run `using OrdinaryDiffEqRosenbrock`.")
+
+# ---------------------------------------------------------------- exact boundaries
+
+struct TimeBase
+    den::Int64
+end
+ticksof(tb::TimeBase, r::Rational{Int64}) = Int64(numerator(r) * (tb.den ÷ denominator(r)))
+seconds(tb::TimeBase, n::Int64) = n / tb.den
+
+function timebase(rs, span)
+    den = Int64(1)
+    for r in rs
+        g = gcd(den, denominator(r))
+        f = denominator(r) ÷ g
+        (widen(den) * f) * max(1, ceil(Int, abs(span))) < 2^53 || fail("time-base", "The clock periods and event times share no practical common time base.";
+            hint="Use times that are multiples of a common step, for example whole microseconds.")
+        den *= f
+    end
+    return TimeBase(den)
+end
+
+function checkfixed(opts, tb, clocks, breaks)
+    h = exacttime(opts.dt)
+    bad(r) = denominator(r // h) != 1
+    offending = [r for (pr, off) in clocks for r in (pr, off) if bad(r)]
+    append!(offending, [b for b in breaks if bad(b - exacttime(opts.t0))])
+    bad(exacttime(opts.t1) - exacttime(opts.t0)) && push!(offending, exacttime(opts.t1) - exacttime(opts.t0))
+    isempty(offending) && return
+    g = reduce(gcd, [offending; [pr for (pr, _) in clocks]; h])
+    n = ceil(Int, h / g)
+    fail("fixed-step", "A fixed step of $(opts.dt) s does not land on every clock tick, source event and the stop time.";
+        hint="Use dt = $(Float64(g)) s, which divides all of them, or an adaptive solver.")
+end
+
+# ---------------------------------------------------------------- the loop
+
+function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::Bool)
+    wall0 = time_ns()
+    pr = cm.prog
+    events, warnings = EventRecord[], String[]
+    R = rundata(cm, opts, events)
+    r0, r1 = exacttime(opts.t0), exacttime(opts.t1)
+    brk = Rational{Int64}[]
+    dtmax = opts.dtmax > 0 ? opts.dtmax : (opts.t1 - opts.t0) / 50
+    for b in cm.insts
+        append!(brk, exacttime.(b.def.breaks(b, opts.t0, opts.t1)))
+        dtmax = min(dtmax, b.def.maxstep(b))
+    end
+    filter!(q -> r0 < q <= r1, sort!(unique!(brk)))
+    rout = exacttime(opts.outdt)
+    tb = timebase(Iterators.flatten(((r0, r1, rout), brk, (q for c in cm.clocks for q in c))), opts.t1)
+    fixed = opts.solver in FIXED
+    fixed && checkfixed(opts, tb, cm.clocks, brk)
+    n1 = ticksof(tb, r1)
+    nbrk = [ticksof(tb, q) for q in brk]
+    per = [ticksof(tb, c[1]) for c in cm.clocks]
+    nextick = [begin
+        off, k0 = ticksof(tb, c[2]), ticksof(tb, r0)
+        off + per[i] * max(0, cld(k0 - off, per[i]))
+    end for (i, c) in enumerate(cm.clocks)]
+    ndout, ngrid = ticksof(tb, rout), ticksof(tb, r0)
+
+    ns, nst, ng = length(cm.signals), length(cm.stores), length(cm.guards)
+    ybuf, gnow, gnew, gmid = zeros(ns + nst), zeros(ng), zeros(ng), zeros(ng)
+    dummy = zeros(1)
+    nboundary = length(nbrk) + sum(fld(n1 - nextick[i], per[i]) + 1 for i in eachindex(per); init=0)
+    limits = record && (opts.limits === :all || (opts.limits === :auto && nboundary <= 5000))
+    tlog, dlog = Float64[], Float64[]
+    record && sizehint!(tlog, Int(cld(n1 - ngrid, ndout)) + 2 + (limits ? 2nboundary : 0))
+    record && sizehint!(dlog, ns * (Int(cld(n1 - ngrid, ndout)) + 2 + (limits ? 2nboundary : 0)))
+    tickcols = [Int[k for k in 1:ns if cm.signals[k].discrete && cm.signals[k].clock == c] for c in eachindex(per)]
+    ticktimes, tickdata = [Float64[] for _ in per], [Float64[] for _ in per]
+
+    logpoint!(t, xv) = begin
+        record || return nothing
+        pr.sig(ybuf, xv, R, t)
+        push!(tlog, t)
+        append!(dlog, @view ybuf[1:ns])
+        return nothing
+    end
+
+    # Initial conditions: exogenous levels, then modes, then controllers sampling at the start time.
+    xv = copy(cm.x0)
+    t = opts.t0
+    pr.src(dummy, xv, R, t)
+    pr.act(0, xv, R, t)
+    status, message = :success, ""
+
+    function dotick!(n, tn, xq)
+        anydue = false
+        for c in eachindex(per)
+            R.due[c] = nextick[c] == n
+            anydue |= R.due[c]
+        end
+        anydue || return false
+        pr.tick(dummy, xq, R, tn)
+        pr.sig(ybuf, xq, R, tn)
+        for c in eachindex(per)
+            R.due[c] || continue
+            push!(ticktimes[c], tn)
+            for k in tickcols[c]
+                push!(tickdata[c], ybuf[k])
+            end
+            nextick[c] += per[c]
+        end
+        return true
+    end
+
+    # Fire guards whose sign changed instantaneously. Returns true when the run must stop.
+    function settle!(tn, xq)
+        ng == 0 && return false
+        for iter in 1:101
+            pr.grd(gnew, xq, R, tn)
+            fired = 0
+            for k in 1:ng
+                if crossed(gnow[k], gnew[k], cm.guards[k][2].dir)
+                    fired = k
+                    break
+                end
+            end
+            for k in 1:ng
+                (fired == 0 || k == fired) && (gnow[k] = passed(gnow[k], gnew[k], k == fired))
+            end
+            fired == 0 && return false
+            iter == 101 && (status = :failed; message = "Events at t = $tn s keep triggering each other ($(cm.flat.names[cm.guards[fired][1]])). Add hysteresis."; return true)
+            fire!(fired, tn, xq) && return true
+        end
+        return false
+    end
+    function fire!(k, tn, xq)
+        path, g = cm.guards[k]
+        if g.kind === :stop
+            status, message = :infeasible, string(get(cm.flat.names, path, path), ": ", g.label)
+            push!(events, EventRecord(tn, "stop", path, g.label))
+            return true
+        end
+        if !isempty(g.actions)
+            pr.act(k, xq, R, tn)
+            push!(events, EventRecord(tn, String(g.kind), path, g.label))
+        elseif length(events) < 10_000
+            push!(events, EventRecord(tn, String(g.kind), path, g.label))
+        end
+        return false
+    end
+
+    dotick!(ticksof(tb, r0), t, xv)
+    ng > 0 && pr.grd(gnow, xv, R, t)
+    for k in 1:ng          # a stop condition already violated at the start
+        g = cm.guards[k][2]
+        if g.kind === :stop && ((g.dir < 0 && gnow[k] < 0) || (g.dir > 0 && gnow[k] > 0))
+            fire!(k, t, xv)
+        end
+    end
+    pr.sig(ybuf, xv, R, t)
+    store0 = ybuf[ns+1:end]
+    logpoint!(t, xv)
+    ngrid += ndout
+
+    f = ODEFunction{true,SciMLBase.FullSpecialize}(pr.rhs)
+    prob = ODEProblem{true}(f, xv, (opts.t0, opts.t1), R)
+    integ = if fixed
+        init(prob, alg; adaptive=false, dt=opts.dt, save_everystep=false, save_start=false, save_end=false, dense=false, calck=true, maxiters=typemax(Int), verbose=QUIET)
+    else
+        init(prob, alg; abstol=opts.abstol .* cm.xnom, reltol=opts.reltol, dtmax=dtmax, save_everystep=false, save_start=false, save_end=false, dense=false, calck=true, resume_dt_after_tstop=true,
+            maxiters=typemax(Int), verbose=QUIET)
+    end
+    xs = similar(xv)
+    ib, steps, nkink, lastkink = 1, 0, 0, -Inf
+    lastprogress = time()
+    done = status !== :success
+    while !done
+        nb = n1
+        ib <= length(nbrk) && (nb = min(nb, nbrk[ib]))
+        for c in eachindex(per)
+            nb = min(nb, nextick[c])
+        end
+        tn = seconds(tb, nb)
+        if integ.t < tn
+            tn < opts.t1 && add_tstop!(integ, tn)
+            while integ.t < tn
+                tprev = integ.t
+                step!(integ)
+                steps += 1
+                rc = integ.sol.retcode
+                if !(SciMLBase.successful_retcode(rc) || rc === SciMLBase.ReturnCode.Default) || !all(isfinite, integ.u)
+                    status, message = :failed, "The solver stopped at t = $(round(integ.t; sigdigits=8)) s ($(all(isfinite, integ.u) ? string(rc) : "a state became infinite or undefined"))."
+                    done = true
+                    break
+                end
+                if integ.t == tprev || (!fixed && integ.t < tn && integ.t - tprev < 1e-14 * max(1.0, abs(integ.t)))
+                    status, message = :failed, "The step size collapsed at t = $(round(integ.t; sigdigits=8)) s. The model may be singular, or stiff enough to need the Rodas5P solver."
+                    done = true
+                    break
+                end
+                # locate the first zero crossing inside the step
+                hit, thit = 0, integ.t
+                if ng > 0
+                    tl = tprev
+                    for q in 1:4
+                        tq = q == 4 ? integ.t : tprev + (integ.t - tprev) * q / 4
+                        if q == 4
+                            pr.grd(gnew, integ.u, R, tq)
+                        else
+                            integ(xs, tq)
+                            pr.grd(gnew, xs, R, tq)
+                        end
+                        for k in 1:ng
+                            crossed(gnow[k], gnew[k], cm.guards[k][2].dir) || continue
+                            a, b = tl, hit == 0 ? tq : thit
+                            ga = gnow[k]
+                            # keep the bracket whose right end is past the root
+                            integ(xs, b)
+                            pr.grd(gmid, xs, R, b)
+                            crossed(ga, gmid[k], cm.guards[k][2].dir) || continue
+                            while true
+                                mid = a + (b - a) / 2
+                                (mid <= a || mid >= b || b - a <= 1e-13 * max(1.0, abs(b))) && break
+                                integ(xs, mid)
+                                pr.grd(gmid, xs, R, mid)
+                                crossed(ga, gmid[k], cm.guards[k][2].dir) ? (b = mid) : (a = mid)
+                            end
+                            (hit == 0 || b < thit) && (hit = k; thit = b)
+                        end
+                        hit > 0 && break
+                        for k in 1:ng
+                            gnew[k] != 0 && (gnow[k] = gnew[k])
+                        end
+                        tl = tq
+                    end
+                end
+                # regular output instants strictly before the boundary (or the event)
+                tend = hit > 0 ? thit : integ.t
+                while ngrid < nb
+                    tg = seconds(tb, ngrid)
+                    (tg < tend || (tg == tend && hit == 0)) || break
+                    if record
+                        if tg == integ.t
+                            logpoint!(tg, integ.u)
+                        else
+                            integ(xs, tg)
+                            logpoint!(tg, xs)
+                        end
+                    end
+                    ngrid += ndout
+                end
+                if hit > 0
+                    if thit < integ.t
+                        SciMLBase.change_t_via_interpolation!(integ, thit)
+                        tn < opts.t1 && add_tstop!(integ, tn)
+                    end
+                    g = cm.guards[hit][2]
+                    acts = !isempty(g.actions) || g.kind === :stop
+                    acts && limits && logpoint!(thit, integ.u)
+                    if fire!(hit, thit, integ.u)
+                        done = true
+                        break
+                    end
+                    pr.grd(gnew, integ.u, R, thit)
+                    for k in 1:ng
+                        (k == hit || !crossed(gnow[k], gnew[k], cm.guards[k][2].dir)) && (gnow[k] = passed(gnow[k], gnew[k], k == hit))
+                    end
+                    if acts && settle!(thit, integ.u)
+                        done = true
+                        break
+                    end
+                    acts && limits && logpoint!(thit, integ.u)
+                    SciMLBase.derivative_discontinuity!(integ, true)
+                    nkink = thit - lastkink < 1e-9 * (opts.t1 - opts.t0) ? nkink + 1 : 0
+                    lastkink = thit
+                    if nkink > 200 || length(events) > opts.maxevents
+                        status = :failed
+                        message = "$(cm.flat.names[cm.guards[hit][1]]) switches endlessly near t = $(round(thit; sigdigits=8)) s (chattering). Add hysteresis or a small time constant."
+                        done = true
+                        break
+                    end
+                end
+                if cancel[]
+                    status, message = :cancelled, "Cancelled at t = $(round(integ.t; sigdigits=6)) s."
+                    done = true
+                    break
+                end
+                if progress !== nothing && time() - lastprogress > 0.1
+                    lastprogress = time()
+                    progress((integ.t - opts.t0) / (opts.t1 - opts.t0), tlog, dlog, ns)
+                end
+            end
+            done && break
+        end
+        # ---- boundary at nb
+        isbreak = ib <= length(nbrk) && nbrk[ib] == nb
+        istick = any(==(nb), nextick)
+        (isbreak || istick) && limits && logpoint!(tn, integ.u)
+        if isbreak
+            pr.src(dummy, integ.u, R, tn)
+            ib += 1
+            if settle!(tn, integ.u)
+                break
+            end
+        end
+        ticked = dotick!(nb, tn, integ.u)
+        if ticked && settle!(tn, integ.u)
+            break
+        end
+        ongrid = ngrid == nb
+        if ongrid || ((isbreak || istick) && limits) || nb == n1
+            logpoint!(tn, integ.u)
+            ongrid && (ngrid += ndout)
+        end
+        nb == n1 && break
+        (isbreak || ticked) && SciMLBase.derivative_discontinuity!(integ, true)
+    end
+    tend = integ.t
+    status in (:cancelled, :failed, :infeasible) && record && (isempty(tlog) || tlog[end] < tend) && all(isfinite, integ.u) && logpoint!(tend, integ.u)
+    pr.sig(ybuf, integ.u, R, tend)
+    ledger = buildledger(cm, integ.u, store0, ybuf[ns+1:end])
+    st = integ.stats
+    meta = Dict{String,Any}("modelId" => cm.model.id, "modelDigest" => mathdigest(cm.model), "program" => first(cm.key, 16), "solver" => String(opts.solver), "reltol" => opts.reltol,
+        "abstol" => opts.abstol, "dt" => opts.dt, "dtmax" => dtmax, "tStart" => opts.t0, "tStop" => opts.t1, "tEnd" => tend, "outputInterval" => opts.outdt, "seed" => opts.seed,
+        "steps" => steps, "accepted" => st.naccept, "rejected" => st.nreject, "rhsCalls" => st.nf, "ticks" => length.(ticktimes), "events" => length(events),
+        "clocks" => [Dict("period" => Float64(c[1]), "offset" => Float64(c[2])) for c in cm.clocks],
+        "profiles" => profiledigests(cm), "assembleSeconds" => cm.timing["assemble"], "compileSeconds" => cm.timing["native"], "structuralCacheHit" => cm.cachehit,
+        "runSeconds" => (time_ns() - wall0) / 1e9, "versions" => versions())
+    return RunResult(status, message, tlog, dlog, cm.signals, cm.index, ticktimes, tickdata, tickcols, events, ledger, warnings, copy(integ.u), meta)
+end
+
+# Sign bookkeeping: a guard sitting exactly on zero after it fired counts as being on the far side.
+@inline passed(old, new, fired) = new != 0 ? new : fired ? -sign(old) * floatmin() : old
+@inline crossed(a, b, dir) = (a < 0 && b >= 0 && dir >= 0) || (a > 0 && b <= 0 && dir <= 0)
+
+profiledigests(cm) = Dict{String,Any}(b.path * "." * String(k) => Dict("source" => v.source, "digest" => v.digest) for b in cm.insts for (k, v) in b.prm if v isa Profile)
+
+const VERSIONS = Dict{String,Any}()
+function versions()
+    isempty(VERSIONS) || return VERSIONS
+    VERSIONS["julia"] = string(VERSION)
+    VERSIONS["os"] = string(Sys.KERNEL, " ", Sys.MACHINE)
+    VERSIONS["OpenDynamics"] = string(pkgversion(@__MODULE__))
+    VERSIONS["OrdinaryDiffEqTsit5"] = string(pkgversion(OrdinaryDiffEqTsit5))
+    return VERSIONS
+end
+
+# ---------------------------------------------------------------- energy ledger
+
+function buildledger(cm::Compiled, xe, e0, e1)
+    isempty(cm.meters) && isempty(cm.stores) && return Dict{String,Any}()
+    nx = length(cm.x0) - length(cm.meters)
+    rows = [Dict{String,Any}("block" => pth, "name" => mt.name, "role" => String(mt.role), "energy" => xe[nx+j]) for (j, (pth, mt)) in enumerate(cm.meters)]
+    stored = [Dict{String,Any}("block" => cm.stores[k][1], "name" => cm.stores[k][2], "initial" => e0[k], "final" => e1[k], "change" => e1[k] - e0[k]) for k in eachindex(cm.stores)]
+    return closeledger(rows, stored)
+end
+
+"""
+Close the balance: inputs − served − exports − losses − change in storage. Flows are boundary
+crossings only, so internal transfers are not counted twice.
+"""
+function closeledger(rows, stored)
+    total(role) = sum((r["energy"] for r in rows if r["role"] == role); init=0.0)
+    input, served, exported, loss = total("input"), total("served"), total("export"), total("loss")
+    ds = sum((s["change"] for s in stored); init=0.0)
+    mismatch = input - served - exported - loss - ds
+    throughput = abs(input) + abs(served) + abs(exported) + abs(loss) + sum((abs(s["change"]) for s in stored); init=0.0)
+    return Dict{String,Any}("flows" => rows, "stores" => stored, "input" => input, "served" => served, "export" => exported, "loss" => loss, "storedChange" => ds,
+        "unserved" => total("unserved"), "curtailed" => total("curtailed"), "mismatch" => mismatch, "throughput" => throughput, "relativeResidual" => abs(mismatch) / max(1.0, throughput))
+end
