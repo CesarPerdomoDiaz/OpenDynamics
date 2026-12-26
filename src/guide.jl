@@ -112,7 +112,7 @@ A house with PV, battery and grid, complete:
 
 - "rule" charges from any surplus and discharges for any deficit as far as the battery can, and uses the grid for the rest. "predictive" plans ahead with a forecast and prices.
 - simulate returns the energy of the whole run under "energy", in joules: "input" is generation plus import, "export", "served", "loss", "storedChange", "unserved", "curtailed". "flows" there lists each device, for example the import of the grid.
-- Generators and loads give power in W at the bus. Storage limits, taper and response time that belong to the dynamic level are ignored here.
+- Generators and loads give power in W at the bus. Storage keeps to its capacity, its lowest and highest state of charge, its efficiencies and its power rating. Only the response time and the taper near a limit are left out.
 - Compare designs at equal stored energy at the end, or state the difference.
 """,
 "shell" => () -> """

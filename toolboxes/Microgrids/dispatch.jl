@@ -40,7 +40,7 @@ function dispatch(m::Model; experiment=m.experiment, cancel=Threads.Atomic{Bool}
     addsig(i, port, label, unit) = (push!(signals, SignalInfo("$(i.path).$port", "$(i.name) · $label", i.path, port, unit, 0, false, true)); cols["$(i.path).$port"] = length(signals))
     for (q, i) in zip(devs, insts)
         addsig(i, "p", "bus power", "W")
-        q.kind === :storage && (addsig(i, "e", "stored energy", "J"); addsig(i, "soc", "usable level", "1"); addsig(i, "loss", "losses", "W"))
+        q.kind === :storage && (addsig(i, "e", "stored energy", "J"); addsig(i, "soc", i.def.type == "microgrid.supercapacitor" ? "usable level" : "state of charge", "1"); addsig(i, "loss", "losses", "W"))
         q.kind === :load && (addsig(i, "demand", "demand", "W"); addsig(i, "unserved", "unserved power", "W"))
         q.kind === :generator && (addsig(i, "available", "available power", "W"); addsig(i, "curtailed", "curtailed power", "W"))
     end
@@ -58,6 +58,7 @@ function dispatch(m::Model; experiment=m.experiment, cancel=Threads.Atomic{Bool}
     cost, excess = 0.0, 0.0
     status, message = :success, ""
     limited = Dict{String,Float64}()
+    i_type = [i.def.type for i in insts]
     kend = N
     last = time()
     for k in 1:N
@@ -107,7 +108,7 @@ function dispatch(m::Model; experiment=m.experiment, cancel=Threads.Atomic{Bool}
             else
                 pw = out[j]
                 loss = todevice(pw, q.etad, q.etac)
-                data[cols["$(q.path).e"], k], data[cols["$(q.path).soc"], k], data[cols["$(q.path).loss"], k] = energy[j], energy[j] / q.usable, loss - pw
+                data[cols["$(q.path).e"], k], data[cols["$(q.path).soc"], k], data[cols["$(q.path).loss"], k] = energy[j], stateofcharge(i_type[j], q, energy[j]), loss - pw
                 energy[j] = clamp(energy[j] - loss * dt, 0.0, q.usable)
                 sums[j, 3] += (loss - pw) * dt
             end
@@ -140,7 +141,7 @@ function dispatch(m::Model; experiment=m.experiment, cancel=Threads.Atomic{Bool}
     data[:, kend+1] = data[:, kend]
     for (j, q) in enumerate(devs)
         q.kind === :storage || continue
-        data[cols["$(q.path).e"], kend+1], data[cols["$(q.path).soc"], kend+1] = energy[j], energy[j] / q.usable
+        data[cols["$(q.path).e"], kend+1], data[cols["$(q.path).soc"], kend+1] = energy[j], stateofcharge(i_type[j], q, energy[j])
     end
     rows, stores = Dict{String,Any}[], Dict{String,Any}[]
     row(q, name, role, v) = push!(rows, Dict{String,Any}("block" => q.path, "name" => name, "role" => role, "energy" => v))
@@ -167,6 +168,22 @@ function dispatch(m::Model; experiment=m.experiment, cancel=Threads.Atomic{Bool}
         "discarded" => discarded, "scopes" => scopes, "seed" => 0, "cost" => cost, "solves" => solvesummary(sup), "devices" => devicemeta(flat.insts), "structuralCacheHit" => true, "compileSeconds" => 0.0, "outputInterval" => dt,
         "profiles" => Dict{String,Any}(i.path * "." * String(k) => Dict("source" => v.source, "digest" => v.digest) for i in insts for (k, v) in i.prm if v isa Profile), "versions" => versions(), "runSeconds" => (time_ns() - wall0) / 1e9)
     return RunResult(status, message, [t0 + (k - 1) * dt for k in 1:kend+1], vec(data[:, 1:kend+1]), signals, idx, Vector{Float64}[], Vector{Float64}[], Vector{Int}[], events, closeledger(rows, stores), warnings, energy, meta)
+end
+
+"The state of charge that belongs to a usable energy, as the dynamic level reports it. A supercapacitor has none; its usable level is given."
+function stateofcharge(type, q::Managed, e)
+    q.usable > 0 || return 0.0
+    r = clamp(e / q.usable, 0.0, 1.0)
+    type == "microgrid.supercapacitor" && return r
+    lo, hi = q.prm[:socmin], q.prm[:socmax]
+    type == "microgrid.battery" || return lo + r * (hi - lo)
+    v = q.prm[:ocv]; c = running(v)
+    want = ocvarea(v, c, lo) + e / charge(q.prm)          # energy grows with the area under the open-circuit voltage
+    for _ in 1:60
+        z = (lo + hi) / 2
+        ocvarea(v, c, z) < want ? (lo = z) : (hi = z)
+    end
+    return (lo + hi) / 2
 end
 
 # Name the limits that left demand unserved in this interval.

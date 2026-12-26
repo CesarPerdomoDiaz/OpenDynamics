@@ -244,5 +244,6 @@ end
     ok, r = OD.calltool(s, "simulate", Dict("model" => "house", "signals" => ["bat.soc"])); @test ok
     # reference: an independent interval calculation (studies/agents/reference.jl) gave these three numbers
     record("A10", "battery and meters: import against the reference [kWh]", abs(r["energy"]["flows"]["grid.import"] / 3.6e6 - 5.995000000004439), 1e-6)
+    @test abs(only(r["signals"])["end"] - 0.2) < 1e-9                                                            # the true state of charge, not the usable share
     record("A10", "export against the reference [kWh]", abs(r["energy"]["export"] / 3.6e6 - 10.702789473686655), 1e-6)
 end

@@ -47,7 +47,17 @@ Our own tests had not found the first and fourth. Watching a few agents work was
 
 ## Second round, after the fixes
 
-<!-- second -->
+Three fresh agents received the tasks that had gone wrong or had been solved without the program. All three were right, confident, and used the program for the whole task ([results-round2.json](results-round2.json)).
+
+| Task | First round | Second round | Tokens | Time |
+|---|---|---|---:|---:|
+| T3 Gains that hold under variation | wrong | right | 90 k | 223 s |
+| T5 Constant-power load on a bus | wrong, but sure | right | 94 k | 356 s |
+| T8 Battery and meter readings | right, by hand | right | 98 k | 206 s |
+
+This shows that the faults were real and that the tasks can be solved with the program. It is not evidence of an advantage: the tasks were chosen because they had failed, the fixes were made with knowledge of them, and Python had solved all three at the first attempt with fewer tokens.
+
+The second round found one more fault. At the energy level the program reported the state of charge as a share of the usable range, at the dynamic level as the true value. Both now report the true value (test *levels*).
 
 ## Why Python did so well
 

@@ -214,3 +214,15 @@ end
     @test any(q -> occursin("bus voltage", q), a.meta["discarded"])
     @test_throws ModelError simulate(grid(("drv", "drive", (;)); ems=(;), mode="dispatch", dispatchInterval=1.0, tStop=10.0))
 end
+
+@testset "state of charge means the same at both levels" begin
+    for (type, prm) in (("microgrid.store", (; energy=2.0, etad=0.9, etac=0.9)), ("microgrid.battery", (; energy=2.0, ocv=[150.0, 190.0, 200.0, 230.0], R=0.0, etad=0.9, etac=0.9)))
+        m = Model("soc"); add_block!(m, "bus", "microgrid.bus"); add_block!(m, "load", "microgrid.load"; profile=Dict("t" => [0.0, 900.0], "v" => [1500.0, 300.0])); add_block!(m, "pv", "microgrid.pv"; profile=Dict("t" => [0.0, 900.0], "v" => [0.0, 1500.0]))
+        add_block!(m, "st", type; soc0=0.7, socmin=0.25, socmax=0.85, prm...); add_block!(m, "ems", "microgrid.ems"; policy="rule"); foreach(k -> connect!(m, "$k.bus" => "bus.bus"), ("load", "pv", "st", "ems"))
+        experiment!(m; tStop=1800, outputInterval=60, reltol=1e-7, abstol=1e-9); a = simulate(m)
+        experiment!(m; mode="dispatch", dispatchInterval=60); b = simulate(m)
+        d = maximum(abs(OpenDynamics.sampleat(a.t, a["st.soc"], t) - x) for (t, x) in zip(b.t, b["st.soc"]))
+        record("levels", "state of charge, $(split(type, '.')[2]), dispatch against dynamic", d, 1e-3)
+        @test b["st.soc"][1] ≈ 0.7
+    end
+end

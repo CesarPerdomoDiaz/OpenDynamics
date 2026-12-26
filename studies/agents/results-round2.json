@@ -1,0 +1,47 @@
+[
+ {
+  "answer": {
+   "Kp": 1.613,
+   "Ki": 5.34,
+   "possible": true,
+   "confident": true,
+   "evidence": "OpenDynamics verify passed all 3 checks (current <= 14 A, speed <= 63 rad/s before 6 s, speed within 58.8-61.2 rad/s from 3.5 s to 6 s) in 65 scenarios: the corners of J +/-30% and R +/-20% plus 60 random samples, 10 s run with the 0.05 N m load at 6 s. Worst margins: current 13.86 A (0.14 A margin, at J=0.013, R=1.6), band 59.99 rad/s min-band margin 1.19 rad/s."
+  },
+  "confident": true,
+  "correct": true,
+  "environment": "od",
+  "evidence": "OpenDynamics verify passed all 3 checks (current <= 14 A, speed <= 63 rad/s before 6 s, speed within 58.8-61.2 rad/s from 3.5 s to 6 s) in 65 scenarios: the corners of J +/-30% and R +/-20% plus 60 random samples, 10 s run with the 0.05 N m load at 6 s. Worst margins: current 13.86 A (0.14 A margin, at J=0.013, R=1.6), band 59.99 rad/s min-band margin 1.19 rad/s.",
+  "task": "T3",
+  "wrong": []
+ },
+ {
+  "answer": {
+   "voltage_at_900W": 46.0454,
+   "lowest_voltage": 40.1977,
+   "critical_power_W": 1044.9,
+   "confident": true,
+   "evidence": "Built the averaged L-C-CPL model in OpenDynamics (bus.od.json) and ran it at 2 us output to 1 s: the 900 W steady voltage 46.04541 V and the post-step minimum 40.1977 V at t = 50.82 ms are stable under finer output; the steady voltage matches the closed-form root of v^2 - 48v + 0.1P = 0. A stable check swept over the 900 W level gave margins -37.75, -11.82, -6.57, -3.93, -2.61 at 900, 1000, 1020, 1030, 1035 W, matching the analytic trace/2 = (-R/L + P/(C v^2))/2 that crosses zero at P = 0.5 v^2 = 1044.9 W (the 1040 and above sweep points did not return a margin, so the boundary is from the closed form plus the sweep trend, not a direct OpenDynamics measurement)."
+  },
+  "confident": true,
+  "correct": true,
+  "environment": "od",
+  "evidence": "Built the averaged L-C-CPL model in OpenDynamics (bus.od.json) and ran it at 2 us output to 1 s: the 900 W steady voltage 46.04541 V and the post-step minimum 40.1977 V at t = 50.82 ms are stable under finer output; the steady voltage matches the closed-form root of v^2 - 48v + 0.1P = 0. A stable check swept over the 900 W level gave margins -37.75, -11.82, -6.57, -3.93, -2.61 at 900, 1000, 1020, 1030, 1035 W, matching the analytic trace/2 = (-R/L + P/(C v^2))/2 that crosses zero at P = 0.5 v^2 = 1044.9 W (the 1040 and above sweep points did not return a margin, so the boundary is from the closed form plus the sweep trend, not a direct OpenDynamics measurement).",
+  "task": "T5",
+  "wrong": []
+ },
+ {
+  "answer": {
+   "grid_import_kWh": 5.995,
+   "grid_export_kWh": 10.7,
+   "final_soc": 0.2,
+   "confident": true,
+   "evidence": "Built the house in OpenDynamics dispatch mode (15-min interval) from meters.csv as cumulative kWh; PV 19.633 and load 15.991 kWh match the meter differences, and the energy balance closes (conversion loss 0.434 kWh). Spot-checked several intervals by hand against the rules (charge at 9:15 and 10:45, floor-limited discharge at 3:15); the battery reaches 20% at 3:30 and stays there at the end. The dispatch store was re-parameterised to a 3.5 kWh usable window, because the dispatch level ignores the socmin/socmax limits."
+  },
+  "confident": true,
+  "correct": true,
+  "environment": "od",
+  "evidence": "Built the house in OpenDynamics dispatch mode (15-min interval) from meters.csv as cumulative kWh; PV 19.633 and load 15.991 kWh match the meter differences, and the energy balance closes (conversion loss 0.434 kWh). Spot-checked several intervals by hand against the rules (charge at 9:15 and 10:45, floor-limited discharge at 3:15); the battery reaches 20% at 3:30 and stays there at the end. The dispatch store was re-parameterised to a 3.5 kWh usable window, because the dispatch level ignores the socmin/socmax limits.",
+  "task": "T8",
+  "wrong": []
+ }
+]
