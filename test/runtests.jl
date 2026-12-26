@@ -2,7 +2,7 @@
 using Test
 include("models.jl")
 include("evidence.jl")
-const GROUPS = isempty(ARGS) ? ["document", "control"] : ARGS
+const GROUPS = isempty(ARGS) ? ["document", "control", "microgrids"] : ARGS
 @testset "OpenDynamics $(join(GROUPS, " "))" verbose = true begin
     for g in GROUPS
         @testset "$g" begin

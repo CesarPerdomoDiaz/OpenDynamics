@@ -666,7 +666,7 @@ wrap(f, t0) = Program(VecFun(f[:rhs]), VecFun(f[:sig]), VecFun(f[:src]), VecFun(
 # Only Base arithmetic is visible to generated code, and it is resolved here rather than by name so
 # that nothing in a document can reach the Julia runtime.
 function withinbounds(e)
-    isdefined(Generated, :+) || Core.eval(Generated, :(import Base: +, -, *, /, ^, <, >, <=, >=, ==, !=, !, &, |, getindex, setindex!, ifelse, getproperty))
+    isdefined(Generated, :+) || Core.eval(Generated, :(import Base: min, max, abs, +, -, *, /, ^, <, >, <=, >=, ==, !=, !, &, |, getindex, setindex!, ifelse, getproperty))
     body = e.args[2]
     return Expr(:function, e.args[1], Expr(:block, Expr(:inbounds, true), body.args[1:end-1]..., Expr(:inbounds, :pop), body.args[end]))
 end

@@ -442,7 +442,7 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::
         "abstol" => opts.abstol, "dt" => opts.dt, "dtmax" => dtmax, "tStart" => opts.t0, "tStop" => opts.t1, "tEnd" => tend, "outputInterval" => opts.outdt, "seed" => opts.seed,
         "steps" => steps, "accepted" => st.naccept, "rejected" => st.nreject, "rhsCalls" => st.nf, "ticks" => length.(ticktimes), "events" => length(events),
         "clocks" => [Dict("period" => Float64(c[1]), "offset" => Float64(c[2])) for c in cm.clocks],
-        "profiles" => profiledigests(cm), "scopes" => scopemap(cm), "assembleSeconds" => cm.timing["assemble"], "compileSeconds" => cm.timing["native"], "structuralCacheHit" => cm.cachehit,
+        "profiles" => profiledigests(cm), "scopes" => scopemap(cm), "devices" => devicemeta(cm.insts), "solves" => solvelog(R.kernels), "assembleSeconds" => cm.timing["assemble"], "compileSeconds" => cm.timing["native"], "structuralCacheHit" => cm.cachehit,
         "runSeconds" => (time_ns() - wall0) / 1e9, "versions" => versions())
     return RunResult(status, message, tlog, dlog, cm.signals, cm.index, ticktimes, tickdata, tickcols, events, ledger, warnings, copy(integ.u), meta)
 end
@@ -452,6 +452,8 @@ end
 @inline crossed(a, b, dir) = (a < 0 && b >= 0 && dir >= 0) || (a > 0 && b <= 0 && dir <= 0)
 
 profiledigests(cm) = Dict{String,Any}(b.path * "." * String(k) => Dict("source" => v.source, "digest" => v.digest) for b in cm.insts for (k, v) in b.prm if v isa Profile)
+
+solvelog(ks) = (k = findfirst(q -> q isa Supervisor && !isempty(q.solves), ks); k === nothing ? nothing : solvesummary(ks[k]))
 
 # Which signals each scope shows, by input.
 scopemap(cm) = Dict{String,Any}(b.path => [cm.signals[k].name for q in b.ins for k in b.src[q.name] if k > 0] for b in cm.insts if b.def.type == "control.scope")

@@ -1034,6 +1034,7 @@ weakdeps = ["ControlSystemsBase", "HiGHS", "JuMP", "OrdinaryDiffEqRosenbrock"]
 
     [deps.OpenDynamics.extensions]
     OpenDynamicsControlExt = "ControlSystemsBase"
+    OpenDynamicsDispatchExt = ["JuMP", "HiGHS"]
     OpenDynamicsStiffExt = "OrdinaryDiffEqRosenbrock"
 
 [[deps.OpenLibm_jll]]

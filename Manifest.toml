@@ -642,6 +642,7 @@ version = "0.1.0"
 
     [deps.OpenDynamics.extensions]
     OpenDynamicsControlExt = "ControlSystemsBase"
+    OpenDynamicsDispatchExt = ["JuMP", "HiGHS"]
     OpenDynamicsStiffExt = "OrdinaryDiffEqRosenbrock"
 
     [deps.OpenDynamics.weakdeps]

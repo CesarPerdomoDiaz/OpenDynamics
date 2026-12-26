@@ -206,30 +206,59 @@ function buildpowernets!(flat::Flat, netlist)
         flat.vector[(bus.path, :p)] = [(i.path, :p) for i in devices]
         for i in devices
             flat.driver[(i.path, :vbus)] = (bus.path, :v)
-            i.prm[:supervised] = !isempty(ems)
+            i.prm[:supervised] = false
         end
         isempty(ems) && continue
-        e = ems[1]
-        e.prm[:bus] = bus.path
-        e.prm[:devices] = [i.path for i in devices]
-        e.prm[:devinfo] = [(i.path, i.name, i.def.traits, i.prm) for i in devices]
-        ids = Set(i.path for i in devices)
-        for (dev, _) in asdict(e.prm[:assignments])
-            path = joinpathid(parentpath(e.path), dev)
-            path in ids || dev in ids || push!(flat.diags, Diagnostic(:error, "dangling-assignment",
-                "$(e.name) assigns a role to \"$dev\", which is no longer on $(bus.name)."; block=e.path, port="assignments",
-                hint="Remove the assignment in the EMS inspector or reconnect the device."))
+        supervise!(flat, ems[1], bus, devices)
+    end
+    sort!(flat.insts; by=i -> i.path)
+end
+
+# The supervisor samples every device and holds one set-point each; a continuous regulator beside it
+# adds the bus-voltage correction and sends the commands.
+function supervise!(flat::Flat, e, bus, devices)
+    roles = Dict{String,String}(String(k) => string(v) for (k, v) in asdict(e.prm[:assignments]))
+    id(i) = (pre = parentpath(e.path); isempty(pre) ? i.path : startswith(i.path, pre * "/") ? i.path[length(pre)+2:end] : i.path)
+    ids = Set(id(i) for i in devices)
+    for dev in sort!(collect(keys(roles)))
+        dev in ids || push!(flat.diags, Diagnostic(:error, "dangling-assignment", "$(e.name) assigns a role to \"$dev\", which is no longer on $(bus.name)."; block=e.path, port="assignments",
+            hint="Remove the assignment in the Energy Management inspector or reconnect the device."))
+        roles[dev] in ("auto", "slow", "fast", "manual") || push!(flat.diags, Diagnostic(:error, "bad-assignment", "$(e.name): \"$(roles[dev])\" is not a storage role."; block=e.path, port="assignments", hint="Use auto, slow, fast or manual."))
+    end
+    for i in devices
+        manual = get(roles, id(i), "") == "manual"
+        i.prm[:supervised] = !manual
+        manual || !haskey(flat.driver, (i.path, :u)) || !any(q -> q.name === :u && q.optional, i.ins) || push!(flat.diags, Diagnostic(:warning, "ignored-command",
+            "$(i.name) has a command wired in, but $(e.name) is in control of it."; block=i.path, port="u", related=[e.path], hint="Set its role to manual in the Energy Management block to use the wire."))
+    end
+    n = length(devices)
+    e.prm[:devices] = [i.path for i in devices]
+    e.prm[:businfo] = bus.prm
+    e.prm[:managed] = [managed((i.path, i.name, i.def, i.prm), roles, id(i)) for i in devices]
+    if e.prm[:policy] == "predictive" && e.prm[:forecast] == "perfect"
+        for i in devices
+            i.def.traits[:kind] in (:load, :generator) && (get(i.prm, :source, "profile") != "profile" || get(i.prm, :behaviour, "power") != "power") && push!(flat.diags, Diagnostic(:error, "no-forecast",
+                "$(e.name) is set to use a perfect forecast, but $(i.name) does not follow a stored profile."; block=e.path, port="forecast", related=[i.path], hint="Choose the periodic or persistence forecast."))
         end
-        meas = PortRef[(bus.path, :v)]
-        for i in devices, q in MEASUREMENTS
-            push!(meas, (i.path, q))
-        end
-        flat.vector[(e.path, :meas)] = meas
-        for (k, i) in enumerate(devices)
-            flat.vector[(i.path, :cmd)] = [(e.path, Symbol("cmd#", k))]
-        end
-        io = e.def.ports(e.prm)
-        e.ins, e.outs = io
+    end
+    e.ins, e.outs = e.def.ports(e.prm)
+    meas = PortRef[(bus.path, :v)]
+    for i in devices, q in MEASUREMENTS
+        push!(meas, (i.path, q))
+    end
+    flat.vector[(e.path, :meas)] = meas
+    n == 0 && return
+    Vref = e.prm[:Vref] > 0 ? e.prm[:Vref] : bus.prm[:Vnom]
+    reg = Inst("regulator#" * e.path, e.name * " · bus regulator", REGULATOR, Dict{Symbol,Any}(:n => n, :Vref => Vref, :Kp => e.prm[:Kp], :Ki => e.prm[:Ki]))
+    push!(flat.insts, reg)
+    flat.byid[reg.path] = reg
+    flat.names[reg.path] = reg.name
+    flat.driver[(reg.path, :v)] = (bus.path, :v)
+    for q in (:base, :share, :lo, :hi)
+        flat.driver[(reg.path, q)] = (e.path, q)
+    end
+    for (k, i) in enumerate(devices)
+        i.prm[:supervised] && (flat.vector[(i.path, :cmd)] = [(reg.path, Symbol("cmd#", k))])
     end
 end
 const MEASUREMENTS = (:m_p, :m_dis, :m_ch, :m_e)   # power now, max injection, max absorption, stored energy

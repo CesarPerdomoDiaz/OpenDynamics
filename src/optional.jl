@@ -2,6 +2,7 @@
 # pay for, or even require, the optimiser, the stiff solver or the frequency-response tools.
 
 const OPTIONAL = Dict("stiff solver" => ["OrdinaryDiffEqRosenbrock"], "optimiser" => ["JuMP", "HiGHS"], "linear analysis tools" => ["ControlSystemsBase"])
+const WARM = Ref(false)
 const OPTIONAL_LOCK = ReentrantLock()
 
 function needpackages(what)
@@ -22,6 +23,9 @@ function analysis end
 function prepare(m::Model)
     get(m.experiment, "solver", "") == "rodas5p" && needpackages("stiff solver")
     wants(g) = any(b -> (get(b.params, "policy", "") == "predictive") || (b.graph !== nothing && wants(b.graph)), values(g.blocks))
-    wants(m.graph) && needpackages("optimiser")
+    if wants(m.graph)
+        needpackages("optimiser")
+        WARM[] || (Base.invokelatest(warmplanner); WARM[] = true)
+    end
     return nothing
 end

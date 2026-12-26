@@ -27,6 +27,7 @@ ControlSystemsBase = "aaaaaaaa-a6ca-5380-bf3e-84a91bcd477e"
 
 [extensions]
 OpenDynamicsControlExt = "ControlSystemsBase"
+OpenDynamicsDispatchExt = ["JuMP", "HiGHS"]
 OpenDynamicsStiffExt = "OrdinaryDiffEqRosenbrock"
 
 [compat]
