@@ -2,7 +2,7 @@
 
 julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "809020a8981ef6ae1060b926f76c4ff720bf8f47"
+project_hash = "18297277f76ac6e9078aa9b6db68a00511b90a6d"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -635,7 +635,7 @@ uuid = "4536629a-c528-5b80-bd46-f80d51c5b363"
 version = "0.3.30+1"
 
 [[deps.OpenDynamics]]
-deps = ["ADTypes", "Base64", "Dates", "DiffEqBase", "FunctionWrappers", "JSON", "LinearAlgebra", "OrdinaryDiffEqLowOrderRK", "OrdinaryDiffEqTsit5", "PrecompileTools", "Random", "SHA", "SciMLBase", "SciMLLogging"]
+deps = ["ADTypes", "Base64", "Dates", "DiffEqBase", "FunctionWrappers", "JSON", "LinearAlgebra", "OrdinaryDiffEqLowOrderRK", "OrdinaryDiffEqTsit5", "PrecompileTools", "Random", "SHA", "SciMLBase", "SciMLLogging", "Sockets"]
 path = "."
 uuid = "6f1d2c0a-5b7e-4b57-9a53-0d1f0c5e7a11"
 version = "0.1.0"

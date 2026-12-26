@@ -65,7 +65,8 @@ export function shapeOf(shape: string, role: string, term: Terminals | undefined
   else if (shape === 'port') { w = 70; h = 40 }
   else if (shape === 'subsystem') { w = 140; h = tall(80) }
   else if (shape === 'note') return { w: place?.w ?? 220, h: 60, spots }
-  else if (outputs.length > 1 || inputs.length > 1) w = 110
+  else if (outputs.length > 1 && inputs.length > 1) w = 160 // labels on both sides of the symbol
+  else if (outputs.length > 1 || inputs.length > 1) w = 130
   column(inputs, 'in', w, h)
   column(outputs, 'out', w, h)
   return { w, h, spots }

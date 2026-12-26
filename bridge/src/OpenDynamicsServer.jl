@@ -21,8 +21,63 @@ const WORKER = Worker(nothing, false, String[], Float64[])
 const CLIENTS = Set{Any}()
 const LOCK = ReentrantLock()
 const LASTSEEN = Ref(time())
+const PORT = Ref(0)
 
-broadcast_line(s) = for ws in lock(() -> collect(CLIENTS), LOCK)
+# ---- an agent invited by the person at the editor. It gets its own key, may call only the methods below, and
+# loses access when the invitation ends.
+const AGENTKEY = Ref("")
+const AGENTMETHODS = ("shared.read", "shared.propose", "shared.proposals")
+const AWAITED = Dict{String,Channel{String}}()
+const AGENTCOUNT = Ref(0)
+home() = get(ENV, "OPENDYNAMICS_HOME", joinpath(homedir(), "OpenDynamics"))
+sessionfile() = joinpath(home(), ".agent-session.json")
+
+function invite(on, port)
+    if on
+        AGENTKEY[] = randstring(RandomDevice(), ['a':'z'; '0':'9'], 40)
+        mkpath(home())
+        write(sessionfile(), JSON.json(Dict("port" => port, "key" => AGENTKEY[], "pid" => getpid())))
+        Sys.iswindows() || chmod(sessionfile(), 0o600)
+    else
+        AGENTKEY[] = ""
+        rm(sessionfile(); force=true)
+    end
+    return Dict("invited" => on, "command" => ["mcp"])
+end
+
+function agentrequest(stream, req)
+    key = AGENTKEY[]
+    (!isempty(key) && HTTP.header(req, "Authorization") == "Bearer " * key) || return reply(stream, 403, "application/json", JSON.json(Dict("code" => "not-invited", "message" => "The invitation has ended.")))
+    q = try JSON.parse(String(read(stream))) catch; nothing end
+    (q isa AbstractDict && get(q, "method", "") in AGENTMETHODS) || return reply(stream, 400, "application/json", JSON.json(Dict("code" => "forbidden", "message" => "An agent may only read the shared diagram and propose changes.")))
+    id, box = lock(LOCK) do
+        AGENTCOUNT[] += 1
+        i, c = "agent-$(AGENTCOUNT[])", Channel{String}(1)
+        AWAITED[i] = c
+        (i, c)
+    end
+    timer = Timer(_ -> close(box), 300)
+    try
+        toworker(JSON.json(Dict("id" => id, "method" => q["method"], "params" => get(q, "params", Dict()))))
+        line = try take!(box) catch; return reply(stream, 504, "application/json", JSON.json(Dict("code" => "timeout", "message" => "The engine did not answer."))) end
+        reply(stream, 200, "application/json", line)
+    finally
+        close(timer)
+        lock(() -> delete!(AWAITED, id), LOCK)
+    end
+end
+
+function broadcast_line(s)
+    # replies to an agent go to the agent only
+    if occursin("\"agent-", s)
+        id = try get(JSON.parse(s), "id", nothing) catch; nothing end
+        box = id isa AbstractString ? lock(() -> get(AWAITED, id, nothing), LOCK) : nothing
+        box === nothing || (try put!(box, s) catch end; return)
+        id isa AbstractString && startswith(id, "agent-") && return
+    end
+    sendall(s)
+end
+sendall(s) = for ws in lock(() -> collect(CLIENTS), LOCK)
     try
         HTTP.WebSockets.send(ws, s)
     catch
@@ -107,7 +162,12 @@ function session(ws)
     try
         for msg in ws
             LASTSEEN[] = time()
-            toworker(replace(String(msg), '\n' => ' '))
+            text = replace(String(msg), '\n' => ' ')
+            if occursin("\"agent.invite\"", text) && (q = JSON.parse(text); get(q, "method", "") == "agent.invite")
+                HTTP.WebSockets.send(ws, JSON.json(Dict("id" => q["id"], "result" => invite(q["params"]["on"] == true, PORT[]))))
+                continue
+            end
+            toworker(text)
         end
     finally
         lock(() -> delete!(CLIENTS, ws), LOCK)
@@ -120,6 +180,7 @@ function handler(port)
         req = stream.message
         trusted(req, port) || return reply(stream, 403, "text/plain", "This address is only for the local editor.")
         path = first(split(req.target, '?'))
+        path == "/agent" && return req.method == "POST" ? agentrequest(stream, req) : reply(stream, 405, "text/plain", "POST expected.")
         if path == "/ws"
             HTTP.WebSockets.isupgrade(req) || return reply(stream, 400, "text/plain", "WebSocket expected.")
             return HTTP.WebSockets.upgrade(session, stream)
@@ -155,6 +216,8 @@ end
 function serve(; port=8471, browser=true, linger=true)
     isfile(joinpath(DIST[], "index.html")) || error("The editor bundle is missing. Run `npm ci && npm run build` in the studio folder.")
     port = freeport(port)
+    PORT[] = port
+    rm(sessionfile(); force=true)       # left behind by a session that was killed
     startworker()
     HTTP.listen!(handler(port), "127.0.0.1", port)
     url = "http://127.0.0.1:$port/#token=$(TOKEN[])"
@@ -171,6 +234,7 @@ function serve(; port=8471, browser=true, linger=true)
     catch e
         e isa InterruptException || rethrow()
     finally
+        isempty(AGENTKEY[]) || rm(sessionfile(); force=true)
         p = WORKER.proc
         WORKER.proc = nothing
         p === nothing || kill(p)

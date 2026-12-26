@@ -8,7 +8,7 @@ OpenDynamics: block-diagram modelling and simulation.
 """
 module OpenDynamics
 
-using Base64, Dates, LinearAlgebra, Random, SHA
+using Base64, Dates, LinearAlgebra, Random, SHA, Sockets
 using FunctionWrappers: FunctionWrapper
 using JSON
 import SciMLBase
@@ -22,6 +22,7 @@ using PrecompileTools: @setup_workload, @compile_workload
 export Model, Block, BlockDef, Diagnostic, ModelError, Profile, RunResult
 export add_block!, connect!, setparam!, removeblock!, experiment!, loadmodel, savemodel, simulate, compile, check, samples, register_block!, param, port
 export linearize, lqr, observergain
+export applyedits, comparemodels, outline, arrange!
 export verify, strength, explaincheck, sweep, tune, loadexperiment, parseexperiment
 
 include("diagnostics.jl")
@@ -38,14 +39,19 @@ include("export.jl")
 include("verify.jl")
 include("stability.jl")
 include("robust.jl")
+include("edits.jl")
+include("layout.jl")
 include("plugins.jl")
 include("bundle.jl")
 include("../toolboxes/Control/control.jl")
 include("../toolboxes/Microgrids/devices.jl")
 include("../toolboxes/Microgrids/policy.jl")
 include("../toolboxes/Microgrids/dispatch.jl")
-include("cli.jl")
 include("worker.jl")
+include("service.jl")
+include("guide.jl")
+include("mcp.jl")
+include("cli.jl")
 include("precompile.jl")
 
 function __init__()

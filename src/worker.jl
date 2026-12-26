@@ -154,7 +154,139 @@ function design(params)
     return Dict("K" => OD.jsonable(K), "residual" => r.residual, "poles" => [[real(q), imag(q)] for q in r.poles])
 end
 
+# ---------------------------------------------------------------- the diagram shared with an agent
+
+# The editor owns the diagram. While an agent is invited the editor sends every version of it here; the agent
+# reads that copy and offers proposals. Only the editor can accept one.
+mutable struct Proposal
+    id::String
+    author::String
+    intent::String
+    base::OD.Model
+    proposed::OD.Model
+    changes::Vector{Dict{String,Any}}
+    before::Any
+    after::Any
+    status::String             # open accepted rejected
+    note::String
+end
+const SHARED = Ref{Any}(nothing)                       # (model, revision, name, selected)
+const VERSIONS_SEEN = Dict{String,OD.Model}()          # by revision, so that a proposal on an older version can be carried over
+const SEEN_ORDER = String[]
+const PROPOSALS = Dict{String,Proposal}()
+const PROPOSAL_ORDER = String[]
+
+function share(q)
+    get(q, "on", true) == true || return lock(STATE) do
+        SHARED[] = nothing; empty!(VERSIONS_SEEN); empty!(SEEN_ORDER); empty!(PROPOSALS); empty!(PROPOSAL_ORDER)
+        Dict{String,Any}("shared" => false)
+    end
+    m = readmodel(q)
+    rev = OD.revisionof(m)
+    lock(STATE) do
+        SHARED[] = (; model=m, revision=rev, selected=get(q, "selected", String[]))
+        if !haskey(VERSIONS_SEEN, rev)
+            VERSIONS_SEEN[rev] = m; push!(SEEN_ORDER, rev)
+            length(SEEN_ORDER) > 50 && delete!(VERSIONS_SEEN, popfirst!(SEEN_ORDER))
+        end
+    end
+    return Dict{String,Any}("shared" => true, "revision" => rev)
+end
+sharednow() = something(lock(() -> SHARED[], STATE), Some(nothing)) === nothing ? OD.fail("no-studio", "The person has not shared a diagram.") : lock(() -> SHARED[], STATE)
+sharedread(q) = (s = sharednow(); Dict{String,Any}("model" => OD.todict(s.model), "revision" => s.revision, "selected" => s.selected))
+
+judged(m, e) = e === nothing ? nothing : try OD.compactchecks(OD.verify(m, e)) catch err
+    err isa ModelError || rethrow()
+    Dict{String,Any}("status" => "invalid", "summary" => first(err.diagnostics).message, "checks" => Any[], "counterexample" => nothing)
+end
+
+function propose(q)
+    s = sharednow()
+    base = s.model
+    if q["base"] !== nothing && q["base"] != s.revision
+        base = lock(() -> get(VERSIONS_SEEN, q["base"], nothing), STATE)
+        base === nothing && OD.fail("unknown-revision", "Revision $(q["base"]) was never shared in this session."; hint="Read the model \"studio\" again; it is now at $(s.revision).")
+    end
+    mine = OD.applyedits(base, q["edits"])
+    target, conflicts = base === s.model ? (mine, []) : OD.rebase(base, s.model, mine)
+    isempty(conflicts) || OD.fail("conflict", "The person changed the same thing meanwhile: $(join(unique(string(c["theirs"], " ", c["message"]) for c in conflicts), " "))"; hint="Read the model \"studio\" again and decide whether your change still makes sense.")
+    changes = OD.comparemodels(s.model, target)
+    isempty(changes) && OD.fail("no-change", "These edits change nothing.")
+    ds = OD.check(target)
+    OD.haserrors(ds) && !OD.haserrors(OD.check(s.model)) && OD.fail("breaks-model", "With these edits the model could not run: $(first(d.message for d in ds if d.severity === :error))"; hint=first(d.hint for d in ds if d.severity === :error))
+    # Judge both with the person's checks. A proposal that also changes the checks is judged by the old ones too.
+    old = OD.modelchecks(s.model)
+    e = old !== nothing ? old : q["experiment"] isa AbstractDict ? OD.parseexperiment(q["experiment"]) : OD.modelchecks(target)
+    before, after = judged(s.model, e), judged(target, e)
+    p = lock(STATE) do
+        id = "p$(length(PROPOSAL_ORDER) + 1)"
+        PROPOSALS[id] = Proposal(id, first(string(q["author"]), 60), first(string(q["intent"]), 2000), s.model, target, changes, before, after, "open", "")
+        push!(PROPOSAL_ORDER, id)
+        PROPOSALS[id]
+    end
+    emit(Dict("event" => "proposal", "proposal" => proposaldict(p)))
+    slim(r) = r === nothing ? nothing : Dict{String,Any}("status" => r["status"], "summary" => r["summary"], "checks" => [Dict{String,Any}("id" => c["id"], "status" => c["status"], "message" => c["message"]) for c in r["checks"]])
+    return Dict{String,Any}("proposal" => p.id, "status" => "open", "changes" => [c["text"] for c in changes if !c["cosmetic"]], "before" => slim(before), "after" => slim(after), "checksFrom" => old !== nothing ? "the person's model" : e === nothing ? "nowhere: no checks exist, so the proposal carries no evidence" : "your proposal",
+        "next" => "The person decides. Ask proposal_status later; do not propose the same thing again meanwhile.")
+end
+proposaldict(p) = Dict{String,Any}("id" => p.id, "author" => p.author, "intent" => p.intent, "status" => p.status, "note" => p.note, "changes" => p.changes, "before" => p.before, "after" => p.after, "model" => OD.todict(p.proposed))
+
+"The model the editor should show if the chosen changes of a proposal are accepted on its present diagram. Nothing is stored here."
+function applyproposal(q)
+    p = lock(() -> get(PROPOSALS, q["id"], nothing), STATE)
+    p === nothing && OD.fail("unknown-proposal", "That proposal no longer exists.")
+    now = readmodel(q)
+    chosen = get(q, "changes", nothing)
+    part = chosen === nothing ? p.proposed : OD.applyedits(p.base, OD.editsof([c for c in p.changes if c["key"] in chosen]); place=false)
+    m, conflicts = OD.revisionof(now) == OD.revisionof(p.base) ? (part, []) : OD.rebase(p.base, now, part)
+    isempty(conflicts) || return Dict{String,Any}("conflicts" => conflicts)
+    e = OD.modelchecks(p.base) === nothing ? OD.modelchecks(m) : OD.modelchecks(p.base)
+    # part of a proposal, or a proposal on a diagram that has moved on, has not been judged yet
+    fresh = chosen !== nothing || OD.mathdigest(m) != OD.mathdigest(p.proposed)
+    return Dict{String,Any}("model" => OD.todict(m), "conflicts" => [], "verification" => fresh ? judged(m, e) : p.after, "reverified" => fresh)
+end
+function decideproposal(q)
+    q["decision"] in ("accepted", "rejected") || OD.fail("bad-decision", "Decide accepted or rejected.")
+    return lock(STATE) do
+        p = get(PROPOSALS, q["id"], nothing)
+        p === nothing && OD.fail("unknown-proposal", "That proposal no longer exists.")
+        p.status = q["decision"]; p.note = first(string(get(q, "note", "")), 1000)
+        Dict{String,Any}("id" => p.id, "status" => p.status)
+    end
+end
+sharedproposals(q) = lock(STATE) do
+    Dict{String,Any}("proposals" => [Dict{String,Any}("id" => p.id, "status" => p.status, "note" => p.note, "intent" => p.intent, "changes" => [c["text"] for c in p.changes if !c["cosmetic"]]) for p in (PROPOSALS[k] for k in PROPOSAL_ORDER)])
+end
+
+# ---------------------------------------------------------------- longer jobs with progress
+
+"Run a job that reports progress under an id and can be cancelled like a run."
+function job(f, q)
+    id = string(get(q, "jobId", "job"))
+    flag = Atomic{Bool}(false)
+    lock(() -> CANCEL[id] = flag, STATE)
+    last = Ref(0.0)
+    try
+        return f(flag, x -> (time() - last[] > 0.1 && (last[] = time(); emit(Dict("event" => "progress", "runId" => id, "fraction" => x)))))
+    finally
+        lock(() -> delete!(CANCEL, id), STATE)
+    end
+end
+checksof(q, m) = q["experiment"] isa AbstractDict ? OD.parseexperiment(q["experiment"]) : something(OD.modelchecks(m), OD.parseexperiment(Dict{String,Any}()))
+
 const METHODS = Dict{String,Function}(
+    "share" => share, "shared.read" => sharedread, "shared.propose" => propose, "shared.proposals" => sharedproposals, "proposal.apply" => applyproposal, "proposal.decide" => decideproposal,
+    "verify" => q -> (m = readmodel(q); job((c, f) -> OD.verify(m, checksof(q, m); cancel=c, progress=f), q)),
+    "strength" => q -> (m = readmodel(q); job((c, f) -> OD.strength(m, checksof(q, m); cancel=c, progress=f), q)),
+    "explain" => q -> (m = readmodel(q); OD.explaincheck(m, checksof(q, m), string(q["check"]))),
+    "sweep" => q -> (m = readmodel(q); job((c, f) -> OD.sweep(m, checksof(q, m), q["over"]; cancel=c, progress=f), q)),
+    "tune" => q -> (m = readmodel(q); job((c, f) -> OD.tune(m, checksof(q, m); evaluations=Int(get(q, "evaluations", 400)), seed=Int(get(q, "seed", 1)), cancel=c, progress=f), q)),
+    "checkkinds" => q -> [Dict{String,Any}("kind" => String(k.kind), "needs" => k.needs, "optional" => k.optional, "doc" => k.doc) for k in OD.CHECKKINDS],
+    "scalars" => q -> (m = readmodel(q); [Dict{String,Any}("name" => k, "value" => OD.paramat(m, k)) for k in OD.scalarparams(m)]),
+    "diff" => q -> (a = OD.modelfromdict(q["a"]); b = OD.modelfromdict(q["b"]); OD.comparemodels(a, b)),
+    "arrange" => q -> Dict("model" => OD.todict(OD.arrange!(readmodel(q)))),
+    "protect" => q -> OD.protectdigests(readmodel(q), String.(q["blocks"])),
+
     "hello" => q -> Dict("protocol" => PROTOCOL, "versions" => OD.versions(), "home" => home(), "solvers" => OD.SOLVERS, "plugins" => OD.pluginreport(), "threads" => Threads.nthreads(), "pid" => getpid()),
     "catalog" => q -> OD.catalog(),
     "check" => function (q)
@@ -243,6 +375,8 @@ function warmup(model)
     ask("open", Dict("path" => "warm.od.json", "source" => "home"))
     handle("""{"id":"w-4","method":"code","params":{$q}}""")
     handle("""{"id":"w-5","method":"julia","params":{$q}}""")
+    checks = """{"checks":[{"kind":"final","signal":"plant.y","target":0.6,"tolerance":0.5},{"kind":"settling","signal":"plant.y","target":0.6,"tolerance":0.3,"limit":5},{"kind":"maximum","signal":"abs(ref.y - plant.y)","limit":3},{"kind":"stable"}],"vary":{"plant.K":{"relative":0.1}}}"""
+    handle("""{"id":"w-6","method":"verify","params":{$q,"experiment":$checks}}""")
     empty!(RUNS); empty!(RUNORDER); empty!(CANCEL)
 end
 end

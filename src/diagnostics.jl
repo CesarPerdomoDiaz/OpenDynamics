@@ -24,11 +24,10 @@ end
 ModelError(d::Diagnostic) = ModelError([d])
 
 function Base.showerror(io::IO, e::ModelError)
-    print(io, "The model cannot run:")
-    for d in e.diagnostics
-        print(io, "\n  [", d.severity, " ", d.code, "] ", d.message)
+    for (i, d) in enumerate(e.diagnostics)
+        print(io, i > 1 ? "\n" : "", "[", d.severity, " ", d.code, "] ", d.message)
         isempty(d.block) || print(io, " (block ", d.block, isempty(d.port) ? "" : ", port " * d.port, ")")
-        isempty(d.hint) || print(io, "\n      hint: ", d.hint)
+        isempty(d.hint) || print(io, "\n    hint: ", d.hint)
     end
 end
 Base.show(io::IO, d::Diagnostic) = print(io, "[", d.severity, " ", d.code, "] ", d.message)
