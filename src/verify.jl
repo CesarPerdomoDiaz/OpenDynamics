@@ -364,7 +364,7 @@ function thinned(t, v)
 end
 
 const TRACEKINDS = (:maximum, :minimum, :magnitude, :between, :reach, :final, :settling, :overshoot, :rise, :rms, :mean, :integral, :reference)
-const DENSE = 8
+const DENSE = 4
 
 function refinedsettings(ex, r)
     haskey(r.meta, "dtmax") || return nothing        # interval energy balance: nothing to refine
@@ -463,8 +463,9 @@ function judge(m, e, s, refine)
     end
     names = unique!(String[n for q in values(probes) if q isa Probe for n in q.names])
     r1 = r2 = nothing
+    final = Ref{Any}(nothing)             # where a stability check starts from
     try
-        r1 = dispatching ? simulate(mm; (Symbol(k) => v for (k, v) in ex)...) : simulate(cm, ex; keep=names, dense=DENSE)
+        r1 = dispatching ? simulate(mm; (Symbol(k) => v for (k, v) in ex)...) : simulate(cm, ex; keep=names, dense=DENSE, state=final)
         if dispatching
             for c in checks
                 haskey(c, "signal") && (probes[c["id"]] = haskey(r1, string(c["signal"])) ? Probe([string(c["signal"])], nothing, r1.signals[signalindex(r1, c["signal"])].unit) :
@@ -477,13 +478,13 @@ function judge(m, e, s, refine)
     end
     r1.status === :success || return broken("failed", String(r1.status), "The simulation did not finish: $(r1.message)")
     fine = refinedsettings(ex, r1)
-    near(c) = (q = judgeone(mm, c, probes, r1, nothing, ex, dispatching ? nothing : cm); q["status"] != "passed" || q["relativeMargin"] < 0.05)
+    near(c) = (q = judgeone(mm, c, probes, r1, nothing, ex, dispatching ? nothing : cm, final[]); q["status"] != "passed" || q["relativeMargin"] < 0.05)
     if fine !== nothing && (refine === :always || (refine === :near && any(near, checks)))
         r2 = simulate(cm, fine; keep=names, dense=DENSE)
         r2.status === :success || return broken("failed", String(r2.status), "With tighter tolerances the simulation did not finish: $(r2.message)")
     end
     for c in checks
-        push!(out["checks"], judgeone(mm, c, probes, r1, r2, ex, dispatching ? nothing : cm))
+        push!(out["checks"], judgeone(mm, c, probes, r1, r2, ex, dispatching ? nothing : cm, final[]))
     end
     out["digest"] = r1.meta["modelDigest"]
     out["solver"] = Dict{String,Any}(k => get(r1.meta, k, nothing) for k in ("solver", "reltol", "abstol", "dt", "tStart", "tStop", "seed"))
@@ -499,7 +500,7 @@ function verdict(c, status::String, @nospecialize(more...))
     return d
 end
 
-function judgeone(mm, c, probes, r1, r2, ex, cm)
+function judgeone(mm, c, probes, r1, r2, ex, cm, final)
     kind = Symbol(c["kind"])
     best = something(r2, r1)
     t0, t1 = r1.meta["tStart"], r1.meta["tStop"]
@@ -544,7 +545,7 @@ function judgeone(mm, c, probes, r1, r2, ex, cm)
             return conclude(mm, c, kind, Float64(length(hits)), Float64(abs(n1 - length(hits))), isempty(hits) ? nothing : hits[min(end, max(1, Int(floor(c["limit"])) + 1))].t, "", best, cm, (a, b))
         elseif kind === :stable
             cm === nothing && throw(Unevaluated("inconclusive", "the energy-dispatch level has no dynamics to judge"))
-            x, u, at, note = stabilityof(cm, ex, get(c, "at", nothing), get(c, "limit", 0.0))
+            x, u, at, note = stabilityof(cm, ex, get(c, "at", nothing), get(c, "limit", 0.0), final)
             return conclude(mm, c, kind, x, u, at, "", best, cm, (a, b); note)
         else
             cm === nothing && throw(Unevaluated("inconclusive", "the energy-dispatch level has no dynamics to judge"))

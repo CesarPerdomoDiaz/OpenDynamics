@@ -119,11 +119,11 @@ end
 every solver step and both sides of every jump, instead of one point per output interval, so that nothing
 between plot samples goes unseen.
 """
-function simulate(cm::Compiled, ex::AbstractDict=cm.model.experiment; cancel=Threads.Atomic{Bool}(false), progress=nothing, record=true, keep=nothing, dense::Int=0)
+function simulate(cm::Compiled, ex::AbstractDict=cm.model.experiment; cancel=Threads.Atomic{Bool}(false), progress=nothing, record=true, keep=nothing, dense::Int=0, state::Union{Nothing,Ref{Any}}=nothing)
     opts = runoptions(ex)
     alg = algorithm(Val(opts.solver))
     kept = keep === nothing ? collect(1:length(cm.signals)) : unique!(Int[get(() -> fail("unknown-signal", "There is no signal \"$k\"."; hint=didyoumean(k, keys(cm.index))), cm.index, String(k)) for k in keep])
-    return runloop(alg, cm, opts, cancel, progress, record, kept, dense)
+    return runloop(alg, cm, opts, cancel, progress, record, kept, dense, nothing, state)
 end
 
 algorithm(::Val{:tsit5}) = Tsit5()

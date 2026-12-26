@@ -6,9 +6,9 @@
 Returns the slowest mode relative to the stability limit (negative: disturbances die out), its uncertainty, the
 time of the operating point and a sentence. Without clocks these are the poles of the linearised model. With clocks the
 state after a sample is carried through one full cycle of all clocks, between-sample motion included, and the
-eigenvalues of that map must lie inside the unit circle.
+eigenvalues of that map must lie inside the unit circle. `final` is the state at the end of a run already made.
 """
-function stabilityof(cm::Compiled, ex, at, limit)
+function stabilityof(cm::Compiled, ex, at, limit, final=nothing)
     nx = length(cm.x0) - length(cm.meters)
     t1 = runoptions(ex).t1
     if isempty(cm.clocks)
@@ -27,7 +27,7 @@ function stabilityof(cm::Compiled, ex, at, limit)
     H = reduce(lcm, (c[1] for c in cm.clocks))
     sum(Float64(H / c[1]) for c in cm.clocks) <= 20_000 || throw(Unevaluated("inconclusive", "the clocks share no short common period, so one full cycle is too long to analyse"))
     fine = merge(ex, Dict{String,Any}("reltol" => 1e-10, "abstol" => 1e-12, "tStop" => ta))
-    x0, z0 = finalstate(cm, fine)
+    x0, z0 = at === nothing && final !== nothing ? final : finalstate(cm, fine)
     slots = sort!(unique!(Int[k for b in cm.insts for (o, n) in ((o => b.outw[q] for (q, o) in b.hoff)..., b.doff => b.nd) for k in o+1:o+n]))
     cycle = merge(fine, Dict{String,Any}("tStart" => ta, "tStop" => ta + Float64(H), "outputInterval" => Float64(H)))
     n = nx + length(slots)
