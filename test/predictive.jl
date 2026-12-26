@@ -72,3 +72,27 @@ end
     @test again.data == r.data
     @test r.meta["solves"]["forecast"] == "periodic"
 end
+
+@testset "no policy uses the future it is not given" begin
+    # Two disturbances that agree until 215 s and differ afterwards. A causal policy cannot tell them apart before.
+    base = [(100c + a, p) for c in 0:2 for (a, p) in ((0, 0), (15, 6000), (45, 0), (65, -2000), (85, 0))]
+    other = [(t, t >= 215 ? -6000 : p) for (t, p) in base]            # more than the battery can carry alone
+    function run(wind, policy, forecast)
+        m = Model("causal")
+        add_block!(m, "bus", "microgrid.bus")
+        add_block!(m, "awe", "microgrid.generator"; profile=prof(first.(wind), last.(wind)))
+        add_block!(m, "load", "microgrid.load"; profile=prof([0], [1400]))
+        add_block!(m, "bat", "microgrid.battery"); add_block!(m, "sc", "microgrid.supercapacitor"; V0=80.0)
+        add_block!(m, "ems", "microgrid.ems"; policy, step=5.0, horizon=20, forecast, period=100.0, peak=0.05)
+        foreach(q -> connect!(m, "$q.bus" => "bus.bus"), ("awe", "load", "bat", "sc", "ems"))
+        r = simulate(m; tStop=230.0, outputInterval=1.0, reltol=1e-7, abstol=1e-9)
+        k = findall(<(214.5), r.t)
+        return r.t[k], r["bat.p"][k], r["sc.p"][k]
+    end
+    for (policy, forecast) in (("rule", "periodic"), ("hybrid", "periodic"), ("predictive", "periodic"), ("predictive", "persistence"))
+        @test run(base, policy, forecast) == run(other, policy, forecast)          # to the last bit
+    end
+    a, b = run(base, "predictive", "perfect"), run(other, "predictive", "perfect")
+    @test a[1] == b[1] && maximum(abs, a[2] .- b[2]) > 100                         # the bound does look ahead, so the case is sensitive
+    println("      known future changes battery power by up to ", round(maximum(abs, a[2] .- b[2])), " W before it happens")
+end

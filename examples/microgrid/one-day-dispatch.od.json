@@ -81,7 +81,7 @@
       "version": 1
     }
   },
-  "description": "A house with PV, a battery and a time-of-use tariff at 15-minute intervals. Switch the policy to rule and compare the cost. The forecast is perfect, so the result is a bound, not a promise.",
+  "description": "A house with PV, a battery and a time-of-use tariff at 15-minute intervals. Switch the policy to rule: the cost falls from 1.13 to 0.96, but only because the day then ends with an empty battery instead of the 30 % it began with. The forecast is perfect, so the plan is a bound, not a promise.",
   "experiment": {
     "abstol": 1.0e-10,
     "dispatchInterval": 900,

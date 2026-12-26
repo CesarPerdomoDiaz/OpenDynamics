@@ -58,7 +58,7 @@
       "version": 1
     }
   },
-  "description": "The supercapacitor starts almost empty and 5 kW of extra load arrives at 148 s for 20 s, while the wind system is reeling in and consumes power itself. Look at the demand not served and the refused power. Synthetic profile: 30 s at +6 kW, 20 s at −2 kW in every 100 s cycle.",
+  "description": "The supercapacitor starts almost empty and 5 kW of extra load arrives at 148 s for 20 s, while the wind system is reeling in and consumes power itself. All demand is still served, with the supercapacitor near 78 A and the battery close to its 25 A limit. Delete the supercapacitor and set the policy to rule to see about 11 Wh go unserved. Synthetic profile: 30 s at +6 kW, 20 s at −2 kW in every 100 s cycle.",
   "experiment": {
     "abstol": 1.0e-9,
     "mode": "dynamic",

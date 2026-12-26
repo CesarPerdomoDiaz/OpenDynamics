@@ -1,0 +1,3 @@
+# Intel MKL is proprietary and 400 MB. The solvers use OpenBLAS, which comes with Julia, instead.
+[LinearSolve]
+LoadMKL_JLL = false

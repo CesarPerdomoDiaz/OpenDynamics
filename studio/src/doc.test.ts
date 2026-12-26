@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import Ajv2020 from 'ajv/dist/2020'
 import { describe, expect, it } from 'vitest'
 import { addBlock, connect, connectionProblem, copyItems, emptyDoc, formatNumber, graphAt, groupItems, mathKey, moveBlocks, parseMatrix, parseVector, pasteItems, removeItems, setParam } from './doc'
 import { detour, divergence, route, shapeOf } from './route'
@@ -111,5 +113,17 @@ describe('routing around blocks', () => {
   it('gives up instead of searching a crowd', () => {
     const crowd = Array.from({ length: 60 }, (_, i) => ({ x: 20 + (i % 10) * 25, y: -100 + Math.floor(i / 10) * 25, w: 20, h: 20 }))
     expect(detour({ x: 0, y: 0, side: 'right' }, { x: 300, y: 0, side: 'left' }, crowd, [], 'a')).toBe(null)
+  })
+})
+
+describe('published file format', () => {
+  const files = readdirSync('../examples', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.od.json'))
+  const valid = new Ajv2020({ strict: false }).compile(JSON.parse(readFileSync('../schema/model.schema.json', 'utf8')))
+  it('describes every example and refuses a damaged one', () => {
+    expect(files.length).toBeGreaterThan(10)
+    for (const f of files) expect(valid(JSON.parse(readFileSync(`../examples/${f}`, 'utf8'))), f + JSON.stringify(valid.errors)).toBe(true)
+    const d = JSON.parse(readFileSync(`../examples/${files[0]}`, 'utf8'))
+    Object.values<any>(d.wires)[0].from = 'ref.y'
+    expect(valid(d)).toBe(false)
   })
 })

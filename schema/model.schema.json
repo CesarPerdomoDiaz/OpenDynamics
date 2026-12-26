@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpenDynamics model, format 2",
+  "description": "Structure of a .od.json file. Block types, parameters and connections are checked by `opendynamics check`. Unknown fields are allowed and kept when a file is saved.",
+  "type": "object",
+  "required": ["format", "formatVersion", "blocks", "wires"],
+  "properties": {
+    "format": { "const": "opendynamics-model" },
+    "formatVersion": { "const": 2 },
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "blocks": { "$ref": "#/$defs/blocks" },
+    "wires": { "$ref": "#/$defs/wires" },
+    "layout": {
+      "description": "Drawing only, keyed by block path such as sub/gain. It never affects results.",
+      "type": "object",
+      "additionalProperties": { "type": "object", "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "w": { "type": "number" }, "flip": { "type": "boolean" }, "shown": { "type": "array", "items": { "type": "string" } } } }
+    },
+    "experiment": {
+      "type": "object",
+      "properties": {
+        "mode": { "enum": ["dynamic", "dispatch"] },
+        "tStart": { "type": "number" }, "tStop": { "type": "number" },
+        "outputInterval": { "type": "number", "exclusiveMinimum": 0 },
+        "dispatchInterval": { "type": "number", "exclusiveMinimum": 0 },
+        "solver": { "enum": ["tsit5", "rk4", "euler", "rodas5p"] },
+        "dt": { "type": "number", "exclusiveMinimum": 0 },
+        "reltol": { "type": "number", "exclusiveMinimum": 0 }, "abstol": { "type": "number", "exclusiveMinimum": 0 },
+        "seed": { "type": "integer" }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,120}$" },
+    "end": { "type": "object", "required": ["block", "port"], "properties": { "block": { "$ref": "#/$defs/id" }, "port": { "type": "string" } } },
+    "blocks": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": { "type": "string" }, "version": { "type": "integer" }, "name": { "type": "string" },
+          "params": { "description": "Numbers may be given with a unit: {\"value\": 20, \"unit\": \"ms\"}.", "type": "object" },
+          "graph": { "description": "Contents of a subsystem.", "type": "object", "properties": { "blocks": { "$ref": "#/$defs/blocks" }, "wires": { "$ref": "#/$defs/wires" } } }
+        }
+      }
+    },
+    "wires": { "type": "object", "additionalProperties": { "type": "object", "required": ["from", "to"], "properties": { "from": { "$ref": "#/$defs/end" }, "to": { "$ref": "#/$defs/end" } } } }
+  }
+}

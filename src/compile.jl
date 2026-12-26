@@ -69,6 +69,7 @@ const MAX_PROGRAMS = 64
 
 baremodule Generated
 end
+const TARGET = Ref{Module}(Generated)       # an extension compiles its warm-up model into a module of its own
 
 """
     exacttime(x)
@@ -653,7 +654,7 @@ function program(key, source)
     lock(PROGRAM_LOCK) do
         haskey(PROGRAMS, key) && return PROGRAMS[key], true
         t0 = time()
-        f = Dict(k => Core.eval(Generated, withinbounds(e)) for (k, e) in source)
+        f = Dict(k => Core.eval(TARGET[], withinbounds(e)) for (k, e) in source)
         pr = Base.invokelatest(wrap, f, t0)
         PROGRAMS[key] = pr
         push!(PROGRAM_ORDER, key)
@@ -666,7 +667,7 @@ wrap(f, t0) = Program(VecFun(f[:rhs]), VecFun(f[:sig]), VecFun(f[:src]), VecFun(
 # Only Base arithmetic is visible to generated code, and it is resolved here rather than by name so
 # that nothing in a document can reach the Julia runtime.
 function withinbounds(e)
-    isdefined(Generated, :+) || Core.eval(Generated, :(import Base: min, max, abs, +, -, *, /, ^, <, >, <=, >=, ==, !=, !, &, |, getindex, setindex!, ifelse, getproperty))
+    isdefined(TARGET[], :+) || Core.eval(TARGET[], :(import Base: min, max, abs, +, -, *, /, ^, <, >, <=, >=, ==, !=, !, &, |, getindex, setindex!, ifelse, getproperty))
     body = e.args[2]
     return Expr(:function, e.args[1], Expr(:block, Expr(:inbounds, true), body.args[1:end-1]..., Expr(:inbounds, :pop), body.args[end]))
 end

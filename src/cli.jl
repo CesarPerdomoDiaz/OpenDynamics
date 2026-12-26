@@ -3,7 +3,8 @@ opendynamics — run block diagrams without the editor
 
   run <model> [--csv file] [--set block.param=value]... [--stop seconds] [--quiet]
   check <model>                  report problems without running
-  export <model> <script.jl>     write a Julia script that rebuilds and runs the model
+  export <model> <script.jl> [--force]
+                                 write a Julia script that rebuilds and runs the model
   equations <model>              print the generated equations
   migrate <model> <new file>     rewrite an older file in the present format
   bundle <model> <file>          pack the model with its data files
@@ -52,6 +53,7 @@ function main(args::Vector{String}; out::IO=stdout, err::IO=stderr)
                 return haserrors(ds) ? 1 : 0
             elseif cmd == "export"
                 need(2)
+                ispath(rest[2]) && !("--force" in rest) && throw(ArgumentError("$(rest[2]) already exists; add --force to replace it"))
                 write(rest[2], exportjulia(loadmodel(rest[1])))
                 return 0
             elseif cmd == "equations"

@@ -6,3 +6,5 @@ test-results/
 playwright-report/
 .claude/
 Manifest-v*.toml
+bridge/.ready
+integration/Manifest.toml.bak

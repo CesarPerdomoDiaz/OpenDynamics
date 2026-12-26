@@ -121,7 +121,7 @@ end
 algorithm(::Val{:tsit5}) = Tsit5()
 algorithm(::Val{:rk4}) = RK4()
 algorithm(::Val{:euler}) = Euler()
-algorithm(::Val{:rodas5p}) = fail("solver-missing", "The stiff solver package is not loaded."; hint="Add OrdinaryDiffEqRosenbrock to the environment and run `using OrdinaryDiffEqRosenbrock`.")
+algorithm(::Val) = fail("solver-missing", "The stiff solver package is not loaded."; hint="Add OrdinaryDiffEqRosenbrock to the environment and run `using OrdinaryDiffEqRosenbrock`.")
 
 # ---------------------------------------------------------------- exact boundaries
 

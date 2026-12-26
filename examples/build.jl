@@ -83,10 +83,10 @@ put("control/motor-speed", let m = Model("Motor speed control")
         m
     end)
 put("control/pendulum", let m = Model("Balancing a pendulum")
-        m.description = "State feedback designed by LQR on the linearised pendulum. Double the initial angle, or remove the torque limit, to see where the linear design stops being trustworthy."
+        m.description = "State feedback designed by LQR on the linearised pendulum. The motor can give 0.4 N·m at most. Set the initial angle to 0.6 rad: gravity then needs 0.55 N·m, and no gain can save it. The linear design says nothing about that limit."
         A = [0.0 1.0; 9.81/0.5 -0.01/(0.2*0.25)]; B = [0.0; 1/(0.2*0.25);;]
         K = round.(lqr(A, B, [10.0 0; 0 1.0], fill(1.0, 1, 1)).K; digits=4)
-        add_block!(m, "fb", "control.state_feedback"; name="LQR feedback", K, states="angle, speed", at=(0, 60)); add_block!(m, "lim", "control.saturation"; name="Torque limit", lower=-2.0, upper=2.0, at=(170, 60))
+        add_block!(m, "fb", "control.state_feedback"; name="LQR feedback", K, states="angle, speed", at=(0, 60)); add_block!(m, "lim", "control.saturation"; name="Torque limit", lower=-0.4, upper=0.4, at=(170, 60))
         add_block!(m, "pend", "control.pendulum"; name="Pendulum", theta0=0.3, at=(330, 50)); add_block!(m, "scope", "control.scope"; name="Angle", at=(560, 20)); add_block!(m, "torque", "control.scope"; name="Torque", at=(560, 160))
         wire!(m, "fb.u" => "lim.u", "lim.y" => "pend.tau", "pend.x" => "fb.x", "pend.theta" => "scope.u1", "lim.y" => "torque.u1")
         experiment!(m; tStop=4, outputInterval=0.005)
@@ -150,8 +150,8 @@ const SYN = " Synthetic profile: 30 s at +6 kW, 20 s at −2 kW in every 100 s c
 put("microgrid/awe-battery-only", awe("Wind cycle, battery only", "One battery absorbs a cyclic wind generator." * SYN; sc=false, policy="rule"))
 put("microgrid/awe-hybrid", awe("Wind cycle, hybrid storage", "Slow demand goes to the battery, the rest to the supercapacitor." * SYN; policy="hybrid"))
 put("microgrid/awe-predictive", awe("Wind cycle, predictive supervision", "A rolling plan every 5 s, forecasting that the last cycle repeats. It uses past measurements only." * SYN; policy="predictive", step=5.0, horizon=20, forecast="periodic", period=100.0, peak=0.05))
-put("microgrid/awe-constrained", awe("Wind cycle, constrained", "The supercapacitor starts almost empty and 5 kW of extra load arrives at 148 s for 20 s, while the wind system is reeling in and consumes power itself. Look at the demand not served and the refused power." * SYN; V0=62.0, extra=5000.0, policy="hybrid"))
-put("microgrid/one-day-dispatch", let m = microgrid("One day of energy dispatch", "A house with PV, a battery and a time-of-use tariff at 15-minute intervals. Switch the policy to rule and compare the cost. The forecast is perfect, so the result is a bound, not a promise."; busw=900)
+put("microgrid/awe-constrained", awe("Wind cycle, constrained", "The supercapacitor starts almost empty and 5 kW of extra load arrives at 148 s for 20 s, while the wind system is reeling in and consumes power itself. All demand is still served, with the supercapacitor near 78 A and the battery close to its 25 A limit. Delete the supercapacitor and set the policy to rule to see about 11 Wh go unserved." * SYN; V0=62.0, extra=5000.0, policy="hybrid"))
+put("microgrid/one-day-dispatch", let m = microgrid("One day of energy dispatch", "A house with PV, a battery and a time-of-use tariff at 15-minute intervals. Switch the policy to rule: the cost falls from 1.13 to 0.96, but only because the day then ends with an empty battery instead of the 30 % it began with. The forecast is perfect, so the plan is a bound, not a promise."; busw=900)
         h(v) = v .* 3600
         device!(m, "pv", "pv", 80, 230; name="PV", profile=prof(h(6:0.5:18.5), [round(4000 * sin(pi * (k - 6) / 12.5)^2) for k in 6:0.5:18.5]))
         device!(m, "load", "load", 260, 230; name="House", sheddable=0.0, profile=prof(h([0, 6, 8, 12, 14, 18, 22]), [300, 1500, 500, 1200, 500, 2500, 600]))

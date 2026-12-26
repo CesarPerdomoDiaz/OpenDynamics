@@ -43,6 +43,15 @@ end
         linearize(warmupmodel(), "gain.y", "plant.y"; openloop=true)
         lqr([0.0 1.0; 0.0 0.0], [0.0; 1.0;;], Matrix(1.0I, 2, 2), fill(1.0, 1, 1))
         canonical(catalog())
+        mktempdir() do dir                      # the command line; without this a small run spends seconds compiling
+            withenv("OPENDYNAMICS_PLUGINS" => joinpath(dir, "none.json")) do
+                f = joinpath(dir, "warm.od.json")
+                savemodel(f, warmupmodel())
+                for a in (["run", f, "--csv", joinpath(dir, "out.csv"), "--set", "gain.K=3", "--stop", "2"], ["check", f], ["export", f, joinpath(dir, "out.jl")], ["equations", f], ["version"], ["help"])
+                    main(a; out=IOBuffer(), err=IOBuffer())
+                end
+            end
+        end
     end
     empty!(PROGRAMS)
     empty!(PROGRAM_ORDER)
