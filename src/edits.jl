@@ -36,7 +36,8 @@ end
 
 Apply a list of edits to a copy of the model, all or none. An edit that cannot be carried out raises an error that
 says which one, why, and what was probably meant. Parameters that depend on each other, such as two limits, are
-judged together after the last edit; `strict=false` leaves that to [`check`](@ref).
+judged together after the last edit. `strict=false` accepts values that [`check`](@ref) will complain about, which
+reproduces a model that is unfinished.
 """
 function applyedits(m::Model, edits; place=true, strict=true)
     edits isa AbstractVector || fail("bad-edit", "Edits must be a list.")
@@ -50,7 +51,7 @@ function applyedits(m::Model, edits; place=true, strict=true)
         for k in spec.needs; haskey(e, k) || stop("\"$k\" is missing."; hint=spec.doc); end
         for k in keys(e); k == "op" || k in spec.needs || k in spec.optional || stop("unknown field \"$k\"."; hint=didyoumean(k, [spec.needs; spec.optional])); end
         try
-            edit!(out, op, e, stop)
+            edit!(out, op, e, stop, strict)
         catch err
             err isa ArgumentError && stop(err.msg)
             rethrow()
@@ -79,7 +80,7 @@ function needblock(m, path, stop)
 end
 allpaths(m) = sort!(String[joinpathid(p, k) for (p, g) in levels(m) for k in keys(g.blocks)])
 
-function edit!(m::Model, op, e, stop)
+function edit!(m::Model, op, e, stop, strict)
     if op == "add_block"
         id, type = string(e["id"]), string(e["type"])
         dd = blockdef(type)
@@ -87,7 +88,7 @@ function edit!(m::Model, op, e, stop)
         haskey(e, "at") && !(e["at"] isa AbstractVector && length(e["at"]) == 2) && stop("\"at\" must be [x, y].")
         prms = asdict(get(e, "params", nothing))
         b = add_block!(m, id, type; name=haskey(e, "name") ? string(e["name"]) : freshname(m, id, dd.title), at=get(e, "at", nothing))
-        for (k, v) in prms; setchecked!(m, b, dd, id, k, v, stop); end
+        for (k, v) in prms; setchecked!(m, b, dd, id, k, v, stop, strict); end
     elseif op == "remove_block"
         needblock(m, string(e["id"]), stop)
         removeblock!(m, string(e["id"]))
@@ -96,7 +97,7 @@ function edit!(m::Model, op, e, stop)
         b = needblock(m, path, stop)
         dd = blockdef(b.type)
         dd === nothing && stop("block type $(b.type) is not installed, so its parameters cannot be checked.")
-        setchecked!(m, b, dd, path, name, e["value"], stop)
+        setchecked!(m, b, dd, path, name, e["value"], stop, strict)
     elseif op == "connect"
         a, z = splitport(string(e["from"])), splitport(string(e["to"]))
         ends = map((a, z)) do (path, name)
@@ -166,12 +167,12 @@ function porthint(name, ps)
     return (isempty(s) ? "" : s * " ") * "Inputs: $(join((say(q) for q in ps if q.dir === :in), ", ")). Outputs: $(join((say(q) for q in ps if q.dir === :out), ", "))."
 end
 
-function setchecked!(m, b, dd, path, name, v, stop)
+function setchecked!(m, b, dd, path, name, v, stop, strict)
     k = findfirst(q -> String(q.name) == name, dd.params)
     k === nothing && stop("$(dd.type) has no parameter \"$name\"."; block=path, hint=(s = didyoumean(name, [q.name for q in dd.params]); (isempty(s) ? "" : s * " ") * "Parameters: $(join((q.name for q in dd.params), ", "))."))
     v === nothing && (delete!(b.params, name); return)
     val = paramvalue(v)
-    try convertparam(dd.params[k], val, dd.params[k].unit, m.basedir) catch err
+    strict && try convertparam(dd.params[k], val, dd.params[k].unit, m.basedir) catch err
         err isa Union{ArgumentError,ModelError} || rethrow()
         stop("$path.$name: $(err isa ArgumentError ? err.msg : err.diagnostics[1].message)"; block=path)
     end
