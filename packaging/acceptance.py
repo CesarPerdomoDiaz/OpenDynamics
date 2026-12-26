@@ -44,7 +44,7 @@ for i, what, gui, _ in CASES:
     for k, (c, v, lim, ok) in enumerate(rows): L.append(f"| {i if k == 0 else ''} | {what if k == 0 else ''} | {c.replace('|', '¦')} | {v} | {lim} | {'pass' if ok else '**FAIL**'} |")
 L += ["", "Checks of exact counts, messages and files (ticks, diagnostic codes, migration, atomic save) have no single number. They are part of the suites above.", "", "## Clean install", "", "An empty user profile, a folder name with spaces and accents, no Julia, Node or Git on the path, and all outside addresses blocked by a dead proxy.", "", "| Check | Detail | |", "|---|---|---|"]
 L += [f"| {q['name']} | {q['detail'].splitlines()[0][:90].replace('|', '¦') if q['detail'] else ''} | {'pass' if q['pass'] else '**FAIL**'} |" for q in pack] or ["| | | not run |"]
-L += ["", "## Platforms", "", "| Platform | Status |", "|---|---|", "| Windows 11, x86-64 | Tested as listed above |", "| Linux | **Not tested.** Launcher and packaging script are written; no Linux system was available |", "| macOS | **Not tested.** |", ""]
+L += ["", "## Platforms", "", "| Platform | Status |", "|---|---|", "| Windows 11, x86-64 | Tested as listed above |", "| Linux | **Not tested.** Launcher and packaging script are written. The one Linux environment on the test computer belongs to other work and was left alone |", "| macOS | **Not tested.** |", ""]
 (ROOT / "docs" / "validation").mkdir(exist_ok=True)
 (ROOT / "docs" / "validation" / "evidence.json").write_text(json.dumps({"revision": rev, "measured": rec, "browser": browser, "cleanInstall": pack}, indent=1, ensure_ascii=False), encoding="utf8", newline="\n")
 (ROOT / "docs" / "ACCEPTANCE.md").write_text("\n".join(L), encoding="utf8", newline="\n")

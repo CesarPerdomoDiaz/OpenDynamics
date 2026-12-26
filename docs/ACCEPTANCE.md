@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-Written by `packaging/acceptance.py` from the test results of revision 760dc6b. Requirements are those of section 8 of the [development plan](DEVELOPMENT_PLAN.md). Raw values are in [validation/evidence.json](validation/evidence.json).
+Written by `packaging/acceptance.py` from the test results of revision f3fc904. Requirements are those of section 8 of the [development plan](DEVELOPMENT_PLAN.md). Raw values are in [validation/evidence.json](validation/evidence.json).
 
 All cases are synthetic. They show that the software solves the stated equations, not that a model matches a real machine.
 
@@ -12,7 +12,7 @@ All cases are synthetic. They show that the software solves the stated equations
 | predictive | `julia --project=bridge test/runtests.jl predictive stiff` | pass, 30 of 30 checks |
 | extended | `julia --project=. test/runtests.jl extended` | pass, 9 of 9 checks |
 | browser | `node e2e/all.mjs` in `studio` | pass, 12 of 12 tests |
-| clean install, Windows | `node e2e/package.mjs <folder>` in `studio` | not run |
+| clean install, Windows | `node e2e/package.mjs <folder>` in `studio` | pass, 16 of 16 checks |
 
 ## Required cases
 
@@ -100,12 +100,27 @@ An empty user profile, a folder name with spaces and accents, no Julia, Node or 
 
 | Check | Detail | |
 |---|---|---|
-| | | not run |
+| command line starts | 2.8 s  | pass |
+| lab 1 runs headlessly | 3.1 s  | pass |
+| nothing was compiled again |  | pass |
+| editor opens | 2.0 s | pass |
+| first result on screen | 3.9 s | pass |
+| lab 1 final value 2/3 | 0.6666664627312215 | pass |
+| headless result equals the editor | 0.6666664627312215 | pass |
+| gain 4 without a rebuild | 0.7999999999888884 | pass |
+| saved in the user folder | C:\Users\user\Desktop\OpenDynamics\build\clean install é/user/OpenDynamics/mi práctica 1. | pass |
+| saved model runs headlessly | 3.2 s | pass |
+| lab 2 battery peak 20.12 A | 20.116880635967807 | pass |
+| lab 2 energy balance | 1.0682101193541852e-13 | pass |
+| bundle exports and unpacks | lab2-solution.od-bundle  | pass |
+| unpacked model is ready to run | ready to run | pass |
+| optimiser works offline | {"count":96,"failed":0,"first":[{"exclusive":true,"objective":1.5504478947368423 | pass |
+| no request left the computer |  | pass |
 
 ## Platforms
 
 | Platform | Status |
 |---|---|
 | Windows 11, x86-64 | Tested as listed above |
-| Linux | **Not tested.** Launcher and packaging script are written; no Linux system was available |
+| Linux | **Not tested.** Launcher and packaging script are written. The one Linux environment on the test computer belongs to other work and was left alone |
 | macOS | **Not tested.** |

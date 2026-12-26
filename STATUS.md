@@ -1,6 +1,6 @@
 # Status
 
-Version 0.1.0, last updated 26 December 2026. The tested revision and every measured value are in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
+Version 0.1.0, last updated 26 December 2026. All suites and the package were run at revision f3fc904; later commits change only documents. Every measured value is in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
 
 ## Milestones
 

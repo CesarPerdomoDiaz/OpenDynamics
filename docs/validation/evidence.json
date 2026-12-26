@@ -1,5 +1,5 @@
 {
- "revision": "760dc6b",
+ "revision": "f3fc904",
  "measured": {
   "C01": [
    {
@@ -578,5 +578,86 @@
    "pass": true
   }
  ],
- "cleanInstall": []
+ "cleanInstall": [
+  {
+   "name": "command line starts",
+   "pass": true,
+   "detail": "2.8 s "
+  },
+  {
+   "name": "lab 1 runs headlessly",
+   "pass": true,
+   "detail": "3.1 s "
+  },
+  {
+   "name": "nothing was compiled again",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "editor opens",
+   "pass": true,
+   "detail": "2.0 s"
+  },
+  {
+   "name": "first result on screen",
+   "pass": true,
+   "detail": "3.9 s"
+  },
+  {
+   "name": "lab 1 final value 2/3",
+   "pass": true,
+   "detail": "0.6666664627312215"
+  },
+  {
+   "name": "headless result equals the editor",
+   "pass": true,
+   "detail": "0.6666664627312215"
+  },
+  {
+   "name": "gain 4 without a rebuild",
+   "pass": true,
+   "detail": "0.7999999999888884"
+  },
+  {
+   "name": "saved in the user folder",
+   "pass": true,
+   "detail": "C:\\Users\\user\\Desktop\\OpenDynamics\\build\\clean install é/user/OpenDynamics/mi práctica 1.od.json"
+  },
+  {
+   "name": "saved model runs headlessly",
+   "pass": true,
+   "detail": "3.2 s"
+  },
+  {
+   "name": "lab 2 battery peak 20.12 A",
+   "pass": true,
+   "detail": "20.116880635967807"
+  },
+  {
+   "name": "lab 2 energy balance",
+   "pass": true,
+   "detail": "1.0682101193541852e-13"
+  },
+  {
+   "name": "bundle exports and unpacks",
+   "pass": true,
+   "detail": "lab2-solution.od-bundle "
+  },
+  {
+   "name": "unpacked model is ready to run",
+   "pass": true,
+   "detail": "ready to run"
+  },
+  {
+   "name": "optimiser works offline",
+   "pass": true,
+   "detail": "{\"count\":96,\"failed\":0,\"first\":[{\"exclusive\":true,\"objective\":1.5504478947368423"
+  },
+  {
+   "name": "no request left the computer",
+   "pass": true,
+   "detail": ""
+  }
+ ]
 }
