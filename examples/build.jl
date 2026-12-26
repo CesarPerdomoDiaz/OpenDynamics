@@ -120,21 +120,21 @@ put("control/servo-drive", let m = Model("Servo drive with a PM machine")
         m.description = "Field-oriented control of a permanent-magnet synchronous machine. Two current controllers sample at 0.1 ms, the speed controller at 1 ms. The d current is held at zero, so all current makes torque. A load of 3 N·m arrives at 0.1 s."
         R, Ld, Lq, wc = 0.5, 4e-3, 6e-3, 2000.0            # current loops: 2000 rad/s, the controller zero cancels the winding
         # speed controller: found by `tune` as the fastest settling that keeps every check below
-        add_block!(m, "ref", "control.step"; name="Speed reference", time=0.02, final=80.0, unit="rad/s"); add_block!(m, "zero", "control.constant"; name="No d current", value=0.0, unit="A")
-        add_block!(m, "speed", "control.discrete_pid"; name="Speed controller", Kp=0.465, Ki=43.6, b=0.0, Kd=0.0, Ts=(1, "ms"), lower=-15.0, upper=15.0, unit="A"); add_block!(m, "rate", "control.rate_transition"; name="1 ms to 0.1 ms", Ts=(0.1, "ms"))
-        for (k, L) in (("d", Ld), ("q", Lq))
-            add_block!(m, "i$k", "control.discrete_pid"; name="Current controller $k", Kp=round(L * wc; digits=3), Ki=round(R * wc; digits=1), Kd=0.0, Ts=(0.1, "ms"), lower=-57.7, upper=57.7, unit="V")
-            add_block!(m, "sum$k", "control.expression"; name="Decoupling $k", n=k == "d" ? 3 : 3, expr=k == "d" ? "u1 - 4*u2*0.006*u3" : "u1 + 4*u2*(0.004*u3 + 0.12)")
-            add_block!(m, "lim$k", "control.saturation"; name="Inverter limit $k", lower=-57.7, upper=57.7)
+        add_block!(m, "ref", "control.step"; at=(0, 0), name="Speed reference", time=0.02, final=80.0, unit="rad/s"); add_block!(m, "zero", "control.constant"; at=(360, 150), name="No d current", value=0.0, unit="A")
+        add_block!(m, "speed", "control.discrete_pid"; at=(150, 0), name="Speed controller", Kp=0.465, Ki=43.6, b=0.0, Kd=0.0, Ts=(1, "ms"), lower=-15.0, upper=15.0, unit="A"); add_block!(m, "rate", "control.rate_transition"; at=(360, 0), name="1 ms to 0.1 ms", Ts=(0.1, "ms"))
+        for (k, L, y) in (("d", Ld, 150), ("q", Lq, 0))
+            add_block!(m, "i$k", "control.discrete_pid"; at=(510, y), name="Current controller $k", Kp=round(L * wc; digits=3), Ki=round(R * wc; digits=1), Kd=0.0, Ts=(0.1, "ms"), lower=-57.7, upper=57.7, unit="V")
+            add_block!(m, "sum$k", "control.expression"; at=(720, y - 10), name="Decoupling $k", n=3, expr=k == "d" ? "u1 - 4*u2*0.006*u3" : "u1 + 4*u2*(0.004*u3 + 0.12)")
+            add_block!(m, "lim$k", "control.saturation"; at=(940, y), name="Inverter limit $k", lower=-57.7, upper=57.7)
         end
-        add_block!(m, "machine", "control.pmsm"; name="Machine"); add_block!(m, "load", "control.step"; name="Load torque", time=0.1, final=3.0, unit="N·m")
-        add_block!(m, "s1", "control.scope"; name="Speed", n=2); add_block!(m, "s2", "control.scope"; name="Currents", n=2)
+        add_block!(m, "machine", "control.pmsm"; at=(1120, 40), name="Machine"); add_block!(m, "load", "control.step"; at=(960, 250), name="Load torque", time=0.1, final=3.0, unit="N·m")
+        add_block!(m, "s1", "control.scope"; at=(1390, 0), name="Speed", n=2); add_block!(m, "s2", "control.scope"; at=(1390, 130), name="Currents", n=2)
         wire!(m, "ref.y" => "speed.r", "machine.w" => "speed.y", "speed.u" => "rate.u", "rate.y" => "iq.r", "machine.iq" => "iq.y", "zero.y" => "id.r", "machine.id" => "id.y", "id.u" => "sumd.u1", "machine.w" => "sumd.u2", "machine.iq" => "sumd.u3", "iq.u" => "sumq.u1", "machine.w" => "sumq.u2", "machine.id" => "sumq.u3",
             "sumd.y" => "limd.u", "sumq.y" => "limq.u", "limd.y" => "machine.vd", "limq.y" => "machine.vq", "load.y" => "machine.tau", "machine.w" => "s1.u1", "ref.y" => "s1.u2", "machine.id" => "s2.u1", "machine.iq" => "s2.u2")
         experiment!(m; tStop=0.2, outputInterval=1e-4)
         demand!(m, (id="settle", kind="settling", signal="machine.w", target=80, tolerance=1.6, from=0.02, to=0.099, limit=0.06), (id="dip", kind="minimum", signal="machine.w", limit=70, from=0.1), (id="end", kind="final", signal="machine.w", target=80, tolerance=0.8), (id="current", kind="magnitude", signal="machine.iq", limit=16),
             (id="field", kind="magnitude", signal="machine.id", limit=0.5), (id="voltage", kind="magnitude", signal="limq.y", limit=57.7), (id="stable", kind="stable"), (id="energy", kind="energy_balance"))
-        arrange!(m)
+        m
     end)
 put("control/rc-circuit", let m = Model("RC circuit")
         m.description = "A physical network. Pins carry voltage and current together, unlike signal wires, so the source, resistor and capacitor equations are solved at once."
