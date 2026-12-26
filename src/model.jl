@@ -60,7 +60,9 @@ slug(s) = (r = strip(replace(lowercase(String(s)), r"[^a-z0-9]+" => "-"), '-'); 
 Add a block. `id` is the persistent identifier used in wires, traces and diagnostics. Parameters are
 given as keywords in the block's declared unit, or as `(value, "unit")`.
 """
-function add_block!(m::Model, id::AbstractString, type::AbstractString; within::AbstractString="", name=id, at=nothing, params...)
+function add_block!(m::Model, id::AbstractString, type::AbstractString; within::AbstractString="", name=nothing, at=nothing, params...)
+    within, id = nestedid(within, id)
+    name = something(name, id)
     g = graphat(m, within)
     occursin(r"^[A-Za-z0-9_\-]+$", id) || throw(ArgumentError("block id \"$id\" may only contain letters, digits, _ and -"))
     haskey(g.blocks, id) && throw(ArgumentError("block id \"$id\" already exists"))
@@ -70,6 +72,8 @@ function add_block!(m::Model, id::AbstractString, type::AbstractString; within::
     at === nothing || (m.layout[joinpathid(within, id)] = Dict{String,Any}("x" => at[1], "y" => at[2]))
     return b
 end
+# "sub/gain" names block "gain" inside subsystem "sub".
+nestedid(within, id) = (i = findlast('/', id); i === nothing ? (String(within), String(id)) : (joinpathid(within, id[1:prevind(id, i)]), String(id[nextind(id, i):end])))
 paramvalue(v::Tuple{Real,AbstractString}) = Dict{String,Any}("value" => v[1], "unit" => String(v[2]))
 paramvalue(v::AbstractMatrix) = [collect(Any, r) for r in eachrow(v)]
 paramvalue(v::AbstractVector) = collect(Any, v)
@@ -95,8 +99,11 @@ end
 Connect an output to an input, or two physical terminals.
 """
 function connect!(m::Model, w::Pair; within::AbstractString="", id=nothing)
-    g = graphat(m, within)
     a, b = splitport(w.first), splitport(w.second)
+    (wa, ia), (wb, ib) = nestedid(within, a[1]), nestedid(within, b[1])
+    wa == wb || throw(ArgumentError("a wire stays inside one diagram; $(w.first) and $(w.second) are at different levels. Connect through the ports of the subsystem."))
+    within, a, b = wa, (ia, a[2]), (ib, b[2])
+    g = graphat(m, within)
     for (blk, _) in (a, b)
         haskey(g.blocks, blk) || throw(ArgumentError("no block \"$blk\" in this diagram"))
     end
@@ -121,10 +128,12 @@ function blockat(m::Model, path::AbstractString)
 end
 
 function removeblock!(m::Model, id::AbstractString; within="")
+    within, id = nestedid(within, id)
     g = graphat(m, within)
     delete!(g.blocks, id)
     filter!(p -> p.second.from[1] != id && p.second.to[1] != id, g.wires)
-    delete!(m.layout, joinpathid(within, id))
+    full = joinpathid(within, id)
+    filter!(q -> q.first != full && !startswith(q.first, full * "/"), m.layout)
     return m
 end
 

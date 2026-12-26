@@ -1,0 +1,10 @@
+name = "ThermalBlocks"
+uuid = "3b8c5a1e-7d1f-4b6e-9a55-6f0f4c0b7a21"
+version = "0.1.0"
+license = "MIT"
+
+[deps]
+OpenDynamics = "6f1d2c0a-5b7e-4b57-9a53-0d1f0c5e7a11"
+
+[opendynamics]
+api = "1"

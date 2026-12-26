@@ -42,8 +42,8 @@ let cat = "Sources"
         breaks=(b, a, c) -> profilebreaks(pulseprofile(b.prm), a, c), out=(b, q) -> Any[s(b)], equations=b -> ["y = A while mod(t − delay, T) < duty·T, else 0"]))
     register_block!(BlockDef(; type="control.profile", title="Data Profile", category=cat, shape="source", symbol="profile",
         params=[param(:data, Dict("t" => [0.0, 1.0], "v" => [0.0, 1.0]); kind=:profile, label="Data", doc="Timestamps in seconds with values, typed in or read from a CSV file next to the model."), unitparam],
-        ports=srcport, doc="Plays back recorded or synthetic data. Interval data are held (zero-order hold) unless linear interpolation is chosen.",
-        tabs=b -> [b.prm[:data].t, b.prm[:data].v, [b.prm[:data].period]],
+        ports=prm -> (Port[], [port(:y; unit=isempty(prm[:unit]) ? prm[:data].unit : prm[:unit])]), validate=prm -> (dataunit(prm); String[]), doc="Plays back recorded or synthetic data. Interval data are held (zero-order hold) unless linear interpolation is chosen.",
+        tabs=b -> [b.prm[:data].t, b.prm[:data].v .* dataunit(b.prm), [b.prm[:data].period]],
         sources=b -> b.prm[:data].interp === :zoh ? Any[:($(zohlookup)($(tab(b, 1)), $(tab(b, 2)), $(tab(b, 3))[1], t))] : Any[],
         breaks=(b, a, c) -> profilebreaks(b.prm[:data], a, c),
         out=(b, q) -> b.prm[:data].interp === :zoh ? Any[s(b)] : Any[:($(linlookup)($(tab(b, 1)), $(tab(b, 2)), $(tab(b, 3))[1], t))], equations=b -> ["y(t) = data at time t"]))
@@ -55,6 +55,8 @@ let cat = "Sources"
     register_block!(BlockDef(; type="control.clock", title="Time", category=cat, shape="source", symbol="text:t", ports=outonly(port(:y; unit="s")),
         doc="The simulation time.", out=(b, q) -> Any[:t], equations=b -> ["y(t) = t"]))
 end
+# Data that state their unit are converted to the unit the block is set to.
+dataunit(prm) = isempty(prm[:unit]) || isempty(prm[:data].unit) ? 1.0 : unitfactor(prm[:data].unit, prm[:unit])
 pulseprofile(prm) = prm[:duty] >= 1 ? Profile([prm[:delay]], [1.0]) : prm[:duty] <= 0 ? Profile([prm[:delay]], [0.0]) :
                     Profile([prm[:delay], prm[:delay] + prm[:duty] * prm[:period]], [1.0, 0.0]; period=prm[:period])
 mutable struct NoiseKernel

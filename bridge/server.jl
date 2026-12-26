@@ -123,7 +123,7 @@ function handler(port)
         end
         rel = path == "/" ? "index.html" : HTTP.unescapeuri(path[2:end])
         file = normpath(joinpath(DIST, rel))
-        (startswith(file, DIST) && isfile(file)) || return reply(stream, 404, "text/plain", "Not found.")
+        (startswith(file, joinpath(DIST, "")) && isfile(file)) || return reply(stream, 404, "text/plain", "Not found.")
         reply(stream, 200, get(MIME, lowercase(splitext(file)[2]), "application/octet-stream"), read(file))
     end
 end

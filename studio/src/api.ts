@@ -20,7 +20,8 @@ class Engine {
   state: State = 'connecting'
   private ws: WebSocket | null = null
   private next = 1
-  private waiting = new Map<number, { ok: (v: any) => void; fail: (e: Error) => void }>()
+  private client = Math.random().toString(36).slice(2, 10) // replies go to every open tab; each knows its own
+  private waiting = new Map<string, { ok: (v: any) => void; fail: (e: Error) => void }>()
   private listeners = new Set<Listener>()
   private backlog: string[] = []
   private retry = 300
@@ -66,7 +67,7 @@ class Engine {
     }
   }
   call<T = any>(method: string, params: Record<string, unknown> = {}): Promise<T> {
-    const id = this.next++
+    const id = `${this.client}-${this.next++}`
     const text = JSON.stringify({ id, method, params })
     return new Promise((ok, fail) => {
       this.waiting.set(id, { ok, fail })

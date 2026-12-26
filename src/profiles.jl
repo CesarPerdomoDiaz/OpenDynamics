@@ -13,15 +13,16 @@ struct Profile
     period::Float64
     source::String
     digest::String
+    unit::String        # unit of `v` when the data state one
 end
-function Profile(t, v; interp=:zoh, period=0.0, source="inline")
+function Profile(t, v; interp=:zoh, period=0.0, source="inline", unit="")
     length(t) == length(v) && !isempty(t) || throw(ArgumentError("a profile needs matching, non-empty times and values"))
     all(isfinite, t) && all(isfinite, v) || throw(ArgumentError("a profile may not contain NaN or infinite values"))
     all(>(0), diff(t)) || throw(ArgumentError("profile timestamps must increase strictly"))
     interp in (:zoh, :linear) || throw(ArgumentError("interpolation must be zoh or linear"))
     period == 0 || period > t[end] - t[1] || (interp === :linear && period >= t[end] - t[1]) || throw(ArgumentError("the repeat period must exceed the profile span"))
     T, V = Float64.(t), Float64.(v)
-    return Profile(T, V, Symbol(interp), Float64(period), source, digest(string(T, V, interp, period)))
+    return Profile(T, V, Symbol(interp), Float64(period), source, digest(string(T, V, interp, period)), String(unit))
 end
 
 function resolveprofile(raw, unit, basedir)
@@ -42,10 +43,10 @@ function resolveprofile(raw, unit, basedir)
         got = bytes2hex(sha256(bytes))
         want === nothing || want == got || throw(ArgumentError("profile $rel changed since the model was saved (digest mismatch)"))
         pr = readprofile(String(bytes); column=get(raw, "column", nothing))
-        return Profile(pr.t, pr.v .* unitfactor(pr.unit, isempty(unit) ? pr.unit : unit); interp=pr.interp, period, source=rel)
+        return Profile(pr.t, pr.v .* unitfactor(pr.unit, isempty(unit) ? pr.unit : unit); interp=pr.interp, period, source=rel, unit=isempty(unit) ? pr.unit : unit)
     end
     (haskey(raw, "t") && haskey(raw, "v")) || throw(ArgumentError("a profile needs \"t\" and \"v\", or \"path\""))
-    return Profile(Float64[tofloat(e) for e in raw["t"]], Float64[tofloat(e) for e in raw["v"]] .* k; interp, period)
+    return Profile(Float64[tofloat(e) for e in raw["t"]], Float64[tofloat(e) for e in raw["v"]] .* k; interp, period, unit=isempty(unit) ? string(get(raw, "unit", "")) : unit)
 end
 
 @inline function phase(t, t1, period)

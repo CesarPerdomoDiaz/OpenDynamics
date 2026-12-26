@@ -40,6 +40,9 @@ Load the registered packages. A failure is reported and leaves the others, and t
 usable. A package states the engine versions it supports in `[opendynamics] api` of its Project.toml.
 """
 function loadplugins!()
+    for st in PLUGIN_STATUS             # blocks of packages removed since the last call go away
+        filter!(kv -> kv.second.origin != st["name"], REGISTRY)
+    end
     empty!(PLUGIN_STATUS)
     for q in readplugins()
         st = Dict{String,Any}("name" => q["name"], "path" => q["path"], "ok" => false, "message" => "")
@@ -51,16 +54,17 @@ function loadplugins!()
             want === nothing && throw(ArgumentError("Project.toml does not state [opendynamics] api"))
             want == API_VERSION || throw(ArgumentError("it was written for block API $want; this release provides $API_VERSION"))
             q["path"] in LOAD_PATH || push!(LOAD_PATH, q["path"])
-            before = Set(keys(REGISTRY))
             mod = Base.require(Base.PkgId(Base.UUID(q["uuid"]), q["name"]))
-            Base.invokelatest(getproperty(mod, :register))
-            added = sort!(collect(setdiff(keys(REGISTRY), before)))
-            for k in added
-                dd = REGISTRY[k]
-                REGISTRY[k] = BlockDef(; (f => getfield(dd, f) for f in fieldnames(BlockDef) if f !== :origin)..., origin=q["name"])
+            PROVIDER[] = q["name"]
+            try
+                Base.invokelatest(getproperty(mod, :register))
+            finally
+                PROVIDER[] = ""
             end
+            added = sort!([k for (k, dd) in REGISTRY if dd.origin == q["name"]])
             st["ok"], st["blocks"], st["version"] = true, added, get(t, "version", "")
         catch e
+            filter!(kv -> kv.second.origin != q["name"], REGISTRY)     # nothing half-registered
             st["message"] = first(sprint(showerror, e), 500)
         end
     end

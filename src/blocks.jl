@@ -170,6 +170,8 @@ end
 # ---------------------------------------------------------------- registry
 
 const REGISTRY = Dict{String,BlockDef}()
+const PROVIDER = Ref("")       # package whose blocks are being registered, set while loading plugins
+withorigin(dd, name) = BlockDef(; (f => getfield(dd, f) for f in fieldnames(BlockDef) if f !== :origin)..., origin=name)
 
 """
     register_block!(def::BlockDef)
@@ -179,8 +181,15 @@ from their `__init__`.
 """
 function register_block!(def::BlockDef)
     occursin(r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$", def.type) || throw(ArgumentError("block type \"$(def.type)\" must look like \"package.block\""))
+    isempty(PROVIDER[]) || (def = withorigin(def, PROVIDER[]))
     old = get(REGISTRY, def.type, nothing)
     old !== nothing && old.origin != def.origin && throw(ArgumentError("block type $(def.type) is already provided by $(old.origin)"))
+    ins, outs = def.ports(defaultparams(def))
+    seen = Set{Symbol}()
+    for q in (ins..., outs...)
+        q.name in seen && throw(ArgumentError("$(def.type) has two ports named \"$(q.name)\""))
+        push!(seen, q.name)
+    end
     REGISTRY[def.type] = def
     return def
 end
