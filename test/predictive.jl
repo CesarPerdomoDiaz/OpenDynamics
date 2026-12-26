@@ -11,7 +11,7 @@ function twoslots(; importmax=1000.0, sheddable=0.0, forecast="perfect", kw...)
     add_block!(m, "grid", "microgrid.grid"; importmax, exportmax=0.0, price=prof([0, 3600], [1, 3]))
     add_block!(m, "ems", "microgrid.ems"; policy="predictive", step=3600.0, horizon=2, forecast, terminal=0.0, cycling=0.0, kw...)
     foreach(q -> connect!(m, "$q.bus" => "bus.bus"), ("load", "store", "grid", "ems"))
-    experiment!(m; mode="dispatch", dispatchStep=3600.0, tStop=7200.0)
+    experiment!(m; mode="dispatch", dispatchInterval=3600.0, tStop=7200.0)
     return m
 end
 

@@ -21,7 +21,7 @@ const IDEAL = (; energy=1.0, etad=1.0, etac=1.0, Pmax=1e5)
 
 @testset "M01 store efficiencies" begin
     m = grid(("gen", "pv", (; profile=hold([0, 1800], [2000, 0]))), ("load", "load", (; profile=hold([0, 1800], [0, 1000]))), ("st", "store", (; energy=10.0, soc0=0.5, etac=0.9, etad=0.8, Pmax=5000.0));
-        ems=(; policy="rule"), mode="dispatch", dispatchStep=300.0, tStop=3600.0)
+        ems=(; policy="rule"), mode="dispatch", dispatchInterval=300.0, tStop=3600.0)
     r = simulate(m)
     e = r["st.e"] ./ kWh
     record("M01", "energy after charging, error [kWh]", abs(e[7] - 5.9), 1e-8)
@@ -46,7 +46,7 @@ end
 @testset "M03 lossless cycle" begin
     st = ("buffer", "store", (; IDEAL..., soc0=0.5))
     for (what, loads) in ("one load" => [("load", 1.0)], "duplicated" => [("a", 0.5), ("b", 0.5)], "split unevenly" => [("a", 0.3), ("b", 0.6), ("c", 0.1)])
-        m = grid(("awe", "generator", (; profile=AWE)), st, [(id, "load", (; profile=hold([0], [1400]), scale=k)) for (id, k) in loads]...; ems=(; policy="rule"), mode="dispatch", dispatchStep=5.0, tStop=100.0)
+        m = grid(("awe", "generator", (; profile=AWE)), st, [(id, "load", (; profile=hold([0], [1400]), scale=k)) for (id, k) in loads]...; ems=(; policy="rule"), mode="dispatch", dispatchInterval=5.0, tStop=100.0)
         r = simulate(m)
         record("M03", "net storage change, $what [J]", abs(store(r, "buffer")["change"]), 0.01)
         @test abs(store(r, "buffer")["change"]) <= 0.01
@@ -57,7 +57,7 @@ end
 end
 
 @testset "M04 shortage" begin
-    m = grid(("load", "load", (; profile=hold([0], [3000]))), ("st", "store", (; energy=1.0, soc0=0.0)), ("grid", "grid", (; importmax=1000.0)); ems=(; policy="rule"), mode="dispatch", dispatchStep=60.0, tStop=600.0)
+    m = grid(("load", "load", (; profile=hold([0], [3000]))), ("st", "store", (; energy=1.0, soc0=0.0)), ("grid", "grid", (; importmax=1000.0)); ems=(; policy="rule"), mode="dispatch", dispatchInterval=60.0, tStop=600.0)
     r = simulate(m)
     record("M04", "import, error [kWh]", abs(flow(r, "grid", "import") / kWh - 1 / 6), 1e-9)
     record("M04", "unserved, error [kWh]", abs(r.ledger["unserved"] / kWh - 1 / 3), 1e-9)
@@ -207,10 +207,10 @@ end
 @testset "levels agree where both apply" begin
     st = ("st", "store", (; energy=1.0, soc0=0.5, etad=0.95, etac=0.95, Pmax=1e4))
     mk(; kw...) = grid(("awe", "generator", (; profile=AWE)), ("load", "load", (; profile=hold([0], [1400]))), st; ems=(; policy="rule"), kw...)
-    a = simulate(mk(mode="dispatch", dispatchStep=5.0, tStop=200.0)); b = simulate(mk(tStop=200.0); reltol=1e-8, abstol=1e-9)
+    a = simulate(mk(mode="dispatch", dispatchInterval=5.0, tStop=200.0)); b = simulate(mk(tStop=200.0); reltol=1e-8, abstol=1e-9)
     ca, cb = store(a, "st")["change"], store(b, "st")["change"]
     record("levels", "stored-energy change, dispatch against dynamic, relative to throughput", abs(ca - cb) / flow(a, "st", "bus throughput"), 1e-3)
     @test abs(ca - cb) / flow(a, "st", "bus throughput") < 1e-3
     @test any(q -> occursin("bus voltage", q), a.meta["discarded"])
-    @test_throws ModelError simulate(grid(("drv", "drive", (;)); ems=(;), mode="dispatch", dispatchStep=1.0, tStop=10.0))
+    @test_throws ModelError simulate(grid(("drv", "drive", (;)); ems=(;), mode="dispatch", dispatchInterval=1.0, tStop=10.0))
 end

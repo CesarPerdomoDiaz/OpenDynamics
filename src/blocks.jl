@@ -156,6 +156,14 @@ addall(terms) = isempty(terms) ? 0.0 : length(terms) == 1 ? terms[1] : foldl((a,
 @inline deadzone(v, lo, hi) = v > hi ? v - hi : (v < lo ? v - lo : zero(v))
 @inline limitedrate(u, x, lo, hi) = (x >= hi && u > 0) || (x <= lo && u < 0) ? zero(u) : u
 @inline condint(v, lo, hi, e) = (v > hi && e > 0) || (v < lo && e < 0) ? zero(e) : e
+# The continuous form of `condint`. A hard switch has no ordinary solution when the frozen integral lets v
+# fall back inside and the running integral pushes it out again: v then slides along the limit. A thin band
+# just outside the limit gives that motion a smooth equation. Inside the limits integration is untouched.
+@inline function softint(v, lo, hi, rate)
+    over = rate > 0 ? v - hi : lo - v
+    band = 1e-3 * (hi - lo)
+    return over <= 0 ? rate : over >= band ? zero(rate) : rate * (1 - over / band)
+end
 @inline function csrmul!(dx, x, p, idx, poff, ioff, xoff, n)
     @inbounds for i in 1:n
         acc = 0.0

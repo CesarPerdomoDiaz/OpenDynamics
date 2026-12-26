@@ -1,0 +1,96 @@
+{
+  "blocks": {
+    "bat": {
+      "name": "Battery",
+      "type": "microgrid.battery",
+      "version": 1
+    },
+    "bus": {
+      "name": "DC bus",
+      "type": "microgrid.bus",
+      "version": 1
+    },
+    "ems": {
+      "name": "Energy management",
+      "params": { "policy": "rule" },
+      "type": "microgrid.ems",
+      "version": 1
+    },
+    "load": {
+      "name": "Load step",
+      "params": {
+        "profile": {
+          "t": [0, 20, 40],
+          "v": [1000, 4500, 1000]
+        }
+      },
+      "type": "microgrid.load",
+      "version": 1
+    },
+    "power": {
+      "name": "Branch power",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "volt": {
+      "name": "Bus voltage",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    }
+  },
+  "description": "The battery alone carries a 3.5 kW load step. Add a supercapacitor branch and compare.",
+  "experiment": {
+    "abstol": 1.0e-9,
+    "mode": "dynamic",
+    "outputInterval": 0.02,
+    "reltol": 1.0e-7,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 100
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "lab2-starter",
+  "layout": {
+    "bat": { "x": 260, "y": 230 },
+    "bus": {
+      "w": 560,
+      "x": 60,
+      "y": 140
+    },
+    "ems": { "x": 440, "y": 230 },
+    "load": { "x": 80, "y": 230 },
+    "power": { "x": 700, "y": 340 },
+    "volt": { "x": 700, "y": 110 }
+  },
+  "name": "Lab 2 starter: battery-only DC bus",
+  "wires": {
+    "bat-bus--bus-bus": {
+      "from": { "block": "bat", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "bat-p--power-u2": {
+      "from": { "block": "bat", "port": "p" },
+      "to": { "block": "power", "port": "u2" }
+    },
+    "bus-v--volt-u1": {
+      "from": { "block": "bus", "port": "v" },
+      "to": { "block": "volt", "port": "u1" }
+    },
+    "ems-bus--bus-bus": {
+      "from": { "block": "ems", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "load-bus--bus-bus": {
+      "from": { "block": "load", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "load-p--power-u1": {
+      "from": { "block": "load", "port": "p" },
+      "to": { "block": "power", "port": "u1" }
+    }
+  }
+}

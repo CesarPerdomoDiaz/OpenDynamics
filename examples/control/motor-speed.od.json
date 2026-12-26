@@ -1,0 +1,107 @@
+{
+  "blocks": {
+    "elec": {
+      "name": "Current",
+      "type": "control.scope",
+      "version": 1
+    },
+    "load": {
+      "name": "Load torque",
+      "params": {
+        "final": 0.05,
+        "time": 6,
+        "unit": "N·m"
+      },
+      "type": "control.step",
+      "version": 1
+    },
+    "motor": {
+      "name": "Motor",
+      "type": "control.dc_motor",
+      "version": 1
+    },
+    "pi": {
+      "name": "Speed controller",
+      "params": {
+        "Kd": 0,
+        "Ki": 0.8,
+        "Kp": 0.3,
+        "Ts": 0.01,
+        "antiwindup": "conditional",
+        "lower": -24,
+        "upper": 24
+      },
+      "type": "control.discrete_pid",
+      "version": 1
+    },
+    "ref": {
+      "name": "Speed reference",
+      "params": {
+        "final": 60,
+        "time": 0.5,
+        "unit": "rad/s"
+      },
+      "type": "control.step",
+      "version": 1
+    },
+    "speed": {
+      "name": "Speed",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    }
+  },
+  "description": "A sampled PI controller with a 24 V limit drives a DC motor. A load torque arrives at 6 s. Try Ki = 0, or a longer sample time.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.01,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 10
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "motor-speed",
+  "layout": {
+    "elec": { "x": 760, "y": 130 },
+    "load": { "x": 340, "y": 180 },
+    "motor": { "x": 520, "y": 50 },
+    "pi": { "x": 170, "y": 40 },
+    "ref": { "x": 0, "y": 40 },
+    "speed": { "x": 760, "y": 20 }
+  },
+  "name": "Motor speed control",
+  "wires": {
+    "load-y--motor-tau": {
+      "from": { "block": "load", "port": "y" },
+      "to": { "block": "motor", "port": "tau" }
+    },
+    "motor-i--elec-u1": {
+      "from": { "block": "motor", "port": "i" },
+      "to": { "block": "elec", "port": "u1" }
+    },
+    "motor-w--pi-y": {
+      "from": { "block": "motor", "port": "w" },
+      "to": { "block": "pi", "port": "y" }
+    },
+    "motor-w--speed-u1": {
+      "from": { "block": "motor", "port": "w" },
+      "to": { "block": "speed", "port": "u1" }
+    },
+    "pi-u--motor-v": {
+      "from": { "block": "pi", "port": "u" },
+      "to": { "block": "motor", "port": "v" }
+    },
+    "ref-y--pi-r": {
+      "from": { "block": "ref", "port": "y" },
+      "to": { "block": "pi", "port": "r" }
+    },
+    "ref-y--speed-u2": {
+      "from": { "block": "ref", "port": "y" },
+      "to": { "block": "speed", "port": "u2" }
+    }
+  }
+}

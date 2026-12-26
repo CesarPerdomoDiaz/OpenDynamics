@@ -1,0 +1,156 @@
+{
+  "blocks": {
+    "bat": {
+      "name": "Battery",
+      "params": {
+        "Pmax": 3000,
+        "energy": 8,
+        "soc0": 0.3
+      },
+      "type": "microgrid.store",
+      "version": 1
+    },
+    "bus": {
+      "name": "DC bus",
+      "type": "microgrid.bus",
+      "version": 1
+    },
+    "ems": {
+      "name": "Energy management",
+      "params": {
+        "forecast": "perfect",
+        "horizon": 96,
+        "policy": "predictive",
+        "step": 900,
+        "terminal": 1,
+        "terminalprice": 0.5
+      },
+      "type": "microgrid.ems",
+      "version": 1
+    },
+    "grid": {
+      "name": "Grid",
+      "params": {
+        "exportmax": 4000,
+        "feedin": {
+          "t": [0],
+          "v": [0.05]
+        },
+        "importmax": 4000,
+        "price": {
+          "t": [0, 25200, 64800, 79200],
+          "v": [0.12, 0.22, 0.38, 0.12]
+        }
+      },
+      "type": "microgrid.grid",
+      "version": 1
+    },
+    "level": {
+      "name": "Battery level",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "load": {
+      "name": "House",
+      "params": {
+        "profile": {
+          "t": [0, 21600, 28800, 43200, 50400, 64800, 79200],
+          "v": [300, 1500, 500, 1200, 500, 2500, 600]
+        },
+        "sheddable": 0
+      },
+      "type": "microgrid.load",
+      "version": 1
+    },
+    "power": {
+      "name": "Power",
+      "params": { "n": 4 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "pv": {
+      "name": "PV",
+      "params": {
+        "profile": {
+          "t": [21600, 23400, 25200, 27000, 28800, 30600, 32400, 34200, 36000, 37800, 39600, 41400, 43200, 45000, 46800, 48600, 50400, 52200, 54000, 55800, 57600, 59400, 61200, 63000, 64800, 66600],
+          "v": [0, 63, 247, 542, 928, 1382, 1874, 2375, 2852, 3275, 3618, 3860, 3984, 3984, 3860, 3618, 3275, 2852, 2375, 1874, 1382, 928, 542, 247, 63, 0]
+        }
+      },
+      "type": "microgrid.pv",
+      "version": 1
+    }
+  },
+  "description": "A house with PV, a battery and a time-of-use tariff at 15-minute intervals. Switch the policy to rule and compare the cost. The forecast is perfect, so the result is a bound, not a promise.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "dispatchInterval": 900,
+    "mode": "dispatch",
+    "outputInterval": 0.01,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 86400
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "one-day-dispatch",
+  "layout": {
+    "bat": { "x": 440, "y": 230 },
+    "bus": {
+      "w": 900,
+      "x": 60,
+      "y": 140
+    },
+    "ems": { "x": 800, "y": 230 },
+    "grid": { "x": 620, "y": 230 },
+    "level": { "x": 1040, "y": 390 },
+    "load": { "x": 260, "y": 230 },
+    "power": { "x": 1040, "y": 230 },
+    "pv": { "x": 80, "y": 230 }
+  },
+  "name": "One day of energy dispatch",
+  "wires": {
+    "bat-bus--bus-bus": {
+      "from": { "block": "bat", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "bat-p--power-u3": {
+      "from": { "block": "bat", "port": "p" },
+      "to": { "block": "power", "port": "u3" }
+    },
+    "bat-soc--level-u1": {
+      "from": { "block": "bat", "port": "soc" },
+      "to": { "block": "level", "port": "u1" }
+    },
+    "ems-bus--bus-bus": {
+      "from": { "block": "ems", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "grid-bus--bus-bus": {
+      "from": { "block": "grid", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "grid-p--power-u4": {
+      "from": { "block": "grid", "port": "p" },
+      "to": { "block": "power", "port": "u4" }
+    },
+    "load-bus--bus-bus": {
+      "from": { "block": "load", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "load-p--power-u2": {
+      "from": { "block": "load", "port": "p" },
+      "to": { "block": "power", "port": "u2" }
+    },
+    "pv-bus--bus-bus": {
+      "from": { "block": "pv", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "pv-p--power-u1": {
+      "from": { "block": "pv", "port": "p" },
+      "to": { "block": "power", "port": "u1" }
+    }
+  }
+}

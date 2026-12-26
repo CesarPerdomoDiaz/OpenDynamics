@@ -300,5 +300,5 @@ const REGULATOR = BlockDef(; type="microgrid.regulator", title="Bus regulator", 
     ports=prm -> (n = prm[:n]; ([port(:v; unit="V"), port(:base; width=n), port(:share; width=n), port(:lo), port(:hi)], [port(:cmd; width=n, hidden=true), port(:preg; label="regulator power", unit="W", probe=true)])),
     runtime=prm -> [k => [prm[k]] for k in (:Vref, :Kp, :Ki)], nx=b -> 1, xnom=b -> [1000.0],
     out=(b, q) -> q === :preg ? Any[:($(sat)($(p(b, :Kp)) * ($(p(b, :Vref)) - $(u(b, :v))) + $(x(b)), $(u(b, :lo)), $(u(b, :hi))))] : Any[:($(u(b, :base, i)) + $(u(b, :share, i)) * $(y(b, :preg))) for i in 1:b.prm[:n]],
-    deriv=b -> Any[:($(p(b, :Ki)) * $(condint)($(p(b, :Kp)) * ($(p(b, :Vref)) - $(u(b, :v))) + $(x(b)), $(u(b, :lo)), $(u(b, :hi)), $(p(b, :Vref)) - $(u(b, :v))))],
+    deriv=b -> Any[:($(p(b, :Ki)) * $(softint)($(p(b, :Kp)) * ($(p(b, :Vref)) - $(u(b, :v))) + $(x(b)), $(u(b, :lo)), $(u(b, :hi)), $(p(b, :Vref)) - $(u(b, :v))))],
     equations=b -> ["P_reg = clamp(K_p·e + ∫K_i·e dt, headroom), e = V_ref − V", "each device: P* = base + share·P_reg"])

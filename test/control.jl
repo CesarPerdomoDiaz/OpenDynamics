@@ -185,3 +185,20 @@ end
     e = try simulate(RefModels.sampled_integrator(); solver="rk4", dt=0.03); nothing catch e; e end
     @test e isa ModelError && e.diagnostics[1].code == "fixed-step" && occursin("0.01 s", e.diagnostics[1].hint)
 end
+
+@testset "continuous PI sliding along its limit" begin
+    # y' = -y + u, u = sat(v) at 1.2, v = 2(1 - y) + I, I' = 6(1 - y) unless frozen.
+    # By hand: frozen until y = 0.4, then v slides along the limit until 6(1 - y) = 2(1.2 - y), that is
+    # y = 0.9 at t = ln 4, and from there y'' + 3y' + 6y = 6 with y = 0.9, y' = 0.3.
+    m = Model("sliding")
+    add_block!(m, "ref", "control.constant"; value=1.0)
+    add_block!(m, "pi", "control.pid"; Kp=2.0, Ki=6.0, Kd=0.0, lower=-1.2, upper=1.2, antiwindup="conditional")
+    add_block!(m, "plant", "control.first_order")
+    for w in ("ref.y" => "pi.r", "pi.u" => "plant.u", "plant.y" => "pi.y"); connect!(m, w); end
+    r = simulate(m; tStop=6.0, outputInterval=0.01, reltol=1e-9, abstol=1e-11)
+    w = sqrt(6 - 1.5^2)
+    exact(t) = t <= log(4) ? 1.2 * (1 - exp(-t)) : (s = t - log(4); 1 + exp(-1.5s) * (-0.1 * cos(w * s) + (0.3 - 0.15) / w * sin(w * s)))
+    @test r.status === :success
+    @test maximum(abs, r["plant.y"] .- exact.(r.t)) <= 2.4e-3      # the band is 0.1 % of 2.4
+    @test maximum(r["pi.u"]) <= 1.2
+end

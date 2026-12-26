@@ -1,0 +1,81 @@
+{
+  "blocks": {
+    "fb": {
+      "name": "LQR feedback",
+      "params": {
+        "K": [
+          [4.2919, 1.1855]
+        ],
+        "states": "angle, speed"
+      },
+      "type": "control.state_feedback",
+      "version": 1
+    },
+    "lim": {
+      "name": "Torque limit",
+      "params": { "lower": -2, "upper": 2 },
+      "type": "control.saturation",
+      "version": 1
+    },
+    "pend": {
+      "name": "Pendulum",
+      "params": { "theta0": 0.3 },
+      "type": "control.pendulum",
+      "version": 1
+    },
+    "scope": {
+      "name": "Angle",
+      "type": "control.scope",
+      "version": 1
+    },
+    "torque": {
+      "name": "Torque",
+      "type": "control.scope",
+      "version": 1
+    }
+  },
+  "description": "State feedback designed by LQR on the linearised pendulum. Double the initial angle, or remove the torque limit, to see where the linear design stops being trustworthy.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.005,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 4
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "pendulum",
+  "layout": {
+    "fb": { "x": 0, "y": 60 },
+    "lim": { "x": 170, "y": 60 },
+    "pend": { "x": 330, "y": 50 },
+    "scope": { "x": 560, "y": 20 },
+    "torque": { "x": 560, "y": 160 }
+  },
+  "name": "Balancing a pendulum",
+  "wires": {
+    "fb-u--lim-u": {
+      "from": { "block": "fb", "port": "u" },
+      "to": { "block": "lim", "port": "u" }
+    },
+    "lim-y--pend-tau": {
+      "from": { "block": "lim", "port": "y" },
+      "to": { "block": "pend", "port": "tau" }
+    },
+    "lim-y--torque-u1": {
+      "from": { "block": "lim", "port": "y" },
+      "to": { "block": "torque", "port": "u1" }
+    },
+    "pend-theta--scope-u1": {
+      "from": { "block": "pend", "port": "theta" },
+      "to": { "block": "scope", "port": "u1" }
+    },
+    "pend-x--fb-x": {
+      "from": { "block": "pend", "port": "x" },
+      "to": { "block": "fb", "port": "x" }
+    }
+  }
+}

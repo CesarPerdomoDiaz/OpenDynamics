@@ -1,0 +1,132 @@
+{
+  "blocks": {
+    "bat": {
+      "name": "Battery",
+      "type": "microgrid.battery",
+      "version": 1
+    },
+    "branch": {
+      "graph": {
+        "blocks": {
+          "cell": {
+            "name": "Cell",
+            "type": "microgrid.battery_cell",
+            "version": 1
+          },
+          "conv": {
+            "name": "Converter",
+            "type": "microgrid.converter",
+            "version": 1
+          },
+          "dc": {
+            "name": "DC",
+            "params": { "kind": "power", "label": "DC" },
+            "type": "core.inport",
+            "version": 1
+          }
+        },
+        "wires": {
+          "cell-status--conv-status": {
+            "from": { "block": "cell", "port": "status" },
+            "to": { "block": "conv", "port": "status" }
+          },
+          "cell-v--conv-v": {
+            "from": { "block": "cell", "port": "v" },
+            "to": { "block": "conv", "port": "v" }
+          },
+          "conv-i--cell-i": {
+            "from": { "block": "conv", "port": "i" },
+            "to": { "block": "cell", "port": "i" }
+          },
+          "dc-t--conv-bus": {
+            "from": { "block": "dc", "port": "t" },
+            "to": { "block": "conv", "port": "bus" }
+          }
+        }
+      },
+      "name": "Battery branch",
+      "type": "core.subsystem",
+      "version": 1
+    },
+    "bus": {
+      "name": "DC bus",
+      "type": "microgrid.bus",
+      "version": 1
+    },
+    "ems": {
+      "name": "Energy management",
+      "params": { "policy": "rule" },
+      "type": "microgrid.ems",
+      "version": 1
+    },
+    "load": {
+      "name": "Load",
+      "params": {
+        "profile": {
+          "t": [0, 5],
+          "v": [1000, 3000]
+        }
+      },
+      "type": "microgrid.load",
+      "version": 1
+    },
+    "volt": {
+      "name": "Bus voltage",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    }
+  },
+  "description": "The Battery block on the left and the converter with its cell on the right contain the same equations. Open the subsystem to see inside.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.01,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 20
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "branch-taken-apart",
+  "layout": {
+    "bat": { "x": 260, "y": 230 },
+    "branch": { "x": 440, "y": 220 },
+    "branch/cell": { "x": 400, "y": 110 },
+    "branch/conv": { "x": 160, "y": 100 },
+    "branch/dc": { "x": 0, "y": 60 },
+    "bus": {
+      "w": 720,
+      "x": 60,
+      "y": 140
+    },
+    "ems": { "x": 640, "y": 230 },
+    "load": { "x": 80, "y": 230 },
+    "volt": { "x": 860, "y": 110 }
+  },
+  "name": "A storage branch taken apart",
+  "wires": {
+    "bat-bus--bus-bus": {
+      "from": { "block": "bat", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "branch-dc--bus-bus": {
+      "from": { "block": "branch", "port": "dc" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "bus-v--volt-u1": {
+      "from": { "block": "bus", "port": "v" },
+      "to": { "block": "volt", "port": "u1" }
+    },
+    "ems-bus--bus-bus": {
+      "from": { "block": "ems", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "load-bus--bus-bus": {
+      "from": { "block": "load", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    }
+  }
+}

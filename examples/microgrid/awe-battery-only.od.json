@@ -1,0 +1,113 @@
+{
+  "blocks": {
+    "bat": {
+      "name": "Battery",
+      "type": "microgrid.battery",
+      "version": 1
+    },
+    "bus": {
+      "name": "DC bus",
+      "type": "microgrid.bus",
+      "version": 1
+    },
+    "ems": {
+      "name": "Energy management",
+      "params": { "policy": "rule" },
+      "type": "microgrid.ems",
+      "version": 1
+    },
+    "load": {
+      "name": "Constant load",
+      "params": {
+        "profile": {
+          "t": [0],
+          "v": [1400]
+        }
+      },
+      "type": "microgrid.load",
+      "version": 1
+    },
+    "power": {
+      "name": "Branch power",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "volt": {
+      "name": "Bus voltage",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "wind": {
+      "name": "Wind system",
+      "params": {
+        "profile": {
+          "period": 100,
+          "t": [0, 15, 45, 65, 85],
+          "v": [0, 6000, 0, -2000, 0]
+        }
+      },
+      "type": "microgrid.generator",
+      "version": 1
+    }
+  },
+  "description": "One battery absorbs a cyclic wind generator. Synthetic profile: 30 s at +6 kW, 20 s at −2 kW in every 100 s cycle.",
+  "experiment": {
+    "abstol": 1.0e-9,
+    "mode": "dynamic",
+    "outputInterval": 0.1,
+    "reltol": 1.0e-7,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 1000
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "awe-battery-only",
+  "layout": {
+    "bat": { "x": 440, "y": 230 },
+    "bus": {
+      "w": 720,
+      "x": 60,
+      "y": 140
+    },
+    "ems": { "x": 620, "y": 230 },
+    "load": { "x": 260, "y": 230 },
+    "power": { "x": 860, "y": 340 },
+    "volt": { "x": 860, "y": 110 },
+    "wind": { "x": 80, "y": 230 }
+  },
+  "name": "Wind cycle, battery only",
+  "wires": {
+    "bat-bus--bus-bus": {
+      "from": { "block": "bat", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "bat-p--power-u2": {
+      "from": { "block": "bat", "port": "p" },
+      "to": { "block": "power", "port": "u2" }
+    },
+    "bus-v--volt-u1": {
+      "from": { "block": "bus", "port": "v" },
+      "to": { "block": "volt", "port": "u1" }
+    },
+    "ems-bus--bus-bus": {
+      "from": { "block": "ems", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "load-bus--bus-bus": {
+      "from": { "block": "load", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "wind-bus--bus-bus": {
+      "from": { "block": "wind", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "wind-p--power-u1": {
+      "from": { "block": "wind", "port": "p" },
+      "to": { "block": "power", "port": "u1" }
+    }
+  }
+}

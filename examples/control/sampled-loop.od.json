@@ -1,0 +1,80 @@
+{
+  "blocks": {
+    "err": {
+      "name": "Error",
+      "type": "control.sum",
+      "version": 1
+    },
+    "hold": {
+      "name": "Sample and hold",
+      "params": { "Ts": 0.1 },
+      "type": "control.zoh",
+      "version": 1
+    },
+    "int": {
+      "name": "Integrator",
+      "type": "control.integrator",
+      "version": 1
+    },
+    "one": {
+      "name": "Reference",
+      "params": { "value": 1 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "scope": {
+      "name": "Scope",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    }
+  },
+  "description": "A continuous integrator controlled through a 0.1 s sample and hold. Between samples the controller output is constant; at the samples x[k] = 1 − 0.9ᵏ.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.01,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 5
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "sampled-loop",
+  "layout": {
+    "err": { "x": 170, "y": 80 },
+    "hold": { "x": 280, "y": 70 },
+    "int": { "x": 430, "y": 70 },
+    "one": { "x": 0, "y": 70 },
+    "scope": { "x": 640, "y": 70 }
+  },
+  "name": "Sampled controller",
+  "wires": {
+    "err-y--hold-u": {
+      "from": { "block": "err", "port": "y" },
+      "to": { "block": "hold", "port": "u" }
+    },
+    "hold-y--int-u": {
+      "from": { "block": "hold", "port": "y" },
+      "to": { "block": "int", "port": "u" }
+    },
+    "hold-y--scope-u2": {
+      "from": { "block": "hold", "port": "y" },
+      "to": { "block": "scope", "port": "u2" }
+    },
+    "int-y--err-u2": {
+      "from": { "block": "int", "port": "y" },
+      "to": { "block": "err", "port": "u2" }
+    },
+    "int-y--scope-u1": {
+      "from": { "block": "int", "port": "y" },
+      "to": { "block": "scope", "port": "u1" }
+    },
+    "one-y--err-u1": {
+      "from": { "block": "one", "port": "y" },
+      "to": { "block": "err", "port": "u1" }
+    }
+  }
+}

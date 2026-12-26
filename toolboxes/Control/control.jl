@@ -326,10 +326,10 @@ let cat = "Controllers"
             deriv = :(ifelse($(p(b, :Kd)) == 0.0, 0.0, $(p(b, :Kd)) * ($(dsig(b)) - $(x(b, 2))) / $(p(b, :Tf))))
             q === :I ? Any[x(b, 1)] : q === :v ? Any[:($(prop(b)) + $(x(b, 1)) + $deriv)] : Any[:($(sat)($(y(b, :v)), $(p(b, :lower)), $(p(b, :upper))))]
         end,
-        deriv=b -> (aw = b.prm[:antiwindup]; e = err(b); Any[aw == "none" ? :($(p(b, :Ki)) * $e) : aw == "conditional" ? :($(condint)($(y(b, :v)), $(p(b, :lower)), $(p(b, :upper)), $(p(b, :Ki)) * $e)) :
+        deriv=b -> (aw = b.prm[:antiwindup]; e = err(b); Any[aw == "none" ? :($(p(b, :Ki)) * $e) : aw == "conditional" ? :($(softint)($(y(b, :v)), $(p(b, :lower)), $(p(b, :upper)), $(p(b, :Ki)) * $e)) :
                 :($(p(b, :Ki)) * $e + ($(y(b, :u)) - $(y(b, :v))) / $(p(b, :Tt))), :(ifelse($(p(b, :Kd)) == 0.0, 0.0, ($(dsig(b)) - $(x(b, 2))) / $(p(b, :Tf))))]),
         guards=b -> [[Guard(expr=:($(y(b, :v)) - $(p(b, q))), label="$q limit") for q in (:upper, :lower)]; b.prm[:antiwindup] == "conditional" ? [Guard(expr=err(b), label="error changes sign")] : Guard[]],
-        equations=b -> ["v = Kp·(b·r − y) + I + Kd·s/(Tf·s + 1)·(c·r − y)", "u = min(max(v, lower), upper)", Dict("none" => "dI/dt = Ki·(r − y)", "conditional" => "dI/dt = Ki·(r − y), frozen while v is beyond a limit and the error pushes further out", "back-calculation" => "dI/dt = Ki·(r − y) + (u − v)/Tt")[b.prm[:antiwindup]]]))
+        equations=b -> ["v = Kp·(b·r − y) + I + Kd·s/(Tf·s + 1)·(c·r − y)", "u = min(max(v, lower), upper)", Dict("none" => "dI/dt = Ki·(r − y)", "conditional" => "dI/dt = Ki·(r − y), fading to zero over a band of 0.1 % of the limit range outside the limits while the error pushes further out", "back-calculation" => "dI/dt = Ki·(r − y) + (u − v)/Tt")[b.prm[:antiwindup]]]))
     register_block!(BlockDef(; type="control.discrete_pid", title="Discrete PID", category=cat, symbol="text:PID z", params=[pidpars; param(:method, "forward"; kind=:enum, options=["forward", "backward"], label="Integration rule", doc="forward: the output uses the integral accumulated up to the previous sample. backward: the present error is included.", structural=true); TS; OFFSET],
         ports=pidports, validate=valid, clock=sampled, nd=b -> 3, d0=b -> [b.prm[:I0], 0.0, NaN], doc="Sampled PID with the same terms as the continuous one. The output is computed first, limited, and only then is the integral updated.",
         y0=b -> 0.0,

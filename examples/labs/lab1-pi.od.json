@@ -1,0 +1,123 @@
+{
+  "blocks": {
+    "act": {
+      "name": "Actuator",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "out": {
+      "name": "Outputs",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "pia": {
+      "name": "PI with anti-windup",
+      "params": {
+        "Kd": 0,
+        "Ki": 6,
+        "Kp": 2,
+        "antiwindup": "conditional",
+        "lower": -1.2,
+        "upper": 1.2
+      },
+      "type": "control.pid",
+      "version": 1
+    },
+    "pib": {
+      "name": "PI without",
+      "params": {
+        "Kd": 0,
+        "Ki": 6,
+        "Kp": 2,
+        "antiwindup": "none",
+        "lower": -1.2,
+        "upper": 1.2
+      },
+      "type": "control.pid",
+      "version": 1
+    },
+    "planta": {
+      "name": "Plant A",
+      "type": "control.first_order",
+      "version": 1
+    },
+    "plantb": {
+      "name": "Plant B",
+      "type": "control.first_order",
+      "version": 1
+    },
+    "ref": {
+      "name": "Reference",
+      "type": "control.step",
+      "version": 1
+    }
+  },
+  "description": "Integral action removes the steady error. The actuator limit slows the rise; anti-windup prevents the overshoot that the limit would otherwise cause.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.01,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 8
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "lab1-pi",
+  "layout": {
+    "act": { "x": 610, "y": 220 },
+    "out": { "x": 610, "y": 60 },
+    "pia": { "x": 190, "y": 40 },
+    "pib": { "x": 190, "y": 190 },
+    "planta": { "x": 380, "y": 50 },
+    "plantb": { "x": 380, "y": 200 },
+    "ref": { "x": 0, "y": 50 }
+  },
+  "name": "Lab 1 solution: PI with a limited actuator",
+  "wires": {
+    "pia-u--act-u1": {
+      "from": { "block": "pia", "port": "u" },
+      "to": { "block": "act", "port": "u1" }
+    },
+    "pia-u--planta-u": {
+      "from": { "block": "pia", "port": "u" },
+      "to": { "block": "planta", "port": "u" }
+    },
+    "pib-u--act-u2": {
+      "from": { "block": "pib", "port": "u" },
+      "to": { "block": "act", "port": "u2" }
+    },
+    "pib-u--plantb-u": {
+      "from": { "block": "pib", "port": "u" },
+      "to": { "block": "plantb", "port": "u" }
+    },
+    "planta-y--out-u1": {
+      "from": { "block": "planta", "port": "y" },
+      "to": { "block": "out", "port": "u1" }
+    },
+    "planta-y--pia-y": {
+      "from": { "block": "planta", "port": "y" },
+      "to": { "block": "pia", "port": "y" }
+    },
+    "plantb-y--out-u2": {
+      "from": { "block": "plantb", "port": "y" },
+      "to": { "block": "out", "port": "u2" }
+    },
+    "plantb-y--pib-y": {
+      "from": { "block": "plantb", "port": "y" },
+      "to": { "block": "pib", "port": "y" }
+    },
+    "ref-y--pia-r": {
+      "from": { "block": "ref", "port": "y" },
+      "to": { "block": "pia", "port": "r" }
+    },
+    "ref-y--pib-r": {
+      "from": { "block": "ref", "port": "y" },
+      "to": { "block": "pib", "port": "r" }
+    }
+  }
+}

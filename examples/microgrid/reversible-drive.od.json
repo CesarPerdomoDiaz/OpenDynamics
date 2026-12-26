@@ -1,0 +1,134 @@
+{
+  "blocks": {
+    "bat": {
+      "name": "Battery",
+      "type": "microgrid.battery",
+      "version": 1
+    },
+    "bus": {
+      "name": "DC bus",
+      "type": "microgrid.bus",
+      "version": 1
+    },
+    "drive": {
+      "name": "Drive",
+      "params": { "J": 2, "w0": 100 },
+      "type": "microgrid.drive",
+      "version": 1
+    },
+    "ems": {
+      "name": "Energy management",
+      "params": { "policy": "rule" },
+      "type": "microgrid.ems",
+      "version": 1
+    },
+    "iref": {
+      "name": "Current reference",
+      "params": {
+        "final": -10,
+        "initial": 10,
+        "time": 3,
+        "unit": "A"
+      },
+      "type": "control.step",
+      "version": 1
+    },
+    "mech": {
+      "name": "Speed",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "power": {
+      "name": "Bus power",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "shaft": {
+      "name": "Shaft torque",
+      "params": {
+        "final": 14,
+        "initial": -14,
+        "time": 3,
+        "unit": "N·m"
+      },
+      "type": "control.step",
+      "version": 1
+    },
+    "volt": {
+      "name": "Bus voltage",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    }
+  },
+  "description": "The shaft torque reverses at 3 s: the machine changes from motor to generator and the current in the bus changes sign. A battery holds the bus.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.005,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 6
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "reversible-drive",
+  "layout": {
+    "bat": { "x": 300, "y": 230 },
+    "bus": {
+      "w": 560,
+      "x": 60,
+      "y": 140
+    },
+    "drive": { "x": 80, "y": 230 },
+    "ems": { "x": 480, "y": 230 },
+    "iref": { "x": -120, "y": 230 },
+    "mech": { "x": 700, "y": 230 },
+    "power": { "x": 700, "y": 340 },
+    "shaft": { "x": -120, "y": 330 },
+    "volt": { "x": 700, "y": 110 }
+  },
+  "name": "Reversible drive",
+  "wires": {
+    "bat-bus--bus-bus": {
+      "from": { "block": "bat", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "bat-p--power-u2": {
+      "from": { "block": "bat", "port": "p" },
+      "to": { "block": "power", "port": "u2" }
+    },
+    "bus-v--volt-u1": {
+      "from": { "block": "bus", "port": "v" },
+      "to": { "block": "volt", "port": "u1" }
+    },
+    "drive-bus--bus-bus": {
+      "from": { "block": "drive", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "drive-p--power-u1": {
+      "from": { "block": "drive", "port": "p" },
+      "to": { "block": "power", "port": "u1" }
+    },
+    "drive-w--mech-u1": {
+      "from": { "block": "drive", "port": "w" },
+      "to": { "block": "mech", "port": "u1" }
+    },
+    "ems-bus--bus-bus": {
+      "from": { "block": "ems", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "iref-y--drive-iref": {
+      "from": { "block": "iref", "port": "y" },
+      "to": { "block": "drive", "port": "iref" }
+    },
+    "shaft-y--drive-shaft": {
+      "from": { "block": "shaft", "port": "y" },
+      "to": { "block": "drive", "port": "shaft" }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 # Energy dispatch: the same diagram read as an interval energy balance. Bus voltage, currents and
 # converter dynamics are discarded and listed in the result; blocks without a dispatch meaning are errors.
 
-interval(ex) = Float64(get(ex, "dispatchStep", 900.0))
+interval(ex) = Float64(get(ex, "dispatchInterval", 60.0))
 const DISCARDS = Dict("microgrid.bus" => "bus voltage and capacitor energy", "microgrid.battery" => "current, series resistance and polarisation losses, response time", "microgrid.supercapacitor" => "current, series resistance and leakage losses, response time",
     "microgrid.store" => "response time and taper", "microgrid.grid" => "response time", "microgrid.ems" => "bus regulator")
 
