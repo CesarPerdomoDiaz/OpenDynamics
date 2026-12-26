@@ -329,12 +329,12 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::
                 steps += 1
                 rc = integ.sol.retcode
                 if !(SciMLBase.successful_retcode(rc) || rc === SciMLBase.ReturnCode.Default) || !all(isfinite, integ.u)
-                    status, message = :failed, "The solver stopped at t = $(round(integ.t; sigdigits=8)) s ($(all(isfinite, integ.u) ? string(rc) : "a state became infinite or undefined"))."
+                    status, message = :failed, "The solver stopped at t = $(round(integ.t; sigdigits=8)) s ($(all(isfinite, integ.u) ? string(rc) : "a state became infinite or undefined")).$(runaway(cm, R, integ.uprev, integ.tprev))"
                     done = true
                     break
                 end
                 if integ.t == tprev || (!fixed && integ.t < tn && integ.t - tprev < 1e-14 * max(1.0, abs(integ.t)))
-                    status, message = :failed, "The step size collapsed at t = $(round(integ.t; sigdigits=8)) s. The model may be singular, or stiff enough to need the Rodas5P solver."
+                    status, message = :failed, "The step size collapsed at t = $(round(integ.t; sigdigits=8)) s.$(runaway(cm, R, integ.uprev, integ.tprev)) An instability can do this, a singular model, or one stiff enough to need the Rodas5P solver."
                     done = true
                     break
                 end
@@ -482,6 +482,16 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::
     all_ && return RunResult(status, message, tlog, dlog, cm.signals, cm.index, ticktimes, tickdata, tickcols, events, ledger, warnings, copy(integ.u), meta)
     place = Dict(k => i for (i, k) in enumerate(kept))
     return RunResult(status, message, tlog, dlog, cm.signals[kept], Dict(cm.signals[k].name => place[k] for k in kept), ticktimes, tickdata, [[place[k] for k in c] for c in tickcols], events, ledger, warnings, copy(integ.u), meta)
+end
+
+"Names the state that was changing fastest for its size when a run broke down."
+function runaway(cm, R, x, t)
+    nx = length(cm.x0) - length(cm.meters)
+    (nx < 1 || !all(isfinite, x)) && return ""
+    dx = similar(x)
+    cm.prog.rhs(dx, x, R, t)
+    v, k = findmax(i -> isfinite(dx[i]) ? abs(dx[i]) / (abs(x[i]) + cm.xnom[i]) : Inf, 1:nx)
+    return v == 0 ? "" : " The state changing fastest was $(cm.xnames[k]), at $(round(x[k]; sigdigits=4))."
 end
 
 # Sign bookkeeping: a guard sitting exactly on zero after it fired counts as being on the far side.
