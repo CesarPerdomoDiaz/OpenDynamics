@@ -8,7 +8,7 @@ OpenDynamics: block-diagram modelling and simulation.
 """
 module OpenDynamics
 
-using Dates, LinearAlgebra, Random, SHA
+using Base64, Dates, LinearAlgebra, Random, SHA
 using FunctionWrappers: FunctionWrapper
 using JSON
 import SciMLBase
@@ -31,8 +31,14 @@ include("blocks.jl")
 include("flatten.jl")
 include("compile.jl")
 include("simulate.jl")
+include("optional.jl")
 include("linear.jl")
+include("export.jl")
+include("plugins.jl")
+include("bundle.jl")
 include("../toolboxes/Control/control.jl")
+include("microgrid_stub.jl")
+include("cli.jl")
 include("precompile.jl")
 
 function __init__()

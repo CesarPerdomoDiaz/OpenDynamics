@@ -1,0 +1,204 @@
+// Block outlines, terminal positions and orthogonal wire routes, all on a 10-unit grid.
+import type { Doc, Graph, Kind, Place, PortDef, Terminals } from './types'
+import { join } from './doc'
+
+export interface Pt { x: number; y: number }
+export type Side = 'left' | 'right' | 'top' | 'bottom'
+export interface Spot extends Pt { side: Side; port: PortDef; dir: 'in' | 'out' }
+export interface Shape { w: number; h: number; spots: Record<string, Spot> }
+
+export const visible = (t: Terminals | undefined, place?: Place): Terminals => ({
+  inputs: t?.inputs ?? [], outputs: (t?.outputs ?? []).filter((p) => !p.probe || place?.shown?.includes(p.name)),
+})
+
+export function shapeOf(shape: string, role: string, term: Terminals | undefined, place?: Place): Shape {
+  const { inputs, outputs } = visible(term, place)
+  const spots: Record<string, Spot> = {}
+  const flip = !!place?.flip
+  const put = (port: PortDef, dir: 'in' | 'out', side: Side, x: number, y: number) => { spots[port.name] = { x, y, side, port, dir } }
+  const column = (ports: PortDef[], dir: 'in' | 'out', w: number, h: number, top = 0) => {
+    const right = (dir === 'out') !== flip
+    const y0 = top + Math.round((h - top - 20 * (ports.length + 1)) / 20) * 10
+    ports.forEach((p, i) => put(p, dir, right ? 'right' : 'left', right ? w : 0, y0 + 20 * (i + 1)))
+  }
+  const tall = (min: number) => Math.max(min, 20 * (Math.max(inputs.length, outputs.length) + 1))
+  let w = 80, h = tall(60)
+  if (role === 'bus') {
+    w = place?.w ?? 360
+    h = 20
+    inputs.filter((p) => p.kind === 'power').forEach((p) => put(p, 'in', 'bottom', w / 2, h / 2))
+    column(outputs, 'out', w, h)
+    return { w, h, spots }
+  }
+  if (role === 'device' || role === 'ems') {
+    w = 130
+    const sig = inputs.filter((p) => p.kind === 'signal')
+    h = Math.max(80, 20 * (Math.max(sig.length, outputs.length) + 2))
+    inputs.filter((p) => p.kind === 'power').forEach((p) => put(p, 'in', flip ? 'bottom' : 'top', w / 2 - 5, flip ? h : 0))
+    const right = !flip
+    sig.forEach((p, i) => put(p, 'in', right ? 'left' : 'right', right ? 0 : w, 30 + 20 * i))
+    outputs.forEach((p, i) => put(p, 'out', right ? 'right' : 'left', right ? w : 0, 30 + 20 * i))
+    return { w, h, spots }
+  }
+  if (shape === 'ground') {
+    inputs.forEach((p) => put(p, 'in', 'top', 20, 0))
+    return { w: 40, h: 30, spots }
+  }
+  if (shape === 'element') {
+    w = 80; h = 40
+    const [p, n] = [inputs.find((q) => q.kind === 'electrical'), outputs.find((q) => q.kind === 'electrical')]
+    if (p) put(p, 'in', flip ? 'right' : 'left', flip ? w : 0, 20)
+    if (n) put(n, 'out', flip ? 'left' : 'right', flip ? 0 : w, 20)
+    inputs.filter((q) => q.kind === 'signal').forEach((q, i) => put(q, 'in', 'top', 40 + 20 * i, 0))
+    outputs.filter((q) => q.kind === 'signal').forEach((q, i) => put(q, 'out', 'bottom', 40 + 20 * i, h))
+    return { w, h, spots }
+  }
+  if (shape === 'sum' && inputs.length <= 3) {
+    w = h = 40
+    const sides: [Side, number, number][] = inputs.length === 3 ? [['left', 0, 20], ['top', 20, 0], ['bottom', 20, 40]] : [['left', 0, 20], ['bottom', 20, 40]]
+    inputs.forEach((p, i) => { const [s, x, y] = sides[i]; put(p, 'in', s === 'left' && flip ? 'right' : s, s === 'left' && flip ? w : x, y) })
+    outputs.forEach((p) => put(p, 'out', flip ? 'left' : 'right', flip ? 0 : w, 20))
+    return { w, h, spots }
+  }
+  if (shape === 'bar') w = 10
+  else if (shape === 'gain' || shape === 'scope' || shape === 'terminator') w = 60
+  else if (shape === 'port') { w = 70; h = 40 }
+  else if (shape === 'subsystem') { w = 140; h = tall(80) }
+  else if (shape === 'note') return { w: place?.w ?? 220, h: 60, spots }
+  else if (outputs.length > 1 || inputs.length > 1) w = 110
+  column(inputs, 'in', w, h)
+  column(outputs, 'out', w, h)
+  return { w, h, spots }
+}
+
+const out: Record<Side, Pt> = { left: { x: -1, y: 0 }, right: { x: 1, y: 0 }, top: { x: 0, y: -1 }, bottom: { x: 0, y: 1 } }
+const STUB = 15
+
+export interface Box { x: number; y: number; w: number; h: number }
+
+/** An orthogonal polyline between two terminals. Feedback wires run underneath whatever they pass. */
+export function route(a: Pt & { side: Side }, b: Pt & { side: Side }, boxes: Box[], lane = 0): Pt[] {
+  const p = { x: a.x + out[a.side].x * STUB, y: a.y + out[a.side].y * STUB }
+  const q = { x: b.x + out[b.side].x * STUB, y: b.y + out[b.side].y * STUB }
+  const ah = a.side === 'left' || a.side === 'right', bh = b.side === 'left' || b.side === 'right'
+  let mid: Pt[]
+  if (ah && bh) {
+    const d = out[a.side].x
+    if (a.side !== b.side && (q.x - p.x) * d >= 0) {
+      const m = Math.round((p.x + q.x) / 20) * 10
+      mid = a.y === b.y ? [] : [{ x: m, y: p.y }, { x: m, y: q.y }]
+    } else if (a.side === b.side) {
+      const m = d > 0 ? Math.max(p.x, q.x) : Math.min(p.x, q.x)
+      mid = [{ x: m, y: p.y }, { x: m, y: q.y }]
+    } else {
+      const y = under(boxes, p, q) + lane * 10
+      mid = [p, { x: p.x, y }, { x: q.x, y }, q]
+    }
+  } else if (ah !== bh) {
+    const [h, v, flipped] = ah ? [p, q, false] : [q, p, true]
+    const hs = ah ? a.side : b.side, vs = ah ? b.side : a.side
+    const reachable = (v.x - h.x) * out[hs].x >= -STUB && (h.y - v.y) * out[vs].y >= -STUB
+    let pts: Pt[]
+    if (reachable) pts = [{ x: v.x, y: h.y }]
+    else {
+      const below = vs === 'bottom' ? Math.max(under(boxes, h, v) + lane * 10, v.y) : Math.min(over(boxes, h, v) - lane * 10, v.y)
+      pts = [h, { x: h.x, y: below }, { x: v.x, y: below }]
+    }
+    mid = flipped ? pts.reverse() : pts
+  } else {
+    const d = out[a.side].y
+    if (a.side !== b.side && (q.y - p.y) * d >= 0) {
+      const m = Math.round((p.y + q.y) / 20) * 10
+      mid = a.x === b.x ? [] : [{ x: p.x, y: m }, { x: q.x, y: m }]
+    } else {
+      const y = d > 0 ? Math.max(p.y, q.y) : Math.min(p.y, q.y)
+      mid = [{ x: p.x, y }, { x: q.x, y }]
+    }
+  }
+  return tidy([a, ...mid, b])
+}
+const spanned = (boxes: Box[], a: Pt, b: Pt) => {
+  const [x0, x1] = [Math.min(a.x, b.x), Math.max(a.x, b.x)], [y0, y1] = [Math.min(a.y, b.y) - 60, Math.max(a.y, b.y) + 60]
+  return boxes.filter((r) => r.x < x1 && r.x + r.w > x0 && r.y < y1 && r.y + r.h > y0)
+}
+const under = (boxes: Box[], a: Pt, b: Pt) => Math.max(a.y, b.y, ...spanned(boxes, a, b).map((r) => r.y + r.h)) + 30
+const over = (boxes: Box[], a: Pt, b: Pt) => Math.min(a.y, b.y, ...spanned(boxes, a, b).map((r) => r.y)) - 30
+
+function tidy(pts: Pt[]): Pt[] {
+  const r: Pt[] = []
+  for (const p of pts) {
+    const n = r.length
+    if (n && r[n - 1].x === p.x && r[n - 1].y === p.y) continue
+    if (n > 1 && ((r[n - 2].x === r[n - 1].x && r[n - 1].x === p.x) || (r[n - 2].y === r[n - 1].y && r[n - 1].y === p.y))) r[n - 1] = { x: p.x, y: p.y }
+    else r.push({ x: p.x, y: p.y })
+  }
+  return r
+}
+
+/** Last point shared by two routes that leave the same terminal, which is where a junction dot goes. */
+export function divergence(a: Pt[], b: Pt[]): Pt | null {
+  if (a[0].x !== b[0].x || a[0].y !== b[0].y) return null
+  let cur = a[0]
+  for (let i = 1; i < Math.min(a.length, b.length); i++) {
+    const [p, q] = [a[i], b[i]]
+    if (p.x === q.x && p.y === q.y) { cur = p; continue }
+    const dp = { x: Math.sign(p.x - cur.x), y: Math.sign(p.y - cur.y) }, dq = { x: Math.sign(q.x - cur.x), y: Math.sign(q.y - cur.y) }
+    if (dp.x !== dq.x || dp.y !== dq.y) return cur
+    const lp = Math.abs(p.x - cur.x) + Math.abs(p.y - cur.y), lq = Math.abs(q.x - cur.x) + Math.abs(q.y - cur.y)
+    return lp < lq ? p : q
+  }
+  return null
+}
+
+export function pathData(pts: Pt[], r = 5): string {
+  if (pts.length < 2) return ''
+  let s = `M${pts[0].x},${pts[0].y}`
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]]
+    const k = Math.min(r, Math.hypot(b.x - a.x, b.y - a.y) / 2, Math.hypot(c.x - b.x, c.y - b.y) / 2)
+    const u = { x: Math.sign(b.x - a.x), y: Math.sign(b.y - a.y) }, v = { x: Math.sign(c.x - b.x), y: Math.sign(c.y - b.y) }
+    s += `L${b.x - u.x * k},${b.y - u.y * k}Q${b.x},${b.y} ${b.x + v.x * k},${b.y + v.y * k}`
+  }
+  const e = pts[pts.length - 1]
+  return s + `L${e.x},${e.y}`
+}
+
+export interface Drawn { id: string; pts: Pt[]; dots: Pt[]; kind: Kind; broken: boolean }
+
+/** Routes for every wire of one diagram. `pos` overrides stored positions while dragging. */
+export function routeAll(g: Graph, doc: Doc, path: string, shapes: Record<string, Shape>, roles: Record<string, string>, pos: Record<string, Pt>): Drawn[] {
+  const at = (id: string): Pt => pos[id] ?? doc.layout[join(path, id)] ?? { x: 0, y: 0 }
+  const boxes = Object.keys(g.blocks).map((id) => ({ ...at(id), w: shapes[id].w, h: shapes[id].h }))
+  const res: Drawn[] = []
+  const bySource = new Map<string, number[]>()
+  let lane = 0
+  for (const [id, w] of Object.entries(g.wires)) {
+    const sa = shapes[w.from.block], sb = shapes[w.to.block]
+    if (!sa || !sb) continue
+    const pa = sa.spots[w.from.port], pb = sb.spots[w.to.port]
+    const oa = at(w.from.block), ob = at(w.to.block)
+    const kind = pa?.port.kind ?? pb?.port.kind ?? 'signal'
+    let A = { x: oa.x + (pa?.x ?? sa.w), y: oa.y + (pa?.y ?? sa.h / 2), side: pa?.side ?? ('right' as Side) }
+    let B = { x: ob.x + (pb?.x ?? 0), y: ob.y + (pb?.y ?? sb.h / 2), side: pb?.side ?? ('left' as Side) }
+    if (kind === 'power') {
+      const slide = (bus: Pt, s: Shape, end: Pt & { side: Side }) => {
+        const x = Math.min(Math.max(end.x, bus.x + 10), bus.x + s.w - 10)
+        return { x, y: bus.y + s.h / 2, side: (end.y > bus.y ? 'bottom' : 'top') as Side }
+      }
+      if (roles[w.from.block] === 'bus') A = slide(oa, sa, B)
+      else if (roles[w.to.block] === 'bus') B = slide(ob, sb, A)
+    }
+    const straightDrop = kind === 'power' && A.x === B.x && (A.side === 'top' || A.side === 'bottom') && A.side !== B.side
+    const back = kind === 'signal' && A.side === 'right' && B.x < A.x + 30
+    const pts = straightDrop ? [A, B].map(({ x, y }) => ({ x, y })) : route(A, B, boxes, back ? lane++ % 6 : 0)
+    const key = w.from.block + '.' + w.from.port
+    if (kind === 'signal') bySource.set(key, [...(bySource.get(key) ?? []), res.length])
+    res.push({ id, pts, dots: [], kind, broken: !pa || !pb })
+  }
+  for (const group of bySource.values()) for (let i = 0; i < group.length; i++) for (let j = i + 1; j < group.length; j++) {
+    const d = divergence(res[group[i]].pts, res[group[j]].pts)
+    const s = res[group[i]].pts[0]
+    if (d && !(d.x === s.x && d.y === s.y) && !res[group[i]].dots.some((q) => q.x === d.x && q.y === d.y)) res[group[i]].dots.push(d)
+  }
+  return res
+}

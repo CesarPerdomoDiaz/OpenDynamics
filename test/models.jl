@@ -13,7 +13,7 @@ end
 function first_loop(K=2)
     m = Model("First loop"; id="first-loop")
     m.description = "A proportional controller around a first-order plant. The exact response is K/(1+K)·(1 − exp(−(1+K)t))."
-    add_block!(m, "ref", "control.step"; name="Reference", at=(0, 80))
+    add_block!(m, "ref", "control.step"; name="Reference", at=(0, 70))
     add_block!(m, "err", "control.sum"; name="Error", signs="+-", at=(170, 80))
     add_block!(m, "gain", "control.gain"; name="Controller", K, at=(280, 70))
     add_block!(m, "plant", "control.first_order"; name="Plant", K=1, tau=1, x0=0, at=(430, 70))
@@ -26,7 +26,7 @@ end
 "C03: dx/dt = u, u[k] = 1 - x[k], held for 0.1 s."
 function sampled_integrator()
     m = Model("Sampled integrator"; id="sampled-integrator")
-    add_block!(m, "one", "control.constant"; name="Reference", value=1, at=(0, 80))
+    add_block!(m, "one", "control.constant"; name="Reference", value=1, at=(0, 70))
     add_block!(m, "err", "control.sum"; name="Error", signs="+-", at=(170, 80))
     add_block!(m, "hold", "control.zoh"; name="Sample and hold", Ts=0.1, at=(280, 70))
     add_block!(m, "int", "control.integrator"; name="Integrator", x0=0, at=(430, 70))
