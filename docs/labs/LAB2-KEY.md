@@ -8,7 +8,7 @@ Every value was computed with the files in `examples/labs`.
 | Battery RMS current [A] | 11.48 | 10.47 | 9.36 |
 | Lowest bus voltage [V] | 398.36 | 399.67 | 399.67 |
 | Losses [Wh] | 2.33 | 3.44 | 3.26 |
-| Battery, change in stored energy [Wh] | −49.56 | −52.83 | −48.79 |
+| Battery, change in stored energy [Wh] | −49.56 | −52.83 | −48.80 |
 | Supercapacitor, change in stored energy [Wh] | – | +2.17 | −1.69 |
 
 **Part 2.** The supercapacitor reacts first. Half a second after the step the battery still gives only 1135 W of the 4500 W, while alone it gave all 4500 W at once. By 39.9 s the battery has taken over 3853 W. The dividing line is the 20 s filter in the energy management block.

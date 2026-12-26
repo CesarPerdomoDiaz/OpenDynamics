@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-Written by `packaging/acceptance.py` from the test results of revision f3fc904. Requirements are those of section 8 of the [development plan](DEVELOPMENT_PLAN.md). Raw values are in [validation/evidence.json](validation/evidence.json).
+Written by `packaging/acceptance.py` from the last test runs. The report was written at revision 5fecd09; [STATUS.md](../STATUS.md) says at which revision each suite ran. Requirements are those of section 8 of the [development plan](DEVELOPMENT_PLAN.md). Raw values are in [validation/evidence.json](validation/evidence.json).
 
 All cases are synthetic. They show that the software solves the stated equations, not that a model matches a real machine.
 

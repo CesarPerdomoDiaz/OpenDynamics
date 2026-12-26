@@ -1,6 +1,13 @@
 # Status
 
-Version 0.1.0, last updated 26 December 2026. All suites and the package were run at revision f3fc904; later commits change only documents. Every measured value is in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
+Version 0.1.0, last updated 26 December 2026. Every measured value is in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
+
+| Last run | Revision | Changed since then |
+|---|---|---|
+| Engine, extended, predictive and stiff suites | 41ec965 | Editor, benchmarks and documents. No engine code |
+| Browser tests | 760dc6b | Documents, report script and one file permission |
+| Offline package, built and tested | f3fc904 | Documents, report script and one file permission |
+| Editor unit tests and type check | 5fecd09 | Documents and report script |
 
 ## Milestones
 

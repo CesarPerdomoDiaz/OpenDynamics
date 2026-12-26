@@ -25,7 +25,7 @@ for f in EV.glob("*.json"):
     d = json.loads(f.read_text(encoding="utf8"))
     if isinstance(d, dict) and "suites" in d and f.stem != "e2e": walk(d, f.stem)
 rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-L = ["# Acceptance matrix", "", f"Written by `packaging/acceptance.py` from the test results of revision {rev}. Requirements are those of section 8 of the [development plan](DEVELOPMENT_PLAN.md). Raw values are in [validation/evidence.json](validation/evidence.json).", "",
+L = ["# Acceptance matrix", "", f"Written by `packaging/acceptance.py` from the last test runs. The report was written at revision {rev}; [STATUS.md](../STATUS.md) says at which revision each suite ran. Requirements are those of section 8 of the [development plan](DEVELOPMENT_PLAN.md). Raw values are in [validation/evidence.json](validation/evidence.json).", "",
      "All cases are synthetic. They show that the software solves the stated equations, not that a model matches a real machine.", "", "## Suites", "", "| Suite | Command | Result |", "|---|---|---|"]
 for n, (log, cmd) in SUITES.items():
     p = ROOT / "build" / log; line = next((x for x in p.read_text(encoding="utf8", errors="replace").splitlines() if x.startswith("OpenDynamics ")), "") if p.exists() else ""
@@ -46,7 +46,7 @@ L += ["", "Checks of exact counts, messages and files (ticks, diagnostic codes, 
 L += [f"| {q['name']} | {q['detail'].splitlines()[0][:90].replace('|', '¦') if q['detail'] else ''} | {'pass' if q['pass'] else '**FAIL**'} |" for q in pack] or ["| | | not run |"]
 L += ["", "## Platforms", "", "| Platform | Status |", "|---|---|", "| Windows 11, x86-64 | Tested as listed above |", "| Linux | **Not tested.** Launcher and packaging script are written. The one Linux environment on the test computer belongs to other work and was left alone |", "| macOS | **Not tested.** |", ""]
 (ROOT / "docs" / "validation").mkdir(exist_ok=True)
-(ROOT / "docs" / "validation" / "evidence.json").write_text(json.dumps({"revision": rev, "measured": rec, "browser": browser, "cleanInstall": pack}, indent=1, ensure_ascii=False), encoding="utf8", newline="\n")
+(ROOT / "docs" / "validation" / "evidence.json").write_text(json.dumps({"reportRevision": rev, "measured": rec, "browser": browser, "cleanInstall": pack}, indent=1, ensure_ascii=False), encoding="utf8", newline="\n")
 (ROOT / "docs" / "ACCEPTANCE.md").write_text("\n".join(L), encoding="utf8", newline="\n")
 bad = [x for x in L if "FAIL" in x or "not run" in x]
 print(len(L), "lines;", "problems:" if bad else "no failure and nothing missing"); print("\n".join(bad))
