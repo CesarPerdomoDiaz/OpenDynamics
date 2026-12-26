@@ -10,10 +10,10 @@ Medians unless stated. The raw timings are in `results/`, and `report.py` writes
 | Launcher to canvas | 1.8 s | 3.6 s | 6 | 5 s | met |
 | Launcher to first plot | 3.7 s | 6.0 s | 6 | 20 s | met |
 | Gain edit to new plot, 501 samples | 15 ms | 19 ms | 50 | 100 / 250 ms | met |
-| 500 blocks, whole diagram, pan | 12 ms | 18 ms | 180 | p95 33 ms | met |
-| 500 blocks, whole diagram, drag a block | 6 ms | 18 ms | 779 | p95 33 ms | met |
-| 500 blocks, working zoom, pan | 6 ms | 18 ms | 682 | p95 33 ms | met |
-| 500 blocks, working zoom, drag a block | 6 ms | 12 ms | 682 | p95 33 ms | met |
+| 500 blocks, whole diagram, pan | 6 ms | 12 ms | 180 | p95 33 ms | met |
+| 500 blocks, whole diagram, drag a block | 6 ms | 12 ms | 637 | p95 33 ms | met |
+| 500 blocks, working zoom, pan | 6 ms | 6 ms | 180 | p95 33 ms | met |
+| 500 blocks, working zoom, drag a block | 6 ms | 6 ms | 362 | p95 33 ms | met |
 
 Structural rebuilds during 50 gain edits: 0.
 

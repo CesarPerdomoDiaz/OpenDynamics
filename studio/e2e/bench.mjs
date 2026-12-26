@@ -102,10 +102,14 @@ if (want.includes('canvas')) {
   }
   const d = { blocks: 500, wires: 750, drawn, cases: {} }
   for (const view of ['whole diagram', 'working zoom']) {
-    if (view === 'working zoom') { const n = await page.locator('.react-flow__node').first().boundingBox(); await page.mouse.move(n.x + 60, n.y + 20); for (let k = 0; k < 40 && (await page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('.react-flow__viewport')).transform).a)) < 0.95; k++) { await page.keyboard.down('Control'); await page.mouse.wheel(0, -120); await page.keyboard.up('Control'); await page.waitForTimeout(30) } await page.waitForTimeout(500) }
+    if (view === 'working zoom') {
+      await page.evaluate(() => window.studio.state().set({ focusRequest: { path: 'b62_1', n: 1e6 } })); await page.waitForTimeout(1000)
+      const z = await page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('.react-flow__viewport')).transform).a)
+      if (z < 0.95) throw new Error(`still at zoom ${z}`)
+    } else await page.screenshot({ path: '../build/evidence/canvas-500.png' })
     d.cases[view] = { zoom: await page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('.react-flow__viewport')).transform).a), panFrameMs: stats(await pan()), dragFrameMs: stats(await drag()) }
     show(`${view}, pan frame [ms]`, d.cases[view].panFrameMs); show(`${view}, drag frame [ms]`, d.cases[view].dragFrameMs)
   }
-  await page.screenshot({ path: '../build/evidence/canvas-500.png' })
+  await page.screenshot({ path: '../build/evidence/canvas-near.png' })
   save('canvas', d); await s.close()
 }

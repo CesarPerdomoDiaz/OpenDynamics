@@ -59,7 +59,7 @@ kbd { font: inherit; color: var(--ink-2) }
 .frac { display: inline-grid; text-align: center } .frac > span { white-space: nowrap; padding: 0 3px } .frac > span + span { border-top: 1px solid currentColor }
 .blk-name { position: absolute; top: 100%; left: -150px; right: -150px; text-align: center; margin-top: 3px; font-size: 12px; white-space: nowrap; color: var(--ink-2); pointer-events: none }
 .blk.selected { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent) } .blk.selected .blk-name { color: var(--ink) }
-.blk.has-error { border-color: var(--bad); border-style: dashed } .blk.has-warning { border-color: var(--warn) }
+.blk.has-error { border-color: var(--bad); border-style: dashed } .shape-gain:is(.has-error, .has-warning) { border-color: transparent !important } .blk.has-warning { border-color: var(--warn) }
 .flag { position: absolute; top: -9px; right: -9px; width: 17px; height: 17px; border-radius: 50%; background: var(--bad); color: var(--paper); font-weight: 700; font-size: 12px; line-height: 17px; text-align: center } .flag.warning { background: var(--warn) }
 .shape-sum { border-radius: 50% } .shape-source { border-radius: 3px 30px 30px 3px; } .flip.shape-source { border-radius: 30px 3px 3px 30px } .shape-source .face { padding-right: 6px }
 .shape-gain { background: none; border-color: transparent } .shape-gain .outline { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); overflow: visible } .shape-gain .outline path { fill: var(--paper); stroke: var(--ink); stroke-width: 1.500; stroke-linejoin: round } .shape-gain .face { padding-right: 18px } .shape-gain.flip .face { padding: 0 0 0 18px } .shape-gain .sym-text { font-size: 12px } .shape-gain.selected { box-shadow: none } .shape-gain.selected .outline path { stroke: var(--accent); stroke-width: 3 } .shape-gain.has-error .outline path { stroke: var(--bad); stroke-dasharray: 4 3 }
@@ -115,4 +115,5 @@ dialog { border: 1px solid var(--line-2); border-radius: 10px; background: var(-
 .ems .blk-name { margin-top: 5px }
 /* Large diagrams. Every transform or clip inside a block costs time in each frame, so there are few; detail too small
    to read is left out; and the diagram gets a layer of its own while it is being moved. */
-.canvas.far :is(.port, .blk-name, .sign, .port-label, .arrow) { display: none } .canvas.moving .react-flow__viewport { will-change: transform }
+.canvas.far :is(.port, .blk-name, .sign, .port-label, .arrow, .face, .outline) { display: none } .canvas.far .blk:not(.shape-bus) { background: var(--ink-2); border-color: var(--ink-2) }
+.canvas.far .blk.selected { background: var(--accent); border-color: var(--accent) } .canvas.far .blk.has-error { background: var(--bad); border-color: var(--bad) } .canvas.far .wire-line { stroke-width: 5 } .canvas.far .wire.power .wire-line { stroke-width: 8 } .canvas.moving .react-flow__viewport { will-change: transform }

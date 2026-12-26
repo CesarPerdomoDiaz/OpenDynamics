@@ -193,7 +193,7 @@ export function Canvas() {
         nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} onNodesChange={onNodesChange}
         onEdgesChange={(cs) => { const s = useStore.getState(); const sel = new Set(s.selectedWires); let hit = false; for (const c of cs) { if (c.type === 'select') { hit = true; c.selected ? sel.add(c.id) : sel.delete(c.id) } } if (hit) s.select(s.selected, [...sel]) }}
         connectionMode={ConnectionMode.Loose} connectionRadius={18} snapToGrid snapGrid={[10, 10]} minZoom={0.1} maxZoom={3} deleteKeyCode={null} selectionMode={SelectionMode.Partial} selectionOnDrag panOnDrag={[1, 2]} panOnScroll zoomOnDoubleClick={false}
-        disableKeyboardA11y={false} nodesFocusable edgesFocusable elevateNodesOnSelect={false} onlyRenderVisibleElements={nodes.length > 1500 /* below that, adding and removing elements while panning costs more than keeping them */} multiSelectionKeyCode={['Shift', 'Control', 'Meta']} selectionKeyCode={null}
+        disableKeyboardA11y={false} nodesFocusable edgesFocusable elevateNodesOnSelect={false} onlyRenderVisibleElements={!far && nodes.length > 150 /* seen from afar nearly all are visible, and checking each one costs more than drawing it */} multiSelectionKeyCode={['Shift', 'Control', 'Meta']} selectionKeyCode={null}
         onConnect={(c) => { const [a, b] = toEnd(c); useStore.getState().connect(a, b) }}
         onConnectEnd={(e, st) => {
           if (st.isValid || !st.fromNode || !st.fromHandle) return
