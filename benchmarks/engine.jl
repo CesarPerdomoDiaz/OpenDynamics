@@ -42,6 +42,9 @@ function sweep()
     err(a, k) = maximum(abs.(a .- truth[k]) ./ maximum(abs, truth[k]; dims=2))
     estudio = maximum(k -> (r = studio(k); err(permutedims([r["motor.i"] r["motor.w"]]), k)), eachindex(cases))
     ehand = maximum(k -> err(reduce(hcat, hand(k).u), k), eachindex(cases))
+    # the same code with the loosest tolerance that is at least as accurate as the studio's run
+    matched = first(rt for rt in 10.0 .^ (-6:-0.25:-10) if maximum(k -> err(reduce(hcat, hand(k; rt, at=rt / 100).u), k), eachindex(cases)) <= estudio)
+    ematched = maximum(k -> err(reduce(hcat, hand(k; rt=matched, at=matched / 100).u), k), eachindex(cases))
     single(f) = (GC.gc(); sec(() -> foreach(f, eachindex(cases))))
     function many(f)
         GC.gc()
@@ -55,7 +58,8 @@ function sweep()
         "largestRelativeError" => Dict("studio" => estudio, "handwritten" => ehand), "structuralRebuilds" => count(m -> compile(m).key != compile(m0).key, models),
         "allocatedBytesPerRun" => Dict("studio" => (@allocated foreach(studio, 1:100)) / 100, "handwritten" => (@allocated foreach(hand, 1:100)) / 100),
         "acceptedStepsMedian" => Dict("studio" => median([studio(k).meta["accepted"] for k in 1:100]), "handwritten" => median([hand(k).stats.naccept for k in 1:100])))
-    d["singleThreadSeconds"] = Dict("studio" => stats([single(studio) for _ in 1:30]), "handwritten" => stats([single(hand) for _ in 1:30]))
+    d["singleThreadSeconds"] = Dict("studio" => stats([single(studio) for _ in 1:30]), "handwritten" => stats([single(hand) for _ in 1:30]), "handwrittenMatched" => stats([single(k -> hand(k; rt=matched, at=matched / 100)) for _ in 1:30]))
+    d["matched"] = Dict("reltol" => matched, "largestRelativeError" => ematched)
     d["threadedSeconds"] = Dict("threads" => Threads.nthreads(), "studio" => stats([many(studio) for _ in 1:30]), "handwritten" => stats([many(hand) for _ in 1:30]))
     save("sweep", d)
     println("sweep: compile ", structural, " s, 1000 runs ", d["singleThreadSeconds"]["studio"]["median"], " s / hand ", d["singleThreadSeconds"]["handwritten"]["median"], " s; ", Threads.nthreads(), " threads ",

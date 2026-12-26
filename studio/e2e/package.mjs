@@ -3,7 +3,7 @@
 //   node e2e/package.mjs ../build/package/OpenDynamicsStudio-0.1.0-windows-x86_64
 import { chromium } from '@playwright/test'
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 const win = process.platform === 'win32', from = resolve(process.argv[2]), base = resolve('../build/clean install é'), app = `${base}/Open Dynamics`, user = `${base}/user`
 const results = [], check = (name, pass, detail = '') => { results.push({ name, pass: !!pass, detail: String(detail) }); console.log(pass ? 'pass ' : 'FAIL ', name, detail) }
@@ -49,6 +49,12 @@ try {
   const e = await page.evaluate((id) => window.studio.call('report', { runId: id }), r.runId)
   check('lab 2 battery peak 20.12 A', r.status === 'success' && Math.abs(e.values['bat.ipk'] - 20.117) < 0.01, e.values['bat.ipk'])
   check('lab 2 energy balance', Math.abs(r.ledger.relativeResidual) < 1e-6, r.ledger.relativeResidual)
+  const had = readdirSync(`${user}/OpenDynamics`)
+  await page.getByRole('button', { name: 'File', exact: true }).click(); await page.getByText('Export project bundle', { exact: true }).click()
+  let made; for (let k = 0; k < 100 && !(made = readdirSync(`${user}/OpenDynamics`).find((q) => !had.includes(q) && !/tmp/.test(q))); k++) await new Promise((r) => setTimeout(r, 100))
+  await new Promise((r) => setTimeout(r, 500))
+  const un = cli('unbundle', resolve(`${user}/OpenDynamics/${made}`), resolve(`${user}/unpacked`)); check('bundle exports and unpacks', made && un.status === 0, `${made} ${un.stderr.slice(0, 200)}`)
+  const re = un.status === 0 ? cli('check', resolve(`${user}/unpacked`, readdirSync(`${user}/unpacked`, { recursive: true }).find((q) => q.endsWith('.od.json')))) : { status: 9 }; check('unpacked model is ready to run', re.status === 0, re.stdout?.trim())
   await open('microgrid/one-day-dispatch'); r = await run(); check('optimiser works offline', r.status === 'success' && r.meta.solves.failed === 0, JSON.stringify(r.meta.solves).slice(0, 80))
   await page.evaluate(() => { window.studio.state().set?.({}) })
   check('no request left the computer', !outside.length, outside.slice(0, 3))
