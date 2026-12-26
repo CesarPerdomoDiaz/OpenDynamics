@@ -77,7 +77,7 @@ function needblock(m, path, stop)
     b === nothing && stop("there is no block \"$path\"."; hint=didyoumean(path, allpaths(m)))
     return b
 end
-allpaths(m) = (r = String[]; walkgraph((p, g) -> append!(r, joinpathid.(p, keys(g.blocks))), m); sort!(r))
+allpaths(m) = sort!(String[joinpathid(p, k) for (p, g) in levels(m) for k in keys(g.blocks)])
 
 function edit!(m::Model, op, e, stop)
     if op == "add_block"
@@ -126,7 +126,7 @@ function edit!(m::Model, op, e, stop)
     elseif op == "disconnect"
         haskey(e, "from") || haskey(e, "to") || stop("name \"from\", \"to\" or both.")
         n = 0
-        walkgraph(m) do prefix, g
+        for (prefix, g) in levels(m)
             for w in collect(values(g.wires))
                 f(side, r) = !haskey(e, side) || string(joinpathid(prefix, r[1]), ".", r[2]) == e[side]
                 f("from", w.from) && f("to", w.to) && (delete!(g.wires, w.id); n += 1)
@@ -199,81 +199,89 @@ Changes that only affect the drawing are marked `cosmetic`.
 """
 function comparemodels(a::Model, b::Model)
     out = Dict{String,Any}[]
-    note(kind, key, text, edits; cosmetic=false, kw...) = push!(out, merge(Dict{String,Any}("kind" => kind, "key" => key, "text" => text, "edits" => edits, "cosmetic" => cosmetic), Dict{String,Any}(String(k) => v for (k, v) in kw)))
-    place(m, path) = (l = get(m.layout, path, nothing); l isa AbstractDict ? Any[get(l, "x", 0), get(l, "y", 0)] : nothing)
-    function addall_(prefix, id, blk)
-        path = joinpathid(prefix, id)
-        e = Dict{String,Any}("op" => "add_block", "id" => path, "type" => blk.type, "name" => blk.name)
-        isempty(blk.params) || (e["params"] = blk.params)
-        place(b, path) === nothing || (e["at"] = place(b, path))
-        es = Any[e]
-        if blk.graph !== nothing
-            foreach(k -> append!(es, addall_(path, k, blk.graph.blocks[k])), sort!(collect(keys(blk.graph.blocks))))
-            append!(es, [wireedit(path, w) for w in sort!(collect(values(blk.graph.wires)); by=w -> w.id)])
-        end
-        return es
-    end
-    wirename(prefix, w) = string(joinpathid(prefix, w.from[1]), ".", w.from[2], " → ", joinpathid(prefix, w.to[1]), ".", w.to[2])
-    wireedit(prefix, w) = Dict{String,Any}("op" => "connect", "from" => string(joinpathid(prefix, w.from[1]), ".", w.from[2]), "to" => string(joinpathid(prefix, w.to[1]), ".", w.to[2]))
-    ends(g) = Dict((w.from, w.to) => w for w in values(g.wires))
-    function go(prefix, g, h)
-        for id in sort!(collect(union(keys(g.blocks), keys(h.blocks))))
-            path = joinpathid(prefix, id)
-            p, q = get(g.blocks, id, nothing), get(h.blocks, id, nothing)
-            if p !== nothing && (q === nothing || p.type != q.type)
-                note("block-removed", "block:$path", "Removed $(p.name) ($path, $(p.type)).", Any[Dict("op" => "remove_block", "id" => path)]; block=path)
-            end
-            if q !== nothing && (p === nothing || p.type != q.type)
-                note("block-added", "block:$path", "Added $(q.name) ($path, $(q.type)).", addall_(prefix, id, q); block=path)
-                continue
-            end
-            (p === nothing || q === nothing) && continue
-            for k in sort!(collect(union(keys(p.params), keys(q.params))))
-                x, y = get(p.params, k, nothing), get(q.params, k, nothing)
-                isequal(x, y) && continue
-                dd = blockdef(q.type)
-                i = dd === nothing ? nothing : findfirst(s -> String(s.name) == k, dd.params)
-                unit = i === nothing || isempty(dd.params[i].unit) ? "" : " " * dd.params[i].unit
-                same = i !== nothing && try canonicalvalue(dd.params[i], x, a) == canonicalvalue(dd.params[i], y, b) catch; false end
-                show_(v) = v === nothing && i !== nothing ? valuetext(jsonable(dd.params[i].default)) * unit : valuetext(v) * (v isa AbstractDict ? "" : unit)
-                note("parameter", "param:$path.$k", "$(q.name): $(i === nothing ? k : lowercase(dd.params[i].label)) from $(show_(x)) to $(show_(y)).", Any[Dict("op" => "set", "param" => "$path.$k", "value" => y)]; cosmetic=same, block=path, param=k, before=x, after=y)
-            end
-            p.name == q.name || note("renamed", "name:$path", "Renamed $(p.name) to $(q.name).", Any[Dict("op" => "rename", "id" => path, "name" => q.name)]; cosmetic=true, block=path)
-            place(a, path) == place(b, path) || place(b, path) === nothing || note("moved", "place:$path", "Moved $(q.name).", Any[Dict("op" => "move", "id" => path, "at" => place(b, path))]; cosmetic=true, block=path)
-            p.graph === nothing || q.graph === nothing || go(path, p.graph, q.graph)
-        end
-        wa, wb = ends(g), ends(h)
-        gone = Set(id for id in keys(g.blocks) if !haskey(h.blocks, id) || g.blocks[id].type != h.blocks[id].type)
-        new_ = Set(id for id in keys(h.blocks) if !haskey(g.blocks, id) || g.blocks[id].type != h.blocks[id].type)
-        for k in sort!([k for k in keys(wa) if !haskey(wb, k)])
-            w = wa[k]
-            (w.from[1] in gone || w.to[1] in gone) && continue        # removing the block removes its wires
-            e = merge(wireedit(prefix, w), Dict{String,Any}("op" => "disconnect"))
-            note("wire-removed", "input:$(joinpathid(prefix, w.to[1])).$(w.to[2])", "Disconnected $(wirename(prefix, w)).", Any[e]; blocks=[joinpathid(prefix, w.from[1]), joinpathid(prefix, w.to[1])])
-        end
-        for k in sort!([k for k in keys(wb) if !haskey(wa, k)])
-            w = wb[k]
-            note("wire-added", "input:$(joinpathid(prefix, w.to[1])).$(w.to[2])", "Connected $(wirename(prefix, w)).", Any[wireedit(prefix, w)]; blocks=[joinpathid(prefix, w.from[1]), joinpathid(prefix, w.to[1])])
-        end
-        # wires between a new block and an old one that was attached to the block it replaces
-        for (k, w) in wb
-            haskey(wa, k) && (w.from[1] in new_ || w.to[1] in new_) && note("wire-added", "input:$(joinpathid(prefix, w.to[1])).$(w.to[2])", "Connected $(wirename(prefix, w)).", Any[wireedit(prefix, w)])
-        end
-    end
-    go("", a.graph, b.graph)
+    comparegraphs!(out, a, b, "", a.graph, b.graph)
     for k in sort!(collect(union(keys(a.experiment), keys(b.experiment))))
         x, y = get(a.experiment, k, nothing), get(b.experiment, k, nothing)
-        x == y || note("setting", "setting:$k", "Run setting $k from $(valuetext(x)) to $(valuetext(y)).", Any[Dict("op" => "settings", "set" => Dict{String,Any}(k => y))]; before=x, after=y)
+        x == y || change!(out, "setting", "setting:$k", "Run setting $k from $(valuetext(x)) to $(valuetext(y)).", Any[Dict{String,Any}("op" => "settings", "set" => Dict{String,Any}(k => y))], false, "before", x, "after", y)
     end
     ca, cb = get(a.extra, "checks", nothing), get(b.extra, "checks", nothing)
     if ca != cb
         ds = ca === nothing || cb === nothing ? [Dict{String,Any}("change" => cb === nothing ? "removed" : "added", "message" => cb === nothing ? "All checks were removed." : "Checks were added.")] : compareexperiments(ca, cb)
-        note("checks", "checks", join((d["message"] for d in ds), " "), Any[Dict("op" => "checks", "set" => cb)]; changes=ds)
+        change!(out, "checks", "checks", join(String[d["message"] for d in ds], " "), Any[Dict{String,Any}("op" => "checks", "set" => cb)], false, "changes", ds)
     end
-    (a.name, a.description) == (b.name, b.description) || note("described", "describe", "Changed the model's name or description.", Any[Dict("op" => "describe", "name" => b.name, "description" => b.description)]; cosmetic=true)
+    (a.name, a.description) == (b.name, b.description) || change!(out, "described", "describe", "Changed the model's name or description.", Any[Dict{String,Any}("op" => "describe", "name" => b.name, "description" => b.description)], true)
     # blocks first, then wires: the order in which the edits can be carried out
     rank = Dict("wire-removed" => 1, "block-removed" => 2, "block-added" => 3, "parameter" => 4, "wire-added" => 5)
-    return sort!(out; by=d -> get(rank, d["kind"], 6), alg=MergeSort)
+    return out[sortperm(Int[get(rank, d["kind"], 6) for d in out]; alg=MergeSort)]
+end
+function change!(out::Vector{Dict{String,Any}}, kind::String, key::String, text::String, edits::Vector{Any}, cosmetic::Bool, @nospecialize(more...))
+    d = Dict{String,Any}("kind" => kind, "key" => key, "text" => text, "edits" => edits, "cosmetic" => cosmetic)
+    for i in 1:2:length(more); d[more[i]::String] = more[i+1]; end
+    push!(out, d)
+    return nothing
+end
+placeof(m::Model, path) = (l = get(m.layout, path, nothing); l isa AbstractDict ? Any[get(l, "x", 0), get(l, "y", 0)] : nothing)
+wiretext(prefix, w::Wire) = string(joinpathid(prefix, w.from[1]), ".", w.from[2], " → ", joinpathid(prefix, w.to[1]), ".", w.to[2])
+wireedit(op::String, prefix, w::Wire) = Dict{String,Any}("op" => op, "from" => string(joinpathid(prefix, w.from[1]), ".", w.from[2]), "to" => string(joinpathid(prefix, w.to[1]), ".", w.to[2]))
+"The edits that add a block with everything inside it."
+function addingedits(b::Model, prefix::String, id::String, blk::Block)
+    path = joinpathid(prefix, id)
+    e = Dict{String,Any}("op" => "add_block", "id" => path, "type" => blk.type, "name" => blk.name)
+    isempty(blk.params) || (e["params"] = blk.params)
+    placeof(b, path) === nothing || (e["at"] = placeof(b, path))
+    es = Any[e]
+    if blk.graph !== nothing
+        for k in sort!(collect(keys(blk.graph.blocks))); append!(es, addingedits(b, path, k, blk.graph.blocks[k])); end
+        for k in sort!(collect(keys(blk.graph.wires))); push!(es, wireedit("connect", path, blk.graph.wires[k])); end
+    end
+    return es
+end
+function comparegraphs!(out, a::Model, b::Model, prefix::String, g::Graph, h::Graph)
+    for id in sort!(collect(union(keys(g.blocks), keys(h.blocks))))
+        path = joinpathid(prefix, id)
+        p, q = get(g.blocks, id, nothing), get(h.blocks, id, nothing)
+        if p !== nothing && (q === nothing || p.type != q.type)
+            change!(out, "block-removed", "block:$path", "Removed $(p.name) ($path, $(p.type)).", Any[Dict{String,Any}("op" => "remove_block", "id" => path)], false, "block", path)
+        end
+        if q !== nothing && (p === nothing || p.type != q.type)
+            change!(out, "block-added", "block:$path", "Added $(q.name) ($path, $(q.type)).", addingedits(b, prefix, id, q), false, "block", path)
+            continue
+        end
+        (p === nothing || q === nothing) && continue
+        compareparams!(out, a, b, path, p, q)
+        p.name == q.name || change!(out, "renamed", "name:$path", "Renamed $(p.name) to $(q.name).", Any[Dict{String,Any}("op" => "rename", "id" => path, "name" => q.name)], true, "block", path)
+        placeof(a, path) == placeof(b, path) || placeof(b, path) === nothing || change!(out, "moved", "place:$path", "Moved $(q.name).", Any[Dict{String,Any}("op" => "move", "id" => path, "at" => placeof(b, path))], true, "block", path)
+        p.graph === nothing || q.graph === nothing || comparegraphs!(out, a, b, path, p.graph, q.graph)
+    end
+    swapped(id) = !haskey(g.blocks, id) || !haskey(h.blocks, id) || g.blocks[id].type != h.blocks[id].type
+    wa, wb = Dict((w.from, w.to) => w for w in values(g.wires)), Dict((w.from, w.to) => w for w in values(h.wires))
+    for k in sort!(collect(union(keys(wa), keys(wb))))
+        w = haskey(wb, k) ? wb[k] : wa[k]
+        ends = String[joinpathid(prefix, w.from[1]), joinpathid(prefix, w.to[1])]
+        key = "input:$(ends[2]).$(w.to[2])"
+        touches = swapped(w.from[1]) || swapped(w.to[1])
+        if haskey(wa, k) && !haskey(wb, k)
+            # removing a block removes its wires
+            touches || change!(out, "wire-removed", key, "Disconnected $(wiretext(prefix, w)).", Any[wireedit("disconnect", prefix, w)], false, "blocks", ends)
+        elseif !haskey(wa, k) || touches
+            # new, or attached to a block that was replaced by another type under the same id
+            change!(out, "wire-added", key, "Connected $(wiretext(prefix, w)).", Any[wireedit("connect", prefix, w)], false, "blocks", ends)
+        end
+    end
+    return out
+end
+function compareparams!(out, a::Model, b::Model, path::String, p::Block, q::Block)
+    dd = blockdef(q.type)
+    for k in sort!(collect(union(keys(p.params), keys(q.params))))
+        x, y = get(p.params, k, nothing), get(q.params, k, nothing)
+        isequal(x, y) && continue
+        i = dd === nothing ? nothing : findfirst(s -> String(s.name) == k, dd.params)
+        spec = i === nothing ? nothing : dd.params[i]
+        unit = spec === nothing || isempty(spec.unit) ? "" : " " * spec.unit
+        same = spec !== nothing && try canonicalvalue(spec, x, a) == canonicalvalue(spec, y, b) catch; false end
+        say(v) = v === nothing && spec !== nothing ? valuetext(jsonable(spec.default)) * unit : valuetext(v) * (v isa AbstractDict ? "" : unit)
+        change!(out, "parameter", "param:$path.$k", "$(q.name): $(spec === nothing ? k : lowercase(spec.label)) from $(say(x)) to $(say(y)).", Any[Dict{String,Any}("op" => "set", "param" => "$path.$k", "value" => y)], same, "block", path, "param", k, "before", x, "after", y)
+    end
 end
 canonicalvalue(q, raw, m) = (v = convertparam(q, raw === nothing ? q.default : raw, q.unit, m.basedir); v isa Profile ? v.digest : repr(v))
 editsof(changes) = Any[e for c in changes for e in c["edits"]]
@@ -333,10 +341,10 @@ function outline(m::Model; focus::AbstractString="", depth::Int=1)
             union!(show_, [w.to[1] for w in values(g.wires) if w.from[1] in show_], [w.from[1] for w in values(g.wires) if w.to[1] in show_])
         end
     end
-    walkgraph(m) do pre, g
-        isempty(focus) || pre == prefix || startswith(pre, focus) || return
+    for (pre, g) in levels(m)
+        isempty(focus) || pre == prefix || startswith(pre, focus) || continue
         ids = sort!([k for k in keys(g.blocks) if show_ === nothing || pre != prefix || k in show_])
-        isempty(ids) && return
+        isempty(ids) && continue
         println(io, isempty(pre) ? "blocks" : "blocks in $pre")
         w1 = maximum(length(joinpathid(pre, k)) for k in ids)
         for k in ids

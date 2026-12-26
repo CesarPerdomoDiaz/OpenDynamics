@@ -19,16 +19,16 @@ end
 
 "Lay out every level of the diagram from scratch."
 function arrange!(m::Model)
-    walkgraph((prefix, g) -> arrangelevel!(m, prefix, g), m)
+    foreach(((prefix, g),) -> arrangelevel!(m, prefix, g), levels(m))
     return m
 end
 
 "Give a place to blocks that have none. When no block of a level has one, the whole level is laid out."
 function placemissing!(m::Model)
-    walkgraph(m) do prefix, g
+    for (prefix, g) in levels(m)
         without = [id for id in sort!(collect(keys(g.blocks))) if !haskey(m.layout, joinpathid(prefix, id))]
-        isempty(without) && return
-        length(without) == length(g.blocks) && return arrangelevel!(m, prefix, g)
+        isempty(without) && continue
+        length(without) == length(g.blocks) && (arrangelevel!(m, prefix, g); continue)
         size_ = Dict(id => blocksize(m, joinpathid(prefix, id), b) for (id, b) in g.blocks)
         at(id) = (l = m.layout[joinpathid(prefix, id)]; (Float64(get(l, "x", 0)), Float64(get(l, "y", 0))))
         while !isempty(without)
@@ -185,7 +185,7 @@ end
 "Faults a reader would notice: blocks on top of each other, and blocks without a place."
 function layoutfaults(m::Model)
     out = String[]
-    walkgraph(m) do prefix, g
+    for (prefix, g) in levels(m)
         box = Dict{String,NTuple{4,Float64}}()
         for (id, b) in g.blocks
             l = get(m.layout, joinpathid(prefix, id), nothing)

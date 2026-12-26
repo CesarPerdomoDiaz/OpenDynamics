@@ -189,7 +189,7 @@ function protectdigests(m::Model, paths)
     end
     inside = Set(keys(out))
     ws = String[]
-    walkgraph(m) do prefix, g
+    for (prefix, g) in levels(m)
         for w in values(g.wires)
             a, c = joinpathid(prefix, w.from[1]), joinpathid(prefix, w.to[1])
             # wires into a protected block belong to it: feeding the load a different signal changes the load
@@ -199,9 +199,19 @@ function protectdigests(m::Model, paths)
     out["(wires)"] = first(digest(join(sort!(ws), "\n")), 16)
     return out
 end
-function walkgraph(f, m::Model)
-    go(prefix, g) = (f(prefix, g); foreach(((id, b),) -> b.graph === nothing || go(joinpathid(prefix, id), b.graph), collect(g.blocks)))
-    go("", m.graph)
+"Every level of the diagram with its path, outermost first."
+function levels(m::Model)
+    out = Tuple{String,Graph}[("", m.graph)]
+    k = 1
+    while k <= length(out)
+        prefix, g = out[k]
+        for id in sort!(collect(keys(g.blocks)))
+            b = g.blocks[id]::Block
+            b.graph === nothing || push!(out, (joinpathid(prefix, id), b.graph))
+        end
+        k += 1
+    end
+    return out
 end
 function blocktext(m, b::Block, path)
     dd = blockdef(b.type)
@@ -429,7 +439,7 @@ end
 function judge(m, e, s, refine)
     out = Dict{String,Any}("id" => s["id"], "set" => s["set"], "simulation" => "completed", "message" => "", "checks" => Dict{String,Any}[])
     checks = e["checks"]
-    broken(status, sim, msg) = (out["simulation"] = sim; out["message"] = msg; for c in checks; push!(out["checks"], verdict(c, status; message=msg)); end; out)
+    broken(status, sim, msg) = (out["simulation"] = sim; out["message"] = msg; for c in checks; push!(out["checks"], verdict(c, status, "message" => msg)); end; out)
     local cm, ex, mm
     try
         mm = withparams(m, s["set"])
@@ -481,11 +491,11 @@ function judge(m, e, s, refine)
     return out
 end
 
-function verdict(c, status; kw...)
+function verdict(c, status::String, @nospecialize(more...))
     d = Dict{String,Any}("id" => c["id"], "kind" => c["kind"], "title" => get(c, "title", ""), "status" => status, "message" => "", "measured" => nothing, "margin" => nothing, "relativeMargin" => nothing,
         "uncertainty" => nothing, "at" => nothing, "unit" => get(c, "unit", ""), "signal" => get(c, "signal", ""), "blocks" => String[], "events" => Any[])
     for k in ("limit", "lower", "upper", "target", "tolerance"); haskey(c, k) && (d[k] = c[k]); end
-    for (k, v) in kw; d[String(k)] = v; end
+    for (k, v) in more; d[k::String] = v; end
     return d
 end
 
@@ -541,8 +551,8 @@ function judgeone(mm, c, probes, r1, r2, ex, cm)
             return conclude(mm, c, kind, loopmargin(mm, ex, kind, string(c["signal"]), get(c, "at", "steady")), 0.0, nothing, kind === :phase_margin ? "deg" : "dB", best, cm, (a, b))
         end
     catch err
-        err isa Unevaluated && return verdict(c, err.status; message=stopped(capital(err.message)))
-        err isa ModelError && return verdict(c, "invalid"; message=err.diagnostics[1].message * (isempty(err.diagnostics[1].hint) ? "" : " " * err.diagnostics[1].hint))
+        err isa Unevaluated && return verdict(c, err.status, "message" => stopped(capital(err.message)))
+        err isa ModelError && return verdict(c, "invalid", "message" => err.diagnostics[1].message * (isempty(err.diagnostics[1].hint) ? "" : " " * err.diagnostics[1].hint))
         rethrow()
     end
 end
@@ -577,7 +587,7 @@ function conclude(mm, c, kind, x, u, at, unit, r, cm, win; note="")
             evs = [Dict{String,Any}("t" => q.t, "block" => q.block, "message" => q.message) for q in last(near, 5)]
         end
     end
-    return verdict(c, status; measured=finite(x), margin=finite(mg), relativeMargin=isfinite(mg) ? mg / span : -1.0, uncertainty=finite(u), at, unit, blocks, events=evs, message=sentence(kind, c, x, mg, u, at, unit, status, note))
+    return verdict(c, status, "measured" => finite(x), "margin" => finite(mg), "relativeMargin" => isfinite(mg) ? mg / span : -1.0, "uncertainty" => finite(u), "at" => at, "unit" => unit, "blocks" => blocks, "events" => evs, "message" => sentence(kind, c, x, mg, u, at, unit, status, note))
 end
 
 function sentence(kind, c, x, mg, u, at, unit, status, note)
@@ -628,7 +638,7 @@ function result(m, e, scen, problems, detail, seconds)
     status = !isempty(problems) ? (any(p -> p["code"] == "cancelled", problems) ? "cancelled" : "invalid") : worst([c["status"] for c in allchecks])
     rows = Dict{String,Any}[]
     for (j, c) in enumerate(e["checks"])
-        isempty(scen) && (push!(rows, verdict(c, "invalid"; message="Not evaluated.")); continue)
+        isempty(scen) && (push!(rows, verdict(c, "invalid", "message" => "Not evaluated.")); continue)
         # the scenario that comes closest to breaking the check, or breaks it most
         k = argmax(i -> (q = scen[i]["checks"][j]; (STATUSORDER[q["status"]], -something(q["relativeMargin"], -Inf))), eachindex(scen))
         push!(rows, merge(scen[k]["checks"][j], Dict{String,Any}("scenario" => scen[k]["id"], "passedIn" => count(s -> s["checks"][j]["status"] == "passed", scen), "of" => length(scen))))

@@ -654,7 +654,11 @@ function program(key, source)
     lock(PROGRAM_LOCK) do
         haskey(PROGRAMS, key) && return PROGRAMS[key], true
         t0 = time_ns()
-        f = Dict(k => Core.eval(TARGET[], withinbounds(e)) for (k, e) in source)
+        # the element type stays Any: a dictionary typed by the new functions would itself have to be compiled for each model
+        f = Dict{Symbol,Any}()
+        for (k, e) in source
+            f[k] = Core.eval(TARGET[], withinbounds(e))
+        end
         pr = Base.invokelatest(wrap, f, t0)
         PROGRAMS[key] = pr
         push!(PROGRAM_ORDER, key)

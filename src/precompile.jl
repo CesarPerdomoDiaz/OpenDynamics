@@ -46,8 +46,19 @@ end
         mktempdir() do dir                      # the command line; without this a small run spends seconds compiling
             withenv("OPENDYNAMICS_PLUGINS" => joinpath(dir, "none.json"), "OPENDYNAMICS_HOME" => dir) do
                 Worker.warmup(todict(warmupmodel()))
-                f = joinpath(dir, "warm.od.json")
+                f, sv = joinpath(dir, "warm.od.json"), Service(dir)
                 savemodel(f, warmupmodel())
+                savemodel(joinpath(dir, "w.od.json"), warmupmodel())
+                ask(k, name, args) = JSON.json(Dict("jsonrpc" => "2.0", "id" => k, "method" => "tools/call", "params" => Dict("name" => name, "arguments" => args)))
+                exp_ = Dict("checks" => [Dict("kind" => "final", "signal" => "plant.y", "target" => 0.6, "tolerance" => 0.5), Dict("kind" => "overshoot", "signal" => "plant.y", "target" => 0.6, "limit" => 90), Dict("kind" => "stable")])
+                lines = [JSON.json(Dict("jsonrpc" => "2.0", "id" => 0, "method" => "initialize", "params" => Dict("protocolVersion" => "2025-11-25"))), JSON.json(Dict("jsonrpc" => "2.0", "id" => 1, "method" => "tools/list")), ask(2, "guide", Dict()), ask(3, "find_blocks", Dict("query" => "pid")), ask(4, "find_blocks", Dict("type" => "control.pid")),
+                    ask(5, "edit_model", Dict("model" => "w", "edits" => [Dict("op" => "set", "param" => "gain.K", "value" => 3), Dict("op" => "add_block", "id" => "g", "type" => "control.gain"), Dict("op" => "connect", "from" => "plant.y", "to" => "g.u")])),
+                    ask(6, "read_model", Dict("model" => "w")), ask(7, "simulate", Dict("model" => "w")), ask(8, "verify", Dict("model" => "w", "experiment" => exp_)), ask(9, "check_strength", Dict("model" => "w", "experiment" => exp_)), ask(10, "read_model", Dict("model" => "nope")), ask(11, "read_signal", Dict("run" => "run-1", "signals" => ["plant.y"])), ask(12, "explain_check", Dict("model" => "w", "experiment" => exp_, "check" => "final_1"))]
+                g = guidetext("start")          # what an agent does first: the worked example, then verify and check_strength
+                append!(lines, [ask(20, "edit_model", parsejson(g[findfirst("{\"model\"", g)[1]:findfirst("}]}}]}", g)[end]])), ask(21, "verify", Dict("model" => "loop")), ask(22, "check_strength", Dict("model" => "loop")),
+                    ask(23, "edit_model", Dict("model" => "loop", "edits" => [Dict("op" => "disconnect", "to" => "err.u2"), Dict("op" => "remove_block", "id" => "err"), Dict("op" => "set", "param" => "plant.tau", "value" => Dict("value" => 20, "unit" => "ms"))])),
+                    ask(24, "sweep", Dict("model" => "w", "experiment" => exp_, "over" => Dict("gain.K" => [1, 2]))), ask(25, "tune", Dict("model" => "w", "experiment" => exp_, "tunable" => Dict("gain.K" => [1, 5]), "evaluations" => 20)), ask(26, "compare", Dict("models" => ["w", "loop"]))])
+                for l in lines; mcpserve(sv; input=IOBuffer(l * "\n"), output=IOBuffer()); end
                 for a in (["run", f, "--csv", joinpath(dir, "out.csv"), "--set", "gain.K=3", "--stop", "2"], ["check", f], ["export", f, joinpath(dir, "out.jl")], ["equations", f], ["version"], ["help"])
                     main(a; out=IOBuffer(), err=IOBuffer())
                 end

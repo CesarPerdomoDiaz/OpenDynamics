@@ -7,7 +7,7 @@
 function mutants(m::Model)
     out = Tuple{String,String,Model}[]
     add(path, text, set...) = try push!(out, (path, text, withparams(m, Dict{String,Any}(path * "." * k => v for (k, v) in set)))) catch; end
-    walkgraph(m) do prefix, g
+    for (prefix, g) in levels(m)
         for id in sort!(collect(keys(g.blocks)))
             b = g.blocks[id]; path = joinpathid(prefix, id); dd = blockdef(b.type)
             dd === nothing && continue
@@ -176,7 +176,7 @@ end
 "Numbers a designer could change: every scalar the author set outside the sources, or all of them in a small model."
 function scalarparams(m::Model)
     out = String[]
-    walkgraph(m) do prefix, g
+    for (prefix, g) in levels(m)
         for (id, b) in g.blocks
             dd = blockdef(b.type)
             (dd === nothing || dd.category == "Sources") && continue
