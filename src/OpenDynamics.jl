@@ -41,6 +41,7 @@ include("../toolboxes/Microgrids/devices.jl")
 include("../toolboxes/Microgrids/policy.jl")
 include("../toolboxes/Microgrids/dispatch.jl")
 include("cli.jl")
+include("worker.jl")
 include("precompile.jl")
 
 function __init__()

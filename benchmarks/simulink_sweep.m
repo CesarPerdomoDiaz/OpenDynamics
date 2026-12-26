@@ -8,7 +8,7 @@ work = tempname; mkdir(work); old = cd(work); done = onCleanup(@() leave(old, wo
 Simulink.fileGenControl('set', 'CacheFolder', work, 'CodeGenFolder', work);
 r = struct('matlab', version, 'release', version('-release'), 'runs', size(c, 1), 'samples', 501);
 t0 = tic; load_system('simulink'); r.loadSimulinkSeconds = toc(t0);
-t0 = tic; build('motorbench'); r.buildModelSeconds = toc(t0);
+t0 = tic; simulink_motor('motorbench', 'constant', '5', '0:0.01:5'); r.buildModelSeconds = toc(t0);
 T = (0:0.01:5)'; truth = cell(size(c, 1), 1);
 for k = 1:size(c, 1)
     A = [-c(k,1)/0.1, -0.1/0.1; 0.1/c(k,2), -0.01/c(k,2)]; xs = -(A \ [12/0.1; 0]); E = expm(0.01*A); z = -xs; y = zeros(501, 2);
@@ -42,48 +42,30 @@ end
 function s = measure(m, mode, fast, c, truth)
 set_param(m, 'FastRestart', 'off', 'SimulationMode', mode);
 n = size(c, 1);
-% without Fast Restart every run initialises the model again, so fewer runs are timed and the count is recorded
-if strcmp(fast, 'off'), n = 50; end
+% Every run is timed by itself. Without Fast Restart each one initialises the model again, so fewer are taken.
+if strcmp(fast, 'on'), n = 300; else, n = 30; end
 in = repmat(Simulink.SimulationInput(m), 1, n);
 for k = 1:n
     in(k) = in(k).setVariable('R', c(k,1)).setVariable('J', c(k,2)).setModelParameter('SimulationMode', mode);
 end
-t0 = tic; o = sim(in(1)); s.firstRunSeconds = toc(t0);                       % includes the build of an accelerated target
+t0 = tic; sim(in(1)); s.firstRunSeconds = toc(t0);                       % includes the build of an accelerated target
 if strcmp(fast, 'on'), set_param(m, 'FastRestart', 'on'); t0 = tic; sim(in(1)); s.fastRestartSetupSeconds = toc(t0); end
-worst = 0; steps = zeros(1, n);
+for k = 1:3, sim(in(k)); end
+worst = 0; s.raw = zeros(1, n);
 for k = 1:n
-    o = sim(in(k)); y = [o.yout{1}.Values.Data, o.yout{2}.Values.Data];
+    t0 = tic; o = sim(in(k)); s.raw(k) = toc(t0);
+    y = [o.yout{1}.Values.Data, o.yout{2}.Values.Data];
     assert(size(y, 1) == 501, 'unexpected number of samples');
     worst = max(worst, max(max(abs(y - truth{k})) ./ max(abs(truth{k}))));
 end
-s.largestRelativeError = worst; s.runsPerBatch = n;
-reps = 5; s.raw = zeros(1, reps);
-for i = 1:reps
-    t0 = tic; for k = 1:n, o = sim(in(k)); end; s.raw(i) = toc(t0); %#ok<NASGU>
-end
-s.medianSeconds = median(s.raw); s.secondsPerRun = s.medianSeconds / n;
+q = sort(s.raw);
+s.largestRelativeError = worst; s.runs = n; s.medianSecondsPerRun = median(q); s.p95SecondsPerRun = q(ceil(0.95*n)); s.meanSecondsPerRun = mean(q);
 set_param(m, 'FastRestart', 'off');
-end
-
-function build(m)
-new_system(m); w = get_param(m, 'ModelWorkspace'); %#ok<NASGU>
-assignin('base', 'R', 2); assignin('base', 'J', 0.01);
-b = @(lib, name, varargin) add_block(['simulink/' lib], [m '/' name], varargin{:});
-b('Sources/Constant', 'V', 'Value', '12');
-b('Math Operations/Sum', 'S1', 'Inputs', '+--');
-b('Math Operations/Gain', 'invL', 'Gain', '1/0.1');
-b('Continuous/Integrator', 'i');
-b('Math Operations/Gain', 'Ri', 'Gain', 'R');
-b('Math Operations/Gain', 'ke', 'Gain', '0.1');
-b('Math Operations/Gain', 'kt', 'Gain', '0.1');
-b('Math Operations/Sum', 'S2', 'Inputs', '+-');
-b('Math Operations/Gain', 'invJ', 'Gain', '1/J');
-b('Continuous/Integrator', 'w');
-b('Math Operations/Gain', 'bw', 'Gain', '0.01');
-b('Sinks/Out1', 'iout'); b('Sinks/Out1', 'wout');
-wires = {'V/1','S1/1'; 'Ri/1','S1/2'; 'ke/1','S1/3'; 'S1/1','invL/1'; 'invL/1','i/1'; 'i/1','Ri/1'; 'i/1','kt/1'; 'kt/1','S2/1'; 'bw/1','S2/2'; 'S2/1','invJ/1'; 'invJ/1','w/1'; 'w/1','ke/1'; 'w/1','bw/1'; 'i/1','iout/1'; 'w/1','wout/1'};
-for k = 1:size(wires, 1), add_line(m, wires{k, 1}, wires{k, 2}); end
-set_param(m, 'StopTime', '5', 'SolverType', 'Variable-step', 'Solver', 'ode45', 'RelTol', '1e-6', 'AbsTol', '1e-8', 'OutputOption', 'SpecifiedOutputTimes', 'OutputTimes', '0:0.01:5', ...
-    'SaveOutput', 'on', 'SaveFormat', 'Dataset', 'SaveTime', 'on', 'SignalLogging', 'off', 'ReturnWorkspaceOutputs', 'on', 'LimitDataPoints', 'off');
-save_system(m);
+% one call for the whole set, as MathWorks recommends for many runs
+in2 = in(1:min(n, 200));
+if strcmp(fast, 'on'), opt = {'UseFastRestart', 'on'}; else, opt = {}; end
+r3 = zeros(1, 3);
+for i = 1:3, t0 = tic; o = sim(in2, opt{:}, 'ShowProgress', 'off'); r3(i) = toc(t0); assert(isempty(o(end).ErrorMessage), o(end).ErrorMessage); end
+s.batchCallRuns = numel(in2); s.batchCallSecondsPerRun = median(r3) / numel(in2);
+set_param(m, 'FastRestart', 'off');
 end

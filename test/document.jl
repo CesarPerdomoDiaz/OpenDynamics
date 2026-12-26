@@ -124,3 +124,10 @@ end
     @test_throws ArgumentError OpenDynamics.importopsd(src, joinpath(dir, "c.csv"); column="nothing", from="2016-06-01")
     @test_throws ArgumentError OpenDynamics.importopsd(src, joinpath(dir, "d.csv"); column="DE_KN_house_grid_import", from="soon")
 end
+
+@testset "the editor's own copy of the block catalogue is current" begin
+    # after changing a block: julia --project=bridge bridge/catalog.jl, then rebuild the editor
+    for f in ("studio/public/catalog.json", "studio/dist/catalog.json")
+        @test read(joinpath(@__DIR__, "..", f), String) == OpenDynamics.catalogtext()
+    end
+end

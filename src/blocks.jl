@@ -211,6 +211,8 @@ function catalog()
             "shape" => dd.shape, "symbol" => dd.symbol, "role" => String(dd.role), "origin" => dd.origin, "params" => prms(dd)),
             portsdict(dd, defaultparams(dd))) for dd in sort!(collect(values(REGISTRY)); by=q -> q.type)]
 end
+"The built-in catalogue as the text of `studio/public/catalog.json`."
+catalogtext() = canonical(filter(q -> q["origin"] == "OpenDynamics", catalog()))
 finite(v) = isfinite(v) ? v : nothing
 jsonable(v::AbstractMatrix) = [collect(r) for r in eachrow(v)]
 jsonable(v) = v

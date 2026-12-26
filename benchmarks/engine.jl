@@ -1,5 +1,5 @@
 # Engine benchmarks without the editor: parameter sweep, microgrid, numerical scaling.
-#   julia --project=bridge --threads=6 --gcthreads=1 benchmarks/engine.jl [sweep|microgrid|scaling]
+#   julia --project=bridge --threads=6 --gcthreads=1 benchmarks/engine.jl [sweep|long|scaling|microgrid]
 # Writes raw results to benchmarks/results/. Nothing else should be running.
 using OpenDynamics, JSON, LinearAlgebra, Statistics, Random
 const OD = OpenDynamics
@@ -43,7 +43,14 @@ function sweep()
     estudio = maximum(k -> (r = studio(k); err(permutedims([r["motor.i"] r["motor.w"]]), k)), eachindex(cases))
     ehand = maximum(k -> err(reduce(hcat, hand(k).u), k), eachindex(cases))
     single(f) = (GC.gc(); sec(() -> foreach(f, eachindex(cases))))
-    many(f) = (GC.gc(); sec(() -> Threads.@threads :dynamic for k in eachindex(cases); f(k); end))
+    function many(f)
+        GC.gc()
+        return sec() do
+            Threads.@threads for k in eachindex(cases)
+                f(k)
+            end
+        end
+    end
     d = Dict("runs" => 1000, "samples" => 501, "reltol" => 1e-6, "abstol" => 1e-8, "structuralCompileSeconds" => structural, "firstRunSeconds" => Dict("studio" => firststudio, "handwritten" => firsthand),
         "largestRelativeError" => Dict("studio" => estudio, "handwritten" => ehand), "structuralRebuilds" => count(m -> compile(m).key != compile(m0).key, models),
         "allocatedBytesPerRun" => Dict("studio" => (@allocated foreach(studio, 1:100)) / 100, "handwritten" => (@allocated foreach(hand, 1:100)) / 100),
@@ -53,6 +60,25 @@ function sweep()
     save("sweep", d)
     println("sweep: compile ", structural, " s, 1000 runs ", d["singleThreadSeconds"]["studio"]["median"], " s / hand ", d["singleThreadSeconds"]["handwritten"]["median"], " s; ", Threads.nthreads(), " threads ",
         d["threadedSeconds"]["studio"]["median"], " / ", d["threadedSeconds"]["handwritten"]["median"], "; error ", estudio, " / ", ehand)
+end
+
+# ---------------------------------------------------------------- one long run, matched by simulink_long.m
+function long()
+    m = Model("long")
+    add_block!(m, "supply", "control.pulse"; amplitude=12, period=1, duty=0.5)
+    add_block!(m, "motor", "control.dc_motor")
+    connect!(m, "supply.y" => "motor.v")
+    experiment!(m; tStop=2000, outputInterval=0.1, reltol=1e-6, abstol=1e-8, limits="off")       # no extra samples at the switches
+    A = [-20.0 -1.0; 10.0 -1.0]; xs = -(A \ [120.0, 0.0]); E = exp(0.1A); z = zeros(2); truth = zeros(2, 20001)
+    for i in 1:20000
+        s = xs * (mod(i - 1, 10) < 5); z = E * (z - s) + s; truth[:, i+1] = z
+    end
+    first = sec(() -> simulate(m)); r = simulate(m)
+    y = permutedims([r["motor.i"] r["motor.w"]])
+    ts = [(GC.gc(); sec(() -> simulate(m))) for _ in 1:30]
+    d = Dict("simulatedSeconds" => 2000, "samples" => length(r.t), "firstRunSeconds" => first, "seconds" => stats(ts), "largestRelativeError" => maximum(maximum(abs, y .- truth; dims=2) ./ maximum(abs, truth; dims=2)), "accepted" => r.meta["accepted"])
+    save("long", d)
+    println("long run: ", d["seconds"]["median"], " s, first ", first, " s, error ", d["largestRelativeError"], ", steps ", d["accepted"])
 end
 
 # ---------------------------------------------------------------- microgrid, one process per case for its memory
@@ -67,7 +93,7 @@ function microgridcase(mode, cycles)
     experiment!(m; mode, tStop=100.0cycles, outputInterval=mode == "dispatch" ? 5 : 0.1, dispatchInterval=5, reltol=1e-7, abstol=1e-9)
     base = Sys.maxrss()
     OD.prepare(m); first = sec(() -> simulate(m)); r = simulate(m)
-    ts = [(GC.gc(); sec(() -> simulate(m))) for _ in 1:30]
+    ts = [(GC.gc(); sec(() -> simulate(m))) for _ in 1:(cycles == 150 && mode == "dynamic" ? 5 : 30)]
     print(JSON.json(Dict("mode" => mode, "cycles" => cycles, "status" => String(r.status), "firstSeconds" => first, "seconds" => stats(ts), "secondsPerSimulatedSecond" => median(ts) / (100cycles), "peakMemoryMiB" => Sys.maxrss() / 2^20,
         "memoryBeforeMiB" => base / 2^20, "samples" => length(r.t), "signals" => OD.nsig(r), "residual" => get(r.ledger, "relativeResidual", nothing), "accepted" => get(r.meta, "accepted", nothing), "rejected" => get(r.meta, "rejected", nothing))))
 end
@@ -106,6 +132,6 @@ end
 if !isempty(ARGS) && ARGS[1] == "case"
     microgridcase(ARGS[2], parse(Int, ARGS[3]))
 else
-    want = isempty(ARGS) ? ["sweep", "scaling", "microgrid"] : ARGS
-    "sweep" in want && sweep(); "scaling" in want && scaling(); "microgrid" in want && microgrid()
+    want = isempty(ARGS) ? ["sweep", "long", "scaling", "microgrid"] : ARGS
+    "sweep" in want && sweep(); "long" in want && long(); "scaling" in want && scaling(); "microgrid" in want && microgrid()
 end

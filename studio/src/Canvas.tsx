@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Background, BackgroundVariant, ConnectionMode, Controls, Handle, MiniMap, NodeResizeControl, Position, ReactFlow, SelectionMode, useReactFlow, type Connection, type Edge, type EdgeProps, type Node, type NodeProps, type OnNodesChange } from '@xyflow/react'
+import { Background, BackgroundVariant, ConnectionMode, Controls, Handle, MiniMap, NodeResizeControl, Position, ReactFlow, SelectionMode, useOnViewportChange, useReactFlow, type Connection, type Edge, type EdgeProps, type Node, type NodeProps, type OnNodesChange } from '@xyflow/react'
 import { allTerminals, currentRun, useStore } from './store'
 import { connectionProblem, graphAt, join, leafOf, moveBlocks, setPlace } from './doc'
 import { pathData, routeAll, shapeOf, type Drawn, type Pt, type Shape } from './route'
@@ -66,7 +66,8 @@ export function Canvas() {
   const focus = useStore((s) => s.focusRequest)
   const [drag, setDrag] = useState<Record<string, Pt>>({})
   const [quick, setQuick] = useState<{ x: number; y: number; sx: number; sy: number; from?: End } | null>(null)
-  const flow = useReactFlow()
+  const flow = useReactFlow(), [far, setFar] = useState(false)
+  useOnViewportChange({ onChange: (v) => setFar(v.zoom < 0.35) })
   const box = useRef<HTMLDivElement>(null)
   const g = graphAt(doc, path)
 
@@ -113,13 +114,14 @@ export function Canvas() {
     return r
   }, [g, doc.layout, path, drag, term, types, selected, problems, shapes, roles])
 
-  const drawn = useMemo(() => routeAll(g, doc, path, shapes, roles, drag), [g, doc.layout, path, shapes, roles, drag])
+  const settled = useMemo(() => routeAll(g, doc, path, shapes, roles, {}), [g, doc.layout, path, shapes, roles])
+  const drawn = useMemo(() => (Object.keys(drag).length ? routeAll(g, doc, path, shapes, roles, drag, settled) : settled), [settled, drag])
   const edgeCache = useRef(new Map<string, WireEdge>())
   const edges = useMemo(() => {
     const sel = new Set(selectedWires), next = new Map<string, WireEdge>()
     const r = drawn.map((d) => {
       const w = g.wires[d.id], old = edgeCache.current.get(d.id)
-      if (old && old.selected === sel.has(d.id) && old.source === w.from.block && old.target === w.to.block && JSON.stringify(old.data!.drawn) === JSON.stringify(d)) { next.set(d.id, old); return old }
+      if (old && old.selected === sel.has(d.id) && old.source === w.from.block && old.target === w.to.block && (old.data!.drawn === d || JSON.stringify(old.data!.drawn) === JSON.stringify(d))) { next.set(d.id, old); return old }
       const e: WireEdge = { id: d.id, type: 'wire', source: w.from.block, target: w.to.block, sourceHandle: w.from.port, targetHandle: w.to.port, selected: sel.has(d.id), data: { drawn: d } }
       next.set(d.id, e)
       return e
@@ -143,6 +145,7 @@ export function Canvas() {
     }
     if (sel) s.select([...sel], s.selectedWires)
     if (Object.keys(move).length || done) setDrag((d) => {
+      if (!done && Object.entries(move).every(([id, p]) => d[id]?.x === p.x && d[id]?.y === p.y)) return d // still on the same grid point
       const next = { ...d, ...move }
       if (!done) return next
       const real = Object.fromEntries(Object.entries(next).filter(([id, p]) => { const q = s.doc.layout[join(s.path, id)]; return !q || q.x !== p.x || q.y !== p.y }))
@@ -163,6 +166,7 @@ export function Canvas() {
       const x0 = Math.min(...q.map((k) => k.x)) - pad, x1 = Math.max(...q.map((k) => k.x + k.w)) + pad, y0 = Math.min(...q.map((k) => k.y)) - pad, y1 = Math.max(...q.map((k) => k.y + k.h)) + pad + 20
       const fit = Math.min((r.width - 20) / (x1 - x0), (r.height - 20) / (y1 - y0)), zoom = Math.max(0.1, focus.path ? Math.min(fit, Math.max(1, flow.getZoom())) : Math.min(fit, 1.25))
       flow.setViewport({ x: r.width / 2 - (zoom * (x0 + x1)) / 2, y: r.height / 2 - (zoom * (y0 + y1)) / 2, zoom }, { duration: focus.path ? 250 : 0 })
+      setFar(zoom < 0.35)
     }, 40)
     return () => clearTimeout(t)
   }, [focus, flow])
@@ -184,12 +188,12 @@ export function Canvas() {
   const empty = !Object.keys(g.blocks).length
   const run = useStore(currentRun)
   return (
-    <div className="canvas" ref={box} onDrop={drop} onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy' }} data-testid="canvas">
+    <div className={far ? 'canvas far' : 'canvas'} ref={box} onDrop={drop} onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy' }} data-testid="canvas">
       <ReactFlow<BlockNode, WireEdge>
         nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} onNodesChange={onNodesChange}
         onEdgesChange={(cs) => { const s = useStore.getState(); const sel = new Set(s.selectedWires); let hit = false; for (const c of cs) { if (c.type === 'select') { hit = true; c.selected ? sel.add(c.id) : sel.delete(c.id) } } if (hit) s.select(s.selected, [...sel]) }}
         connectionMode={ConnectionMode.Loose} connectionRadius={18} snapToGrid snapGrid={[10, 10]} minZoom={0.1} maxZoom={3} deleteKeyCode={null} selectionMode={SelectionMode.Partial} selectionOnDrag panOnDrag={[1, 2]} panOnScroll zoomOnDoubleClick={false}
-        disableKeyboardA11y={false} nodesFocusable edgesFocusable elevateNodesOnSelect={false} onlyRenderVisibleElements={nodes.length > 150} multiSelectionKeyCode={['Shift', 'Control', 'Meta']} selectionKeyCode={null}
+        disableKeyboardA11y={false} nodesFocusable edgesFocusable elevateNodesOnSelect={false} onlyRenderVisibleElements={nodes.length > 1500 /* below that, adding and removing elements while panning costs more than keeping them */} multiSelectionKeyCode={['Shift', 'Control', 'Meta']} selectionKeyCode={null}
         onConnect={(c) => { const [a, b] = toEnd(c); useStore.getState().connect(a, b) }}
         onConnectEnd={(e, st) => {
           if (st.isValid || !st.fromNode || !st.fromHandle) return
@@ -214,6 +218,7 @@ export function Canvas() {
         onNodeDoubleClick={(_, n) => { if (n.data.block.graph) useStore.getState().enter(n.data.full) }}
         onDoubleClick={(e) => { if ((e.target as Element).closest('.react-flow__pane')) quickAt(e.clientX, e.clientY) }}
         onPaneClick={() => { setQuick(null); useStore.getState().select([]) }}
+        onMoveStart={() => box.current?.classList.add('moving')} onMoveEnd={() => box.current?.classList.remove('moving')}
         proOptions={{ hideAttribution: false }}
       >
         <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} />

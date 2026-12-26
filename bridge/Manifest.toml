@@ -2,7 +2,7 @@
 
 julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "26ffb7919a47145da6a3bc10b3b72e4392818bb4"
+project_hash = "fdc564ba0ceb2f2f84fac4b31f776194c73a66b5"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -1036,6 +1036,12 @@ weakdeps = ["ControlSystemsBase", "HiGHS", "JuMP", "OrdinaryDiffEqRosenbrock"]
     OpenDynamicsControlExt = "ControlSystemsBase"
     OpenDynamicsDispatchExt = ["JuMP", "HiGHS"]
     OpenDynamicsStiffExt = "OrdinaryDiffEqRosenbrock"
+
+[[deps.OpenDynamicsServer]]
+deps = ["ControlSystemsBase", "HTTP", "HiGHS", "JSON", "JuMP", "OpenDynamics", "OrdinaryDiffEqRosenbrock", "PrecompileTools", "Random", "Sockets"]
+path = "."
+uuid = "0c6a5a52-6c0e-4a5e-9d0b-3a0e6e0c9b11"
+version = "0.1.0"
 
 [[deps.OpenLibm_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl"]

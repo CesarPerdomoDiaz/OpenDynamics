@@ -108,12 +108,16 @@ export const useStore = create<State & Actions>((set, get) => {
   }
   const edit = (f: (d: Doc, path: string) => Doc) => { const s = get(); const d = f(s.doc, s.path); if (d !== s.doc) s.commit(d) }
 
+  const setCatalog = (c: BlockType[]) => set({ catalog: c, types: Object.fromEntries(c.map((b) => [b.type, b])) })
+  // The built-in blocks come with the editor, so a diagram can be drawn while Julia is still starting.
+  fetch('/catalog.json').then((r) => r.json()).then((c) => { if (!get().catalog.length) setCatalog(c) }).catch(() => { /* the engine sends it anyway */ })
+
   engine.on((m) => {
     if (m.event === 'state') {
       set({ engine: m.state })
       if (m.state === 'ready') {
         engine.call('hello').then((hello) => set({ hello }))
-        engine.call<BlockType[]>('catalog').then((c) => set({ catalog: c, types: Object.fromEntries(c.map((b) => [b.type, b])) }))
+        engine.call<BlockType[]>('catalog').then(setCatalog)
         scheduleCheck()
       }
     } else if (m.event === 'worker-exit') {

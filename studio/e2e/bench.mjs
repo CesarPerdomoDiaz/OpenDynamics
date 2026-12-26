@@ -91,6 +91,7 @@ if (want.includes('canvas')) {
   const cx = box.x + box.width / 2, cy = box.y + box.height / 2
   const pan = async () => { await page.mouse.move(cx, box.y + box.height - 12); await page.mouse.down({ button: 'middle' }); await record(); for (let k = 0; k < 180; k++) await page.mouse.move(cx + 200 * Math.sin(k / 15), box.y + box.height - 12 - 100 * Math.abs(Math.sin(k / 20))); const f = await stop(); await page.mouse.up({ button: 'middle' }); return f }
   const drag = async () => {
+    await page.waitForFunction(() => document.querySelectorAll('.react-flow__node').length > 0)
     const id = await page.evaluate(([x, y]) => [...document.querySelectorAll('.react-flow__node')].map((n) => [n.getAttribute('data-id'), n.getBoundingClientRect()]).sort((a, b) => Math.hypot(a[1].x - x, a[1].y - y) - Math.hypot(b[1].x - x, b[1].y - y))[0][0], [cx, cy])
     const b = await page.locator(`.react-flow__node[data-id="${id}"]`).boundingBox(), at0 = await page.evaluate((i) => ({ ...window.studio.state().doc.layout[i] }), id)
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await record()
@@ -101,7 +102,7 @@ if (want.includes('canvas')) {
   }
   const d = { blocks: 500, wires: 750, drawn, cases: {} }
   for (const view of ['whole diagram', 'working zoom']) {
-    if (view === 'working zoom') { await page.mouse.move(cx, cy); for (let k = 0; k < 40 && (await page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('.react-flow__viewport')).transform).a)) < 0.95; k++) { await page.mouse.wheel(0, -120); await page.waitForTimeout(30) } await page.waitForTimeout(500) }
+    if (view === 'working zoom') { const n = await page.locator('.react-flow__node').first().boundingBox(); await page.mouse.move(n.x + 60, n.y + 20); for (let k = 0; k < 40 && (await page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('.react-flow__viewport')).transform).a)) < 0.95; k++) { await page.keyboard.down('Control'); await page.mouse.wheel(0, -120); await page.keyboard.up('Control'); await page.waitForTimeout(30) } await page.waitForTimeout(500) }
     d.cases[view] = { zoom: await page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('.react-flow__viewport')).transform).a), panFrameMs: stats(await pan()), dragFrameMs: stats(await drag()) }
     show(`${view}, pan frame [ms]`, d.cases[view].panFrameMs); show(`${view}, drag frame [ms]`, d.cases[view].dragFrameMs)
   }

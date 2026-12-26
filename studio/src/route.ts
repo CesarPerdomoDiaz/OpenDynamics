@@ -149,10 +149,14 @@ export function detour(a: Pt & { side: Side }, b: Pt & { side: Side }, all: Box[
   const pop = () => { const r = heap[0], l = heap.pop()!; if (heap.length) { heap[0] = l; for (let i = 0; ;) { let k = 2 * i + 1; if (k >= heap.length) break; if (k + 1 < heap.length && heap[k + 1][0] < heap[k][0]) k++; if (heap[i][0] <= heap[k][0]) break; [heap[k], heap[i]] = [heap[i], heap[k]]; i = k } } return r }
   const horizontal = (s: Side) => (s === 'left' || s === 'right' ? 1 : 0)
   const start = id(xs.indexOf(p.x), ys.indexOf(p.y), horizontal(a.side)), goalI = xs.indexOf(q.x), goalJ = ys.indexOf(q.y)
+  // only segments that lie on a grid line matter; look them up by that line
+  const on = [new Map<number, Seg[]>(ys.map((c) => [c, []])), new Map<number, Seg[]>(xs.map((c) => [c, []]))]
+  for (const u of used) on[u.h ? 0 : 1].get(u.c)?.push(u)
+  const known = new Map<number, number>()       // each piece of the grid is asked for from both ends and both directions
   const step = (h: boolean, c: number, lo: number, hi: number) => {
     if (solid.some((r) => (h ? c > r.y && c < r.y + r.h && hi > r.x && lo < r.x + r.w : c > r.x && c < r.x + r.w && hi > r.y && lo < r.y + r.h))) return Infinity
     let w = hi - lo
-    for (const u of used) if (u.h === h && u.c === c && u.lo < hi && u.hi > lo) w += u.key === key ? -0.5 * (Math.min(hi, u.hi) - Math.max(lo, u.lo)) : 300
+    for (const u of on[h ? 0 : 1].get(c)!) if (u.lo < hi && u.hi > lo) w += u.key === key ? -0.5 * (Math.min(hi, u.hi) - Math.max(lo, u.lo)) : 300
     return w
   }
   cost.set(start, 0); push(0, start)
@@ -168,7 +172,9 @@ export function detour(a: Pt & { side: Side }, b: Pt & { side: Side }, all: Box[
     for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const I = i + di, J = j + dj
       if (I < 0 || J < 0 || I >= nx || J >= ys.length) continue
-      const nh = di ? 1 : 0, w = step(!!di, di ? ys[j] : xs[i], di ? Math.min(xs[i], xs[I]) : Math.min(ys[j], ys[J]), di ? Math.max(xs[i], xs[I]) : Math.max(ys[j], ys[J]))
+      const nh = di ? 1 : 0, piece = id(Math.min(i, I), Math.min(j, J), nh)
+      const w = known.get(piece) ?? step(!!di, di ? ys[j] : xs[i], di ? Math.min(xs[i], xs[I]) : Math.min(ys[j], ys[J]), di ? Math.max(xs[i], xs[I]) : Math.max(ys[j], ys[J]))
+      known.set(piece, w)
       const t = c + w + (nh !== h ? 25 : 0) + (I === goalI && J === goalJ && nh !== horizontal(b.side) ? 25 : 0), m = id(I, J, nh)
       if (t < (cost.get(m) ?? Infinity)) { cost.set(m, t); from.set(m, n); push(t, m) }
     }
@@ -215,10 +221,14 @@ export function pathData(pts: Pt[], r = 5): string {
   return s + `L${e.x},${e.y}`
 }
 
+const pieces = new WeakMap<Drawn, Seg[]>()
 export interface Drawn { id: string; pts: Pt[]; dots: Pt[]; kind: Kind; broken: boolean }
 
-/** Routes for every wire of one diagram. `pos` overrides stored positions while dragging. */
-export function routeAll(g: Graph, doc: Doc, path: string, shapes: Record<string, Shape>, roles: Record<string, string>, pos: Record<string, Pt>): Drawn[] {
+/** Routes for every wire of one diagram. `pos` overrides stored positions while dragging. With `before`, the
+ *  routes of the settled diagram, only wires that share a terminal with a moved block are routed again. */
+export function routeAll(g: Graph, doc: Doc, path: string, shapes: Record<string, Shape>, roles: Record<string, string>, pos: Record<string, Pt>, before?: Drawn[]): Drawn[] {
+  const source = (w: Graph['wires'][string]) => w.from.block + '.' + w.from.port
+  const moved = new Set(Object.values(g.wires).filter((w) => pos[w.from.block] || pos[w.to.block]).map(source)), old = new Map(before?.map((d) => [d.id, d]))
   const at = (id: string): Pt => pos[id] ?? doc.layout[join(path, id)] ?? { x: 0, y: 0 }
   const boxes = Object.keys(g.blocks).map((id) => ({ ...at(id), w: shapes[id].w, h: shapes[id].h }))
   const res: Drawn[] = []
@@ -230,7 +240,13 @@ export function routeAll(g: Graph, doc: Doc, path: string, shapes: Record<string
     if (!sa || !sb) continue
     const pa = sa.spots[w.from.port], pb = sb.spots[w.to.port]
     const oa = at(w.from.block), ob = at(w.to.block)
-    const kind = pa?.port.kind ?? pb?.port.kind ?? 'signal'
+    const kind = pa?.port.kind ?? pb?.port.kind ?? 'signal', key = source(w)
+    const same = moved.has(key) ? undefined : old.get(id)
+    if (same) {
+      if (kind !== 'power') { if (!pieces.has(same)) pieces.set(same, segments(same.pts, key)); used.push(...pieces.get(same)!) }
+      res.push(same)
+      continue
+    }
     let A = { x: oa.x + (pa?.x ?? sa.w), y: oa.y + (pa?.y ?? sa.h / 2), side: pa?.side ?? ('right' as Side) }
     let B = { x: ob.x + (pb?.x ?? 0), y: ob.y + (pb?.y ?? sb.h / 2), side: pb?.side ?? ('left' as Side) }
     if (kind === 'power') {
@@ -244,7 +260,6 @@ export function routeAll(g: Graph, doc: Doc, path: string, shapes: Record<string
     const straightDrop = kind === 'power' && A.x === B.x && (A.side === 'top' || A.side === 'bottom') && A.side !== B.side
     const back = kind === 'signal' && A.side === 'right' && B.x < A.x + 30
     let pts = straightDrop ? [A, B].map(({ x, y }) => ({ x, y })) : route(A, B, boxes, back ? lane++ % 6 : 0)
-    const key = w.from.block + '.' + w.from.port
     if (kind !== 'power') {
       if (hits(pts, boxes)) pts = detour(A, B, boxes, used, key) ?? pts
       used.push(...segments(pts, key))

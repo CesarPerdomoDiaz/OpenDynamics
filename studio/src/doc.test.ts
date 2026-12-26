@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import Ajv2020 from 'ajv/dist/2020'
 import { describe, expect, it } from 'vitest'
 import { addBlock, connect, connectionProblem, copyItems, emptyDoc, formatNumber, graphAt, groupItems, mathKey, moveBlocks, parseMatrix, parseVector, pasteItems, removeItems, setParam } from './doc'
-import { detour, divergence, route, shapeOf } from './route'
+import { detour, divergence, route, routeAll, shapeOf } from './route'
 import type { BlockType, Doc, PortDef, Terminals } from './types'
 
 const p = (name: string, kind: PortDef['kind'] = 'signal'): PortDef => ({ name, label: name, kind, width: 1, unit: '', probe: false, optional: false, doc: '' })
@@ -125,5 +125,23 @@ describe('published file format', () => {
     const d = JSON.parse(readFileSync(`../examples/${files[0]}`, 'utf8'))
     Object.values<any>(d.wires)[0].from = 'ref.y'
     expect(valid(d)).toBe(false)
+  })
+})
+
+describe('routing while a block is dragged', () => {
+  it('draws the same wires as routing everything again', () => {
+    const d = JSON.parse(readFileSync('../examples/control/motor-speed.od.json', 'utf8')), cat = JSON.parse(readFileSync('public/catalog.json', 'utf8'))
+    const types = Object.fromEntries(cat.map((t: any) => [t.type, t])), g = graphAt(d, '')
+    const shapes = Object.fromEntries(Object.entries<any>(g.blocks).map(([id, b]) => [id, shapeOf(types[b.type].shape, types[b.type].role, types[b.type], d.layout[id])]))
+    const roles = Object.fromEntries(Object.entries<any>(g.blocks).map(([id, b]) => [id, types[b.type].role]))
+    const before = routeAll(g, d, '', shapes, roles, {})
+    for (const id of Object.keys(g.blocks)) {
+      const pos = { [id]: { x: d.layout[id].x + 20, y: d.layout[id].y + 10 } }
+      const part = routeAll(g, d, '', shapes, roles, pos, before), touched = new Set(Object.entries(g.wires).filter(([, w]) => w.from.block === id || w.to.block === id).map(([k]) => k))
+      expect(part.map((w) => w.id)).toEqual(before.map((w) => w.id))
+      for (const w of part) if (touched.has(w.id)) expect(w).not.toBe(before.find((q) => q.id === w.id))
+      const a = (w: any) => [w.pts[0], w.pts[w.pts.length - 1]], full = routeAll(g, d, '', shapes, roles, pos)
+      expect(part.map(a)).toEqual(full.map(a))
+    }
   })
 })

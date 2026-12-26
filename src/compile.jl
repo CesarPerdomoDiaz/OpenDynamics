@@ -255,7 +255,7 @@ Validate a model and build (or reuse) its numerical program. `inject` adds an ex
 named signals and `cut` replaces them by it, which is how linearisation opens a loop.
 """
 function compile(m::Model; inject::Vector{String}=String[], cut::Bool=false, native::Bool=true)
-    tstart = time()
+    tstart = time_ns()
     flat = flatten(m)
     diags, insts = flat.diags, flat.insts
     if any(dg -> dg.severity === :error && dg.code in ("unknown-block", "dangling-wire", "unknown-port", "no-bus", "two-buses", "two-supervisors", "no-reference", "open-pin", "singular-circuit"), diags)
@@ -500,7 +500,7 @@ function compile(m::Model; inject::Vector{String}=String[], cut::Bool=false, nat
     source[:act] = fn((:k, :x, :R, :t), acts)
 
     key = digest(join([string(source[k]) for k in (:rhs, :sig, :src, :tick, :grd, :act)], "\n"))
-    tgen = time() - tstart
+    tgen = (time_ns() - tstart) / 1e9
     prog, hit = native ? program(key, source) : (get(PROGRAMS, key, nothing), true)
     prog === nothing && (prog = EMPTY_PROGRAM[])
 
@@ -653,7 +653,7 @@ const EMPTY_PROGRAM = Ref{Program}()      # filled at load; used when only check
 function program(key, source)
     lock(PROGRAM_LOCK) do
         haskey(PROGRAMS, key) && return PROGRAMS[key], true
-        t0 = time()
+        t0 = time_ns()
         f = Dict(k => Core.eval(TARGET[], withinbounds(e)) for (k, e) in source)
         pr = Base.invokelatest(wrap, f, t0)
         PROGRAMS[key] = pr
@@ -662,7 +662,7 @@ function program(key, source)
         return pr, false
     end
 end
-wrap(f, t0) = Program(VecFun(f[:rhs]), VecFun(f[:sig]), VecFun(f[:src]), VecFun(f[:tick]), VecFun(f[:grd]), ActFun(f[:act]), time() - t0)
+wrap(f, t0) = Program(VecFun(f[:rhs]), VecFun(f[:sig]), VecFun(f[:src]), VecFun(f[:tick]), VecFun(f[:grd]), ActFun(f[:act]), (time_ns() - t0) / 1e9)
 
 # Only Base arithmetic is visible to generated code, and it is resolved here rather than by name so
 # that nothing in a document can reach the Julia runtime.

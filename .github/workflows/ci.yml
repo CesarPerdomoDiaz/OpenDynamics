@@ -1,0 +1,50 @@
+# Runs on GitHub once the repository is published there. It has not been run yet.
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule: [{ cron: '0 3 * * 1' }]
+  workflow_dispatch:
+jobs:
+  engine:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest, macos-latest] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with: { version: '1.13' }
+      - uses: julia-actions/cache@v2
+      - run: julia --project=. -e 'using Pkg; Pkg.instantiate()'
+      - run: julia --project=bridge -e 'using Pkg; Pkg.instantiate()'
+      - run: julia --project=. test/runtests.jl
+      - run: julia --project=bridge test/runtests.jl predictive stiff
+      - if: github.event_name != 'pull_request'
+        run: julia --project=. test/runtests.jl extended
+  editor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with: { version: '1.13' }
+      - uses: julia-actions/cache@v2
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: julia --project=bridge -e 'using Pkg; Pkg.instantiate()'
+      - run: npm ci && npx tsc --noEmit && npx vitest run && npm run build
+        working-directory: studio
+      - run: npx playwright install --with-deps chrome && node e2e/all.mjs
+        working-directory: studio
+  package:
+    if: github.event_name != 'pull_request'
+    needs: [engine, editor]
+    strategy: { matrix: { os: [ubuntu-latest, windows-latest] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with: { version: '1.13' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+        working-directory: studio
+      - run: julia packaging/build.jl
