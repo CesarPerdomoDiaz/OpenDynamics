@@ -39,9 +39,16 @@ for r in mg["cases"]: row(f"{r['mode']}, {r['cycles']}", f"{f(r['seconds']['medi
 b = mg["cases"][0]["memoryBeforeMiB"]; L.append(f"\nOf the memory, {b:.0f} MiB is Julia and the program before any run.\n")
 L.append("## Larger plants\n\nA chain of first-order stages as one sparse state-space block, 10 s.\n"); head("States", "Assemble", "Compile", "Initialise", "Solve", "Error against exp(At)")
 for r in sc["cases"]: row(r["states"], f"{1e3*r['assembleSeconds']:.1f} ms", f"{r['nativeCompileSeconds']:.2f} s", f"{1e6*r['initSeconds']['median']:.1f} µs", f"{f(1e3*r['solveSeconds']['median'])} ms", f"{r['maxErrorAgainstMatrixExponential']:.0e}")
+import sys; sys.path.insert(0, str(pathlib.Path(__file__).parent / "scaling")); from summary import table
+mt = json.loads((R / "mtk-load.json").read_text())
+L.append(f"\n## Growing diagrams, and ModelingToolkit\n\nThe same systems built from single blocks or components, solved with the same method and tolerances (Tsit5, 1e-8) and compared with exact solutions. Size counts stages, or ladder sections with four elements each. *First result* is everything from the finished diagram to the first solution, in a program that is already running and has solved a small model before.\n\n{table()}\n\nStarting the program comes on top: loading ModelingToolkit {mt['mtk']:.1f} s, OpenDynamics {mt['native']:.1f} s (medians of {mt['n']}).")
 E_ = s["environment"]
 p = pathlib.Path(__file__).parent / "README.md"
 txt = p.read_text(encoding="utf8") if p.exists() else "# Benchmarks\n\n<!-- tables -->\n<!-- end -->\n"
 new = "\n".join(L) + f"\n\nMeasured on {E_['cpu'].strip()}, {E_['memoryGiB']} GiB, {a['environment']['os']}, Julia {E_['julia']}, MATLAB R{S['release']}, revision {E_['revision']}."
+rf = R / "verify.json"
+if rf.exists():
+    v = json.loads(rf.read_text(encoding="utf8"))
+    new = new.replace("\n## Larger plants", "\n## Checking and tuning\n\nThe sampled motor drive of the examples with five checks, " + f"{v['threads']} threads.\n\n| Task | Median | p95 |\n|---|---:|---:|\n" + "\n".join(f"| {q['name']} | {q['median']*1e3:.0f} ms | {q['p95']*1e3:.0f} ms |" for q in v["rows"]) + "\n\n## Larger plants")
 p.write_text(re.sub(r"<!-- tables -->.*<!-- end -->", lambda m: "<!-- tables -->\n" + new + "\n<!-- end -->", txt, flags=re.S), encoding="utf8", newline="\n")
 print(new)

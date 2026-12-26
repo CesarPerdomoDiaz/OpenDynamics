@@ -1,0 +1,10 @@
+{
+ "T1-od": {"tokens": 88659, "calls": 12, "seconds": 250.2}, "T1-py": {"tokens": 68628, "calls": 3, "seconds": 28.7},
+ "T2-od": {"tokens": 79061, "calls": 13, "seconds": 141.7}, "T2-py": {"tokens": 68761, "calls": 4, "seconds": 25.8},
+ "T3-od": {"tokens": 108149, "calls": 16, "seconds": 431.4}, "T3-py": {"tokens": 74231, "calls": 11, "seconds": 593.2},
+ "T4-od": {"tokens": 78328, "calls": 11, "seconds": 175.0}, "T4-py": {"tokens": 68282, "calls": 2, "seconds": 27.2},
+ "T5-od": {"tokens": 103953, "calls": 25, "seconds": 618.0}, "T5-py": {"tokens": 67750, "calls": 3, "seconds": 22.3},
+ "T6-od": {"tokens": 88448, "calls": 14, "seconds": 432.4}, "T6-py": {"tokens": 69142, "calls": 5, "seconds": 37.7},
+ "T7-od": {"tokens": 82124, "calls": 11, "seconds": 152.1}, "T7-py": {"tokens": 69419, "calls": 5, "seconds": 34.4},
+ "T8-od": {"tokens": 96003, "calls": 8, "seconds": 218.2}, "T8-py": {"tokens": 69274, "calls": 5, "seconds": 19.9}
+}
