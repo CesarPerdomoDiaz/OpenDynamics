@@ -512,7 +512,11 @@ function compile(m::Model; inject::Vector{String}=String[], cut::Bool=false, nat
         r = b.xoff+1:b.xoff+b.nx
         x0[r] .= b.def.x0(b)
         xnom[r] .= b.def.xnom(b)
-        xnames[r] .= [string(b.name, b.nx == 1 ? "" : " x$i") for i in 1:b.nx]
+        xnames[r] .= if startswith(b.path, "circuit#")
+            [string(q.name, q.def.traits[:element] === :capacitor ? " voltage" : " current") for q in b.prm[:parts][circuitstates(b.prm[:parts])]]
+        else
+            [string(b.name, b.nx == 1 ? "" : " x$i") for i in 1:b.nx]
+        end
     end
     for (j, (pth, mt)) in enumerate(meters)
         xnom[nx+j] = 1e3
