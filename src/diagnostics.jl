@@ -33,6 +33,26 @@ function Base.showerror(io::IO, e::ModelError)
 end
 Base.show(io::IO, d::Diagnostic) = print(io, "[", d.severity, " ", d.code, "] ", d.message)
 
+"The names closest to a misspelt one, as a hint. Empty when nothing is close."
+function didyoumean(word, options; n=3)
+    w = lowercase(String(word))
+    score(o) = (q = lowercase(String(o)); d = editdistance(w, q); occursin(w, q) || occursin(q, w) ? min(d, 1) : d)
+    ranked = sort!([(score(o), String(o)) for o in options])
+    near = [o for (s, o) in ranked if s <= max(2, length(w) ÷ 3)]
+    return isempty(near) ? "" : "Did you mean $(join(first(near, n), ", "))?"
+end
+function editdistance(a, b)
+    x, y = collect(a), collect(b)
+    row = collect(0:length(y))
+    for i in eachindex(x)
+        diag, row[1] = row[1], i
+        for j in eachindex(y)
+            diag, row[j+1] = row[j+1], min(row[j+1] + 1, row[j] + 1, diag + (x[i] != y[j]))
+        end
+    end
+    return row[end]
+end
+
 haserrors(ds) = any(d -> d.severity === :error, ds)
 fail(code, msg; kw...) = throw(ModelError(Diagnostic(:error, code, msg; kw...)))
 

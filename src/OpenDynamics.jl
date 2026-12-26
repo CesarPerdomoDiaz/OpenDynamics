@@ -22,6 +22,7 @@ using PrecompileTools: @setup_workload, @compile_workload
 export Model, Block, BlockDef, Diagnostic, ModelError, Profile, RunResult
 export add_block!, connect!, setparam!, removeblock!, experiment!, loadmodel, savemodel, simulate, compile, check, samples, register_block!, param, port
 export linearize, lqr, observergain
+export verify, strength, explaincheck, sweep, tune, loadexperiment, parseexperiment
 
 include("diagnostics.jl")
 include("units.jl")
@@ -34,6 +35,9 @@ include("simulate.jl")
 include("optional.jl")
 include("linear.jl")
 include("export.jl")
+include("verify.jl")
+include("stability.jl")
+include("robust.jl")
 include("plugins.jl")
 include("bundle.jl")
 include("../toolboxes/Control/control.jl")

@@ -104,18 +104,26 @@ end
 Run a model and return a [`RunResult`](@ref). Keywords override the model's experiment settings for
 this run only. A run that stops early is returned with a status other than `:success`.
 """
-function simulate(m::Model; cancel=Threads.Atomic{Bool}(false), progress=nothing, kw...)
+function simulate(m::Model; cancel=Threads.Atomic{Bool}(false), progress=nothing, keep=nothing, dense::Int=0, kw...)
     ex = merge(m.experiment, Dict{String,Any}(String(k) => (v isa Symbol ? String(v) : v) for (k, v) in kw))
     prepare(m)
     get(ex, "solver", "") == "rodas5p" && needpackages("stiff solver")
     get(ex, "mode", "dynamic") == "dispatch" && return Base.invokelatest(dispatch, m; experiment=ex, cancel, progress)
-    return Base.invokelatest(simulate, compile(m), ex; cancel, progress)
+    return Base.invokelatest(simulate, compile(m), ex; cancel, progress, keep, dense)
 end
 
-function simulate(cm::Compiled, ex::AbstractDict=cm.model.experiment; cancel=Threads.Atomic{Bool}(false), progress=nothing, record=true)
+"""
+    simulate(compiled, experiment; keep, dense)
+
+`keep` lists the signals to record; `nothing` records all. With `dense = n` the run records `n` points inside
+every solver step and both sides of every jump, instead of one point per output interval, so that nothing
+between plot samples goes unseen.
+"""
+function simulate(cm::Compiled, ex::AbstractDict=cm.model.experiment; cancel=Threads.Atomic{Bool}(false), progress=nothing, record=true, keep=nothing, dense::Int=0)
     opts = runoptions(ex)
     alg = algorithm(Val(opts.solver))
-    return runloop(alg, cm, opts, cancel, progress, record)
+    kept = keep === nothing ? collect(1:length(cm.signals)) : unique!(Int[get(() -> fail("unknown-signal", "There is no signal \"$k\"."; hint=didyoumean(k, keys(cm.index))), cm.index, String(k)) for k in keep])
+    return runloop(alg, cm, opts, cancel, progress, record, kept, dense)
 end
 
 algorithm(::Val{:tsit5}) = Tsit5()
@@ -158,7 +166,8 @@ end
 
 # ---------------------------------------------------------------- the loop
 
-function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::Bool)
+function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::Bool, kept::Vector{Int}, dense::Int, start::Union{Nothing,Tuple{Vector{Float64},Vector{Float64}}}=nothing, state::Union{Nothing,Ref{Any}}=nothing)
+    # `start` continues from the state after a sample, `state` receives the one at the end
     wall0 = time_ns()
     pr = cm.prog
     events, warnings = EventRecord[], String[]
@@ -180,34 +189,47 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::
     per = [ticksof(tb, c[1]) for c in cm.clocks]
     nextick = [begin
         off, k0 = ticksof(tb, c[2]), ticksof(tb, r0)
-        off + per[i] * max(0, cld(k0 - off, per[i]))
+        off + per[i] * max(0, start === nothing ? cld(k0 - off, per[i]) : fld(k0 - off, per[i]) + 1)
     end for (i, c) in enumerate(cm.clocks)]
     ndout, ngrid = ticksof(tb, rout), ticksof(tb, r0)
+    all_ = length(kept) == length(cm.signals)
 
     ns, nst, ng = length(cm.signals), length(cm.stores), length(cm.guards)
     ybuf, gnow, gnew, gmid = zeros(ns + nst), zeros(ng), zeros(ng), zeros(ng)
     dummy = zeros(1)
     nboundary = length(nbrk) + sum(fld(n1 - nextick[i], per[i]) + 1 for i in eachindex(per); init=0)
-    limits = record && (opts.limits === :all || (opts.limits === :auto && nboundary <= 5000))
+    limits = record && (dense > 0 || opts.limits === :all || (opts.limits === :auto && nboundary <= 5000))
     tlog, dlog = Float64[], Float64[]
-    record && sizehint!(tlog, Int(cld(n1 - ngrid, ndout)) + 2 + (limits ? 2nboundary : 0))
-    record && sizehint!(dlog, ns * (Int(cld(n1 - ngrid, ndout)) + 2 + (limits ? 2nboundary : 0)))
-    tickcols = [Int[k for k in 1:ns if cm.signals[k].discrete && cm.signals[k].clock == c] for c in eachindex(per)]
+    if record && dense == 0
+        sizehint!(tlog, Int(cld(n1 - ngrid, ndout)) + 2 + (limits ? 2nboundary : 0))
+        sizehint!(dlog, length(kept) * (Int(cld(n1 - ngrid, ndout)) + 2 + (limits ? 2nboundary : 0)))
+    end
+    tickcols = [Int[k for k in kept if cm.signals[k].discrete && cm.signals[k].clock == c] for c in eachindex(per)]
     ticktimes, tickdata = [Float64[] for _ in per], [Float64[] for _ in per]
 
     logpoint!(t, xv) = begin
         record || return nothing
         pr.sig(ybuf, xv, R, t)
         push!(tlog, t)
-        append!(dlog, @view ybuf[1:ns])
+        if all_
+            append!(dlog, @view ybuf[1:ns])
+        else
+            for k in kept
+                push!(dlog, ybuf[k])
+            end
+        end
         return nothing
     end
 
     # Initial conditions: exogenous levels, then modes, then controllers sampling at the start time.
-    xv = copy(cm.x0)
+    xv = start === nothing ? copy(cm.x0) : copy(start[1])
     t = opts.t0
-    pr.src(dummy, xv, R, t)
-    pr.act(0, xv, R, t)
+    if start === nothing
+        pr.src(dummy, xv, R, t)
+        pr.act(0, xv, R, t)
+    else
+        copyto!(R.z, start[2])
+    end
     status, message = :success, ""
 
     function dotick!(n, tn, xq)
@@ -267,7 +289,7 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::
         return false
     end
 
-    dotick!(ticksof(tb, r0), t, xv)
+    start === nothing && dotick!(ticksof(tb, r0), t, xv)
     ng > 0 && pr.grd(gnow, xv, R, t)
     for k in 1:ng          # a stop condition already violated at the start
         g = cm.guards[k][2]
@@ -278,7 +300,7 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::
     pr.sig(ybuf, xv, R, t)
     store0 = ybuf[ns+1:end]
     logpoint!(t, xv)
-    ngrid += ndout
+    ngrid = dense > 0 ? typemax(Int64) : ngrid + ndout        # dense runs follow the solver, not the grid
 
     f = ODEFunction{true,SciMLBase.FullSpecialize}(pr.rhs)
     prob = ODEProblem{true}(f, xv, (opts.t0, opts.t1), R)
@@ -354,6 +376,17 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::
                 end
                 # regular output instants strictly before the boundary (or the event)
                 tend = hit > 0 ? thit : integ.t
+                if dense > 0
+                    for q in 1:dense
+                        tg = q == dense ? tend : tprev + (tend - tprev) * q / dense
+                        if tg == integ.t
+                            logpoint!(tg, integ.u)
+                        else
+                            integ(xs, tg)
+                            logpoint!(tg, xs)
+                        end
+                    end
+                end
                 while ngrid < nb
                     tg = seconds(tb, ngrid)
                     (tg < tend || (tg == tend && hit == 0)) || break
@@ -414,7 +447,7 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::
         # ---- boundary at nb
         isbreak = ib <= length(nbrk) && nbrk[ib] == nb
         istick = any(==(nb), nextick)
-        (isbreak || istick) && limits && logpoint!(tn, integ.u)
+        (isbreak || istick) && limits && dense == 0 && logpoint!(tn, integ.u)
         if isbreak
             pr.src(dummy, integ.u, R, tn)
             ib += 1
@@ -435,6 +468,7 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::
         (isbreak || ticked) && SciMLBase.derivative_discontinuity!(integ, true)
     end
     tend = integ.t
+    state === nothing || (state[] = (copy(integ.u), copy(R.z)))
     status in (:cancelled, :failed, :infeasible) && record && (isempty(tlog) || tlog[end] < tend) && all(isfinite, integ.u) && logpoint!(tend, integ.u)
     pr.sig(ybuf, integ.u, R, tend)
     ledger = buildledger(cm, integ.u, store0, ybuf[ns+1:end])
@@ -445,7 +479,9 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::
         "clocks" => [Dict("period" => Float64(c[1]), "offset" => Float64(c[2])) for c in cm.clocks],
         "profiles" => profiledigests(cm), "scopes" => scopemap(cm), "devices" => devicemeta(cm.insts), "solves" => solvelog(R.kernels), "assembleSeconds" => cm.timing["assemble"], "compileSeconds" => cm.timing["native"], "structuralCacheHit" => cm.cachehit,
         "runSeconds" => (time_ns() - wall0) / 1e9, "versions" => versions())
-    return RunResult(status, message, tlog, dlog, cm.signals, cm.index, ticktimes, tickdata, tickcols, events, ledger, warnings, copy(integ.u), meta)
+    all_ && return RunResult(status, message, tlog, dlog, cm.signals, cm.index, ticktimes, tickdata, tickcols, events, ledger, warnings, copy(integ.u), meta)
+    place = Dict(k => i for (i, k) in enumerate(kept))
+    return RunResult(status, message, tlog, dlog, cm.signals[kept], Dict(cm.signals[k].name => place[k] for k in kept), ticktimes, tickdata, [[place[k] for k in c] for c in tickcols], events, ledger, warnings, copy(integ.u), meta)
 end
 
 # Sign bookkeeping: a guard sitting exactly on zero after it fired counts as being on the far side.

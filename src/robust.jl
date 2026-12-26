@@ -1,0 +1,335 @@
+# Questions asked on top of verdicts: would these checks notice a mistake, what moves a failing value, how do
+# results change over a range, and which settings meet every check best.
+
+# ---------------------------------------------------------------- would the checks notice?
+
+"Typical modelling mistakes, applied one at a time. Each is a description and a changed model."
+function mutants(m::Model)
+    out = Tuple{String,String,Model}[]
+    add(path, text, set...) = try push!(out, (path, text, withparams(m, Dict{String,Any}(path * "." * k => v for (k, v) in set)))) catch; end
+    walkgraph(m) do prefix, g
+        for id in sort!(collect(keys(g.blocks)))
+            b = g.blocks[id]; path = joinpathid(prefix, id); dd = blockdef(b.type)
+            dd === nothing && continue
+            prm = resolveparams(dd, b, path, m.basedir, Diagnostic[])
+            has(k) = haskey(prm, k)
+            if b.type == "control.sum"
+                s = prm[:signs]
+                for i in eachindex(s); add(path, "sign of input $i of $(b.name) reversed", "signs" => string(s[1:i-1], s[i] == '+' ? '-' : '+', s[i+1:end])); end
+            elseif b.type == "control.gain"
+                add(path, "sign of $(b.name) reversed", "K" => -prm[:K]); add(path, "$(b.name) ten times too large", "K" => 10prm[:K]); add(path, "$(b.name) ten times too small", "K" => prm[:K] / 10)
+            elseif b.type == "control.saturation"
+                add(path, "limits of $(b.name) left out", "lower" => -1e12, "upper" => 1e12)
+            elseif b.type in ("control.pid", "control.discrete_pid")
+                prm[:upper] < 1e5 && add(path, "output limits of $(b.name) left out", "lower" => -1e12, "upper" => 1e12)
+                prm[:upper] < 1e5 && prm[:antiwindup] != "none" && add(path, "anti-windup of $(b.name) switched off", "antiwindup" => "none")
+                prm[:Ki] != 0 && add(path, "integral action of $(b.name) left out", "Ki" => 0.0)
+                add(path, "sign of $(b.name) reversed", "Kp" => -prm[:Kp], "Ki" => -prm[:Ki], "Kd" => -prm[:Kd])
+                add(path, "gains of $(b.name) ten times too large", "Kp" => 10prm[:Kp], "Ki" => 10prm[:Ki], "Kd" => 10prm[:Kd])
+            elseif b.type == "control.step"
+                prm[:initial] != prm[:final] && add(path, "the step of $(b.name) never happens", "final" => prm[:initial])
+            elseif b.type in ("control.state_feedback", "control.matrix_gain")
+                add(path, "sign of $(b.name) reversed", "K" => -prm[:K])
+            end
+            has(:Ts) && add(path, "$(b.name) sampled five times slower", "Ts" => 5prm[:Ts])
+            has(:etad) && has(:etac) && min(prm[:etad], prm[:etac]) < 1 && add(path, "converter losses of $(b.name) left out", "etad" => 1.0, "etac" => 1.0)
+            dd.role === :device && has(:scale) && add(path, "$(b.name) left out", "scale" => 0.0)
+            # a slip between W and kW, ms and s and so on, in anything the author typed
+            for q in dd.params
+                q.kind === :real && !isempty(q.unit) && !(q.unit in ("1", "1/s")) && haskey(b.params, String(q.name)) && prm[q.name] != 0 || continue
+                for (f, w) in ((1e3, "1000 times too large"), (1e-3, "1000 times too small"))
+                    f < 1 && q.name in (:Ts, :Tf, :tau) && continue        # only makes the run longer, hardly changes it
+                    v = prm[q.name] * f
+                    q.min <= v <= q.max && add(path, "$(b.name): $(lowercase(q.label)) $w (a unit slip)", String(q.name) => v)
+                end
+            end
+        end
+        for w in sort!(collect(values(g.wires)); by=w -> w.id)
+            to = get(g.blocks, w.to[1], nothing)
+            to === nothing && continue
+            dd = blockdef(to.type)
+            dd === nothing && continue
+            k = findfirst(q -> String(q.name) == w.to[2], dd.ports(resolveparams(dd, to, "", m.basedir, Diagnostic[]))[1])
+            k === nothing && continue
+            q = dd.ports(resolveparams(dd, to, "", m.basedir, Diagnostic[]))[1][k]
+            q.kind === :signal && q.optional || continue
+            path = joinpathid(prefix, w.to[1])
+            m2 = withparams(m, Dict{String,Any}())
+            m2 = Model(m.id, m.name, m.description, deepcopy(m.graph), m.layout, m.experiment, m.extra, m.basedir)
+            delete!(graphat(m2, prefix).wires, w.id)
+            push!(out, (path, "$(q.label) of $(to.name) left unconnected", m2))
+        end
+    end
+    return out
+end
+
+"""
+    strength(model, experiment)
+
+Apply typical mistakes to the model one at a time and see whether the checks notice. Mistakes that change no
+signal are set aside. For each one missed, the report names the signal that changed most, which is where a
+check is needed. A high score is no proof that the checks are complete; a low one proves that they are not.
+"""
+function strength(m::Model, e; most=200, cancel=Threads.Atomic{Bool}(false), progress=nothing)
+    e = parseexperiment(e)
+    plain = merge(e, Dict{String,Any}("protected" => Dict{String,Any}(), "tunable" => Dict{String,Any}(), "vary" => Dict{String,Any}(), "samples" => 0))
+    base = verify(m, plain; refine=:near)
+    base["status"] == "passed" || return Dict{String,Any}("status" => "invalid", "message" => "Strength is measured on a model that passes its checks. This one does not: $(base["summary"])", "caught" => 0, "missed" => Any[], "score" => nothing)
+    list = first(mutants(m), most)
+    s0 = plain["scenarios"]
+    run(mm, s) = try
+        ex = merge(m.experiment, e["run"], s["run"])
+        simulate(withparams(mm, s["set"]); (Symbol(k) => v for (k, v) in ex)...)
+    catch err
+        err isa Union{ModelError,ArgumentError} || rethrow()
+        nothing
+    end
+    refs = [run(m, s) for s in s0]
+    slots = Vector{Any}(nothing, length(list))
+    done = Threads.Atomic{Int}(0)
+    overthreads(length(list)) do i
+        cancel[] && return
+        path, text, mm = list[i]
+        v = Base.invokelatest(verify, mm, plain; refine=:none)
+        by = [c["id"] for c in v["checks"] if c["status"] != "passed"]
+        changed = isempty(by) ? Base.invokelatest(biggestchange, refs, [run(mm, s) for s in s0]) : nothing
+        slots[i] = Dict{String,Any}("block" => path, "mistake" => text, "by" => by, "caught" => !isempty(by) || !isempty(v["problems"]), "changed" => changed)
+        n = Threads.atomic_add!(done, 1) + 1
+        progress === nothing || progress(n / length(list))
+    end
+    rows = filter(!isnothing, slots)
+    silent = [r for r in rows if !r["caught"] && r["changed"] === nothing]
+    missed = [r for r in rows if !r["caught"] && r["changed"] !== nothing]
+    caught = [r for r in rows if r["caught"]]
+    sort!(missed; by=r -> -r["changed"]["relative"])
+    judged = length(caught) + length(missed)
+    idle = [c["id"] for c in e["checks"] if !any(r -> c["id"] in r["by"], caught)]
+    return Dict{String,Any}("status" => cancel[] ? "cancelled" : "completed", "tried" => length(rows), "caught" => length(caught), "missed" => missed, "noEffect" => [r["mistake"] for r in silent],
+        "caughtList" => [Dict{String,Any}("mistake" => r["mistake"], "by" => r["by"]) for r in caught], "score" => judged == 0 ? nothing : length(caught) / judged, "idleChecks" => idle,
+        "message" => judged == 0 ? "No typical mistake applies to this model." : "The checks notice $(length(caught)) of $judged typical mistakes that change the result." * (isempty(missed) ? "" : " Not noticed, for example: $(missed[1]["mistake"]); it changes $(missed[1]["changed"]["signal"]) most."),
+        "model" => mathdigest(m), "experiment" => experimentdigest(e))
+end
+
+"The signal that differs most between two sets of runs, relative to its own size. Nothing when none does."
+function biggestchange(refs, runs)
+    best = nothing
+    for (a, b) in zip(refs, runs)
+        a === nothing && continue
+        b === nothing && return Dict{String,Any}("signal" => "", "relative" => Inf, "at" => nothing, "from" => nothing, "to" => nothing)
+        n = min(length(a.t), length(b.t))
+        for q in a.signals
+            haskey(b, q.name) || continue
+            x, y = a[q.name], b[q.name]
+            size_ = max(maximum(abs, x), 1e-9)
+            # runs whose events fall at other times have other time points: compare on a common grid
+            ts = range(a.t[1], min(a.t[end], b.t[end]); length=400)
+            d, k = findmax(abs(sampleat(a.t, x, t) - sampleat(b.t, y, t)) for t in ts)
+            rel = d / size_
+            rel > 1e-4 && (best === nothing || rel > best["relative"]) && (best = Dict{String,Any}("signal" => q.name, "relative" => rel, "at" => ts[k], "from" => sampleat(a.t, x, ts[k]), "to" => sampleat(b.t, y, ts[k])))
+        end
+    end
+    return best
+end
+function sampleat(t, v, x)
+    j = searchsortedlast(t, x)
+    j < 1 && return v[1]
+    j >= length(t) && return v[end]
+    return t[j+1] == t[j] ? v[j+1] : v[j] + (v[j+1] - v[j]) * (x - t[j]) / (t[j+1] - t[j])
+end
+
+# ---------------------------------------------------------------- what moves a value?
+
+"""
+    explaincheck(model, experiment, id)
+
+How far a measured value moves when each adjustable parameter changes by five percent, in the scenario that
+comes closest to breaking the check. Parameters come from `tunable`, or from all scalar numbers in the model.
+"""
+function explaincheck(m::Model, e, id::AbstractString; most=12)
+    e = parseexperiment(e)
+    j = findfirst(c -> c["id"] == id, e["checks"])
+    j === nothing && fail("unknown-check", "There is no check \"$id\"."; hint=didyoumean(id, [c["id"] for c in e["checks"]]))
+    c = e["checks"][j]
+    r = verify(m, merge(e, Dict{String,Any}("checks" => [c], "protected" => Dict{String,Any}(), "tunable" => Dict{String,Any}())))
+    row = r["checks"][1]
+    row["measured"] === nothing && return Dict{String,Any}("check" => row, "influences" => Any[], "message" => row["message"])
+    s = only(filter(q -> q["id"] == row["scenario"], expandscenarios(m, e)))
+    names = isempty(e["tunable"]) ? scalarparams(m) : sort!(collect(keys(e["tunable"])))
+    one = merge(e, Dict{String,Any}("checks" => [c], "scenarios" => [s]))
+    rows = Vector{Any}(nothing, length(names))
+    prepare(m)
+    overthreads(length(names)) do i
+        k = names[i]
+        v = try haskey(s["set"], k) ? Float64(s["set"][k]) : paramat(m, k) catch; return end
+        h = v == 0 ? 1e-3 : 0.05v
+        val(x) = Base.invokelatest(judge, m, one, merge(s, Dict{String,Any}("set" => merge(s["set"], Dict{String,Any}(k => x)))), :none)["checks"][1]
+        up, dn = val(v + h), val(v - h)
+        a, b = up["measured"], dn["measured"]
+        (a === nothing || b === nothing) && return
+        d = (up["margin"] - dn["margin"]) / 2
+        rows[i] = Dict{String,Any}("parameter" => k, "value" => v, "step" => h, "change" => (a - b) / 2, "marginChange" => d, "helps" => abs(d) < 1e-9 * max(1, abs(row["margin"])) ? "neither" : d > 0 ? "increase" : "decrease")
+    end
+    found = sort!(Any[q for q in rows if q !== nothing && q["helps"] != "neither"]; by=q -> -abs(q["marginChange"]))
+    return Dict{String,Any}("check" => row, "influences" => first(found, most), "message" => isempty(found) ? "None of these parameters changes the value." :
+        "$(row["message"]) $(capital(found[1]["helps"])) $(found[1]["parameter"]) first: 5 % moves the margin by $(short(abs(found[1]["marginChange"]))).")
+end
+"Numbers a designer could change: every scalar the author set outside the sources, or all of them in a small model."
+function scalarparams(m::Model)
+    out = String[]
+    walkgraph(m) do prefix, g
+        for (id, b) in g.blocks
+            dd = blockdef(b.type)
+            (dd === nothing || dd.category == "Sources") && continue
+            for q in dd.params
+                (q.kind === :real || (q.kind === :vector && q.name === :K)) && !q.structural && (haskey(b.params, String(q.name)) || dd.category == "Plants") && push!(out, string(joinpathid(prefix, id), ".", q.name))
+            end
+        end
+    end
+    return sort!(out)
+end
+
+# ---------------------------------------------------------------- sweeps
+
+"""
+    sweep(model, experiment, over)
+
+Evaluate the checks on a grid. `over` maps parameters to lists of values. Returns one row per combination with
+the measured value and status of every check, worst scenario first.
+"""
+function sweep(m::Model, e, over::AbstractDict; cancel=Threads.Atomic{Bool}(false), progress=nothing)
+    e = parseexperiment(e)
+    ks = sort!(String.(collect(keys(over))))
+    isempty(ks) && fail("bad-sweep", "Name at least one parameter to vary.")
+    lists = [Float64[tofloat(v) for v in over[k]] for k in ks]
+    foreach(k -> paramat(m, k), ks)
+    n = prod(length, lists)
+    0 < n <= 100_000 || fail("bad-sweep", "That sweep has $n runs; the limit is 100000.")
+    points = vec([Dict{String,Any}(ks[i] => p[i] for i in eachindex(ks)) for p in Iterators.product(lists...)])
+    rows = evaluatepoints(m, e, points; refine=:near, cancel, progress)
+    return Dict{String,Any}("parameters" => ks, "values" => lists, "checks" => [Dict{String,Any}("id" => c["id"], "kind" => c["kind"], "title" => get(c, "title", "")) for c in e["checks"]], "rows" => rows, "count" => n,
+        "passing" => count(r -> r !== nothing && r["status"] == "passed", rows), "model" => mathdigest(m), "experiment" => experimentdigest(e))
+end
+function evaluatepoints(m, e, points; refine, cancel=Threads.Atomic{Bool}(false), progress=nothing)
+    scen = expandscenarios(m, e)
+    prepare(m)
+    rows = Vector{Any}(nothing, length(points))
+    done = Threads.Atomic{Int}(0)
+    overthreads(length(points)) do i
+        cancel[] && return
+        rows[i] = Base.invokelatest(pointrow, m, e, scen, points[i], refine)
+        n = Threads.atomic_add!(done, 1) + 1
+        progress === nothing || (n % 10 == 0 && progress(n / length(points)))
+    end
+    return rows
+end
+function pointrow(m, e, scen, set, refine)
+    rs = [judge(m, e, merge(s, Dict{String,Any}("set" => merge(set, s["set"]))), refine) for s in scen]
+    cs = [(k = argmax(r -> (STATUSORDER[r["checks"][j]["status"]], -something(r["checks"][j]["relativeMargin"], -Inf)), rs); k["checks"][j]) for j in eachindex(e["checks"])]
+    return Dict{String,Any}("set" => set, "status" => worst([c["status"] for c in cs]), "measured" => [c["measured"] for c in cs], "statuses" => [c["status"] for c in cs], "relativeMargin" => [c["relativeMargin"] for c in cs])
+end
+
+# ---------------------------------------------------------------- tuning
+
+"""
+    tune(model, experiment; evaluations=600, seed=1)
+
+Search the `tunable` ranges for the settings that meet every check in every scenario and, among those, make the
+measured value of the check named by `objective` (`{"minimize": id}` or `{"maximize": id}`) best. Without an
+objective the smallest margin is made as large as possible. The search uses covariance matrix adaptation.
+
+The result is then judged afresh: with refined integration, and on `holdout` random variations that the search
+never saw. The proposal is returned for review; the model is not changed.
+"""
+function tune(m::Model, e; evaluations::Int=600, seed::Int=1, holdout::Int=20, cancel=Threads.Atomic{Bool}(false), progress=nothing)
+    e = parseexperiment(e)
+    isempty(e["tunable"]) && fail("bad-experiment", "Tuning needs \"tunable\": the parameters it may change, with their ranges.")
+    ks = sort!(collect(keys(e["tunable"])))
+    lo, hi = Float64[e["tunable"][k][1] for k in ks], Float64[e["tunable"][k][2] for k in ks]
+    logscale = [a > 0 && b / a >= 20 for (a, b) in zip(lo, hi)]
+    decode(z) = Dict{String,Any}(ks[i] => (q = clamp(z[i], 0.0, 1.0); logscale[i] ? exp(log(lo[i]) + q * (log(hi[i]) - log(lo[i]))) : lo[i] + q * (hi[i] - lo[i])) for i in eachindex(ks))
+    encode(i, v) = clamp(logscale[i] ? (log(clamp(v, lo[i], hi[i])) - log(lo[i])) / (log(hi[i]) - log(lo[i])) : (v - lo[i]) / (hi[i] - lo[i]), 0.0, 1.0)
+    goal = asdict(get(e, "objective", nothing))
+    dir = haskey(goal, "minimize") ? 1.0 : haskey(goal, "maximize") ? -1.0 : 0.0
+    j = dir == 0 ? 0 : something(findfirst(c -> c["id"] == something(get(goal, "minimize", nothing), get(goal, "maximize", nothing)), e["checks"]), 0)
+    dir != 0 && j == 0 && fail("bad-experiment", "The objective names a check that does not exist."; hint="Checks: $(join((c["id"] for c in e["checks"]), ", ")).")
+    start = Float64[paramat(m, k) for k in ks]
+    outside = [ks[i] for i in eachindex(ks) if !(lo[i] <= start[i] <= hi[i])]
+    e1 = merge(e, Dict{String,Any}("tunable" => Dict{String,Any}(), "protected" => Dict{String,Any}()))
+    before = verify(m, e1)
+    scale = j == 0 ? 1.0 : max(abs(something(before["checks"][j]["measured"], 1.0)), 1e-12)
+    function cost(r)
+        r === nothing && return 1e9
+        viol = sum(((s in ("passed",) ? 0.0 : mg === nothing ? 10.0 : 0.01 + max(0.0, min(10.0, -mg))) for (s, mg) in zip(r["statuses"], r["relativeMargin"])); init=0.0)
+        viol > 0 && return 1e3 + 1e3 * viol
+        j == 0 && return -minimum(r["relativeMargin"])
+        x = r["measured"][j]
+        return x === nothing ? 1e6 : dir * x / scale
+    end
+    used, bestz, bestc, trail = Ref(0), Float64[], Inf, Float64[]
+    function population(zs)
+        rows = evaluatepoints(m, e1, [decode(z) for z in zs]; refine=:none, cancel)
+        used[] += length(zs)
+        # outside the box: evaluate at the edge and add the distance, so the search is pushed back
+        cs = [cost(r) + 10sum(abs2, z .- clamp.(z, 0, 1)) for (r, z) in zip(rows, zs)]
+        k = argmin(cs)
+        cs[k] < bestc && ((bestc, bestz) = (cs[k], clamp.(zs[k], 0, 1)))
+        push!(trail, bestc)
+        progress === nothing || progress(min(1.0, used[] / evaluations))
+        return cs
+    end
+    z0 = [encode(i, start[i]) for i in eachindex(ks)]
+    population([z0])
+    rng = Xoshiro(seed)
+    cmaes(population, z0, 0.3, rng, () -> used[] >= evaluations || cancel[])
+    best = decode(bestz)
+    tuned = withparams(m, best)
+    after = verify(tuned, e1)
+    # variations the search never saw
+    vary = isempty(e["vary"]) ? Dict{String,Any}() : e["vary"]
+    held = nothing
+    if holdout > 0 && !isempty(vary)
+        held = verify(tuned, merge(e1, Dict{String,Any}("samples" => holdout, "corners" => false, "seed" => Int(get(e, "seed", 1)) + 7919)); refine=:near)
+    end
+    value(r) = j == 0 ? minimum(something(c["relativeMargin"], -1.0) for c in r["checks"]) : r["checks"][j]["measured"]
+    edge = [ks[i] for i in eachindex(ks) if bestz[i] < 1e-3 || bestz[i] > 1 - 1e-3]
+    ok = after["status"] == "passed" && (held === nothing || held["status"] == "passed")
+    notes = String[]
+    isempty(edge) || push!(notes, "$(join(edge, ", ")) ended at the edge of the permitted range; a wider range might do better.")
+    held === nothing && push!(notes, "The experiment states no variation (\"vary\"), so the result was judged only on the scenarios it was tuned for.")
+    held !== nothing && held["status"] != "passed" && push!(notes, "The tuned settings do not pass all $holdout variations kept back from the search: $(held["counterexample"] === nothing ? held["summary"] : held["counterexample"]["message"])")
+    isempty(outside) || push!(notes, "$(join(outside, ", ")) started outside the permitted range.")
+    return Dict{String,Any}("status" => cancel[] ? "cancelled" : ok ? "passed" : after["status"] == "passed" ? "not-robust" : "no-solution", "set" => best, "start" => Dict{String,Any}(ks[i] => start[i] for i in eachindex(ks)),
+        "objective" => j == 0 ? "largest smallest margin" : (dir > 0 ? "smallest " : "largest ") * e["checks"][j]["id"], "valueBefore" => value(before), "valueAfter" => value(after), "before" => before, "after" => after, "holdout" => held,
+        "evaluations" => used[], "progress" => trail, "notes" => notes, "seed" => seed)
+end
+
+"Covariance matrix adaptation evolution strategy (Hansen), with the standard settings."
+function cmaes(f, mean0, σ, rng, stop)
+    n = length(mean0)
+    λ = max(8, 4 + floor(Int, 3log(n)))
+    μ = λ ÷ 2
+    w = [log((λ + 1) / 2) - log(i) for i in 1:μ]; w ./= sum(w)
+    μe = 1 / sum(abs2, w)
+    cc, cs = (4 + μe / n) / (n + 4 + 2μe / n), (μe + 2) / (n + μe + 5)
+    c1 = 2 / ((n + 1.3)^2 + μe)
+    cμ = min(1 - c1, 2(μe - 2 + 1 / μe) / ((n + 2)^2 + μe))
+    damp = 1 + 2max(0, sqrt((μe - 1) / (n + 1)) - 1) + cs
+    χ = sqrt(n) * (1 - 1 / 4n + 1 / 21n^2)
+    mean, C, pc, ps, gen = copy(mean0), Matrix(1.0I, n, n), zeros(n), zeros(n), 0
+    while !stop()
+        gen += 1
+        E = eigen(Symmetric(C))
+        d = sqrt.(max.(E.values, 1e-20))
+        ys = [E.vectors * (d .* randn(rng, n)) for _ in 1:λ]
+        order = sortperm(f([mean .+ σ .* y for y in ys]))
+        step = sum(w[i] * ys[order[i]] for i in 1:μ)
+        mean = clamp.(mean .+ σ .* step, 0.0, 1.0)
+        ps = (1 - cs) * ps + sqrt(cs * (2 - cs) * μe) * (E.vectors * ((E.vectors' * step) ./ d))
+        h = norm(ps) / sqrt(1 - (1 - cs)^(2gen)) < (1.4 + 2 / (n + 1)) * χ
+        pc = (1 - cc) * pc + h * sqrt(cc * (2 - cc) * μe) * step
+        C = (1 - c1 - cμ) * C + c1 * (pc * pc' + (h ? 0.0 : cc * (2 - cc)) * C) + cμ * sum(w[i] * ys[order[i]] * ys[order[i]]' for i in 1:μ)
+        σ *= exp(min(1.0, cs / damp * (norm(ps) / χ - 1)))
+        (σ * maximum(d) < 1e-7 || σ > 1e3) && break
+    end
+    return mean
+end
