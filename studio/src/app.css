@@ -112,3 +112,4 @@ dialog { border: 1px solid var(--line-2); border-radius: 10px; background: var(-
 
 .shape-sum .blk-name { top: auto; bottom: 100%; margin: 0 0 4px }
 .react-flow__controls-button svg { width: 13px; height: 13px; max-width: none; max-height: none; fill: currentColor } .react-flow__controls-button { width: 26px; height: 26px; padding: 5px }
+.ems .blk-name { margin-top: 5px }

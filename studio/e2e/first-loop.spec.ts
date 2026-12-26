@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
-import { drop, run, setParam, start, studio, wire } from './helpers'
+import { home, drop, run, setParam, start, studio, wire } from './helpers'
 
 const exact = (K: number, t: number) => (K / (1 + K)) * (1 - Math.exp(-(1 + K) * t))
 const readCsv = (text: string) => {
@@ -10,7 +10,7 @@ const readCsv = (text: string) => {
 }
 
 test('G01, C01, C02: build the first loop on a blank canvas, compare gains, save, reopen and replay', async ({ page }) => {
-  rmSync('../build/e2e-home/first loop é.od.json', { force: true })
+  rmSync(home + '/first loop é.od.json', { force: true })
   await start(page)
   const ref = await drop(page, 'control.step', 120, 160), err = await drop(page, 'control.sum', 260, 160), gain = await drop(page, 'control.gain', 400, 160)
   const plant = await drop(page, 'control.first_order', 560, 160), scope = await drop(page, 'control.scope', 760, 160)
@@ -89,7 +89,7 @@ test('G01, C01, C02: build the first loop on a blank canvas, compare gains, save
   const gui = await fetchCsv()
 
   // the same file through the command line, and the exported Julia script
-  const dir = '../build/e2e-home'
+  const dir = home
   mkdirSync(dir, { recursive: true })
   await page.getByTestId('tab-equations').click()
   const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export Julia script' }).click()])

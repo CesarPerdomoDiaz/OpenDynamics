@@ -107,15 +107,16 @@ put("control/rc-circuit", let m = Model("RC circuit")
 const AWE = prof([0, 15, 45, 65, 85], [0, 6000, 0, -2000, 0]; period=100.0)
 function microgrid(name, desc; busw=720, y=140)
     m = Model(name); m.description = desc
-    add_block!(m, "bus", "microgrid.bus"; name="DC bus", at=(60, y)); wide!(m, "bus", busw)
+    add_block!(m, "bus", "microgrid.bus"; name="DC bus", at=(60, y)); wide!(m, "bus", round(Int, busw * 11 / 180) * 20)
     return m
 end
+across(x) = round(Int, (80 + (x - 80) * 11 / 9) / 10) * 10          # columns, 220 units apart
 function device!(m, id, type, x, y; kw...)
-    add_block!(m, id, "microgrid." * type; at=(x, y), kw...)
+    add_block!(m, id, "microgrid." * type; at=(across(x), y), kw...)
     y < 100 && flip!(m, id)
     connect!(m, "$id.bus" => "bus.bus")
 end
-scopeof!(m, id, name, x, y, sigs...) = (add_block!(m, id, "control.scope"; name, n=length(sigs), at=(x, y)); foreach(((k, s),) -> connect!(m, s => "$id.u$k"), enumerate(sigs)))
+scopeof!(m, id, name, x, y, sigs...) = (add_block!(m, id, "control.scope"; name, n=length(sigs), at=(across(x), y)); foreach(((k, s),) -> connect!(m, s => "$id.u$k"), enumerate(sigs)))
 
 function lab2(name, desc; sc)
     m = microgrid(name, desc; busw=sc ? 720 : 560)
@@ -135,7 +136,7 @@ put("labs/lab2-solution", lab2("Lab 2 solution: hybrid storage", "The supercapac
 function awe(name, desc; sc=true, V0=100.0, extra=nothing, ems...)
     m = microgrid(name, desc; busw=sc ? 900 : 720)
     device!(m, "wind", "generator", 80, 230; name="Wind system", profile=AWE)
-    device!(m, "load", "load", 260, 230; name="Constant load", profile=extra === nothing ? prof([0], [1400]) : prof([0, 120, 140], [1400, 1400 + extra, 1400]))
+    device!(m, "load", "load", 260, 230; name="Constant load", profile=extra === nothing ? prof([0], [1400]) : prof([0, 148, 168], [1400, 1400 + extra, 1400]))
     device!(m, "bat", "battery", 440, 230; name="Battery")
     sc && device!(m, "sc", "supercapacitor", 620, 230; name="Supercapacitor", V0)
     device!(m, "ems", "ems", sc ? 800 : 620, 230; name="Energy management", ems...)
@@ -149,7 +150,7 @@ const SYN = " Synthetic profile: 30 s at +6 kW, 20 s at −2 kW in every 100 s c
 put("microgrid/awe-battery-only", awe("Wind cycle, battery only", "One battery absorbs a cyclic wind generator." * SYN; sc=false, policy="rule"))
 put("microgrid/awe-hybrid", awe("Wind cycle, hybrid storage", "Slow demand goes to the battery, the rest to the supercapacitor." * SYN; policy="hybrid"))
 put("microgrid/awe-predictive", awe("Wind cycle, predictive supervision", "A rolling plan every 5 s, forecasting that the last cycle repeats. It uses past measurements only." * SYN; policy="predictive", step=5.0, horizon=20, forecast="periodic", period=100.0, peak=0.05))
-put("microgrid/awe-constrained", awe("Wind cycle, constrained", "The supercapacitor starts almost empty and 5 kW of extra load arrives at 120 s for 20 s. Look at the unserved energy and the refused power." * SYN; V0=62.0, extra=5000.0, policy="hybrid"))
+put("microgrid/awe-constrained", awe("Wind cycle, constrained", "The supercapacitor starts almost empty and 5 kW of extra load arrives at 148 s for 20 s, while the wind system is reeling in and consumes power itself. Look at the demand not served and the refused power." * SYN; V0=62.0, extra=5000.0, policy="hybrid"))
 put("microgrid/one-day-dispatch", let m = microgrid("One day of energy dispatch", "A house with PV, a battery and a time-of-use tariff at 15-minute intervals. Switch the policy to rule and compare the cost. The forecast is perfect, so the result is a bound, not a promise."; busw=900)
         h(v) = v .* 3600
         device!(m, "pv", "pv", 80, 230; name="PV", profile=prof(h(6:0.5:18.5), [round(4000 * sin(pi * (k - 6) / 12.5)^2) for k in 6:0.5:18.5]))
@@ -163,7 +164,7 @@ put("microgrid/one-day-dispatch", let m = microgrid("One day of energy dispatch"
     end)
 put("microgrid/branch-taken-apart", let m = microgrid("A storage branch taken apart", "The Battery block on the left and the converter with its cell on the right contain the same equations. Open the subsystem to see inside."; busw=720)
         device!(m, "load", "load", 80, 230; name="Load", profile=prof([0, 5], [1000, 3000])); device!(m, "bat", "battery", 260, 230; name="Battery")
-        add_block!(m, "branch", "core.subsystem"; name="Battery branch", at=(440, 220))
+        add_block!(m, "branch", "core.subsystem"; name="Battery branch", at=(across(440), 220))
         add_block!(m, "branch/dc", "core.inport"; name="DC", kind="power", label="DC", at=(0, 60)); add_block!(m, "branch/conv", "microgrid.converter"; name="Converter", at=(160, 100)); add_block!(m, "branch/cell", "microgrid.battery_cell"; name="Cell", at=(400, 110))
         wire!(m, "branch/dc.t" => "branch/conv.bus", "branch/conv.i" => "branch/cell.i", "branch/cell.v" => "branch/conv.v", "branch/cell.status" => "branch/conv.status", "branch.dc" => "bus.bus")
         device!(m, "ems", "ems", 640, 230; name="Energy management", policy="rule")

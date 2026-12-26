@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Background, BackgroundVariant, ConnectionMode, Controls, Handle, MiniMap, NodeResizeControl, Position, ReactFlow, SelectionMode, useReactFlow, type Connection, type Edge, type EdgeProps, type Node, type NodeProps, type OnNodesChange } from '@xyflow/react'
 import { allTerminals, currentRun, useStore } from './store'
-import { graphAt, join, leafOf, moveBlocks, setPlace } from './doc'
+import { connectionProblem, graphAt, join, leafOf, moveBlocks, setPlace } from './doc'
 import { pathData, routeAll, shapeOf, type Drawn, type Pt, type Shape } from './route'
 import { BlockSymbol, paramValue } from './Symbol'
 import type { Block, BlockType, End } from './types'
@@ -12,24 +12,27 @@ type BlockNode = Node<Data, 'block'>
 type WireEdge = Edge<{ drawn: Drawn }, 'wire'>
 const sides = { left: Position.Left, right: Position.Right, top: Position.Top, bottom: Position.Bottom }
 
+// React Flow does not draw a wire that starts at a 'target'. Pins and bus terminals have no direction.
+const handleType = (q: { dir: 'in' | 'out'; port: { kind: string } }) => (q.dir === 'in' && q.port.kind === 'signal' ? 'target' as const : 'source' as const)
+
 const BlockView = memo(function BlockView({ data, selected }: NodeProps<BlockNode>) {
   const { block, def, shape, problem, flip } = data
   const kind = def?.shape ?? 'unknown', role = def?.role ?? 'block'
   const cls = ['blk', `shape-${role === 'bus' ? 'bus' : role === 'device' || role === 'ems' ? 'device' : kind}`, selected && 'selected', problem && `has-${problem}`, flip && 'flip', role === 'ems' && 'ems'].filter(Boolean).join(' ')
   const signs = kind === 'sum' ? String(paramValue(block, def, 'signs')) : ''
-  const labelled = kind !== 'sum' && kind !== 'bar'
+  const labelled = kind !== 'sum' && kind !== 'bar' && kind !== 'scope', chars = role === 'device' || role === 'ems' ? 10 : 14
   return (
     <div className={cls} style={{ width: shape.w, height: shape.h }} data-testid={`block-${leafOf(data.full)}`}>
       {kind === 'gain' && <svg className="outline" viewBox="0 0 60 60" preserveAspectRatio="none"><path d={flip ? 'M59 1L1 30l58 29z' : 'M1 1l58 29L1 59z'} /></svg>}
       {kind === 'note' ? <div className="note-text">{String(paramValue(block, def, 'text'))}</div> : role === 'bus' ? null : <div className="face"><BlockSymbol block={block} def={def} /></div>}
       {Object.values(shape.spots).map((s) => (
         <div key={s.port.name}>
-          <Handle id={s.port.name} type={s.dir === 'in' ? 'target' : 'source'} position={sides[s.side]} className={`port ${s.port.kind} ${s.dir} side-${s.side} ${role === 'bus' && s.port.kind === 'power' ? 'rail' : ''}`}
+          <Handle id={s.port.name} type={handleType(s)} position={sides[s.side]} className={`port ${s.port.kind} ${s.dir} side-${s.side} ${role === 'bus' && s.port.kind === 'power' ? 'rail' : ''}`}
             style={role === 'bus' && s.port.kind === 'power' ? { left: 0, top: 0, width: shape.w, height: shape.h } : { left: s.x, top: s.y }} title={`${s.port.label}${s.port.unit ? ` [${s.port.unit}]` : ''}${s.port.doc ? ` — ${s.port.doc}` : ''}`}
             aria-label={`${block.name} ${s.port.label}`} />
           {kind === 'sum' && s.dir === 'in' && <span className={`sign side-${s.side}`} style={{ left: s.x, top: s.y }}>{signs[Number(s.port.name.slice(1)) - 1] === '-' ? '−' : '+'}</span>}
           {labelled && s.port.label && role !== 'bus' && s.port.kind === 'signal' && kind !== 'element' && (Object.values(shape.spots).filter((q) => q.port.kind === 'signal' && q.dir === s.dir).length > 1 || kind === 'subsystem' || role === 'device' || role === 'ems') && (
-            <span className={`port-label side-${s.side}`} style={{ left: s.x, top: s.y }}>{s.port.label.length > 14 ? s.port.label.slice(0, 13) + '…' : s.port.label}</span>
+            <span className={`port-label side-${s.side}`} style={{ left: s.x, top: s.y }}>{s.port.label.length > chars ? s.port.label.slice(0, chars - 1) + '…' : s.port.label}</span>
           )}
         </div>
       ))}
@@ -98,7 +101,7 @@ export function Canvas() {
         // is redrawn until the browser has measured it again, and a wire dropped in that moment is lost.
         handles: Object.values(sh.spots).map((q) => {
           const rail = roles[id] === 'bus' && q.port.kind === 'power', w = rail ? sh.w : 10, h = rail ? sh.h : 10
-          return { id: q.port.name, type: q.dir === 'in' ? 'target' as const : 'source' as const, position: sides[q.side], x: rail ? 0 : q.x - w / 2, y: rail ? 0 : q.y - h / 2, width: w, height: h }
+          return { id: q.port.name, type: handleType(q), position: sides[q.side], x: rail ? 0 : q.x - w / 2, y: rail ? 0 : q.y - h / 2, width: w, height: h }
         }),
         id, type: 'block', position: { x: p.x, y: p.y }, selected: sel.has(id), width: sh.w, height: sh.h, zIndex: roles[id] === 'bus' ? 0 : 1,
         ariaLabel: `${block.name}, ${types[block.type]?.title ?? block.type}`, data: { block, def: types[block.type], shape: sh, problem: problems[full] ?? null, full, flip: !!place?.flip },
@@ -148,11 +151,19 @@ export function Canvas() {
     })
   }, [])
 
+  const latest = useRef({ shapes, at: (_: string): Pt => ({ x: 0, y: 0 }) })
+  latest.current = { shapes, at: (id) => doc.layout[join(path, id)] ?? { x: 0, y: 0 } }
   useEffect(() => {
     if (!focus) return
-    const t = setTimeout(() => focus.path
-      ? flow.fitView({ nodes: [{ id: leafOf(focus.path) }], duration: 250, maxZoom: Math.max(1, flow.getZoom()), padding: 2 })
-      : flow.fitView({ padding: 0.15, maxZoom: 1.25, duration: 0 }), 40)
+    // Bounds come from the document: right after a model is opened React Flow has not measured it yet.
+    const t = setTimeout(() => {
+      const { shapes, at } = latest.current, ids = focus.path ? [leafOf(focus.path)] : Object.keys(shapes), r = box.current!.getBoundingClientRect()
+      if (!ids.length || !ids.every((id) => shapes[id])) return
+      const q = ids.map((id) => ({ ...at(id), ...shapes[id] })), pad = 30
+      const x0 = Math.min(...q.map((k) => k.x)) - pad, x1 = Math.max(...q.map((k) => k.x + k.w)) + pad, y0 = Math.min(...q.map((k) => k.y)) - pad, y1 = Math.max(...q.map((k) => k.y + k.h)) + pad + 20
+      const fit = Math.min((r.width - 20) / (x1 - x0), (r.height - 20) / (y1 - y0)), zoom = Math.max(0.1, focus.path ? Math.min(fit, Math.max(1, flow.getZoom())) : Math.min(fit, 1.25))
+      flow.setViewport({ x: r.width / 2 - (zoom * (x0 + x1)) / 2, y: r.height / 2 - (zoom * (y0 + y1)) / 2, zoom }, { duration: focus.path ? 250 : 0 })
+    }, 40)
     return () => clearTimeout(t)
   }, [focus, flow])
 
@@ -188,6 +199,15 @@ export function Canvas() {
           if (wire) { // dropping an input on a wire takes a branch from it
             const w = graphAt(useStore.getState().doc, path).wires[wire.getAttribute('data-wire')!]
             if (w) return useStore.getState().connect(from, w.from)
+          }
+          // dropping on a block, or anywhere along a bus, connects when only one terminal there fits
+          const over = document.elementsFromPoint(pt.clientX, pt.clientY).map((el) => el.closest('.react-flow__node')?.getAttribute('data-id')).find(Boolean)
+          if (over && over !== from.block) {
+            const g = graphAt(useStore.getState().doc, path), t = term[join(path, over)]
+            const fits = [...(t?.inputs ?? []), ...(t?.outputs ?? []).filter((q) => !q.probe)].filter((q) => !connectionProblem(g, term, path, from, { block: over, port: q.name }))
+            if (fits.length === 1) useStore.getState().connect(from, { block: over, port: fits[0].name })
+            else if (fits.length) useStore.getState().toast(`${g.blocks[over].name} has several terminals that fit. Drop the wire on one of them.`)
+            return
           }
           if ((e.target as Element)?.closest?.('.react-flow__pane')) quickAt(pt.clientX, pt.clientY, from)
         }}

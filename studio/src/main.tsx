@@ -6,7 +6,8 @@ import 'uplot/dist/uPlot.min.css'
 import './app.css'
 import { App } from './App'
 import { useStore } from './store'
+import { engine } from './api'
 
-// Read-only handle for the automated editor tests and for debugging from the console.
-;(window as unknown as { studio: unknown }).studio = { state: () => useStore.getState() }
+// Handle for the automated editor tests and for debugging from the console.
+;(window as unknown as { studio: unknown }).studio = { state: () => useStore.getState(), call: engine.call.bind(engine) }
 createRoot(document.getElementById('root')!).render(<App />)

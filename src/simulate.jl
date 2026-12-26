@@ -458,14 +458,16 @@ solvelog(ks) = (k = findfirst(q -> q isa Supervisor && !isempty(q.solves), ks); 
 # Which signals each scope shows, by input.
 scopemap(cm) = Dict{String,Any}(b.path => [cm.signals[k].name for q in b.ins for k in b.src[q.name] if k > 0] for b in cm.insts if b.def.type == "control.scope")
 
-const VERSIONS = Dict{String,Any}()
+const VERSIONS = Ref{Union{Nothing,Vector{Pair{String,Any}}}}(nothing)
+const VERSIONS_LOCK = ReentrantLock()
+"Versions recorded with every run. Returns a new dictionary: runs on other threads ask at the same time."
 function versions()
-    isempty(VERSIONS) || return VERSIONS
-    VERSIONS["julia"] = string(VERSION)
-    VERSIONS["os"] = string(Sys.KERNEL, " ", Sys.MACHINE)
-    VERSIONS["OpenDynamics"] = string(pkgversion(@__MODULE__))
-    VERSIONS["OrdinaryDiffEqTsit5"] = string(pkgversion(OrdinaryDiffEqTsit5))
-    return VERSIONS
+    list = lock(VERSIONS_LOCK) do
+        VERSIONS[] === nothing && (VERSIONS[] = Pair{String,Any}["julia" => string(VERSION), "os" => string(Sys.KERNEL, " ", Sys.MACHINE),
+            "OpenDynamics" => string(pkgversion(@__MODULE__)), "OrdinaryDiffEqTsit5" => string(pkgversion(OrdinaryDiffEqTsit5))])
+        VERSIONS[]
+    end
+    return Dict{String,Any}(list)
 end
 
 # ---------------------------------------------------------------- energy ledger

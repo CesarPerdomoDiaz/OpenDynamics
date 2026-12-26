@@ -119,7 +119,7 @@ function run(params)
         m = readmodel(params)
         emit(Dict("event" => "phase", "runId" => id, "phase" => "compiling"))
         started = Ref(false)
-        OD.prepare(m)
+        OD.prepare(m, what -> emit(Dict("event" => "phase", "runId" => id, "phase" => what)))
         r = Base.invokelatest() do
             if get(m.experiment, "mode", "dynamic") == "dispatch"
                 simulate(m; cancel=flag)

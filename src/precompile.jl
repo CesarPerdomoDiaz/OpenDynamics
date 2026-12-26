@@ -46,5 +46,5 @@ end
     end
     empty!(PROGRAMS)
     empty!(PROGRAM_ORDER)
-    empty!(VERSIONS)
+    VERSIONS[] = nothing
 end

@@ -78,19 +78,19 @@
   "formatVersion": 2,
   "id": "reversible-drive",
   "layout": {
-    "bat": { "x": 300, "y": 230 },
+    "bat": { "x": 350, "y": 230 },
     "bus": {
-      "w": 560,
+      "w": 680,
       "x": 60,
       "y": 140
     },
     "drive": { "x": 80, "y": 230 },
-    "ems": { "x": 480, "y": 230 },
+    "ems": { "x": 570, "y": 230 },
     "iref": { "x": -120, "y": 230 },
-    "mech": { "x": 700, "y": 230 },
-    "power": { "x": 700, "y": 340 },
+    "mech": { "x": 840, "y": 230 },
+    "power": { "x": 840, "y": 340 },
     "shaft": { "x": -120, "y": 330 },
-    "volt": { "x": 700, "y": 110 }
+    "volt": { "x": 840, "y": 110 }
   },
   "name": "Reversible drive",
   "wires": {

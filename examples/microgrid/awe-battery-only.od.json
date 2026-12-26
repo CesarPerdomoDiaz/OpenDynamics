@@ -67,16 +67,16 @@
   "formatVersion": 2,
   "id": "awe-battery-only",
   "layout": {
-    "bat": { "x": 440, "y": 230 },
+    "bat": { "x": 520, "y": 230 },
     "bus": {
-      "w": 720,
+      "w": 880,
       "x": 60,
       "y": 140
     },
-    "ems": { "x": 620, "y": 230 },
-    "load": { "x": 260, "y": 230 },
-    "power": { "x": 860, "y": 340 },
-    "volt": { "x": 860, "y": 110 },
+    "ems": { "x": 740, "y": 230 },
+    "load": { "x": 300, "y": 230 },
+    "power": { "x": 1030, "y": 340 },
+    "volt": { "x": 1030, "y": 110 },
     "wind": { "x": 80, "y": 230 }
   },
   "name": "Wind cycle, battery only",

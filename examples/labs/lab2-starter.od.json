@@ -55,16 +55,16 @@
   "formatVersion": 2,
   "id": "lab2-starter",
   "layout": {
-    "bat": { "x": 260, "y": 230 },
+    "bat": { "x": 300, "y": 230 },
     "bus": {
-      "w": 560,
+      "w": 680,
       "x": 60,
       "y": 140
     },
-    "ems": { "x": 440, "y": 230 },
+    "ems": { "x": 520, "y": 230 },
     "load": { "x": 80, "y": 230 },
-    "power": { "x": 700, "y": 340 },
-    "volt": { "x": 700, "y": 110 }
+    "power": { "x": 840, "y": 340 },
+    "volt": { "x": 840, "y": 110 }
   },
   "name": "Lab 2 starter: battery-only DC bus",
   "wires": {

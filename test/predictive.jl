@@ -53,7 +53,7 @@ end
     r = simulate(twoslots(; timelimit=0.001))
     @test r.status === :success
     @test r.meta["solves"]["failed"] + count(==("optimal"), r.meta["solves"]["statuses"]) >= 1
-    r.meta["solves"]["failed"] > 0 && @test any(e -> e.kind == "fallback", r.events)
+    @test r.meta["solves"]["failed"] == 0 || any(e -> e.kind == "fallback", r.events)      # depends on this machine's speed
 end
 
 @testset "predictive supervision in the dynamic model" begin

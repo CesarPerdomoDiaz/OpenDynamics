@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addBlock, connect, connectionProblem, copyItems, emptyDoc, formatNumber, graphAt, groupItems, mathKey, moveBlocks, parseMatrix, parseVector, pasteItems, removeItems, setParam } from './doc'
-import { divergence, route, shapeOf } from './route'
+import { detour, divergence, route, shapeOf } from './route'
 import type { BlockType, Doc, PortDef, Terminals } from './types'
 
 const p = (name: string, kind: PortDef['kind'] = 'signal'): PortDef => ({ name, label: name, kind, width: 1, unit: '', probe: false, optional: false, doc: '' })
@@ -86,5 +86,30 @@ describe('routing', () => {
       const s = shapeOf('rect', 'block', { inputs: Array.from({ length: n }, (_, i) => p('u' + i)), outputs: [p('y')] })
       Object.values(s.spots).forEach((q) => { expect(q.y % 10).toBe(0); expect(q.y).toBeGreaterThan(0); expect(q.y).toBeLessThan(s.h) })
     }
+  })
+})
+
+describe('routing around blocks', () => {
+  const inside = (pts: { x: number; y: number }[], r: { x: number; y: number; w: number; h: number }) => pts.slice(1).some((q, i) => {
+    const p = pts[i]
+    return Math.max(p.x, q.x) > r.x && Math.min(p.x, q.x) < r.x + r.w && Math.max(p.y, q.y) > r.y && Math.min(p.y, q.y) < r.y + r.h
+  })
+  const wall = { x: 100, y: -40, w: 60, h: 100 }
+  it('goes round a block in the way, with square corners', () => {
+    const pts = detour({ x: 0, y: 0, side: 'right' }, { x: 300, y: 0, side: 'left' }, [wall], [], 'a')!
+    expect(inside(pts, wall)).toBe(false)
+    expect(pts[0]).toMatchObject({ x: 0, y: 0 }); expect(pts.at(-1)).toMatchObject({ x: 300, y: 0 })
+    for (let i = 1; i < pts.length; i++) expect(pts[i].x === pts[i - 1].x || pts[i].y === pts[i - 1].y).toBe(true)
+  })
+  it('keeps off a wire that carries another signal', () => {
+    const first = detour({ x: 0, y: 0, side: 'right' }, { x: 300, y: 0, side: 'left' }, [wall], [], 'a')!
+    const run = first.slice(1).map((q, i) => [first[i], q]).filter(([p, q]) => p.y === q.y).sort((s, t) => Math.abs(t[1].x - t[0].x) - Math.abs(s[1].x - s[0].x))[0]
+    const used = [{ h: true, c: run[0].y, lo: Math.min(run[0].x, run[1].x), hi: Math.max(run[0].x, run[1].x), key: 'a' }]
+    const second = detour({ x: 0, y: 20, side: 'right' }, { x: 300, y: 20, side: 'left' }, [wall], used, 'b')!
+    expect(second.slice(1).some((q, i) => q.y === run[0].y && second[i].y === run[0].y)).toBe(false)
+  })
+  it('gives up instead of searching a crowd', () => {
+    const crowd = Array.from({ length: 60 }, (_, i) => ({ x: 20 + (i % 10) * 25, y: -100 + Math.floor(i / 10) * 25, w: 20, h: 20 }))
+    expect(detour({ x: 0, y: 0, side: 'right' }, { x: 300, y: 0, side: 'left' }, crowd, [], 'a')).toBe(null)
   })
 })

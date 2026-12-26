@@ -20,7 +20,7 @@
       "name": "Constant load",
       "params": {
         "profile": {
-          "t": [0, 120, 140],
+          "t": [0, 148, 168],
           "v": [1400, 6400, 1400]
         }
       },
@@ -58,7 +58,7 @@
       "version": 1
     }
   },
-  "description": "The supercapacitor starts almost empty and 5 kW of extra load arrives at 120 s for 20 s. Look at the unserved energy and the refused power. Synthetic profile: 30 s at +6 kW, 20 s at −2 kW in every 100 s cycle.",
+  "description": "The supercapacitor starts almost empty and 5 kW of extra load arrives at 148 s for 20 s, while the wind system is reeling in and consumes power itself. Look at the demand not served and the refused power. Synthetic profile: 30 s at +6 kW, 20 s at −2 kW in every 100 s cycle.",
   "experiment": {
     "abstol": 1.0e-9,
     "mode": "dynamic",
@@ -73,17 +73,17 @@
   "formatVersion": 2,
   "id": "awe-constrained",
   "layout": {
-    "bat": { "x": 440, "y": 230 },
+    "bat": { "x": 520, "y": 230 },
     "bus": {
-      "w": 900,
+      "w": 1100,
       "x": 60,
       "y": 140
     },
-    "ems": { "x": 800, "y": 230 },
-    "load": { "x": 260, "y": 230 },
-    "power": { "x": 1040, "y": 340 },
-    "sc": { "x": 620, "y": 230 },
-    "volt": { "x": 1040, "y": 110 },
+    "ems": { "x": 960, "y": 230 },
+    "load": { "x": 300, "y": 230 },
+    "power": { "x": 1250, "y": 340 },
+    "sc": { "x": 740, "y": 230 },
+    "volt": { "x": 1250, "y": 110 },
     "wind": { "x": 80, "y": 230 }
   },
   "name": "Wind cycle, constrained",

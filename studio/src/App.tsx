@@ -35,7 +35,7 @@ function TopBar() {
   const guard = useGuard()
   const file = useRef<HTMLInputElement>(null)
   const errors = s.diagnostics.filter((d) => d.severity === 'error').length
-  const status = s.running ? (s.running.phase === 'compiling' ? 'Compiling…' : `Simulating ${Math.round(s.running.fraction * 100)} %`)
+  const status = s.running ? (s.running.phase === 'compiling' ? 'Compiling…' : s.running.phase !== 'running' ? `${s.running.phase[0].toUpperCase()}${s.running.phase.slice(1)}…` : `Simulating ${Math.round(s.running.fraction * 100)} %`)
     : { connecting: 'Connecting…', starting: 'Engine starting…', lost: 'Engine not reachable', denied: 'Open the address printed by the launcher', ready: '' }[s.engine]
       || (errors ? `${errors} problem${errors > 1 ? 's' : ''}` : (() => { const r = s.runs.find((q) => q.runId === s.current); return r ? (r.status === 'success' ? `Finished in ${formatNumber(r.elapsed, 3)} ms` : r.status === 'infeasible' ? 'Stopped: infeasible' : r.status === 'cancelled' ? 'Cancelled' : 'Failed') : 'Ready' })())
   return (

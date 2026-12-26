@@ -19,13 +19,17 @@ end
 needcontrol() = needpackages("linear analysis tools")
 function analysis end
 
-# Load whatever this model asks for before it is compiled.
-function prepare(m::Model)
-    get(m.experiment, "solver", "") == "rodas5p" && needpackages("stiff solver")
+loaded(what) = all(n -> any(q -> q.name == n, keys(Base.loaded_modules)), OPTIONAL[what])
+
+# Load whatever this model asks for before it is compiled. `notify` is told what is being loaded, since the
+# first time takes seconds.
+function prepare(m::Model, notify=identity)
+    need(what) = (loaded(what) || notify("loading the " * what); needpackages(what))
+    get(m.experiment, "solver", "") == "rodas5p" && need("stiff solver")
     wants(g) = any(b -> (get(b.params, "policy", "") == "predictive") || (b.graph !== nothing && wants(b.graph)), values(g.blocks))
     if wants(m.graph)
-        needpackages("optimiser")
-        WARM[] || (Base.invokelatest(warmplanner); WARM[] = true)
+        need("optimiser")
+        lock(() -> WARM[] || (Base.invokelatest(warmplanner); WARM[] = true), OPTIONAL_LOCK)
     end
     return nothing
 end

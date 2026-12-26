@@ -163,7 +163,7 @@ function RunSettings() {
       <Field label="Name" wide value={doc.name} parse={text} onCommit={(name) => { const s = useStore.getState(); s.commit({ ...s.doc, name }) }} />
       <Field label="Description" wide value={doc.description} parse={text} onCommit={(description) => { const s = useStore.getState(); s.commit({ ...s.doc, description }) }} />
       <h2>Run settings</h2>
-      <div className="field"><label htmlFor="mode">Level of detail</label><select id="mode" data-testid="mode" value={ex.mode ?? 'dynamic'} onChange={(e) => set({ mode: e.target.value })}><option value="dynamic">dynamics</option><option value="dispatch">energy dispatch</option></select></div>
+      <div className="field"><label htmlFor="mode">Level of detail</label><select id="mode" data-testid="mode" value={ex.mode ?? 'dynamic'} onChange={(e) => set({ mode: e.target.value })}><option value="dynamic">dynamics</option><option value="dispatch">dispatch</option></select></div>
       <Field label="Start time" unit="s" value={String(ex.tStart ?? 0)} parse={number() as never} onCommit={(v) => set({ tStart: v })} />
       <Field label="Stop time" unit="s" value={String(ex.tStop)} parse={number() as never} onCommit={(v) => set({ tStop: v })} testId="tstop" />
       {dispatch ? <><Field label="Dispatch interval" unit="s" value={String(ex.dispatchInterval ?? 60)} parse={number(1e-6) as never} onCommit={(v) => set({ dispatchInterval: v })} /><p className="quiet">Energy balances per interval. Bus voltage, converter response and other fast states are not computed; the run lists what was left out.</p></> : <>

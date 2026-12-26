@@ -31,10 +31,10 @@ export function shapeOf(shape: string, role: string, term: Terminals | undefined
     return { w, h, spots }
   }
   if (role === 'device' || role === 'ems') {
-    w = 130
+    w = 160
     const sig = inputs.filter((p) => p.kind === 'signal')
     h = Math.max(80, 20 * (Math.max(sig.length, outputs.length) + 2))
-    inputs.filter((p) => p.kind === 'power').forEach((p) => put(p, 'in', flip ? 'bottom' : 'top', w / 2 - 5, flip ? h : 0))
+    inputs.filter((p) => p.kind === 'power').forEach((p) => put(p, 'in', flip ? 'bottom' : 'top', w / 2, flip ? h : 0))
     const right = !flip
     sig.forEach((p, i) => put(p, 'in', right ? 'left' : 'right', right ? 0 : w, 30 + 20 * i))
     outputs.forEach((p, i) => put(p, 'out', right ? 'right' : 'left', right ? w : 0, 30 + 20 * i))
@@ -124,6 +124,58 @@ const spanned = (boxes: Box[], a: Pt, b: Pt) => {
 const under = (boxes: Box[], a: Pt, b: Pt) => Math.max(a.y, b.y, ...spanned(boxes, a, b).map((r) => r.y + r.h)) + 30
 const over = (boxes: Box[], a: Pt, b: Pt) => Math.min(a.y, b.y, ...spanned(boxes, a, b).map((r) => r.y)) - 30
 
+type Seg = { h: boolean; c: number; lo: number; hi: number; key: string }
+const segments = (pts: Pt[], key: string): Seg[] => pts.slice(1).map((q, i) => { const p = pts[i], h = p.y === q.y; return h ? { h, c: p.y, lo: Math.min(p.x, q.x), hi: Math.max(p.x, q.x), key } : { h, c: p.x, lo: Math.min(p.y, q.y), hi: Math.max(p.y, q.y), key } })
+const hits = (pts: Pt[], boxes: Box[]) => segments(pts, '').some((s) => boxes.some((r) => (s.h ? s.c > r.y && s.c < r.y + r.h && s.hi > r.x && s.lo < r.x + r.w : s.c > r.x && s.c < r.x + r.w && s.hi > r.y && s.lo < r.y + r.h)))
+
+/**
+ * A route around the blocks, used when the plain one would pass under some. Searches the lines that run
+ * along block edges for the path with the least length and fewest bends, and keeps off wires that carry
+ * another signal. Returns null when there is no such path or the neighbourhood is too crowded to search.
+ */
+export function detour(a: Pt & { side: Side }, b: Pt & { side: Side }, all: Box[], used: Seg[], key: string): Pt[] | null {
+  const p = { x: a.x + out[a.side].x * STUB, y: a.y + out[a.side].y * STUB }, q = { x: b.x + out[b.side].x * STUB, y: b.y + out[b.side].y * STUB }
+  const near = { x0: Math.min(p.x, q.x) - 150, x1: Math.max(p.x, q.x) + 150, y0: Math.min(p.y, q.y) - 200, y1: Math.max(p.y, q.y) + 200 }
+  const boxes = all.filter((r) => r.x < near.x1 && r.x + r.w > near.x0 && r.y < near.y1 && r.y + r.h > near.y0)
+  if (boxes.length > 40) return null
+  // the name under a block counts as part of it, except where the wire itself leaves downwards
+  const own = (r: Box) => [a, b].some((e) => e.side === 'bottom' && e.y === r.y + r.h && e.x > r.x && e.x < r.x + r.w)
+  const solid = boxes.map((r) => ({ x: r.x - 5, y: r.y - 5, w: r.w + 10, h: r.h + (own(r) ? 10 : 27) }))
+  const lines = (v: number[]) => [...new Set(v)].sort((x, y) => x - y)
+  const xs = lines([p.x, q.x, ...boxes.flatMap((r) => [r.x - 15, r.x - 25, r.x + r.w + 15, r.x + r.w + 25])]), ys = lines([p.y, q.y, ...boxes.flatMap((r) => [r.y - 15, r.y - 25, r.y + r.h + 30, r.y + r.h + 40, r.y + r.h + 50])])
+  const nx = xs.length, id = (i: number, j: number, h: number) => (j * nx + i) * 2 + h
+  const cost = new Map<number, number>(), from = new Map<number, number>(), heap: [number, number][] = []
+  const push = (c: number, n: number) => { let i = heap.push([c, n]) - 1; while (i) { const k = (i - 1) >> 1; if (heap[k][0] <= heap[i][0]) break; [heap[k], heap[i]] = [heap[i], heap[k]]; i = k } }
+  const pop = () => { const r = heap[0], l = heap.pop()!; if (heap.length) { heap[0] = l; for (let i = 0; ;) { let k = 2 * i + 1; if (k >= heap.length) break; if (k + 1 < heap.length && heap[k + 1][0] < heap[k][0]) k++; if (heap[i][0] <= heap[k][0]) break; [heap[k], heap[i]] = [heap[i], heap[k]]; i = k } } return r }
+  const horizontal = (s: Side) => (s === 'left' || s === 'right' ? 1 : 0)
+  const start = id(xs.indexOf(p.x), ys.indexOf(p.y), horizontal(a.side)), goalI = xs.indexOf(q.x), goalJ = ys.indexOf(q.y)
+  const step = (h: boolean, c: number, lo: number, hi: number) => {
+    if (solid.some((r) => (h ? c > r.y && c < r.y + r.h && hi > r.x && lo < r.x + r.w : c > r.x && c < r.x + r.w && hi > r.y && lo < r.y + r.h))) return Infinity
+    let w = hi - lo
+    for (const u of used) if (u.h === h && u.c === c && u.lo < hi && u.hi > lo) w += u.key === key ? -0.5 * (Math.min(hi, u.hi) - Math.max(lo, u.lo)) : 300
+    return w
+  }
+  cost.set(start, 0); push(0, start)
+  while (heap.length) {
+    const [c, n] = pop()
+    if (c > cost.get(n)!) continue
+    const h = n & 1, i = (n >> 1) % nx, j = Math.floor((n >> 1) / nx)
+    if (i === goalI && j === goalJ) {
+      const pts: Pt[] = [b, q]
+      for (let k: number | undefined = n; k !== undefined; k = from.get(k)) pts.push({ x: xs[(k >> 1) % nx], y: ys[Math.floor((k >> 1) / nx)] })
+      return tidy([...pts, a].reverse())
+    }
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const I = i + di, J = j + dj
+      if (I < 0 || J < 0 || I >= nx || J >= ys.length) continue
+      const nh = di ? 1 : 0, w = step(!!di, di ? ys[j] : xs[i], di ? Math.min(xs[i], xs[I]) : Math.min(ys[j], ys[J]), di ? Math.max(xs[i], xs[I]) : Math.max(ys[j], ys[J]))
+      const t = c + w + (nh !== h ? 25 : 0) + (I === goalI && J === goalJ && nh !== horizontal(b.side) ? 25 : 0), m = id(I, J, nh)
+      if (t < (cost.get(m) ?? Infinity)) { cost.set(m, t); from.set(m, n); push(t, m) }
+    }
+  }
+  return null
+}
+
 function tidy(pts: Pt[]): Pt[] {
   const r: Pt[] = []
   for (const p of pts) {
@@ -172,6 +224,7 @@ export function routeAll(g: Graph, doc: Doc, path: string, shapes: Record<string
   const res: Drawn[] = []
   const bySource = new Map<string, number[]>()
   let lane = 0
+  const used: Seg[] = []
   for (const [id, w] of Object.entries(g.wires)) {
     const sa = shapes[w.from.block], sb = shapes[w.to.block]
     if (!sa || !sb) continue
@@ -190,8 +243,12 @@ export function routeAll(g: Graph, doc: Doc, path: string, shapes: Record<string
     }
     const straightDrop = kind === 'power' && A.x === B.x && (A.side === 'top' || A.side === 'bottom') && A.side !== B.side
     const back = kind === 'signal' && A.side === 'right' && B.x < A.x + 30
-    const pts = straightDrop ? [A, B].map(({ x, y }) => ({ x, y })) : route(A, B, boxes, back ? lane++ % 6 : 0)
+    let pts = straightDrop ? [A, B].map(({ x, y }) => ({ x, y })) : route(A, B, boxes, back ? lane++ % 6 : 0)
     const key = w.from.block + '.' + w.from.port
+    if (kind !== 'power') {
+      if (hits(pts, boxes)) pts = detour(A, B, boxes, used, key) ?? pts
+      used.push(...segments(pts, key))
+    }
     if (kind === 'signal') bySource.set(key, [...(bySource.get(key) ?? []), res.length])
     res.push({ id, pts, dots: [], kind, broken: !pa || !pb })
   }

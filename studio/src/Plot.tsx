@@ -72,7 +72,7 @@ export function TimePlot({ lines, range, onRange, height, title, syncKey = 'od' 
     const ink = css('--ink-2'), grid = css('--grid'), axis = css('--axis')
     const font = '12px "IBM Plex Sans Variable", sans-serif'
     const opts: uPlot.Options = {
-      width, height, legend: { show: false }, padding: [12, 12, 0, 0],
+      width, height, legend: { show: false }, padding: [12, 28, 0, 0],
       cursor: { sync: { key: syncKey, setSeries: false }, drag: { x: true, y: false, setScale: false }, points: { size: 7 }, focus: { prox: -1 } },
       scales: { x: { time: false }, y: { range: (_u, lo, hi) => { if (lo == null || !Number.isFinite(lo)) return [0, 1]; const s = hi - lo, m = Math.max(Math.abs(lo), Math.abs(hi)); if (s <= 1e-9 * Math.max(m, 1e-9)) return [lo - Math.max(0.1 * m, 0.5), hi + Math.max(0.1 * m, 0.5)]; return [lo - 0.06 * s, hi + 0.06 * s] } } },
       axes: [

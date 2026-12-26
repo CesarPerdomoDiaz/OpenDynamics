@@ -60,17 +60,17 @@
   "formatVersion": 2,
   "id": "lab2-solution",
   "layout": {
-    "bat": { "x": 260, "y": 230 },
+    "bat": { "x": 300, "y": 230 },
     "bus": {
-      "w": 720,
+      "w": 880,
       "x": 60,
       "y": 140
     },
-    "ems": { "x": 620, "y": 230 },
+    "ems": { "x": 740, "y": 230 },
     "load": { "x": 80, "y": 230 },
-    "power": { "x": 860, "y": 340 },
-    "sc": { "x": 440, "y": 230 },
-    "volt": { "x": 860, "y": 110 }
+    "power": { "x": 1030, "y": 340 },
+    "sc": { "x": 520, "y": 230 },
+    "volt": { "x": 1030, "y": 110 }
   },
   "name": "Lab 2 solution: hybrid storage",
   "wires": {

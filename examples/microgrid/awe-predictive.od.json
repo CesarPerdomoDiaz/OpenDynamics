@@ -80,17 +80,17 @@
   "formatVersion": 2,
   "id": "awe-predictive",
   "layout": {
-    "bat": { "x": 440, "y": 230 },
+    "bat": { "x": 520, "y": 230 },
     "bus": {
-      "w": 900,
+      "w": 1100,
       "x": 60,
       "y": 140
     },
-    "ems": { "x": 800, "y": 230 },
-    "load": { "x": 260, "y": 230 },
-    "power": { "x": 1040, "y": 340 },
-    "sc": { "x": 620, "y": 230 },
-    "volt": { "x": 1040, "y": 110 },
+    "ems": { "x": 960, "y": 230 },
+    "load": { "x": 300, "y": 230 },
+    "power": { "x": 1250, "y": 340 },
+    "sc": { "x": 740, "y": 230 },
+    "volt": { "x": 1250, "y": 110 },
     "wind": { "x": 80, "y": 230 }
   },
   "name": "Wind cycle, predictive supervision",

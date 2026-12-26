@@ -92,19 +92,19 @@
   "formatVersion": 2,
   "id": "branch-taken-apart",
   "layout": {
-    "bat": { "x": 260, "y": 230 },
-    "branch": { "x": 440, "y": 220 },
+    "bat": { "x": 300, "y": 230 },
+    "branch": { "x": 520, "y": 220 },
     "branch/cell": { "x": 400, "y": 110 },
     "branch/conv": { "x": 160, "y": 100 },
     "branch/dc": { "x": 0, "y": 60 },
     "bus": {
-      "w": 720,
+      "w": 880,
       "x": 60,
       "y": 140
     },
-    "ems": { "x": 640, "y": 230 },
+    "ems": { "x": 760, "y": 230 },
     "load": { "x": 80, "y": 230 },
-    "volt": { "x": 860, "y": 110 }
+    "volt": { "x": 1030, "y": 110 }
   },
   "name": "A storage branch taken apart",
   "wires": {
