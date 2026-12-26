@@ -1,0 +1,582 @@
+{
+ "revision": "41ec965",
+ "measured": {
+  "C01": [
+   {
+    "check": "max |error| over 0–5 s",
+    "id": "C01",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 1.9151091823488287e-10
+   },
+   {
+    "check": "|y(1) − 0.6334752877547574|",
+    "id": "C01",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 1.0349798795772358e-10
+   },
+   {
+    "check": "fixed-step RK4, max |error|",
+    "id": "C01",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 1.697295193281434e-09
+   },
+   {
+    "check": "|RK4 convergence order − 4|",
+    "id": "C01",
+    "limit": 0.35,
+    "pass": true,
+    "value": 0.1813193601873122
+   }
+  ],
+  "C02": [
+   {
+    "check": "|final value − 0.8|",
+    "id": "C02",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 1.111166714196088e-11
+   },
+   {
+    "check": "second run starts at |y|",
+    "id": "C02",
+    "limit": 0.0,
+    "pass": true,
+    "value": 0.0
+   },
+   {
+    "check": "|pole + 5|",
+    "id": "C02",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 7.763567566598795e-12
+   }
+  ],
+  "C03": [
+   {
+    "check": "|x(1) − 0.6513215599|",
+    "id": "C03",
+    "limit": 1e-08,
+    "pass": true,
+    "value": 0.0
+   },
+   {
+    "check": "max |u[k] − 0.9^k|",
+    "id": "C03",
+    "limit": 1e-08,
+    "pass": true,
+    "value": 2.7755575615628914e-16
+   },
+   {
+    "check": "tick count − 11",
+    "id": "C03",
+    "limit": 0.0,
+    "pass": true,
+    "value": 0.0
+   }
+  ],
+  "C04": [
+   {
+    "check": "ticks of 20 ms clock − 51",
+    "id": "C04",
+    "limit": 0.0,
+    "pass": true,
+    "value": 0.0
+   },
+   {
+    "check": "ticks of 50 ms clock − 21",
+    "id": "C04",
+    "limit": 0.0,
+    "pass": true,
+    "value": 0.0
+   },
+   {
+    "check": "shared instants − 11",
+    "id": "C04",
+    "limit": 0.0,
+    "pass": true,
+    "value": 0.0
+   }
+  ],
+  "C05": [
+   {
+    "check": "relative error of ω(20 s) against 40 rad/s",
+    "id": "C05",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 8.020295538813116e-11
+   },
+   {
+    "check": "relative error of i(20 s) against 4 A",
+    "id": "C05",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 1.48119672083169e-09
+   },
+   {
+    "check": "max transient error against exp(At)",
+    "id": "C05",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 1.0403053352092684e-07
+   },
+   {
+    "check": "energy ledger residual",
+    "id": "C05",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 6.5711794699462516e-12
+   }
+  ],
+  "C06": [
+   {
+    "check": "max |u − expected|",
+    "id": "C06",
+    "limit": 0.0,
+    "pass": true,
+    "value": 0.0
+   },
+   {
+    "check": "max |integral|",
+    "id": "C06",
+    "limit": 0.0,
+    "pass": true,
+    "value": 0.0
+   }
+  ],
+  "C07": [
+   {
+    "check": "||G(j1)| − 1/√2|",
+    "id": "C07",
+    "limit": 1e-08,
+    "pass": true,
+    "value": 1.1102230246251565e-16
+   },
+   {
+    "check": "|∠G(j1) + 45°|",
+    "id": "C07",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 0.0
+   },
+   {
+    "check": "max |K − [1, √3]|",
+    "id": "C07",
+    "limit": 1e-10,
+    "pass": true,
+    "value": 1.7763568394002505e-15
+   },
+   {
+    "check": "Riccati residual",
+    "id": "C07",
+    "limit": 1e-10,
+    "pass": true,
+    "value": 1.741316773147055e-15
+   }
+  ],
+  "FIX": [
+   {
+    "check": "models and scripts against recorded traces",
+    "id": "FIX",
+    "limit": 1e-08,
+    "pass": true,
+    "value": 0.0
+   }
+  ],
+  "levels": [
+   {
+    "check": "stored-energy change, dispatch against dynamic, relative to throughput",
+    "id": "levels",
+    "limit": 0.001,
+    "pass": true,
+    "value": 8.367309526057806e-06
+   }
+  ],
+  "M01": [
+   {
+    "check": "energy after charging, error [kWh]",
+    "id": "M01",
+    "limit": 1e-08,
+    "pass": true,
+    "value": 0.0
+   },
+   {
+    "check": "final energy, error [kWh]",
+    "id": "M01",
+    "limit": 1e-08,
+    "pass": true,
+    "value": 0.0
+   },
+   {
+    "check": "total losses, error [kWh]",
+    "id": "M01",
+    "limit": 1e-08,
+    "pass": true,
+    "value": 0.0
+   }
+  ],
+  "M02": [
+   {
+    "check": "energy after resampling, error [kWh]",
+    "id": "M02",
+    "limit": 1e-12,
+    "pass": true,
+    "value": 0.0
+   }
+  ],
+  "M03": [
+   {
+    "check": "net storage change, one load [J]",
+    "id": "M03",
+    "limit": 0.01,
+    "pass": true,
+    "value": 0.0
+   },
+   {
+    "check": "net storage change, duplicated [J]",
+    "id": "M03",
+    "limit": 0.01,
+    "pass": true,
+    "value": 0.0
+   },
+   {
+    "check": "net storage change, split unevenly [J]",
+    "id": "M03",
+    "limit": 0.01,
+    "pass": true,
+    "value": 0.0
+   }
+  ],
+  "M04": [
+   {
+    "check": "import, error [kWh]",
+    "id": "M04",
+    "limit": 1e-09,
+    "pass": true,
+    "value": 0.0
+   },
+   {
+    "check": "unserved, error [kWh]",
+    "id": "M04",
+    "limit": 1e-09,
+    "pass": true,
+    "value": 0.0
+   }
+  ],
+  "M05": [
+   {
+    "check": "bus voltage after 2000.0 W, error [V]",
+    "id": "M05",
+    "limit": 0.0001,
+    "pass": true,
+    "value": 5.684341886080802e-14
+   },
+   {
+    "check": "bus voltage after -2000.0 W, error [V]",
+    "id": "M05",
+    "limit": 0.0001,
+    "pass": true,
+    "value": 0.0
+   }
+  ],
+  "M06": [
+   {
+    "check": "internal voltage, error [V]",
+    "id": "M06",
+    "limit": 1e-09,
+    "pass": true,
+    "value": 1.8474111129762605e-13
+   },
+   {
+    "check": "terminal voltage, error [V]",
+    "id": "M06",
+    "limit": 1e-09,
+    "pass": true,
+    "value": 1.8474111129762605e-13
+   },
+   {
+    "check": "stored energy change, error [J]",
+    "id": "M06",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 9.022187441587448e-10
+   },
+   {
+    "check": "loss, error [J]",
+    "id": "M06",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 0.0
+   },
+   {
+    "check": "delivered, error [J]",
+    "id": "M06",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 4.547473508864641e-12
+   }
+  ],
+  "M07": [
+   {
+    "check": "motoring at 100.0 rad/s, normalised residual",
+    "id": "M07",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 2.093101423486182e-13
+   },
+   {
+    "check": "motoring at -100.0 rad/s, normalised residual",
+    "id": "M07",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 2.093101423486182e-13
+   },
+   {
+    "check": "generating at 100.0 rad/s, normalised residual",
+    "id": "M07",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 2.3232508566407134e-13
+   },
+   {
+    "check": "generating at -100.0 rad/s, normalised residual",
+    "id": "M07",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 2.3232508566407134e-13
+   },
+   {
+    "check": "round-trip efficiency below",
+    "id": "M07",
+    "limit": 0.765,
+    "pass": true,
+    "value": 0.6258223193859088
+   }
+  ],
+  "M08": [
+   {
+    "check": "imports against [1, 0] kW, largest error [W]",
+    "id": "M08",
+    "limit": 0.001,
+    "pass": true,
+    "value": 0.0
+   },
+   {
+    "check": "cost against 1, error",
+    "id": "M08",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 0.0
+   },
+   {
+    "check": "final energy [J]",
+    "id": "M08",
+    "limit": 1.0,
+    "pass": true,
+    "value": 0.0
+   }
+  ],
+  "M09": [
+   {
+    "check": "ledger residual",
+    "id": "M09",
+    "limit": 0.0001,
+    "pass": true,
+    "value": 1.8994550790111634e-13
+   },
+   {
+    "check": "ledger residual, tighter",
+    "id": "M09",
+    "limit": 0.0001,
+    "pass": true,
+    "value": 7.706005562541578e-14
+   },
+   {
+    "check": "bat.irms, relative change under refinement",
+    "id": "M09",
+    "limit": 0.005,
+    "pass": true,
+    "value": 3.287995326370743e-10
+   },
+   {
+    "check": "sc.irms, relative change under refinement",
+    "id": "M09",
+    "limit": 0.005,
+    "pass": true,
+    "value": 4.181385311685713e-10
+   },
+   {
+    "check": "bus.vmin, relative change under refinement",
+    "id": "M09",
+    "limit": 0.005,
+    "pass": true,
+    "value": 4.303567244146075e-10
+   },
+   {
+    "check": "bus.vmax, relative change under refinement",
+    "id": "M09",
+    "limit": 0.005,
+    "pass": true,
+    "value": 7.327131984266128e-10
+   }
+  ],
+  "P01": [
+   {
+    "check": "|v_C(1 s) − 0.6321205588|",
+    "id": "P01",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 2.850264468889918e-11
+   },
+   {
+    "check": "max node current imbalance (A)",
+    "id": "P01",
+    "limit": 1e-12,
+    "pass": true,
+    "value": 0.0
+   },
+   {
+    "check": "max source–loop current imbalance (A)",
+    "id": "P01",
+    "limit": 1e-12,
+    "pass": true,
+    "value": 0.0
+   }
+  ],
+  "P02": [
+   {
+    "check": "stiff response, largest error",
+    "id": "P02",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 1.1725020954145293e-10
+   }
+  ],
+  "X01": [
+   {
+    "check": "120 random networks, largest error",
+    "id": "X01",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 7.392513806364155e-11
+   }
+  ],
+  "X02": [
+   {
+    "check": "wrongly classified random diagrams",
+    "id": "X02",
+    "limit": 0.0,
+    "pass": true,
+    "value": 0.0
+   }
+  ],
+  "X03": [
+   {
+    "check": "relay: largest error of 5,000 switch times [s]",
+    "id": "X03",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 3.645945980679244e-07
+   }
+  ],
+  "X04": [
+   {
+    "check": "error at the tightest tolerance",
+    "id": "X04",
+    "limit": 1e-09,
+    "pass": true,
+    "value": 2.2015722578316854e-12
+   }
+  ],
+  "X05": [
+   {
+    "check": "RK4 order differs from 4 by",
+    "id": "X05",
+    "limit": 0.2,
+    "pass": true,
+    "value": 0.0904100485456043
+   }
+  ],
+  "X06": [
+   {
+    "check": "end time differs from the stop time by [s]",
+    "id": "X06",
+    "limit": 0.0,
+    "pass": true,
+    "value": 0.0
+   },
+   {
+    "check": "final state against the triangle wave",
+    "id": "X06",
+    "limit": 1e-09,
+    "pass": true,
+    "value": 5.359089838563591e-10
+   }
+  ]
+ },
+ "browser": [
+  {
+   "file": "first-loop",
+   "title": "G01, C01, C02: build the first loop on a blank canvas, compare gains, save, reopen and replay",
+   "pass": true
+  },
+  {
+   "file": "microgrid",
+   "title": "Lab 2: add, assign and remove a storage branch, and compare the runs",
+   "pass": true
+  },
+  {
+   "file": "microgrid",
+   "title": "Energy dispatch and the wind cycle open, run and draw",
+   "pass": true
+  },
+  {
+   "file": "recovery",
+   "title": "G02: invalid models are explained at the block and do not run",
+   "pass": true
+  },
+  {
+   "file": "recovery",
+   "title": "G03: cancelling a run keeps the earlier one, and only the newest result is shown",
+   "pass": true
+  },
+  {
+   "file": "recovery",
+   "title": "G03: an engine crash loses no work and the next run succeeds",
+   "pass": true
+  },
+  {
+   "file": "recovery",
+   "title": "G03: saving never destroys the last good file",
+   "pass": true
+  },
+  {
+   "file": "structure",
+   "title": "G03: grouping blocks into a subsystem keeps the response",
+   "pass": true
+  },
+  {
+   "file": "structure",
+   "title": "G03: a model that needs an extension says so, and works once it is installed",
+   "pass": true
+  },
+  {
+   "file": "structure",
+   "title": "C05, C07: linear analysis of the first loop",
+   "pass": true
+  },
+  {
+   "file": "wiring",
+   "title": "a wire survives the diagram being redrawn at any moment of the drag",
+   "pass": true
+  },
+  {
+   "file": "wiring",
+   "title": "fast wiring without pauses keeps every connection",
+   "pass": true
+  }
+ ],
+ "cleanInstall": []
+}
