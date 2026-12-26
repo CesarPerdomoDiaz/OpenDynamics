@@ -22,6 +22,39 @@ Problems appear on the block concerned and in the **Problems** tab before you ru
 - Changing a parameter or moving a block never rebuilds the model. Adding a block or a wire does, which takes a fraction of a second.
 - **Signals** plots any signal in the model. **Equations** shows the equations that were solved. **Energy** balances every flow and store.
 
+## State what the model must do
+
+A run that finishes says nothing about whether the model is right. In the **Checks** tab you write down demands, such as "the current never exceeds 14 A" or "the speed settles within 3 s", and press **Run the checks**.
+
+| Result | Meaning |
+|---|---|
+| Passed | The demand is met by more than the numerical uncertainty, in every variation |
+| Failed | It is broken by more than the uncertainty |
+| Cannot be decided | The margin is smaller than the uncertainty. Tighten the tolerances, or question a design that depends on it |
+| Not judged | A signal is missing, the run stopped early, or the time window lies outside the run |
+
+Each check is run twice, the second time with a hundredth of the tolerance, and also looks between plot samples. The uncertainty covers the numerical solution only. It does not say how well the equations describe a real machine.
+
+- **Variations** repeat all checks with other parameter values: every combination of the extremes for up to five parameters, plus random samples if you ask for them.
+- **Show on a plot** runs the worst case. **What moves it?** lists the parameters that change the value most, and which way helps.
+- **Try mistakes** reverses signs, drops limits and slips units in a copy of your model, one at a time, and lists the mistakes your checks do not notice.
+- Checks are saved with the model.
+
+**Explore** varies one value and draws each check as a curve, or two values and shows where every check passes. **Search for values** looks for settings that pass everything and make one check as small as possible. It then judges them again on variations it has not seen. Nothing changes in your diagram until you apply the result.
+
+## Work with an agent
+
+*Agent › Invite an agent* lets an AI agent on your computer read the diagram you have open. It works with any program that supports MCP, the Model Context Protocol. The dialog shows the setting to add.
+
+- The agent proposes changes and cannot make them. A proposal shows on the diagram, with your checks before and after.
+- You accept all of it, part of it, or none, and can leave a note. Accepting is one step for `Ctrl Z`.
+- If you changed something else in the meantime, both changes are kept. If you both changed the same thing, you are told and nothing is overwritten.
+- A proposal that changes your checks is marked as such and judged by your original ones.
+
+OpenDynamics itself sends nothing over the network. The agent program may send what it reads to its own provider, so check its terms before sharing confidential models.
+
+Agents can also work on files alone, without the editor. [AGENTS.md](AGENTS.md) is written for them.
+
 ## Settings that change results
 
 | Setting | Meaning |
@@ -73,8 +106,21 @@ r = simulate(m)
 r["plant.y"][end]        # 0.8
 ```
 
+The other commands work the same way. `opendynamics help` lists them all.
+
+```powershell
+.\opendynamics.cmd verify examples\control\motor-speed.od.json
+```
+
+```powershell
+.\opendynamics.cmd sweep examples\control\motor-speed.od.json --over pi.Kp=0.2,0.3,0.5
+```
+
+Add `--json` for results that a script can read. The exit status is 0 when all checks pass, 3 when one fails and 4 when one cannot be judged. To judge a folder of student models against one set of requirements, see the [key of Lab 3](labs/LAB3-KEY.md#checking-a-whole-class).
+
 ## What it does not do
 
 - No code generation for hardware, no variable-structure or multi-physics modelling beyond the electrical and microgrid blocks, and no import of Simulink files.
 - Converters are averaged: no switching ripple.
-- Results are checked against exact solutions and other solvers, not against measurements.
+- Results are checked against exact solutions and other solvers, not against measurements. The one exception is the PV module model, which is compared with a published data sheet.
+- The transport delay of a continuous model is an approximation. The discrete delay is exact.

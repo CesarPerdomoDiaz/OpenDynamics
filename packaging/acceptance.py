@@ -10,7 +10,9 @@ CASES = [
     ("C07", "Bode, LQR, uncontrollable case", None, ""), ("P01", "RC circuit", None, ""), ("P02", "Stiff solver", None, ""), ("M01", "Store efficiencies", None, ""), ("M02", "Cumulative meter readings", None, ""), ("M03", "Lossless wind cycle", None, ""),
     ("M04", "Shortage: import cap and unserved energy", None, ""), ("M05", "Bus energy", None, ""), ("M06", "Supercapacitor cell", None, ""), ("M07", "Reversible drive, both directions", None, ""), ("M08", "Two-slot optimal dispatch", None, ""),
     ("M09", "Ten dynamic cycles under refinement", None, ""), ("levels", "Dispatch and dynamic models agree where both apply", None, ""), ("X01", "Random linear networks", None, ""), ("X02", "Random direct loops are found", None, ""), ("X03", "5,000 switches", None, ""),
-    ("X04", "Error follows the tolerance", None, ""), ("X05", "Order of the fixed-step solver", None, ""), ("X06", "Runs end exactly at the stop time", None, ""), ("FIX", "Checked-in fixtures and exported scripts", None, "")]
+    ("X04", "Error follows the tolerance", None, ""), ("X05", "Order of the fixed-step solver", None, ""), ("X06", "Runs end exactly at the stop time", None, ""), ("FIX", "Checked-in fixtures and exported scripts", None, ""),
+    ("V01", "Checks measure what the solution does between plot samples", None, ""), ("V02", "The stated uncertainty covers the true error", None, ""), ("V04", "Stability and margins, continuous and sampled", None, ""), ("V05", "Worst case over variations", None, ""), ("V06", "Which parameter moves a value", None, ""), ("V07", "Tuning finds a known optimum", None, ""),
+    ("A04", "Automatic layout of 60 random diagrams and all examples", None, ""), ("B01", "Switches and comparisons", None, ""), ("B02", "Tables, steps and rate limits", None, ""), ("B03", "Delays", None, ""), ("B04", "Cart and pole", None, ""), ("B05", "Permanent-magnet machine", None, ""), ("B06", "PV module, against its published data sheet", None, "")]
 SUITES = {"engine": ("engine.txt", "julia --project=. test/runtests.jl"), "predictive": ("predictive.txt", "julia --project=bridge test/runtests.jl predictive stiff"), "extended": ("extended.txt", "julia --project=. test/runtests.jl extended")}
 def num(x): return "0" if x == 0 else f"{x:.3g}"
 rec = {}
@@ -26,7 +28,7 @@ for f in EV.glob("*.json"):
     if isinstance(d, dict) and "suites" in d and f.stem != "e2e": walk(d, f.stem)
 rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 L = ["# Acceptance matrix", "", f"Written by `packaging/acceptance.py` from the last test runs. The report was written at revision {rev}; [STATUS.md](../STATUS.md) says at which revision each suite ran. Requirements are those of section 8 of the [development plan](DEVELOPMENT_PLAN.md). Raw values are in [validation/evidence.json](validation/evidence.json).", "",
-     "All cases are synthetic. They show that the software solves the stated equations, not that a model matches a real machine.", "", "## Suites", "", "| Suite | Command | Result |", "|---|---|---|"]
+     "Except for the PV module (B06), all cases are synthetic. They show that the software solves the stated equations, not that a model matches a real machine.", "", "## Suites", "", "| Suite | Command | Result |", "|---|---|---|"]
 for n, (log, cmd) in SUITES.items():
     p = ROOT / "build" / log; line = next((x for x in p.read_text(encoding="utf8", errors="replace").splitlines() if x.startswith("OpenDynamics ")), "") if p.exists() else ""
     c = line.split("|")[1].split() if "|" in line else []
@@ -42,11 +44,13 @@ for i, what, gui, _ in CASES:
     rows += [("browser: " + b["title"].split(": ", 1)[-1], "", "", b["pass"]) for b in browser if gui and gui in b["title"].split(":")[0]]
     if not rows: L.append(f"| {i} | {what} | | | | not run |")
     for k, (c, v, lim, ok) in enumerate(rows): L.append(f"| {i if k == 0 else ''} | {what if k == 0 else ''} | {c.replace('|', '¦')} | {v} | {lim} | {'pass' if ok else '**FAIL**'} |")
+mc = EV / "mcp.json"; mcp = json.loads(mc.read_text(encoding="utf8")) if mc.exists() else []
+L += ["", "## Agents", "", "The official Model Context Protocol client for JavaScript, connected to a real server process.", "", "| Check | Detail | |", "|---|---|---|"] + ([f"| {q['name']} | {q['detail'][:80].replace('|', '¦')} | {'pass' if q['pass'] else '**FAIL**'} |" for q in mcp] or ["| | | not run |"])
 L += ["", "Checks of exact counts, messages and files (ticks, diagnostic codes, migration, atomic save) have no single number. They are part of the suites above.", "", "## Clean install", "", "An empty user profile, a folder name with spaces and accents, no Julia, Node or Git on the path, and all outside addresses blocked by a dead proxy.", "", "| Check | Detail | |", "|---|---|---|"]
 L += [f"| {q['name']} | {q['detail'].splitlines()[0][:90].replace('|', '¦') if q['detail'] else ''} | {'pass' if q['pass'] else '**FAIL**'} |" for q in pack] or ["| | | not run |"]
 L += ["", "## Platforms", "", "| Platform | Status |", "|---|---|", "| Windows 11, x86-64 | Tested as listed above |", "| Linux | **Not tested.** Launcher and packaging script are written. The one Linux environment on the test computer belongs to other work and was left alone |", "| macOS | **Not tested.** |", ""]
 (ROOT / "docs" / "validation").mkdir(exist_ok=True)
-(ROOT / "docs" / "validation" / "evidence.json").write_text(json.dumps({"reportRevision": rev, "measured": rec, "browser": browser, "cleanInstall": pack}, indent=1, ensure_ascii=False), encoding="utf8", newline="\n")
+(ROOT / "docs" / "validation" / "evidence.json").write_text(json.dumps({"reportRevision": rev, "measured": rec, "browser": browser, "agents": mcp, "cleanInstall": pack}, indent=1, ensure_ascii=False), encoding="utf8", newline="\n")
 (ROOT / "docs" / "ACCEPTANCE.md").write_text("\n".join(L), encoding="utf8", newline="\n")
 bad = [x for x in L if "FAIL" in x or "not run" in x]
 print(len(L), "lines;", "problems:" if bad else "no failure and nothing missing"); print("\n".join(bad))

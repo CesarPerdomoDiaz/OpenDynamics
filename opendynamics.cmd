@@ -14,12 +14,12 @@ if exist "%~dp0depot\dev\OpenDynamics\bridge\server.jl" (
 for /f "delims=" %%j in ('where julia.exe 2^>nul') do if not defined OD_JULIA set "OD_JULIA=%%j"
 if not defined OD_JULIA for /d %%d in ("%LOCALAPPDATA%\Programs\Julia-1.*") do if exist "%%d\bin\julia.exe" set "OD_JULIA=%%d\bin\julia.exe"
 if not defined OD_JULIA (
-  echo Julia 1.13 or newer was not found. Install it from https://julialang.org/downloads/ and run this again.
+  echo Julia 1.13 or newer was not found. Install it from https://julialang.org/downloads/ and run this again. 1>&2
   exit /b 1
 )
 if not exist "%OD_APP%bridge\.ready" (
-  echo First start: installing the Julia packages. This needs a network connection and several minutes.
-  "%OD_JULIA%" --startup-file=no "--project=%OD_APP%bridge" -e "using Pkg; Pkg.instantiate(); Pkg.precompile()" || exit /b 1
+  echo First start: installing the Julia packages. This needs a network connection and several minutes. 1>&2
+  "%OD_JULIA%" --startup-file=no "--project=%OD_APP%bridge" -e "using Pkg; Pkg.instantiate(); Pkg.precompile()" 1>&2 || exit /b 1
   echo ready> "%OD_APP%bridge\.ready"
 )
 :run
@@ -30,6 +30,6 @@ if "%~1"=="" (
 ) else if /i "%~1"=="studio" (
   "%OD_JULIA%" --startup-file=no "--project=%OD_APP%bridge" "%OD_APP%bridge\server.jl" %2 %3 %4 %5
 ) else (
-  "%OD_JULIA%" --startup-file=no "--project=%OD_APP%bridge" "%OD_APP%bin\opendynamics.jl" %*
+  "%OD_JULIA%" --startup-file=no --threads=auto "--project=%OD_APP%bridge" "%OD_APP%bin\opendynamics.jl" %*
 )
 exit /b %ERRORLEVEL%

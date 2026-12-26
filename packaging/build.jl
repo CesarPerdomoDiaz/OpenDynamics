@@ -22,6 +22,16 @@ for extra in (joinpath("share", "doc"), joinpath("share", "julia", "test"), join
     rm(joinpath(JULIA, extra); recursive=true, force=true)
 end
 
+# Julia ships its standard libraries compiled twice. The second set, with forced bounds checks, serves only package tests.
+let dropped = 0
+    for (r, _, fs) in walkdir(joinpath(JULIA, "share", "julia", "compiled")), f in filter(endswith(".ji"), fs)
+        flags = open(io -> (Base.isvalid_cache_header(io); Base.CacheFlags(Base.parse_cache_header(io, joinpath(r, f))[end])), joinpath(r, f))
+        flags.check_bounds == 1 || continue
+        for q in filter(startswith(first(splitext(f)) * "."), fs); dropped += filesize(joinpath(r, q)); rm(joinpath(r, q)); end
+    end
+    println(round(dropped / 2^20), " MiB of test-only code left out")
+end
+
 step("application")
 for f in readlines(`git -C $ROOT ls-files`)
     startswith(f, "studio/") && !startswith(f, "studio/dist/") && continue          # sources of the editor stay in the repository
@@ -109,4 +119,11 @@ Command line:   opendynamics help
 Labs and help:  depot/dev/OpenDynamics/docs
 """)
 size = sum(filesize(joinpath(r, f)) for (r, _, fs) in walkdir(OUT) for f in fs)
+step("archive")
+# tar is part of Windows 10 and later, macOS and Linux; it writes zip files on the first two
+const ARCHIVE = OUT * (Sys.iswindows() ? ".zip" : ".tar.gz")
+rm(ARCHIVE; force=true)
+Sys.iswindows() ? run(`$(joinpath(ENV["SystemRoot"], "System32", "tar.exe")) -a -c -f $ARCHIVE -C $(dirname(OUT)) $(basename(OUT))`) : run(`tar -czf $ARCHIVE -C $(dirname(OUT)) $(basename(OUT))`)
+write(ARCHIVE * ".sha256", bytes2hex(open(sha256, ARCHIVE)), "  ", basename(ARCHIVE), "\n")
+println(basename(ARCHIVE), ": ", round(filesize(ARCHIVE) / 2^20), " MiB to download")
 println("\n", OUT, "\n", round(size / 2^20), " MiB, ", length(rows), " third-party parts, licence not found for: ", join([r[2] for r in rows if r[4] == "NOT FOUND"], ", "))

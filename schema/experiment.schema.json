@@ -1,0 +1,442 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "What a model must do. Stored in a model under \"checks\" or in a file ending in .od-exp.json. Written by schema/build.jl.",
+  "properties": {
+    "checks": {
+      "items": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "description": "The signal never exceeds `limit`.",
+            "properties": {
+              "from": { "type": "number" },
+              "id": { "type": "string" },
+              "kind": { "const": "maximum" },
+              "limit": { "type": "number" },
+              "signal": { "description": "block.port, or a formula of signals", "type": "string" },
+              "title": { "type": "string" },
+              "to": { "type": "number" },
+              "unit": { "type": "string" },
+              "where": { "description": "names used in a formula, each standing for a signal", "type": "object" }
+            },
+            "required": ["kind", "signal", "limit"],
+            "title": "maximum",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "The signal never falls below `limit`.",
+            "properties": {
+              "from": { "type": "number" },
+              "id": { "type": "string" },
+              "kind": { "const": "minimum" },
+              "limit": { "type": "number" },
+              "signal": { "description": "block.port, or a formula of signals", "type": "string" },
+              "title": { "type": "string" },
+              "to": { "type": "number" },
+              "unit": { "type": "string" },
+              "where": { "description": "names used in a formula, each standing for a signal", "type": "object" }
+            },
+            "required": ["kind", "signal", "limit"],
+            "title": "minimum",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "The absolute value of the signal never exceeds `limit`.",
+            "properties": {
+              "from": { "type": "number" },
+              "id": { "type": "string" },
+              "kind": { "const": "magnitude" },
+              "limit": { "type": "number" },
+              "signal": { "description": "block.port, or a formula of signals", "type": "string" },
+              "title": { "type": "string" },
+              "to": { "type": "number" },
+              "unit": { "type": "string" },
+              "where": { "description": "names used in a formula, each standing for a signal", "type": "object" }
+            },
+            "required": ["kind", "signal", "limit"],
+            "title": "magnitude",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "The signal stays between `lower` and `upper`.",
+            "properties": {
+              "from": { "type": "number" },
+              "id": { "type": "string" },
+              "kind": { "const": "between" },
+              "lower": { "type": "number" },
+              "signal": { "description": "block.port, or a formula of signals", "type": "string" },
+              "title": { "type": "string" },
+              "to": { "type": "number" },
+              "unit": { "type": "string" },
+              "upper": { "type": "number" },
+              "where": { "description": "names used in a formula, each standing for a signal", "type": "object" }
+            },
+            "required": ["kind", "signal", "lower", "upper"],
+            "title": "between",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "The signal reaches `limit` or more at least once.",
+            "properties": {
+              "from": { "type": "number" },
+              "id": { "type": "string" },
+              "kind": { "const": "reach" },
+              "limit": { "type": "number" },
+              "signal": { "description": "block.port, or a formula of signals", "type": "string" },
+              "title": { "type": "string" },
+              "to": { "type": "number" },
+              "unit": { "type": "string" },
+              "where": { "description": "names used in a formula, each standing for a signal", "type": "object" }
+            },
+            "required": ["kind", "signal", "limit"],
+            "title": "reach",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "At the end of the window the signal is `target` ± `tolerance`.",
+            "properties": {
+              "from": { "type": "number" },
+              "id": { "type": "string" },
+              "kind": { "const": "final" },
+              "signal": { "description": "block.port, or a formula of signals", "type": "string" },
+              "target": { "type": "number" },
+              "title": { "type": "string" },
+              "to": { "type": "number" },
+              "tolerance": { "type": "number" },
+              "unit": { "type": "string" },
+              "where": { "description": "names used in a formula, each standing for a signal", "type": "object" }
+            },
+            "required": ["kind", "signal", "target", "tolerance"],
+            "title": "final",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Within `limit` seconds of `from` the signal enters `target` ± `tolerance` and stays there to the end of the window.",
+            "properties": {
+              "from": { "type": "number" },
+              "id": { "type": "string" },
+              "kind": { "const": "settling" },
+              "limit": { "type": "number" },
+              "signal": { "description": "block.port, or a formula of signals", "type": "string" },
+              "target": { "type": "number" },
+              "title": { "type": "string" },
+              "to": { "type": "number" },
+              "tolerance": { "type": "number" },
+              "unit": { "type": "string" },
+              "where": { "description": "names used in a formula, each standing for a signal", "type": "object" }
+            },
+            "required": ["kind", "signal", "target", "tolerance", "limit"],
+            "title": "settling",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "The signal passes `target` by at most `limit` percent of the change from its value at `from` to `target`.",
+            "properties": {
+              "from": { "type": "number" },
+              "id": { "type": "string" },
+              "kind": { "const": "overshoot" },
+              "limit": { "type": "number" },
+              "signal": { "description": "block.port, or a formula of signals", "type": "string" },
+              "target": { "type": "number" },
+              "title": { "type": "string" },
+              "to": { "type": "number" },
+              "unit": { "type": "string" },
+              "where": { "description": "names used in a formula, each standing for a signal", "type": "object" }
+            },
+            "required": ["kind", "signal", "target", "limit"],
+            "title": "overshoot",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "The signal goes from 10 % to 90 % of the way to `target` within `limit` seconds.",
+            "properties": {
+              "from": { "type": "number" },
+              "id": { "type": "string" },
+              "kind": { "const": "rise" },
+              "limit": { "type": "number" },
+              "signal": { "description": "block.port, or a formula of signals", "type": "string" },
+              "target": { "type": "number" },
+              "title": { "type": "string" },
+              "to": { "type": "number" },
+              "unit": { "type": "string" },
+              "where": { "description": "names used in a formula, each standing for a signal", "type": "object" }
+            },
+            "required": ["kind", "signal", "target", "limit"],
+            "title": "rise",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "The root mean square over the window is at most `limit`, or between `lower` and `upper`.",
+            "properties": {
+              "from": { "type": "number" },
+              "id": { "type": "string" },
+              "kind": { "const": "rms" },
+              "limit": { "type": "number" },
+              "lower": { "type": "number" },
+              "signal": { "description": "block.port, or a formula of signals", "type": "string" },
+              "title": { "type": "string" },
+              "to": { "type": "number" },
+              "unit": { "type": "string" },
+              "upper": { "type": "number" },
+              "where": { "description": "names used in a formula, each standing for a signal", "type": "object" }
+            },
+            "required": ["kind", "signal"],
+            "title": "rms",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "The time average over the window is at most `limit`, or between `lower` and `upper`.",
+            "properties": {
+              "from": { "type": "number" },
+              "id": { "type": "string" },
+              "kind": { "const": "mean" },
+              "limit": { "type": "number" },
+              "lower": { "type": "number" },
+              "signal": { "description": "block.port, or a formula of signals", "type": "string" },
+              "title": { "type": "string" },
+              "to": { "type": "number" },
+              "unit": { "type": "string" },
+              "upper": { "type": "number" },
+              "where": { "description": "names used in a formula, each standing for a signal", "type": "object" }
+            },
+            "required": ["kind", "signal"],
+            "title": "mean",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "The time integral over the window is at most `limit`, or between `lower` and `upper`.",
+            "properties": {
+              "from": { "type": "number" },
+              "id": { "type": "string" },
+              "kind": { "const": "integral" },
+              "limit": { "type": "number" },
+              "lower": { "type": "number" },
+              "signal": { "description": "block.port, or a formula of signals", "type": "string" },
+              "title": { "type": "string" },
+              "to": { "type": "number" },
+              "unit": { "type": "string" },
+              "upper": { "type": "number" },
+              "where": { "description": "names used in a formula, each standing for a signal", "type": "object" }
+            },
+            "required": ["kind", "signal"],
+            "title": "integral",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "The signal never differs from the recorded trace `data` ({\"t\": [...], \"v\": [...]}) by more than `limit`.",
+            "properties": {
+              "data": {
+                "properties": {
+                  "t": {
+                    "items": { "type": "number" },
+                    "type": "array"
+                  },
+                  "v": {
+                    "items": { "type": "number" },
+                    "type": "array"
+                  }
+                },
+                "required": ["t", "v"],
+                "type": "object"
+              },
+              "from": { "type": "number" },
+              "id": { "type": "string" },
+              "kind": { "const": "reference" },
+              "limit": { "type": "number" },
+              "signal": { "description": "block.port, or a formula of signals", "type": "string" },
+              "title": { "type": "string" },
+              "to": { "type": "number" },
+              "unit": { "type": "string" },
+              "where": { "description": "names used in a formula, each standing for a signal", "type": "object" }
+            },
+            "required": ["kind", "signal", "data", "limit"],
+            "title": "reference",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "An entry of the energy balance over the whole run: `unserved`, `curtailed`, `loss`, `input`, `served`, `export`, `storedChange`, or `block.stored` for one store. Units of energy, for example kWh.",
+            "properties": {
+              "from": { "type": "number" },
+              "id": { "type": "string" },
+              "kind": { "const": "energy" },
+              "limit": { "type": "number" },
+              "lower": { "type": "number" },
+              "quantity": { "type": "string" },
+              "title": { "type": "string" },
+              "to": { "type": "number" },
+              "unit": { "type": "string" },
+              "upper": { "type": "number" },
+              "where": { "description": "names used in a formula, each standing for a signal", "type": "object" }
+            },
+            "required": ["kind", "quantity"],
+            "title": "energy",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "The part of the energy that the balance cannot account for, relative to all energy handled, is at most `limit` (1e-6 unless stated).",
+            "properties": {
+              "from": { "type": "number" },
+              "id": { "type": "string" },
+              "kind": { "const": "energy_balance" },
+              "limit": { "type": "number" },
+              "title": { "type": "string" },
+              "to": { "type": "number" },
+              "unit": { "type": "string" },
+              "where": { "description": "names used in a formula, each standing for a signal", "type": "object" }
+            },
+            "required": ["kind"],
+            "title": "energy_balance",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "At most `limit` events happen whose block or text contains `match`.",
+            "properties": {
+              "from": { "type": "number" },
+              "id": { "type": "string" },
+              "kind": { "const": "events" },
+              "limit": { "type": "number" },
+              "match": { "type": "string" },
+              "title": { "type": "string" },
+              "to": { "type": "number" },
+              "unit": { "type": "string" },
+              "where": { "description": "names used in a formula, each standing for a signal", "type": "object" }
+            },
+            "required": ["kind", "limit"],
+            "title": "events",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Small disturbances die out at the operating point `at` (\"steady\", \"initial\" or a time; the end of the run unless stated). Continuous models: every pole lies left of −`limit`. Sampled models: every multiplier over one full clock cycle is below 1 − `limit`.",
+            "properties": {
+              "at": { "description": "\"steady\", \"initial\" or a time in seconds" },
+              "from": { "type": "number" },
+              "id": { "type": "string" },
+              "kind": { "const": "stable" },
+              "limit": { "type": "number" },
+              "title": { "type": "string" },
+              "to": { "type": "number" },
+              "unit": { "type": "string" },
+              "where": { "description": "names used in a formula, each standing for a signal", "type": "object" }
+            },
+            "required": ["kind"],
+            "title": "stable",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "The loop opened at this signal has a phase margin of at least `limit` degrees. Continuous models only.",
+            "properties": {
+              "at": { "description": "\"steady\", \"initial\" or a time in seconds" },
+              "from": { "type": "number" },
+              "id": { "type": "string" },
+              "kind": { "const": "phase_margin" },
+              "limit": { "type": "number" },
+              "signal": { "description": "block.port, or a formula of signals", "type": "string" },
+              "title": { "type": "string" },
+              "to": { "type": "number" },
+              "unit": { "type": "string" },
+              "where": { "description": "names used in a formula, each standing for a signal", "type": "object" }
+            },
+            "required": ["kind", "signal", "limit"],
+            "title": "phase_margin",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "The loop opened at this signal has a gain margin of at least `limit` dB. Continuous models only.",
+            "properties": {
+              "at": { "description": "\"steady\", \"initial\" or a time in seconds" },
+              "from": { "type": "number" },
+              "id": { "type": "string" },
+              "kind": { "const": "gain_margin" },
+              "limit": { "type": "number" },
+              "signal": { "description": "block.port, or a formula of signals", "type": "string" },
+              "title": { "type": "string" },
+              "to": { "type": "number" },
+              "unit": { "type": "string" },
+              "where": { "description": "names used in a formula, each standing for a signal", "type": "object" }
+            },
+            "required": ["kind", "signal", "limit"],
+            "title": "gain_margin",
+            "type": "object"
+          }
+        ]
+      },
+      "type": "array"
+    },
+    "corners": { "type": "boolean" },
+    "description": { "type": "string" },
+    "format": { "const": "opendynamics-experiment" },
+    "formatVersion": { "const": 1 },
+    "model": { "type": "string" },
+    "name": { "type": "string" },
+    "objective": {
+      "description": "The check to make best",
+      "properties": {
+        "maximize": { "type": "string" },
+        "minimize": { "type": "string" }
+      },
+      "type": "object"
+    },
+    "protected": { "description": "Fingerprints of blocks that must stay unchanged, written by `opendynamics lock`", "type": "object" },
+    "run": { "description": "Run settings for every scenario", "type": "object" },
+    "samples": { "minimum": 0, "type": "integer" },
+    "scenarios": {
+      "items": {
+        "additionalProperties": false,
+        "description": "One set of conditions",
+        "properties": {
+          "id": { "type": "string" },
+          "run": { "description": "Run settings", "type": "object" },
+          "set": { "description": "Parameter values", "type": "object" },
+          "title": { "type": "string" }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "seed": { "type": "integer" },
+    "tunable": {
+      "additionalProperties": {
+        "items": { "type": "number" },
+        "maxItems": 2,
+        "minItems": 2,
+        "type": "array"
+      },
+      "description": "Parameters that may be changed, with their permitted range",
+      "type": "object"
+    },
+    "vary": {
+      "additionalProperties": {
+        "description": "Range",
+        "properties": {
+          "max": { "type": "number" },
+          "min": { "type": "number" },
+          "relative": { "type": "number" }
+        },
+        "type": "object"
+      },
+      "description": "Parameters that differ from the model, by a fraction or between bounds",
+      "type": "object"
+    }
+  },
+  "title": "OpenDynamics experiment, format 1",
+  "type": "object"
+}

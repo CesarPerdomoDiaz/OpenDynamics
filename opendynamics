@@ -11,8 +11,8 @@ else
   julia=$(command -v julia || true)
   if [ -z "$julia" ]; then echo "Julia 1.13 or newer was not found. Install it from https://julialang.org/downloads/ and run this again." >&2; exit 1; fi
   if [ ! -f "$app/bridge/.ready" ]; then
-    echo "First start: installing the Julia packages. This needs a network connection and several minutes."
-    "$julia" --startup-file=no "--project=$app/bridge" -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
+    echo "First start: installing the Julia packages. This needs a network connection and several minutes." >&2
+    "$julia" --startup-file=no "--project=$app/bridge" -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()' >&2
     echo ready > "$app/bridge/.ready"
   fi
 fi
@@ -20,5 +20,5 @@ unset JULIA_LOAD_PATH JULIA_PROJECT
 case "${1-}" in
   "") exec "$julia" --startup-file=no "--project=$app/bridge" "$app/bridge/server.jl" --autoexit ;;
   studio) shift; exec "$julia" --startup-file=no "--project=$app/bridge" "$app/bridge/server.jl" "$@" ;;
-  *) exec "$julia" --startup-file=no "--project=$app/bridge" "$app/bin/opendynamics.jl" "$@" ;;
+  *) exec "$julia" --startup-file=no --threads=auto "--project=$app/bridge" "$app/bin/opendynamics.jl" "$@" ;;
 esac

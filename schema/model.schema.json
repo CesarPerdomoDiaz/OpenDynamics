@@ -12,6 +12,7 @@
     "description": { "type": "string" },
     "blocks": { "$ref": "#/$defs/blocks" },
     "wires": { "$ref": "#/$defs/wires" },
+    "checks": { "description": "What the model must do, as described in experiment.schema.json.", "type": "object" },
     "layout": {
       "description": "Drawing only, keyed by block path such as sub/gain. It never affects results.",
       "type": "object",
