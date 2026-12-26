@@ -1,6 +1,6 @@
 name = "OpenDynamics"
 uuid = "6f1d2c0a-5b7e-4b57-9a53-0d1f0c5e7a11"
-version = "0.1.0"
+version = "0.2.0"
 license = "MIT"
 
 [deps]

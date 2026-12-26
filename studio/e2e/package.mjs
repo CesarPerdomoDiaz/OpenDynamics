@@ -15,12 +15,16 @@ const dead = 'http://127.0.0.1:9', env = win
   ? { SystemRoot: process.env.SystemRoot, SystemDrive: process.env.SystemDrive, ComSpec: process.env.ComSpec, PATHEXT: process.env.PATHEXT, PATH: `${process.env.SystemRoot}\\System32;${process.env.SystemRoot}`, USERPROFILE: resolve(user), HOMEDRIVE: 'C:', HOMEPATH: resolve(user).slice(2), LOCALAPPDATA: resolve(user, 'AppData/Local'), APPDATA: resolve(user, 'AppData/Roaming'), TEMP: resolve(user, 'AppData/Local/Temp'), TMP: resolve(user, 'AppData/Local/Temp') }
   : { PATH: '/usr/bin:/bin', HOME: user }
 Object.assign(env, { HTTP_PROXY: dead, HTTPS_PROXY: dead, ALL_PROXY: dead, JULIA_PKG_SERVER: dead, NO_PROXY: '127.0.0.1,localhost' })
-const cli = (...a) => { const t = performance.now(), r = win ? spawnSync('cmd.exe', ['/d', '/s', '/c', `""${resolve(app)}\\opendynamics.cmd" ${a.map((q) => `"${q}"`).join(' ')}"`], { env, encoding: 'utf8', windowsVerbatimArguments: true, cwd: user }) : spawnSync(`${app}/opendynamics`, a, { env, encoding: 'utf8', cwd: user }); return { ...r, s: ((performance.now() - t) / 1000).toFixed(1) + ' s' } }
+const cli = (...a) => run(undefined, a); cli.withInput = (input, ...a) => run(input, a)
+function run(input, a) { const t = performance.now(), r = win ? spawnSync('cmd.exe', ['/d', '/s', '/c', `""${resolve(app)}\\opendynamics.cmd" ${a.map((q) => `"${q}"`).join(' ')}"`], { env, input, encoding: 'utf8', windowsVerbatimArguments: true, cwd: user }) : spawnSync(`${app}/opendynamics`, a, { env, input, encoding: 'utf8', cwd: user }); return { ...r, s: ((performance.now() - t) / 1000).toFixed(1) + ' s' } }
 let server, browser
 try {
   const v = cli('version'); check('command line starts', v.status === 0 && /OpenDynamics 0\./.test(v.stdout), v.s + ' ' + v.stderr.slice(0, 300))
   const labs = resolve(app, 'depot/dev/OpenDynamics/examples/labs')
   const h = cli('run', `${labs}/lab1-solution.od.json`, '--csv', `${resolve(user)}/lab1 é.csv`); check('lab 1 runs headlessly', h.status === 0, h.s + ' ' + h.stderr.slice(0, 300))
+  const vf = cli('verify', resolve(app, 'depot/dev/OpenDynamics/examples/control/motor-speed.od.json')); check('an example passes its own checks', vf.status === 0 && /^passed/.test(vf.stdout), vf.s + ' ' + vf.stderr.slice(0, 200))
+  const mcp = cli.withInput([JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 't', version: '1' } } }), JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' })].join('\n') + '\n', 'mcp', '--workspace', resolve(user))
+  const lines = mcp.stdout.trim().split('\n').map((q) => { try { return JSON.parse(q) } catch { return null } }); check('the agent server answers with nothing else on its output', lines.length === 2 && lines.every(Boolean) && lines.find((q) => q.id === 2).result.tools.length > 10, mcp.s)
   check('nothing was compiled again', !/recompil/i.test(h.stderr) && !existsSync(`${user}/AppData/Local/OpenDynamics/depot/compiled`), '')
   const t0 = performance.now(), port = 8900
   server = win ? spawn('cmd.exe', ['/d', '/s', '/c', `""${resolve(app)}\\opendynamics.cmd" studio --port ${port} --no-browser"`], { env: { ...env, OPENDYNAMICS_TOKEN: 'testtoken' }, windowsVerbatimArguments: true, cwd: user, stdio: 'ignore' }) : spawn(`${app}/opendynamics`, ['studio', '--port', String(port), '--no-browser'], { env: { ...env, OPENDYNAMICS_TOKEN: 'testtoken' }, stdio: 'ignore' })

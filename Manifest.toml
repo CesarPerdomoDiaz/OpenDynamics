@@ -638,7 +638,7 @@ version = "0.3.30+1"
 deps = ["ADTypes", "Base64", "Dates", "DiffEqBase", "FunctionWrappers", "JSON", "LinearAlgebra", "OrdinaryDiffEqLowOrderRK", "OrdinaryDiffEqTsit5", "PrecompileTools", "Random", "SHA", "SciMLBase", "SciMLLogging", "Sockets"]
 path = "."
 uuid = "6f1d2c0a-5b7e-4b57-9a53-0d1f0c5e7a11"
-version = "0.1.0"
+version = "0.2.0"
 
     [deps.OpenDynamics.extensions]
     OpenDynamicsControlExt = "ControlSystemsBase"
