@@ -1,5 +1,200 @@
 [
   {
+    "category": "Plants",
+    "doc": "A pole with a point mass at its tip, hinged on a cart that a force pushes. The angle is measured from upright, where the equilibrium is unstable.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "force",
+        "name": "F",
+        "optional": false,
+        "probe": false,
+        "unit": "N",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "position",
+        "name": "x",
+        "optional": false,
+        "probe": false,
+        "unit": "m",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "angle",
+        "name": "theta",
+        "optional": false,
+        "probe": false,
+        "unit": "rad",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "state [x, v, θ, ω]",
+        "name": "state",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 4
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "speed",
+        "name": "v",
+        "optional": false,
+        "probe": true,
+        "unit": "m/s",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "angular speed",
+        "name": "w",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "acceleration",
+        "name": "a",
+        "optional": false,
+        "probe": true,
+        "unit": "m/s²",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 1,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Cart mass",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "M",
+        "options": [],
+        "unit": "kg"
+      },
+      {
+        "default": 0.1,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Pole mass",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "m",
+        "options": [],
+        "unit": "kg"
+      },
+      {
+        "default": 0.5,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Pole length",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "l",
+        "options": [],
+        "unit": "m"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Cart friction",
+        "max": null,
+        "min": 0,
+        "name": "b",
+        "options": [],
+        "unit": "N·s/m"
+      },
+      {
+        "default": 9.81,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Gravity",
+        "max": null,
+        "min": null,
+        "name": "g",
+        "options": [],
+        "unit": "m/s²"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Initial position",
+        "max": null,
+        "min": null,
+        "name": "x0",
+        "options": [],
+        "unit": "m"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "v0",
+        "options": [],
+        "unit": "m/s"
+      },
+      {
+        "default": 0.1,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Initial angle",
+        "max": null,
+        "min": null,
+        "name": "theta0",
+        "options": [],
+        "unit": "rad"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Initial angular speed",
+        "max": null,
+        "min": null,
+        "name": "w0",
+        "options": [],
+        "unit": "rad/s"
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "cartpole",
+    "title": "Cart and Pole",
+    "type": "control.cart_pole",
+    "version": 1
+  },
+  {
     "category": "Sources",
     "doc": "The simulation time.",
     "inputs": [],
@@ -22,6 +217,77 @@
     "symbol": "text:t",
     "title": "Time",
     "type": "control.clock",
+    "version": 1
+  },
+  {
+    "category": "Logic",
+    "doc": "1 while the comparison of input a with input b holds, else 0. An open input b counts as the threshold given here.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "b",
+        "name": "b",
+        "optional": true,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "y",
+        "name": "y",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": ">",
+        "doc": "",
+        "group": "",
+        "kind": "enum",
+        "label": "Comparison",
+        "max": null,
+        "min": null,
+        "name": "op",
+        "options": [">", ">=", "<", "<="],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "Used while input b is not connected.",
+        "group": "",
+        "kind": "real",
+        "label": "Threshold",
+        "max": null,
+        "min": null,
+        "name": "threshold",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "value:op",
+    "title": "Compare",
+    "type": "control.compare",
     "version": 1
   },
   {
@@ -368,6 +634,67 @@
     "version": 1
   },
   {
+    "category": "Continuous",
+    "doc": "Delays a smooth signal. A continuous model cannot hold a history, so this is a Padé approximation: right in phase up to about n/Td rad/s, with ripple after a jump. For a sampled signal use Discrete Delay, which is exact.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "u",
+        "name": "u",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "y",
+        "name": "y",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.1,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Delay",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "Td",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 4,
+        "doc": "",
+        "group": "",
+        "kind": "int",
+        "label": "Order n",
+        "max": 10,
+        "min": 1,
+        "name": "n",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "delay",
+    "title": "Transport Delay",
+    "type": "control.delay",
+    "version": 1
+  },
+  {
     "category": "Math",
     "doc": "Splits a vector into parts of the given sizes.",
     "inputs": [
@@ -424,6 +751,152 @@
     "symbol": "",
     "title": "Demux",
     "type": "control.demux",
+    "version": 1
+  },
+  {
+    "category": "Continuous",
+    "doc": "The slope of its input, smoothed by a first-order filter. An exact derivative of a jump would be infinite.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "u",
+        "name": "u",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 0
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "y",
+        "name": "y",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 0
+      }
+    ],
+    "params": [
+      {
+        "default": 0.01,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Filter time Tf",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "Tf",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Initial input",
+        "max": null,
+        "min": null,
+        "name": "x0",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "frac:s|Tf·s + 1",
+    "title": "Derivative",
+    "type": "control.derivative",
+    "version": 1
+  },
+  {
+    "category": "Discrete",
+    "doc": "Outputs the input from n samples ago. Exact.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "u",
+        "name": "u",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "y",
+        "name": "y",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 3,
+        "doc": "",
+        "group": "",
+        "kind": "int",
+        "label": "Samples n",
+        "max": 2000,
+        "min": 1,
+        "name": "n",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Initial output",
+        "max": null,
+        "min": null,
+        "name": "x0",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.1,
+        "doc": "Period between samples.",
+        "group": "",
+        "kind": "real",
+        "label": "Sample time",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "Ts",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0,
+        "doc": "Time of the first sample.",
+        "group": "",
+        "kind": "real",
+        "label": "Sample offset",
+        "max": null,
+        "min": 0,
+        "name": "offset",
+        "options": [],
+        "unit": "s"
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "text:z⁻ⁿ",
+    "title": "Discrete Delay",
+    "type": "control.discrete_delay",
     "version": 1
   },
   {
@@ -768,6 +1241,103 @@
     "symbol": "text:PID z",
     "title": "Discrete PID",
     "type": "control.discrete_pid",
+    "version": 1
+  },
+  {
+    "category": "Discrete",
+    "doc": "Changes by at most rate times sample time in each sample.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "u",
+        "name": "u",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "y",
+        "name": "y",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 1,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Fastest rise",
+        "max": null,
+        "min": 0,
+        "name": "up",
+        "options": [],
+        "unit": "1/s"
+      },
+      {
+        "default": 1,
+        "doc": "Given as a positive number.",
+        "group": "",
+        "kind": "real",
+        "label": "Fastest fall",
+        "max": null,
+        "min": 0,
+        "name": "down",
+        "options": [],
+        "unit": "1/s"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Initial output",
+        "max": null,
+        "min": null,
+        "name": "y0",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.1,
+        "doc": "Period between samples.",
+        "group": "",
+        "kind": "real",
+        "label": "Sample time",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "Ts",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0,
+        "doc": "Time of the first sample.",
+        "group": "",
+        "kind": "real",
+        "label": "Sample offset",
+        "max": null,
+        "min": 0,
+        "name": "offset",
+        "options": [],
+        "unit": "s"
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "ratelimit",
+    "title": "Discrete Rate Limiter",
+    "type": "control.discrete_rate_limiter",
     "version": 1
   },
   {
@@ -1299,6 +1869,236 @@
     "version": 1
   },
   {
+    "category": "Logic",
+    "doc": "Combines conditions. Any value other than 0 counts as true; the output is 1 or 0.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "u1",
+        "name": "u1",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "u2",
+        "name": "u2",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "y",
+        "name": "y",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": "and",
+        "doc": "",
+        "group": "",
+        "kind": "enum",
+        "label": "Operation",
+        "max": null,
+        "min": null,
+        "name": "op",
+        "options": ["and", "or", "xor", "not"],
+        "unit": ""
+      },
+      {
+        "default": 2,
+        "doc": "",
+        "group": "",
+        "kind": "int",
+        "label": "Inputs",
+        "max": 16,
+        "min": 1,
+        "name": "n",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "value:op",
+    "title": "Logic",
+    "type": "control.logic",
+    "version": 1
+  },
+  {
+    "category": "Nonlinear",
+    "doc": "Straight lines between the given points. Passing a point is located exactly.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "u",
+        "name": "u",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "y",
+        "name": "y",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": [0, 1, 2],
+        "doc": "Increasing.",
+        "group": "",
+        "kind": "vector",
+        "label": "Input points",
+        "max": null,
+        "min": null,
+        "name": "x",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": [0, 1, 1.5],
+        "doc": "",
+        "group": "",
+        "kind": "vector",
+        "label": "Output values",
+        "max": null,
+        "min": null,
+        "name": "y",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": "hold",
+        "doc": "hold keeps the end value, extend continues the last line.",
+        "group": "",
+        "kind": "enum",
+        "label": "Beyond the ends",
+        "max": null,
+        "min": null,
+        "name": "outside",
+        "options": ["hold", "extend"],
+        "unit": ""
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "lookup",
+    "title": "Lookup Table",
+    "type": "control.lookup",
+    "version": 1
+  },
+  {
+    "category": "Nonlinear",
+    "doc": "A table in two inputs, bilinear between points and held at its edges.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "u",
+        "name": "u",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "v",
+        "name": "v",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "y",
+        "name": "y",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": [0, 1],
+        "doc": "",
+        "group": "",
+        "kind": "vector",
+        "label": "Points of input u",
+        "max": null,
+        "min": null,
+        "name": "x",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": [0, 1],
+        "doc": "",
+        "group": "",
+        "kind": "vector",
+        "label": "Points of input v",
+        "max": null,
+        "min": null,
+        "name": "y",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": [
+          [0, 0],
+          [0, 1]
+        ],
+        "doc": "One row for each point of u, one column for each point of v.",
+        "group": "",
+        "kind": "matrix",
+        "label": "Values",
+        "max": null,
+        "min": null,
+        "name": "z",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "lookup",
+    "title": "Lookup Table 2-D",
+    "type": "control.lookup2",
+    "version": 1
+  },
+  {
     "category": "Math",
     "doc": "An elementary function applied to each element.",
     "inputs": [
@@ -1396,6 +2196,77 @@
     "symbol": "text:K·u",
     "title": "Matrix Gain",
     "type": "control.matrix_gain",
+    "version": 1
+  },
+  {
+    "category": "Logic",
+    "doc": "The smallest or largest of its inputs.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "u1",
+        "name": "u1",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 0
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "u2",
+        "name": "u2",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 0
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "y",
+        "name": "y",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 0
+      }
+    ],
+    "params": [
+      {
+        "default": "min",
+        "doc": "",
+        "group": "",
+        "kind": "enum",
+        "label": "Take the",
+        "max": null,
+        "min": null,
+        "name": "op",
+        "options": ["min", "max"],
+        "unit": ""
+      },
+      {
+        "default": 2,
+        "doc": "",
+        "group": "",
+        "kind": "int",
+        "label": "Inputs",
+        "max": 8,
+        "min": 2,
+        "name": "n",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "value:op",
+    "title": "Minimum or Maximum",
+    "type": "control.minmax",
     "version": 1
   },
   {
@@ -2014,6 +2885,209 @@
     "version": 1
   },
   {
+    "category": "Plants",
+    "doc": "A permanent-magnet synchronous machine in rotor coordinates with sinusoidal flux. Voltages and currents are peak phase values (amplitude-invariant transformation). Positive load torque opposes positive rotation.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "voltage d",
+        "name": "vd",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "voltage q",
+        "name": "vq",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "load torque",
+        "name": "tau",
+        "optional": true,
+        "probe": false,
+        "unit": "N·m",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "speed",
+        "name": "w",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "current d",
+        "name": "id",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "current q",
+        "name": "iq",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N·m",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "electrical power",
+        "name": "p",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "losses",
+        "name": "loss",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.5,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Phase resistance",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "R",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.004,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Inductance Ld",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Ld",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.006,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Inductance Lq",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Lq",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.12,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Magnet flux linkage",
+        "max": null,
+        "min": 0,
+        "name": "psi",
+        "options": [],
+        "unit": "V·s/rad"
+      },
+      {
+        "default": 4,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Pole pairs",
+        "max": null,
+        "min": 1,
+        "name": "pp",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.002,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Inertia",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "J",
+        "options": [],
+        "unit": "kg·m²"
+      },
+      {
+        "default": 0.0005,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Viscous friction",
+        "max": null,
+        "min": 0,
+        "name": "b",
+        "options": [],
+        "unit": "N·m·s/rad"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "w0",
+        "options": [],
+        "unit": "rad/s"
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "motor",
+    "title": "PM Synchronous Machine",
+    "type": "control.pmsm",
+    "version": 1
+  },
+  {
     "category": "Math",
     "doc": "Multiplies (*) or divides (/) its inputs in order.",
     "inputs": [
@@ -2212,6 +3286,55 @@
     "version": 1
   },
   {
+    "category": "Nonlinear",
+    "doc": "Rounds to the nearest multiple of a step, as an encoder or converter does.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "u",
+        "name": "u",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 0
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "y",
+        "name": "y",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 0
+      }
+    ],
+    "params": [
+      {
+        "default": 0.1,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Step",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "q",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "zoh",
+    "title": "Quantizer",
+    "type": "control.quantizer",
+    "version": 1
+  },
+  {
     "category": "Sources",
     "doc": "Constant until the start time, then rises with the given slope.",
     "inputs": [],
@@ -2283,6 +3406,91 @@
     "symbol": "ramp",
     "title": "Ramp",
     "type": "control.ramp",
+    "version": 1
+  },
+  {
+    "category": "Nonlinear",
+    "doc": "Follows its input no faster than the given rates. Within them it follows with the short time constant Tf, which a continuous model needs.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "u",
+        "name": "u",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "y",
+        "name": "y",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 1,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Fastest rise",
+        "max": null,
+        "min": 0,
+        "name": "up",
+        "options": [],
+        "unit": "1/s"
+      },
+      {
+        "default": 1,
+        "doc": "Given as a positive number.",
+        "group": "",
+        "kind": "real",
+        "label": "Fastest fall",
+        "max": null,
+        "min": 0,
+        "name": "down",
+        "options": [],
+        "unit": "1/s"
+      },
+      {
+        "default": 0.001,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Following time Tf",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "Tf",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Initial output",
+        "max": null,
+        "min": null,
+        "name": "y0",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "ratelimit",
+    "title": "Rate Limiter",
+    "type": "control.rate_limiter",
     "version": 1
   },
   {
@@ -3034,6 +4242,75 @@
     "symbol": "signs:signs",
     "title": "Sum",
     "type": "control.sum",
+    "version": 1
+  },
+  {
+    "category": "Logic",
+    "doc": "Passes input a while the condition is at or above the threshold, else input b. The instant of change is located exactly.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "if true",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 0
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "condition",
+        "name": "c",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "otherwise",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 0
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "y",
+        "name": "y",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 0
+      }
+    ],
+    "params": [
+      {
+        "default": 0.5,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Threshold",
+        "max": null,
+        "min": null,
+        "name": "threshold",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "switch",
+    "title": "Switch",
+    "type": "control.switch",
     "version": 1
   },
   {
@@ -5378,6 +6655,119 @@
   },
   {
     "category": "Power devices",
+    "doc": "A generator set or fuel cell that delivers the commanded power up to its rating. It cannot absorb power. Start-up, minimum load and wear are not modelled.",
+    "inputs": [
+      {
+        "doc": "DC bus terminal",
+        "kind": "power",
+        "label": "",
+        "name": "bus",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "command",
+        "name": "u",
+        "optional": true,
+        "probe": false,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Power injected into the bus; negative while absorbing.",
+        "kind": "signal",
+        "label": "bus power",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 3000,
+        "doc": "Largest power it can deliver to the bus.",
+        "group": "",
+        "kind": "real",
+        "label": "Rated power",
+        "max": null,
+        "min": 0,
+        "name": "importmax",
+        "options": [],
+        "unit": "W"
+      },
+      {
+        "default": {
+          "t": [0],
+          "v": [1]
+        },
+        "doc": "1 available, 0 out of service.",
+        "group": "",
+        "kind": "profile",
+        "label": "Availability",
+        "max": null,
+        "min": null,
+        "name": "available",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.5,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Response time",
+        "max": null,
+        "min": 1.0e-6,
+        "name": "tau",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": {
+          "t": [0],
+          "v": [0.35]
+        },
+        "doc": "",
+        "group": "",
+        "kind": "profile",
+        "label": "Fuel cost per kWh delivered",
+        "max": null,
+        "min": null,
+        "name": "price",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.35,
+        "doc": "Electrical energy delivered per unit of fuel energy. Used to report the fuel.",
+        "group": "",
+        "kind": "real",
+        "label": "Efficiency",
+        "max": 1,
+        "min": 0.01,
+        "name": "eta",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "device",
+    "shape": "device",
+    "symbol": "generator",
+    "title": "Dispatchable Generator",
+    "type": "microgrid.genset",
+    "version": 1
+  },
+  {
+    "category": "Power devices",
     "doc": "Imports or exports the commanded power within its limits, with a first-order response. Set the availability profile to 0 to island the microgrid.",
     "inputs": [
       {
@@ -5778,6 +7168,249 @@
     "symbol": "solar",
     "title": "PV Generator",
     "type": "microgrid.pv",
+    "version": 1
+  },
+  {
+    "category": "Power devices",
+    "doc": "A photovoltaic array at its maximum power point, computed from sunlight and air temperature with a single-diode model fitted to the module's data sheet. The defaults describe a 200 W module of 54 cells.",
+    "inputs": [
+      {
+        "doc": "DC bus terminal",
+        "kind": "power",
+        "label": "",
+        "name": "bus",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Power injected into the bus; negative while absorbing.",
+        "kind": "signal",
+        "label": "bus power",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "available power",
+        "name": "available",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "curtailed power",
+        "name": "curtailed",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": {
+          "t": [0],
+          "v": [1000]
+        },
+        "doc": "On the plane of the modules.",
+        "group": "",
+        "kind": "profile",
+        "label": "Irradiance",
+        "max": null,
+        "min": null,
+        "name": "irradiance",
+        "options": [],
+        "unit": "W/m²"
+      },
+      {
+        "default": {
+          "t": [0],
+          "v": [25]
+        },
+        "doc": "",
+        "group": "",
+        "kind": "profile",
+        "label": "Air temperature",
+        "max": null,
+        "min": null,
+        "name": "ambient",
+        "options": [],
+        "unit": "°C"
+      },
+      {
+        "default": 10,
+        "doc": "",
+        "group": "",
+        "kind": "int",
+        "label": "Modules in series",
+        "max": null,
+        "min": 1,
+        "name": "series",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "",
+        "group": "",
+        "kind": "int",
+        "label": "Parallel strings",
+        "max": null,
+        "min": 1,
+        "name": "strings",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.96,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Tracking and converter efficiency",
+        "max": 1,
+        "min": 0.01,
+        "name": "efficiency",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 32.9,
+        "doc": "",
+        "group": "Module data sheet, 1000 W/m², 25 °C",
+        "kind": "real",
+        "label": "Open-circuit voltage",
+        "max": null,
+        "min": 0.001,
+        "name": "Voc",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 8.21,
+        "doc": "",
+        "group": "Module data sheet, 1000 W/m², 25 °C",
+        "kind": "real",
+        "label": "Short-circuit current",
+        "max": null,
+        "min": 1.0e-6,
+        "name": "Isc",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": 26.3,
+        "doc": "",
+        "group": "Module data sheet, 1000 W/m², 25 °C",
+        "kind": "real",
+        "label": "Voltage at maximum power",
+        "max": null,
+        "min": 0.001,
+        "name": "Vmp",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 7.61,
+        "doc": "",
+        "group": "Module data sheet, 1000 W/m², 25 °C",
+        "kind": "real",
+        "label": "Current at maximum power",
+        "max": null,
+        "min": 1.0e-6,
+        "name": "Imp",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": 0.000387,
+        "doc": "",
+        "group": "Module data sheet, 1000 W/m², 25 °C",
+        "kind": "real",
+        "label": "Temperature coefficient of Isc",
+        "max": null,
+        "min": null,
+        "name": "alpha",
+        "options": [],
+        "unit": "1/K"
+      },
+      {
+        "default": -0.00374,
+        "doc": "",
+        "group": "Module data sheet, 1000 W/m², 25 °C",
+        "kind": "real",
+        "label": "Temperature coefficient of Voc",
+        "max": null,
+        "min": null,
+        "name": "beta",
+        "options": [],
+        "unit": "1/K"
+      },
+      {
+        "default": 47,
+        "doc": "",
+        "group": "Module data sheet, 1000 W/m², 25 °C",
+        "kind": "real",
+        "label": "Nominal operating cell temperature",
+        "max": null,
+        "min": 20,
+        "name": "NOCT",
+        "options": [],
+        "unit": "°C"
+      },
+      {
+        "default": 1,
+        "doc": "Multiplies the power. Two copies at 0.5 equal one at 1.",
+        "group": "",
+        "kind": "real",
+        "label": "Scale",
+        "max": null,
+        "min": 0,
+        "name": "scale",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": true,
+        "doc": "",
+        "group": "",
+        "kind": "bool",
+        "label": "Can be curtailed",
+        "max": null,
+        "min": null,
+        "name": "curtailable",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 300,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Current-limit voltage",
+        "max": null,
+        "min": 0.001,
+        "name": "Vlow",
+        "options": [],
+        "unit": "V"
+      }
+    ],
+    "role": "device",
+    "shape": "device",
+    "symbol": "solar",
+    "title": "PV Array",
+    "type": "microgrid.pv_array",
     "version": 1
   },
   {

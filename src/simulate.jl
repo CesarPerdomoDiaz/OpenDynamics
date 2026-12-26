@@ -486,7 +486,8 @@ end
 
 # Sign bookkeeping: a guard sitting exactly on zero after it fired counts as being on the far side.
 @inline passed(old, new, fired) = new != 0 ? new : fired ? -sign(old) * floatmin() : old
-@inline crossed(a, b, dir) = (a < 0 && b >= 0 && dir >= 0) || (a > 0 && b <= 0 && dir <= 0)
+# While it stays exactly there it does not cross again: a signal may rest on a limit.
+@inline crossed(a, b, dir) = !(b == 0 && abs(a) <= floatmin()) && ((a < 0 && b >= 0 && dir >= 0) || (a > 0 && b <= 0 && dir <= 0))
 
 profiledigests(cm) = Dict{String,Any}(b.path * "." * String(k) => Dict("source" => v.source, "digest" => v.digest) for b in cm.insts for (k, v) in b.prm if v isa Profile)
 

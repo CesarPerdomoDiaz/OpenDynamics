@@ -221,3 +221,17 @@ end
     record("X06", "end time differs from the stop time by [s]", late, 0)
     record("X06", "final state against the triangle wave", worst, 1e-9)
 end
+
+@testset "a signal that comes to rest exactly on a limit" begin
+    # Two limiters in series with the same limit, a jump to exactly that limit, and staying there.
+    for (first_, last_) in ((-3.0, 5.0), (5.0, -3.0), (0.0, 2.0), (2.0, 0.0))
+        m = Model("rest"); add_block!(m, "u", "control.step"; time=0.5, initial=first_, final=last_); add_block!(m, "a", "control.saturation"; lower=-2, upper=2); add_block!(m, "b", "control.saturation"; lower=-2, upper=2); add_block!(m, "i", "control.integrator")
+        foreach(w -> connect!(m, w), ("u.y" => "a.u", "a.y" => "b.u", "b.y" => "i.u")); experiment!(m; tStop=1)
+        r = simulate(m)
+        @test r.status === :success && abs(r["i.y"][end] - 0.5(clamp(first_, -2, 2) + clamp(last_, -2, 2))) < 1e-9
+    end
+    # a sampled controller held at its limit in front of a limiter of the same size
+    m = Model("pi"); add_block!(m, "r", "control.step"; time=0.1, final=10); add_block!(m, "c", "control.discrete_pid"; Kp=5, Ki=1, Ts=0.01, lower=-3, upper=3); add_block!(m, "s", "control.saturation"; lower=-3, upper=3); add_block!(m, "p", "control.first_order"; K=5, tau=0.5)
+    foreach(w -> connect!(m, w), ("r.y" => "c.r", "p.y" => "c.y", "c.u" => "s.u", "s.y" => "p.u")); experiment!(m; tStop=2)
+    r = simulate(m); @test r.status === :success && maximum(r["s.y"]) == 3
+end

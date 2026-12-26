@@ -1,0 +1,291 @@
+{
+  "blocks": {
+    "id": {
+      "name": "Current controller d",
+      "params": {
+        "Kd": 0,
+        "Ki": 1000,
+        "Kp": 8,
+        "Ts": { "unit": "ms", "value": 0.1 },
+        "lower": -57.7,
+        "unit": "V",
+        "upper": 57.7
+      },
+      "type": "control.discrete_pid",
+      "version": 1
+    },
+    "iq": {
+      "name": "Current controller q",
+      "params": {
+        "Kd": 0,
+        "Ki": 1000,
+        "Kp": 12,
+        "Ts": { "unit": "ms", "value": 0.1 },
+        "lower": -57.7,
+        "unit": "V",
+        "upper": 57.7
+      },
+      "type": "control.discrete_pid",
+      "version": 1
+    },
+    "limd": {
+      "name": "Inverter limit d",
+      "params": { "lower": -57.7, "upper": 57.7 },
+      "type": "control.saturation",
+      "version": 1
+    },
+    "limq": {
+      "name": "Inverter limit q",
+      "params": { "lower": -57.7, "upper": 57.7 },
+      "type": "control.saturation",
+      "version": 1
+    },
+    "load": {
+      "name": "Load torque",
+      "params": {
+        "final": 3,
+        "time": 0.1,
+        "unit": "N·m"
+      },
+      "type": "control.step",
+      "version": 1
+    },
+    "machine": {
+      "name": "Machine",
+      "type": "control.pmsm",
+      "version": 1
+    },
+    "rate": {
+      "name": "1 ms to 0.1 ms",
+      "params": {
+        "Ts": { "unit": "ms", "value": 0.1 }
+      },
+      "type": "control.rate_transition",
+      "version": 1
+    },
+    "ref": {
+      "name": "Speed reference",
+      "params": {
+        "final": 80,
+        "time": 0.02,
+        "unit": "rad/s"
+      },
+      "type": "control.step",
+      "version": 1
+    },
+    "s1": {
+      "name": "Speed",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "s2": {
+      "name": "Currents",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "speed": {
+      "name": "Speed controller",
+      "params": {
+        "Kd": 0,
+        "Ki": 43.6,
+        "Kp": 0.465,
+        "Ts": { "unit": "ms", "value": 1 },
+        "b": 0,
+        "lower": -15,
+        "unit": "A",
+        "upper": 15
+      },
+      "type": "control.discrete_pid",
+      "version": 1
+    },
+    "sumd": {
+      "name": "Decoupling d",
+      "params": { "expr": "u1 - 4*u2*0.006*u3", "n": 3 },
+      "type": "control.expression",
+      "version": 1
+    },
+    "sumq": {
+      "name": "Decoupling q",
+      "params": { "expr": "u1 + 4*u2*(0.004*u3 + 0.12)", "n": 3 },
+      "type": "control.expression",
+      "version": 1
+    },
+    "zero": {
+      "name": "No d current",
+      "params": { "unit": "A", "value": 0 },
+      "type": "control.constant",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "from": 0.02,
+        "id": "settle",
+        "kind": "settling",
+        "limit": 0.06,
+        "signal": "machine.w",
+        "target": 80,
+        "to": 0.099,
+        "tolerance": 1.6
+      },
+      {
+        "from": 0.1,
+        "id": "dip",
+        "kind": "minimum",
+        "limit": 70,
+        "signal": "machine.w"
+      },
+      {
+        "id": "end",
+        "kind": "final",
+        "signal": "machine.w",
+        "target": 80,
+        "tolerance": 0.8
+      },
+      {
+        "id": "current",
+        "kind": "magnitude",
+        "limit": 16,
+        "signal": "machine.iq"
+      },
+      {
+        "id": "field",
+        "kind": "magnitude",
+        "limit": 0.5,
+        "signal": "machine.id"
+      },
+      {
+        "id": "voltage",
+        "kind": "magnitude",
+        "limit": 57.7,
+        "signal": "limq.y"
+      },
+      { "id": "stable", "kind": "stable" },
+      { "id": "energy", "kind": "energy_balance" }
+    ]
+  },
+  "description": "Field-oriented control of a permanent-magnet synchronous machine. Two current controllers sample at 0.1 ms, the speed controller at 1 ms. The d current is held at zero, so all current makes torque. A load of 3 N·m arrives at 0.1 s.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.0001,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 0.2
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "servo-drive",
+  "layout": {
+    "id": { "x": 160, "y": 120 },
+    "iq": { "x": 550, "y": 10 },
+    "limd": { "x": 1620, "y": 160 },
+    "limq": { "x": 990, "y": 10 },
+    "load": { "x": 990, "y": 120 },
+    "machine": { "x": 1170, "y": 60 },
+    "rate": { "x": 380, "y": 10 },
+    "ref": { "x": 0, "y": 10 },
+    "s1": { "x": 1460, "y": 40 },
+    "s2": { "x": 1460, "y": 280 },
+    "speed": { "x": 160, "y": 10 },
+    "sumd": { "x": 1420, "y": 150 },
+    "sumq": { "x": 770, "y": 0 },
+    "zero": { "x": 0, "y": 120 }
+  },
+  "name": "Servo drive with a PM machine",
+  "wires": {
+    "id-u--sumd-u1": {
+      "from": { "block": "id", "port": "u" },
+      "to": { "block": "sumd", "port": "u1" }
+    },
+    "iq-u--sumq-u1": {
+      "from": { "block": "iq", "port": "u" },
+      "to": { "block": "sumq", "port": "u1" }
+    },
+    "limd-y--machine-vd": {
+      "from": { "block": "limd", "port": "y" },
+      "to": { "block": "machine", "port": "vd" }
+    },
+    "limq-y--machine-vq": {
+      "from": { "block": "limq", "port": "y" },
+      "to": { "block": "machine", "port": "vq" }
+    },
+    "load-y--machine-tau": {
+      "from": { "block": "load", "port": "y" },
+      "to": { "block": "machine", "port": "tau" }
+    },
+    "machine-id--id-y": {
+      "from": { "block": "machine", "port": "id" },
+      "to": { "block": "id", "port": "y" }
+    },
+    "machine-id--s2-u1": {
+      "from": { "block": "machine", "port": "id" },
+      "to": { "block": "s2", "port": "u1" }
+    },
+    "machine-id--sumq-u3": {
+      "from": { "block": "machine", "port": "id" },
+      "to": { "block": "sumq", "port": "u3" }
+    },
+    "machine-iq--iq-y": {
+      "from": { "block": "machine", "port": "iq" },
+      "to": { "block": "iq", "port": "y" }
+    },
+    "machine-iq--s2-u2": {
+      "from": { "block": "machine", "port": "iq" },
+      "to": { "block": "s2", "port": "u2" }
+    },
+    "machine-iq--sumd-u3": {
+      "from": { "block": "machine", "port": "iq" },
+      "to": { "block": "sumd", "port": "u3" }
+    },
+    "machine-w--s1-u1": {
+      "from": { "block": "machine", "port": "w" },
+      "to": { "block": "s1", "port": "u1" }
+    },
+    "machine-w--speed-y": {
+      "from": { "block": "machine", "port": "w" },
+      "to": { "block": "speed", "port": "y" }
+    },
+    "machine-w--sumd-u2": {
+      "from": { "block": "machine", "port": "w" },
+      "to": { "block": "sumd", "port": "u2" }
+    },
+    "machine-w--sumq-u2": {
+      "from": { "block": "machine", "port": "w" },
+      "to": { "block": "sumq", "port": "u2" }
+    },
+    "rate-y--iq-r": {
+      "from": { "block": "rate", "port": "y" },
+      "to": { "block": "iq", "port": "r" }
+    },
+    "ref-y--s1-u2": {
+      "from": { "block": "ref", "port": "y" },
+      "to": { "block": "s1", "port": "u2" }
+    },
+    "ref-y--speed-r": {
+      "from": { "block": "ref", "port": "y" },
+      "to": { "block": "speed", "port": "r" }
+    },
+    "speed-u--rate-u": {
+      "from": { "block": "speed", "port": "u" },
+      "to": { "block": "rate", "port": "u" }
+    },
+    "sumd-y--limd-u": {
+      "from": { "block": "sumd", "port": "y" },
+      "to": { "block": "limd", "port": "u" }
+    },
+    "sumq-y--limq-u": {
+      "from": { "block": "sumq", "port": "y" },
+      "to": { "block": "limq", "port": "u" }
+    },
+    "zero-y--id-r": {
+      "from": { "block": "zero", "port": "y" },
+      "to": { "block": "id", "port": "r" }
+    }
+  }
+}

@@ -40,6 +40,31 @@
       "version": 1
     }
   },
+  "checks": {
+    "checks": [
+      {
+        "id": "bus",
+        "kind": "between",
+        "lower": 395,
+        "signal": "bus.v",
+        "upper": 405
+      },
+      {
+        "id": "battery",
+        "kind": "maximum",
+        "limit": 26,
+        "signal": "bat.i"
+      },
+      {
+        "id": "served",
+        "kind": "energy",
+        "limit": 0.001,
+        "quantity": "unserved",
+        "unit": "Wh"
+      },
+      { "id": "balance", "kind": "energy_balance" }
+    ]
+  },
   "description": "The battery alone carries a 3.5 kW load step. Add a supercapacitor branch and compare.",
   "experiment": {
     "abstol": 1.0e-9,

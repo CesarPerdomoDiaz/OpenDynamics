@@ -1,0 +1,176 @@
+{
+  "blocks": {
+    "bat": {
+      "name": "Battery",
+      "params": {
+        "Pmax": 4000,
+        "energy": 12,
+        "soc0": 0.4
+      },
+      "type": "microgrid.store",
+      "version": 1
+    },
+    "bus": {
+      "name": "DC bus",
+      "type": "microgrid.bus",
+      "version": 1
+    },
+    "ems": {
+      "name": "Energy management",
+      "params": {
+        "forecast": "perfect",
+        "horizon": 96,
+        "policy": "predictive",
+        "step": 900,
+        "terminal": 1,
+        "terminalprice": 0.5
+      },
+      "type": "microgrid.ems",
+      "version": 1
+    },
+    "gen": {
+      "name": "Generator set",
+      "type": "microgrid.genset",
+      "version": 1
+    },
+    "level": {
+      "name": "Battery level",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "load": {
+      "name": "Village",
+      "params": {
+        "profile": {
+          "t": [0, 21600, 32400, 61200, 79200],
+          "v": [500, 1300, 900, 2300, 800]
+        },
+        "sheddable": 0
+      },
+      "type": "microgrid.load",
+      "version": 1
+    },
+    "power": {
+      "name": "Power",
+      "params": { "n": 4 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "pv": {
+      "name": "PV array",
+      "params": {
+        "ambient": {
+          "t": [0, 21600, 36000, 50400, 64800, 79200],
+          "unit": "°C",
+          "v": [17, 16, 21, 26, 23, 19]
+        },
+        "irradiance": {
+          "t": [18000, 19800, 21600, 23400, 25200, 27000, 28800, 30600, 32400, 34200, 36000, 37800, 39600, 41400, 43200, 45000, 46800, 48600, 50400, 52200, 54000, 55800, 57600, 59400, 61200, 63000, 64800, 66600, 68400, 70200],
+          "unit": "W/m²",
+          "v": [0, 0, 72, 163, 262, 363, 463, 559, 648, 729, 799, 858, 902, 933, 948, 948, 933, 902, 858, 799, 729, 648, 559, 463, 363, 262, 163, 72, 0, 0]
+        },
+        "strings": 3
+      },
+      "type": "microgrid.pv_array",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "id": "served",
+        "kind": "energy",
+        "limit": 0.001,
+        "quantity": "unserved",
+        "unit": "kWh"
+      },
+      {
+        "id": "level",
+        "kind": "energy",
+        "lower": -0.01,
+        "quantity": "bat.stored",
+        "unit": "kWh"
+      },
+      {
+        "id": "generator",
+        "kind": "maximum",
+        "limit": 3000,
+        "signal": "gen.p"
+      },
+      { "id": "balance", "kind": "energy_balance" }
+    ]
+  },
+  "description": "A PV array, a battery and a generator set supply a village load without a grid. The plan runs the generator only for what sun and battery cannot cover. Forecasts are perfect, so this is a bound.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "dispatchInterval": 900,
+    "mode": "dispatch",
+    "outputInterval": 0.01,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 86400
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "island-day",
+  "layout": {
+    "bat": { "x": 520, "y": 230 },
+    "bus": {
+      "w": 1100,
+      "x": 60,
+      "y": 140
+    },
+    "ems": { "x": 960, "y": 230 },
+    "gen": { "x": 740, "y": 230 },
+    "level": { "x": 1250, "y": 390 },
+    "load": { "x": 300, "y": 230 },
+    "power": { "x": 1250, "y": 230 },
+    "pv": { "x": 80, "y": 230 }
+  },
+  "name": "A day on an island",
+  "wires": {
+    "bat-bus--bus-bus": {
+      "from": { "block": "bat", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "bat-p--power-u3": {
+      "from": { "block": "bat", "port": "p" },
+      "to": { "block": "power", "port": "u3" }
+    },
+    "bat-soc--level-u1": {
+      "from": { "block": "bat", "port": "soc" },
+      "to": { "block": "level", "port": "u1" }
+    },
+    "ems-bus--bus-bus": {
+      "from": { "block": "ems", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "gen-bus--bus-bus": {
+      "from": { "block": "gen", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "gen-p--power-u4": {
+      "from": { "block": "gen", "port": "p" },
+      "to": { "block": "power", "port": "u4" }
+    },
+    "load-bus--bus-bus": {
+      "from": { "block": "load", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "load-p--power-u2": {
+      "from": { "block": "load", "port": "p" },
+      "to": { "block": "power", "port": "u2" }
+    },
+    "pv-bus--bus-bus": {
+      "from": { "block": "pv", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "pv-p--power-u1": {
+      "from": { "block": "pv", "port": "p" },
+      "to": { "block": "power", "port": "u1" }
+    }
+  }
+}

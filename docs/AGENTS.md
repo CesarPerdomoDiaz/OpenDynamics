@@ -125,11 +125,15 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - frequency: Hz, kHz
 - inductance: H, mH, µH
 - inertia: kg·m²
+- irradiance: W/m², kW/m²
 - length: m
+- linear friction: N·s/m
 - mass: kg
 - power: MW, W, kW, mW
 - rate: 1/s
 - resistance: MΩ, kΩ, mΩ, Ω
+- temperature: °C
+- temperature coefficient: 1/K
 - time: d, h, min, ms, s, us
 - torque: N·m
 - torque constant: N·m/A
@@ -148,6 +152,8 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 # Blocks
 
 **Continuous**
+- control.delay: Transport Delay. Delays a smooth signal
+- control.derivative: Derivative. The slope of its input, smoothed by a first-order filter
 - control.first_order: First-Order Plant. A plant with one time constant.
 - control.integrator: Integrator. Accumulates its input over time
 - control.state_space: State Space. A linear system in state-space form with any number of inputs and outputs
@@ -160,7 +166,9 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - control.state_feedback: State Feedback. u = Kr·r − K x
 
 **Discrete**
+- control.discrete_delay: Discrete Delay. Outputs the input from n samples ago
 - control.discrete_integrator: Discrete Integrator. Accumulates samples with the chosen rule.
+- control.discrete_rate_limiter: Discrete Rate Limiter. Changes by at most rate times sample time in each sample.
 - control.discrete_state_space: Discrete State Space. A sampled linear system.
 - control.discrete_tf: Discrete Transfer Function. A rational transfer function in z, coefficients from the highest power down.
 - control.rate_transition: Rate Transition. Carries data from one sample rate to another
@@ -181,6 +189,12 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - electrical.voltage_source: Voltage Source. Holds the voltage given by its signal input
 - electrical.voltmeter: Voltage Sensor. Measures a voltage without drawing current
 
+**Logic**
+- control.compare: Compare. 1 while the comparison of input a with input b holds, else 0
+- control.logic: Logic. Combines conditions
+- control.minmax: Minimum or Maximum. The smallest or largest of its inputs.
+- control.switch: Switch. Passes input a while the condition is at or above the threshold, else input b
+
 **Math**
 - control.convert: Unit Conversion. Converts between units of the same quantity.
 - control.demux: Demux. Splits a vector into parts of the given sizes.
@@ -199,19 +213,27 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 
 **Nonlinear**
 - control.deadzone: Dead Zone. Zero inside the band, offset outside it.
+- control.lookup: Lookup Table. Straight lines between the given points
+- control.lookup2: Lookup Table 2-D. A table in two inputs, bilinear between points and held at its edges.
+- control.quantizer: Quantizer. Rounds to the nearest multiple of a step, as an encoder or converter does.
+- control.rate_limiter: Rate Limiter. Follows its input no faster than the given rates
 - control.relay: Relay. Switches on above one threshold and off below a lower one
 - control.saturation: Saturation. Limits its input to a range
 
 **Plants**
+- control.cart_pole: Cart and Pole. A pole with a point mass at its tip, hinged on a cart that a force pushes
 - control.dc_motor: DC Motor. Permanent-magnet DC machine
 - control.pendulum: Inverted Pendulum. A torque-driven pendulum
+- control.pmsm: PM Synchronous Machine. A permanent-magnet synchronous machine in rotor coordinates with sinusoidal flux
 
 **Power devices**
 - microgrid.drive: Reversible Drive. A permanent-magnet machine and averaged four-quadrant converter on the bus
 - microgrid.generator: Signed Generator. A generator whose profile may turn negative, for example a wind system that motors during part of its cycle
+- microgrid.genset: Dispatchable Generator. A generator set or fuel cell that delivers the commanded power up to its rating
 - microgrid.grid: Grid Connection. Imports or exports the commanded power within its limits, with a first-order response
 - microgrid.load: Load. Consumes a power profile, a signal, or the power of a resistance
 - microgrid.pv: PV Generator. Injects an available-power profile
+- microgrid.pv_array: PV Array. A photovoltaic array at its maximum power point, computed from sunlight and air temperature with a single-diode model fitted to the module's data sheet
 
 **Sources**
 - control.clock: Time. The simulation time.

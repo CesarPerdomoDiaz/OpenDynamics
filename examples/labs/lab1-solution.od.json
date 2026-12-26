@@ -28,6 +28,26 @@
       "version": 1
     }
   },
+  "checks": {
+    "checks": [
+      {
+        "id": "end",
+        "kind": "final",
+        "signal": "plant.y",
+        "target": 0.6667,
+        "tolerance": 0.005
+      },
+      {
+        "id": "settle",
+        "kind": "settling",
+        "limit": 1.4,
+        "signal": "plant.y",
+        "target": 0.6667,
+        "tolerance": 0.0133
+      },
+      { "id": "stable", "kind": "stable" }
+    ]
+  },
   "description": "A proportional controller around a first-order plant. The exact response is K/(1+K)·(1 − exp(−(1+K)t)), so an error of 1/(1+K) always remains.",
   "experiment": {
     "abstol": 1.0e-10,

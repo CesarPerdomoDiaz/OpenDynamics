@@ -34,6 +34,29 @@
       "version": 1
     }
   },
+  "checks": {
+    "checks": [
+      {
+        "id": "upright",
+        "kind": "final",
+        "signal": "pend.theta",
+        "target": 0,
+        "tolerance": 0.01
+      },
+      {
+        "id": "falls",
+        "kind": "magnitude",
+        "limit": 0.4,
+        "signal": "pend.theta"
+      },
+      {
+        "id": "torque",
+        "kind": "magnitude",
+        "limit": 0.4,
+        "signal": "lim.y"
+      }
+    ]
+  },
   "description": "State feedback designed by LQR on the linearised pendulum. The motor can give 0.4 N·m at most. Set the initial angle to 0.6 rad: gravity then needs 0.55 N·m, and no gain can save it. The linear design says nothing about that limit.",
   "experiment": {
     "abstol": 1.0e-10,

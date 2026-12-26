@@ -45,6 +45,31 @@
       "version": 1
     }
   },
+  "checks": {
+    "checks": [
+      {
+        "id": "bus",
+        "kind": "between",
+        "lower": 399,
+        "signal": "bus.v",
+        "upper": 401
+      },
+      {
+        "id": "battery",
+        "kind": "maximum",
+        "limit": 21,
+        "signal": "bat.i"
+      },
+      {
+        "id": "served",
+        "kind": "energy",
+        "limit": 0.001,
+        "quantity": "unserved",
+        "unit": "Wh"
+      },
+      { "id": "balance", "kind": "energy_balance" }
+    ]
+  },
   "description": "The supercapacitor takes the fast part of the step and the battery follows slowly. Compare the final stored energies before calling it better.",
   "experiment": {
     "abstol": 1.0e-9,

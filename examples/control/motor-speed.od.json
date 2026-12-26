@@ -51,6 +51,47 @@
       "version": 1
     }
   },
+  "checks": {
+    "checks": [
+      {
+        "from": 0.5,
+        "id": "settle",
+        "kind": "settling",
+        "limit": 3,
+        "signal": "motor.w",
+        "target": 60,
+        "to": 5.9,
+        "tolerance": 1.2
+      },
+      {
+        "from": 6,
+        "id": "dip",
+        "kind": "minimum",
+        "limit": 58,
+        "signal": "motor.w"
+      },
+      {
+        "id": "end",
+        "kind": "final",
+        "signal": "motor.w",
+        "target": 60,
+        "tolerance": 0.3
+      },
+      {
+        "id": "current",
+        "kind": "maximum",
+        "limit": 12,
+        "signal": "motor.i"
+      },
+      {
+        "id": "voltage",
+        "kind": "magnitude",
+        "limit": 24,
+        "signal": "pi.u"
+      },
+      { "id": "stable", "kind": "stable" }
+    ]
+  },
   "description": "A sampled PI controller with a 24 V limit drives a DC motor. A load torque arrives at 6 s. Try Ki = 0, or a longer sample time.",
   "experiment": {
     "abstol": 1.0e-10,

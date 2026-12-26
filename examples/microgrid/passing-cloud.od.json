@@ -1,0 +1,159 @@
+{
+  "blocks": {
+    "bat": {
+      "name": "Battery",
+      "type": "microgrid.battery",
+      "version": 1
+    },
+    "bus": {
+      "name": "DC bus",
+      "type": "microgrid.bus",
+      "version": 1
+    },
+    "ems": {
+      "name": "Energy management",
+      "params": { "policy": "hybrid" },
+      "type": "microgrid.ems",
+      "version": 1
+    },
+    "load": {
+      "name": "Load",
+      "params": {
+        "profile": {
+          "t": [0],
+          "v": [2500]
+        }
+      },
+      "type": "microgrid.load",
+      "version": 1
+    },
+    "power": {
+      "name": "Power",
+      "params": { "n": 3 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "pv": {
+      "name": "PV array",
+      "params": {
+        "ambient": {
+          "t": [0],
+          "unit": "°C",
+          "v": [22]
+        },
+        "irradiance": {
+          "interp": "linear",
+          "t": [0, 30, 35, 70, 75],
+          "unit": "W/m²",
+          "v": [1000, 1000, 250, 250, 1000]
+        },
+        "strings": 2
+      },
+      "type": "microgrid.pv_array",
+      "version": 1
+    },
+    "sc": {
+      "name": "Supercapacitor",
+      "type": "microgrid.supercapacitor",
+      "version": 1
+    },
+    "volt": {
+      "name": "Bus voltage",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "id": "bus",
+        "kind": "between",
+        "lower": 399,
+        "signal": "bus.v",
+        "upper": 401
+      },
+      {
+        "id": "battery",
+        "kind": "magnitude",
+        "limit": 20,
+        "signal": "bat.i"
+      },
+      {
+        "id": "served",
+        "kind": "energy",
+        "limit": 0.001,
+        "quantity": "unserved",
+        "unit": "Wh"
+      },
+      { "id": "balance", "kind": "energy_balance" }
+    ]
+  },
+  "description": "Sunlight falls from 1000 to 250 W/m² within 5 s and returns. The array loses three quarters of its power while the load stays. The supercapacitor bridges the ramp and the battery follows. The module data are those of a real 200 W panel.",
+  "experiment": {
+    "abstol": 1.0e-9,
+    "mode": "dynamic",
+    "outputInterval": 0.05,
+    "reltol": 1.0e-7,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 120
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "passing-cloud",
+  "layout": {
+    "bat": { "x": 520, "y": 230 },
+    "bus": {
+      "w": 1100,
+      "x": 60,
+      "y": 140
+    },
+    "ems": { "x": 960, "y": 230 },
+    "load": { "x": 300, "y": 230 },
+    "power": { "x": 1250, "y": 340 },
+    "pv": { "x": 80, "y": 230 },
+    "sc": { "x": 740, "y": 230 },
+    "volt": { "x": 1250, "y": 110 }
+  },
+  "name": "A cloud passes",
+  "wires": {
+    "bat-bus--bus-bus": {
+      "from": { "block": "bat", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "bat-p--power-u2": {
+      "from": { "block": "bat", "port": "p" },
+      "to": { "block": "power", "port": "u2" }
+    },
+    "bus-v--volt-u1": {
+      "from": { "block": "bus", "port": "v" },
+      "to": { "block": "volt", "port": "u1" }
+    },
+    "ems-bus--bus-bus": {
+      "from": { "block": "ems", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "load-bus--bus-bus": {
+      "from": { "block": "load", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "pv-bus--bus-bus": {
+      "from": { "block": "pv", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "pv-p--power-u1": {
+      "from": { "block": "pv", "port": "p" },
+      "to": { "block": "power", "port": "u1" }
+    },
+    "sc-bus--bus-bus": {
+      "from": { "block": "sc", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "sc-p--power-u3": {
+      "from": { "block": "sc", "port": "p" },
+      "to": { "block": "power", "port": "u3" }
+    }
+  }
+}

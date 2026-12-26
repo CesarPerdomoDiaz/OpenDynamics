@@ -1,0 +1,114 @@
+{
+  "blocks": {
+    "angle": {
+      "name": "Angle",
+      "type": "control.scope",
+      "version": 1
+    },
+    "cart": {
+      "name": "Cart and pole",
+      "params": { "theta0": 0.25 },
+      "type": "control.cart_pole",
+      "version": 1
+    },
+    "fb": {
+      "name": "LQR feedback",
+      "params": {
+        "K": [
+          [-4.472, -6.066, -45.67, -10.082]
+        ],
+        "states": "position, speed, angle, angular speed"
+      },
+      "type": "control.state_feedback",
+      "version": 1
+    },
+    "lim": {
+      "name": "Force limit",
+      "params": { "lower": -15, "upper": 15 },
+      "type": "control.saturation",
+      "version": 1
+    },
+    "place": {
+      "name": "Position",
+      "type": "control.scope",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "id": "upright",
+        "kind": "settling",
+        "limit": 4,
+        "signal": "cart.theta",
+        "target": 0,
+        "tolerance": 0.01
+      },
+      {
+        "id": "home",
+        "kind": "final",
+        "signal": "cart.x",
+        "target": 0,
+        "tolerance": 0.02
+      },
+      {
+        "id": "rail",
+        "kind": "magnitude",
+        "limit": 1,
+        "signal": "cart.x"
+      },
+      {
+        "id": "force",
+        "kind": "magnitude",
+        "limit": 15,
+        "signal": "lim.y"
+      },
+      { "id": "stable", "kind": "stable" },
+      { "id": "energy", "kind": "energy_balance" }
+    ]
+  },
+  "description": "The cart has to move under the falling pole and still come back to where it started. LQR state feedback with a 15 N limit. Try a shorter pole, or an initial angle of 0.6 rad.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.01,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 8
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "cart-pole",
+  "layout": {
+    "angle": { "x": 240, "y": 120 },
+    "cart": { "x": 0, "y": 0 },
+    "fb": { "x": 200, "y": 10 },
+    "lim": { "x": 400, "y": 10 },
+    "place": { "x": 240, "y": 230 }
+  },
+  "name": "Cart and pole",
+  "wires": {
+    "cart-state--fb-x": {
+      "from": { "block": "cart", "port": "state" },
+      "to": { "block": "fb", "port": "x" }
+    },
+    "cart-theta--angle-u1": {
+      "from": { "block": "cart", "port": "theta" },
+      "to": { "block": "angle", "port": "u1" }
+    },
+    "cart-x--place-u1": {
+      "from": { "block": "cart", "port": "x" },
+      "to": { "block": "place", "port": "u1" }
+    },
+    "fb-u--lim-u": {
+      "from": { "block": "fb", "port": "u" },
+      "to": { "block": "lim", "port": "u" }
+    },
+    "lim-y--cart-F": {
+      "from": { "block": "lim", "port": "y" },
+      "to": { "block": "cart", "port": "F" }
+    }
+  }
+}
