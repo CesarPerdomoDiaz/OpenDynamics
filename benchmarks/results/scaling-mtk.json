@@ -1,0 +1,79 @@
+[
+ {
+  "error": 0.0,
+  "family": "warm-up",
+  "first": 4.1713876,
+  "load": 482.0582687,
+  "problem": 1.0180338,
+  "simplify": 0.8030749,
+  "size": 3,
+  "states": 3,
+  "warm": 0.000206
+ },
+ {
+  "error": 6.518163786495279e-11,
+  "family": "chain",
+  "first": 0.5798027,
+  "load": 482.0582687,
+  "problem": 0.5250327,
+  "simplify": 0.0074657,
+  "size": 10,
+  "states": 10,
+  "warm": 0.0001876
+ },
+ {
+  "error": 2.3834634266250987e-10,
+  "family": "chain",
+  "first": 0.8146816,
+  "load": 482.0582687,
+  "problem": 0.7616762,
+  "simplify": 0.080348,
+  "size": 100,
+  "states": 100,
+  "warm": 0.000287
+ },
+ {
+  "error": 3.092535949544839e-10,
+  "family": "chain",
+  "first": 1.4331474,
+  "load": 482.0582687,
+  "problem": 0.7414877,
+  "simplify": 0.1416039,
+  "size": 300,
+  "states": 300,
+  "warm": 0.0006798
+ },
+ {
+  "error": 1.4411623006083119e-9,
+  "family": "ladder",
+  "first": 0.6995228,
+  "load": 482.0582687,
+  "problem": 1.3014891,
+  "simplify": 0.1055794,
+  "size": 5,
+  "states": 10,
+  "warm": 0.0007447
+ },
+ {
+  "error": 2.2282392597716694e-9,
+  "family": "ladder",
+  "first": 0.7866746,
+  "load": 482.0582687,
+  "problem": 0.7989746,
+  "simplify": 0.1550528,
+  "size": 20,
+  "states": 40,
+  "warm": 0.0010286
+ },
+ {
+  "error": 9.36854855727241e-14,
+  "family": "ladder",
+  "first": 1.1490275,
+  "load": 482.0582687,
+  "problem": 1.0445972,
+  "simplify": 0.6109424,
+  "size": 60,
+  "states": 120,
+  "warm": 0.0013714
+ }
+]

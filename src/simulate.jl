@@ -473,7 +473,7 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::
     pr.sig(ybuf, integ.u, R, tend)
     ledger = buildledger(cm, integ.u, store0, ybuf[ns+1:end])
     st = integ.stats
-    meta = Dict{String,Any}("modelId" => cm.model.id, "modelDigest" => mathdigest(cm.model), "program" => first(cm.key, 16), "solver" => String(opts.solver), "reltol" => opts.reltol,
+    meta = Dict{String,Any}("modelId" => cm.model.id, "modelDigest" => all_ ? modeldigest(cm) : "", "program" => first(cm.key, 16), "solver" => String(opts.solver), "reltol" => opts.reltol,
         "abstol" => opts.abstol, "dt" => opts.dt, "dtmax" => dtmax, "tStart" => opts.t0, "tStop" => opts.t1, "tEnd" => tend, "outputInterval" => opts.outdt, "seed" => opts.seed,
         "steps" => steps, "accepted" => st.naccept, "rejected" => st.nreject, "rhsCalls" => st.nf, "ticks" => length.(ticktimes), "events" => length(events),
         "clocks" => [Dict("period" => Float64(c[1]), "offset" => Float64(c[2])) for c in cm.clocks],

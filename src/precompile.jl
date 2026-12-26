@@ -40,6 +40,14 @@ end
         catch e
             sprint(showerror, e)
         end
+        # a circuit, a microgrid with two stores, and a motor with a sampled controller
+        for f in ("control/rc-circuit", "labs/lab2-solution", "control/motor-speed")
+            m = loadmodel(joinpath(@__DIR__, "..", "examples", f * ".od.json"))
+            m.experiment["tStop"] = 0.2
+            Worker.summary("w", 1, simulate(m))
+            comparemodels(m, arrange!(deepcopy(m)))
+            microgridreport(simulate(m))
+        end
         linearize(warmupmodel(), "gain.y", "plant.y"; openloop=true)
         lqr([0.0 1.0; 0.0 0.0], [0.0; 1.0;;], Matrix(1.0I, 2, 2), fill(1.0, 1, 1))
         canonical(catalog())

@@ -60,6 +60,7 @@ struct Compiled
     key::String
     cachehit::Bool
     timing::Dict{String,Float64}
+    digest::Ref{String}            # of the model, filled in when a result first asks for it
 end
 
 const PROGRAMS = Dict{String,Program}()
@@ -531,8 +532,10 @@ function compile(m::Model; inject::Vector{String}=String[], cut::Bool=false, nat
         index[nm] = k
     end
     timing = Dict("assemble" => tgen, "native" => hit ? 0.0 : prog.seconds)
-    return Compiled(m, flat, insts, signals, index, prog, source, pvec, x0, xnom, xnames, z0, idxv, tabs, clocks, guards, meters, stores, kernels, diags, key, hit, timing)
+    return Compiled(m, flat, insts, signals, index, prog, source, pvec, x0, xnom, xnames, z0, idxv, tabs, clocks, guards, meters, stores, kernels, diags, key, hit, timing, Ref(""))
 end
+"Digest of the compiled model. Computing it takes longer than many a run, so it is kept."
+modeldigest(cm::Compiled) = isempty(cm.digest[]) ? (cm.digest[] = mathdigest(cm.model)) : cm.digest[]
 
 showtime(c) = (v = Float64(c[1]); v < 1 ? "$(round(1e3v; sigdigits=6)) ms" : "$(round(v; sigdigits=6)) s")
 

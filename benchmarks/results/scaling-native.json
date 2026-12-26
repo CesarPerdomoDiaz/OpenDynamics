@@ -1,0 +1,35 @@
+[
+ {
+  "assemble": 0.0322312,
+  "error": 0.0,
+  "family": "warm-up",
+  "first": 0.0843037,
+  "native": 0.1146413,
+  "rhs": 549,
+  "size": 3,
+  "steps": 91,
+  "warm": 0.000131
+ },
+ {
+  "assemble": 0.0005217,
+  "error": 1.1272660582761773e-10,
+  "family": "chain",
+  "first": 0.000539,
+  "native": 0.0,
+  "rhs": 549,
+  "size": 3,
+  "steps": 91,
+  "warm": 0.0001597
+ },
+ {
+  "assemble": 0.0780832,
+  "error": 1.4411654092327808e-9,
+  "family": "ladder",
+  "first": 0.0847037,
+  "native": 0.096111,
+  "rhs": 4377,
+  "size": 5,
+  "steps": 727,
+  "warm": 0.0009885
+ }
+]

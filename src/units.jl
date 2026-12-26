@@ -20,10 +20,11 @@ const UNIT_TABLE = Dict{String,Tuple{String,Float64}}(
     "N·m" => ("torque", 1.0), "N" => ("force", 1.0), "kg" => ("mass", 1.0), "kg·m²" => ("inertia", 1.0),
     "N·m·s/rad" => ("viscous friction", 1.0), "V·s/rad" => ("back-EMF constant", 1.0), "N·m/A" => ("torque constant", 1.0),
     "m" => ("length", 1.0), "m/s" => ("velocity", 1.0), "m/s²" => ("acceleration", 1.0),
+    "N·s/m" => ("linear friction", 1.0), "W/m²" => ("irradiance", 1.0), "kW/m²" => ("irradiance", 1e3), "°C" => ("temperature", 1.0), "1/K" => ("temperature coefficient", 1.0),
     "W/V" => ("droop", 1.0), "kW/V" => ("droop", 1e3), "1/kWh" => ("energy price", 1.0), "1/s" => ("rate", 1.0))
 
 const UNIT_ALIAS = Dict("ohm" => "Ω", "Ohm" => "Ω", "kohm" => "kΩ", "mohm" => "mΩ", "uF" => "µF", "μF" => "µF", "uH" => "µH",
-    "μH" => "µH", "N*m" => "N·m", "Nm" => "N·m", "N.m" => "N·m", "µs" => "us", "sec" => "s", "hour" => "h", "kg*m^2" => "kg·m²", "RPM" => "rpm")
+    "μH" => "µH", "N*m" => "N·m", "Nm" => "N·m", "N.m" => "N·m", "µs" => "us", "sec" => "s", "hour" => "h", "kg*m^2" => "kg·m²", "RPM" => "rpm", "W/m2" => "W/m²", "W/m^2" => "W/m²", "kW/m2" => "kW/m²", "degC" => "°C")
 
 normunit(u::AbstractString) = (s = strip(String(u)); get(UNIT_ALIAS, s, String(s)))
 knownunit(u) = haskey(UNIT_TABLE, normunit(u))

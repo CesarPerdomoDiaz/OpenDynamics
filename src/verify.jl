@@ -486,7 +486,6 @@ function judge(m, e, s, refine)
     for c in checks
         push!(out["checks"], judgeone(mm, c, probes, r1, r2, ex, dispatching ? nothing : cm, final[]))
     end
-    out["digest"] = r1.meta["modelDigest"]
     out["solver"] = Dict{String,Any}(k => get(r1.meta, k, nothing) for k in ("solver", "reltol", "abstol", "dt", "tStart", "tStop", "seed"))
     out["refined"] = r2 !== nothing
     return out

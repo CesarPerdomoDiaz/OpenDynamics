@@ -12,6 +12,7 @@ const art: Record<string, ReactNode> = {
   profile: line('M4 15h4V9h4v8h4V6h4', axes), noise: line('M3 12l2-5 2 9 2-7 2 5 2-9 2 11 2-6 2 3 2-3'),
   saturation: line('M4 18h4l8-12h4', <path d="M12 3v18M3 12h18" className="faint" />), deadzone: line('M4 19l4-7h8l4-7', <path d="M12 3v18M3 12h18" className="faint" />),
   relay: line('M4 17h11V7h5M9 17V7h6', <path d="M3 12h18" className="faint" />), zoh: line('M4 18v-4h4v-4h4V7h4v3h4', axes),
+  switch: line('M2 7h6M2 17h6M16 12h6M8 7l8 5', <path d="M12 3v4" className="faint" />), lookup: line('M4 18l5-3 4-8 7-2', axes), ratelimit: line('M4 18h3L15 6h5', <path d="M7 18V6h8" className="faint" />), delay: line('M4 17V8h4v9M14 17V8h4v9M10 5h4M12.500 3.500L14 5l-1.500 1.500'), cartpole: line('M4 15h12v4H4zM10 15l5-11M2 21.500h20', <circle cx="15" cy="4" r="2" className="solid" />),
   scope: line('M4 5h16v14H4zM6 14c2-7 4-7 6-2s4 3 6-3'), motor: line('M12 4a8 8 0 100 16 8 8 0 000-16M8 15V9l4 4 4-4v6'), pendulum: line('M12 20L17 6M7 20h10', <circle cx="17" cy="6" r="2.500" className="solid" />),
   resistor: line('M1 12h4l1.500-4 3 8 3-8 3 8 3-8 1.500 4h4'), capacitor: line('M1 12h9M10 5v14M14 5v14M14 12h9'), inductor: line('M1 12h3c0-5 5-5 5 0 0-5 5-5 5 0 0-5 5-5 5 0h4'),
   vsource: line('M1 12h4M19 12h4M12 5a7 7 0 100 14 7 7 0 000-14M7.500 12h3M9 10.500v3M14 12h3'), isource: line('M1 12h4M19 12h4M12 5a7 7 0 100 14 7 7 0 000-14M16 12H8l3-2.500M8 12l3 2.500'),

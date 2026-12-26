@@ -409,6 +409,9 @@ function circuitpattern(prm)
     return circuitmatrices(Dict{Symbol,Any}(:parts => parts, :terminals => prm[:terminals], :nnodes => prm[:nnodes]))
 end
 
+# asked for once per output and state, computed once
+patternof(b) = get!(() -> circuitpattern(b.prm), b.prm, :_pattern)
+
 const CIRCUIT = BlockDef(type="core.circuit", title="Circuit", category="Internal",
     ports=prm -> ([port(Symbol("u#", k); hidden=true, optional=true) for k in circuitinputs(prm[:parts])],
         [port(Symbol(q, "#", k); probe=true, unit=q === :v ? "V" : "A") for k in eachindex(prm[:parts]) for q in (:v, :i)]),
@@ -418,7 +421,7 @@ const CIRCUIT = BlockDef(type="core.circuit", title="Circuit", category="Interna
     out=function (b, q)
         name, k = split(String(q), '#')
         row = 2parse(Int, k) - (name == "v")
-        pat = circuitpattern(b.prm)
+        pat = patternof(b)
         ins = circuitinputs(b.prm[:parts])
         n = size(pat.C, 1)
         terms = Any[:($(p(b, :C, row + (j - 1) * n)) * $(x(b, j))) for j in axes(pat.C, 2) if pat.C[row, j] != 0]
@@ -426,7 +429,7 @@ const CIRCUIT = BlockDef(type="core.circuit", title="Circuit", category="Interna
         [addall(terms)]
     end,
     deriv=function (b)
-        pat = circuitpattern(b.prm)
+        pat = patternof(b)
         ins = circuitinputs(b.prm[:parts])
         nx = size(pat.A, 1)
         map(1:nx) do i
