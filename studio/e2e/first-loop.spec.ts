@@ -77,7 +77,8 @@ test('G01, C01, C02: build the first loop on a blank canvas, compare gains, save
   await page.getByTestId('save-ok').click()
   await expect.poll(() => studio(page, 's.file?.path')).toBe('first loop é.od.json')
   const graph = await studio(page, 'JSON.stringify([s.doc.blocks, s.doc.wires, s.doc.layout])')
-  await page.reload()
+  await page.reload() // straight after saving: nothing may be reported as unsaved
+  expect(await studio(page, 's.recovered')).toBe(false)
   await expect.poll(() => studio(page, 's.catalog.length'), { timeout: 60_000 }).toBeGreaterThan(20)
   await page.getByRole('button', { name: 'File', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Open…' }).click()

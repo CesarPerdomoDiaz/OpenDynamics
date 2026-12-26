@@ -96,16 +96,15 @@ export const useStore = create<State & Actions>((set, get) => {
       } catch { /* reported by the connection state */ }
     }, 60)
   }
-  const scheduleRecovery = () => {
+  const writeRecovery = () => {
     clearTimeout(saveTimer)
-    saveTimer = window.setTimeout(() => {
-      const { doc, file, savedDoc } = get()
-      try {
-        if (doc === savedDoc || !Object.keys(doc.blocks).length) localStorage.removeItem(RECOVERY)
-        else localStorage.setItem(RECOVERY, JSON.stringify({ doc, file }))
-      } catch { /* storage full or blocked: saving to a file still works */ }
-    }, 250)
+    const { doc, file, savedDoc } = get()
+    try {
+      if (doc === savedDoc || !Object.keys(doc.blocks).length) localStorage.removeItem(RECOVERY)
+      else localStorage.setItem(RECOVERY, JSON.stringify({ doc, file }))
+    } catch { /* storage full or blocked: saving to a file still works */ }
   }
+  const scheduleRecovery = () => { clearTimeout(saveTimer); saveTimer = window.setTimeout(writeRecovery, 250) }
   const edit = (f: (d: Doc, path: string) => Doc) => { const s = get(); const d = f(s.doc, s.path); if (d !== s.doc) s.commit(d) }
 
   const setCatalog = (c: BlockType[]) => set({ catalog: c, types: Object.fromEntries(c.map((b) => [b.type, b])) })
@@ -277,6 +276,7 @@ export const useStore = create<State & Actions>((set, get) => {
       try {
         const r = await engine.call('save', { path, model: doc, overwrite: overwrite ?? !as })
         set({ savedDoc: doc, file: { path: r.path, source: 'home' }, dialog: null, recovered: false, overwrite: false })
+        writeRecovery() // at once: a page reloaded right after saving must not call the model unsaved
         scheduleRecovery()
         s.toast(`Saved ${r.path}`)
         return true
