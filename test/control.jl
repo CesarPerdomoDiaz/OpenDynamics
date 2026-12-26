@@ -202,3 +202,22 @@ end
     @test maximum(abs, r["plant.y"] .- exact.(r.t)) <= 2.4e-3      # the band is 0.1 % of 2.4
     @test maximum(r["pi.u"]) <= 1.2
 end
+
+@testset "a switch inside the last step does not move the end of the run" begin
+    # x' = ±1 between ±0.5: a triangle wave of period 2 s
+    tri(t) = (q = mod(t + 0.5, 2.0); q <= 1 ? q - 0.5 : 1.5 - q)
+    worst, late = 0.0, 0.0
+    for solver in ("tsit5", "rk4", "euler"), T in (0.75, 1.0, 2.3, 3.6, 7.2, 20.0, 50.0, 123.4)
+        m = Model("relay")
+        add_block!(m, "int", "control.integrator"; x0=0)
+        add_block!(m, "sw", "control.relay"; on=0.5, off=-0.5, yon=-1, yoff=1)
+        connect!(m, "int.y" => "sw.u")
+        connect!(m, "sw.y" => "int.u")
+        r = simulate(m; tStop=T, solver, dt=0.05)
+        @test r.status === :success && r.t[end] == T && all(e -> e.t <= T, r.events)
+        late = max(late, abs(r.meta["tEnd"] - T))
+        worst = max(worst, abs(r.xend[1] - tri(T)))
+    end
+    record("X06", "end time differs from the stop time by [s]", late, 0)
+    record("X06", "final state against the triangle wave", worst, 1e-9)
+end

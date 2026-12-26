@@ -222,3 +222,48 @@ function resample(pr::Profile, dt; tstop=pr.t[end])
     edges = [min(pr.t[1] + k * dt, tstop) for k in 0:n]
     return Profile([edges[1:end-1]; tstop], [[average(pr, edges[i], edges[i+1]) for i in 1:n]; 0.0]; period=0.0, source=pr.source)
 end
+
+# ---------------------------------------------------------------- Open Power System Data
+
+const OPSD_CREDIT = "Open Power System Data. 2020. Data Package Household Data. Version 2020-04-15. https://data.open-power-system-data.org/household_data/2020-04-15/. (Primary data from various sources, for a complete list see URL)."
+
+"""
+    importopsd(source, target; column, from, days=1)
+
+Cut one column out of a household file that you downloaded from Open Power System Data and write it as a
+small profile file with its unit, attribution and licence. Nothing is downloaded. The meters are
+cumulative kWh, so the profile keeps the measured energy. Rows that the publisher filled in are counted
+and named in the file.
+"""
+function importopsd(source::AbstractString, target::AbstractString; column::AbstractString, from::AbstractString, days::Real=1)
+    ispath(target) && throw(ArgumentError("$target already exists"))
+    day = something(tryparse(DateTime, from), tryparse(Date, from), missing)
+    day === missing && throw(ArgumentError("cannot read the start \"$from\"; write it as 2016-06-01"))
+    t0 = datetime2unix(DateTime(day))
+    t1 = t0 + 86400days
+    kept, filled = Tuple{String,String}[], 0
+    open(source) do io
+        header = split(readline(io), ',')
+        (length(header) > 3 && header[1] == "utc_timestamp" && "interpolated" in header) || throw(ArgumentError("this is not a household_data_…_singleindex.csv file from Open Power System Data"))
+        c = findfirst(==(column), header)
+        c === nothing && throw(ArgumentError("no column \"$column\"; found $(join(header[4:end], ", "))"))
+        mark = findfirst(==("interpolated"), header)
+        for line in eachline(io)
+            r = split(line, ',')
+            # both 2016-06-01T00:00:00Z and the documented 2016-06-01T000000Z
+            stamp = replace(r[1], r"T(\d\d):?(\d\d):?(\d\d)Z" => s"T\1:\2:\3Z")
+            t = parsestamp(stamp)
+            t < t0 && continue
+            t > t1 && break
+            isempty(r[c]) && throw(ArgumentError("$column has no value at $stamp; choose another start or fewer days"))
+            push!(kept, (stamp, String(r[c])))
+            occursin(lowercase(column), lowercase(r[mark])) && (filled += 1)
+        end
+    end
+    length(kept) >= 2 || throw(ArgumentError("the file has no rows for $column from $from"))
+    text = string("# source: ", OPSD_CREDIT, "\n# license: Creative Commons Attribution (https://creativecommons.org/licenses/by/4.0/)\n# change: one column and $(days) day(s) were cut out; the readings are unchanged\n",
+        "# interpolated: $filled of $(length(kept)) readings were filled in by the publisher\n# unit: kWh\n# kind: cumulative\nutc_timestamp,$column\n", join((string(a, ",", b) for (a, b) in kept), "\n"), "\n")
+    readprofile(text)                  # refuse resets and gaps now rather than when the model runs
+    write(target, text)
+    return target, length(kept), filled
+end

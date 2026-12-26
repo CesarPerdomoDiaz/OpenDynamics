@@ -1,4 +1,4 @@
-# julia --project=. test/runtests.jl [group ...]   groups: document control hierarchy plugins worker microgrids, and predictive (with --project=bridge)
+# julia --project=. test/runtests.jl [group ...]   groups: document control hierarchy plugins worker microgrids, extended, and predictive and stiff (with --project=bridge)
 using Test
 include("models.jl")
 include("evidence.jl")

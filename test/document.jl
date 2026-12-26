@@ -108,3 +108,19 @@ end
     m = Model("path"); add_block!(m, "d", "control.profile"; data=Dict("path" => "../../secret.csv")); 
     @test any(d -> occursin("relative", d.message), check(m))
 end
+
+@testset "Open Power System Data import" begin
+    dir = mktempdir(); src = joinpath(dir, "household_data_15min_singleindex.csv")
+    # An invented file in the published layout. The second time format is the one its documentation states.
+    rows = ["2016-06-01T00:00:00Z,x,,10.0,1", "2016-06-01T00:15:00Z,x,,10.25,2", "2016-06-01T003000Z,x,DE_KN_house_grid_import; ,10.75,3", "2016-06-01T00:45:00Z,x,,10.75,"]
+    write(src, "utc_timestamp,cet_cest_timestamp,interpolated,DE_KN_house_grid_import,DE_KN_house_pv\n" * join(rows, "\n") * "\n")
+    path, n, filled = OpenDynamics.importopsd(src, joinpath(dir, "load.csv"); column="DE_KN_house_grid_import", from="2016-06-01")
+    @test (n, filled) == (4, 1)
+    pr = OpenDynamics.readprofile(read(path, String))
+    @test pr.v ≈ [1000, 2000, 0, 0] && pr.unit == "W"
+    @test occursin("Open Power System Data. 2020.", read(path, String))
+    @test_throws ArgumentError OpenDynamics.importopsd(src, path; column="DE_KN_house_grid_import", from="2016-06-01")             # never overwrites
+    @test_throws ArgumentError OpenDynamics.importopsd(src, joinpath(dir, "b.csv"); column="DE_KN_house_pv", from="2016-06-01")   # a reading is missing
+    @test_throws ArgumentError OpenDynamics.importopsd(src, joinpath(dir, "c.csv"); column="nothing", from="2016-06-01")
+    @test_throws ArgumentError OpenDynamics.importopsd(src, joinpath(dir, "d.csv"); column="DE_KN_house_grid_import", from="soon")
+end

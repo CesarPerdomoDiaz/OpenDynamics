@@ -370,7 +370,8 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::
                 if hit > 0
                     if thit < integ.t
                         SciMLBase.change_t_via_interpolation!(integ, thit)
-                        tn < opts.t1 && add_tstop!(integ, tn)
+                        # the solver forgets a stop once it lands on it, the end of the run included
+                        thit < tn && add_tstop!(integ, tn)
                     end
                     g = cm.guards[hit][2]
                     acts = !isempty(g.actions) || g.kind === :stop

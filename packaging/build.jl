@@ -1,0 +1,102 @@
+# Builds the self-contained folder that runs without an installed Julia, Node or network.
+#   julia packaging/build.jl [output folder]
+# The application lives inside the packaged Julia depot, so that its compiled code stays valid wherever the
+# folder is moved. Building downloads the registered packages; the result downloads nothing.
+using Pkg, TOML, SHA
+const ROOT = normpath(joinpath(@__DIR__, ".."))
+const VERSION_ = TOML.parsefile(joinpath(ROOT, "Project.toml"))["version"]
+const NAME = "OpenDynamicsStudio-$VERSION_-$(Sys.iswindows() ? "windows" : Sys.isapple() ? "macos" : "linux")-$(Sys.ARCH)"
+const OUT = abspath(isempty(ARGS) ? joinpath(ROOT, "build", "package", NAME) : ARGS[1])
+ispath(OUT) && !isempty(readdir(OUT)) && error("$OUT is not empty. Remove it first.")
+const DEPOT, JULIA = joinpath(OUT, "depot"), joinpath(OUT, "julia")
+const APP = joinpath(DEPOT, "dev", "OpenDynamics")
+step(s) = println("== ", s)
+
+step("Julia $(VERSION)")
+mkpath(OUT)
+src = normpath(joinpath(Sys.BINDIR, ".."))
+for f in readdir(src)
+    f in ("unins000.exe", "unins000.dat") || cp(joinpath(src, f), joinpath(JULIA, f) |> p -> (mkpath(dirname(p)); p); follow_symlinks=false)
+end
+for extra in (joinpath("share", "doc"), joinpath("share", "julia", "test"), joinpath("share", "julia", "stdlib", "v$(VERSION.major).$(VERSION.minor)", "Pkg", "test"))
+    rm(joinpath(JULIA, extra); recursive=true, force=true)
+end
+
+step("application")
+for f in readlines(`git -C $ROOT ls-files`)
+    startswith(f, "studio/") && !startswith(f, "studio/dist/") && continue          # sources of the editor stay in the repository
+    any(d -> startswith(f, d), ("test/", "packaging/", "benchmarks/", "integration/", "fixtures/")) && continue
+    mkpath(dirname(joinpath(APP, f)))
+    cp(joinpath(ROOT, f), joinpath(APP, f))
+end
+exe = joinpath(JULIA, "bin", Sys.iswindows() ? "julia.exe" : "julia")
+env = copy(ENV)
+foreach(k -> delete!(env, k), ("JULIA_LOAD_PATH", "JULIA_PROJECT"))
+sep = Sys.iswindows() ? ";" : ":"
+env["JULIA_DEPOT_PATH"] = DEPOT * sep
+env["JULIA_NUM_PRECOMPILE_TASKS"] = get(ENV, "JULIA_NUM_PRECOMPILE_TASKS", "4")
+# one build for old and new processors, as Julia itself does
+Sys.ARCH === :x86_64 && (env["JULIA_CPU_TARGET"] = "generic;haswell,-rdrnd,clone_all")
+
+step("packages")
+run(setenv(`$exe --startup-file=no --project=$(joinpath(APP, "bridge")) -e "using Pkg; Pkg.instantiate(; allow_autoprecomp=false)"`, env))
+# Intel MKL is switched off in bridge/LocalPreferences.toml; its files are proprietary and not shipped.
+for a in readdir(joinpath(DEPOT, "artifacts"); join=true)
+    isdir(a) && any(f -> occursin(r"^(lib)?mkl_|^(lib)?iomp5"i, f), [f for (_, _, fs) in walkdir(a) for f in fs]) && rm(a; recursive=true)
+end
+step("compiling")
+run(setenv(`$exe --startup-file=no --project=$(joinpath(APP, "bridge")) -e "using Pkg; Pkg.precompile()"`, env))
+for d in ("registries", "logs", "clones", "scratchspaces"); rm(joinpath(DEPOT, d); recursive=true, force=true); end
+
+step("licences")
+function licence(dir)
+    fs = isdir(dir) ? [f for f in readdir(dir) if occursin(r"^(licen[sc]e|copying|notice)"i, f) && isfile(joinpath(dir, f))] : String[]
+    isempty(fs) && return "", ""
+    s = join((read(joinpath(dir, f), String) for f in fs), "\n\n")
+    kind = occursin("GNU LESSER", s) ? "LGPL" : occursin("GNU GENERAL", s) ? "GPL" : occursin("Mozilla Public License", s) ? "MPL-2.0" : occursin("Apache License", s) ? "Apache-2.0" :
+           occursin(r"permission is hereby granted, free of charge"i, s) ? "MIT" : occursin("SIL OPEN FONT", s) ? "OFL-1.1" : occursin(r"redistribution and use in source and binary"i, s) ? "BSD" : occursin(r"permission to use, copy, modify, and/or distribute"i, s) ? "ISC" : "see text"
+    return kind, s
+end
+rows, texts = Tuple{String,String,String,String}[], joinpath(OUT, "licenses")
+mkpath(texts)
+function note(group, name, version, dir)
+    kind, s = licence(dir)
+    isempty(s) || write(joinpath(texts, replace("$group-$name.txt", r"[^A-Za-z0-9._-]" => "_")), s)
+    push!(rows, (group, name, version, isempty(kind) ? "NOT FOUND" : kind))
+end
+for d in filter(isdir, readdir(joinpath(DEPOT, "packages"); join=true)), v in readdir(d; join=true)
+    f = joinpath(v, "Project.toml")
+    note("julia", basename(d), isfile(f) ? get(TOML.parsefile(f), "version", "") : "", v)
+end
+for a in readdir(joinpath(DEPOT, "artifacts"); join=true)
+    lic = joinpath(a, "share", "licenses")
+    isdir(lic) && for d in readdir(lic; join=true); note("binary", basename(d), "", d); end
+end
+cp(joinpath(JULIA, "LICENSE.md"), joinpath(texts, "Julia.md"); force=true)
+npm = joinpath(ROOT, "studio", "package-lock.json")
+for m in eachmatch(r"\"node_modules/([^\"]+)\": \{\s*\"version\": \"([^\"]+)\"(.*?)\n    \}"s, read(npm, String))
+    occursin("\"dev\": true", m[3]) || occursin("\"devOptional\": true", m[3]) || note("editor", m[1], m[2], joinpath(ROOT, "studio", "node_modules", m[1]))
+end
+sort!(rows)
+open(joinpath(OUT, "THIRD-PARTY.md"), "w") do io
+    println(io, "# Third-party software in this package\n\nOpenDynamics Studio itself is MIT licensed. Full texts are in `licenses`. Julia and the libraries it contains are described in `licenses/Julia.md`.\n\n| Part | Name | Version | Licence |\n|---|---|---|---|")
+    foreach(r -> println(io, "| ", join(r, " | "), " |"), rows)
+end
+
+step("launchers")
+for f in ("opendynamics.cmd", "opendynamics", "LICENSE"); cp(joinpath(ROOT, f), joinpath(OUT, f)); end
+write(joinpath(OUT, "START-HERE.txt"), """
+OpenDynamics Studio $VERSION_
+
+Windows:        double-click opendynamics.cmd
+Linux, macOS:   ./opendynamics
+
+The editor opens in your web browser. It runs entirely on this computer and needs no network.
+Close the browser tab to finish; the program ends by itself two minutes later.
+Your models are kept in the folder "OpenDynamics" in your home directory.
+
+Command line:   opendynamics help
+Labs and help:  depot/dev/OpenDynamics/docs
+""")
+size = sum(filesize(joinpath(r, f)) for (r, _, fs) in walkdir(OUT) for f in fs)
+println("\n", OUT, "\n", round(size / 2^20), " MiB, ", length(rows), " third-party parts, licence not found for: ", join([r[2] for r in rows if r[4] == "NOT FOUND"], ", "))

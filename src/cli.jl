@@ -9,6 +9,8 @@ opendynamics — run block diagrams without the editor
   migrate <model> <new file>     rewrite an older file in the present format
   bundle <model> <file>          pack the model with its data files
   unbundle <file> <new folder>   check and unpack a bundle
+  opsd <household csv> <new csv> --column name --from 2016-06-01 [--days n]
+                                 cut a load profile out of a downloaded Open Power System Data file
   plugin add <folder> | remove <name> | list
   version
 
@@ -72,6 +74,13 @@ function main(args::Vector{String}; out::IO=stdout, err::IO=stderr)
             elseif cmd == "unbundle"
                 need(2)
                 println(out, extractbundle(rest[1], rest[2]))
+                return 0
+            elseif cmd == "opsd"
+                need(2)
+                col, from, days = opt("--column"), opt("--from"), opt("--days")
+                (col === nothing || from === nothing) && throw(ArgumentError("opsd needs --column and --from"))
+                path, n, filled = importopsd(rest[1], rest[2]; column=col, from, days=days === nothing ? 1 : parse(Float64, days))
+                println(out, path, ": ", n, " readings, ", filled, " filled in by the publisher")
                 return 0
             elseif cmd == "plugin"
                 need(1)
