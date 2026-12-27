@@ -12,6 +12,7 @@ const CHECKKINDS = [
     (; kind=:minimum, needs=["signal", "limit"], optional=String[], doc="The signal never falls below `limit`."),
     (; kind=:magnitude, needs=["signal", "limit"], optional=String[], doc="The absolute value of the signal never exceeds `limit`."),
     (; kind=:between, needs=["signal", "lower", "upper"], optional=String[], doc="The signal stays between `lower` and `upper`."),
+    (; kind=:variation, needs=["signal", "limit"], optional=String[], doc="Within the window the signal varies by at most `limit`: its largest value minus its smallest. For a signal that must be steady, start the window after it has settled."),
     (; kind=:reach, needs=["signal", "limit"], optional=String[], doc="The signal reaches `limit` or more at least once."),
     (; kind=:final, needs=["signal", "target", "tolerance"], optional=String[], doc="At the end of the window the signal is `target` ± `tolerance`."),
     (; kind=:settling, needs=["signal", "target", "tolerance", "limit"], optional=String[], doc="Within `limit` seconds of `from` the signal enters `target` ± `tolerance` and stays there to the end of the window."),
@@ -242,7 +243,54 @@ struct Probe
     expr::Any                  # nothing for a plain signal
     unit::String
 end
+
+"The longest name of a signal that starts at `i`, or nothing. A name never ends in the middle of a word."
+function nameat(txt, i, index)
+    m = match(r"\G[A-Za-z0-9_\-]+(?:/[A-Za-z0-9_\-]+)*\.[A-Za-z0-9_]+(?:\[\d+\])?", txt, i)
+    m === nothing && return nothing
+    s = String(m.match)
+    haskey(index, s) && return s
+    t = replace(s, r"\[\d+\]$" => "")
+    return haskey(index, t) ? t : nothing
+end
+
+"""
+    markpaths(formula, where, index)
+
+Signals inside subsystems are written `drive2/to_v.y`, which ordinary arithmetic would read as a division. Replace every
+name of a signal by a placeholder and return the text and the meaning of the placeholders. A text that can be read both
+ways is refused rather than guessed. With spaces around it, a `/` always divides.
+"""
+function markpaths(txt::AbstractString, where, index)
+    marks, out, i = Dict{Symbol,String}(), IOBuffer(), firstindex(txt)
+    bare(s) = haskey(where, s) || s in ("pi", "t") || tryparse(Float64, s) !== nothing
+    stem = "path_"
+    while occursin(stem, txt); stem *= "_"; end
+    while i <= ncodeunits(txt)
+        s = nameat(txt, i, index)
+        if s === nothing
+            # Not a signal from here on. A misspelt path deserves better than a remark about its first word.
+            m = match(r"\G[A-Za-z0-9_]+(?:/[A-Za-z0-9_]+)+\.[A-Za-z0-9_]+", txt, i)
+            m === nothing || bare(split(m.match, '/')[1]) || return nothing, String(m.match)
+            m = match(r"\G(?:[A-Za-z0-9_.]+|.)"s, txt, i)
+            print(out, m.match)
+            i += ncodeunits(m.match)
+            continue
+        end
+        for k in findall(in(('/', '-')), s)
+            all(bare, split(s[1:k-1], ('/', '-'))) && haskey(index, s[k+1:end]) &&
+                fail("ambiguous-formula", "\"$s\" in the formula \"$txt\" is the name of a signal, and could also mean $(s[1:k-1]) $(s[k]) $(s[k+1:end])."; hint="To calculate, put spaces around the sign. To mean the signal, name it: \"where\": {\"x\": \"$s\"}.")
+        end
+        n = Symbol(stem, length(marks) + 1)
+        marks[n] = s
+        print(out, ' ', n, ' ')
+        i += ncodeunits(s)
+    end
+    return String(take!(out)), marks
+end
+"A signal or a formula of signals, read against anything that has `index` and `signals`: a compiled model or a run."
 function probe(txt::AbstractString, where, cm)
+    haskey(cm.index, txt) || (txt = strip(txt))
     haskey(cm.index, txt) && return Probe([String(txt)], nothing, cm.signals[cm.index[txt]].unit)
     names = String[]
     slot(n) = (i = findfirst(==(n), names); i === nothing ? (push!(names, n); length(names)) : i)
@@ -250,15 +298,18 @@ function probe(txt::AbstractString, where, cm)
         haskey(cm.index, n) || fail("unknown-signal", "There is no signal \"$n\"."; hint=(s = didyoumean(n, keys(cm.index)); isempty(s) ? "Signals: $(join(first(sort!(collect(keys(cm.index))), 20), ", "))." : s))
         return slot(n)
     end
-    ex = try Meta.parse(txt) catch; nothing end
-    (ex isa Expr && ex.head !== :. || ex isa Symbol && haskey(where, String(ex))) || known(txt)
+    text, marks = markpaths(txt, where, cm.index)
+    text === nothing && known(marks)
+    ex = try Meta.parse(text) catch; nothing end
+    (ex isa Expr && ex.head !== :. || ex isa Symbol && (haskey(marks, ex) || haskey(where, String(ex)))) || known(txt)
     function go(e)
         e isa Real && return Float64(e)
         if e isa Symbol
             e === :pi && return Float64(pi)
             e === :t && return :t
+            haskey(marks, e) && return known(marks[e])
             haskey(where, String(e)) && return known(string(where[String(e)]))
-            fail("bad-experiment", "\"$e\" in the formula \"$txt\" is neither a signal nor named under \"where\"."; hint="Write signals as block.port, or name them: \"where\": {\"$e\": \"block.port\"}.")
+            fail("bad-experiment", "\"$e\" in the formula \"$txt\" is neither a signal nor named under \"where\"."; hint="Write signals as block.port, inside a subsystem as subsystem/block.port, or name them: \"where\": {\"$e\": \"block.port\"}.")
         end
         e isa Expr && e.head === :. && return known(string(e.args[1], ".", e.args[2] isa QuoteNode ? e.args[2].value : e.args[2]))
         e isa Expr && e.head === :call && haskey(SAFE_CALLS, e.args[1]) && return Any[SAFE_CALLS[e.args[1]], go.(e.args[2:end])...]
@@ -302,6 +353,8 @@ function measure(kind::Symbol, c, t, v, a, b)
     elseif kind === :between
         lo, hi = c["lower"], c["upper"]
         k = argmin(min.(vs .- lo, hi .- vs)); return vs[k], ts[k]
+    elseif kind === :variation
+        i, k = argmin(vs), argmax(vs); return vs[k] - vs[i], ts[max(i, k)]
     elseif kind === :final
         return vs[end], ts[end]
     elseif kind === :rms
@@ -367,7 +420,7 @@ function thinned(t, v)
     return t[keep], v[keep]
 end
 
-const TRACEKINDS = (:maximum, :minimum, :magnitude, :between, :reach, :final, :settling, :overshoot, :rise, :rms, :mean, :integral, :reference)
+const TRACEKINDS = (:maximum, :minimum, :magnitude, :between, :variation, :reach, :final, :settling, :overshoot, :rise, :rms, :mean, :integral, :reference)
 const DENSE = 4
 
 function refinedsettings(ex, r)
@@ -472,8 +525,11 @@ function judge(m, e, s, refine)
         r1 = dispatching ? simulate(mm; (Symbol(k) => v for (k, v) in ex)...) : simulate(cm, ex; keep=names, dense=DENSE, state=final)
         if dispatching
             for c in checks
-                haskey(c, "signal") && (probes[c["id"]] = haskey(r1, string(c["signal"])) ? Probe([string(c["signal"])], nothing, r1.signals[signalindex(r1, c["signal"])].unit) :
-                    Unevaluated("invalid", "the energy-dispatch level does not compute \"$(c["signal"])\"; use the dynamic level for it"))
+                haskey(c, "signal") || continue
+                probes[c["id"]] = try probe(string(c["signal"]), asdict(get(c, "where", nothing)), r1) catch err
+                    err isa ModelError || rethrow()
+                    Unevaluated("invalid", err.diagnostics[1].code == "unknown-signal" ? "the energy-dispatch level does not compute \"$(c["signal"])\"; use the dynamic level for it" : err.diagnostics[1].message)
+                end
             end
         end
     catch err
@@ -531,7 +587,9 @@ function judgeone(mm, c, probes, r1, r2, ex, cm, final)
             end
             r2 === nothing || (u = max(u, spread(x, measure(kind, c, r1.t, take(r1), a, b)[1])))
             shown = timelike ? "s" : kind === :overshoot ? "%" : isempty(unit) ? (kind === :integral ? "" : q.unit) : unit
-            return conclude(mm, c, kind, x, 2u, at, shown, best, cm, (a, b))
+            kind === :variation || return conclude(mm, c, kind, x, 2u, at, shown, best, cm, (a, b))
+            lo, hi = extrema(window(best.t, take(best), a, b)[2])
+            return conclude(mm, c, kind, x, 2u, at, shown, best, cm, (a, b); note="$(short(lo)) to $(short(hi))", size=max(abs(lo), abs(hi)))
         elseif kind === :energy
             unit = string(get(c, "unit", "J"))
             dimension(unit) == "energy" || throw(Unevaluated("invalid", "an energy check needs a unit of energy, not $unit"))
@@ -574,12 +632,12 @@ function ledgerquantity(r, q)
     throw(Unevaluated("invalid", "there is no energy quantity \"$q\"; use unserved, curtailed, loss, input, served, export, storedChange, or one of $(join(unique(s["block"] * ".stored" for s in r.ledger["stores"]), ", "))"))
 end
 
-function conclude(mm, c, kind, x, u, at, unit, r, cm, win; note="")
+function conclude(mm, c, kind, x, u, at, unit, r, cm, win; note="", size=0.0)
     mg = margin(kind, c, x)
     # Rounding: a value computed from numbers of this size cannot be known better than this. A value that sits
     # on its limit to within rounding meets it, as when a controller limited to 24 V must not exceed 24 V.
     # An infinite value, such as the settling time of a signal that never settles, has no rounding to allow for.
-    ulp = !isfinite(x) ? 0.0 : 64eps(Float64) * (abs(x) + maximum(abs(get(c, k, 0.0)) for k in ("limit", "lower", "upper", "target")))
+    ulp = !isfinite(x) ? 0.0 : 64eps(Float64) * (abs(x) + size + maximum(abs(get(c, k, 0.0)) for k in ("limit", "lower", "upper", "target")))
     status = isnan(mg) ? "invalid" : kind !== :stable && abs(mg) <= ulp && u <= ulp ? "passed" : mg > u ? "passed" : mg < -u ? "failed" : "inconclusive"
     kind in (:events, :energy_balance) || (u = max(u, isfinite(x) ? ulp : 0.0))
     span = kind === :between ? (c["upper"] - c["lower"]) / 2 : kind === :final ? c["tolerance"] : max(abs(get(c, "limit", get(c, "upper", get(c, "lower", 0.0)))), 1e-300)
@@ -602,6 +660,7 @@ function sentence(kind, c, x, mg, u, at, unit, status, note)
     lim = get(c, "limit", get(c, "upper", nothing))
     body = kind === :maximum ? "$s peaks at $(short(x))$U$T; the limit is $(short(lim))$U" : kind === :minimum ? "$s falls to $(short(x))$U$T; it must stay above $(short(lim))$U" :
            kind === :magnitude ? "|$s| reaches $(short(x))$U$T; the limit is $(short(lim))$U" : kind === :between ? "$s comes closest to a limit$T with $(short(x))$U; the range is $(short(c["lower"]))–$(short(c["upper"]))$U" :
+           kind === :variation ? "$s varies by $(short(x))$U, from $note$U; $(short(lim))$U is allowed" :
            kind === :reach ? "$s reaches at most $(short(x))$U$T; it has to reach $(short(lim))$U" : kind === :final ? "$s ends at $(short(x))$U; the target is $(short(c["target"])) ± $(short(c["tolerance"]))$U" :
            kind === :settling ? (isfinite(x) ? "$s settles within $(short(c["tolerance"])) of $(short(c["target"])) after $(short(x)) s; $(short(lim)) s are allowed" : "$s is still outside $(short(c["target"])) ± $(short(c["tolerance"])) at the end of the window") :
            kind === :overshoot ? "$s overshoots its target by $(short(x)) %$T; $(short(lim)) % is allowed" : kind === :rise ? (isfinite(x) ? "$s rises in $(short(x)) s; $(short(lim)) s are allowed" : "$s never covers 90 % of the way to $(short(c["target"]))") :
@@ -617,10 +676,8 @@ bounds(c, U) = haskey(c, "lower") && haskey(c, "upper") ? "; it must lie in $(sh
 
 "Blocks that feed a signal, nearest first."
 function upstream(cm::Compiled, signal, where=Dict{String,Any}(); most=8)
-    starts = haskey(cm.index, signal) ? [cm.signals[cm.index[signal]].path] : unique(cm.signals[cm.index[string(v)]].path for v in values(where) if haskey(cm.index, string(v)))
-    if isempty(starts)
-        starts = unique(q.path for q in cm.signals if occursin(q.name, signal))
-    end
+    names = try probe(signal, where, cm).names catch err; err isa ModelError ? String[] : rethrow() end
+    starts = unique(cm.signals[cm.index[n]].path for n in names)
     feeds = Dict{String,Vector{String}}()
     for ((path, _), (sp, _)) in cm.flat.driver; push!(get!(feeds, path, String[]), sp); end
     out, queue = String[], collect(String, starts)

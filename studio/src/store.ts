@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { engine, EngineError } from './api'
 import * as D from './doc'
 import type { BlockType, Diagnostic, Doc, End, FileRef, Json, Run, RunSummary, Terminals } from './types'
-import { applySet, checkKey, experimentOf, type Proposal, type Verdict, type Verification } from './demands'
+import { applySet, checkKey, experimentOf, signalsIn, type Proposal, type Verdict, type Verification } from './demands'
 
 export type Mark = 'added' | 'removed' | 'changed'
 export type Tab = 'scopes' | 'signals' | 'checks' | 'explore' | 'problems' | 'equations' | 'analysis' | 'energy' | 'runs'
@@ -351,7 +351,7 @@ export const useStore = create<State & Actions>((set, get) => {
       const doc = { ...applySet(s.doc, v.set ?? {}), experiment: { ...s.doc.experiment, ...((e.run as Record<string, Json>) ?? {}) } }
       const run = await get().runVariant(doc, varied ? 'Worst case' : 'Checked')
       if (!run) return
-      const names = run.signals.map((q) => q.name).filter((n) => v.signal === n || v.signal.includes(n)), t1 = Number(doc.experiment.tStop), t0 = Number(doc.experiment.tStart ?? 0), w = (t1 - t0) * 0.08
+      const own = new Set(run.signals.map((q) => q.name)), names = signalsIn(v.signal, (n) => (own.has(n) ? n : run.aliases?.[n])), t1 = Number(doc.experiment.tStop), t0 = Number(doc.experiment.tStart ?? 0), w = (t1 - t0) * 0.08
       set({ tab: 'signals', dock: true, picked: names.slice(0, 8), plotRange: v.at != null && v.status !== 'passed' ? { a: Math.max(t0, v.at - w), b: Math.min(t1, v.at + w), n: Date.now() } : null, cursor: { a: v.at, b: null } })
     },
     arrange: async () => {

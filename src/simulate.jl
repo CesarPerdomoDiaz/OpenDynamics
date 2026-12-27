@@ -117,13 +117,14 @@ end
 
 `keep` lists the signals to record; `nothing` records all. With `dense = n` the run records `n` points inside
 every solver step and both sides of every jump, instead of one point per output interval, so that nothing
-between plot samples goes unseen.
+between plot samples goes unseen. With `at` (increasing times) it records exactly those times and nothing else;
+at a jump the value after it counts.
 """
-function simulate(cm::Compiled, ex::AbstractDict=cm.model.experiment; cancel=Threads.Atomic{Bool}(false), progress=nothing, record=true, keep=nothing, dense::Int=0, state::Union{Nothing,Ref{Any}}=nothing)
+function simulate(cm::Compiled, ex::AbstractDict=cm.model.experiment; cancel=Threads.Atomic{Bool}(false), progress=nothing, record=true, keep=nothing, dense::Int=0, state::Union{Nothing,Ref{Any}}=nothing, at::Vector{Float64}=Float64[])
     opts = runoptions(ex)
     alg = algorithm(Val(opts.solver))
     kept = keep === nothing ? collect(1:length(cm.signals)) : unique!(Int[get(() -> fail("unknown-signal", "There is no signal \"$k\"."; hint=didyoumean(k, keys(cm.index))), cm.index, String(k)) for k in keep])
-    return runloop(alg, cm, opts, cancel, progress, record, kept, dense, nothing, state)
+    return runloop(alg, cm, opts, cancel, progress, record, kept, dense, nothing, state, at)
 end
 
 algorithm(::Val{:tsit5}) = Tsit5()
@@ -166,10 +167,11 @@ end
 
 # ---------------------------------------------------------------- the loop
 
-function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::Bool, kept::Vector{Int}, dense::Int, start::Union{Nothing,Tuple{Vector{Float64},Vector{Float64}}}=nothing, state::Union{Nothing,Ref{Any}}=nothing)
+function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::Bool, kept::Vector{Int}, dense::Int, start::Union{Nothing,Tuple{Vector{Float64},Vector{Float64}}}=nothing, state::Union{Nothing,Ref{Any}}=nothing, at::Vector{Float64}=Float64[])
     # `start` continues from the state after a sample, `state` receives the one at the end
     wall0 = time_ns()
     pr = cm.prog
+    record = record && isempty(at)
     events, warnings = EventRecord[], String[]
     R = rundata(cm, opts, events)
     r0, r1 = exacttime(opts.t0), exacttime(opts.t1)
@@ -218,6 +220,16 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::
                 push!(dlog, ybuf[k])
             end
         end
+        return nothing
+    end
+
+    # Values at the times asked for. Those strictly inside a step are interpolated, those at a boundary are read after it.
+    ia = Ref(1)
+    function sample!(t, xv)
+        pr.sig(ybuf, xv, R, t)
+        push!(tlog, at[ia[]])
+        foreach(k -> push!(dlog, ybuf[k]), all_ ? (1:ns) : kept)      # with every signal kept, a result has them in their own order
+        ia[] += 1
         return nothing
     end
 
@@ -300,6 +312,7 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::
     pr.sig(ybuf, xv, R, t)
     store0 = ybuf[ns+1:end]
     logpoint!(t, xv)
+    while ia[] <= length(at) && at[ia[]] <= t; sample!(t, xv); end
     ngrid = dense > 0 ? typemax(Int64) : ngrid + ndout        # dense runs follow the solver, not the grid
 
     f = ODEFunction{true,SciMLBase.FullSpecialize}(pr.rhs)
@@ -387,6 +400,10 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::
                         end
                     end
                 end
+                while ia[] <= length(at) && at[ia[]] < tend
+                    integ(xs, at[ia[]])
+                    sample!(at[ia[]], xs)
+                end
                 while ngrid < nb
                     tg = seconds(tb, ngrid)
                     (tg < tend || (tg == tend && hit == 0)) || break
@@ -464,6 +481,7 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::
             logpoint!(tn, integ.u)
             ongrid && (ngrid += ndout)
         end
+        while ia[] <= length(at) && at[ia[]] <= tn; sample!(tn, integ.u); end
         nb == n1 && break
         (isbreak || ticked) && SciMLBase.derivative_discontinuity!(integ, true)
     end
@@ -481,7 +499,18 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress, record::
         "runSeconds" => (time_ns() - wall0) / 1e9, "versions" => versions())
     all_ && return RunResult(status, message, tlog, dlog, cm.signals, cm.index, ticktimes, tickdata, tickcols, events, ledger, warnings, copy(integ.u), meta)
     place = Dict(k => i for (i, k) in enumerate(kept))
-    return RunResult(status, message, tlog, dlog, cm.signals[kept], Dict(cm.signals[k].name => place[k] for k in kept), ticktimes, tickdata, [[place[k] for k in c] for c in tickcols], events, ledger, warnings, copy(integ.u), meta)
+    return RunResult(status, message, tlog, dlog, cm.signals[kept], keptindex(cm, kept, place), ticktimes, tickdata, [[place[k] for k in c] for c in tickcols], events, ledger, warnings, copy(integ.u), meta)
+end
+
+"Where a shortened record has each signal, other names included if the model has any."
+function keptindex(cm, kept, place)
+    index = Dict{String,Int}(cm.signals[k].name => place[k] for k in kept)
+    length(cm.index) == length(cm.signals) && return index
+    for (n, k) in cm.index
+        i = get(place, k, 0)
+        i == 0 || (index[n] = i)
+    end
+    return index
 end
 
 "Names the state that was changing fastest for its size when a run broke down."

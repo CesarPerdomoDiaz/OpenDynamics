@@ -15,8 +15,8 @@ Later commits change documents, benchmark results, the acceptance report and the
 | | |
 |---|---|
 | Draw, run, compare | Continuous, sampled and event-driven models, subsystems, linear analysis, extensions |
-| Check | 19 kinds of demand, with numerical uncertainty, variations, worst case, and a test of the checks themselves |
-| Explore | Sweeps over one or two values, and a search for values that pass every check |
+| Check | 20 kinds of demand, with numerical uncertainty, variations, worst case, and a test of the checks themselves |
+| Explore | Sweeps over one or two values, the permitted range of a value, a search for values that pass every check, and fitting to measured data |
 | Agents | MCP server and JSON command line. An invited agent proposes changes to the open diagram, and the person decides |
 | Toolboxes | 80 blocks for control, electrical circuits and DC microgrids. 20 examples and 3 labs with keys |
 
@@ -62,6 +62,7 @@ After changing a block, run `julia --project=bridge bridge/catalog.jl` and `npm 
 - **Platforms:** tested on one Windows 11 computer, in Chrome only. Linux and macOS are untested: the launcher runs in a POSIX shell on Windows, and nothing more is known. The CI configuration has never run.
 - **Validation:** results are checked against exact solutions and other solvers. Only the PV module is compared with published data. Nothing is compared with measurements of our own.
 - **Classroom use:** no student or instructor has used it. The durations of the labs are estimates.
+- **Fitting** has been tested on synthetic data only. Its intervals assume a right model and noise that is independent from one reading to the next. It does not work in dispatch mode.
 - **Checks** cover the numerical solution, not the choice of equations. `stable` is a local statement about small disturbances. Margins need a continuous model.
 - **Dynamic microgrid runs** take about 250 solver steps per simulated second. The implicit solver needs fewer steps but not less time. Use dispatch mode for long horizons.
 - **Models:** averaged converters, no three-phase networks, no index reduction, no code generation, no import of Simulink or FMI models. Continuous delays are approximations.
@@ -72,6 +73,5 @@ After changing a block, run `julia --project=bridge bridge/catalog.jl` and `npm 
 
 1. Let one instructor and a few students do Lab 3 without help, and watch. Everything else depends on what they need.
 2. Build and test the package on Linux: `julia packaging/build.jl`, then `node e2e/package.mjs`.
-3. Close the gaps that the second agent study showed: name signals inside subsystems directly in formulas (`drive2/to_v.y`) and by the subsystem's output (`span1.T`), a check for how much a signal varies, a search for the largest permitted value of a parameter, and a command that fits parameters to measured data.
-4. Test with people whether the diagram and its checks help them to find a wrong change made by an agent.
-5. Compare the battery and supercapacitor models with measurements.
+3. Test with people whether the diagram and its checks help them to find a wrong change made by an agent.
+4. Compare the battery and supercapacitor models with measurements. The tool for it, *Fit to a measurement*, now exists; the measurements do not.

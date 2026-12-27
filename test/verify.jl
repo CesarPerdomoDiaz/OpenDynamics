@@ -159,7 +159,7 @@ end
     motor = loadmodel(joinpath(@__DIR__, "..", "examples", "control", "motor-speed.od.json"))
     relay = Model("relay"); add_block!(relay, "s", "control.sine"; frequency=2pi); add_block!(relay, "r", "control.relay"; on=0.5, off=-0.5); connect!(relay, "s.y" => "r.u"); experiment!(relay; tStop=3)
     cases = [(m, y("maximum"; limit=0.7), y("maximum"; limit=0.6)), (m, y("minimum"; limit=-0.1), y("minimum"; limit=0.1)), (m, y("magnitude"; limit=0.7), y("magnitude"; limit=0.6)), (m, y("between"; lower=-0.1, upper=0.7), y("between"; lower=0.1, upper=0.7)),
-        (m, y("reach"; limit=0.6), y("reach"; limit=0.7)), (m, y("final"; target=0.67, tolerance=0.01), y("final"; target=0.7, tolerance=0.01)), (m, y("settling"; target=0.667, tolerance=0.02, limit=1.5), y("settling"; target=0.667, tolerance=0.02, limit=0.5)),
+        (m, y("variation"; limit=0.1, from=1), y("variation"; limit=0.01, from=1)), (m, y("reach"; limit=0.6), y("reach"; limit=0.7)), (m, y("final"; target=0.67, tolerance=0.01), y("final"; target=0.7, tolerance=0.01)), (m, y("settling"; target=0.667, tolerance=0.02, limit=1.5), y("settling"; target=0.667, tolerance=0.02, limit=0.5)),
         (m, y("settling"; target=0.667, tolerance=0.02, limit=1.5), y("settling"; target=0.9, tolerance=0.02, limit=100)),                     # never gets there
         (m, y("overshoot"; target=0.6, limit=12), y("overshoot"; target=0.6, limit=10)), (m, y("rise"; target=0.667, limit=1), y("rise"; target=0.667, limit=0.5)), (m, y("rise"; target=0.667, limit=1), y("rise"; target=1, limit=100)),
         (m, y("rms"; limit=0.7), y("rms"; limit=0.5)), (m, y("mean"; lower=0.6, upper=0.7), y("mean"; upper=0.6)), (m, y("integral"; lower=3, upper=3.2), y("integral"; lower=3.2)),

@@ -29,7 +29,7 @@ The expectation stated in the protocol was right for *product* and wrong for *ch
 
 ## What the attempts showed about OpenDynamics
 
-None of this was changed during the study.
+None of this was changed during the study. The first four points have since been closed; see [below](#after-the-study).
 
 | Seen in | What happened |
 |---|---|
@@ -38,6 +38,17 @@ None of this was changed during the study.
 | 2 of 2 *drift* | There is no command to fit a model to measured data. Both wrote a script that started the program for each candidate |
 | 2 of 2 *charger* | The largest permitted power had to be found with many separate starts of the program. These attempts took 13 and 15 minutes, against 3 with Python |
 | 10 of 10 | All wrote small scripts to prepare its input or read its output |
+
+### After the study
+
+The four gaps were closed on 27 December 2026. No agent has worked with the result yet, so nothing is known about its effect. Called directly on the models of the study, with the program start included:
+
+| Question | One call | Answer | Reference |
+|---|---|---|---|
+| Largest power of the charger | `limits`, 19 s | 14.606 kW | 14.61 kW |
+| Which of 21 components has changed? | `fit --each`, 21 s | capacitance of bus 4, 0.932 ± 0.005 mF | bus 4, 0.930 mF |
+
+Both cases are now among the tests of the engine (V12 and V15).
 
 ## Reliability of the study itself
 

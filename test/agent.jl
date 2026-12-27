@@ -197,10 +197,10 @@ end
     before = read(joinpath(dir, "loop.od.json"), String)
     junk() = rand(rng, Any[nothing, true, -1, 0, 1e308, "", "x", "plant.y", "../..", "plant.", ".y", "a.b.c", [], [1, "a"], [nothing], Dict{String,Any}(), Dict{String,Any}("a" => 1), "\0", "ü", ["plant.y"], Dict{String,Any}("checks" => [Dict{String,Any}()]), Dict{String,Any}("value" => "z", "unit" => "ms"), repeat("(", 50)])
     # half of the arguments are right, so that the nonsense gets past the first door
-    good = Dict{String,Any}("model" => "loop", "run" => "run-1", "signals" => ["plant.y"], "check" => "end", "over" => Dict{String,Any}("gain.K" => [5, 9]), "tunable" => Dict{String,Any}("gain.K" => [1, 20]), "evaluations" => 20, "edits" => Any[Dict{String,Any}("op" => "set", "param" => "gain.K", "value" => 3)], "experiment" => base["edits"][end]["set"], "points" => 5, "dry_run" => true)
+    good = Dict{String,Any}("model" => "loop", "run" => "run-1", "signals" => ["plant.y"], "check" => "end", "over" => Dict{String,Any}("gain.K" => [5, 9]), "tunable" => Dict{String,Any}("gain.K" => [1, 20]), "evaluations" => 20, "edits" => Any[Dict{String,Any}("op" => "set", "param" => "gain.K", "value" => 3)], "experiment" => base["edits"][end]["set"], "points" => 5, "dry_run" => true, "data" => Dict{String,Any}("t" => [0, 1, 2, 3], "columns" => Dict{String,Any}("plant.y" => [0, 0.5, 0.7, 0.8])), "parameters" => ["gain.K"])
     OD.calltool(s, "simulate", Dict("model" => "loop")); internal = String[]; n = 0
     for t in OD.TOOLS, _ in 1:40
-        t.name in ("tune", "check_strength") && rand(rng) < 0.7 && continue
+        t.name in ("tune", "check_strength", "find_limits", "fit") && rand(rng) < 0.7 && continue
         a = Dict{String,Any}(k => rand(rng) < 0.6 && haskey(good, k) ? deepcopy(good[k]) : junk() for k in keys(t.schema["properties"]) if k in t.schema["required"] || rand(rng) < 0.4)
         t.name == "edit_model" && (a["dry_run"] = true)
         # and nonsense deeper down

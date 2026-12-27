@@ -1,22 +1,16 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { useStore } from './store'
 import { formatNumber, mathKey } from './doc'
-import { applySet, checkKey, demand, experimentOf, type Status, type Verdict } from './demands'
+import { checkKey, demand, experimentOf, type Status, type Verdict } from './demands'
 import { Mark, put } from './Checks'
 import { Field, number } from './Inspector'
-import { engine } from './api'
+import { apply, ticks, useScalars } from './scalars'
+import { Limits } from './Limits'
+import { Fit } from './Fit'
 
 interface Row { set: Record<string, number>; status: Status; measured: (number | null)[]; statuses: Status[]; relativeMargin: (number | null)[] }
 interface SweepResult { parameters: string[]; values: number[][]; checks: { id: string }[]; rows: Row[]; count: number; passing: number }
 interface Tuned { status: string; set: Record<string, number>; start: Record<string, number>; valueBefore: number | null; valueAfter: number | null; objective: string; evaluations: number; notes: string[]; before: { checks: Verdict[] }; after: { checks: Verdict[] }; holdout: { summary: string; status: string } | null }
-type Scalar = { name: string; value: number }
-
-function useScalars() {
-  const doc = useStore((s) => s.doc), file = useStore((s) => s.file), ready = useStore((s) => s.engine === 'ready'), key = useMemo(() => mathKey(doc), [doc]), [list, setList] = useState<Scalar[]>([])
-  useEffect(() => { if (!ready) return; let on = true; engine.call<Scalar[]>('scalars', { model: doc, file }).then((r) => on && setList(r)).catch(() => {}); return () => { on = false } }, [key, ready])
-  return list
-}
-const apply = (set: Record<string, number>) => { const s = useStore.getState(); s.commit(applySet(s.doc, Object.fromEntries(Object.entries(set).map(([k, v]) => [k, +v.toPrecision(4)])))); s.toast(`Set ${Object.entries(set).map(([k, v]) => `${k} = ${formatNumber(v, 4)}`).join(', ')}. Undo with Ctrl Z.`) }
 
 /** One value against one parameter, with the present value of the diagram marked. */
 function Curve({ r, k, now }: { r: SweepResult; k: number; now?: number }) {
@@ -25,7 +19,6 @@ function Curve({ r, k, now }: { r: SweepResult; k: number; now?: number }) {
   if (!ys.length) return <p className="quiet">This check has no number to plot here.</p>
   const lo = Math.min(...ys), hi = Math.max(...ys), pad = (hi - lo || Math.abs(hi) || 1) * 0.08, f = log ? Math.log : (v: number) => v
   const X = (v: number) => L + ((f(v) - f(x[0])) / (f(x[x.length - 1]) - f(x[0]) || 1)) * (w - L - 16), Y = (v: number) => 12 + (1 - (v - lo + pad) / (hi - lo + 2 * pad)) * (h - 12 - B)
-  const ticks = (a: number, b: number) => { const s = 10 ** Math.floor(Math.log10((b - a) / 4 || 1)), step = [1, 2, 5, 10].map((q) => q * s).find((q) => (b - a) / q <= 5) ?? s; const out = []; for (let t = Math.ceil(a / step) * step; t <= b + 1e-12; t += step) out.push(+t.toPrecision(10)); return out }
   const at = hover ?? null
   return <svg className="chart" viewBox={`0 0 ${w} ${h}`} width="100%" role="img" aria-label={`${r.checks[k].id} against ${r.parameters[0]}`} onMouseLeave={() => setHover(null)} onMouseMove={(e) => { const b = e.currentTarget.getBoundingClientRect(), p = ((e.clientX - b.left) / b.width) * w; setHover(x.reduce((m, v, i) => (Math.abs(X(v) - p) < Math.abs(X(x[m]) - p) ? i : m), 0)) }} onClick={() => at != null && apply(r.rows[at].set)}>
     {ticks(lo - pad, hi + pad).map((t) => <g key={t}><line className="grid" x1={L} x2={w - 16} y1={Y(t)} y2={Y(t)} /><text x={L - 7} y={Y(t) + 4} textAnchor="end">{formatNumber(t, 4)}</text></g>)}
@@ -82,6 +75,6 @@ function Tune() {
 }
 
 export function ExplorePanel({ height }: { height: number }) {
-  const [mode, setMode] = useState<'sweep' | 'tune'>('sweep')
-  return <div className="explore-wrap" style={{ '--room': `${Math.max(170, height - 96)}px` } as CSSProperties}><div className="subtabs" role="tablist" aria-label="Explore">{([['sweep', 'Sweep a range'], ['tune', 'Search for values']] as const).map(([m, l]) => <button key={m} role="tab" aria-selected={m === mode} data-testid={`explore-${m}`} onClick={() => setMode(m)}>{l}</button>)}</div>{mode === 'sweep' ? <Sweep /> : <Tune />}</div>
+  const [mode, setMode] = useState<'sweep' | 'limits' | 'tune' | 'fit'>('sweep')
+  return <div className="explore-wrap" style={{ '--room': `${Math.max(170, height - 96)}px` } as CSSProperties}><div className="subtabs" role="tablist" aria-label="Explore">{([['sweep', 'Sweep a range'], ['limits', 'Find the limits'], ['tune', 'Search for values'], ['fit', 'Fit to a measurement']] as const).map(([m, l]) => <button key={m} role="tab" aria-selected={m === mode} data-testid={`explore-${m}`} onClick={() => setMode(m)}>{l}</button>)}</div>{mode === 'sweep' ? <Sweep /> : mode === 'limits' ? <Limits /> : mode === 'tune' ? <Tune /> : <Fit />}</div>
 }

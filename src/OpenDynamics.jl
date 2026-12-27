@@ -23,7 +23,7 @@ export Model, Block, BlockDef, Diagnostic, ModelError, Profile, RunResult
 export add_block!, connect!, setparam!, removeblock!, experiment!, loadmodel, savemodel, simulate, compile, check, samples, register_block!, param, port
 export linearize, lqr, observergain
 export applyedits, comparemodels, outline, arrange!
-export verify, strength, explaincheck, sweep, tune, loadexperiment, parseexperiment
+export verify, strength, explaincheck, sweep, findlimits, tune, fitdata, loadexperiment, parseexperiment
 
 include("diagnostics.jl")
 include("units.jl")
@@ -39,6 +39,7 @@ include("export.jl")
 include("verify.jl")
 include("stability.jl")
 include("robust.jl")
+include("fit.jl")
 include("edits.jl")
 include("layout.jl")
 include("plugins.jl")

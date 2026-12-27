@@ -13,7 +13,12 @@ Run and check
   strength <model> [experiment]          would these checks notice typical mistakes?
   explain <model> <check> [experiment]   which parameters move a checked value
   sweep <model> [experiment] --over block.param=1,2,3...
+  limits <model> [experiment] --over block.param=low,high
+                                         where in this range does every check pass?
   tune <model> [experiment] [--range block.param=low,high]... [--minimize check] [--evaluations n]
+  fit <model> <data.csv> --range block.param=low,high... | --free block.param,block.param...
+      [--match column=signal]... [--noise column=deviation]... [--each]
+                                         find the values that reproduce measured data
   batch <experiment> <folder>            judge every model in a folder, one line each
   lock <model> <experiment> <block>...   write the state of these blocks into the experiment as protected
 
@@ -43,7 +48,7 @@ Exit status: 0 done or passed, 1 the model cannot run or the request failed, 2 w
 4 a check is inconclusive or invalid."""
 
 # Options each command understands. Any other is refused: an ignored --dry-run would write a file.
-const OPTIONS = Dict("run" => ["--set", "--stop", "--csv", "--quiet", "--signals"], "check" => String[], "verify" => ["--detail"], "strength" => String[], "explain" => String[], "sweep" => ["--over"],
+const OPTIONS = Dict("run" => ["--set", "--stop", "--csv", "--quiet", "--signals"], "check" => String[], "verify" => ["--detail"], "strength" => String[], "explain" => String[], "sweep" => ["--over"], "limits" => ["--over"], "fit" => ["--range", "--free", "--match", "--noise", "--each", "--set", "--seed"],
     "tune" => ["--range", "--minimize", "--maximize", "--evaluations", "--seed"], "batch" => String[], "lock" => String[], "blocks" => String[], "describe" => String[], "show" => ["--focus"],
     "edit" => ["--create", "--dry-run", "--base"], "diff" => String[], "equations" => String[], "arrange" => String[], "export" => ["--force"], "migrate" => String[], "bundle" => String[], "unbundle" => String[],
     "opsd" => ["--column", "--from", "--days"], "plugin" => String[], "mcp" => ["--workspace", "--read-only"], "call" => String[], "guide" => ["--all"], "version" => String[], "help" => String[])
@@ -54,7 +59,7 @@ function scalararg(v)
     q = tryparse(Float64, v)
     return q !== nothing ? q : v in ("true", "false") ? v == "true" : startswith(v, "[") || startswith(v, "{") ? parsejson(String(v)) : String(v)
 end
-pairarg(x) = occursin('=', x) ? split(x, '='; limit=2) : throw(ArgumentError("write it as block.param=value, not \"$x\""))
+pairarg(x) = occursin('=', x) ? split(x, '='; limit=2) : throw(ArgumentError("write it as name=value, for example block.param=value, not \"$x\""))
 numbersarg(x) = [something(tryparse(Float64, q), Some(nothing)) === nothing ? throw(ArgumentError("\"$q\" is not a number")) : parse(Float64, q) for q in split(x, ',')]
 
 "Run the command line interface and return its exit status."
@@ -62,7 +67,7 @@ function main(args::Vector{String}; out::IO=stdout, err::IO=stderr)
     isempty(args) && (println(out, USAGE); return 2)
     cmd, rest = args[1], args[2:end]
     json = "--json" in rest
-    valued = ("--set", "--stop", "--csv", "--over", "--range", "--minimize", "--maximize", "--evaluations", "--seed", "--focus", "--base", "--column", "--from", "--days", "--workspace", "--signals")
+    valued = ("--set", "--stop", "--csv", "--over", "--range", "--minimize", "--maximize", "--evaluations", "--seed", "--focus", "--base", "--column", "--from", "--days", "--workspace", "--signals", "--free", "--match", "--noise")
     plain, options = String[], Pair{String,String}[]
     try
         i = 1
@@ -72,7 +77,7 @@ function main(args::Vector{String}; out::IO=stdout, err::IO=stderr)
                 i < length(rest) || throw(ArgumentError("$a needs a value"))
                 push!(options, a => rest[i+1]); i += 1
             elseif startswith(a, "--")
-                a in ("--json", "--quiet", "--detail", "--create", "--dry-run", "--force", "--all", "--read-only", "--help") || throw(ArgumentError("there is no option $a"))
+                a in ("--json", "--quiet", "--detail", "--create", "--dry-run", "--force", "--all", "--read-only", "--each", "--help") || throw(ArgumentError("there is no option $a"))
                 push!(options, a => "")
             else
                 push!(plain, a)
@@ -172,6 +177,31 @@ function command(cmd, plain, options, json, out, err)
         return shared("sweep", merge(Dict{String,Any}("model" => model(), "over" => over), expargs(2))) do r
             println(out, r["passing"], " of ", r["count"], " combinations pass")
             foreach(q -> println(out, "  ", rpad(join(("$k=$(valuetext(v))" for (k, v) in sort!(collect(q["set"]); by=first)), "  "), 34), rpad(q["status"], 13), join(("$k=$(v === nothing ? "none" : valuetext(v))" for (k, v) in sort!(collect(q["measured"]); by=first)), "  ")), r["rows"])
+        end
+    elseif cmd == "limits"
+        over = Dict{String,Any}(String(k) => numbersarg(v) for (k, v) in pairarg.(all_("--over")))
+        return shared("find_limits", merge(Dict{String,Any}("model" => model(), "over" => over), expargs(2)), code=r -> r["status"] == "none-pass" ? 3 : 0) do r
+            println(out, r["message"])
+            foreach(q -> println(out, "  note: ", q), r["notes"])
+        end
+    elseif cmd == "fit"
+        need(2, "model and data file")
+        free = String[String(strip(q)) for v in all_("--free") for q in split(v, ',') if !isempty(strip(q))]
+        ranges = Dict{String,Any}(String(k) => numbersarg(v) for (k, v) in pairarg.(all_("--range")))
+        isempty(free) == isempty(ranges) && throw(ArgumentError("say which parameters may change, with --range block.param=low,high or with --free block.param,block.param"))
+        a = Dict{String,Any}("model" => model(), "data" => relativemodel(plain[2]), "parameters" => isempty(free) ? ranges : free, "each" => has("--each"))
+        pairs2(k, f) = Dict{String,Any}(String(strip(x)) => f(v) for (x, v) in pairarg.(all_(k)))
+        isempty(all_("--match")) || (a["signals"] = pairs2("--match", v -> String(strip(v))))
+        isempty(all_("--noise")) || (a["noise"] = pairs2("--noise", v -> only(numbersarg(v))))
+        isempty(all_("--set")) || (a["set"] = pairs2("--set", scalararg))
+        opt("--seed") === nothing || (a["seed"] = parse(Int, opt("--seed")))
+        return shared("fit", a, code=r -> get(Dict("fitted" => 0, "unexplained" => 3, "undetermined" => 4), r["status"], 1)) do r
+            println(out, r["status"], ": ", r["message"])
+            for q in get(r, "ranking", [])
+                println(out, "  ", rpad(q["parameter"], 24), rpad(plusminus(q["value"], get(q, "uncertainty", nothing)), 26), "misfit ", short(q["misfit"]))
+            end
+            foreach(q -> println(out, "  ", rpad(q["column"], 16), "differs by ", short(q["rms"]), isempty(q["unit"]) ? "" : " " * q["unit"], " RMS", q["rmsBefore"] === nothing ? "" : ", before " * short(q["rmsBefore"]), q["noise"] === nothing ? "" : ", noise " * short(q["noise"])), get(r, "columns", []))
+            foreach(q -> println(out, "  note: ", q), r["notes"])
         end
     elseif cmd == "tune"
         a = merge(Dict{String,Any}("model" => model()), expargs(2))

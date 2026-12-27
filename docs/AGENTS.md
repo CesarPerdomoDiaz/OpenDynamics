@@ -9,7 +9,8 @@ You build and judge dynamic models as block diagrams. Work in this order.
 4. verify. "passed" means that the margin exceeds the numerical uncertainty in every scenario.
 5. If a check fails: explain_check, or simulate the counterexample and read_signal around its time.
 6. check_strength once the checks pass. It makes typical mistakes in your model and lists those your checks miss. Add checks for the ones that matter to the task.
-7. Report what was verified, in which scenarios, and what was not.
+7. "How far can this go?" is find_limits, "which values?" is tune, "which values does this measurement show?" is fit. The guide topic "search" explains them.
+8. Report what was verified, in which scenarios, and what was not.
 
 A complete first model, built with one call of edit_model:
 
@@ -62,12 +63,15 @@ An experiment is an object with "checks" and, if wanted, scenarios. Store it in 
 
 Each check has "id", "kind" and the fields of its kind. Optional in all: "from" and "to" (a time window in s),
 "unit" (converted to the signal's unit, so 3000 rpm and 314.2 rad/s are the same demand), "title".
-"signal" is block.port or a formula of signals such as "abs(ref.y - motor.w)" or "bat.v*bat.i".
+"signal" is block.port or a formula of signals such as "abs(ref.y - motor.w)" or "bat.v*bat.i". Inside a subsystem write
+subsystem/block.port, and for what a subsystem puts out subsystem.output: "drive2/to_v.y - line.y", "abs(span1.T - 150)".
+With spaces around it a slash always divides: "span1.T / span2.T".
 
 - **maximum**: The signal never exceeds `limit`. Fields: signal, limit.
 - **minimum**: The signal never falls below `limit`. Fields: signal, limit.
 - **magnitude**: The absolute value of the signal never exceeds `limit`. Fields: signal, limit.
 - **between**: The signal stays between `lower` and `upper`. Fields: signal, lower, upper.
+- **variation**: Within the window the signal varies by at most `limit`: its largest value minus its smallest. For a signal that must be steady, start the window after it has settled. Fields: signal, limit.
 - **reach**: The signal reaches `limit` or more at least once. Fields: signal, limit.
 - **final**: At the end of the window the signal is `target` ± `tolerance`. Fields: signal, target, tolerance.
 - **settling**: Within `limit` seconds of `from` the signal enters `target` ± `tolerance` and stays there to the end of the window. Fields: signal, target, tolerance, limit.
@@ -100,6 +104,28 @@ Choosing checks that mean something
 - Check the disturbance response, not only the first step: a window from just before the load step to the end.
 - Check the effort (current, voltage, power), not only the output.
 - For models with energy flows add energy_balance, and compare designs at equal final stored energy.
+
+# Searching for values
+
+All of these use the checks and scenarios of an experiment, except fit. None of them changes the model: apply the values with edit_model and verify again.
+
+- **explain_check**: which parameters move a checked value, and which way helps.
+- **sweep**: every check over a list of values, or over a grid of several parameters. Use it for a series of parts: {"over": {"bus6.C": [220e-6, 330e-6, 470e-6]}}.
+- **find_limits**: the permitted range of one parameter, to about five digits, in one call: {"model": "network", "over": {"charger.final": [0, 30000]}}. Do not bisect by hand with verify. "parts" holds the permitted ranges, "above" and "below" what fails just beyond them. Values that cannot be decided count as not permitted.
+- **tune**: values of several parameters that pass every check, with ranges in "tunable" and optionally an "objective".
+- **fit**: values with which the model reproduces measured data.
+
+Fitting a model to data
+
+{"model": "motor", "data": "run7.csv", "parameters": {"motor.J": [0.001, 0.1], "motor.b": [0.0001, 0.1]}, "signals": {"speed": "motor.w", "current": "motor.i"}, "noise": {"speed": 0.2, "current": 0.05}}
+
+- The file has one line of names and then numbers. The first column is the time in seconds of the simulation. "speed [rpm]" states a unit, which is converted. Empty fields are missing readings.
+- The model must do what the real system did: the same inputs at the same times, and the same initial values. Give what differs from the model in "set". Play a recorded input back with a control.profile block.
+- "parameters" may also be a list of names, each searched from a fifth to five times its present value.
+- "each": true fits one parameter at a time, all others as in the model, and ranks them in "ranking". Use it to find which single component has changed.
+- "fitted": the data determine the values, and what remains looks like noise. "undetermined": other values would fit as well, so do not use them. "unexplained": the model differs from reality in some other way, so the values are the best of a wrong model.
+- "uncertainty" is half of a 95 % interval. It holds if the model is right and the noise is random from reading to reading. State "noise" where you know it: without it, only a pattern in what remains can betray a wrong model.
+- A good fit is no proof. Compare the fitted model with a recording it has not seen: a "reference" check does that.
 
 # Data and profiles
 
@@ -150,13 +176,15 @@ A model is named with or without its ending: `loop` means loop.od.json in the cu
 - opendynamics show MODEL, check MODEL, equations MODEL
 - opendynamics run MODEL --set gain.K=4 --stop 20 --csv out.csv --signals plant.y
 - opendynamics verify MODEL, strength MODEL, explain MODEL CHECK, sweep MODEL --over gain.K=1,2,4, tune MODEL --range gain.K=0.1,10
+- opendynamics limits MODEL --over gain.K=0.1,50: the values for which every check passes
+- opendynamics fit MODEL data.csv --range motor.J=0.001,0.1 --match speed=motor.w --noise speed=0.2, or --free motor.J,motor.b --each to rank single changes
 
 Add --json for one JSON document on standard output. Exit status: 0 done or passed, 1 the request or the model failed, 2 wrong usage, 3 a check failed, 4 undecided or invalid.
 Each start takes a few seconds. For many calls connect to the MCP server (opendynamics mcp), which answers in milliseconds.
 
 # Working with a person in the editor
 
-Someone using OpenDynamics Studio can invite you with Agent › Invite an agent. Then "studio" is a model name: read_model, simulate, verify, sweep and tune work on the diagram as it is on their screen.
+Someone using OpenDynamics Studio can invite you with Agent › Invite an agent. Then "studio" is a model name: read_model, simulate, verify, sweep, find_limits, tune and fit work on the diagram as it is on their screen.
 
 You cannot change it directly. propose_change offers edits with a reason. The person sees the change on the diagram with the checks before and after, and accepts all of it, part of it or none. Ask proposal_status for the decision and their note.
 

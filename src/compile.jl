@@ -535,8 +535,25 @@ function compile(m::Model; inject::Vector{String}=String[], cut::Bool=false, nat
         push!(signals, SignalInfo(nm, string(get(flat.names, path, b.name), " · ", path == b.path ? prtspec.label : String(prt), suffix), path, string(prt), unit, clk, prtspec.probe, tickexpr[k] !== nothing))
         index[nm] = k
     end
+    aliases!(index, flat)
     timing = Dict("assemble" => tgen, "native" => hit ? 0.0 : prog.seconds)
     return Compiled(m, flat, insts, signals, index, prog, source, pvec, x0, xnom, xnames, z0, idxv, tabs, clocks, guards, meters, stores, kernels, diags, key, hit, timing, Ref(""))
+end
+"""
+Let the output of a subsystem, and its input block seen from inside, name the signal they carry: `span1.T` is the
+signal wired to the output T within span1.
+"""
+function aliases!(index, flat)
+    for ((path, prt), (sp, sq)) in flat.ports
+        for i in 0:typemax(Int)
+            suffix = i == 0 ? "" : "[$i]"
+            k = get(index, string(sp, ".", sq, suffix), 0)
+            k == 0 && (i == 0 ? continue : break)
+            index[string(path, ".", prt, suffix)] = k
+            i == 0 && break
+        end
+    end
+    return index
 end
 "Digest of the compiled model. Computing it takes longer than many a run, so it is kept."
 modeldigest(cm::Compiled) = isempty(cm.digest[]) ? (cm.digest[] = mathdigest(cm.model)) : cm.digest[]

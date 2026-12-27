@@ -9,6 +9,7 @@ struct Flat
     driver::Dict{PortRef,PortRef}          # input => output, both on real blocks
     vector::Dict{PortRef,Vector{PortRef}}  # compiler-made inputs gathering several outputs
     alias::Dict{PortRef,PortRef}           # element probes provided by a circuit instance
+    ports::Dict{PortRef,PortRef}           # subsystem outputs, and inputs as seen inside => the output they carry
     diags::Vector{Diagnostic}
     names::Dict{String,String}
 end
@@ -158,13 +159,24 @@ function flatten(m::Model)
         end
     end
 
+    # What a subsystem's outputs, and its input blocks seen from inside, carry: names for signals computed elsewhere.
+    ports = Dict{PortRef,PortRef}()
+    for (path, (b, dd)) in blocks
+        dd !== nothing && dd.role in (:inport, :subsystem) || continue
+        here = dd.role === :inport ? [(path, :y)] : dd.role === :subsystem && b.graph !== nothing ? [(path, Symbol(id)) for id in keys(b.graph.blocks) if portof(path, Symbol(id)) === (:signal, :out)] : PortRef[]
+        for a in here
+            src = dd.role === :inport && byid[path].prm[:kind] != "signal" ? nothing : resolve(a)
+            src === nothing || (ports[a] = src)
+        end
+    end
+
     # Physical nets
     nets = Dict{PortRef,Vector{PortRef}}()
     for inst in insts, q in (inst.ins..., inst.outs...)
         q.kind === :signal && continue
         push!(get!(nets, root((inst.path, q.name)), PortRef[]), (inst.path, q.name))
     end
-    flat = Flat(insts, byid, driver, Dict{PortRef,Vector{PortRef}}(), Dict{PortRef,PortRef}(), diags, names)
+    flat = Flat(insts, byid, driver, Dict{PortRef,Vector{PortRef}}(), Dict{PortRef,PortRef}(), ports, diags, names)
     netlist = [sort!(nets[k]) for k in sort!(collect(keys(nets)))]
     buildpowernets!(flat, netlist)
     buildcircuits!(flat, netlist)

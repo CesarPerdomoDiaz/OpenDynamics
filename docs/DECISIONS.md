@@ -37,3 +37,9 @@ Each entry says what was decided, why, and what would change it.
 **17. Diagrams made without looking are laid out by the program.** An agent cannot see that two blocks overlap. In a published study of agents building Simulink models, experts rated layouts of otherwise good models as severely disordered ([SimuVerity](https://arxiv.org/abs/2610.02304)). New blocks therefore get a free place, and a new diagram is laid out as a whole.
 
 **18. Continuous delays are Padé approximations.** The engine keeps no history of the solution. The block says so, and the sampled delay is exact.
+
+**19. A formula that can be read two ways is refused.** Signals inside subsystems contain a slash, `drive2/to_v.y`, which is also the sign for division. The longest name that exists is taken as a signal. If the same text could also be a calculation, the program says so instead of choosing. Spaces around the slash always mean division.
+
+**20. A limit is a value that was itself judged.** The search for the permitted range of a parameter samples the range first, then narrows down every place where the verdict changes. The value it returns has passed all checks with refined integration, and a value just beyond it has not. Undecided counts as not passed, so a limit can lie slightly inside the true one. *Limit:* an exception between two samples can go unseen, and the result says how many were taken.
+
+**21. A fit says when its values mean nothing.** Any search returns numbers. Three things are therefore reported with them: a 95 % interval, whether other values would fit as well, and whether the model explains the data at all. In 200 repetitions with known noise and two parameters, 387 of 400 intervals held the true value, against 380 expected. *Limits:* the intervals assume a right model and noise that is independent from one reading to the next. The method is ordinary weighted least squares (Levenberg-Marquardt from several starts), not a statistical package.

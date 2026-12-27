@@ -143,8 +143,7 @@ function summarise(r::RunResult, names)
 end
 function simulate_(s, a)
     m = withparams(getmodel(s, a), asdict(get(a, "set", nothing)))
-    for k in keys(asdict(get(a, "settings", nothing))); k in SETTINGS || fail("bad-setting", "There is no run setting \"$k\"."; hint=didyoumean(k, SETTINGS)); end
-    r = simulate(m; (Symbol(k) => v for (k, v) in asdict(get(a, "settings", nothing)))...)
+    r = simulate(m; (Symbol(k) => v for (k, v) in checksettings(get(a, "settings", nothing)))...)
     id = keeprun!(s, r)
     asked = String.(get(a, "signals", String[]))
     for q in asked; haskey(r, q) || fail("unknown-signal", "There is no signal \"$q\"."; hint=(h = didyoumean(q, keys(r.index)); isempty(h) ? "Signals: $(join(first(sort!(collect(keys(r.index))), 30), ", "))." : h)); end
@@ -207,6 +206,37 @@ function sweep_(s, a)
     order = sortperm(rows; by=q -> length(q["failed"]), alg=MergeSort)
     return Dict{String,Any}("count" => r["count"], "passing" => r["passing"], "rows" => length(rows) <= n ? rows : rows[order[1:n]], "omitted" => max(0, length(rows) - n))
 end
+function limits_(s, a)
+    m = getmodel(s, a)
+    e = getexperiment(s, a, m)
+    length(a["over"]) == 1 || fail("bad-argument", "find_limits searches in one parameter at a time."; hint="For example \"over\": {\"load.final\": [0, 5000]}. Use tune for several.")
+    k, range = first(a["over"])
+    range isa AbstractVector || fail("bad-argument", "Give the range of $k as [lowest, highest].")
+    r = findlimits(m, e, String(k), range; points=Int(get(a, "points", 17)))
+    r["next"] = r["status"] == "none-pass" ? "Read which check fails at the closest value. Try another range, or explain_check." : r["status"] == "all-pass" ? "Widen the range to find a limit." : "The model is unchanged. A value at its limit has no reserve."
+    return r
+end
+"Measured data: a CSV file in the workspace, or numbers given in place."
+function getdata(s, a)
+    d = a["data"]
+    d isa AbstractDict && return inlinerecording(asdict(d))
+    p = insidews(s, d)
+    isfile(p) || fail("missing-file", "There is no file $d."; hint="Give the path of a CSV file, or the data as {\"t\": [...], \"columns\": {\"name\": [...]}}.")
+    filesize(p) <= 64 * 2^20 || fail("bad-data", "Data files above 64 MiB are refused.")
+    return readrecording(read(p, String))
+end
+function checksettings(a)
+    for k in keys(asdict(a)); k in SETTINGS || fail("bad-setting", "There is no run setting \"$k\"."; hint=didyoumean(k, SETTINGS)); end
+    return asdict(a)
+end
+function fit_(s, a)
+    m, d = getmodel(s, a), getdata(s, a)
+    r = fitdata(m, d, a["parameters"]; signals=get(a, "signals", Dict{String,Any}()), noise=get(a, "noise", Dict{String,Any}()), set=get(a, "set", Dict{String,Any}()), settings=checksettings(get(a, "settings", Dict{String,Any}())), each=get(a, "each", false) == true, seed=Int(get(a, "seed", 1)))
+    haskey(r, "ranking") && (r["ranking"] = [filter(p -> !(p.second === nothing || p.second === false || p.second == ""), q) for q in r["ranking"]])
+    r["next"] = r["status"] == "fitted" ? "The model is unchanged. Apply \"edits\" to use these values, then verify. If you can, test the fitted model on a recording it has not seen." : r["status"] == "undetermined" ? "Do not use values the data do not determine. Read the notes." :
+                r["status"] == "unexplained" ? "Something in the model or in the match of columns and signals differs from reality in another way. Look at the columns that are not explained before using the values." : "Read the message."
+    return r
+end
 function tune_(s, a)
     m = getmodel(s, a)
     e = getexperiment(s, a, m)
@@ -261,7 +291,7 @@ const EDITSCHEMA = Dict{String,Any}("type" => "array", "minItems" => 1, "descrip
     "value" => Dict{String,Any}("description" => "new value; {\"value\": 20, \"unit\": \"ms\"} converts"), "from" => prop("string", "block.port"), "to" => prop("string", "block.port"), "replace" => prop("boolean", "replace the wire already there"), "at" => prop("array", "[x, y]"), "set" => Dict{String,Any}("description" => "run settings, or the experiment to store"), "description" => prop("string", "text"))))
 
 const TOOLS = [
-    Tool("guide", "Guide", "How to work with OpenDynamics. Read \"start\" once before anything else. Topics: start, edits, checks, data, energy, shell, blocks, units, studio, limits.", object(["topic" => prop("string", "the topic"; enum=["start", "edits", "checks", "data", "energy", "shell", "blocks", "units", "studio", "limits"])]), false, (s, a) -> Dict{String,Any}("text" => guidetext(string(get(a, "topic", "start"))))),
+    Tool("guide", "Guide", "How to work with OpenDynamics. Read \"start\" once before anything else. Topics: start, edits, checks, search, data, energy, shell, blocks, units, studio, limits.", object(["topic" => prop("string", "the topic"; enum=["start", "edits", "checks", "search", "data", "energy", "shell", "blocks", "units", "studio", "limits"])]), false, (s, a) -> Dict{String,Any}("text" => guidetext(string(get(a, "topic", "start"))))),
     Tool("find_blocks", "Find blocks", "Search the block library, or describe one block type in full: ports, parameters with units and defaults, equations and an example.", object(["query" => prop("string", "words to look for; leave out to list everything"), "type" => prop("string", "describe this block type in full, for example control.discrete_pid")]), false, findblocks),
     Tool("list_models", "List models", "List the models and experiment files in the workspace.", object([]), false, listmodels),
     Tool("read_model", "Read a model", "Show a model as a short text: blocks with the parameters that differ from the defaults, wires, checks and problems. `focus` limits a large model to one block and its neighbours.", object([MODELARG, "focus" => prop("string", "a block id"), "depth" => prop("integer", "how many wires away from the focus"; minimum=0), "format" => prop("string", "outline, or json for the complete document"; enum=["outline", "json"])], ["model"]), false, readmodel_),
@@ -272,6 +302,11 @@ const TOOLS = [
     Tool("check_strength", "Check the checks", "Make typical mistakes in a passing model one at a time (reversed signs, missing limits, unit slips, slow sampling) and report which ones the checks do not notice.", object([MODELARG, EXPERIMENTARG], ["model"]), false, strength_),
     Tool("explain_check", "Explain a check", "Show which parameters move the measured value of a check, by how much, and in which direction they help.", object([MODELARG, EXPERIMENTARG, "check" => prop("string", "id of the check")], ["model", "check"]), false, explain_),
     Tool("sweep", "Sweep", "Evaluate the checks over a grid of parameter values.", object([MODELARG, EXPERIMENTARG, "over" => prop("object", "parameters with lists of values, for example {\"pi.Kp\": [0.1, 0.2, 0.5]}"), "rows" => prop("integer", "rows to return, best first; 60 unless stated")], ["model", "over"]), false, sweep_),
+    Tool("find_limits", "Find limits", "Where in a range of one parameter does every check pass in every scenario? Returns the permitted values with their exact limits, and which check fails beyond each limit. Use it for the largest load or the smallest component that still meets the demands.", object([MODELARG, EXPERIMENTARG, "over" => prop("object", "one parameter with its range, for example {\"load.final\": [0, 5000]}"), "points" => prop("integer", "values tried before the limits are narrowed down; 17 unless stated"; minimum=3, maximum=1000)], ["model", "over"]), false, limits_),
+    Tool("fit", "Fit to data", "Find parameter values with which the model reproduces measured data, with 95 % intervals, and judge whether the data determine them and whether the model explains the data. With \"each\" the parameters are fitted one at a time and ranked: which single change explains the data? Does not change the model.", object([MODELARG,
+        "data" => Dict{String,Any}("type" => ["string", "object"], "description" => "path of a CSV file (first line: names, first column: time in s), or {\"t\": [...], \"columns\": {\"speed\": [...]}}"), "parameters" => Dict{String,Any}("type" => ["object", "array"], "description" => "ranges, for example {\"motor.J\": [0.001, 0.1]}, or a list of names, each searched from a fifth to five times its value"),
+        "signals" => prop("object", "which signal or formula each column shows, for example {\"speed\": \"motor.w\"}; not needed for columns named like a signal"), "noise" => prop("object", "standard deviation of the noise of every column, if known, for example {\"speed\": 0.2}"), "each" => prop("boolean", "fit one parameter at a time and rank them"),
+        "set" => prop("object", "parameters as they were during the measurement"), "settings" => prop("object", "run settings for this fit"), "seed" => prop("integer", "1 unless stated")], ["model", "data", "parameters"]), false, fit_),
     Tool("tune", "Tune", "Search permitted parameter ranges for values that pass every check in every scenario and make one check best. Judged afresh, also on variations kept back from the search. Does not change the model.", object([MODELARG, EXPERIMENTARG, "tunable" => prop("object", "ranges, for example {\"pi.Kp\": [0.01, 10]}"), "objective" => prop("object", "{\"minimize\": check id} or {\"maximize\": check id}; without it the smallest margin is made as large as possible"), "evaluations" => prop("integer", "400 unless stated"), "seed" => prop("integer", "1 unless stated")], ["model"]), false, tune_),
     Tool("compare", "Compare", "What differs between two model files, or between two runs.", object(["models" => prop("array", "two model paths"; items=Dict("type" => "string"), minItems=2, maxItems=2), "runs" => prop("array", "two run ids"; items=Dict("type" => "string"), minItems=2, maxItems=2)]), false, compare_),
     Tool("propose_change", "Propose a change to the open diagram", "Offer edits to the person working in a paired editor. They see the change on the diagram next to checks before and after it, and accept or reject it. Nothing changes until they do.", object(["edits" => EDITSCHEMA, "intent" => prop("string", "one or two sentences: what the change is for and what supports it"), "base_revision" => prop("string", "revision returned by read_model with model \"studio\""), EXPERIMENTARG, "author" => prop("string", "who proposes it")], ["edits", "intent"]), true, proposechange),

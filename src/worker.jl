@@ -116,7 +116,7 @@ function summary(id, rev, r)
     return Dict("runId" => id, "revision" => rev, "status" => String(r.status), "message" => r.message, "samples" => length(r.t),
         "signals" => [Dict("name" => q.name, "label" => q.label, "path" => q.path, "port" => q.port, "unit" => q.unit, "probe" => q.probe, "discrete" => q.discrete, "clock" => q.clock) for q in r.signals],
         "events" => [Dict("t" => e.t, "kind" => e.kind, "block" => e.block, "message" => e.message) for e in first(r.events, 500)], "eventCount" => length(r.events),
-        "ledger" => r.ledger, "warnings" => r.warnings, "meta" => r.meta)
+        "ledger" => r.ledger, "warnings" => r.warnings, "meta" => r.meta, "aliases" => Dict(n => r.signals[k].name for (n, k) in r.index if r.signals[k].name != n))
 end
 
 function run(params)
@@ -288,6 +288,12 @@ const METHODS = Dict{String,Function}(
     "explain" => q -> (m = readmodel(q); OD.explaincheck(m, checksof(q, m), string(q["check"]))),
     "sweep" => q -> (m = readmodel(q); job((c, f) -> OD.sweep(m, checksof(q, m), q["over"]; cancel=c, progress=f), q)),
     "tune" => q -> (m = readmodel(q); job((c, f) -> OD.tune(m, checksof(q, m); evaluations=Int(get(q, "evaluations", 400)), seed=Int(get(q, "seed", 1)), cancel=c, progress=f), q)),
+    "limits" => q -> (m = readmodel(q); job((c, f) -> OD.findlimits(m, checksof(q, m), string(q["parameter"]), q["range"]; cancel=c, progress=f), q)),
+    "recording" => function (q)
+        r = OD.readrecording(q["text"])
+        Dict{String,Any}("from" => r.t[1], "to" => r.t[end], "columns" => [Dict{String,Any}("name" => r.names[k], "unit" => r.units[k], "points" => count(isfinite, r.cols[k])) for k in eachindex(r.names)])
+    end,
+    "fit" => q -> (m = readmodel(q); job((c, f) -> OD.fitdata(m, q["data"], q["ranges"]; signals=q["signals"], noise=get(q, "noise", Dict{String,Any}()), each=get(q, "each", false) == true, traces=true, cancel=c, progress=f), q)),
     "checkkinds" => q -> [Dict{String,Any}("kind" => String(k.kind), "needs" => k.needs, "optional" => k.optional, "doc" => k.doc) for k in OD.CHECKKINDS],
     "scalars" => q -> (m = readmodel(q); [Dict{String,Any}("name" => k, "value" => OD.paramat(m, k)) for k in OD.scalarparams(m)]),
     "diff" => q -> (a = OD.modelfromdict(q["a"]); b = OD.modelfromdict(q["b"]); OD.comparemodels(a, b)),

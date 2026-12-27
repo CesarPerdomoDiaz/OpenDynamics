@@ -93,8 +93,10 @@ function linearize(m::Model, input::AbstractString, output::AbstractString; at=:
     isempty(base.clocks) || fail("not-smooth", "This diagram contains sampled blocks, so it has no single continuous linear model.";
         hint="Linearise the continuous plant alone, or replace the sampled controller by its continuous counterpart.")
     xop, _, _ = Base.invokelatest(operatingpoint, base, at)
-    haskey(base.index, output) || fail("unknown-signal", "There is no signal \"$output\".")
-    cm = compile(m; inject=[String(input)], cut=openloop)
+    for q in (input, output)
+        haskey(base.index, q) || fail("unknown-signal", "There is no signal \"$q\"."; hint=didyoumean(q, keys(base.index)))
+    end
+    cm = compile(m; inject=[base.signals[base.index[input]].name], cut=openloop)
     return Base.invokelatest(linearize_at, base, cm, xop, input, output, at, openloop, warnings)
 end
 

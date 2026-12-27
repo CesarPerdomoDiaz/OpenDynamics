@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import Ajv2020 from 'ajv/dist/2020'
 import { describe, expect, it } from 'vitest'
 import { emptyDoc } from './doc'
-import { applySet, checkKey, complete, demand, experimentOf, freshCheckId, KINDS, withExperiment } from './demands'
+import { applySet, checkKey, complete, demand, experimentOf, freshCheckId, KINDS, signalsIn, withExperiment } from './demands'
 
 const valid = new Ajv2020({ strict: false }).compile(JSON.parse(readFileSync('../schema/experiment.schema.json', 'utf8')))
 describe('checks in the editor', () => {
@@ -28,6 +28,13 @@ describe('checks in the editor', () => {
       if (d.checks) { n++; expect(valid(d.checks), f + JSON.stringify(valid.errors)).toBe(true) }
     }
     expect(n).toBeGreaterThan(6)
+  })
+  it('finds the signals in a formula, inside subsystems too', () => {
+    const own = ['drive2/to_v.y', 'to_v.y', 'line.y', 'span1/tension.y', 'x-1.y', 'mux.y[2]'], alias: Record<string, string> = { 'span1.T': 'span1/tension.y' }
+    const of = (t: string) => signalsIn(t, (n) => (own.includes(n) ? n : alias[n]))
+    expect(of('drive2/to_v.y - line.y')).toEqual(['drive2/to_v.y', 'line.y'])
+    expect(of('span1.T')).toEqual(['span1/tension.y']); expect(of('abs(span1.T/line.y)')).toEqual(['span1/tension.y', 'line.y'])
+    expect(of('k/line.y + 3-to_v.y')).toEqual(['line.y', 'to_v.y']); expect(of('x-1.y*mux.y[2]')).toEqual(['x-1.y', 'mux.y[2]']); expect(of('nothing.here')).toEqual([])
   })
   it('stores checks in the model and leaves none behind', () => {
     const d = emptyDoc(), e = { checks: [{ id: 'maximum', kind: 'maximum', signal: 'a.y', limit: 1 }] }, q = withExperiment(d, e)

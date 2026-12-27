@@ -162,7 +162,7 @@ function dispatch(m::Model; experiment=m.experiment, cancel=Threads.Atomic{Bool}
     end
     discarded = ["$(i.name): $(DISCARDS[i.def.type])" for i in flat.insts if haskey(DISCARDS, i.def.type)]
     append!(discarded, ["$(i.name): not part of the energy balance, so not simulated" for i in flat.insts if !(i.def.role in (:bus, :device, :ems, :regulator)) && i.def.type != "control.scope"])
-    idx = Dict(s.name => k for (k, s) in enumerate(signals))
+    idx = aliases!(Dict(s.name => k for (k, s) in enumerate(signals)), flat)
     scopes = Dict{String,Any}(i.path => [nm for q in i.ins for r in (get(flat.driver, (i.path, q.name), nothing),) if r !== nothing for nm in ("$(r[1]).$(r[2])",) if haskey(idx, nm)] for i in flat.insts if i.def.type == "control.scope")
     meta = Dict{String,Any}("modelId" => m.id, "modelDigest" => mathdigest(m), "level" => "dispatch", "solver" => "energy balance", "dt" => dt, "tStart" => t0, "tStop" => t1, "tEnd" => t0 + kend * dt, "steps" => kend, "events" => length(events), "ticks" => Int[], "clocks" => [],
         "discarded" => discarded, "scopes" => scopes, "seed" => 0, "cost" => cost, "solves" => solvesummary(sup), "devices" => devicemeta(flat.insts), "structuralCacheHit" => true, "compileSeconds" => 0.0, "outputInterval" => dt,

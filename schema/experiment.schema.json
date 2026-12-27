@@ -81,6 +81,24 @@
           },
           {
             "additionalProperties": false,
+            "description": "Within the window the signal varies by at most `limit`: its largest value minus its smallest. For a signal that must be steady, start the window after it has settled.",
+            "properties": {
+              "from": { "type": "number" },
+              "id": { "type": "string" },
+              "kind": { "const": "variation" },
+              "limit": { "type": "number" },
+              "signal": { "description": "block.port, or a formula of signals", "type": "string" },
+              "title": { "type": "string" },
+              "to": { "type": "number" },
+              "unit": { "type": "string" },
+              "where": { "description": "names used in a formula, each standing for a signal", "type": "object" }
+            },
+            "required": ["kind", "signal", "limit"],
+            "title": "variation",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
             "description": "The signal reaches `limit` or more at least once.",
             "properties": {
               "from": { "type": "number" },
