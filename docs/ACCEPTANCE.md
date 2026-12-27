@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-Written by `packaging/acceptance.py` from the last test runs. The report was written at revision c51ac28; [STATUS.md](../STATUS.md) says at which revision each suite ran. Requirements are those of section 8 of the [development plan](DEVELOPMENT_PLAN.md). Raw values are in [validation/evidence.json](validation/evidence.json).
+Written by `packaging/acceptance.py` from the last test runs. The report was written at revision 197392f; [STATUS.md](../STATUS.md) says at which revision each suite ran. Requirements are those of section 8 of the [development plan](DEVELOPMENT_PLAN.md). Raw values are in [validation/evidence.json](validation/evidence.json).
 
 Except for the PV module (B06), all cases are synthetic. They show that the software solves the stated equations, not that a model matches a real machine.
 
@@ -8,10 +8,10 @@ Except for the PV module (B06), all cases are synthetic. They show that the soft
 
 | Suite | Command | Result |
 |---|---|---|
-| engine | `julia --project=. test/runtests.jl` | pass, 788 of 788 checks |
+| engine | `julia --project=. test/runtests.jl` | pass, 934 of 934 checks |
 | predictive | `julia --project=bridge test/runtests.jl predictive stiff` | pass, 33 of 33 checks |
 | extended | `julia --project=. test/runtests.jl extended` | pass, 12 of 12 checks |
-| browser | `node e2e/all.mjs` in `studio` | pass, 16 of 16 tests |
+| browser | `node e2e/all.mjs` in `studio` | pass, 19 of 19 tests |
 | clean install, Windows | `node e2e/package.mjs <folder>` in `studio` | pass, 18 of 18 checks |
 
 ## Required cases
@@ -113,6 +113,30 @@ Except for the PV module (B06), all cases are synthetic. They show that the soft
 | V06 | Which parameter moves a value | sensitivity of y(4) to K against 0.05·K/(1+K)² | 1.4e-05 | 0.0002 | pass |
 | V07 | Tuning finds a known optimum | tuned damping ratio against the exact optimum | 3.25e-05 | 0.005 | pass |
 | V09 | Stability of a continuous PI loop | PI loop: slowest pole against (−3 + √5)/2 | 0 | 1e-06 | pass |
+| V10 | Signals inside subsystems in checks and formulas | browser: formulas of signals inside subsystems, written by choosing |  |  | pass |
+| V11 | How much a signal varies | first order from 3 to 4.5 s against 2(e^−3 − e^−4.5) | 1.48e-06 | 1e-05 | pass |
+|  |  | 400 + 3 sin 2πt, plotted once a second, against 6 | 1.18e-06 | 0.004 | pass |
+| V12 | Limits of a parameter against exact solutions and the charger of the agent study | largest gain with a peak below 3, relative to 3/y(5) | 5e-05 | 0.0001 | pass |
+|  |  | smallest gain with an end above 0.5 | 1.62e-05 | 0.0001 | pass |
+|  |  | stability limit of a third-order loop against 6 | 0.0001 | 0.001 | pass |
+|  |  | the same with a slower lag as a scenario against 3 | 0.0001 | 0.001 | pass |
+|  |  | ends of the parts against π/54, 5π/54 and 13π/54 | 9.34e-06 | 3e-05 | pass |
+|  |  | charger of the agent study: largest power against 14.61 kW | 0.004 | 0.01 | pass |
+|  |  | browser: how far one value can go, and what fails beyond |  |  | pass |
+| V13 | Values at the times of measured readings | irregular times against the exact response | 3.01e-10 | 1e-07 | pass |
+|  |  | a sampled signal, at and between its samples | 2.96e-10 | 1e-07 | pass |
+| V14 | Fitting against an independent solution of the same problem | exact data give back K = 1.7 | 5.52e-11 | 1e-06 | pass |
+|  |  | exact data give back τ = 0.6 s | 1.19e-10 | 1e-06 | pass |
+|  |  | noisy data: K against the separate solution | 1.52e-10 | 1e-06 | pass |
+|  |  | noisy data: τ against the separate solution | 7.54e-10 | 1e-06 | pass |
+|  |  | half width of the interval of K, relative | 1.58e-08 | 0.001 | pass |
+|  |  | half width of the interval of τ, relative | 2.31e-07 | 0.001 | pass |
+|  |  | inertia of a motor from speed in rpm and power, relative | 1.55e-15 | 1e-05 | pass |
+|  |  | browser: values from a measurement, and which single value has changed |  |  | pass |
+| V15 | What a fit claims: coverage of its intervals, wrong and undetermined models, the changed component of the agent study | known noise: share of intervals with the truth against 0.95 | 0.0175 | 0.045 | pass |
+|  |  | estimated noise: share of intervals with the truth against 0.95 | 0.0175 | 0.045 | pass |
+|  |  | share of right models called wrong | 0 | 0.02 | pass |
+|  |  | changed component: distance to the truth in half intervals | 0.354 | 1.6 | pass |
 | A04 | Automatic layout of 60 random diagrams and all examples | blocks drawn on top of each other or without a place | 0 | 0 | pass |
 | A09 | Nonsense from an agent is explained, never fatal | calls that failed without a proper explanation | 0 | 0 | pass |
 | A10 | Metered data through the operations agents use | battery and meters: import against the reference [kWh] | 1.82e-12 | 1e-06 | pass |
@@ -148,13 +172,13 @@ The official Model Context Protocol client for JavaScript, connected to a real s
 
 | Check | Detail | |
 |---|---|---|
-| the official client connects | 4.9 s | pass |
-| it accepts the tool list | 15 tools | pass |
-| it reads the guide | 4.9 s | pass |
-| the example of the guide builds | 5.1 s | pass |
-| and passes its checks | 5.4 s | pass |
+| the official client connects | 3.9 s | pass |
+| it accepts the tool list | 17 tools | pass |
+| it reads the guide | 3.9 s | pass |
+| the example of the guide builds | 4.0 s | pass |
+| and passes its checks | 4.2 s | pass |
 | a mistake comes back as advice | Did you mean K? Parameters: K, unit. | pass |
-| verifications follow each other quickly | 5.6 ms each | pass |
+| verifications follow each other quickly | 3.9 ms each | pass |
 | twenty requests at once get their own answers |  | pass |
 | the guide is also a resource | 10 topics | pass |
 

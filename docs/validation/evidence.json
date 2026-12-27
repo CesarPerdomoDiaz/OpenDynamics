@@ -1,5 +1,5 @@
 {
- "reportRevision": "c51ac28",
+ "reportRevision": "197392f",
  "measured": {
   "A04": [
    {
@@ -829,6 +829,163 @@
     "value": 0.0
    }
   ],
+  "V11": [
+   {
+    "check": "first order from 3 to 4.5 s against 2(e^−3 − e^−4.5)",
+    "id": "V11",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 1.4793484378466948e-06
+   },
+   {
+    "check": "400 + 3 sin 2πt, plotted once a second, against 6",
+    "id": "V11",
+    "limit": 0.004,
+    "pass": true,
+    "value": 1.1843525271615363e-06
+   }
+  ],
+  "V12": [
+   {
+    "check": "largest gain with a peak below 3, relative to 3/y(5)",
+    "id": "V12",
+    "limit": 0.0001,
+    "pass": true,
+    "value": 4.998250887933153e-05
+   },
+   {
+    "check": "smallest gain with an end above 0.5",
+    "id": "V12",
+    "limit": 0.0001,
+    "pass": true,
+    "value": 1.6234961320638064e-05
+   },
+   {
+    "check": "stability limit of a third-order loop against 6",
+    "id": "V12",
+    "limit": 0.001,
+    "pass": true,
+    "value": 9.999999999976694e-05
+   },
+   {
+    "check": "the same with a slower lag as a scenario against 3",
+    "id": "V12",
+    "limit": 0.001,
+    "pass": true,
+    "value": 0.00010000000000021103
+   },
+   {
+    "check": "ends of the parts against π/54, 5π/54 and 13π/54",
+    "id": "V12",
+    "limit": 3e-05,
+    "pass": true,
+    "value": 9.34253087625514e-06
+   },
+   {
+    "check": "charger of the agent study: largest power against 14.61 kW",
+    "id": "V12",
+    "limit": 0.01,
+    "pass": true,
+    "value": 0.0039999999999995595
+   }
+  ],
+  "V13": [
+   {
+    "check": "irregular times against the exact response",
+    "id": "V13",
+    "limit": 1e-07,
+    "pass": true,
+    "value": 3.010955929028114e-10
+   },
+   {
+    "check": "a sampled signal, at and between its samples",
+    "id": "V13",
+    "limit": 1e-07,
+    "pass": true,
+    "value": 2.9578339777458496e-10
+   }
+  ],
+  "V14": [
+   {
+    "check": "exact data give back K = 1.7",
+    "id": "V14",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 5.523514978733601e-11
+   },
+   {
+    "check": "exact data give back τ = 0.6 s",
+    "id": "V14",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 1.1894174534177182e-10
+   },
+   {
+    "check": "noisy data: K against the separate solution",
+    "id": "V14",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 1.5191603530695375e-10
+   },
+   {
+    "check": "noisy data: τ against the separate solution",
+    "id": "V14",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 7.535159163296612e-10
+   },
+   {
+    "check": "half width of the interval of K, relative",
+    "id": "V14",
+    "limit": 0.001,
+    "pass": true,
+    "value": 1.5842450684644405e-08
+   },
+   {
+    "check": "half width of the interval of τ, relative",
+    "id": "V14",
+    "limit": 0.001,
+    "pass": true,
+    "value": 2.31012150964105e-07
+   },
+   {
+    "check": "inertia of a motor from speed in rpm and power, relative",
+    "id": "V14",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 1.5543122344752192e-15
+   }
+  ],
+  "V15": [
+   {
+    "check": "known noise: share of intervals with the truth against 0.95",
+    "id": "V15",
+    "limit": 0.045,
+    "pass": true,
+    "value": 0.01750000000000007
+   },
+   {
+    "check": "estimated noise: share of intervals with the truth against 0.95",
+    "id": "V15",
+    "limit": 0.045,
+    "pass": true,
+    "value": 0.01750000000000007
+   },
+   {
+    "check": "share of right models called wrong",
+    "id": "V15",
+    "limit": 0.02,
+    "pass": true,
+    "value": 0.0
+   },
+   {
+    "check": "changed component: distance to the truth in half intervals",
+    "id": "V15",
+    "limit": 1.6,
+    "pass": true,
+    "value": 0.3540027788847483
+   }
+  ],
   "X01": [
    {
     "check": "120 random networks, largest error",
@@ -917,6 +1074,21 @@
    "pass": true
   },
   {
+   "file": "checks",
+   "title": "V12: how far one value can go, and what fails beyond",
+   "pass": true
+  },
+  {
+   "file": "checks",
+   "title": "V14: values from a measurement, and which single value has changed",
+   "pass": true
+  },
+  {
+   "file": "checks",
+   "title": "V10: formulas of signals inside subsystems, written by choosing",
+   "pass": true
+  },
+  {
    "file": "examples",
    "title": "every example opens complete: all terminals, all wires drawn, everything in view, ready to run",
    "pass": true
@@ -986,27 +1158,27 @@
   {
    "name": "the official client connects",
    "pass": true,
-   "detail": "4.9 s"
+   "detail": "3.9 s"
   },
   {
    "name": "it accepts the tool list",
    "pass": true,
-   "detail": "15 tools"
+   "detail": "17 tools"
   },
   {
    "name": "it reads the guide",
    "pass": true,
-   "detail": "4.9 s"
+   "detail": "3.9 s"
   },
   {
    "name": "the example of the guide builds",
    "pass": true,
-   "detail": "5.1 s"
+   "detail": "4.0 s"
   },
   {
    "name": "and passes its checks",
    "pass": true,
-   "detail": "5.4 s"
+   "detail": "4.2 s"
   },
   {
    "name": "a mistake comes back as advice",
@@ -1016,7 +1188,7 @@
   {
    "name": "verifications follow each other quickly",
    "pass": true,
-   "detail": "5.6 ms each"
+   "detail": "3.9 ms each"
   },
   {
    "name": "twenty requests at once get their own answers",
