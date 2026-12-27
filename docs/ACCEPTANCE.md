@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-Written by `packaging/acceptance.py` from the last test runs. The report was written at revision 197392f; [STATUS.md](../STATUS.md) says at which revision each suite ran. Requirements are those of section 8 of the [development plan](DEVELOPMENT_PLAN.md). Raw values are in [validation/evidence.json](validation/evidence.json).
+Written by `packaging/acceptance.py` from the last test runs. The report was written at revision c04517d; [STATUS.md](../STATUS.md) says at which revision each suite ran. Requirements are those of section 8 of the [development plan](DEVELOPMENT_PLAN.md). Raw values are in [validation/evidence.json](validation/evidence.json).
 
 Except for the PV module (B06), all cases are synthetic. They show that the software solves the stated equations, not that a model matches a real machine.
 
@@ -12,7 +12,7 @@ Except for the PV module (B06), all cases are synthetic. They show that the soft
 | predictive | `julia --project=bridge test/runtests.jl predictive stiff` | pass, 33 of 33 checks |
 | extended | `julia --project=. test/runtests.jl extended` | pass, 12 of 12 checks |
 | browser | `node e2e/all.mjs` in `studio` | pass, 19 of 19 tests |
-| clean install, Windows | `node e2e/package.mjs <folder>` in `studio` | pass, 18 of 18 checks |
+| clean install, Windows | `node e2e/package.mjs <folder>` in `studio` | pass, 20 of 20 checks |
 
 ## Required cases
 
@@ -190,18 +190,20 @@ An empty user profile, a folder name with spaces and accents, no Julia, Node or 
 
 | Check | Detail | |
 |---|---|---|
-| command line starts | 8.2 s  | pass |
-| lab 1 runs headlessly | 6.5 s  | pass |
-| an example passes its own checks | 8.6 s  | pass |
-| the agent server answers with nothing else on its output | 6.0 s | pass |
+| command line starts | 3.6 s  | pass |
+| lab 1 runs headlessly | 3.7 s  | pass |
+| an example passes its own checks | 4.5 s  | pass |
+| the largest load of an example is found | 0.084272 N m, 4.9 s  | pass |
+| a model is fitted to a recorded file | τ = 1 s, 5.8 s  | pass |
+| the agent server answers with nothing else on its output | 4.4 s | pass |
 | nothing was compiled again |  | pass |
-| editor opens | 2.8 s | pass |
-| first result on screen | 6.1 s | pass |
+| editor opens | 2.0 s | pass |
+| first result on screen | 4.5 s | pass |
 | lab 1 final value 2/3 | 0.6666664627312215 | pass |
 | headless result equals the editor | 0.6666664627312215 | pass |
 | gain 4 without a rebuild | 0.7999999999888884 | pass |
 | saved in the user folder | …\build\clean install é/user/OpenDynamics/mi práctica 1.od.json | pass |
-| saved model runs headlessly | 7.6 s | pass |
+| saved model runs headlessly | 4.6 s | pass |
 | lab 2 battery peak 20.12 A | 20.116880635967807 | pass |
 | lab 2 energy balance | 1.0682101193541852e-13 | pass |
 | bundle exports and unpacks | lab2-solution.od-bundle  | pass |

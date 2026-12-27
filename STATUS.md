@@ -6,9 +6,9 @@ Version 0.2.0, 27 December 2026. Every measured value is in [docs/ACCEPTANCE.md]
 |---|---|---|
 | Engine, extended, predictive and stiff suites | 979 checks pass | 197392f |
 | Editor unit tests, browser tests, agent client | 22, 19 and 9 pass | 197392f |
-| Offline package, built and tested | 18 of 18 checks pass, 438 MB to download | 99defc6 |
+| Offline package, built and tested | 20 of 20 checks pass, 442 MB to download | c04517d |
 
-**The Windows package is older than the program.** It lacks what was added after 99defc6: signals inside subsystems in formulas, the check for variation, the limits of a parameter and fitting to measured data. `julia packaging/build.jl` builds a new one.
+Later commits change documents and the package test only.
 
 ## What works
 

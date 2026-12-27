@@ -1,5 +1,5 @@
 {
- "reportRevision": "197392f",
+ "reportRevision": "c04517d",
  "measured": {
   "A04": [
    {
@@ -1205,22 +1205,32 @@
   {
    "name": "command line starts",
    "pass": true,
-   "detail": "8.2 s "
+   "detail": "3.6 s "
   },
   {
    "name": "lab 1 runs headlessly",
    "pass": true,
-   "detail": "6.5 s "
+   "detail": "3.7 s "
   },
   {
    "name": "an example passes its own checks",
    "pass": true,
-   "detail": "8.6 s "
+   "detail": "4.5 s "
+  },
+  {
+   "name": "the largest load of an example is found",
+   "pass": true,
+   "detail": "0.084272 N m, 4.9 s "
+  },
+  {
+   "name": "a model is fitted to a recorded file",
+   "pass": true,
+   "detail": "τ = 1 s, 5.8 s "
   },
   {
    "name": "the agent server answers with nothing else on its output",
    "pass": true,
-   "detail": "6.0 s"
+   "detail": "4.4 s"
   },
   {
    "name": "nothing was compiled again",
@@ -1230,12 +1240,12 @@
   {
    "name": "editor opens",
    "pass": true,
-   "detail": "2.8 s"
+   "detail": "2.0 s"
   },
   {
    "name": "first result on screen",
    "pass": true,
-   "detail": "6.1 s"
+   "detail": "4.5 s"
   },
   {
    "name": "lab 1 final value 2/3",
@@ -1260,7 +1270,7 @@
   {
    "name": "saved model runs headlessly",
    "pass": true,
-   "detail": "7.6 s"
+   "detail": "4.6 s"
   },
   {
    "name": "lab 2 battery peak 20.12 A",
