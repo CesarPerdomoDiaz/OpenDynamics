@@ -2,11 +2,15 @@
 using Test
 include("models.jl")
 include("evidence.jl")
-const GROUPS = isempty(ARGS) ? ["document", "control", "hierarchy", "plugins", "worker", "microgrids", "fixtures", "verify", "agent", "blocks"] : ARGS
+const GROUPS = isempty(ARGS) ? ["document", "control", "hierarchy", "plugins", "worker", "microgrids", "fixtures", "verify", "agent", "blocks"] : copy(ARGS)      # a copy: a test may change ARGS
+const RAN = String[]
 @testset "OpenDynamics $(join(GROUPS, " "))" verbose = true begin
     for g in GROUPS
         @testset "$g" begin
             include("$g.jl")
+            @test Test.get_testset().n_passed + length(Test.get_testset().results) > 0      # a group without tests is a mistake
+            push!(RAN, g)
         end
     end
+    @test RAN == GROUPS
 end

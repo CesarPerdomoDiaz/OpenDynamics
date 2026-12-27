@@ -2,8 +2,13 @@
 
 Version 0.2.0, 27 December 2026. Every measured value is in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
 
-<!-- runs -->
-<!-- end -->
+| Last run | Result | Revision |
+|---|---|---|
+| Engine, extended, predictive and stiff suites | 833 checks pass | 99defc6, with the corrected test runner |
+| Editor unit tests, browser tests, agent client | 21, 16 and 9 pass | 99defc6 |
+| Offline package, built and tested | 18 of 18 checks pass, 438 MB to download | 99defc6 |
+
+Later commits change documents, benchmark results, the acceptance report and the test runner only.
 
 ## What works
 

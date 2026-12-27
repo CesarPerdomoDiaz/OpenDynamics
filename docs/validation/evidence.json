@@ -1,6 +1,220 @@
 {
- "reportRevision": "5fecd09",
+ "reportRevision": "99defc6",
  "measured": {
+  "A04": [
+   {
+    "check": "blocks drawn on top of each other or without a place",
+    "id": "A04",
+    "limit": 0.0,
+    "pass": true,
+    "value": 0.0
+   }
+  ],
+  "A09": [
+   {
+    "check": "calls that failed without a proper explanation",
+    "id": "A09",
+    "limit": 0.0,
+    "pass": true,
+    "value": 0.0
+   }
+  ],
+  "A10": [
+   {
+    "check": "battery and meters: import against the reference [kWh]",
+    "id": "A10",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 1.8189894035458565e-12
+   },
+   {
+    "check": "export against the reference [kWh]",
+    "id": "A10",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 0.0
+   }
+  ],
+  "B01": [
+   {
+    "check": "switch: integral over a period against √3",
+    "id": "B01",
+    "limit": 1e-08,
+    "pass": true,
+    "value": 1.4409953230654082e-09
+   },
+   {
+    "check": "maximum of sin and cos: integral against 2√2",
+    "id": "B01",
+    "limit": 1e-08,
+    "pass": true,
+    "value": 3.8692546944218975e-09
+   },
+   {
+    "check": "switching instants against π/6 and 5π/6 [s]",
+    "id": "B01",
+    "limit": 1e-09,
+    "pass": true,
+    "value": 2.2293278334473143e-13
+   }
+  ],
+  "B02": [
+   {
+    "check": "table, held beyond its ends",
+    "id": "B02",
+    "limit": 1e-12,
+    "pass": true,
+    "value": 0.0
+   },
+   {
+    "check": "table, extended",
+    "id": "B02",
+    "limit": 1e-12,
+    "pass": true,
+    "value": 0.0
+   },
+   {
+    "check": "2-D table of u·v reproduces u·v",
+    "id": "B02",
+    "limit": 1e-12,
+    "pass": true,
+    "value": 1.7763568394002505e-15
+   },
+   {
+    "check": "rate limiter during a 1.5 s rise",
+    "id": "B02",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 3.552713678800501e-15
+   },
+   {
+    "check": "discrete rate limiter, 0.3 per sample",
+    "id": "B02",
+    "limit": 1e-12,
+    "pass": true,
+    "value": 1.1102230246251565e-16
+   }
+  ],
+  "B03": [
+   {
+    "check": "Padé delay of a sine, two radians",
+    "id": "B03",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 1.403673344224643e-09
+   },
+   {
+    "check": "critical gain of a delayed loop against π/(2Td)",
+    "id": "B03",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 4.1214334352333465e-11
+   },
+   {
+    "check": "discrete delay of five samples",
+    "id": "B03",
+    "limit": 1e-12,
+    "pass": true,
+    "value": 2.220446049250313e-16
+   },
+   {
+    "check": "filtered derivative against its frequency response",
+    "id": "B03",
+    "limit": 1e-07,
+    "pass": true,
+    "value": 2.10631402597361e-09
+   }
+  ],
+  "B04": [
+   {
+    "check": "energy without force or friction, relative drift",
+    "id": "B04",
+    "limit": 1e-07,
+    "pass": true,
+    "value": 1.7320531424422697e-09
+   },
+   {
+    "check": "horizontal momentum stays zero [kg·m/s]",
+    "id": "B04",
+    "limit": 1e-07,
+    "pass": true,
+    "value": 1.385639603057598e-09
+   },
+   {
+    "check": "centre of mass stays put [m]",
+    "id": "B04",
+    "limit": 1e-07,
+    "pass": true,
+    "value": 4.2441911096702256e-10
+   },
+   {
+    "check": "unstable pole against √(g(M+m)/(M l))",
+    "id": "B04",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 3.723243935382925e-11
+   },
+   {
+    "check": "energy balance with force and friction",
+    "id": "B04",
+    "limit": 1e-08,
+    "pass": true,
+    "value": 2.5959975187463643e-11
+   }
+  ],
+  "B05": [
+   {
+    "check": "locked rotor currents against 1 − exp(−Rt/L) [A]",
+    "id": "B05",
+    "limit": 1e-07,
+    "pass": true,
+    "value": 1.4101475542815933e-10
+   },
+   {
+    "check": "steady state satisfies voltage and torque equations",
+    "id": "B05",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 1.8229364684430038e-09
+   },
+   {
+    "check": "energy balance from standstill",
+    "id": "B05",
+    "limit": 1e-09,
+    "pass": true,
+    "value": 9.059184783521706e-13
+   }
+  ],
+  "B06": [
+   {
+    "check": "fitted module: power at standard conditions [W]",
+    "id": "B06",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 0.0
+   },
+   {
+    "check": "published power at 800 W/m², 47 °C, relative",
+    "id": "B06",
+    "limit": 0.01,
+    "pass": true,
+    "value": 0.002706257998581929
+   },
+   {
+    "check": "published voltage and current there, relative",
+    "id": "B06",
+    "limit": 0.02,
+    "pass": true,
+    "value": 0.012768617382491354
+   },
+   {
+    "check": "maximum power against a scan of the curve",
+    "id": "B06",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 4.617817239704891e-09
+   }
+  ],
   "C01": [
    {
     "check": "max |error| over 0–5 s",
@@ -192,6 +406,20 @@
     "limit": 0.001,
     "pass": true,
     "value": 8.367309526057806e-06
+   },
+   {
+    "check": "state of charge, store, dispatch against dynamic",
+    "id": "levels",
+    "limit": 0.001,
+    "pass": true,
+    "value": 1.3658642161740175e-07
+   },
+   {
+    "check": "state of charge, battery, dispatch against dynamic",
+    "id": "levels",
+    "limit": 0.001,
+    "pass": true,
+    "value": 8.005572393887661e-08
    }
   ],
   "M01": [
@@ -454,6 +682,153 @@
     "value": 1.1725020954145293e-10
    }
   ],
+  "V01": [
+   {
+    "check": "overshoot against exp(−πζ/√(1−ζ²)) [%]",
+    "id": "V01",
+    "limit": 0.001,
+    "pass": true,
+    "value": 0.00023553444496826614
+   },
+   {
+    "check": "time of the peak against π/ω_d [s]",
+    "id": "V01",
+    "limit": 0.02,
+    "pass": true,
+    "value": 0.003555709259872142
+   },
+   {
+    "check": "rise time against ln(9)/3 [s]",
+    "id": "V01",
+    "limit": 0.0001,
+    "pass": true,
+    "value": 5.714333093265189e-06
+   },
+   {
+    "check": "settling time against ln(50)/3 [s]",
+    "id": "V01",
+    "limit": 0.0001,
+    "pass": true,
+    "value": 3.00031184030658e-06
+   },
+   {
+    "check": "peak of 1 + 3 sin(2πt)",
+    "id": "V01",
+    "limit": 0.002,
+    "pass": true,
+    "value": 5.921762449290213e-07
+   },
+   {
+    "check": "its RMS value against √5.5",
+    "id": "V01",
+    "limit": 0.001,
+    "pass": true,
+    "value": 0.0006311406458148205
+   },
+   {
+    "check": "its integral over 4 s",
+    "id": "V01",
+    "limit": 0.001,
+    "pass": true,
+    "value": 2.4493676864523195e-08
+   },
+   {
+    "check": "a formula: |y − 1|",
+    "id": "V01",
+    "limit": 0.002,
+    "pass": true,
+    "value": 5.921762449290213e-07
+   }
+  ],
+  "V02": [
+   {
+    "check": "cases where the uncertainty was too small",
+    "id": "V02",
+    "limit": 0.0,
+    "pass": true,
+    "value": 0.0
+   }
+  ],
+  "V04": [
+   {
+    "check": "sampled loop: multiplier against e^−T − K(1 − e^−T)",
+    "id": "V04",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 8.039680032823071e-12
+   },
+   {
+    "check": "sampled PI and motor: multiplier against the exact map",
+    "id": "V04",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 1.993516463016931e-12
+   },
+   {
+    "check": "gain margin against 20 log(6/K) [dB]",
+    "id": "V04",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 5.526246127374179e-12
+   },
+   {
+    "check": "phase margin seen from g.y [°]",
+    "id": "V04",
+    "limit": 0.0001,
+    "pass": true,
+    "value": 3.7971403799019754e-11
+   },
+   {
+    "check": "phase margin seen from i.y [°]",
+    "id": "V04",
+    "limit": 0.0001,
+    "pass": true,
+    "value": 4.948219611833338e-11
+   },
+   {
+    "check": "phase margin seen from e.y [°]",
+    "id": "V04",
+    "limit": 0.0001,
+    "pass": true,
+    "value": 3.7971403799019754e-11
+   }
+  ],
+  "V05": [
+   {
+    "check": "value at the counterexample against (1 − e^−10)/2",
+    "id": "V05",
+    "limit": 1e-08,
+    "pass": true,
+    "value": 8.021361352916756e-14
+   }
+  ],
+  "V06": [
+   {
+    "check": "sensitivity of y(4) to K against 0.05·K/(1+K)²",
+    "id": "V06",
+    "limit": 0.0002,
+    "pass": true,
+    "value": 1.3966616950982294e-05
+   }
+  ],
+  "V07": [
+   {
+    "check": "tuned damping ratio against the exact optimum",
+    "id": "V07",
+    "limit": 0.005,
+    "pass": true,
+    "value": 3.245591554801308e-05
+   }
+  ],
+  "V09": [
+   {
+    "check": "PI loop: slowest pole against (−3 + √5)/2",
+    "id": "V09",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 0.0
+   }
+  ],
   "X01": [
    {
     "check": "120 random networks, largest error",
@@ -514,9 +889,38 @@
     "pass": true,
     "value": 5.359089838563591e-10
    }
+  ],
+  "X07": [
+   {
+    "check": "wrong verdicts on random demands",
+    "id": "X07",
+    "limit": 0.0,
+    "pass": true,
+    "value": 0.0
+   }
   ]
  },
  "browser": [
+  {
+   "file": "agent",
+   "title": "an invited agent proposes, the person decides, and neither overwrites the other",
+   "pass": true
+  },
+  {
+   "file": "checks",
+   "title": "checks: state demands, see one fail, find out why, tune, and test the checks themselves",
+   "pass": true
+  },
+  {
+   "file": "checks",
+   "title": "sweeps: one value as a curve, two as a map, and a click uses the values",
+   "pass": true
+  },
+  {
+   "file": "examples",
+   "title": "every example opens complete: all terminals, all wires drawn, everything in view, ready to run",
+   "pass": true
+  },
   {
    "file": "first-loop",
    "title": "G01, C01, C02: build the first loop on a blank canvas, compare gains, save, reopen and replay",
@@ -578,16 +982,73 @@
    "pass": true
   }
  ],
+ "agents": [
+  {
+   "name": "the official client connects",
+   "pass": true,
+   "detail": "4.9 s"
+  },
+  {
+   "name": "it accepts the tool list",
+   "pass": true,
+   "detail": "15 tools"
+  },
+  {
+   "name": "it reads the guide",
+   "pass": true,
+   "detail": "4.9 s"
+  },
+  {
+   "name": "the example of the guide builds",
+   "pass": true,
+   "detail": "5.1 s"
+  },
+  {
+   "name": "and passes its checks",
+   "pass": true,
+   "detail": "5.4 s"
+  },
+  {
+   "name": "a mistake comes back as advice",
+   "pass": true,
+   "detail": "Did you mean K? Parameters: K, unit."
+  },
+  {
+   "name": "verifications follow each other quickly",
+   "pass": true,
+   "detail": "5.6 ms each"
+  },
+  {
+   "name": "twenty requests at once get their own answers",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "the guide is also a resource",
+   "pass": true,
+   "detail": "10 topics"
+  }
+ ],
  "cleanInstall": [
   {
    "name": "command line starts",
    "pass": true,
-   "detail": "2.8 s "
+   "detail": "8.2 s "
   },
   {
    "name": "lab 1 runs headlessly",
    "pass": true,
-   "detail": "3.1 s "
+   "detail": "6.5 s "
+  },
+  {
+   "name": "an example passes its own checks",
+   "pass": true,
+   "detail": "8.6 s "
+  },
+  {
+   "name": "the agent server answers with nothing else on its output",
+   "pass": true,
+   "detail": "6.0 s"
   },
   {
    "name": "nothing was compiled again",
@@ -597,12 +1058,12 @@
   {
    "name": "editor opens",
    "pass": true,
-   "detail": "2.0 s"
+   "detail": "2.8 s"
   },
   {
    "name": "first result on screen",
    "pass": true,
-   "detail": "3.9 s"
+   "detail": "6.1 s"
   },
   {
    "name": "lab 1 final value 2/3",
@@ -627,7 +1088,7 @@
   {
    "name": "saved model runs headlessly",
    "pass": true,
-   "detail": "3.2 s"
+   "detail": "7.6 s"
   },
   {
    "name": "lab 2 battery peak 20.12 A",

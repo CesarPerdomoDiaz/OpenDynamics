@@ -1,35 +1,90 @@
 [
  {
-  "assemble": 0.0322312,
+  "assemble": 0.0365985,
   "error": 0.0,
   "family": "warm-up",
-  "first": 0.0843037,
-  "native": 0.1146413,
+  "first": 0.1009793,
+  "native": 0.1168401,
   "rhs": 549,
   "size": 3,
   "steps": 91,
-  "warm": 0.000131
+  "warm": 0.0001177
  },
  {
-  "assemble": 0.0005217,
-  "error": 1.1272660582761773e-10,
+  "assemble": 0.0005559,
+  "error": 4.687664145741621e-11,
   "family": "chain",
-  "first": 0.000539,
-  "native": 0.0,
-  "rhs": 549,
-  "size": 3,
-  "steps": 91,
-  "warm": 0.0001597
+  "first": 0.028951,
+  "native": 0.071513,
+  "rhs": 567,
+  "size": 10,
+  "steps": 94,
+  "warm": 0.0001349
  },
  {
-  "assemble": 0.0780832,
+  "assemble": 0.0044973,
+  "error": 1.5633144778703922e-10,
+  "family": "chain",
+  "first": 0.3143053,
+  "native": 0.1767556,
+  "rhs": 489,
+  "size": 100,
+  "steps": 81,
+  "warm": 0.0003736
+ },
+ {
+  "assemble": 0.016251,
+  "error": 2.5956381488612124e-10,
+  "family": "chain",
+  "first": 1.3634355,
+  "native": 0.365114,
+  "rhs": 459,
+  "size": 300,
+  "steps": 76,
+  "warm": 0.0008035
+ },
+ {
+  "assemble": 0.0578495,
+  "error": 4.0729436490138937e-10,
+  "family": "chain",
+  "first": 5.3375488,
+  "native": 1.1743462,
+  "rhs": 435,
+  "size": 1000,
+  "steps": 72,
+  "warm": 0.002182
+ },
+ {
+  "assemble": 0.0837658,
   "error": 1.4411654092327808e-9,
   "family": "ladder",
-  "first": 0.0847037,
-  "native": 0.096111,
+  "first": 0.0952982,
+  "native": 0.1085096,
   "rhs": 4377,
   "size": 5,
   "steps": 727,
-  "warm": 0.0009885
+  "warm": 0.0018342
+ },
+ {
+  "assemble": 0.0085758,
+  "error": 2.2282489187119836e-9,
+  "family": "ladder",
+  "first": 0.3973668,
+  "native": 0.1936766,
+  "rhs": 3561,
+  "size": 20,
+  "steps": 591,
+  "warm": 0.0018615
+ },
+ {
+  "assemble": 0.0434274,
+  "error": 9.368553004195383e-14,
+  "family": "ladder",
+  "first": 1.8863253,
+  "native": 0.4538392,
+  "rhs": 2805,
+  "size": 60,
+  "steps": 465,
+  "warm": 0.0021624
  }
 ]

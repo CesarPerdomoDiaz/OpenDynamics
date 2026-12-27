@@ -10,10 +10,10 @@ CASES = [
     ("C07", "Bode, LQR, uncontrollable case", None, ""), ("P01", "RC circuit", None, ""), ("P02", "Stiff solver", None, ""), ("M01", "Store efficiencies", None, ""), ("M02", "Cumulative meter readings", None, ""), ("M03", "Lossless wind cycle", None, ""),
     ("M04", "Shortage: import cap and unserved energy", None, ""), ("M05", "Bus energy", None, ""), ("M06", "Supercapacitor cell", None, ""), ("M07", "Reversible drive, both directions", None, ""), ("M08", "Two-slot optimal dispatch", None, ""),
     ("M09", "Ten dynamic cycles under refinement", None, ""), ("levels", "Dispatch and dynamic models agree where both apply", None, ""), ("X01", "Random linear networks", None, ""), ("X02", "Random direct loops are found", None, ""), ("X03", "5,000 switches", None, ""),
-    ("X04", "Error follows the tolerance", None, ""), ("X05", "Order of the fixed-step solver", None, ""), ("X06", "Runs end exactly at the stop time", None, ""), ("FIX", "Checked-in fixtures and exported scripts", None, ""),
-    ("V01", "Checks measure what the solution does between plot samples", None, ""), ("V02", "The stated uncertainty covers the true error", None, ""), ("V04", "Stability and margins, continuous and sampled", None, ""), ("V05", "Worst case over variations", None, ""), ("V06", "Which parameter moves a value", None, ""), ("V07", "Tuning finds a known optimum", None, ""),
-    ("A04", "Automatic layout of 60 random diagrams and all examples", None, ""), ("B01", "Switches and comparisons", None, ""), ("B02", "Tables, steps and rate limits", None, ""), ("B03", "Delays", None, ""), ("B04", "Cart and pole", None, ""), ("B05", "Permanent-magnet machine", None, ""), ("B06", "PV module, against its published data sheet", None, "")]
-SUITES = {"engine": ("engine.txt", "julia --project=. test/runtests.jl"), "predictive": ("predictive.txt", "julia --project=bridge test/runtests.jl predictive stiff"), "extended": ("extended.txt", "julia --project=. test/runtests.jl extended")}
+    ("X04", "Error follows the tolerance", None, ""), ("X05", "Order of the fixed-step solver", None, ""), ("X06", "Runs end exactly at the stop time", None, ""), ("X07", "Random demands judged against exact responses", None, ""), ("FIX", "Checked-in fixtures and exported scripts", None, ""),
+    ("V01", "Checks measure what the solution does between plot samples", None, ""), ("V02", "The stated uncertainty covers the true error", None, ""), ("V04", "Stability and margins, continuous and sampled", None, ""), ("V05", "Worst case over variations", None, ""), ("V06", "Which parameter moves a value", None, ""), ("V07", "Tuning finds a known optimum", None, ""), ("V09", "Stability of a continuous PI loop", None, ""),
+    ("A04", "Automatic layout of 60 random diagrams and all examples", None, ""), ("A09", "Nonsense from an agent is explained, never fatal", None, ""), ("A10", "Metered data through the operations agents use", None, ""), ("B01", "Switches and comparisons", None, ""), ("B02", "Tables, steps and rate limits", None, ""), ("B03", "Delays", None, ""), ("B04", "Cart and pole", None, ""), ("B05", "Permanent-magnet machine", None, ""), ("B06", "PV module, against its published data sheet", None, "")]
+SUITES = {"engine": (["engine.txt"] if (ROOT / "build" / "engine.txt").exists() else ["engine1.txt", "engine2.txt", "engine3.txt"], "julia --project=. test/runtests.jl"), "predictive": (["predictive.txt"], "julia --project=bridge test/runtests.jl predictive stiff"), "extended": (["extended.txt"], "julia --project=. test/runtests.jl extended")}      # the engine groups may be run in parts
 def num(x): return "0" if x == 0 else f"{x:.3g}"
 rec = {}
 for f in EV.glob("*.json"):
@@ -29,12 +29,16 @@ for f in EV.glob("*.json"):
 rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 L = ["# Acceptance matrix", "", f"Written by `packaging/acceptance.py` from the last test runs. The report was written at revision {rev}; [STATUS.md](../STATUS.md) says at which revision each suite ran. Requirements are those of section 8 of the [development plan](DEVELOPMENT_PLAN.md). Raw values are in [validation/evidence.json](validation/evidence.json).", "",
      "Except for the PV module (B06), all cases are synthetic. They show that the software solves the stated equations, not that a model matches a real machine.", "", "## Suites", "", "| Suite | Command | Result |", "|---|---|---|"]
-for n, (log, cmd) in SUITES.items():
-    p = ROOT / "build" / log; line = next((x for x in p.read_text(encoding="utf8", errors="replace").splitlines() if x.startswith("OpenDynamics ")), "") if p.exists() else ""
-    c = line.split("|")[1].split() if "|" in line else []
-    hd = next((x for x in p.read_text(encoding="utf8", errors="replace").splitlines() if x.startswith("Test Summary")), "") if p.exists() else ""
-    ok = "Fail" not in hd and "Error" not in hd
-    L.append(f"| {n} | `{cmd}` | " + (f"{'pass' if ok else '**FAIL**'}, {c[0]} of {c[1]} checks |" if len(c) > 1 else "not run |"))
+for n, (logs, cmd) in SUITES.items():
+    got = total = 0; ok = found = True
+    for log in logs:
+        p = ROOT / "build" / log; lines = p.read_text(encoding="utf8", errors="replace").splitlines() if p.exists() else []
+        c = next((x for x in lines if x.startswith("OpenDynamics ")), "").split("|")[-1].split()
+        head = next((x for x in lines if x.startswith("Test Summary")), "")
+        if len(c) < 2: found = False; continue
+        bad_ = "Fail" in head or "Error" in head; ok &= not bad_
+        got += int(c[0]); total += int(c[-2] if bad_ else c[1])
+    L.append(f"| {n} | `{cmd}` | " + (f"{'pass' if ok else '**FAIL**'}, {got} of {total} checks |" if found else "not run |"))
 L.append(f"| browser | `node e2e/all.mjs` in `studio` | {'pass' if browser and all(b['pass'] for b in browser) else '**FAIL**' if browser else 'not run'}, {sum(b['pass'] for b in browser)} of {len(browser)} tests |")
 pk = EV / "package.json"; pack = json.loads(pk.read_text(encoding="utf8")) if pk.exists() else []
 L.append(f"| clean install, Windows | `node e2e/package.mjs <folder>` in `studio` | {('pass' if all(q['pass'] for q in pack) else '**FAIL**') + f', {sum(q['pass'] for q in pack)} of {len(pack)} checks' if pack else 'not run'} |")

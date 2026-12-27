@@ -1,18 +1,18 @@
 # Acceptance matrix
 
-Written by `packaging/acceptance.py` from the last test runs. The report was written at revision 5fecd09; [STATUS.md](../STATUS.md) says at which revision each suite ran. Requirements are those of section 8 of the [development plan](DEVELOPMENT_PLAN.md). Raw values are in [validation/evidence.json](validation/evidence.json).
+Written by `packaging/acceptance.py` from the last test runs. The report was written at revision 99defc6; [STATUS.md](../STATUS.md) says at which revision each suite ran. Requirements are those of section 8 of the [development plan](DEVELOPMENT_PLAN.md). Raw values are in [validation/evidence.json](validation/evidence.json).
 
-All cases are synthetic. They show that the software solves the stated equations, not that a model matches a real machine.
+Except for the PV module (B06), all cases are synthetic. They show that the software solves the stated equations, not that a model matches a real machine.
 
 ## Suites
 
 | Suite | Command | Result |
 |---|---|---|
-| engine | `julia --project=. test/runtests.jl` | pass, 341 of 341 checks |
-| predictive | `julia --project=bridge test/runtests.jl predictive stiff` | pass, 30 of 30 checks |
-| extended | `julia --project=. test/runtests.jl extended` | pass, 9 of 9 checks |
-| browser | `node e2e/all.mjs` in `studio` | pass, 12 of 12 tests |
-| clean install, Windows | `node e2e/package.mjs <folder>` in `studio` | pass, 16 of 16 checks |
+| engine | `julia --project=. test/runtests.jl` | pass, 788 of 788 checks |
+| predictive | `julia --project=bridge test/runtests.jl predictive stiff` | pass, 33 of 33 checks |
+| extended | `julia --project=. test/runtests.jl extended` | pass, 12 of 12 checks |
+| browser | `node e2e/all.mjs` in `studio` | pass, 16 of 16 tests |
+| clean install, Windows | `node e2e/package.mjs <folder>` in `studio` | pass, 18 of 18 checks |
 
 ## Required cases
 
@@ -83,6 +83,8 @@ All cases are synthetic. They show that the software solves the stated equations
 |  |  | bus.vmin, relative change under refinement | 4.3e-10 | 0.005 | pass |
 |  |  | bus.vmax, relative change under refinement | 7.33e-10 | 0.005 | pass |
 | levels | Dispatch and dynamic models agree where both apply | stored-energy change, dispatch against dynamic, relative to throughput | 8.37e-06 | 0.001 | pass |
+|  |  | state of charge, store, dispatch against dynamic | 1.37e-07 | 0.001 | pass |
+|  |  | state of charge, battery, dispatch against dynamic | 8.01e-08 | 0.001 | pass |
 | X01 | Random linear networks | 120 random networks, largest error | 7.39e-11 | 1e-06 | pass |
 | X02 | Random direct loops are found | wrongly classified random diagrams | 0 | 0 | pass |
 | X03 | 5,000 switches | relay: largest error of 5,000 switch times [s] | 3.65e-07 | 1e-06 | pass |
@@ -90,7 +92,71 @@ All cases are synthetic. They show that the software solves the stated equations
 | X05 | Order of the fixed-step solver | RK4 order differs from 4 by | 0.0904 | 0.2 | pass |
 | X06 | Runs end exactly at the stop time | end time differs from the stop time by [s] | 0 | 0 | pass |
 |  |  | final state against the triangle wave | 5.36e-10 | 1e-09 | pass |
+| X07 | Random demands judged against exact responses | wrong verdicts on random demands | 0 | 0 | pass |
 | FIX | Checked-in fixtures and exported scripts | models and scripts against recorded traces | 0 | 1e-08 | pass |
+| V01 | Checks measure what the solution does between plot samples | overshoot against exp(−πζ/√(1−ζ²)) [%] | 0.000236 | 0.001 | pass |
+|  |  | time of the peak against π/ω_d [s] | 0.00356 | 0.02 | pass |
+|  |  | rise time against ln(9)/3 [s] | 5.71e-06 | 0.0001 | pass |
+|  |  | settling time against ln(50)/3 [s] | 3e-06 | 0.0001 | pass |
+|  |  | peak of 1 + 3 sin(2πt) | 5.92e-07 | 0.002 | pass |
+|  |  | its RMS value against √5.5 | 0.000631 | 0.001 | pass |
+|  |  | its integral over 4 s | 2.45e-08 | 0.001 | pass |
+|  |  | a formula: ¦y − 1¦ | 5.92e-07 | 0.002 | pass |
+| V02 | The stated uncertainty covers the true error | cases where the uncertainty was too small | 0 | 0 | pass |
+| V04 | Stability and margins, continuous and sampled | sampled loop: multiplier against e^−T − K(1 − e^−T) | 8.04e-12 | 1e-05 | pass |
+|  |  | sampled PI and motor: multiplier against the exact map | 1.99e-12 | 1e-05 | pass |
+|  |  | gain margin against 20 log(6/K) [dB] | 5.53e-12 | 1e-06 | pass |
+|  |  | phase margin seen from g.y [°] | 3.8e-11 | 0.0001 | pass |
+|  |  | phase margin seen from i.y [°] | 4.95e-11 | 0.0001 | pass |
+|  |  | phase margin seen from e.y [°] | 3.8e-11 | 0.0001 | pass |
+| V05 | Worst case over variations | value at the counterexample against (1 − e^−10)/2 | 8.02e-14 | 1e-08 | pass |
+| V06 | Which parameter moves a value | sensitivity of y(4) to K against 0.05·K/(1+K)² | 1.4e-05 | 0.0002 | pass |
+| V07 | Tuning finds a known optimum | tuned damping ratio against the exact optimum | 3.25e-05 | 0.005 | pass |
+| V09 | Stability of a continuous PI loop | PI loop: slowest pole against (−3 + √5)/2 | 0 | 1e-06 | pass |
+| A04 | Automatic layout of 60 random diagrams and all examples | blocks drawn on top of each other or without a place | 0 | 0 | pass |
+| A09 | Nonsense from an agent is explained, never fatal | calls that failed without a proper explanation | 0 | 0 | pass |
+| A10 | Metered data through the operations agents use | battery and meters: import against the reference [kWh] | 1.82e-12 | 1e-06 | pass |
+|  |  | export against the reference [kWh] | 0 | 1e-06 | pass |
+| B01 | Switches and comparisons | switch: integral over a period against √3 | 1.44e-09 | 1e-08 | pass |
+|  |  | maximum of sin and cos: integral against 2√2 | 3.87e-09 | 1e-08 | pass |
+|  |  | switching instants against π/6 and 5π/6 [s] | 2.23e-13 | 1e-09 | pass |
+| B02 | Tables, steps and rate limits | table, held beyond its ends | 0 | 1e-12 | pass |
+|  |  | table, extended | 0 | 1e-12 | pass |
+|  |  | 2-D table of u·v reproduces u·v | 1.78e-15 | 1e-12 | pass |
+|  |  | rate limiter during a 1.5 s rise | 3.55e-15 | 1e-06 | pass |
+|  |  | discrete rate limiter, 0.3 per sample | 1.11e-16 | 1e-12 | pass |
+| B03 | Delays | Padé delay of a sine, two radians | 1.4e-09 | 1e-05 | pass |
+|  |  | critical gain of a delayed loop against π/(2Td) | 4.12e-11 | 1e-06 | pass |
+|  |  | discrete delay of five samples | 2.22e-16 | 1e-12 | pass |
+|  |  | filtered derivative against its frequency response | 2.11e-09 | 1e-07 | pass |
+| B04 | Cart and pole | energy without force or friction, relative drift | 1.73e-09 | 1e-07 | pass |
+|  |  | horizontal momentum stays zero [kg·m/s] | 1.39e-09 | 1e-07 | pass |
+|  |  | centre of mass stays put [m] | 4.24e-10 | 1e-07 | pass |
+|  |  | unstable pole against √(g(M+m)/(M l)) | 3.72e-11 | 1e-06 | pass |
+|  |  | energy balance with force and friction | 2.6e-11 | 1e-08 | pass |
+| B05 | Permanent-magnet machine | locked rotor currents against 1 − exp(−Rt/L) [A] | 1.41e-10 | 1e-07 | pass |
+|  |  | steady state satisfies voltage and torque equations | 1.82e-09 | 1e-05 | pass |
+|  |  | energy balance from standstill | 9.06e-13 | 1e-09 | pass |
+| B06 | PV module, against its published data sheet | fitted module: power at standard conditions [W] | 0 | 1e-06 | pass |
+|  |  | published power at 800 W/m², 47 °C, relative | 0.00271 | 0.01 | pass |
+|  |  | published voltage and current there, relative | 0.0128 | 0.02 | pass |
+|  |  | maximum power against a scan of the curve | 4.62e-09 | 1e-06 | pass |
+
+## Agents
+
+The official Model Context Protocol client for JavaScript, connected to a real server process.
+
+| Check | Detail | |
+|---|---|---|
+| the official client connects | 4.9 s | pass |
+| it accepts the tool list | 15 tools | pass |
+| it reads the guide | 4.9 s | pass |
+| the example of the guide builds | 5.1 s | pass |
+| and passes its checks | 5.4 s | pass |
+| a mistake comes back as advice | Did you mean K? Parameters: K, unit. | pass |
+| verifications follow each other quickly | 5.6 ms each | pass |
+| twenty requests at once get their own answers |  | pass |
+| the guide is also a resource | 10 topics | pass |
 
 Checks of exact counts, messages and files (ticks, diagnostic codes, migration, atomic save) have no single number. They are part of the suites above.
 
@@ -100,16 +166,18 @@ An empty user profile, a folder name with spaces and accents, no Julia, Node or 
 
 | Check | Detail | |
 |---|---|---|
-| command line starts | 2.8 s  | pass |
-| lab 1 runs headlessly | 3.1 s  | pass |
+| command line starts | 8.2 s  | pass |
+| lab 1 runs headlessly | 6.5 s  | pass |
+| an example passes its own checks | 8.6 s  | pass |
+| the agent server answers with nothing else on its output | 6.0 s | pass |
 | nothing was compiled again |  | pass |
-| editor opens | 2.0 s | pass |
-| first result on screen | 3.9 s | pass |
+| editor opens | 2.8 s | pass |
+| first result on screen | 6.1 s | pass |
 | lab 1 final value 2/3 | 0.6666664627312215 | pass |
 | headless result equals the editor | 0.6666664627312215 | pass |
 | gain 4 without a rebuild | 0.7999999999888884 | pass |
 | saved in the user folder | C:\Users\user\Desktop\OpenDynamics\build\clean install é/user/OpenDynamics/mi práctica 1. | pass |
-| saved model runs headlessly | 3.2 s | pass |
+| saved model runs headlessly | 7.6 s | pass |
 | lab 2 battery peak 20.12 A | 20.116880635967807 | pass |
 | lab 2 energy balance | 1.0682101193541852e-13 | pass |
 | bundle exports and unpacks | lab2-solution.od-bundle  | pass |

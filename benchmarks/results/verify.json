@@ -1,0 +1,35 @@
+{
+ "rows": [
+  {
+   "median": 0.02211335,
+   "n": 30,
+   "name": "Judge the model (2 runs)",
+   "p95": 0.030198809999999972
+  },
+  {
+   "median": 0.6640806,
+   "n": 15,
+   "name": "Judge it in 100 variations (200 runs)",
+   "p95": 0.7291464599999999
+  },
+  {
+   "median": 0.0905022,
+   "n": 10,
+   "name": "Try typical mistakes on the checks",
+   "p95": 0.10155233999999999
+  },
+  {
+   "median": 1.13799975,
+   "n": 10,
+   "name": "Sweep two gains over 13 × 13 values",
+   "p95": 1.18429692
+  },
+  {
+   "median": 1.34720985,
+   "n": 10,
+   "name": "Tune two gains, 400 evaluations",
+   "p95": 1.482309025
+  }
+ ],
+ "threads": 4
+}

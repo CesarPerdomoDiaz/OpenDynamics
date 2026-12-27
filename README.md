@@ -4,6 +4,8 @@ Draw a control system or a microgrid as a block diagram, state what it must do, 
 
 Two toolboxes are included: **Control Systems** and **Microgrids & Energy Management**.
 
+![An agent has proposed a change. The new blocks are outlined, the checks are shown before and after, and the person accepts or rejects it.](docs/images/review.png)
+
 ## Start
 
 **From a package:** unpack it and double-click `opendynamics.cmd` on Windows, or run `./opendynamics` on Linux. Nothing else is needed.
