@@ -180,3 +180,16 @@ end
     inv = deepcopy(motor); for k in ("Kp", "Ki"); inv.graph.blocks["pi"].params[k] *= -1; end
     @test verify(motor, e)["status"] == "passed" && verify(inv, e)["status"] == "failed" && strength(motor, e)["score"] > 0.4
 end
+
+@testset "V09 stability is not judged through an active limit" begin
+    for (type, extra) in (("control.pid", (;)), ("control.discrete_pid", (; Ts=0.05)))
+        m = Model("sat"); add_block!(m, "r", "control.step"; final=10); add_block!(m, "c", type; Kp=2, Ki=1, lower=-3, upper=3, extra...); add_block!(m, "p", "control.first_order")
+        foreach(w -> connect!(m, w), ("r.y" => "c.r", "p.y" => "c.y", "c.u" => "p.u")); experiment!(m; tStop=5)
+        c = one(m, Dict("kind" => "stable")); @test c["status"] == "inconclusive" && occursin("limit", c["message"])      # 10 is out of reach with 3
+        setparam!(m, "r.final", 1); experiment!(m; tStop=20); c = one(m, Dict("kind" => "stable")); @test c["status"] == "passed"
+        # s² + 3s + 1 = 0: the unused derivative state of the controller is no pole at zero
+        type == "control.pid" && record("V09", "PI loop: slowest pole against (−3 + √5)/2", abs(-c["margin"] - (-3 + sqrt(5)) / 2), 1e-6)
+    end
+    m = RefModels.first_loop(); add_block!(m, "l", "control.saturation"; lower=-0.5, upper=0.5); filter!(q -> q.second.to != ("plant", "u"), m.graph.wires); connect!(m, "gain.y" => "l.u"); connect!(m, "l.y" => "plant.u")
+    @test one(m, Dict("kind" => "stable"))["status"] == "inconclusive"
+end

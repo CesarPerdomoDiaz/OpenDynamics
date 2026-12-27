@@ -1,22 +1,19 @@
 # Status
 
-Version 0.1.0, last updated 26 December 2026. Every measured value is in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
+Version 0.2.0, 27 December 2026. Every measured value is in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
 
-| Last run | Revision | Changed since then |
-|---|---|---|
-| Engine, extended, predictive and stiff suites | 41ec965 | Editor, benchmarks and documents. No engine code |
-| Browser tests | 760dc6b | Documents, report script and one file permission |
-| Offline package, built and tested | f3fc904 | Documents, report script and one file permission |
-| Editor unit tests and type check | 5fecd09 | Documents and report script |
+<!-- runs -->
+<!-- end -->
 
-## Milestones
+## What works
 
-| | | |
-|---|---|---|
-| M0–M3 | First loop, sampled control, subsystems, analysis, extensions | Complete on Windows |
-| M4–M5 | Energy dispatch, averaged microgrid, predictive policies, wind study | Complete on Windows |
-| M6 | Labs, recovery, benchmarks, offline package | Complete on Windows. **Linux is not tested**, so the gate is open |
-| M7 | Release candidate | Package, licence list, migration and validation report exist. Open until Linux and macOS are tested |
+| | |
+|---|---|
+| Draw, run, compare | Continuous, sampled and event-driven models, subsystems, linear analysis, extensions |
+| Check | 19 kinds of demand, with numerical uncertainty, variations, worst case, and a test of the checks themselves |
+| Explore | Sweeps over one or two values, and a search for values that pass every check |
+| Agents | MCP server and JSON command line. An invited agent proposes changes to the open diagram, and the person decides |
+| Toolboxes | 80 blocks for control, electrical circuits and DC microgrids. 20 examples and 3 labs with keys |
 
 ## Run it
 
@@ -39,7 +36,7 @@ julia --project=. test/runtests.jl extended
 ```
 
 ```powershell
-cd studio; node e2e/all.mjs
+cd studio; node e2e/all.mjs; node e2e/mcp.mjs
 ```
 
 ```powershell
@@ -47,26 +44,28 @@ julia packaging/build.jl
 ```
 
 ```powershell
-cd studio; node e2e/package.mjs ../build/package/OpenDynamicsStudio-0.1.0-windows-x86_64
+cd studio; node e2e/package.mjs ../build/package/OpenDynamicsStudio-0.2.0-windows-x86_64
 ```
 
-After changing a block, run `julia --project=bridge bridge/catalog.jl` and `npm run build` in `studio`.
+The groups of `test/runtests.jl` can run side by side, for example `test/runtests.jl control document`.
+
+After changing a block, run `julia --project=bridge bridge/catalog.jl` and `npm run build` in `studio`. After changing the guide or a kind of check, run `opendynamics guide --all > docs/AGENTS.md` and `julia --project=. schema/build.jl`.
 
 ## Known limits
 
-- **Platforms:** tested on one Windows 11 computer, in Chrome only. The clean-install test uses an empty user profile on that same computer, not a second one. The CI configuration has never run.
-- **Package size:** about 1.8 GB unpacked. Julia itself is 1.1 GB of it.
-- **Validation:** all cases are synthetic. Nothing has been compared with measurements.
-- **Classroom use:** the labs were checked for correct numbers, not tried with students. The 20 and 35 minutes are estimates.
-- **Speed:** about 8 times slower than handwritten Julia of the same accuracy for small repeated runs.
-- **Dynamic microgrid runs** take about 250 solver steps per simulated second, because the bus regulator is fast. Use dispatch mode for long horizons.
-- **Models:** averaged converters only; no index reduction, no code generation for hardware, and no Simulink import.
-- **Continuous PI and PID controllers** fade integration over 0.1 % of the limit range at saturation. Sampled ones switch exactly.
+- **No advantage for agents has been shown.** In a [pilot of 16 attempts](studies/agents/README.md) the same agent solved 8 of 8 tasks with plain Python and 6 of 8 with OpenDynamics, with more tokens and time. The faults it met are fixed. The pilot must be repeated with harder tasks before anything is claimed.
+- **Platforms:** tested on one Windows 11 computer, in Chrome only. Linux and macOS are untested: the launcher runs in a POSIX shell on Windows, and nothing more is known. The CI configuration has never run.
+- **Validation:** results are checked against exact solutions and other solvers. Only the PV module is compared with published data. Nothing is compared with measurements of our own.
+- **Classroom use:** no student or instructor has used it. The durations of the labs are estimates.
+- **Checks** cover the numerical solution, not the choice of equations. `stable` is a local statement about small disturbances. Margins need a continuous model.
+- **Dynamic microgrid runs** take about 250 solver steps per simulated second. The implicit solver needs fewer steps but not less time. Use dispatch mode for long horizons.
+- **Models:** averaged converters, no three-phase networks, no index reduction, no code generation, no import of Simulink or FMI models. Continuous delays are approximations.
+- **Large circuits** compile slowly: see the scaling table in the [benchmarks](benchmarks/README.md).
 - **Licences:** one small dependency, PureKLU, is LGPL. Its source is in the package. `THIRD-PARTY.md` lists everything.
 
 ## Next
 
-1. Build and test the package on Linux: `julia packaging/build.jl`, then `node e2e/package.mjs`.
-2. Try both labs with students and time them.
-3. Reduce the steps needed for the bus dynamics.
-4. Offer parameter sweeps in the editor. The engine already runs them quickly from a script.
+1. Let one instructor and a few students do Lab 3 without help, and watch. Everything else depends on what they need.
+2. Build and test the package on Linux: `julia packaging/build.jl`, then `node e2e/package.mjs`.
+3. Repeat the agent study with tasks written by someone else: large existing models, changes that must not break anything, and review by people.
+4. Compare the battery and supercapacitor models with measurements.

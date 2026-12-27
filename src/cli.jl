@@ -108,7 +108,7 @@ function command(cmd, plain, options, json, out, err)
     need(n, what="argument") = length(plain) >= n || throw(ArgumentError("missing $what; see opendynamics help"))
     # an operation shared with agents: same result, printed as JSON or as text
     function shared(show_, name, a; code=r -> 0)
-        ok, r = calltool(Service(pwd()), name, a)
+        ok, r = calltool(Service(pwd(); anywhere=true), name, a)
         if json
             println(out, mcpjson(Dict{String,Any}("ok" => ok, "command" => cmd, (ok ? "result" : "error") => r)))
         elseif ok

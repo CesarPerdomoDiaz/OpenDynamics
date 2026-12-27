@@ -80,7 +80,7 @@ Each check has "id", "kind" and the fields of its kind. Optional in all: "from" 
 - **energy**: An entry of the energy balance over the whole run: `unserved`, `curtailed`, `loss`, `input`, `served`, `export`, `storedChange`, or `block.stored` for one store. Units of energy, for example kWh. Fields: quantity; optional limit, lower, upper.
 - **energy_balance**: The part of the energy that the balance cannot account for, relative to all energy handled, is at most `limit` (1e-6 unless stated).
 - **events**: At most `limit` events happen whose block or text contains `match`. Fields: limit; optional match.
-- **stable**: Small disturbances die out at the operating point `at` ("steady", "initial" or a time; the end of the run unless stated). Continuous models: every pole lies left of −`limit`. Sampled models: every multiplier over one full clock cycle is below 1 − `limit`.
+- **stable**: Small disturbances die out at the operating point `at` ("steady", "initial" or a time; the end of the run unless stated). Continuous models: every pole lies left of −`limit`. Sampled models: every multiplier over one full clock cycle is below 1 − `limit`. Undecided while a limiter or controller is at its limit there.
 - **phase_margin**: The loop opened at this signal has a phase margin of at least `limit` degrees. Continuous models only. Fields: signal, limit; optional at.
 - **gain_margin**: The loop opened at this signal has a gain margin of at least `limit` dB. Continuous models only. Fields: signal, limit; optional at.
 

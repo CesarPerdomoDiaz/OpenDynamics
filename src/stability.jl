@@ -18,8 +18,10 @@ function stabilityof(cm::Compiled, ex, at, limit, final=nothing)
         c2 = withsettings(cm, ex)
         xop, R, t = operatingpoint(c2, sym)
         A = jacobian((dx, z) -> (c2.prog.rhs(dx, z, R, t); dx), xop, nx)
-        λ = maximum(real, eigvals(A))
-        return λ + limit, max(1e-9, 1e-7 * opnorm(A, 1)), t, "the largest real part among the poles is $(short(λ)) 1/s; it must be below $(short(-limit)) 1/s"
+        A = withoutidle(A, 0.0)
+        λ, u = maximum(real, eigvals(A)), max(1e-9, 1e-7 * opnorm(A, 1))
+        λ + limit < u && nolimitactive(c2, xop, R, t)         # with a frozen integral the pole sits at zero
+        return λ + limit, u, t, "the largest real part among the poles is $(short(λ)) 1/s; it must be below $(short(0.0 - limit)) 1/s"
     end
     any(i -> !(cm.insts[i].def.type == "control.noise"), cm.kernels) && throw(Unevaluated("inconclusive", "the energy-management block keeps internal memory that cannot be linearised; judge its behaviour with limits on signals instead"))
     at isa AbstractString && throw(Unevaluated("invalid", "a sampled model is judged at a time, so give \"at\" as a number of seconds or leave it out"))
@@ -41,8 +43,41 @@ function stabilityof(cm::Compiled, ex, at, limit, final=nothing)
         a[j] += h; b[j] -= h
         M[:, j] .= (flow(a) .- flow(b)) ./ (a[j] - b[j])
     end
+    M = withoutidle(M, 1.0)
     ρ = maximum(abs, eigvals(M))
+    if ρ < 1 - limit + 1e-5
+        R = rundata(cm, runoptions(cm.model.experiment), EventRecord[])
+        copyto!(R.z, z0)
+        nolimitactive(cm, x0, R, ta)
+    end
     return ρ - (1 - limit), 1e-5, ta, "over one cycle of $(short(Float64(H))) s the slowest deviation is multiplied by $(short(ρ)); it must be below $(short(1 - limit))"
+end
+"""
+Leave out states that nothing acts on and that act on nothing, such as the derivative filter of a PI controller. They
+stay where they are for ever (`stay`: 0 on the diagonal of a derivative matrix, 1 on that of a map) and are no mode of the loop.
+"""
+function withoutidle(A, stay)
+    s = 1e-12 * max(1.0, opnorm(A, 1))
+    idle(j) = abs(A[j, j] - stay) <= s && all(i -> i == j || (abs(A[i, j]) <= s && abs(A[j, i]) <= s), axes(A, 1))
+    keep = [j for j in axes(A, 1) if !idle(j)]
+    return isempty(keep) ? A : A[keep, keep]
+end
+
+# At an active limit small changes no longer pass, so the loop is open there. What remains may well be stable, but it is
+# not the loop that was asked about.
+function nolimitactive(cm, x, R, t)
+    y = zeros(length(cm.signals) + length(cm.stores))
+    cm.prog.sig(y, x, R, t)
+    names = String[]
+    for (k, s) in enumerate(cm.signals)
+        b = get(cm.flat.byid, s.path, nothing)
+        b === nothing && continue
+        ty = b.def.type
+        lo, hi = get(b.prm, :lower, -Inf), get(b.prm, :upper, Inf)
+        eps_ = 1e-9 * (hi - lo)
+        ((ty in ("control.pid", "control.discrete_pid") && s.port == "v" && (y[k] > hi + eps_ || y[k] < lo - eps_)) || (ty == "control.saturation" && (y[k] >= hi - eps_ || y[k] <= lo + eps_))) && push!(names, b.name)
+    end
+    isempty(names) || throw(Unevaluated("inconclusive", "$(join(unique(names), " and ")) is at its limit at t = $(short(t)) s, so the loop behind it is open there and its stability cannot be judged; choose another time with \"at\", or test with a disturbance that does not reach the limit"))
 end
 withsettings(cm, ex) = (m = cm.model; Compiled(Model(m.id, m.name, m.description, m.graph, m.layout, ex, m.extra, m.basedir), (getfield(cm, f) for f in fieldnames(Compiled)[2:end])...))
 

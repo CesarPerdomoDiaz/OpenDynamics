@@ -225,6 +225,8 @@ end
     g = OD.guidetext("start"); write(joinpath(dir, "loop.json"), g[findfirst("{\"model\"", g)[1]:findfirst("}]}}]}", g)[end]])
     @test run_("call", "edit_model", "loop.json")[1] == 0
     for c in ("run", "check", "equations", "show", "verify"); @test run_(c, "loop")[1] == 0; end                    # names without the ending
+    # a person may name any file, an operation called as by an agent may not leave its folder
+    away = joinpath(@__DIR__, "..", "examples", "control", "motor-speed.od.json"); @test run_("verify", away)[1] == 0 && run_("show", away)[1] == 0 && run_("call", "verify", JSON.json(Dict("model" => away)))[1] == 1
     before = read(joinpath(dir, "loop.od.json"), String)
     write(joinpath(dir, "e.json"), JSON.json(Dict("model" => "loop", "edits" => E((op="set", param="gain.K", value=1)))))
     c, _, e = run_("call", "edit_model", "e.json", "--dry-run"); @test c == 2 && occursin("dry_run", e) && read(joinpath(dir, "loop.od.json"), String) == before

@@ -323,7 +323,7 @@
           },
           {
             "additionalProperties": false,
-            "description": "Small disturbances die out at the operating point `at` (\"steady\", \"initial\" or a time; the end of the run unless stated). Continuous models: every pole lies left of −`limit`. Sampled models: every multiplier over one full clock cycle is below 1 − `limit`.",
+            "description": "Small disturbances die out at the operating point `at` (\"steady\", \"initial\" or a time; the end of the run unless stated). Continuous models: every pole lies left of −`limit`. Sampled models: every multiplier over one full clock cycle is below 1 − `limit`. Undecided while a limiter or controller is at its limit there.",
             "properties": {
               "at": { "description": "\"steady\", \"initial\" or a time in seconds" },
               "from": { "type": "number" },

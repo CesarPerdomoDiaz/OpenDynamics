@@ -8,10 +8,11 @@ mutable struct Service
     runs::Dict{String,RunResult}
     order::Vector{String}
     counter::Int
+    anywhere::Bool              # a person at the command line may name any file; an agent stays in its workspace
     studio::Any                 # connection to an open editor, or nothing
     lock::ReentrantLock
 end
-Service(workspace=pwd(); readonly=false) = Service(abspath(workspace), readonly, Dict{String,RunResult}(), String[], 0, nothing, ReentrantLock())
+Service(workspace=pwd(); readonly=false, anywhere=false) = Service(abspath(workspace), readonly, Dict{String,RunResult}(), String[], 0, anywhere, nothing, ReentrantLock())
 
 struct Tool
     name::String
@@ -32,6 +33,7 @@ revisionof(m::Model) = first(digest(canonical(todict(m))), 12)
 
 function insidews(s::Service, rel)
     p = normpath(isabspath(rel) ? String(rel) : joinpath(s.workspace, rel))
+    s.anywhere && return p
     root = normpath(s.workspace)
     (p == root || startswith(p, endswith(root, Base.Filesystem.path_separator) ? root : root * Base.Filesystem.path_separator)) || fail("outside-workspace", "$rel lies outside the workspace $root.")
     # a link inside the workspace must not lead out of it
