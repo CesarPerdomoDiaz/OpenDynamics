@@ -578,7 +578,8 @@ function conclude(mm, c, kind, x, u, at, unit, r, cm, win; note="")
     mg = margin(kind, c, x)
     # Rounding: a value computed from numbers of this size cannot be known better than this. A value that sits
     # on its limit to within rounding meets it, as when a controller limited to 24 V must not exceed 24 V.
-    ulp = 64eps(Float64) * (abs(x) + maximum(abs(get(c, k, 0.0)) for k in ("limit", "lower", "upper", "target")))
+    # An infinite value, such as the settling time of a signal that never settles, has no rounding to allow for.
+    ulp = !isfinite(x) ? 0.0 : 64eps(Float64) * (abs(x) + maximum(abs(get(c, k, 0.0)) for k in ("limit", "lower", "upper", "target")))
     status = isnan(mg) ? "invalid" : kind !== :stable && abs(mg) <= ulp && u <= ulp ? "passed" : mg > u ? "passed" : mg < -u ? "failed" : "inconclusive"
     kind in (:events, :energy_balance) || (u = max(u, isfinite(x) ? ulp : 0.0))
     span = kind === :between ? (c["upper"] - c["lower"]) / 2 : kind === :final ? c["tolerance"] : max(abs(get(c, "limit", get(c, "upper", get(c, "lower", 0.0)))), 1e-300)

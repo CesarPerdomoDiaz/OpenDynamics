@@ -90,10 +90,13 @@ function Dialogs() {
   const [files, setFiles] = useState<any>(null), [name, setName] = useState('')
   useEffect(() => {
     if (!s.dialog) return
-    ref.current?.showModal()
-    if (s.dialog === 'open' || s.dialog === 'examples') engine.call('files').then(setFiles).catch((e) => s.toast((e as Error).message, 'error'))
+    if (!ref.current?.open) ref.current?.showModal()
     if (s.dialog === 'save') setName(s.file?.source === 'home' ? s.file.path.replace(/\.od\.json$/, '') : s.doc.name)
   }, [s.dialog])
+  // asked again when the engine comes back, so that a list opened during a restart does not stay empty
+  useEffect(() => {
+    if (s.engine === 'ready' && (s.dialog === 'open' || s.dialog === 'examples')) engine.call('files').then(setFiles).catch(() => { /* the engine went away; it asks again when ready */ })
+  }, [s.dialog, s.engine])
   if (!s.dialog) return null
   const close = () => s.set({ dialog: null, overwrite: false })
   const list = s.dialog === 'examples' ? files?.examples : files?.models

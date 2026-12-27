@@ -151,3 +151,32 @@ end
     record("V07", "tuned damping ratio against the exact optimum", abs(t["set"]["d.K"] / 2 - ζ), 5e-3)
     @test OD.paramat(m, "d.K") == 0.4 && t["status"] == "passed"
 end
+
+@testset "V08 every kind of check can pass and can fail" begin
+    # The first loop: y = 2(1 − e^−3t)/3, u falls from 2 to 2/3. For each kind a demand that is met and at least one that is broken.
+    m = RefModels.first_loop(); hot = RefModels.first_loop(); setparam!(hot, "err.signs", "++"); experiment!(hot; tStop=3)     # y' = y + 2, grows
+    y(k; kw...) = Dict{String,Any}("kind" => k, "signal" => "plant.y", (String(a) => b for (a, b) in kw)...)
+    motor = loadmodel(joinpath(@__DIR__, "..", "examples", "control", "motor-speed.od.json"))
+    relay = Model("relay"); add_block!(relay, "s", "control.sine"; frequency=2pi); add_block!(relay, "r", "control.relay"; on=0.5, off=-0.5); connect!(relay, "s.y" => "r.u"); experiment!(relay; tStop=3)
+    cases = [(m, y("maximum"; limit=0.7), y("maximum"; limit=0.6)), (m, y("minimum"; limit=-0.1), y("minimum"; limit=0.1)), (m, y("magnitude"; limit=0.7), y("magnitude"; limit=0.6)), (m, y("between"; lower=-0.1, upper=0.7), y("between"; lower=0.1, upper=0.7)),
+        (m, y("reach"; limit=0.6), y("reach"; limit=0.7)), (m, y("final"; target=0.67, tolerance=0.01), y("final"; target=0.7, tolerance=0.01)), (m, y("settling"; target=0.667, tolerance=0.02, limit=1.5), y("settling"; target=0.667, tolerance=0.02, limit=0.5)),
+        (m, y("settling"; target=0.667, tolerance=0.02, limit=1.5), y("settling"; target=0.9, tolerance=0.02, limit=100)),                     # never gets there
+        (m, y("overshoot"; target=0.6, limit=12), y("overshoot"; target=0.6, limit=10)), (m, y("rise"; target=0.667, limit=1), y("rise"; target=0.667, limit=0.5)), (m, y("rise"; target=0.667, limit=1), y("rise"; target=1, limit=100)),
+        (m, y("rms"; limit=0.7), y("rms"; limit=0.5)), (m, y("mean"; lower=0.6, upper=0.7), y("mean"; upper=0.6)), (m, y("integral"; lower=3, upper=3.2), y("integral"; lower=3.2)),
+        (m, y("reference"; data=Dict("t" => [0, 5], "v" => [0, 0.667]), limit=0.01), y("reference"; data=Dict("t" => [0, 5], "v" => [0, 1]), limit=0.01)),
+        (m, Dict("kind" => "phase_margin", "signal" => "gain.y", "limit" => 100), Dict("kind" => "phase_margin", "signal" => "gain.y", "limit" => 130)),
+        (motor, Dict("kind" => "energy", "quantity" => "loss", "limit" => 1500, "unit" => "J"), Dict("kind" => "energy", "quantity" => "loss", "limit" => 1, "unit" => "J")), (motor, Dict("kind" => "energy_balance"), Dict("kind" => "energy_balance", "limit" => 1e-30)),
+        (relay, Dict("kind" => "events", "limit" => 6, "match" => "switch"), Dict("kind" => "events", "limit" => 5, "match" => "switch"))]
+    for (model, good, bad) in cases
+        a, b = one(model, good), one(model, bad)
+        (a["status"] == "passed" && b["status"] == "failed") || println("      ", good["kind"], ": ", a["status"], " ", a["message"], " | ", b["status"], " ", b["message"])
+        @test a["status"] == "passed" && b["status"] == "failed"
+    end
+    @test one(m, Dict("kind" => "stable"))["status"] == "passed" && one(hot, Dict("kind" => "stable"))["status"] == "failed"
+    @test one(hot, y("settling"; target=0.667, tolerance=0.02, limit=100))["status"] == "failed" && one(m, Dict("kind" => "gain_margin", "signal" => "gain.y", "limit" => 6))["status"] == "passed"
+    @test Set(string(c[2]["kind"]) for c in cases) ∪ Set(["stable", "gain_margin"]) == Set(string(k.kind) for k in OD.CHECKKINDS)      # none forgotten; V04 breaks a gain margin
+    # an inverted controller is the plainest mistake of all
+    e = Dict("checks" => [Dict("kind" => "settling", "signal" => "motor.w", "target" => 60, "tolerance" => 1.2, "from" => 0.5, "to" => 5.9, "limit" => 3)])
+    inv = deepcopy(motor); for k in ("Kp", "Ki"); inv.graph.blocks["pi"].params[k] *= -1; end
+    @test verify(motor, e)["status"] == "passed" && verify(inv, e)["status"] == "failed" && strength(motor, e)["score"] > 0.4
+end

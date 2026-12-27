@@ -51,6 +51,7 @@ test('an invited agent proposes, the person decides, and neither overwrites the 
     await page.getByTestId('accept').click()
     await expect.poll(() => gain(page)).toBe(0.1)
     expect(await studio(page, `!!s.doc.blocks.lag && s.preview === null`)).toBe(true)
+    expect(await studio(page, 's.runs.length')).toBe(0) // the comparison goes with its proposal
     expect((await a.call('proposal_status')).proposals[0].status).toBe('accepted')
     await page.keyboard.press('Control+z'); expect(await gain(page)).toBe(0.3); expect(await studio(page, '!!s.doc.blocks.lag')).toBe(false) // one step back
 

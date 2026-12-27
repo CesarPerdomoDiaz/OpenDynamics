@@ -378,6 +378,7 @@ export const useStore = create<State & Actions>((set, get) => {
       const [a, b] = [ends(s.doc), ends(p.model)]
       for (const [k, id] of side === 'proposed' ? b : a) if (!(side === 'proposed' ? a : b).has(k)) wires[id] = side === 'proposed' ? 'added' : 'removed'
       const old = s.preview, same = old?.id === p.id && old.side === side
+      if (old?.id !== p.id) set(withoutComparison(s)) // runs of another proposal must not stand beside this one
       set({ preview: { id: p.id, side, doc, terminals: same ? old.terminals : side === 'now' ? s.terminals : {}, marks, wires }, selected: [], selectedWires: [], path: '', focusRequest: { path: '', n: Date.now() } })
       if (side === 'proposed') {
         const r = await engine.call('check', { model: doc, revision: 0, file: s.file }).catch(() => null), now = get().preview
@@ -397,7 +398,7 @@ export const useStore = create<State & Actions>((set, get) => {
           s.toast(r.verification && r.verification.status !== 'passed' ? 'Applied. Not every check passes; see Checks.' : 'Applied. Undo with Ctrl Z.')
         }
         await engine.call('proposal.decide', { id, decision, note })
-        set({ preview: null, proposals: get().proposals.map((p) => (p.id === id ? { ...p, status: decision, note } : p)) })
+        set({ preview: null, proposals: get().proposals.map((p) => (p.id === id ? { ...p, status: decision, note } : p)), ...withoutComparison(get()) })
       } catch (e) { s.toast((e as Error).message, 'error') }
       return null
     },
@@ -424,6 +425,12 @@ export function allTerminals(s: Pick<State, 'terminals' | 'types' | 'doc' | 'pat
 const boundary = (g: Doc | { blocks: Doc['blocks'] }): Terminals => {
   const side = (type: string) => Object.entries(g.blocks).filter(([, b]) => b.type === type).map(([id, b]) => ({ name: id, label: String(b.params?.label ?? b.name), kind: (b.params?.kind ?? 'signal') as 'signal', width: 0, unit: '', probe: false, optional: true, doc: '' }))
   return { inputs: side('core.inport'), outputs: side('core.outport') }
+}
+
+/** The runs named Now and Proposed belong to one proposal and go with it. */
+function withoutComparison(s: State) {
+  const runs = s.runs.filter((r) => !(r.variant && (r.label === 'Now' || r.label === 'Proposed')))
+  return { runs, current: runs.some((r) => r.runId === s.current) ? s.current : runs.at(-1)?.runId ?? null }
 }
 
 export const currentRun = (s: State) => s.runs.find((r) => r.runId === s.current) ?? null

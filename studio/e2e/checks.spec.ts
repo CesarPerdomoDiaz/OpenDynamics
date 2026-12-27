@@ -7,6 +7,11 @@ test('checks: state demands, see one fail, find out why, tune, and test the chec
   await start(page)
   await example(page, 'control/motor-speed')
   await page.getByTestId('tab-checks').click()
+  // the example brings its own checks: they pass, and are then removed one by one
+  await page.getByTestId('verify').click()
+  await expect(page.getByTestId('verdict')).toHaveText('All checks pass')
+  for (let n = await studio(page, 's.doc.checks.checks.length'); n > 0; n--) await page.getByRole('button', { name: 'Remove this check' }).click()
+  expect(await studio(page, `'checks' in s.doc`)).toBe(false)
   await page.getByTestId('add-check').click()
   // the speed settles at 60 ± 1.2 rad/s; a current limit
   await page.getByTestId('check-kind').selectOption('settling')

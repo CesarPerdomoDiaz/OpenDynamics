@@ -19,6 +19,6 @@ try {
   const bad = await call('edit_model', { model: 'loop', edits: [{ op: 'set', param: 'gain.KK', value: 1 }] }); check('a mistake comes back as advice', bad.error && /Did you mean K/.test(bad.hint), bad.hint)
   const t1 = performance.now(); for (let i = 0; i < 50; i++) await call('verify', { model: 'loop' }); const ms = (performance.now() - t1) / 50; check('verifications follow each other quickly', ms < 100, ms.toFixed(1) + ' ms each')
   const many = await Promise.all(Array.from({ length: 20 }, (_, i) => call('simulate', { model: 'loop', set: { 'gain.K': i + 1 }, signals: ['plant.y'] }))); check('twenty requests at once get their own answers', many.every((r, i) => Math.abs(r.signals[0].end - (i + 1) / (i + 2)) < 1e-4), '')
-  const res = await client.listResources(); check('the guide is also a resource', res.resources.length === 7, '')
+  const res = await client.listResources(); check('the guide is also a resource', res.resources.some((r) => r.uri.endsWith('/checks')), res.resources.length + ' topics')
 } catch (e) { check('finished without an exception', false, e.stack) } finally { await client.close() }
 mkdirSync('../build/evidence', { recursive: true }); writeFileSync('../build/evidence/mcp.json', JSON.stringify(results, null, 1)); process.exit(results.every((r) => r.pass) ? 0 : 1)
