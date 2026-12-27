@@ -2,6 +2,8 @@
 
 **In this pilot they did worse.** With plain Python and scipy the same agent solved 8 of 8 tasks. With OpenDynamics it solved 6 of 8, used about 30 % more tokens and took several times as long. Sixteen attempts are too few to measure a difference between the environments, but they give no support to a claim that OpenDynamics helps.
 
+A [second study](../agents2/README.md) with large existing models followed. It found no measurable difference: 10 of 10 with OpenDynamics, 9 of 10 with Python.
+
 The [protocol](PROTOCOL.md) was committed before the first attempt. All answers are in [results.json](results.json).
 
 <!-- tables -->

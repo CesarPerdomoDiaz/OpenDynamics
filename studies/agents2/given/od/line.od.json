@@ -1,0 +1,1751 @@
+{
+  "blocks": {
+    "drive1": {
+      "graph": {
+        "blocks": {
+          "after": {
+            "name": "tension after",
+            "params": { "label": "tension after" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "before": {
+            "name": "tension before",
+            "params": { "label": "tension before" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "force": {
+            "name": "Net web force",
+            "params": { "signs": "+-" },
+            "type": "control.sum",
+            "version": 1
+          },
+          "lever": {
+            "name": "r",
+            "params": { "K": 0.1, "unit": "N·m" },
+            "type": "control.gain",
+            "version": 1
+          },
+          "motor": {
+            "name": "Motor and roller",
+            "params": {
+              "J": 0.15,
+              "L": 0.008,
+              "R": 0.8,
+              "b": 0.05,
+              "k": 1.2
+            },
+            "type": "control.dc_motor",
+            "version": 1
+          },
+          "ref": {
+            "name": "speed reference",
+            "params": { "label": "speed reference" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "speed": {
+            "name": "Speed controller",
+            "params": {
+              "Ki": 40,
+              "Kp": 4,
+              "Ts": 0.005,
+              "lower": -60,
+              "unit": "V",
+              "upper": 60
+            },
+            "type": "control.discrete_pid",
+            "version": 1
+          },
+          "to_v": {
+            "name": "r",
+            "params": { "K": 0.1 },
+            "type": "control.gain",
+            "version": 1
+          },
+          "to_w": {
+            "name": "1/r",
+            "params": { "K": 10, "unit": "rad/s" },
+            "type": "control.gain",
+            "version": 1
+          },
+          "v": {
+            "name": "web speed",
+            "params": { "label": "web speed" },
+            "type": "core.outport",
+            "version": 1
+          }
+        },
+        "wires": {
+          "after-y--force-u2": {
+            "from": { "block": "after", "port": "y" },
+            "to": { "block": "force", "port": "u2" }
+          },
+          "before-y--force-u1": {
+            "from": { "block": "before", "port": "y" },
+            "to": { "block": "force", "port": "u1" }
+          },
+          "force-y--lever-u": {
+            "from": { "block": "force", "port": "y" },
+            "to": { "block": "lever", "port": "u" }
+          },
+          "lever-y--motor-tau": {
+            "from": { "block": "lever", "port": "y" },
+            "to": { "block": "motor", "port": "tau" }
+          },
+          "motor-w--speed-y": {
+            "from": { "block": "motor", "port": "w" },
+            "to": { "block": "speed", "port": "y" }
+          },
+          "motor-w--to_v-u": {
+            "from": { "block": "motor", "port": "w" },
+            "to": { "block": "to_v", "port": "u" }
+          },
+          "ref-y--to_w-u": {
+            "from": { "block": "ref", "port": "y" },
+            "to": { "block": "to_w", "port": "u" }
+          },
+          "speed-u--motor-v": {
+            "from": { "block": "speed", "port": "u" },
+            "to": { "block": "motor", "port": "v" }
+          },
+          "to_v-y--v-u": {
+            "from": { "block": "to_v", "port": "y" },
+            "to": { "block": "v", "port": "u" }
+          },
+          "to_w-y--speed-r": {
+            "from": { "block": "to_w", "port": "y" },
+            "to": { "block": "speed", "port": "r" }
+          }
+        }
+      },
+      "name": "Infeed drive",
+      "type": "core.subsystem",
+      "version": 1
+    },
+    "drive2": {
+      "graph": {
+        "blocks": {
+          "after": {
+            "name": "tension after",
+            "params": { "label": "tension after" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "before": {
+            "name": "tension before",
+            "params": { "label": "tension before" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "force": {
+            "name": "Net web force",
+            "params": { "signs": "+-" },
+            "type": "control.sum",
+            "version": 1
+          },
+          "lever": {
+            "name": "r",
+            "params": { "K": 0.12, "unit": "N·m" },
+            "type": "control.gain",
+            "version": 1
+          },
+          "motor": {
+            "name": "Motor and roller",
+            "params": {
+              "J": 0.3,
+              "L": 0.008,
+              "R": 0.8,
+              "b": 0.06,
+              "k": 1.2
+            },
+            "type": "control.dc_motor",
+            "version": 1
+          },
+          "ref": {
+            "name": "speed reference",
+            "params": { "label": "speed reference" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "speed": {
+            "name": "Speed controller",
+            "params": {
+              "Ki": 50,
+              "Kp": 6,
+              "Ts": 0.005,
+              "lower": -60,
+              "unit": "V",
+              "upper": 60
+            },
+            "type": "control.discrete_pid",
+            "version": 1
+          },
+          "to_v": {
+            "name": "r",
+            "params": { "K": 0.12 },
+            "type": "control.gain",
+            "version": 1
+          },
+          "to_w": {
+            "name": "1/r",
+            "params": { "K": 8.333333333333334, "unit": "rad/s" },
+            "type": "control.gain",
+            "version": 1
+          },
+          "v": {
+            "name": "web speed",
+            "params": { "label": "web speed" },
+            "type": "core.outport",
+            "version": 1
+          }
+        },
+        "wires": {
+          "after-y--force-u2": {
+            "from": { "block": "after", "port": "y" },
+            "to": { "block": "force", "port": "u2" }
+          },
+          "before-y--force-u1": {
+            "from": { "block": "before", "port": "y" },
+            "to": { "block": "force", "port": "u1" }
+          },
+          "force-y--lever-u": {
+            "from": { "block": "force", "port": "y" },
+            "to": { "block": "lever", "port": "u" }
+          },
+          "lever-y--motor-tau": {
+            "from": { "block": "lever", "port": "y" },
+            "to": { "block": "motor", "port": "tau" }
+          },
+          "motor-w--speed-y": {
+            "from": { "block": "motor", "port": "w" },
+            "to": { "block": "speed", "port": "y" }
+          },
+          "motor-w--to_v-u": {
+            "from": { "block": "motor", "port": "w" },
+            "to": { "block": "to_v", "port": "u" }
+          },
+          "ref-y--to_w-u": {
+            "from": { "block": "ref", "port": "y" },
+            "to": { "block": "to_w", "port": "u" }
+          },
+          "speed-u--motor-v": {
+            "from": { "block": "speed", "port": "u" },
+            "to": { "block": "motor", "port": "v" }
+          },
+          "to_v-y--v-u": {
+            "from": { "block": "to_v", "port": "y" },
+            "to": { "block": "v", "port": "u" }
+          },
+          "to_w-y--speed-r": {
+            "from": { "block": "to_w", "port": "y" },
+            "to": { "block": "speed", "port": "r" }
+          }
+        }
+      },
+      "name": "Coater drive",
+      "type": "core.subsystem",
+      "version": 1
+    },
+    "drive3": {
+      "graph": {
+        "blocks": {
+          "after": {
+            "name": "tension after",
+            "params": { "label": "tension after" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "before": {
+            "name": "tension before",
+            "params": { "label": "tension before" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "force": {
+            "name": "Net web force",
+            "params": { "signs": "+-" },
+            "type": "control.sum",
+            "version": 1
+          },
+          "lever": {
+            "name": "r",
+            "params": { "K": 0.15, "unit": "N·m" },
+            "type": "control.gain",
+            "version": 1
+          },
+          "motor": {
+            "name": "Motor and roller",
+            "params": {
+              "J": 0.6,
+              "L": 0.006,
+              "R": 0.6,
+              "b": 0.1,
+              "k": 1.5
+            },
+            "type": "control.dc_motor",
+            "version": 1
+          },
+          "ref": {
+            "name": "speed reference",
+            "params": { "label": "speed reference" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "speed": {
+            "name": "Speed controller",
+            "params": {
+              "Ki": 60,
+              "Kp": 8,
+              "Ts": 0.005,
+              "lower": -60,
+              "unit": "V",
+              "upper": 60
+            },
+            "type": "control.discrete_pid",
+            "version": 1
+          },
+          "to_v": {
+            "name": "r",
+            "params": { "K": 0.15 },
+            "type": "control.gain",
+            "version": 1
+          },
+          "to_w": {
+            "name": "1/r",
+            "params": { "K": 6.666666666666667, "unit": "rad/s" },
+            "type": "control.gain",
+            "version": 1
+          },
+          "v": {
+            "name": "web speed",
+            "params": { "label": "web speed" },
+            "type": "core.outport",
+            "version": 1
+          }
+        },
+        "wires": {
+          "after-y--force-u2": {
+            "from": { "block": "after", "port": "y" },
+            "to": { "block": "force", "port": "u2" }
+          },
+          "before-y--force-u1": {
+            "from": { "block": "before", "port": "y" },
+            "to": { "block": "force", "port": "u1" }
+          },
+          "force-y--lever-u": {
+            "from": { "block": "force", "port": "y" },
+            "to": { "block": "lever", "port": "u" }
+          },
+          "lever-y--motor-tau": {
+            "from": { "block": "lever", "port": "y" },
+            "to": { "block": "motor", "port": "tau" }
+          },
+          "motor-w--speed-y": {
+            "from": { "block": "motor", "port": "w" },
+            "to": { "block": "speed", "port": "y" }
+          },
+          "motor-w--to_v-u": {
+            "from": { "block": "motor", "port": "w" },
+            "to": { "block": "to_v", "port": "u" }
+          },
+          "ref-y--to_w-u": {
+            "from": { "block": "ref", "port": "y" },
+            "to": { "block": "to_w", "port": "u" }
+          },
+          "speed-u--motor-v": {
+            "from": { "block": "speed", "port": "u" },
+            "to": { "block": "motor", "port": "v" }
+          },
+          "to_v-y--v-u": {
+            "from": { "block": "to_v", "port": "y" },
+            "to": { "block": "v", "port": "u" }
+          },
+          "to_w-y--speed-r": {
+            "from": { "block": "to_w", "port": "y" },
+            "to": { "block": "speed", "port": "r" }
+          }
+        }
+      },
+      "name": "Dryer drive",
+      "type": "core.subsystem",
+      "version": 1
+    },
+    "drive4": {
+      "graph": {
+        "blocks": {
+          "after": {
+            "name": "tension after",
+            "params": { "label": "tension after" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "before": {
+            "name": "tension before",
+            "params": { "label": "tension before" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "force": {
+            "name": "Net web force",
+            "params": { "signs": "+-" },
+            "type": "control.sum",
+            "version": 1
+          },
+          "lever": {
+            "name": "r",
+            "params": { "K": 0.12, "unit": "N·m" },
+            "type": "control.gain",
+            "version": 1
+          },
+          "motor": {
+            "name": "Motor and roller",
+            "params": {
+              "J": 0.3,
+              "L": 0.008,
+              "R": 0.8,
+              "b": 0.06,
+              "k": 1.2
+            },
+            "type": "control.dc_motor",
+            "version": 1
+          },
+          "ref": {
+            "name": "speed reference",
+            "params": { "label": "speed reference" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "speed": {
+            "name": "Speed controller",
+            "params": {
+              "Ki": 50,
+              "Kp": 6,
+              "Ts": 0.005,
+              "lower": -60,
+              "unit": "V",
+              "upper": 60
+            },
+            "type": "control.discrete_pid",
+            "version": 1
+          },
+          "to_v": {
+            "name": "r",
+            "params": { "K": 0.12 },
+            "type": "control.gain",
+            "version": 1
+          },
+          "to_w": {
+            "name": "1/r",
+            "params": { "K": 8.333333333333334, "unit": "rad/s" },
+            "type": "control.gain",
+            "version": 1
+          },
+          "v": {
+            "name": "web speed",
+            "params": { "label": "web speed" },
+            "type": "core.outport",
+            "version": 1
+          }
+        },
+        "wires": {
+          "after-y--force-u2": {
+            "from": { "block": "after", "port": "y" },
+            "to": { "block": "force", "port": "u2" }
+          },
+          "before-y--force-u1": {
+            "from": { "block": "before", "port": "y" },
+            "to": { "block": "force", "port": "u1" }
+          },
+          "force-y--lever-u": {
+            "from": { "block": "force", "port": "y" },
+            "to": { "block": "lever", "port": "u" }
+          },
+          "lever-y--motor-tau": {
+            "from": { "block": "lever", "port": "y" },
+            "to": { "block": "motor", "port": "tau" }
+          },
+          "motor-w--speed-y": {
+            "from": { "block": "motor", "port": "w" },
+            "to": { "block": "speed", "port": "y" }
+          },
+          "motor-w--to_v-u": {
+            "from": { "block": "motor", "port": "w" },
+            "to": { "block": "to_v", "port": "u" }
+          },
+          "ref-y--to_w-u": {
+            "from": { "block": "ref", "port": "y" },
+            "to": { "block": "to_w", "port": "u" }
+          },
+          "speed-u--motor-v": {
+            "from": { "block": "speed", "port": "u" },
+            "to": { "block": "motor", "port": "v" }
+          },
+          "to_v-y--v-u": {
+            "from": { "block": "to_v", "port": "y" },
+            "to": { "block": "v", "port": "u" }
+          },
+          "to_w-y--speed-r": {
+            "from": { "block": "to_w", "port": "y" },
+            "to": { "block": "speed", "port": "r" }
+          }
+        }
+      },
+      "name": "Cooler drive",
+      "type": "core.subsystem",
+      "version": 1
+    },
+    "drive5": {
+      "graph": {
+        "blocks": {
+          "after": {
+            "name": "tension after",
+            "params": { "label": "tension after" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "before": {
+            "name": "tension before",
+            "params": { "label": "tension before" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "force": {
+            "name": "Net web force",
+            "params": { "signs": "+-" },
+            "type": "control.sum",
+            "version": 1
+          },
+          "lever": {
+            "name": "r",
+            "params": { "K": 0.1, "unit": "N·m" },
+            "type": "control.gain",
+            "version": 1
+          },
+          "motor": {
+            "name": "Motor and roller",
+            "params": {
+              "J": 0.15,
+              "L": 0.008,
+              "R": 0.8,
+              "b": 0.05,
+              "k": 1.2
+            },
+            "type": "control.dc_motor",
+            "version": 1
+          },
+          "ref": {
+            "name": "speed reference",
+            "params": { "label": "speed reference" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "speed": {
+            "name": "Speed controller",
+            "params": {
+              "Ki": 40,
+              "Kp": 4,
+              "Ts": 0.005,
+              "lower": -60,
+              "unit": "V",
+              "upper": 60
+            },
+            "type": "control.discrete_pid",
+            "version": 1
+          },
+          "to_v": {
+            "name": "r",
+            "params": { "K": 0.1 },
+            "type": "control.gain",
+            "version": 1
+          },
+          "to_w": {
+            "name": "1/r",
+            "params": { "K": 10, "unit": "rad/s" },
+            "type": "control.gain",
+            "version": 1
+          },
+          "v": {
+            "name": "web speed",
+            "params": { "label": "web speed" },
+            "type": "core.outport",
+            "version": 1
+          }
+        },
+        "wires": {
+          "after-y--force-u2": {
+            "from": { "block": "after", "port": "y" },
+            "to": { "block": "force", "port": "u2" }
+          },
+          "before-y--force-u1": {
+            "from": { "block": "before", "port": "y" },
+            "to": { "block": "force", "port": "u1" }
+          },
+          "force-y--lever-u": {
+            "from": { "block": "force", "port": "y" },
+            "to": { "block": "lever", "port": "u" }
+          },
+          "lever-y--motor-tau": {
+            "from": { "block": "lever", "port": "y" },
+            "to": { "block": "motor", "port": "tau" }
+          },
+          "motor-w--speed-y": {
+            "from": { "block": "motor", "port": "w" },
+            "to": { "block": "speed", "port": "y" }
+          },
+          "motor-w--to_v-u": {
+            "from": { "block": "motor", "port": "w" },
+            "to": { "block": "to_v", "port": "u" }
+          },
+          "ref-y--to_w-u": {
+            "from": { "block": "ref", "port": "y" },
+            "to": { "block": "to_w", "port": "u" }
+          },
+          "speed-u--motor-v": {
+            "from": { "block": "speed", "port": "u" },
+            "to": { "block": "motor", "port": "v" }
+          },
+          "to_v-y--v-u": {
+            "from": { "block": "to_v", "port": "y" },
+            "to": { "block": "v", "port": "u" }
+          },
+          "to_w-y--speed-r": {
+            "from": { "block": "to_w", "port": "y" },
+            "to": { "block": "speed", "port": "r" }
+          }
+        }
+      },
+      "name": "Outfeed drive",
+      "type": "core.subsystem",
+      "version": 1
+    },
+    "hold1": {
+      "name": "Trim 1 for the speed loops",
+      "params": { "Ts": 0.005 },
+      "type": "control.rate_transition",
+      "version": 1
+    },
+    "hold2": {
+      "name": "Trim 2 for the speed loops",
+      "params": { "Ts": 0.005 },
+      "type": "control.rate_transition",
+      "version": 1
+    },
+    "hold3": {
+      "name": "Trim 3 for the speed loops",
+      "params": { "Ts": 0.005 },
+      "type": "control.rate_transition",
+      "version": 1
+    },
+    "hold4": {
+      "name": "Trim 4 for the speed loops",
+      "params": { "Ts": 0.005 },
+      "type": "control.rate_transition",
+      "version": 1
+    },
+    "line": {
+      "name": "Line speed",
+      "params": {
+        "data": {
+          "interp": "linear",
+          "t": [0, 1, 5, 14],
+          "v": [0, 0, 2, 2]
+        }
+      },
+      "type": "control.profile",
+      "version": 1
+    },
+    "ref2": {
+      "name": "Speed reference 2",
+      "params": { "signs": "++" },
+      "type": "control.sum",
+      "version": 1
+    },
+    "ref3": {
+      "name": "Speed reference 3",
+      "params": { "signs": "+++" },
+      "type": "control.sum",
+      "version": 1
+    },
+    "ref4": {
+      "name": "Speed reference 4",
+      "params": { "signs": "++++" },
+      "type": "control.sum",
+      "version": 1
+    },
+    "ref5": {
+      "name": "Speed reference 5",
+      "params": { "signs": "+++++" },
+      "type": "control.sum",
+      "version": 1
+    },
+    "sensor1": {
+      "name": "Load cell 1",
+      "params": {
+        "K": 1,
+        "tau": 0.05,
+        "x0": 100
+      },
+      "type": "control.first_order",
+      "version": 1
+    },
+    "sensor2": {
+      "name": "Load cell 2",
+      "params": {
+        "K": 1,
+        "tau": 0.05,
+        "x0": 60
+      },
+      "type": "control.first_order",
+      "version": 1
+    },
+    "sensor3": {
+      "name": "Load cell 3",
+      "params": {
+        "K": 1,
+        "tau": 0.05,
+        "x0": 90
+      },
+      "type": "control.first_order",
+      "version": 1
+    },
+    "sensor4": {
+      "name": "Load cell 4",
+      "params": {
+        "K": 1,
+        "tau": 0.05,
+        "x0": 120
+      },
+      "type": "control.first_order",
+      "version": 1
+    },
+    "setpoint1": {
+      "name": "Set tension 1",
+      "params": { "value": 100 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "setpoint2": {
+      "name": "Set tension 2",
+      "params": { "value": 60 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "setpoint3": {
+      "name": "Set tension 3",
+      "params": { "value": 90 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "setpoint4": {
+      "name": "Set tension 4",
+      "params": { "value": 120 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "span1": {
+      "graph": {
+        "blocks": {
+          "EA": {
+            "name": "Stiffness EA",
+            "params": { "K": 30000 },
+            "type": "control.gain",
+            "version": 1
+          },
+          "T": {
+            "name": "tension",
+            "params": { "label": "tension" },
+            "type": "core.outport",
+            "version": 1
+          },
+          "draw": {
+            "name": "Speed difference",
+            "params": { "signs": "+-" },
+            "type": "control.sum",
+            "version": 1
+          },
+          "enter": {
+            "name": "Tension carried in",
+            "params": { "ops": "**" },
+            "type": "control.product",
+            "version": 1
+          },
+          "inflow": {
+            "name": "tension of entering web",
+            "params": { "label": "tension of entering web" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "leave": {
+            "name": "Tension carried out",
+            "params": { "ops": "**" },
+            "type": "control.product",
+            "version": 1
+          },
+          "perlength": {
+            "name": "1/length",
+            "params": { "K": 0.6666666666666666 },
+            "type": "control.gain",
+            "version": 1
+          },
+          "sum": {
+            "name": "Balance",
+            "params": { "signs": "++-" },
+            "type": "control.sum",
+            "version": 1
+          },
+          "tension": {
+            "name": "Tension",
+            "params": { "x0": 100 },
+            "type": "control.integrator",
+            "version": 1
+          },
+          "v_in": {
+            "name": "speed in",
+            "params": { "label": "speed in" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "v_out": {
+            "name": "speed out",
+            "params": { "label": "speed out" },
+            "type": "core.inport",
+            "version": 1
+          }
+        },
+        "wires": {
+          "EA-y--sum-u1": {
+            "from": { "block": "EA", "port": "y" },
+            "to": { "block": "sum", "port": "u1" }
+          },
+          "draw-y--EA-u": {
+            "from": { "block": "draw", "port": "y" },
+            "to": { "block": "EA", "port": "u" }
+          },
+          "enter-y--sum-u2": {
+            "from": { "block": "enter", "port": "y" },
+            "to": { "block": "sum", "port": "u2" }
+          },
+          "inflow-y--enter-u2": {
+            "from": { "block": "inflow", "port": "y" },
+            "to": { "block": "enter", "port": "u2" }
+          },
+          "leave-y--sum-u3": {
+            "from": { "block": "leave", "port": "y" },
+            "to": { "block": "sum", "port": "u3" }
+          },
+          "perlength-y--tension-u": {
+            "from": { "block": "perlength", "port": "y" },
+            "to": { "block": "tension", "port": "u" }
+          },
+          "sum-y--perlength-u": {
+            "from": { "block": "sum", "port": "y" },
+            "to": { "block": "perlength", "port": "u" }
+          },
+          "tension-y--T-u": {
+            "from": { "block": "tension", "port": "y" },
+            "to": { "block": "T", "port": "u" }
+          },
+          "tension-y--leave-u2": {
+            "from": { "block": "tension", "port": "y" },
+            "to": { "block": "leave", "port": "u2" }
+          },
+          "v_in-y--draw-u2": {
+            "from": { "block": "v_in", "port": "y" },
+            "to": { "block": "draw", "port": "u2" }
+          },
+          "v_in-y--enter-u1": {
+            "from": { "block": "v_in", "port": "y" },
+            "to": { "block": "enter", "port": "u1" }
+          },
+          "v_out-y--draw-u1": {
+            "from": { "block": "v_out", "port": "y" },
+            "to": { "block": "draw", "port": "u1" }
+          },
+          "v_out-y--leave-u1": {
+            "from": { "block": "v_out", "port": "y" },
+            "to": { "block": "leave", "port": "u1" }
+          }
+        }
+      },
+      "name": "Web span 1",
+      "type": "core.subsystem",
+      "version": 1
+    },
+    "span2": {
+      "graph": {
+        "blocks": {
+          "EA": {
+            "name": "Stiffness EA",
+            "params": { "K": 30000 },
+            "type": "control.gain",
+            "version": 1
+          },
+          "T": {
+            "name": "tension",
+            "params": { "label": "tension" },
+            "type": "core.outport",
+            "version": 1
+          },
+          "draw": {
+            "name": "Speed difference",
+            "params": { "signs": "+-" },
+            "type": "control.sum",
+            "version": 1
+          },
+          "enter": {
+            "name": "Tension carried in",
+            "params": { "ops": "**" },
+            "type": "control.product",
+            "version": 1
+          },
+          "inflow": {
+            "name": "tension of entering web",
+            "params": { "label": "tension of entering web" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "leave": {
+            "name": "Tension carried out",
+            "params": { "ops": "**" },
+            "type": "control.product",
+            "version": 1
+          },
+          "perlength": {
+            "name": "1/length",
+            "params": { "K": 0.25 },
+            "type": "control.gain",
+            "version": 1
+          },
+          "sum": {
+            "name": "Balance",
+            "params": { "signs": "++-" },
+            "type": "control.sum",
+            "version": 1
+          },
+          "tension": {
+            "name": "Tension",
+            "params": { "x0": 60 },
+            "type": "control.integrator",
+            "version": 1
+          },
+          "v_in": {
+            "name": "speed in",
+            "params": { "label": "speed in" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "v_out": {
+            "name": "speed out",
+            "params": { "label": "speed out" },
+            "type": "core.inport",
+            "version": 1
+          }
+        },
+        "wires": {
+          "EA-y--sum-u1": {
+            "from": { "block": "EA", "port": "y" },
+            "to": { "block": "sum", "port": "u1" }
+          },
+          "draw-y--EA-u": {
+            "from": { "block": "draw", "port": "y" },
+            "to": { "block": "EA", "port": "u" }
+          },
+          "enter-y--sum-u2": {
+            "from": { "block": "enter", "port": "y" },
+            "to": { "block": "sum", "port": "u2" }
+          },
+          "inflow-y--enter-u2": {
+            "from": { "block": "inflow", "port": "y" },
+            "to": { "block": "enter", "port": "u2" }
+          },
+          "leave-y--sum-u3": {
+            "from": { "block": "leave", "port": "y" },
+            "to": { "block": "sum", "port": "u3" }
+          },
+          "perlength-y--tension-u": {
+            "from": { "block": "perlength", "port": "y" },
+            "to": { "block": "tension", "port": "u" }
+          },
+          "sum-y--perlength-u": {
+            "from": { "block": "sum", "port": "y" },
+            "to": { "block": "perlength", "port": "u" }
+          },
+          "tension-y--T-u": {
+            "from": { "block": "tension", "port": "y" },
+            "to": { "block": "T", "port": "u" }
+          },
+          "tension-y--leave-u2": {
+            "from": { "block": "tension", "port": "y" },
+            "to": { "block": "leave", "port": "u2" }
+          },
+          "v_in-y--draw-u2": {
+            "from": { "block": "v_in", "port": "y" },
+            "to": { "block": "draw", "port": "u2" }
+          },
+          "v_in-y--enter-u1": {
+            "from": { "block": "v_in", "port": "y" },
+            "to": { "block": "enter", "port": "u1" }
+          },
+          "v_out-y--draw-u1": {
+            "from": { "block": "v_out", "port": "y" },
+            "to": { "block": "draw", "port": "u1" }
+          },
+          "v_out-y--leave-u1": {
+            "from": { "block": "v_out", "port": "y" },
+            "to": { "block": "leave", "port": "u1" }
+          }
+        }
+      },
+      "name": "Web span 2",
+      "type": "core.subsystem",
+      "version": 1
+    },
+    "span3": {
+      "graph": {
+        "blocks": {
+          "EA": {
+            "name": "Stiffness EA",
+            "params": { "K": 30000 },
+            "type": "control.gain",
+            "version": 1
+          },
+          "T": {
+            "name": "tension",
+            "params": { "label": "tension" },
+            "type": "core.outport",
+            "version": 1
+          },
+          "draw": {
+            "name": "Speed difference",
+            "params": { "signs": "+-" },
+            "type": "control.sum",
+            "version": 1
+          },
+          "enter": {
+            "name": "Tension carried in",
+            "params": { "ops": "**" },
+            "type": "control.product",
+            "version": 1
+          },
+          "inflow": {
+            "name": "tension of entering web",
+            "params": { "label": "tension of entering web" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "leave": {
+            "name": "Tension carried out",
+            "params": { "ops": "**" },
+            "type": "control.product",
+            "version": 1
+          },
+          "perlength": {
+            "name": "1/length",
+            "params": { "K": 0.3333333333333333 },
+            "type": "control.gain",
+            "version": 1
+          },
+          "sum": {
+            "name": "Balance",
+            "params": { "signs": "++-" },
+            "type": "control.sum",
+            "version": 1
+          },
+          "tension": {
+            "name": "Tension",
+            "params": { "x0": 90 },
+            "type": "control.integrator",
+            "version": 1
+          },
+          "v_in": {
+            "name": "speed in",
+            "params": { "label": "speed in" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "v_out": {
+            "name": "speed out",
+            "params": { "label": "speed out" },
+            "type": "core.inport",
+            "version": 1
+          }
+        },
+        "wires": {
+          "EA-y--sum-u1": {
+            "from": { "block": "EA", "port": "y" },
+            "to": { "block": "sum", "port": "u1" }
+          },
+          "draw-y--EA-u": {
+            "from": { "block": "draw", "port": "y" },
+            "to": { "block": "EA", "port": "u" }
+          },
+          "enter-y--sum-u2": {
+            "from": { "block": "enter", "port": "y" },
+            "to": { "block": "sum", "port": "u2" }
+          },
+          "inflow-y--enter-u2": {
+            "from": { "block": "inflow", "port": "y" },
+            "to": { "block": "enter", "port": "u2" }
+          },
+          "leave-y--sum-u3": {
+            "from": { "block": "leave", "port": "y" },
+            "to": { "block": "sum", "port": "u3" }
+          },
+          "perlength-y--tension-u": {
+            "from": { "block": "perlength", "port": "y" },
+            "to": { "block": "tension", "port": "u" }
+          },
+          "sum-y--perlength-u": {
+            "from": { "block": "sum", "port": "y" },
+            "to": { "block": "perlength", "port": "u" }
+          },
+          "tension-y--T-u": {
+            "from": { "block": "tension", "port": "y" },
+            "to": { "block": "T", "port": "u" }
+          },
+          "tension-y--leave-u2": {
+            "from": { "block": "tension", "port": "y" },
+            "to": { "block": "leave", "port": "u2" }
+          },
+          "v_in-y--draw-u2": {
+            "from": { "block": "v_in", "port": "y" },
+            "to": { "block": "draw", "port": "u2" }
+          },
+          "v_in-y--enter-u1": {
+            "from": { "block": "v_in", "port": "y" },
+            "to": { "block": "enter", "port": "u1" }
+          },
+          "v_out-y--draw-u1": {
+            "from": { "block": "v_out", "port": "y" },
+            "to": { "block": "draw", "port": "u1" }
+          },
+          "v_out-y--leave-u1": {
+            "from": { "block": "v_out", "port": "y" },
+            "to": { "block": "leave", "port": "u1" }
+          }
+        }
+      },
+      "name": "Web span 3",
+      "type": "core.subsystem",
+      "version": 1
+    },
+    "span4": {
+      "graph": {
+        "blocks": {
+          "EA": {
+            "name": "Stiffness EA",
+            "params": { "K": 30000 },
+            "type": "control.gain",
+            "version": 1
+          },
+          "T": {
+            "name": "tension",
+            "params": { "label": "tension" },
+            "type": "core.outport",
+            "version": 1
+          },
+          "draw": {
+            "name": "Speed difference",
+            "params": { "signs": "+-" },
+            "type": "control.sum",
+            "version": 1
+          },
+          "enter": {
+            "name": "Tension carried in",
+            "params": { "ops": "**" },
+            "type": "control.product",
+            "version": 1
+          },
+          "inflow": {
+            "name": "tension of entering web",
+            "params": { "label": "tension of entering web" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "leave": {
+            "name": "Tension carried out",
+            "params": { "ops": "**" },
+            "type": "control.product",
+            "version": 1
+          },
+          "perlength": {
+            "name": "1/length",
+            "params": { "K": 0.6666666666666666 },
+            "type": "control.gain",
+            "version": 1
+          },
+          "sum": {
+            "name": "Balance",
+            "params": { "signs": "++-" },
+            "type": "control.sum",
+            "version": 1
+          },
+          "tension": {
+            "name": "Tension",
+            "params": { "x0": 120 },
+            "type": "control.integrator",
+            "version": 1
+          },
+          "v_in": {
+            "name": "speed in",
+            "params": { "label": "speed in" },
+            "type": "core.inport",
+            "version": 1
+          },
+          "v_out": {
+            "name": "speed out",
+            "params": { "label": "speed out" },
+            "type": "core.inport",
+            "version": 1
+          }
+        },
+        "wires": {
+          "EA-y--sum-u1": {
+            "from": { "block": "EA", "port": "y" },
+            "to": { "block": "sum", "port": "u1" }
+          },
+          "draw-y--EA-u": {
+            "from": { "block": "draw", "port": "y" },
+            "to": { "block": "EA", "port": "u" }
+          },
+          "enter-y--sum-u2": {
+            "from": { "block": "enter", "port": "y" },
+            "to": { "block": "sum", "port": "u2" }
+          },
+          "inflow-y--enter-u2": {
+            "from": { "block": "inflow", "port": "y" },
+            "to": { "block": "enter", "port": "u2" }
+          },
+          "leave-y--sum-u3": {
+            "from": { "block": "leave", "port": "y" },
+            "to": { "block": "sum", "port": "u3" }
+          },
+          "perlength-y--tension-u": {
+            "from": { "block": "perlength", "port": "y" },
+            "to": { "block": "tension", "port": "u" }
+          },
+          "sum-y--perlength-u": {
+            "from": { "block": "sum", "port": "y" },
+            "to": { "block": "perlength", "port": "u" }
+          },
+          "tension-y--T-u": {
+            "from": { "block": "tension", "port": "y" },
+            "to": { "block": "T", "port": "u" }
+          },
+          "tension-y--leave-u2": {
+            "from": { "block": "tension", "port": "y" },
+            "to": { "block": "leave", "port": "u2" }
+          },
+          "v_in-y--draw-u2": {
+            "from": { "block": "v_in", "port": "y" },
+            "to": { "block": "draw", "port": "u2" }
+          },
+          "v_in-y--enter-u1": {
+            "from": { "block": "v_in", "port": "y" },
+            "to": { "block": "enter", "port": "u1" }
+          },
+          "v_out-y--draw-u1": {
+            "from": { "block": "v_out", "port": "y" },
+            "to": { "block": "draw", "port": "u1" }
+          },
+          "v_out-y--leave-u1": {
+            "from": { "block": "v_out", "port": "y" },
+            "to": { "block": "leave", "port": "u1" }
+          }
+        }
+      },
+      "name": "Web span 4",
+      "type": "core.subsystem",
+      "version": 1
+    },
+    "speeds": {
+      "name": "Web speeds",
+      "params": { "n": 5 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "tension1": {
+      "name": "Tension controller 1",
+      "params": {
+        "Ki": 0.0008,
+        "Kp": 0.0004,
+        "Ts": 0.02,
+        "lower": -0.05,
+        "upper": 0.05
+      },
+      "type": "control.discrete_pid",
+      "version": 1
+    },
+    "tension2": {
+      "name": "Tension controller 2",
+      "params": {
+        "Ki": 0.0012,
+        "Kp": 0.0008,
+        "Ts": 0.02,
+        "lower": -0.05,
+        "upper": 0.05
+      },
+      "type": "control.discrete_pid",
+      "version": 1
+    },
+    "tension3": {
+      "name": "Tension controller 3",
+      "params": {
+        "Ki": 0.001,
+        "Kp": 0.0006,
+        "Ts": 0.02,
+        "lower": -0.05,
+        "upper": 0.05
+      },
+      "type": "control.discrete_pid",
+      "version": 1
+    },
+    "tension4": {
+      "name": "Tension controller 4",
+      "params": {
+        "Ki": 0.0008,
+        "Kp": 0.0004,
+        "Ts": 0.02,
+        "lower": -0.05,
+        "upper": 0.05
+      },
+      "type": "control.discrete_pid",
+      "version": 1
+    },
+    "tensions": {
+      "name": "Tensions",
+      "params": { "n": 4 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "unwinder": {
+      "name": "Unwinder tension",
+      "params": { "value": 80 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "winder": {
+      "name": "Winder tension",
+      "params": {
+        "final": 140,
+        "initial": 110,
+        "time": 9
+      },
+      "type": "control.step",
+      "version": 1
+    }
+  },
+  "description": "Five driven rollers and four web spans. See SPEC.md.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.005,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 14
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "coating-line",
+  "layout": {
+    "drive1": { "x": 190, "y": 100 },
+    "drive1/after": { "x": 0, "y": 0 },
+    "drive1/before": { "x": 0, "y": 90 },
+    "drive1/force": { "x": 170, "y": 40 },
+    "drive1/lever": { "x": 340, "y": 40 },
+    "drive1/motor": { "x": 510, "y": 100 },
+    "drive1/ref": { "x": 0, "y": 180 },
+    "drive1/speed": { "x": 300, "y": 170 },
+    "drive1/to_v": { "x": 740, "y": 100 },
+    "drive1/to_w": { "x": 160, "y": 170 },
+    "drive1/v": { "x": 870, "y": 110 },
+    "drive2": { "x": 930, "y": 130 },
+    "drive2/after": { "x": 0, "y": 0 },
+    "drive2/before": { "x": 0, "y": 90 },
+    "drive2/force": { "x": 170, "y": 40 },
+    "drive2/lever": { "x": 340, "y": 40 },
+    "drive2/motor": { "x": 510, "y": 100 },
+    "drive2/ref": { "x": 0, "y": 180 },
+    "drive2/speed": { "x": 300, "y": 170 },
+    "drive2/to_v": { "x": 740, "y": 100 },
+    "drive2/to_w": { "x": 160, "y": 170 },
+    "drive2/v": { "x": 870, "y": 110 },
+    "drive3": { "x": 1430, "y": 210 },
+    "drive3/after": { "x": 0, "y": 0 },
+    "drive3/before": { "x": 0, "y": 90 },
+    "drive3/force": { "x": 170, "y": 40 },
+    "drive3/lever": { "x": 340, "y": 40 },
+    "drive3/motor": { "x": 510, "y": 100 },
+    "drive3/ref": { "x": 0, "y": 180 },
+    "drive3/speed": { "x": 300, "y": 170 },
+    "drive3/to_v": { "x": 740, "y": 100 },
+    "drive3/to_w": { "x": 160, "y": 170 },
+    "drive3/v": { "x": 870, "y": 110 },
+    "drive4": { "x": 1930, "y": 290 },
+    "drive4/after": { "x": 0, "y": 0 },
+    "drive4/before": { "x": 0, "y": 90 },
+    "drive4/force": { "x": 170, "y": 40 },
+    "drive4/lever": { "x": 340, "y": 40 },
+    "drive4/motor": { "x": 510, "y": 100 },
+    "drive4/ref": { "x": 0, "y": 180 },
+    "drive4/speed": { "x": 300, "y": 170 },
+    "drive4/to_v": { "x": 740, "y": 100 },
+    "drive4/to_w": { "x": 160, "y": 170 },
+    "drive4/v": { "x": 870, "y": 110 },
+    "drive5": { "x": 2430, "y": 380 },
+    "drive5/after": { "x": 0, "y": 0 },
+    "drive5/before": { "x": 0, "y": 90 },
+    "drive5/force": { "x": 170, "y": 40 },
+    "drive5/lever": { "x": 340, "y": 40 },
+    "drive5/motor": { "x": 510, "y": 100 },
+    "drive5/ref": { "x": 0, "y": 180 },
+    "drive5/speed": { "x": 300, "y": 170 },
+    "drive5/to_v": { "x": 740, "y": 100 },
+    "drive5/to_w": { "x": 160, "y": 170 },
+    "drive5/v": { "x": 870, "y": 110 },
+    "hold1": { "x": 470, "y": 230 },
+    "hold2": { "x": 470, "y": 340 },
+    "hold3": { "x": 470, "y": 450 },
+    "hold4": { "x": 470, "y": 560 },
+    "line": { "x": 0, "y": 220 },
+    "ref2": { "x": 740, "y": 240 },
+    "ref3": { "x": 740, "y": 320 },
+    "ref4": { "x": 690, "y": 420 },
+    "ref5": { "x": 690, "y": 560 },
+    "sensor1": { "x": 720, "y": 60 },
+    "sensor2": { "x": 1460, "y": 100 },
+    "sensor3": { "x": 1960, "y": 160 },
+    "sensor4": { "x": 2460, "y": 230 },
+    "setpoint1": { "x": 0, "y": 110 },
+    "setpoint2": { "x": 0, "y": 340 },
+    "setpoint3": { "x": 0, "y": 450 },
+    "setpoint4": { "x": 0, "y": 560 },
+    "span1": { "x": 440, "y": 40 },
+    "span1/EA": { "x": 380, "y": 40 },
+    "span1/T": { "x": 980, "y": 100 },
+    "span1/draw": { "x": 200, "y": 40 },
+    "span1/enter": { "x": 160, "y": 140 },
+    "span1/inflow": { "x": 0, "y": 180 },
+    "span1/leave": { "x": 950, "y": 180 },
+    "span1/perlength": { "x": 650, "y": 80 },
+    "span1/sum": { "x": 530, "y": 100 },
+    "span1/tension": { "x": 790, "y": 80 },
+    "span1/v_in": { "x": 0, "y": 0 },
+    "span1/v_out": { "x": 0, "y": 90 },
+    "span2": { "x": 1180, "y": 90 },
+    "span2/EA": { "x": 380, "y": 40 },
+    "span2/T": { "x": 980, "y": 100 },
+    "span2/draw": { "x": 200, "y": 40 },
+    "span2/enter": { "x": 160, "y": 140 },
+    "span2/inflow": { "x": 0, "y": 180 },
+    "span2/leave": { "x": 950, "y": 180 },
+    "span2/perlength": { "x": 650, "y": 80 },
+    "span2/sum": { "x": 530, "y": 100 },
+    "span2/tension": { "x": 790, "y": 80 },
+    "span2/v_in": { "x": 0, "y": 0 },
+    "span2/v_out": { "x": 0, "y": 90 },
+    "span3": { "x": 1680, "y": 150 },
+    "span3/EA": { "x": 380, "y": 40 },
+    "span3/T": { "x": 980, "y": 100 },
+    "span3/draw": { "x": 200, "y": 40 },
+    "span3/enter": { "x": 160, "y": 140 },
+    "span3/inflow": { "x": 0, "y": 180 },
+    "span3/leave": { "x": 950, "y": 180 },
+    "span3/perlength": { "x": 650, "y": 80 },
+    "span3/sum": { "x": 530, "y": 100 },
+    "span3/tension": { "x": 790, "y": 80 },
+    "span3/v_in": { "x": 0, "y": 0 },
+    "span3/v_out": { "x": 0, "y": 90 },
+    "span4": { "x": 2180, "y": 220 },
+    "span4/EA": { "x": 380, "y": 40 },
+    "span4/T": { "x": 980, "y": 100 },
+    "span4/draw": { "x": 200, "y": 40 },
+    "span4/enter": { "x": 160, "y": 140 },
+    "span4/inflow": { "x": 0, "y": 180 },
+    "span4/leave": { "x": 950, "y": 180 },
+    "span4/perlength": { "x": 650, "y": 80 },
+    "span4/sum": { "x": 530, "y": 100 },
+    "span4/tension": { "x": 790, "y": 80 },
+    "span4/v_in": { "x": 0, "y": 0 },
+    "span4/v_out": { "x": 0, "y": 90 },
+    "speeds": { "x": 2680, "y": 200 },
+    "tension1": { "x": 200, "y": 230 },
+    "tension2": { "x": 200, "y": 340 },
+    "tension3": { "x": 200, "y": 450 },
+    "tension4": { "x": 200, "y": 560 },
+    "tensions": { "x": 2470, "y": 510 },
+    "unwinder": { "x": 0, "y": 0 },
+    "winder": { "x": 2210, "y": 390 }
+  },
+  "name": "Coating line",
+  "wires": {
+    "drive1-v--span1-v_in": {
+      "from": { "block": "drive1", "port": "v" },
+      "to": { "block": "span1", "port": "v_in" }
+    },
+    "drive1-v--speeds-u1": {
+      "from": { "block": "drive1", "port": "v" },
+      "to": { "block": "speeds", "port": "u1" }
+    },
+    "drive2-v--span1-v_out": {
+      "from": { "block": "drive2", "port": "v" },
+      "to": { "block": "span1", "port": "v_out" }
+    },
+    "drive2-v--span2-v_in": {
+      "from": { "block": "drive2", "port": "v" },
+      "to": { "block": "span2", "port": "v_in" }
+    },
+    "drive2-v--speeds-u2": {
+      "from": { "block": "drive2", "port": "v" },
+      "to": { "block": "speeds", "port": "u2" }
+    },
+    "drive3-v--span2-v_out": {
+      "from": { "block": "drive3", "port": "v" },
+      "to": { "block": "span2", "port": "v_out" }
+    },
+    "drive3-v--span3-v_in": {
+      "from": { "block": "drive3", "port": "v" },
+      "to": { "block": "span3", "port": "v_in" }
+    },
+    "drive3-v--speeds-u3": {
+      "from": { "block": "drive3", "port": "v" },
+      "to": { "block": "speeds", "port": "u3" }
+    },
+    "drive4-v--span3-v_out": {
+      "from": { "block": "drive4", "port": "v" },
+      "to": { "block": "span3", "port": "v_out" }
+    },
+    "drive4-v--span4-v_in": {
+      "from": { "block": "drive4", "port": "v" },
+      "to": { "block": "span4", "port": "v_in" }
+    },
+    "drive4-v--speeds-u4": {
+      "from": { "block": "drive4", "port": "v" },
+      "to": { "block": "speeds", "port": "u4" }
+    },
+    "drive5-v--span4-v_out": {
+      "from": { "block": "drive5", "port": "v" },
+      "to": { "block": "span4", "port": "v_out" }
+    },
+    "drive5-v--speeds-u5": {
+      "from": { "block": "drive5", "port": "v" },
+      "to": { "block": "speeds", "port": "u5" }
+    },
+    "hold1-y--ref2-u2": {
+      "from": { "block": "hold1", "port": "y" },
+      "to": { "block": "ref2", "port": "u2" }
+    },
+    "hold1-y--ref3-u2": {
+      "from": { "block": "hold1", "port": "y" },
+      "to": { "block": "ref3", "port": "u2" }
+    },
+    "hold1-y--ref4-u2": {
+      "from": { "block": "hold1", "port": "y" },
+      "to": { "block": "ref4", "port": "u2" }
+    },
+    "hold1-y--ref5-u2": {
+      "from": { "block": "hold1", "port": "y" },
+      "to": { "block": "ref5", "port": "u2" }
+    },
+    "hold2-y--ref3-u3": {
+      "from": { "block": "hold2", "port": "y" },
+      "to": { "block": "ref3", "port": "u3" }
+    },
+    "hold2-y--ref4-u3": {
+      "from": { "block": "hold2", "port": "y" },
+      "to": { "block": "ref4", "port": "u3" }
+    },
+    "hold2-y--ref5-u3": {
+      "from": { "block": "hold2", "port": "y" },
+      "to": { "block": "ref5", "port": "u3" }
+    },
+    "hold3-y--ref4-u4": {
+      "from": { "block": "hold3", "port": "y" },
+      "to": { "block": "ref4", "port": "u4" }
+    },
+    "hold3-y--ref5-u4": {
+      "from": { "block": "hold3", "port": "y" },
+      "to": { "block": "ref5", "port": "u4" }
+    },
+    "hold4-y--ref5-u5": {
+      "from": { "block": "hold4", "port": "y" },
+      "to": { "block": "ref5", "port": "u5" }
+    },
+    "line-y--drive1-ref": {
+      "from": { "block": "line", "port": "y" },
+      "to": { "block": "drive1", "port": "ref" }
+    },
+    "line-y--ref2-u1": {
+      "from": { "block": "line", "port": "y" },
+      "to": { "block": "ref2", "port": "u1" }
+    },
+    "line-y--ref3-u1": {
+      "from": { "block": "line", "port": "y" },
+      "to": { "block": "ref3", "port": "u1" }
+    },
+    "line-y--ref4-u1": {
+      "from": { "block": "line", "port": "y" },
+      "to": { "block": "ref4", "port": "u1" }
+    },
+    "line-y--ref5-u1": {
+      "from": { "block": "line", "port": "y" },
+      "to": { "block": "ref5", "port": "u1" }
+    },
+    "ref2-y--drive2-ref": {
+      "from": { "block": "ref2", "port": "y" },
+      "to": { "block": "drive2", "port": "ref" }
+    },
+    "ref3-y--drive3-ref": {
+      "from": { "block": "ref3", "port": "y" },
+      "to": { "block": "drive3", "port": "ref" }
+    },
+    "ref4-y--drive4-ref": {
+      "from": { "block": "ref4", "port": "y" },
+      "to": { "block": "drive4", "port": "ref" }
+    },
+    "ref5-y--drive5-ref": {
+      "from": { "block": "ref5", "port": "y" },
+      "to": { "block": "drive5", "port": "ref" }
+    },
+    "sensor1-y--tension1-y": {
+      "from": { "block": "sensor1", "port": "y" },
+      "to": { "block": "tension1", "port": "y" }
+    },
+    "sensor2-y--tension2-y": {
+      "from": { "block": "sensor2", "port": "y" },
+      "to": { "block": "tension2", "port": "y" }
+    },
+    "sensor3-y--tension3-y": {
+      "from": { "block": "sensor3", "port": "y" },
+      "to": { "block": "tension3", "port": "y" }
+    },
+    "sensor4-y--tension4-y": {
+      "from": { "block": "sensor4", "port": "y" },
+      "to": { "block": "tension4", "port": "y" }
+    },
+    "setpoint1-y--tension1-r": {
+      "from": { "block": "setpoint1", "port": "y" },
+      "to": { "block": "tension1", "port": "r" }
+    },
+    "setpoint2-y--tension2-r": {
+      "from": { "block": "setpoint2", "port": "y" },
+      "to": { "block": "tension2", "port": "r" }
+    },
+    "setpoint3-y--tension3-r": {
+      "from": { "block": "setpoint3", "port": "y" },
+      "to": { "block": "tension3", "port": "r" }
+    },
+    "setpoint4-y--tension4-r": {
+      "from": { "block": "setpoint4", "port": "y" },
+      "to": { "block": "tension4", "port": "r" }
+    },
+    "span1-T--drive1-after": {
+      "from": { "block": "span1", "port": "T" },
+      "to": { "block": "drive1", "port": "after" }
+    },
+    "span1-T--drive2-before": {
+      "from": { "block": "span1", "port": "T" },
+      "to": { "block": "drive2", "port": "before" }
+    },
+    "span1-T--sensor1-u": {
+      "from": { "block": "span1", "port": "T" },
+      "to": { "block": "sensor1", "port": "u" }
+    },
+    "span1-T--span2-inflow": {
+      "from": { "block": "span1", "port": "T" },
+      "to": { "block": "span2", "port": "inflow" }
+    },
+    "span1-T--tensions-u1": {
+      "from": { "block": "span1", "port": "T" },
+      "to": { "block": "tensions", "port": "u1" }
+    },
+    "span2-T--drive2-after": {
+      "from": { "block": "span2", "port": "T" },
+      "to": { "block": "drive2", "port": "after" }
+    },
+    "span2-T--drive3-before": {
+      "from": { "block": "span2", "port": "T" },
+      "to": { "block": "drive3", "port": "before" }
+    },
+    "span2-T--sensor2-u": {
+      "from": { "block": "span2", "port": "T" },
+      "to": { "block": "sensor2", "port": "u" }
+    },
+    "span2-T--span3-inflow": {
+      "from": { "block": "span2", "port": "T" },
+      "to": { "block": "span3", "port": "inflow" }
+    },
+    "span2-T--tensions-u2": {
+      "from": { "block": "span2", "port": "T" },
+      "to": { "block": "tensions", "port": "u2" }
+    },
+    "span3-T--drive3-after": {
+      "from": { "block": "span3", "port": "T" },
+      "to": { "block": "drive3", "port": "after" }
+    },
+    "span3-T--drive4-before": {
+      "from": { "block": "span3", "port": "T" },
+      "to": { "block": "drive4", "port": "before" }
+    },
+    "span3-T--sensor3-u": {
+      "from": { "block": "span3", "port": "T" },
+      "to": { "block": "sensor3", "port": "u" }
+    },
+    "span3-T--span4-inflow": {
+      "from": { "block": "span3", "port": "T" },
+      "to": { "block": "span4", "port": "inflow" }
+    },
+    "span3-T--tensions-u3": {
+      "from": { "block": "span3", "port": "T" },
+      "to": { "block": "tensions", "port": "u3" }
+    },
+    "span4-T--drive4-after": {
+      "from": { "block": "span4", "port": "T" },
+      "to": { "block": "drive4", "port": "after" }
+    },
+    "span4-T--drive5-before": {
+      "from": { "block": "span4", "port": "T" },
+      "to": { "block": "drive5", "port": "before" }
+    },
+    "span4-T--sensor4-u": {
+      "from": { "block": "span4", "port": "T" },
+      "to": { "block": "sensor4", "port": "u" }
+    },
+    "span4-T--tensions-u4": {
+      "from": { "block": "span4", "port": "T" },
+      "to": { "block": "tensions", "port": "u4" }
+    },
+    "tension1-u--hold1-u": {
+      "from": { "block": "tension1", "port": "u" },
+      "to": { "block": "hold1", "port": "u" }
+    },
+    "tension2-u--hold2-u": {
+      "from": { "block": "tension2", "port": "u" },
+      "to": { "block": "hold2", "port": "u" }
+    },
+    "tension3-u--hold3-u": {
+      "from": { "block": "tension3", "port": "u" },
+      "to": { "block": "hold3", "port": "u" }
+    },
+    "tension4-u--hold4-u": {
+      "from": { "block": "tension4", "port": "u" },
+      "to": { "block": "hold4", "port": "u" }
+    },
+    "unwinder-y--drive1-before": {
+      "from": { "block": "unwinder", "port": "y" },
+      "to": { "block": "drive1", "port": "before" }
+    },
+    "unwinder-y--span1-inflow": {
+      "from": { "block": "unwinder", "port": "y" },
+      "to": { "block": "span1", "port": "inflow" }
+    },
+    "winder-y--drive5-after": {
+      "from": { "block": "winder", "port": "y" },
+      "to": { "block": "drive5", "port": "after" }
+    }
+  }
+}

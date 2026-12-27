@@ -1,0 +1,597 @@
+{
+  "blocks": {
+    "battery_E": {
+      "name": "Battery voltage",
+      "params": {
+        "K": 1,
+        "tau": 0.004,
+        "x0": 385
+      },
+      "type": "control.first_order",
+      "version": 1
+    },
+    "battery_Ls": {
+      "name": "Battery Ls",
+      "params": { "L": 6.0e-5 },
+      "type": "electrical.inductor",
+      "version": 1
+    },
+    "battery_Rd": {
+      "name": "Battery Rd",
+      "params": { "K": 0.2, "unit": "V" },
+      "type": "control.gain",
+      "version": 1
+    },
+    "battery_Rs": {
+      "name": "Battery Rs",
+      "params": { "R": 0.03 },
+      "type": "electrical.resistor",
+      "version": 1
+    },
+    "battery_V0": {
+      "name": "Battery V0",
+      "params": { "unit": "V", "value": 385 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "battery_source": {
+      "name": "Battery",
+      "type": "electrical.voltage_source",
+      "version": 1
+    },
+    "battery_sum": {
+      "name": "Battery droop",
+      "params": { "signs": "+-" },
+      "type": "control.sum",
+      "version": 1
+    },
+    "bus1": {
+      "name": "Bus 1",
+      "params": { "C": 0.002, "x0": 380 },
+      "type": "electrical.capacitor",
+      "version": 1
+    },
+    "bus2": {
+      "name": "Bus 2",
+      "params": { "C": 0.0015, "x0": 380 },
+      "type": "electrical.capacitor",
+      "version": 1
+    },
+    "bus3": {
+      "name": "Bus 3",
+      "params": { "C": 0.0012, "x0": 380 },
+      "type": "electrical.capacitor",
+      "version": 1
+    },
+    "bus4": {
+      "name": "Bus 4",
+      "params": { "C": 0.0015, "x0": 380 },
+      "type": "electrical.capacitor",
+      "version": 1
+    },
+    "bus5": {
+      "name": "Bus 5",
+      "params": { "C": 0.001, "x0": 380 },
+      "type": "electrical.capacitor",
+      "version": 1
+    },
+    "cable1L": {
+      "name": "Cable 1 L",
+      "params": { "L": 6.0e-5 },
+      "type": "electrical.inductor",
+      "version": 1
+    },
+    "cable1R": {
+      "name": "Cable 1 R",
+      "params": { "R": 0.04 },
+      "type": "electrical.resistor",
+      "version": 1
+    },
+    "cable2L": {
+      "name": "Cable 2 L",
+      "params": { "L": 8.0e-5 },
+      "type": "electrical.inductor",
+      "version": 1
+    },
+    "cable2R": {
+      "name": "Cable 2 R",
+      "params": { "R": 0.05 },
+      "type": "electrical.resistor",
+      "version": 1
+    },
+    "cable3L": {
+      "name": "Cable 3 L",
+      "params": { "L": 9.0e-5 },
+      "type": "electrical.inductor",
+      "version": 1
+    },
+    "cable3R": {
+      "name": "Cable 3 R",
+      "params": { "R": 0.06 },
+      "type": "electrical.resistor",
+      "version": 1
+    },
+    "cable4L": {
+      "name": "Cable 4 L",
+      "params": { "L": 7.0e-5 },
+      "type": "electrical.inductor",
+      "version": 1
+    },
+    "cable4R": {
+      "name": "Cable 4 R",
+      "params": { "R": 0.05 },
+      "type": "electrical.resistor",
+      "version": 1
+    },
+    "gnd": {
+      "name": "Return conductor",
+      "type": "electrical.ground",
+      "version": 1
+    },
+    "heater": {
+      "name": "Heater",
+      "params": { "R": 60 },
+      "type": "electrical.resistor",
+      "version": 1
+    },
+    "load2": {
+      "name": "Load 2",
+      "type": "electrical.current_source",
+      "version": 1
+    },
+    "load2_P": {
+      "name": "Load 2 power",
+      "params": {
+        "final": 16000,
+        "initial": 8000,
+        "time": 0.1
+      },
+      "type": "control.step",
+      "version": 1
+    },
+    "load2_i": {
+      "name": "Load 2 P/v",
+      "params": { "expr": "u1/u2", "n": 2 },
+      "type": "control.expression",
+      "version": 1
+    },
+    "load4": {
+      "name": "Load 4",
+      "type": "electrical.current_source",
+      "version": 1
+    },
+    "load4_P": {
+      "name": "Load 4 power",
+      "params": {
+        "final": 6000,
+        "initial": 6000,
+        "time": 0
+      },
+      "type": "control.step",
+      "version": 1
+    },
+    "load4_i": {
+      "name": "Load 4 P/v",
+      "params": { "expr": "u1/u2", "n": 2 },
+      "type": "control.expression",
+      "version": 1
+    },
+    "load5": {
+      "name": "Load 5",
+      "type": "electrical.current_source",
+      "version": 1
+    },
+    "load5_P": {
+      "name": "Load 5 power",
+      "params": {
+        "final": 12000,
+        "initial": 5000,
+        "time": 0.2
+      },
+      "type": "control.step",
+      "version": 1
+    },
+    "load5_i": {
+      "name": "Load 5 P/v",
+      "params": { "expr": "u1/u2", "n": 2 },
+      "type": "control.expression",
+      "version": 1
+    },
+    "pv": {
+      "name": "PV plant",
+      "type": "electrical.current_source",
+      "version": 1
+    },
+    "pv_P": {
+      "name": "PV power",
+      "params": {
+        "K": 1,
+        "tau": 0.003,
+        "x0": 9000
+      },
+      "type": "control.first_order",
+      "version": 1
+    },
+    "pv_command": {
+      "name": "PV command",
+      "params": {
+        "final": 2000,
+        "initial": 9000,
+        "time": 0.3
+      },
+      "type": "control.step",
+      "version": 1
+    },
+    "pv_i": {
+      "name": "PV P/v",
+      "params": { "expr": "u1/u2", "n": 2 },
+      "type": "control.expression",
+      "version": 1
+    },
+    "rectifier_E": {
+      "name": "Rectifier voltage",
+      "params": {
+        "K": 1,
+        "tau": 0.002,
+        "x0": 385
+      },
+      "type": "control.first_order",
+      "version": 1
+    },
+    "rectifier_Ls": {
+      "name": "Rectifier Ls",
+      "params": { "L": 5.0e-5 },
+      "type": "electrical.inductor",
+      "version": 1
+    },
+    "rectifier_Rd": {
+      "name": "Rectifier Rd",
+      "params": { "K": 0.1, "unit": "V" },
+      "type": "control.gain",
+      "version": 1
+    },
+    "rectifier_Rs": {
+      "name": "Rectifier Rs",
+      "params": { "R": 0.02 },
+      "type": "electrical.resistor",
+      "version": 1
+    },
+    "rectifier_V0": {
+      "name": "Rectifier V0",
+      "params": { "unit": "V", "value": 385 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "rectifier_source": {
+      "name": "Rectifier",
+      "type": "electrical.voltage_source",
+      "version": 1
+    },
+    "rectifier_sum": {
+      "name": "Rectifier droop",
+      "params": { "signs": "+-" },
+      "type": "control.sum",
+      "version": 1
+    },
+    "volts": {
+      "name": "Bus voltages",
+      "params": { "n": 5 },
+      "type": "control.scope",
+      "version": 1
+    }
+  },
+  "description": "Five buses, two droop-controlled sources, constant-power loads. See SPEC.md.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.0001,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 0.4
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "dc-network",
+  "layout": {
+    "battery_E": { "x": 410, "y": 0 },
+    "battery_Ls": { "x": 960, "y": 10 },
+    "battery_Rd": { "x": 1160, "y": 0 },
+    "battery_Rs": { "x": 770, "y": 10 },
+    "battery_V0": { "x": 0, "y": 0 },
+    "battery_source": { "x": 590, "y": 10 },
+    "battery_sum": { "x": 220, "y": 10 },
+    "bus1": { "x": 1150, "y": 340 },
+    "bus2": { "x": 1720, "y": 230 },
+    "bus3": { "x": 2290, "y": 120 },
+    "bus4": { "x": 2910, "y": 60 },
+    "bus5": { "x": 2290, "y": 320 },
+    "cable1L": { "x": 1530, "y": 340 },
+    "cable1R": { "x": 1340, "y": 340 },
+    "cable2L": { "x": 2100, "y": 230 },
+    "cable2R": { "x": 1910, "y": 230 },
+    "cable3L": { "x": 2720, "y": 120 },
+    "cable3R": { "x": 2500, "y": 120 },
+    "cable4L": { "x": 2100, "y": 320 },
+    "cable4R": { "x": 1910, "y": 320 },
+    "gnd": { "x": 3530, "y": 210 },
+    "heater": { "x": 2100, "y": 10 },
+    "load2": { "x": 410, "y": 120 },
+    "load2_P": { "x": 0, "y": 110 },
+    "load2_i": { "x": 180, "y": 110 },
+    "load4": { "x": 3340, "y": 360 },
+    "load4_P": { "x": 2910, "y": 340 },
+    "load4_i": { "x": 3100, "y": 340 },
+    "load5": { "x": 2720, "y": 370 },
+    "load5_P": { "x": 2290, "y": 410 },
+    "load5_i": { "x": 2480, "y": 360 },
+    "pv": { "x": 2720, "y": 220 },
+    "pv_P": { "x": 200, "y": 220 },
+    "pv_command": { "x": 0, "y": 220 },
+    "pv_i": { "x": 2480, "y": 210 },
+    "rectifier_E": { "x": 410, "y": 330 },
+    "rectifier_Ls": { "x": 960, "y": 340 },
+    "rectifier_Rd": { "x": 1160, "y": 430 },
+    "rectifier_Rs": { "x": 770, "y": 340 },
+    "rectifier_V0": { "x": 0, "y": 330 },
+    "rectifier_source": { "x": 590, "y": 340 },
+    "rectifier_sum": { "x": 220, "y": 340 },
+    "volts": { "x": 3140, "y": 180 }
+  },
+  "name": "DC network",
+  "wires": {
+    "battery_E-y--battery_source-u": {
+      "from": { "block": "battery_E", "port": "y" },
+      "to": { "block": "battery_source", "port": "u" }
+    },
+    "battery_Ls-i--battery_Rd-u": {
+      "from": { "block": "battery_Ls", "port": "i" },
+      "to": { "block": "battery_Rd", "port": "u" }
+    },
+    "battery_Ls-n--bus4-p": {
+      "from": { "block": "battery_Ls", "port": "n" },
+      "to": { "block": "bus4", "port": "p" }
+    },
+    "battery_Rd-y--battery_sum-u2": {
+      "from": { "block": "battery_Rd", "port": "y" },
+      "to": { "block": "battery_sum", "port": "u2" }
+    },
+    "battery_Rs-n--battery_Ls-p": {
+      "from": { "block": "battery_Rs", "port": "n" },
+      "to": { "block": "battery_Ls", "port": "p" }
+    },
+    "battery_V0-y--battery_sum-u1": {
+      "from": { "block": "battery_V0", "port": "y" },
+      "to": { "block": "battery_sum", "port": "u1" }
+    },
+    "battery_source-n--gnd-p": {
+      "from": { "block": "battery_source", "port": "n" },
+      "to": { "block": "gnd", "port": "p" }
+    },
+    "battery_source-p--battery_Rs-p": {
+      "from": { "block": "battery_source", "port": "p" },
+      "to": { "block": "battery_Rs", "port": "p" }
+    },
+    "battery_sum-y--battery_E-u": {
+      "from": { "block": "battery_sum", "port": "y" },
+      "to": { "block": "battery_E", "port": "u" }
+    },
+    "bus1-n--gnd-p": {
+      "from": { "block": "bus1", "port": "n" },
+      "to": { "block": "gnd", "port": "p" }
+    },
+    "bus1-p--cable1R-p": {
+      "from": { "block": "bus1", "port": "p" },
+      "to": { "block": "cable1R", "port": "p" }
+    },
+    "bus1-v--volts-u1": {
+      "from": { "block": "bus1", "port": "v" },
+      "to": { "block": "volts", "port": "u1" }
+    },
+    "bus2-n--gnd-p": {
+      "from": { "block": "bus2", "port": "n" },
+      "to": { "block": "gnd", "port": "p" }
+    },
+    "bus2-p--cable2R-p": {
+      "from": { "block": "bus2", "port": "p" },
+      "to": { "block": "cable2R", "port": "p" }
+    },
+    "bus2-p--cable4R-p": {
+      "from": { "block": "bus2", "port": "p" },
+      "to": { "block": "cable4R", "port": "p" }
+    },
+    "bus2-v--load2_i-u2": {
+      "from": { "block": "bus2", "port": "v" },
+      "to": { "block": "load2_i", "port": "u2" }
+    },
+    "bus2-v--volts-u2": {
+      "from": { "block": "bus2", "port": "v" },
+      "to": { "block": "volts", "port": "u2" }
+    },
+    "bus3-n--gnd-p": {
+      "from": { "block": "bus3", "port": "n" },
+      "to": { "block": "gnd", "port": "p" }
+    },
+    "bus3-p--cable3R-p": {
+      "from": { "block": "bus3", "port": "p" },
+      "to": { "block": "cable3R", "port": "p" }
+    },
+    "bus3-v--pv_i-u2": {
+      "from": { "block": "bus3", "port": "v" },
+      "to": { "block": "pv_i", "port": "u2" }
+    },
+    "bus3-v--volts-u3": {
+      "from": { "block": "bus3", "port": "v" },
+      "to": { "block": "volts", "port": "u3" }
+    },
+    "bus4-n--gnd-p": {
+      "from": { "block": "bus4", "port": "n" },
+      "to": { "block": "gnd", "port": "p" }
+    },
+    "bus4-v--load4_i-u2": {
+      "from": { "block": "bus4", "port": "v" },
+      "to": { "block": "load4_i", "port": "u2" }
+    },
+    "bus4-v--volts-u4": {
+      "from": { "block": "bus4", "port": "v" },
+      "to": { "block": "volts", "port": "u4" }
+    },
+    "bus5-n--gnd-p": {
+      "from": { "block": "bus5", "port": "n" },
+      "to": { "block": "gnd", "port": "p" }
+    },
+    "bus5-v--load5_i-u2": {
+      "from": { "block": "bus5", "port": "v" },
+      "to": { "block": "load5_i", "port": "u2" }
+    },
+    "bus5-v--volts-u5": {
+      "from": { "block": "bus5", "port": "v" },
+      "to": { "block": "volts", "port": "u5" }
+    },
+    "cable1L-n--bus2-p": {
+      "from": { "block": "cable1L", "port": "n" },
+      "to": { "block": "bus2", "port": "p" }
+    },
+    "cable1R-n--cable1L-p": {
+      "from": { "block": "cable1R", "port": "n" },
+      "to": { "block": "cable1L", "port": "p" }
+    },
+    "cable2L-n--bus3-p": {
+      "from": { "block": "cable2L", "port": "n" },
+      "to": { "block": "bus3", "port": "p" }
+    },
+    "cable2R-n--cable2L-p": {
+      "from": { "block": "cable2R", "port": "n" },
+      "to": { "block": "cable2L", "port": "p" }
+    },
+    "cable3L-n--bus4-p": {
+      "from": { "block": "cable3L", "port": "n" },
+      "to": { "block": "bus4", "port": "p" }
+    },
+    "cable3R-n--cable3L-p": {
+      "from": { "block": "cable3R", "port": "n" },
+      "to": { "block": "cable3L", "port": "p" }
+    },
+    "cable4L-n--bus5-p": {
+      "from": { "block": "cable4L", "port": "n" },
+      "to": { "block": "bus5", "port": "p" }
+    },
+    "cable4R-n--cable4L-p": {
+      "from": { "block": "cable4R", "port": "n" },
+      "to": { "block": "cable4L", "port": "p" }
+    },
+    "heater-n--gnd-p": {
+      "from": { "block": "heater", "port": "n" },
+      "to": { "block": "gnd", "port": "p" }
+    },
+    "heater-p--bus3-p": {
+      "from": { "block": "heater", "port": "p" },
+      "to": { "block": "bus3", "port": "p" }
+    },
+    "load2-n--bus2-p": {
+      "from": { "block": "load2", "port": "n" },
+      "to": { "block": "bus2", "port": "p" }
+    },
+    "load2-p--gnd-p": {
+      "from": { "block": "load2", "port": "p" },
+      "to": { "block": "gnd", "port": "p" }
+    },
+    "load2_P-y--load2_i-u1": {
+      "from": { "block": "load2_P", "port": "y" },
+      "to": { "block": "load2_i", "port": "u1" }
+    },
+    "load2_i-y--load2-u": {
+      "from": { "block": "load2_i", "port": "y" },
+      "to": { "block": "load2", "port": "u" }
+    },
+    "load4-n--bus4-p": {
+      "from": { "block": "load4", "port": "n" },
+      "to": { "block": "bus4", "port": "p" }
+    },
+    "load4-p--gnd-p": {
+      "from": { "block": "load4", "port": "p" },
+      "to": { "block": "gnd", "port": "p" }
+    },
+    "load4_P-y--load4_i-u1": {
+      "from": { "block": "load4_P", "port": "y" },
+      "to": { "block": "load4_i", "port": "u1" }
+    },
+    "load4_i-y--load4-u": {
+      "from": { "block": "load4_i", "port": "y" },
+      "to": { "block": "load4", "port": "u" }
+    },
+    "load5-n--bus5-p": {
+      "from": { "block": "load5", "port": "n" },
+      "to": { "block": "bus5", "port": "p" }
+    },
+    "load5-p--gnd-p": {
+      "from": { "block": "load5", "port": "p" },
+      "to": { "block": "gnd", "port": "p" }
+    },
+    "load5_P-y--load5_i-u1": {
+      "from": { "block": "load5_P", "port": "y" },
+      "to": { "block": "load5_i", "port": "u1" }
+    },
+    "load5_i-y--load5-u": {
+      "from": { "block": "load5_i", "port": "y" },
+      "to": { "block": "load5", "port": "u" }
+    },
+    "pv-n--gnd-p": {
+      "from": { "block": "pv", "port": "n" },
+      "to": { "block": "gnd", "port": "p" }
+    },
+    "pv-p--bus3-p": {
+      "from": { "block": "pv", "port": "p" },
+      "to": { "block": "bus3", "port": "p" }
+    },
+    "pv_P-y--pv_i-u1": {
+      "from": { "block": "pv_P", "port": "y" },
+      "to": { "block": "pv_i", "port": "u1" }
+    },
+    "pv_command-y--pv_P-u": {
+      "from": { "block": "pv_command", "port": "y" },
+      "to": { "block": "pv_P", "port": "u" }
+    },
+    "pv_i-y--pv-u": {
+      "from": { "block": "pv_i", "port": "y" },
+      "to": { "block": "pv", "port": "u" }
+    },
+    "rectifier_E-y--rectifier_source-u": {
+      "from": { "block": "rectifier_E", "port": "y" },
+      "to": { "block": "rectifier_source", "port": "u" }
+    },
+    "rectifier_Ls-i--rectifier_Rd-u": {
+      "from": { "block": "rectifier_Ls", "port": "i" },
+      "to": { "block": "rectifier_Rd", "port": "u" }
+    },
+    "rectifier_Ls-n--bus1-p": {
+      "from": { "block": "rectifier_Ls", "port": "n" },
+      "to": { "block": "bus1", "port": "p" }
+    },
+    "rectifier_Rd-y--rectifier_sum-u2": {
+      "from": { "block": "rectifier_Rd", "port": "y" },
+      "to": { "block": "rectifier_sum", "port": "u2" }
+    },
+    "rectifier_Rs-n--rectifier_Ls-p": {
+      "from": { "block": "rectifier_Rs", "port": "n" },
+      "to": { "block": "rectifier_Ls", "port": "p" }
+    },
+    "rectifier_V0-y--rectifier_sum-u1": {
+      "from": { "block": "rectifier_V0", "port": "y" },
+      "to": { "block": "rectifier_sum", "port": "u1" }
+    },
+    "rectifier_source-n--gnd-p": {
+      "from": { "block": "rectifier_source", "port": "n" },
+      "to": { "block": "gnd", "port": "p" }
+    },
+    "rectifier_source-p--rectifier_Rs-p": {
+      "from": { "block": "rectifier_source", "port": "p" },
+      "to": { "block": "rectifier_Rs", "port": "p" }
+    },
+    "rectifier_sum-y--rectifier_E-u": {
+      "from": { "block": "rectifier_sum", "port": "y" },
+      "to": { "block": "rectifier_E", "port": "u" }
+    }
+  }
+}

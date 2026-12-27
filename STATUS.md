@@ -58,7 +58,7 @@ After changing a block, run `julia --project=bridge bridge/catalog.jl` and `npm 
 
 ## Known limits
 
-- **No advantage for agents has been shown.** In a [pilot of 16 attempts](studies/agents/README.md) the same agent solved 8 of 8 tasks with plain Python and 6 of 8 with OpenDynamics, with more tokens and time. The faults it met are fixed. The pilot must be repeated with harder tasks before anything is claimed.
+- **No advantage for agents has been shown.** In a [first study](studies/agents/README.md) with small tasks the same agent was right in 8 of 8 with plain Python and in 6 of 8 with OpenDynamics. In a [second one](studies/agents2/README.md) with large existing models it was right in 9 of 10 with Python and in 10 of 10 with OpenDynamics, which is no measurable difference. Python needed fewer tokens and, in most tasks, less time. More agent attempts of this kind are not recommended.
 - **Platforms:** tested on one Windows 11 computer, in Chrome only. Linux and macOS are untested: the launcher runs in a POSIX shell on Windows, and nothing more is known. The CI configuration has never run.
 - **Validation:** results are checked against exact solutions and other solvers. Only the PV module is compared with published data. Nothing is compared with measurements of our own.
 - **Classroom use:** no student or instructor has used it. The durations of the labs are estimates.
@@ -72,5 +72,6 @@ After changing a block, run `julia --project=bridge bridge/catalog.jl` and `npm 
 
 1. Let one instructor and a few students do Lab 3 without help, and watch. Everything else depends on what they need.
 2. Build and test the package on Linux: `julia packaging/build.jl`, then `node e2e/package.mjs`.
-3. Repeat the agent study with tasks written by someone else: large existing models, changes that must not break anything, and review by people.
-4. Compare the battery and supercapacitor models with measurements.
+3. Close the gaps that the second agent study showed: name signals inside subsystems directly in formulas (`drive2/to_v.y`) and by the subsystem's output (`span1.T`), a check for how much a signal varies, a search for the largest permitted value of a parameter, and a command that fits parameters to measured data.
+4. Test with people whether the diagram and its checks help them to find a wrong change made by an agent.
+5. Compare the battery and supercapacitor models with measurements.

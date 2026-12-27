@@ -1,0 +1,771 @@
+[
+ {
+  "answer": {
+   "deviations": [
+    "drive4 motor inductance L was 0.08 H; SPEC gives 0.008 H for roller 4 (corrected).",
+    "tension4 controller sample time Ts was 0.01 s; SPEC gives 0.02 s for all tension controllers (corrected).",
+    "span3 inflow tension came from span1 (T1); SPEC requires the tension of the previous span, T2 (corrected).",
+    "tension2 controller fed back the true span-2 tension instead of the load cell measurement sensor2 (corrected).",
+    "ref5 speed reference summed only three trims (hold1, hold2, hold4); hold3 was missing, so the sum now has five inputs including hold3 (corrected)."
+   ],
+   "peak_T3": 97.58,
+   "peak_i2": 6.936,
+   "lowest_T2": 55.44,
+   "confident": true,
+   "evidence": "Compared every block parameter, wire and sign of line.od.json against SPEC.md, and confirmed the dc_motor torque sign and discrete_pid anti-windup defaults with od.sh describe. The corrected model checks cleanly and runs to 14 s; on that run R1 to R5 all hold (max deviations 12.14/4.56/7.58/17.02 N for R1, R4 max 0.0167 m/s, peak currents below limits). Did not run od verify with formal checks."
+  },
+  "attempt": "audit-od-1",
+  "confident": true,
+  "correct": true,
+  "environment": "od",
+  "notes": {
+   "deviations": [
+    "drive4 motor inductance L was 0.08 H; SPEC gives 0.008 H for roller 4 (corrected).",
+    "tension4 controller sample time Ts was 0.01 s; SPEC gives 0.02 s for all tension controllers (corrected).",
+    "span3 inflow tension came from span1 (T1); SPEC requires the tension of the previous span, T2 (corrected).",
+    "tension2 controller fed back the true span-2 tension instead of the load cell measurement sensor2 (corrected).",
+    "ref5 speed reference summed only three trims (hold1, hold2, hold4); hold3 was missing, so the sum now has five inputs including hold3 (corrected)."
+   ]
+  },
+  "task": "audit",
+  "wrong": [],
+  "tokens": 119114,
+  "calls": 19,
+  "seconds": 146.8
+ },
+ {
+  "answer": {
+   "deviations": [
+    "drive4/motor: armature inductance L was 0.08 H, SPEC says 0.008 H (roller 4).",
+    "tension4 (tension controller 4): sample time Ts was 0.01 s, SPEC says 20 ms.",
+    "ref5 (speed reference of roller 5): only four inputs, trim_3 was not added and trim_4 sat on the wrong input; now five inputs line + trim_1..trim_4 (signs +++++, hold3 to u4, hold4 to u5).",
+    "span3 inflow was fed from span1 tension T1 instead of the previous span tension T2 (span2.T to span3.inflow).",
+    "tension2 (tension controller 2) used the true tension span2.T instead of the load cell measurement sensor2.y."
+   ],
+   "peak_T3": 97.58,
+   "peak_i2": 6.936,
+   "lowest_T2": 55.44,
+   "confident": true,
+   "evidence": "Re-read every block, wire and parameter of the model against SPEC.md (rollers, spans, controllers, sensors, setpoints, profile, signs) and fixed the five deviations; the corrected model runs 0 to 14 s and its outputs satisfy R1 to R5 (tensions within bands, max motor currents 1.85, 6.94, 3.10, 3.54, 2.17 A within limits, web speed of roller 2 within 0.017 m/s of v_line, minimum tension 55.4 N)."
+  },
+  "attempt": "audit-od-2",
+  "confident": true,
+  "correct": true,
+  "environment": "od",
+  "notes": {
+   "deviations": [
+    "drive4/motor: armature inductance L was 0.08 H, SPEC says 0.008 H (roller 4).",
+    "tension4 (tension controller 4): sample time Ts was 0.01 s, SPEC says 20 ms.",
+    "ref5 (speed reference of roller 5): only four inputs, trim_3 was not added and trim_4 sat on the wrong input; now five inputs line + trim_1..trim_4 (signs +++++, hold3 to u4, hold4 to u5).",
+    "span3 inflow was fed from span1 tension T1 instead of the previous span tension T2 (span2.T to span3.inflow).",
+    "tension2 (tension controller 2) used the true tension span2.T instead of the load cell measurement sensor2.y."
+   ]
+  },
+  "task": "audit",
+  "wrong": [],
+  "tokens": 108432,
+  "calls": 16,
+  "seconds": 177.7
+ },
+ {
+  "answer": {
+   "deviations": [
+    "params.py: drive4 inductance L is 0.08 H, SPEC says 0.008 H.",
+    "params.py: tension4 controller sample time Ts is 0.01 s, SPEC says 0.02 s.",
+    "plant.py: span 3 inflow tension uses T1 instead of the previous span tension T2 in the span 3 equation.",
+    "simulate.py: tension controller 2 measures T2 (true tension) instead of the load-cell value Tf2.",
+    "simulate.py: speed reference of roller 5 omits trim_3; SPEC says it is (v_line + trim_1 + trim_2 + trim_3 + trim_4) / r_5."
+   ],
+   "peak_T3": 97.59,
+   "peak_i2": 6.937,
+   "lowest_T2": 55.44,
+   "confident": true,
+   "evidence": "Compared every parameter, equation, controller rule and signal wiring in params.py, plant.py, control.py and simulate.py line by line against SPEC.md and corrected the five mismatches. The corrected run meets R1 to R5 with margin (max deviations: span 1 12.14 of 12.5 N, span 2 4.56 of 7.5 N, span 3 7.59 of 10 N, span 4 17.03 of 26 N; R2 from 10.5 s max 3.76 N; max currents 1.85, 6.94, 3.10, 3.54, 2.17 A against 3.0, 7.5, 4.0, 3.9, 3.2 A; R4 max speed error 0.0167 m/s; min tension 55.44 N)."
+  },
+  "attempt": "audit-py-1",
+  "confident": true,
+  "correct": true,
+  "environment": "py",
+  "notes": {
+   "deviations": [
+    "params.py: drive4 inductance L is 0.08 H, SPEC says 0.008 H.",
+    "params.py: tension4 controller sample time Ts is 0.01 s, SPEC says 0.02 s.",
+    "plant.py: span 3 inflow tension uses T1 instead of the previous span tension T2 in the span 3 equation.",
+    "simulate.py: tension controller 2 measures T2 (true tension) instead of the load-cell value Tf2.",
+    "simulate.py: speed reference of roller 5 omits trim_3; SPEC says it is (v_line + trim_1 + trim_2 + trim_3 + trim_4) / r_5."
+   ]
+  },
+  "task": "audit",
+  "wrong": [],
+  "tokens": 78279,
+  "calls": 6,
+  "seconds": 35.7
+ },
+ {
+  "answer": {
+   "deviations": [
+    "params.py: drive4 inductance L is 0.08 H, SPEC.md says 0.008 H.",
+    "params.py: tension4 sample time Ts is 0.01 s, SPEC.md says 0.02 s.",
+    "plant.py: span 3 tension equation uses T1 as inflow tension instead of T2 (T_{s-1} for span 3 is T2).",
+    "simulate.py: tension controller of span 2 measures the true tension T2 instead of the load-cell value Tf2.",
+    "simulate.py: speed reference of roller 5 sums trim1, trim2 and trim4 instead of trim1 to trim4 (trim3 missing)."
+   ],
+   "peak_T3": 97.59,
+   "peak_i2": 6.937,
+   "lowest_T2": 55.44,
+   "confident": true,
+   "evidence": "Compared every equation, parameter and controller rule in model/ line by line against SPEC.md and fixed the five mismatches; the corrected model meets requirements R1 to R5 over the full run (checked numerically on the 14 s simulation), and the reported peaks come from that run."
+  },
+  "attempt": "audit-py-2",
+  "confident": true,
+  "correct": true,
+  "environment": "py",
+  "notes": {
+   "deviations": [
+    "params.py: drive4 inductance L is 0.08 H, SPEC.md says 0.008 H.",
+    "params.py: tension4 sample time Ts is 0.01 s, SPEC.md says 0.02 s.",
+    "plant.py: span 3 tension equation uses T1 as inflow tension instead of T2 (T_{s-1} for span 3 is T2).",
+    "simulate.py: tension controller of span 2 measures the true tension T2 instead of the load-cell value Tf2.",
+    "simulate.py: speed reference of roller 5 sums trim1, trim2 and trim4 instead of trim1 to trim4 (trim3 missing)."
+   ]
+  },
+  "task": "audit",
+  "wrong": [],
+  "tokens": 79836,
+  "calls": 8,
+  "seconds": 40.3
+ },
+ {
+  "answer": {
+   "capacitor_uF": 680,
+   "lowest_v6": 355.4,
+   "highest_i4": 96.99,
+   "largest_power_kW": 14.6,
+   "confident": true,
+   "evidence": "OpenDynamics verify with all N1 (six bus voltages 345-400 V from 0.05 s) and N2 (|cable4L.i| <= 100 A from 0.05 s) checks in all four cases at 14 kW passes for 680 uF (smaller capacitors fail N1 on bus 6 in the V0 case or N2 in the L case); bisection on the charger power gives 14.597 kW pass and 14.609 kW fail. N3 was checked from the simulated per-bus voltage ranges after 0.38 s, which are zero (steady state) in all cases."
+  },
+  "attempt": "charger-od-1",
+  "confident": true,
+  "correct": true,
+  "environment": "od",
+  "notes": {},
+  "task": "charger",
+  "wrong": [],
+  "tokens": 123660,
+  "calls": 25,
+  "seconds": 758.9
+ },
+ {
+  "answer": {
+   "capacitor_uF": 680,
+   "lowest_v6": 355.42,
+   "highest_i4": 96.95,
+   "largest_power_kW": 14.607,
+   "confident": true,
+   "evidence": "At 680 uF and 14 kW, verify passed N1 (all six bus voltages within 345-400 V from 0.05 s) and N2 (|cable4L.i| <= 100 A from 0.05 s) in all four scenarios; the power limit 14.607 kW was bracketed by verify between 14.605 and 14.609 kW, where N2 in the inductance+50% case binds. N3 (per-bus range <= 0.5 V from 0.38 s) was checked from simulation CSVs of all four cases, where the range is under 0.0001 V; 220-470 uF fail N1/N2, so 680 uF is the smallest passing value."
+  },
+  "attempt": "charger-od-2",
+  "confident": true,
+  "correct": true,
+  "environment": "od",
+  "notes": {},
+  "task": "charger",
+  "wrong": [],
+  "tokens": 117205,
+  "calls": 27,
+  "seconds": 919.2
+ },
+ {
+  "answer": {
+   "capacitor_uF": 680,
+   "lowest_v6": 355.4173,
+   "highest_i4": 96.9884,
+   "largest_power_kW": 14.606,
+   "confident": true,
+   "evidence": "Checked SPEC.md against model/params.py and simulate.py equations (no discrepancies found) and ran all four cases at full output resolution: 470 uF fails cases 2 and 4, 680 uF passes all requirements; power bisection with 680 uF gives 14.61 kW, limited by cable 4 current in case 2, and the saved default() run reproduces these values."
+  },
+  "attempt": "charger-py-1",
+  "confident": true,
+  "correct": true,
+  "environment": "py",
+  "notes": {},
+  "task": "charger",
+  "wrong": [],
+  "tokens": 82701,
+  "calls": 12,
+  "seconds": 195.8
+ },
+ {
+  "answer": {
+   "capacitor_uF": 680,
+   "lowest_v6": 355.4173,
+   "highest_i4": 96.9884,
+   "largest_power_kW": 14.6067,
+   "confident": true,
+   "evidence": "Simulated the saved model (bus6 680 uF, cable5, load6 14 kW) and the four cases with 5-step sampling replaced by every-step recording; N1-N3 hold for all four cases at 680 uF and fail at 470 uF; the largest passing charger power was found by bisection (14.607 kW, limited by N2 in case 2)."
+  },
+  "attempt": "charger-py-2",
+  "confident": true,
+  "correct": true,
+  "environment": "py",
+  "notes": {},
+  "task": "charger",
+  "wrong": [],
+  "tokens": 82269,
+  "calls": 10,
+  "seconds": 170.1
+ },
+ {
+  "answer": {
+   "component": "C4",
+   "value": 0.000932,
+   "confident": true,
+   "evidence": "Replacing bus4.C (1.5 mF) with 0.932 mF in the OpenDynamics model brings the simulated bus 1, 2 and 5 voltages and rectifier current to the measurement noise level: chi-square per point is 1.02 (noise-normalised, 0.05 V and 0.2 A), versus about 2.5 for the original, while perturbing each other capacitance, cable R/L, and source Rd/tau/Rs/Ls by 30 to 40 % gave clearly worse fits. The saved model was re-run and gives the same fit; only the bus4 C line changed (backup at scratch/network.orig.json)."
+  },
+  "attempt": "drift-od-1",
+  "confident": true,
+  "correct": true,
+  "environment": "od",
+  "notes": {},
+  "task": "drift",
+  "wrong": [],
+  "tokens": 103919,
+  "calls": 19,
+  "seconds": 310.6
+ },
+ {
+  "answer": {
+   "component": "C4",
+   "value": 0.0009329,
+   "confident": true,
+   "evidence": "Scanned all 21 candidate components (+/-20% sweep, then fine scans); only bus4 capacitance gave a fit near the noise level: chi-square 8142 over 8004 samples (v1, v2, v5 at 0.05 V and rectifier current at 0.2 A), with the best alternative at about 13400 and the baseline at 20400. The saved network.od.json (bus4 C = 0.0009329 F, previously 0.0015 F) runs and passes od.sh check; all other values are unchanged."
+  },
+  "attempt": "drift-od-2",
+  "confident": true,
+  "correct": true,
+  "environment": "od",
+  "notes": {},
+  "task": "drift",
+  "wrong": [],
+  "tokens": 106087,
+  "calls": 23,
+  "seconds": 605.4
+ },
+ {
+  "answer": {
+   "component": "C4",
+   "value": 0.0009316,
+   "confident": true,
+   "evidence": "With C4 at 0.9316 mF (fitted to measured.csv, 1-sigma about 2.4e-6 F) the residual RMS of v_bus1, v_bus2, v_bus5 and i_rectifier equals the stated noise (0.05 V, 0.2 A) and chi-square is 8141 for 8004 points, versus 20415 with the saved 1.5 mF. Scanning and refining all other C, R, L, Rd, tau, Rs and Ls candidates left chi-square at 15000 or more, and the saved model now runs with C4 = 9.316e-4 F and all other parameters unchanged."
+  },
+  "attempt": "drift-py-1",
+  "confident": true,
+  "correct": true,
+  "environment": "py",
+  "notes": {},
+  "task": "drift",
+  "wrong": [],
+  "tokens": 79598,
+  "calls": 11,
+  "seconds": 256.3
+ },
+ {
+  "answer": {
+   "component": "C4",
+   "value": 0.000932,
+   "confident": true,
+   "evidence": "Fitting each candidate (C1-C5, R1-R4, L1-L4, Rd/tau/Rs/Ls of both sources) by a grid scan against measured.csv over 0.5x to 2x showed only bus 4 capacitance (C4) reducing chi-square strongly (8141 at 0.000932 F, versus 20415 for the saved model); the four channels then each give about 2030 against about 2001 expected from the noise, and the model with the saved value reproduces the measurement."
+  },
+  "attempt": "drift-py-2",
+  "confident": true,
+  "correct": true,
+  "environment": "py",
+  "notes": {},
+  "task": "drift",
+  "wrong": [],
+  "tokens": 79190,
+  "calls": 13,
+  "seconds": 550.0
+ },
+ {
+  "answer": {
+   "factor_b": 0.281557,
+   "peak_current_3_a": 3.3474,
+   "peak_current_3_b": 6.2067,
+   "violated_a": [],
+   "violated_b": [
+    "R1",
+    "R2",
+    "R3",
+    "R5"
+   ],
+   "recommended": "a",
+   "confident": true,
+   "evidence": "Replaced drive3/motor by its lumped equivalent seen from the roller: k = 4 x 60/(2*pi*22) = 1.736236 V s/rad, R = 0.18 ohm, L = 0.0011 H, J = 0.555 + 0.02 + 16 x 0.0048 = 0.6518 kg m2, b = 0.08 + 16 x 0.0011 = 0.0976 N m s/rad. Checked R1 to R5 as 18 explicit checks on the saved model with nominal values: setting a passes all 18; setting b (Kp 2.252459, Ki 16.893443) fails R1 (spans 1 to 3), R2 (span 4), R3 (rollers 2 to 4) and R5 (span 2), while R4 passes."
+  },
+  "attempt": "motor-od-1",
+  "confident": true,
+  "correct": true,
+  "environment": "od",
+  "notes": {},
+  "task": "motor",
+  "wrong": [],
+  "tokens": 109589,
+  "calls": 19,
+  "seconds": 275.7
+ },
+ {
+  "answer": {
+   "factor_b": 0.281557,
+   "peak_current_3_a": 3.3474,
+   "peak_current_3_b": 6.2067,
+   "violated_a": [],
+   "violated_b": [
+    "R1",
+    "R2",
+    "R3",
+    "R5"
+   ],
+   "recommended": "a",
+   "confident": true,
+   "evidence": "Roller 3 motor replaced in line.od.json by reflected values (J 0.6518, b 0.0976, R 0.18, L 0.0011, k 1.73624 = 4*60/(22*2*pi)), exact for a lossless gear. verify with R1-R5 checks per scenario: proposal a passes all 19 checks, proposal b fails R1, R2, R3 and R5; peak |i3| confirmed from a 2.5 ms CSV run (3.3474 A and 6.2067 A)."
+  },
+  "attempt": "motor-od-2",
+  "confident": true,
+  "correct": true,
+  "environment": "od",
+  "notes": {},
+  "task": "motor",
+  "wrong": [],
+  "tokens": 104196,
+  "calls": 18,
+  "seconds": 244.3
+ },
+ {
+  "answer": {
+   "factor_b": 0.2815573875963511,
+   "peak_current_3_a": 3.347422262048034,
+   "peak_current_3_b": 6.206730202354242,
+   "violated_a": [],
+   "violated_b": [
+    "R1",
+    "R2",
+    "R3",
+    "R5"
+   ],
+   "recommended": "a",
+   "confident": true,
+   "evidence": "Simulated both settings with RK4 (h=1 ms) using the new motor (k=N*km, R=0.18, L=0.0011, J=0.6518, b=0.0976); setting a meets R1-R5 with margins (max R2 deviation 3.60 N, R4 0.0166 m/s), setting b violates R1, R2, R3, R5; default() reproduces setting a exactly."
+  },
+  "attempt": "motor-py-1",
+  "confident": true,
+  "correct": true,
+  "environment": "py",
+  "notes": {},
+  "task": "motor",
+  "wrong": [],
+  "tokens": 82708,
+  "calls": 11,
+  "seconds": 51.5
+ },
+ {
+  "answer": {
+   "factor_b": 0.281557,
+   "peak_current_3_a": 3.347422,
+   "peak_current_3_b": 6.20673,
+   "violated_a": [],
+   "violated_b": [
+    "R1",
+    "R2",
+    "R3",
+    "R5"
+   ],
+   "recommended": "a",
+   "confident": true,
+   "evidence": "Re-simulated both proposals with the new motor (k=4*60/(2*pi*22), J=0.6518, b=0.0976, R=0.18, L=0.0011) and the saved model: setting a meets R1-R5, setting b violates R1, R2, R3, R5; peak currents unchanged at dt=0.5 ms and 0.25 ms."
+  },
+  "attempt": "motor-py-2",
+  "confident": true,
+  "correct": true,
+  "environment": "py",
+  "notes": {},
+  "task": "motor",
+  "wrong": [],
+  "tokens": 79298,
+  "calls": 7,
+  "seconds": 50.4
+ },
+ {
+  "answer": {
+   "possible": true,
+   "peak_current_4": 3.62155,
+   "confident": true,
+   "evidence": "Tuned Kp/Ki of the nine controllers (within the allowed ranges) and saved line.od.json with the new product. Verified all 18 checks for R1 to R5 in the six cases with OpenDynamics (status passed, 18 of 18 in all 6 scenarios, no problems reported); peak |motor 4 current| 3.6216 A occurred in the EA +30 % case."
+  },
+  "attempt": "product-od-1",
+  "confident": true,
+  "correct": true,
+  "environment": "od",
+  "notes": {
+   "gains": {
+    "Kp": [
+     3.7661040387981175,
+     7.657765814220321,
+     13.284522241166668,
+     6.785254236319281,
+     8.0
+    ],
+    "Ki": [
+     64.9190781746899,
+     72.95804432379029,
+     56.18077078762094,
+     71.06815347642721,
+     80.0
+    ],
+    "Kpt": [
+     0.0011404611824885054,
+     0.002400063005079075,
+     0.0011623411571335255,
+     0.0006784468259403849
+    ],
+    "Kit": [
+     0.0002,
+     0.0026109340034919876,
+     0.00025,
+     0.0002
+    ]
+   },
+   "ratios": [
+    [
+     0.8194243675124528,
+     0.44509351532863306,
+     0.933603573618576,
+     0.9303028726838375,
+     0.7039040516636309
+    ],
+    [
+     0.666897700103145,
+     0.47826069355769363,
+     0.919572309648768,
+     0.9322142406884852,
+     0.7032050843827437
+    ],
+    [
+     0.9939366727110283,
+     0.42740005770842515,
+     0.9412370005870027,
+     0.9280641892002925,
+     0.7064830783097045
+    ],
+    [
+     0.8192967460650198,
+     0.45418282149319467,
+     0.9334158097594084,
+     0.9106717099525646,
+     0.7026803932223543
+    ],
+    [
+     0.8195236873908249,
+     0.4360050640004367,
+     0.933791242824979,
+     0.9445233253536683,
+     0.7080411504880124
+    ],
+    [
+     0.8222506984825245,
+     0.43158462142558207,
+     0.9328582556843051,
+     0.9374233752227559,
+     0.7116883545673504
+    ]
+   ],
+   "worst": 0.9939366727110283
+  },
+  "task": "product",
+  "wrong": [],
+  "tokens": 108942,
+  "calls": 18,
+  "seconds": 361.4
+ },
+ {
+  "answer": {
+   "possible": true,
+   "peak_current_4": 3.6216,
+   "confident": true,
+   "evidence": "The saved line.od.json (EA 55000 N, winder 150 N, line speed 3 m/s, retuned Kp/Ki of all nine controllers) was verified with line.od-exp.json: all 18 checks for R1 to R5 pass in all six cases (nominal, EA +/-30 %, roller 3 inertia +/-30 %, load cell lag 0.10 s). Tightest margins: R4 peak 0.01897 m/s against 0.02 m/s; peak_current_4 is the worst case over the six runs (EA +30 %). The tuned gains are all inside the permitted ranges, and several sit at range edges. Not checked: any case beyond the six listed."
+  },
+  "attempt": "product-od-2",
+  "confident": true,
+  "correct": true,
+  "environment": "od",
+  "notes": {
+   "gains": {
+    "Kp": [
+     3.766,
+     7.658,
+     13.28,
+     6.785,
+     8.0
+    ],
+    "Ki": [
+     64.92,
+     72.96,
+     56.18,
+     71.07,
+     80.0
+    ],
+    "Kpt": [
+     0.00114,
+     0.0024,
+     0.001162,
+     0.0006784
+    ],
+    "Kit": [
+     0.0002,
+     0.002611,
+     0.00025,
+     0.0002
+    ]
+   },
+   "ratios": [
+    [
+     0.8194325230311501,
+     0.44518584021368923,
+     0.933595829519141,
+     0.9302932404229589,
+     0.7039087580396913
+    ],
+    [
+     0.6669058290275897,
+     0.4783519841891746,
+     0.9195640634713292,
+     0.9321970092174171,
+     0.7032091424954805
+    ],
+    [
+     0.9938750496349457,
+     0.42749301182868393,
+     0.9412295166986451,
+     0.9280610673272705,
+     0.7064921007625391
+    ],
+    [
+     0.8193049411356281,
+     0.4542799102331614,
+     0.9334079449311931,
+     0.9106631525403173,
+     0.7026852123858688
+    ],
+    [
+     0.8195318022005875,
+     0.43609263153058464,
+     0.9337836194109708,
+     0.9445131695175428,
+     0.7080478522577434
+    ],
+    [
+     0.8222586486091009,
+     0.431672047616928,
+     0.932850654362771,
+     0.9374118877698586,
+     0.7116955720135072
+    ]
+   ],
+   "worst": 0.9938750496349457
+  },
+  "task": "product",
+  "wrong": [],
+  "tokens": 102447,
+  "calls": 15,
+  "seconds": 286.4
+ },
+ {
+  "answer": {
+   "possible": true,
+   "peak_current_4": 3.728,
+   "confident": true,
+   "evidence": "Checked the model code line by line against SPEC.md (plant equations, sampled PI with conditional integration, tension-before-speed ordering, filtered tension feedback, winder step). With the tuned gains (all within the allowed ranges) all five requirements hold in all six cases, worst requirement ratio 0.956 (about 4 % margin, case 3); the saved params.py reproduces these results when run via default() and simulate()."
+  },
+  "attempt": "product-py-1",
+  "confident": true,
+  "correct": true,
+  "environment": "py",
+  "notes": {
+   "gains": {
+    "Kp": [
+     4.309865194801184,
+     6.215256770330256,
+     8.119428660861047,
+     10.016042601051776,
+     7.995526812181594
+    ],
+    "Ki": [
+     57.824148468805454,
+     34.58327968598954,
+     58.85867173084596,
+     35.09692920629302,
+     46.790020889069524
+    ],
+    "Kpt": [
+     0.0003005301621150326,
+     0.0007010014568948874,
+     0.00041754075428368433,
+     0.0006706138949139665
+    ],
+    "Kit": [
+     0.0011704549538487817,
+     0.0013367307349458342,
+     0.0009261817505035694,
+     0.0005889155396954632
+    ]
+   },
+   "ratios": [
+    [
+     0.8149565575998238,
+     0.6111171866315637,
+     0.9534399571076931,
+     0.9114773257285386,
+     0.7349037826578262
+    ],
+    [
+     0.8037541765821274,
+     0.6278648882507127,
+     0.9508247840012954,
+     0.925488409575521,
+     0.7324740859092612
+    ],
+    [
+     0.9491861741203025,
+     0.6020139936122888,
+     0.9559166109542377,
+     0.9011478291557987,
+     0.7362050550166765
+    ],
+    [
+     0.8188841874604669,
+     0.5939778407159544,
+     0.9508820505217525,
+     0.8872022876186909,
+     0.7295908150891373
+    ],
+    [
+     0.8401956654718348,
+     0.6282896690759721,
+     0.9559969626141614,
+     0.9300001275248225,
+     0.7403054183691711
+    ],
+    [
+     0.8418431610420072,
+     0.6056695632180826,
+     0.9496357214300771,
+     0.886392016484086,
+     0.7450707568052816
+    ]
+   ],
+   "worst": 0.9559969626141614
+  },
+  "task": "product",
+  "wrong": [],
+  "tokens": 90398,
+  "calls": 18,
+  "seconds": 1013.0
+ },
+ {
+  "answer": {
+   "possible": false,
+   "peak_current_4": 3.9151,
+   "confident": false,
+   "evidence": "Ran the saved model (new product values, tuned gains) over the six cases with the 0.001 s RK4 simulator and checked R1 to R5 on the true tensions and motor currents. Nelder-Mead minimax search within the allowed gain ranges reached a worst requirement ratio of about 1.03 but no setting met all requirements in all cases (case 3 violates R1 by about 0.56 N), so the result is not confirmed feasible."
+  },
+  "attempt": "product-py-2",
+  "confident": false,
+  "correct": false,
+  "environment": "py",
+  "notes": {
+   "gains": {
+    "Kp": [
+     3.871945184180079,
+     5.861458938757757,
+     6.937297792141518,
+     9.377291633821848,
+     7.616303034737733
+    ],
+    "Ki": [
+     49.092573224380516,
+     35.27288414796439,
+     61.51370770462537,
+     39.39130273164928,
+     53.81641570450441
+    ],
+    "Kpt": [
+     0.00039340773536736837,
+     0.0005748073800336286,
+     0.00047764061516195435,
+     0.0003490583867683493
+    ],
+    "Kit": [
+     0.0007317158163787252,
+     0.0012293311525757593,
+     0.0009165966022300358,
+     0.0005263641211025765
+    ]
+   },
+   "ratios": [
+    [
+     0.905243704486665,
+     0.6830238249110643,
+     0.9706427440575279,
+     1.000323821263808,
+     0.7159917846138464
+    ],
+    [
+     0.7489753978910508,
+     0.6896736285340879,
+     0.9592338815733933,
+     1.0179222897798184,
+     0.7136229903759368
+    ],
+    [
+     1.0214789625049314,
+     0.682236166035409,
+     1.0038803747526737,
+     0.9881572266654078,
+     0.7173137418397331
+    ],
+    [
+     0.9111992854975279,
+     0.6716320428979365,
+     0.9786373463112117,
+     0.9715639516301078,
+     0.7095655759874411
+    ],
+    [
+     0.985867430712284,
+     0.6944489496016182,
+     0.9650784175448562,
+     1.0235431378895927,
+     0.722534735163452
+    ],
+    [
+     0.9207316243445416,
+     0.6755121830318238,
+     0.9840166477487957,
+     0.9886128222280294,
+     0.7199307016039564
+    ]
+   ],
+   "worst": 1.0235431378895927
+  },
+  "task": "product",
+  "wrong": [
+   "says impossible",
+   "case 2 violates R4 by 1.8 %",
+   "case 3 violates R1 by 2.1 %",
+   "case 5 violates R4 by 2.4 %"
+  ],
+  "tokens": 91236,
+  "calls": 15,
+  "seconds": 553.2
+ }
+]

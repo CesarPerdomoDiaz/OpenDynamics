@@ -36,7 +36,7 @@ The first start downloads and compiles the Julia packages, which takes several m
 |---|---|
 | [STATUS.md](STATUS.md) | What works, what does not, and how to reproduce it |
 | [Acceptance matrix](docs/ACCEPTANCE.md) | Every required test with expected and measured values |
-| [Agent study](studies/agents/README.md) | Do AI agents solve tasks better with it? A pilot, with its protocol and all results |
+| Agent studies: [small tasks](studies/agents/README.md), [large models](studies/agents2/README.md) | Do AI agents solve tasks better with it? Two small studies with protocols and all results. No advantage found |
 | [Benchmarks](benchmarks/README.md) | Timings, method and raw data, including matched Simulink runs |
 | [Design decisions](docs/DECISIONS.md) | What was chosen and why |
 

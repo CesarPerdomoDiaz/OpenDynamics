@@ -1,0 +1,26 @@
+{
+ "audit": {
+  "peak_T3": 97.58735635725563,
+  "peak_i2": 6.937230968656694,
+  "lowest_T2": 55.43698086978629
+ },
+ "charger": {
+  "capacitor_uF": 680.0,
+  "lowest_v6": 355.423059734222,
+  "highest_i4": 96.95071117328808,
+  "largest_power_kW": 14.61517854128033
+ },
+ "motor": {
+  "factor_b": 0.2815573875963512,
+  "peak_current_3_a": 3.347422262048034,
+  "peak_current_3_b": 6.206730202354238,
+  "violated_a": [],
+  "violated_b": [
+   "R1",
+   "R2",
+   "R3",
+   "R5"
+  ],
+  "recommended": "a"
+ }
+}
