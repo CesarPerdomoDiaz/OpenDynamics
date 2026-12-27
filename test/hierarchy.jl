@@ -64,6 +64,11 @@ end
         add_block!(m, "src", "control.profile"; data=Dict("path" => "power.csv", "unit" => "W"), unit="W")
         r = simulate(m; tStop=2.0)
         @test r["src.y"][[1, end]] == [1000, 1000]         # kW in the file, W in the block
+        # the file's own declaration wins over the model; what it does not declare may be given in the model
+        write(joinpath(dir, "bare.csv"), "t,P\n0,1\n1,2\n2,1\n"); write(joinpath(dir, "meter.csv"), "time,E\n00:00,10\n00:15,10.5\n00:30,10.5\n")
+        for (raw, want) in ((Dict("path" => "power.csv", "unit" => "MW"), 1000), (Dict("path" => "bare.csv", "unit" => "MW"), 1e6), (Dict("path" => "bare.csv"), 1), (Dict("path" => "meter.csv", "unit" => "kWh", "kind" => "cumulative"), 2000))
+            q = deepcopy(m); setparam!(q, "src.data", raw); @test simulate(q; tStop=2.0)["src.y"][1] ≈ want
+        end
         setparam!(m, "src.unit", "V")
         @test any(d -> occursin("cannot convert", d.message), check(m))
         setparam!(m, "src.unit", "W")

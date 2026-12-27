@@ -82,7 +82,7 @@ Blocks that play back data (control.profile, and the power, price and weather in
 - Typed in: {"t": [0, 3600, 7200], "v": [500, 1300, 900]}, times in seconds. Values are held until the next time. Add "interp": "linear" for straight lines, "period": 86400 to repeat, "unit": "kW" to convert.
 - From a CSV file next to the model: {"path": "meters.csv", "column": "load_kWh"}. The first column is the time: seconds, a time of day such as 07:45, or a date and time with its UTC offset.
 
-Options for a file, in the object or as lines "# key: value" at the top of the file:
+Options for a file, as lines "# key: value" at its top or in the object. What the file declares itself wins:
 - "unit": the unit of the column, W unless stated.
 - "kind": "cumulative" for meter readings. Differences between readings become the power of each interval, so the energy is exact. "power" (the default) is for average power per interval.
 - "sign": "negative" to reverse, "missing": "hold" or "zero" to fill gaps (an error unless stated), "timezone": "UTC" for dates without an offset.

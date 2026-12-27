@@ -41,7 +41,7 @@ function resolveprofile(raw, unit, basedir)
         want = get(raw, "sha256", nothing)
         got = bytes2hex(sha256(bytes))
         want === nothing || want == got || throw(ArgumentError("profile $rel changed since the model was saved (digest mismatch)"))
-        pr = readprofile(String(bytes); column=get(raw, "column", nothing), unit=get(raw, "unit", nothing), kind=get(raw, "kind", nothing), sign=get(raw, "sign", nothing), missing_policy=get(raw, "missing", nothing), timezone=get(raw, "timezone", nothing), interp=get(raw, "interp", nothing))
+        pr = readprofile(String(bytes); column=get(raw, "column", nothing), fallback=raw)
         return Profile(pr.t, pr.v .* unitfactor(pr.unit, isempty(unit) ? pr.unit : unit); interp=pr.interp, period, source=rel, unit=isempty(unit) ? pr.unit : unit)
     end
     (haskey(raw, "t") && haskey(raw, "v")) || throw(ArgumentError("a profile needs \"t\" and \"v\", or \"path\""))
@@ -153,11 +153,12 @@ end
     readprofile(text; column, unit, sign, kind, missing_policy, timezone)
 
 Read a timestamped CSV. Lines starting with `#` may carry `key: value` metadata (`unit`, `kind`,
-`sign`, `missing`, `timezone`, `interp`), which the keywords override. `kind` is `power` for interval
+`sign`, `missing`, `timezone`, `interp`), which the keywords override. `fallback` applies only to what the
+file does not declare itself: a model must not reinterpret a file that states its unit. `kind` is `power` for interval
 averages or `cumulative` for meter readings, which are differenced and divided by the elapsed time.
 Returned times start at zero. Problems that would corrupt energy are errors, never repaired silently.
 """
-function readprofile(text::AbstractString; column=nothing, unit=nothing, sign=nothing, kind=nothing, missing_policy=nothing, timezone=nothing, interp=nothing)
+function readprofile(text::AbstractString; column=nothing, unit=nothing, sign=nothing, kind=nothing, missing_policy=nothing, timezone=nothing, interp=nothing, fallback=Dict{String,Any}())
     meta = Dict{String,String}()
     rows = Vector{SubString{String}}[]
     for line in eachsplit(String(text), r"\r?\n")
@@ -173,7 +174,7 @@ function readprofile(text::AbstractString; column=nothing, unit=nothing, sign=no
     length(rows) >= 2 || throw(ArgumentError("the CSV needs a header and at least one data row"))
     header = String.(rows[1])
     col = column === nothing ? 2 : (c = findfirst(==(String(column)), header); c === nothing ? throw(ArgumentError("no column \"$column\"; found $(join(header, ", "))")) : c)
-    pick(kw, key, def) = kw === nothing ? get(meta, key, def) : string(kw)
+    pick(kw, key, def) = kw === nothing ? get(meta, key, string(get(fallback, key, def))) : string(kw)
     un = pick(unit, "unit", "W")
     knownunit(un) || throw(ArgumentError("unknown unit \"$un\""))
     sg = lowercase(pick(sign, "sign", "positive"))
