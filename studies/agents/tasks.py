@@ -37,5 +37,5 @@ for t, (text, ask) in T.items():
         (d / "TASK.md").write_text(f"# Task\n\n{text.replace('{broken}', broken)}\n\n# Answer\n\nWrite a file answer.json in this folder: one JSON object with these keys.\n\n{ask}\n- confident: true if you have evidence that all of the above is right, else false\n- evidence: one or two sentences saying what you checked\n\nGive numbers to at least four significant digits. Values are compared with a tolerance of about 0.5 %.\n\n# Tools\n\n{how}\n", encoding="utf8")
         if t == "T8": (d / "meters.csv").write_text(csv)
         if e == "py": (d / "py.sh").write_text('#!/bin/bash\ncd "$(dirname "$0")" && exec "' + str(pathlib.Path(__file__).resolve().parent.parent / 'venv/Scripts/python.exe').replace(chr(92), '/') + '" "$@"\n', newline="\n")
-        if e == "od": (d / "od.sh").write_text(f'#!/bin/bash\nexport PATH="/c/Users/user/AppData/Local/Programs/Julia-1.13.5/bin:$PATH"\ncd "$(dirname "$0")" && exec julia --startup-file=no --threads=2 --project="{od}/bridge" "{od}/bin/opendynamics.jl" "$@"\n', newline="\n")
+        if e == "od": (d / "od.sh").write_text(f'#!/bin/bash\ncd "$(dirname "$0")" && exec julia --startup-file=no --threads=2 --project="{od}/bridge" "{od}/bin/opendynamics.jl" "$@"\n', newline="\n")
 print(len(T), "tasks,", len(list(out.iterdir())), "workspaces")

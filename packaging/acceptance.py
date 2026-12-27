@@ -41,6 +41,7 @@ for n, (logs, cmd) in SUITES.items():
     L.append(f"| {n} | `{cmd}` | " + (f"{'pass' if ok else '**FAIL**'}, {got} of {total} checks |" if found else "not run |"))
 L.append(f"| browser | `node e2e/all.mjs` in `studio` | {'pass' if browser and all(b['pass'] for b in browser) else '**FAIL**' if browser else 'not run'}, {sum(b['pass'] for b in browser)} of {len(browser)} tests |")
 pk = EV / "package.json"; pack = json.loads(pk.read_text(encoding="utf8")) if pk.exists() else []
+for q in pack: q["detail"] = q["detail"].replace(str(ROOT), "…").replace(str(ROOT).replace("\\", "/"), "…")       # no personal folders in a published report
 L.append(f"| clean install, Windows | `node e2e/package.mjs <folder>` in `studio` | {('pass' if all(q['pass'] for q in pack) else '**FAIL**') + f', {sum(q['pass'] for q in pack)} of {len(pack)} checks' if pack else 'not run'} |")
 L += ["", "## Required cases", "", "| ID | Requirement | Check | Measured | Limit | |", "|---|---|---|---:|---:|---|"]
 for i, what, gui, _ in CASES:

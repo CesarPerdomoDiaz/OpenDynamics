@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-Written by `packaging/acceptance.py` from the last test runs. The report was written at revision 99defc6; [STATUS.md](../STATUS.md) says at which revision each suite ran. Requirements are those of section 8 of the [development plan](DEVELOPMENT_PLAN.md). Raw values are in [validation/evidence.json](validation/evidence.json).
+Written by `packaging/acceptance.py` from the last test runs. The report was written at revision c51ac28; [STATUS.md](../STATUS.md) says at which revision each suite ran. Requirements are those of section 8 of the [development plan](DEVELOPMENT_PLAN.md). Raw values are in [validation/evidence.json](validation/evidence.json).
 
 Except for the PV module (B06), all cases are synthetic. They show that the software solves the stated equations, not that a model matches a real machine.
 
@@ -176,7 +176,7 @@ An empty user profile, a folder name with spaces and accents, no Julia, Node or 
 | lab 1 final value 2/3 | 0.6666664627312215 | pass |
 | headless result equals the editor | 0.6666664627312215 | pass |
 | gain 4 without a rebuild | 0.7999999999888884 | pass |
-| saved in the user folder | C:\Users\user\Desktop\OpenDynamics\build\clean install é/user/OpenDynamics/mi práctica 1. | pass |
+| saved in the user folder | …\build\clean install é/user/OpenDynamics/mi práctica 1.od.json | pass |
 | saved model runs headlessly | 7.6 s | pass |
 | lab 2 battery peak 20.12 A | 20.116880635967807 | pass |
 | lab 2 energy balance | 1.0682101193541852e-13 | pass |

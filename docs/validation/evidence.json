@@ -1,5 +1,5 @@
 {
- "reportRevision": "99defc6",
+ "reportRevision": "c51ac28",
  "measured": {
   "A04": [
    {
@@ -1083,7 +1083,7 @@
   {
    "name": "saved in the user folder",
    "pass": true,
-   "detail": "C:\\Users\\user\\Desktop\\OpenDynamics\\build\\clean install é/user/OpenDynamics/mi práctica 1.od.json"
+   "detail": "…\\build\\clean install é/user/OpenDynamics/mi práctica 1.od.json"
   },
   {
    "name": "saved model runs headlessly",
