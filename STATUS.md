@@ -8,7 +8,7 @@ Version 0.2.0, 29 December 2026. Every measured value is in [docs/ACCEPTANCE.md]
 | Editor unit tests, browser tests, agent client, on Windows and Linux | 22, 22 and 9 pass | c26ec4e |
 | Offline package, built and tested on Windows and Linux | 20 of 20 checks pass on each, 441 and 430 MB to download | c26ec4e |
 
-GitHub repeats [all of this](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml) after every change. The logs of c26ec4e show 1126 checks, because the test runner then counted itself three times. No package is published yet.
+GitHub repeats [all of this](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml) after every change. The logs of c26ec4e show 1126 checks, because the test runner then counted itself three times. The packages of [release 0.2.0](https://github.com/CesarPerdomoDiaz/OpenDynamics/releases/tag/v0.2.0) were tested after unpacking the published files.
 
 ## What works
 

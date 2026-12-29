@@ -1,7 +1,7 @@
 # Engine on three systems, editor and agent client on Linux, then the offline package, built and tested on Windows and Linux.
 name: CI
 on:
-  push: { branches: [main] }
+  push: { branches: [main], paths-ignore: ['**.md', 'docs/images/**'] }      # text and pictures change no result
   pull_request:
   schedule: [{ cron: '0 3 * * 1' }]
   workflow_dispatch:

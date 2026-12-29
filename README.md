@@ -61,14 +61,23 @@ Something missing? [Add your own blocks](docs/EXTENDING.md) as a Julia package.
 
 ## Start
 
-Install [Julia 1.13](https://julialang.org/downloads/) and get the code:
+**Download, unpack, start.** Nothing to install, no Julia needed, works offline. This is an early test version.
+
+| | Download | Start |
+|---|---|---|
+| **Windows** | [Package for Windows, 439 MB](https://github.com/CesarPerdomoDiaz/OpenDynamics/releases/download/v0.2.0/OpenDynamicsStudio-0.2.0-windows-x86_64.zip) | Unpack it, then double-click `opendynamics.cmd`. Windows may warn that the publisher is unknown |
+| **Linux** | [Package for Linux, 430 MB](https://github.com/CesarPerdomoDiaz/OpenDynamics/releases/download/v0.2.0/OpenDynamicsStudio-0.2.0-linux-x86_64.tar.gz) | `tar -xf` the file, then run `./opendynamics` in the folder |
+
+The editor opens in your browser; choose **File › Examples…** to begin. [Release notes and checksums](https://github.com/CesarPerdomoDiaz/OpenDynamics/releases/tag/v0.2.0)
+
+**From the code**, also on macOS: install [Julia 1.13](https://julialang.org/downloads/), then
 
 ```
 git clone https://github.com/CesarPerdomoDiaz/OpenDynamics.git
 cd OpenDynamics
 ```
 
-On Windows run `.\opendynamics.cmd`, on Linux or macOS `./opendynamics`. The first start downloads and compiles the Julia packages, which takes several minutes. After that it starts in seconds and needs no network. The editor opens in your browser; choose **File › Examples…** to begin.
+and run `.\opendynamics.cmd` on Windows or `./opendynamics` on Linux and macOS. The first start downloads and compiles the Julia packages, which takes several minutes. Later starts take seconds.
 
 The engine is tested automatically on Windows, Linux and macOS, and the editor in Chrome on Windows and Linux. Nobody has used it by hand on Linux or macOS yet, so please [report](https://github.com/CesarPerdomoDiaz/OpenDynamics/issues) what you find.
 
