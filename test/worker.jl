@@ -36,17 +36,23 @@ end
 @testset "version record under simultaneous first calls" begin
     # Two `hello` requests used to fill one shared dictionary together. About one pair in twenty corrupted
     # it, and every later run in that session failed. The check needs threads, hence its own process.
+    # A waiting loop without GC.safepoint() never lets the garbage collector start: everything then waits for ever.
     code = """
     using OpenDynamics, JSON
     bad = 0
     for _ in 1:3000
         OpenDynamics.VERSIONS[] = nothing
         go = Threads.Atomic{Bool}(false)
-        ts = [Threads.@spawn begin; while !go[]; end; try JSON.json(OpenDynamics.versions()); true catch; false end; end for _ in 1:2]
+        ts = [Threads.@spawn begin; while !go[]; GC.safepoint(); end; try JSON.json(OpenDynamics.versions()); true catch; false end; end for _ in 1:2]
         go[] = true
         global bad += count(!, fetch.(ts))
     end
     print(bad)
     """
-    @test read(`$(Base.julia_cmd()) --startup-file=no --project=$(normpath(joinpath(@__DIR__, ".."))) --threads=4 -e $code`, String) == "0"
+    out = Pipe()
+    p = run(pipeline(`$(Base.julia_cmd()) --startup-file=no --project=$(normpath(joinpath(@__DIR__, ".."))) --threads=4 -e $code`; stdout=out); wait=false)
+    close(out.in)
+    timer = Timer(_ -> kill(p, Base.SIGKILL), 120)      # a process that hangs is a failed test, not an endless one
+    @test read(out, String) == "0"
+    close(timer)
 end
