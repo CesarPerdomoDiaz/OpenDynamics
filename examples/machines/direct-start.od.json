@@ -1,0 +1,113 @@
+{
+  "blocks": {
+    "current": {
+      "name": "Current",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "fan": {
+      "name": "Fan",
+      "params": { "T": 30, "wn": 150 },
+      "type": "shaft.load",
+      "version": 1
+    },
+    "grid": {
+      "name": "Grid",
+      "type": "ac.grid",
+      "version": 1
+    },
+    "motor": {
+      "name": "Induction motor",
+      "params": { "J": 0.05, "start": "switched on" },
+      "type": "machine.induction",
+      "version": 1
+    },
+    "speed": {
+      "name": "Speed",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "torque": {
+      "name": "Torque",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "from": 0.6,
+        "id": "runs",
+        "kind": "minimum",
+        "limit": 145,
+        "signal": "motor.w"
+      },
+      {
+        "id": "inrush",
+        "kind": "maximum",
+        "limit": 100,
+        "signal": "motor.i"
+      },
+      {
+        "from": 0.8,
+        "id": "steady",
+        "kind": "maximum",
+        "limit": 13,
+        "signal": "motor.i"
+      },
+      { "id": "balance", "kind": "energy_balance" }
+    ]
+  },
+  "description": "A 5.5 kW motor is switched straight onto the grid and accelerates a fan. The start takes several times the rated current, and the torque swings at 50 Hz while the flux builds up. Then compare a wound rotor with extra resistance.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.001,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 1
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "direct-start",
+  "layout": {
+    "current": { "x": 380, "y": 260 },
+    "fan": { "x": 400, "y": 100 },
+    "grid": { "x": 0, "y": 100 },
+    "motor": {
+      "shown": ["torque", "i"],
+      "x": 200,
+      "y": 100
+    },
+    "speed": { "x": 160, "y": 260 },
+    "torque": { "x": 270, "y": 260 }
+  },
+  "name": "Starting an induction motor on the grid",
+  "wires": {
+    "grid-ac--motor-ac": {
+      "from": { "block": "grid", "port": "ac" },
+      "to": { "block": "motor", "port": "ac" }
+    },
+    "motor-i--current-u1": {
+      "from": { "block": "motor", "port": "i" },
+      "to": { "block": "current", "port": "u1" }
+    },
+    "motor-shaft--fan-shaft": {
+      "from": { "block": "motor", "port": "shaft" },
+      "to": { "block": "fan", "port": "shaft" }
+    },
+    "motor-torque--torque-u1": {
+      "from": { "block": "motor", "port": "torque" },
+      "to": { "block": "torque", "port": "u1" }
+    },
+    "motor-w--speed-u1": {
+      "from": { "block": "motor", "port": "w" },
+      "to": { "block": "speed", "port": "u1" }
+    }
+  }
+}

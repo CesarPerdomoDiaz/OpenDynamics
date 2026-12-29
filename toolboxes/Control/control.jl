@@ -387,7 +387,7 @@ end
 register_block!(BlockDef(; type="control.scope", title="Scope", category="Displays", shape="scope", symbol="scope", doc="Plots its inputs in the scope panel. Traces are recorded at the run's output interval.",
     params=[param(:n, 1; kind=:int, min=1, max=16, label="Inputs", structural=true)], ports=prm -> ([port(Symbol("u", i); width=0) for i in 1:prm[:n]], Port[])))
 register_block!(BlockDef(; type="control.terminator", title="Terminator", category="Displays", shape="terminator", doc="Marks an output as deliberately unused.", ports=prm -> ([port(:u; width=0)], Port[])))
-const BOUNDARY = [param(:label, "port"; kind=:string, label="Label"), param(:kind, "signal"; kind=:enum, options=["signal", "power", "electrical"], label="Kind", structural=true)]
+const BOUNDARY = [param(:label, "port"; kind=:string, label="Label"), param(:kind, "signal"; kind=:enum, options=["signal", "power", "electrical", "shaft", "ac"], label="Kind", structural=true)]
 register_block!(BlockDef(; type="core.subsystem", title="Subsystem", category="Structure", shape="subsystem", role=:subsystem, doc="Groups blocks. Add Input Port and Output Port blocks inside to create terminals."))
 register_block!(BlockDef(; type="core.inport", title="Input Port", category="Structure", shape="port", symbol="value:label", role=:inport, params=BOUNDARY, doc="A terminal on the left of the enclosing subsystem.",
     ports=prm -> prm[:kind] == "signal" ? (Port[], [port(:y; width=0)]) : (Port[], [port(:t; kind=Symbol(prm[:kind]))])))

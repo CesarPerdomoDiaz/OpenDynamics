@@ -16,6 +16,17 @@
 
 Problems appear on the block concerned and in the **Problems** tab before you run.
 
+## Machines, three-phase networks and vehicles
+
+Wires have the colour of what they carry: dark for signals, **blue** for three-phase, **green** for shafts, orange for the DC bus, violet for circuits. Blue and green wires have no direction. Join as many terminals as you like.
+
+- **Shaft:** parts on one green wire turn together, and their inertias add up. A **Gear** joins shafts of different speed.
+- **Three-phase:** a network needs a **Three-Phase Grid** or an **Inverter**. At the far end of a line or transformer, a **Capacitor Bank** or a resistive load has to hold the voltage. The program tells you if it is missing.
+- **Signs:** a machine counts power into itself, so a generator shows negative power. Driven faster than its field, an induction machine generates.
+- **Motor control:** Inverter, machine and **Field-Oriented Controller** show currents and voltages. For minutes of driving, the **Electric Drive** block is one part with a loss formula and runs much faster. Choose the solver Rodas5P for models with a traction battery.
+
+Start from an example under `machines` or `vehicle`. *Wind turbine with an induction generator*, *Electric car on the urban cycle* and *Full acceleration with a permanent-magnet motor* show most of it.
+
 ## Run and compare
 
 - Tick **Keep** on a run to leave it on the plot. Tick **Live** to run again while you drag a slider.
@@ -150,7 +161,9 @@ Add `--json` for results that a script can read. The exit status is 0 when all c
 
 ## What it does not do
 
-- No code generation for hardware, no variable-structure or multi-physics modelling beyond the electrical and microgrid blocks, and no import of Simulink files.
+- No code generation for hardware, no import of Simulink files, and no hydraulic, thermal or multibody parts.
 - Converters are averaged: no switching ripple.
+- Three-phase networks are balanced: no single-phase faults, no harmonics, no zero sequence. Machines have no saturation, iron loss or temperature.
+- Vehicles move straight ahead on wheels that do not slip. The drive cycles leave out the pauses for changing gear, so they are not for certification.
 - Results are checked against exact solutions and other solvers, not against measurements. The one exception is the PV module model, which is compared with a published data sheet.
 - The transport delay of a continuous model is an approximation. The discrete delay is exact.

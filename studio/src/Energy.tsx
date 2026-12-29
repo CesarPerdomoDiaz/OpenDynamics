@@ -16,7 +16,10 @@ export function EnergyPanel() {
   if (!run) return <div className="blank"><p>Run the model to see where the energy went.</p></div>
   if (!L?.flows) return <div className="blank"><p>No block in this model reports energy.</p></div>
   const [k, u] = scale(Math.max(L.input, L.served, L.throughput / 4))
-  const f = (v: number) => formatNumber(v / k, 5), nm = (b: string) => blockAt(doc, b)?.name ?? b
+  const f = (v: number) => formatNumber(v / k, 5), nm = (b: string) => {
+    const [made, path] = b.split('#') // shafts, nodes and circuits are made by the compiler and named after one of their blocks
+    return path ? `${{ shaft: 'Shaft', node: 'Node', circuit: 'Circuit' }[made] ?? made} of ${blockAt(doc, path)?.name ?? path}` : blockAt(doc, b)?.name ?? b
+  }
   const side = (role: string) => L.flows.filter((q) => q.role === role && Math.abs(q.energy) > 1e-12 * L.throughput)
   const Row = ({ a, b, cls }: { a: string; b: number; cls?: string }) => <tr className={cls}><td>{a}</td><td className="num">{f(b)}</td></tr>
   return <div className="energy" data-testid="ledger">

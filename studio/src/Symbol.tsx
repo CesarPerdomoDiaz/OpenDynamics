@@ -23,6 +23,38 @@ const art: Record<string, ReactNode> = {
   drive: line('M3 6h8v12H3zM3 18l8-12M11 12h3M18 8a4 4 0 100 8 4 4 0 000-8'), ems: line('M12 3v5M12 8l-7 5M12 8l7 5M12 8v5M3 13h5v5H3zM9.500 13h5v5h-5zM16 13h5v5h-5z'),
 }
 
+// ---- machines, three-phase parts, shafts and vehicles, on a 48-unit field
+const big = (d: string, extra?: ReactNode) => <svg viewBox="0 0 48 48" className="sym big" aria-hidden="true"><path d={d} />{extra}</svg>
+const round = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`
+const spokes = (n: number, r0: number, r1: number, turn = 0) => Array.from({ length: n }, (_, k) => { const a = (2 * Math.PI * k) / n + turn, c = Math.cos(a), s = Math.sin(a), f = (v: number) => (24 + v).toFixed(2); return `M${f(r0 * c)} ${f(r0 * s)}L${f(r1 * c)} ${f(r1 * s)}` }).join('')
+const beads = (n: number, r: number, q: number) => <g className="solid">{Array.from({ length: n }, (_, k) => { const a = (2 * Math.PI * k) / n; return <circle key={k} cx={(24 + r * Math.cos(a)).toFixed(2)} cy={(24 + r * Math.sin(a)).toFixed(2)} r={q} /> })}</g>
+/** A stator with twelve slots around a rotor that tells the machines apart. */
+const machine = (rotor: ReactNode) => big(round(24, 24, 21) + spokes(12, 15.5, 18.5), <><path d={round(24, 24, 13)} className="faint" />{rotor}</>)
+Object.assign(art, {
+  induction: machine(beads(10, 9.5, 1.5)),
+  woundrotor: machine(<><path d={round(24, 24, 9) + spokes(6, 5, 9)} /><path d={round(24, 24, 3)} /></>),
+  pmsm: machine(<path d={[45, 135, 225, 315].map((g) => { const a = (g * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), p = (u: number, v: number) => `${(24 + u * c - v * s).toFixed(2)} ${(24 + u * s + v * c).toFixed(2)}`; return `M${p(8.5, -5.500)}L${p(8.5, 5.500)}` }).join('')} className="heavy" />),
+  reluctance: machine(<path d={[0, 1, 2, 3].map((k) => [6.5, 9.5].map((r) => { const g = (k * Math.PI) / 2, p = (a: number, q: number) => `${(24 + q * Math.cos(g + a)).toFixed(2)} ${(24 + q * Math.sin(g + a)).toFixed(2)}`; const w = r === 6.5 ? 0.3 : 0.52; return `M${p(-w, 11.5)}Q${p(0, r === 6.5 ? 7.5 : 2.5)} ${p(w, 11.5)}` }).join('')).join('')} />),
+  synchronous: machine(<path d="M20 20v-8.500h8V20h8.500v8H28v8.500h-8V28h-8.500v-8z" />),
+  dcmachine: big(round(24, 24, 17), <><path d="M20 3h8v6h-8zM20 39h8v6h-8z" className="solid" /><path d="M16 21h16M16 27h5M24 27h2.500M29.500 27H32" /></>),
+  turbine: big('M24 22L22.500 46h3L24 22', <><path d="M24 19c-3-5-3-11 0-17 2 6 2 12 0 17zM25.700 22c5.500-.500 11 2.500 14.500 8-6-1.500-11.500-4-14.500-8zM22.300 22c-3 4-8.500 6.500-14.500 8 3.500-5.500 9-8.500 14.500-8z" /><circle cx="24" cy="21" r="2" className="solid" /></>),
+  flywheel: big(round(24, 24, 19) + round(24, 24, 14) + spokes(5, 4, 14, -Math.PI / 2) + round(24, 24, 4)),
+  gear: big(round(17, 24, 9) + round(35, 24, 5) + Array.from({ length: 10 }, (_, k) => { const a = (k * Math.PI) / 5; return `M${(17 + 9 * Math.cos(a)).toFixed(2)} ${(24 + 9 * Math.sin(a)).toFixed(2)}L${(17 + 12 * Math.cos(a)).toFixed(2)} ${(24 + 12 * Math.sin(a)).toFixed(2)}` }).join('') + Array.from({ length: 6 }, (_, k) => { const a = (k * Math.PI) / 3 + 0.5; return `M${(35 + 5 * Math.cos(a)).toFixed(2)} ${(24 + 5 * Math.sin(a)).toFixed(2)}L${(35 + 8 * Math.cos(a)).toFixed(2)} ${(24 + 8 * Math.sin(a)).toFixed(2)}` }).join(''), <><circle cx="17" cy="24" r="2" className="solid" /><circle cx="35" cy="24" r="1.500" className="solid" /></>),
+  spring: big('M2 24h7M39 24h7M9 12v24M39 12v24M9 17h4l3-5 5 10 5-10 5 10 3-5h5M9 31h11M20 27v8h9M26 31h13'),
+  torque: big('M38 15a17 17 0 10 2 15M40 6v10H30', <circle cx="24" cy="24" r="3" className="solid" />),
+  fan: big(round(24, 24, 20), <><path d="M24 21c-6-3-7-10-2-15 5 3 6 10 2 15zM26.500 25.500c5.500-3.500 12-.500 14 6-5.500 2.500-11.500 0-14-6zM21.500 25.500c-.500 6.500-6 10.500-12.500 9 0-6 6-10 12.500-9z" /><circle cx="24" cy="24" r="2.500" className="solid" /></>),
+  gauge: big('M6 33a18 18 0 1136 0zM24 33l9-12M10 28l3 1M15 20l2 2M24 16v3M38 28l-3 1', <circle cx="24" cy="33" r="2" className="solid" />),
+  acgrid: big([11, 24, 37].map((y) => round(17, y, 5.5)).join('') + 'M11.500 11H5v26h6.500M5 24h6.500M22.500 11H43M22.500 24H43M22.500 37H43', <path d={[11, 24, 37].map((y) => `M14 ${y}c1-2.500 2-2.500 3 0s2 2.500 3 0`).join('')} />),
+  line: big([10, 24, 38].map((y) => `M1 ${y}h7v-3h11v6H8v-3M19 ${y}h5c0-5 5-5 5 0 0-5 5-5 5 0 0-5 5-5 5 0h8`).join('')),
+  transformer: big(round(18, 24, 12) + round(30, 24, 12) + 'M1 24h5M42 24h5', <><path d="M13 21l3 3 3-3M16 24v4" className="faint" /><path d="M29 27l3.500-6 3.500 6z" className="faint" /></>),
+  acload: big('M24 1v6M12 7h24M12 7v5M24 7v5M36 7v5M9 12h6v16H9zM21 12h6v16h-6zM33 12h6v16h-6zM12 28v8h24v-8M24 28v14M18 42h12'),
+  acbank: big('M24 1v6M12 7h24M12 7v11M24 7v11M36 7v11M7.500 18h9M19.500 18h9M31.500 18h9M7.500 23h9M19.500 23h9M31.500 23h9M12 23v12h24V23M24 23v19M18 42h12'),
+  inverter: big('M4 6h40v36H4zM4 42L44 6M10 14h11M10 19h4M17 19h4', <path d="M26 34c2-6 4-6 6 0s4 6 6 0" />),
+  cycle: big('M5 4v39h39', <path d="M7 40h4l4-13h6l3 13h3l5-25h6l4 25" />),
+  car: big('M4 33v-7l6-2 6-9h15l7 9 6 2v7h-4M31 33H17M9 33H4M17 24h20M24 15v9' + round(13, 33, 4) + round(35, 33, 4), <path d="M25 27l-4 4h5l-3 4" className="accent" />),
+  pedals: big('M9 6l6 26h10L19 6zM12 17h9M14 25h9M31 6v30h9V6zM31 14h9M31 21h9M31 28h9M4 43h40'),
+})
+
 const superscript = (n: number) => (n === 1 ? '' : <sup>{n}</sup>)
 function Poly({ v, s }: { v: number[]; s: string }) {
   const c = v.slice(v.findIndex((x) => x !== 0))

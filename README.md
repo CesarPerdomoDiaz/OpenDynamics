@@ -1,8 +1,14 @@
-# OpenDynamics Studio
+![OpenDynamics Studio](docs/images/logo.svg)
 
-Draw a control system or a microgrid as a block diagram, state what it must do, and have that checked. For people, and for AI agents working with them. Free and open source, solved in Julia, and usable offline.
+Draw a control system, an electric drive or a microgrid as a block diagram, state what it must do, and have that checked. For people, and for AI agents working with them. Free and open source, solved in Julia, and usable offline.
 
-Two toolboxes are included: **Control Systems** and **Microgrids & Energy Management**.
+Three toolboxes are included: **Control Systems**, **Machines, Drives & Electric Vehicles** and **Microgrids & Energy Management**.
+
+![A wind turbine drives an induction generator on a three-phase grid](docs/images/wind-generator.png)
+
+| Machines | Networks and drives | Vehicles |
+|---|---|---|
+| Induction, wound-rotor, synchronous, permanent-magnet, reluctance and DC machines | Grid, lines, transformers, loads, capacitor banks, inverters, field-oriented control | Battery, motor, gear, car, driver and drive cycles, with energy recovery |
 
 ![An agent has proposed a change. The new blocks are outlined, the checks are shown before and after, and the person accepts or rejects it.](docs/images/review.png)
 
@@ -40,4 +46,6 @@ The first start downloads and compiles the Julia packages, which takes several m
 | [Benchmarks](benchmarks/README.md) | Timings, method and raw data, including matched Simulink runs |
 | [Design decisions](docs/DECISIONS.md) | What was chosen and why |
 
-MIT licence. Not affiliated with MathWorks; Simulink is their trademark.
+Much of the code, tests and documents was written with the AI assistant Claude, directed by a person. Results are checked by automatic tests against solutions obtained another way; check them yourself before you rely on them.
+
+MIT licence. Not affiliated with MathWorks; Simulink is their registered trademark.

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ReactFlowProvider } from '@xyflow/react'
+import { ReactFlowProvider, useViewport } from '@xyflow/react'
 import { Canvas } from './Canvas'
 import { Palette } from './Palette'
 import { Inspector } from './Inspector'
@@ -8,6 +8,7 @@ import { isDirty, useStore } from './store'
 import { engine } from './api'
 import { emptyDoc, formatNumber, graphAt } from './doc'
 import { ReviewPanel } from './Review'
+import { ModelTree, Ribbon } from './Ribbon'
 
 function Menu({ label, items }: { label: string; items: ([string, () => void, string?] | null)[] }) {
   const [open, setOpen] = useState(false)
@@ -35,10 +36,6 @@ function TopBar() {
   const s = useStore()
   const guard = useGuard()
   const file = useRef<HTMLInputElement>(null)
-  const errors = s.diagnostics.filter((d) => d.severity === 'error').length
-  const status = s.running ? (s.running.phase === 'compiling' ? 'Compiling…' : s.running.phase !== 'running' ? `${s.running.phase[0].toUpperCase()}${s.running.phase.slice(1)}…` : `Simulating ${Math.round(s.running.fraction * 100)} %`)
-    : { connecting: 'Connecting…', starting: 'Engine starting…', lost: 'Engine not reachable', denied: 'Open the address printed by the launcher', ready: '' }[s.engine]
-      || (errors ? `${errors} problem${errors > 1 ? 's' : ''}` : (() => { const r = s.runs.find((q) => q.runId === s.current); return r ? (r.status === 'success' ? `Finished in ${formatNumber(r.elapsed, 3)} ms` : r.status === 'infeasible' ? 'Stopped: infeasible' : r.status === 'cancelled' ? 'Cancelled' : 'Failed') : 'Ready' })())
   return (
     <header className="topbar">
       <div className="brand"><img src="/icon.svg" alt="" width="24" height="24" /><span>OpenDynamics <b>Studio</b></span></div>
@@ -53,16 +50,34 @@ function TopBar() {
       {s.invited && <span className="invited" data-testid="invited" title="An agent may read this diagram and propose changes. It cannot change anything itself.">Agent invited</span>}
       <div className="doc-name" data-testid="doc-name">{s.doc.name}{isDirty(s) && <span title="Not saved to a file"> •</span>}</div>
       <div className="iconset"><button onClick={s.undo} disabled={!s.past.length} aria-label="Undo" title="Undo (Ctrl Z)"><svg viewBox="0 0 20 20"><path d="M7 4L3 8l4 4M3 8h9a5 5 0 010 9H8" /></svg></button><button onClick={s.redo} disabled={!s.future.length} aria-label="Redo" title="Redo (Ctrl Y)"><svg viewBox="0 0 20 20"><path d="M13 4l4 4-4 4M17 8H8a5 5 0 000 9h4" /></svg></button></div>
-      <div className="runbar">
-        <span className={`status ${s.engine !== 'ready' ? 'wait' : errors ? 'bad' : ''}`} role="status" data-testid="status">{status}</span>
-        <label className="live" title="Run again after every change, and show sliders for tuning"><input type="checkbox" data-testid="live" checked={s.live} onChange={(e) => s.set({ live: e.target.checked })} />Live</label>
-        <Horizon />
-        {s.running ? <button className="run stop" onClick={s.stop} data-testid="stop"><svg viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="1" /></svg>Stop</button>
-          : <button className="run" onClick={() => s.run()} disabled={s.engine !== 'ready' || !Object.keys(s.doc.blocks).length} data-testid="run" title="Run (Ctrl Enter)"><svg viewBox="0 0 16 16"><path d="M4 2.500l9 5.500-9 5.500z" /></svg>Run</button>}
-      </div>
-      {s.running && <div className="progress" style={{ width: `${Math.max(3, s.running.fraction * 100)}%` }} />}
+      <button className="theme" aria-label={s.theme === 'dark' ? 'Use the light theme' : 'Use the dark theme'} title={s.theme === 'dark' ? 'Light theme' : 'Dark theme'} onClick={() => s.set({ theme: s.theme === 'dark' ? 'light' : 'dark' })}><svg viewBox="0 0 20 20"><path d="M10 3a7 7 0 100 14 7 7 0 000-14z" /><path d="M10 3a7 7 0 010 14z" className="solid" /></svg></button>
     </header>
   )
+}
+
+function RunTools() {
+  const s = useStore()
+  return <>
+        {s.running ? <button className="run stop" onClick={s.stop} data-testid="stop"><svg viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="1" /></svg>Stop</button>
+          : <button className="run" onClick={() => s.run()} disabled={s.engine !== 'ready' || !Object.keys(s.doc.blocks).length} data-testid="run" title="Run (Ctrl Enter)"><svg viewBox="0 0 16 16"><path d="M4 2.500l9 5.500-9 5.500z" /></svg>Run</button>}
+        <div className="runset"><Horizon />
+          <label className="live" title="Run again after every change, and show sliders for tuning"><input type="checkbox" data-testid="live" checked={s.live} onChange={(e) => s.set({ live: e.target.checked })} />Live</label></div>
+  </>
+}
+
+function StatusBar() {
+  const s = useStore(), { zoom } = useViewport()
+  const errors = s.diagnostics.filter((d) => d.severity === 'error').length
+  const status = s.running ? (s.running.phase === 'compiling' ? 'Compiling…' : s.running.phase !== 'running' ? `${s.running.phase[0].toUpperCase()}${s.running.phase.slice(1)}…` : `Simulating ${Math.round(s.running.fraction * 100)} %`)
+    : { connecting: 'Connecting…', starting: 'Engine starting…', lost: 'Engine not reachable', denied: 'Open the address printed by the launcher', ready: '' }[s.engine]
+      || (errors ? `${errors} problem${errors > 1 ? 's' : ''}` : (() => { const r = s.runs.find((q) => q.runId === s.current); return r ? (r.status === 'success' ? `Finished in ${r.elapsed < 1000 ? `${formatNumber(r.elapsed, 3)} ms` : `${formatNumber(r.elapsed / 1000, 3)} s`}` : r.status === 'infeasible' ? 'Stopped: infeasible' : r.status === 'cancelled' ? 'Cancelled' : 'Failed') : 'Ready' })())
+  const ex = s.doc.experiment as Record<string, any>
+  return <footer className="statusbar">
+    <span className={`status ${s.engine !== 'ready' ? 'wait' : errors ? 'bad' : ''}`} role="status" data-testid="status">{status}</span>
+    {s.running && <div className="progress"><i style={{ width: `${Math.max(3, s.running.fraction * 100)}%` }} /></div>}
+    <span className="spacer" />
+    <span>{Object.keys(graphAt(s.doc, s.path).blocks).length} blocks</span><span title="Zoom">{Math.round(zoom * 100)} %</span><span title="Solver">{ex.mode === 'dispatch' ? 'dispatch' : String(ex.solver ?? '')}</span>
+  </footer>
 }
 function Horizon() {
   const stop = useStore((s) => s.doc.experiment.tStop)
@@ -78,9 +93,8 @@ function Copy({ text }: { text: string }) {
 }
 function Crumbs() {
   const path = useStore((s) => s.path), doc = useStore((s) => s.doc)
-  if (!path) return null
-  const ids = path.split('/')
-  return <nav className="crumbs" aria-label="Diagram level"><button onClick={() => useStore.getState().enter('')}>{doc.name}</button>{ids.map((id, i) => { const p = ids.slice(0, i).join('/'); return <span key={i}> / <button aria-current={i === ids.length - 1} onClick={() => useStore.getState().enter(ids.slice(0, i + 1).join('/'))}>{graphAt(doc, p).blocks[id]?.name ?? id}</button></span> })}</nav>
+  const ids = path ? path.split('/') : []
+  return <nav className="crumbs" aria-label="Diagram level"><button aria-current={!path} onClick={() => useStore.getState().enter('')}>{doc.name}</button>{ids.map((id, i) => { const p = ids.slice(0, i).join('/'); return <span key={i}> ▸ <button aria-current={i === ids.length - 1} onClick={() => useStore.getState().enter(ids.slice(0, i + 1).join('/'))}>{graphAt(doc, p).blocks[id]?.name ?? id}</button></span> })}</nav>
 }
 
 function Dialogs() {
@@ -149,6 +163,7 @@ function useShortcuts() {
 
 export function App() {
   useShortcuts()
+  const guard = useGuard()
   const preview = useStore((s) => s.preview), proposals = useStore((s) => s.proposals), shown = proposals.find((p) => p.id === preview?.id), open = proposals.filter((p) => p.status === 'open')
   const theme = useStore((s) => s.theme), toasts = useStore((s) => s.toasts), recovered = useStore((s) => s.recovered), state = useStore((s) => s.engine)
   useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('od-theme', theme) }, [theme])
@@ -156,7 +171,8 @@ export function App() {
     <ReactFlowProvider>
       <div className={`app ${theme}`}>
         <TopBar />
-        <Palette />
+        <Ribbon guard={guard} blank={() => useStore.getState().load(emptyDoc(), null)} run={<RunTools />} />
+        <div className="side"><ModelTree /><Palette /></div>
         <main className="work"><Crumbs />
           {recovered && <div className="notice" role="status">Your unsaved diagram from last time was restored.<button className="link" onClick={() => useStore.getState().load(emptyDoc(), null)}>Start empty</button><button className="link" onClick={() => useStore.getState().set({ recovered: false })}>Keep</button></div>}
           {(state === 'lost' || state === 'denied') && <div className="notice bad" role="alert">{state === 'lost' ? 'The engine is not reachable. Your diagram is safe here; reconnecting…' : 'This page was opened without its access key. Use the address printed by the launcher.'}</div>}
@@ -165,6 +181,7 @@ export function App() {
           <Canvas /></main>
         {shown ? <ReviewPanel p={shown} /> : <Inspector />}
         <Dock />
+        <StatusBar />
         <Dialogs />
         <div className="toasts" aria-live="polite">{toasts.map((t) => <div key={t.id} className={`toast ${t.tone}`}>{t.text}</div>)}</div>
       </div>

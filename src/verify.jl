@@ -680,11 +680,12 @@ function upstream(cm::Compiled, signal, where=Dict{String,Any}(); most=8)
     starts = unique(cm.signals[cm.index[n]].path for n in names)
     feeds = Dict{String,Vector{String}}()
     for ((path, _), (sp, _)) in cm.flat.driver; push!(get!(feeds, path, String[]), sp); end
-    out, queue = String[], collect(String, starts)
+    out, queue, seen = String[], collect(String, starts), Set{String}()
     while !isempty(queue) && length(out) < most
         p = popfirst!(queue)
-        (p in out || startswith(p, "circuit#")) && continue
-        push!(out, p)
+        (p in seen || startswith(p, "circuit#")) && continue
+        push!(seen, p)
+        (startswith(p, "shaft#") || startswith(p, "node#")) || push!(out, p)          # shafts and nodes are made by the compiler: look through them
         append!(queue, sort(unique(get(feeds, p, String[]))))
     end
     return out

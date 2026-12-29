@@ -180,11 +180,15 @@ function flatten(m::Model)
     netlist = [sort!(nets[k]) for k in sort!(collect(keys(nets)))]
     buildpowernets!(flat, netlist)
     buildcircuits!(flat, netlist)
+    buildshafts!(flat, netlist)
+    buildthreephase!(flat, netlist)
     return flat
 end
 
-kindname(k) = k === :signal ? "signal" : k === :power ? "power-branch terminal" : "electrical pin"
+const KINDNAMES = Dict(:signal => "signal", :power => "power-branch terminal", :electrical => "electrical pin", :shaft => "shaft", :ac => "three-phase terminal")
+kindname(k) = get(KINDNAMES, k, String(k))
 kindhint(a, b) = :signal in (a, b) ? "Use a sensor or source block to move between signals and physical terminals." :
+                 :shaft in (a, b) ? "A machine converts between shaft and electrical terminals." : :ac in (a, b) ? "An Inverter or a Grid Converter joins a DC bus and a three-phase network." :
                  "An aggregate power branch is not an electrical pin; the two describe different levels of detail."
 
 # ---------------------------------------------------------------- DC buses

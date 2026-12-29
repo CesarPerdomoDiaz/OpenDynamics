@@ -1,0 +1,227 @@
+{
+  "blocks": {
+    "bus": {
+      "name": "DC bus",
+      "params": {
+        "C": 0.005,
+        "V0": 600,
+        "Vmax": 750,
+        "Vmin": 400,
+        "Vnom": 600
+      },
+      "type": "microgrid.bus",
+      "version": 1
+    },
+    "foc": {
+      "name": "Induction motor controller",
+      "params": { "Imax": 30 },
+      "type": "drive.induction_foc",
+      "version": 1
+    },
+    "inv": {
+      "name": "Inverter",
+      "type": "drive.inverter",
+      "version": 1
+    },
+    "load": {
+      "name": "Load",
+      "type": "shaft.torque",
+      "version": 1
+    },
+    "motor": {
+      "name": "Induction motor",
+      "params": { "J": 0.05, "start": "switched on" },
+      "type": "machine.induction",
+      "version": 1
+    },
+    "pi": {
+      "name": "Speed controller",
+      "params": {
+        "Ki": 30,
+        "Kp": 3,
+        "lower": -60,
+        "upper": 60
+      },
+      "type": "control.pid",
+      "version": 1
+    },
+    "ref": {
+      "name": "Speed wanted",
+      "params": {
+        "final": 140,
+        "initial": 0,
+        "time": 0.2,
+        "unit": "rad/s"
+      },
+      "type": "control.step",
+      "version": 1
+    },
+    "speed": {
+      "name": "Speed",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "supply": {
+      "name": "DC supply",
+      "params": {
+        "R": 0.1,
+        "energy": 20,
+        "ocv": [600, 601]
+      },
+      "type": "ev.battery",
+      "version": 1
+    },
+    "tau": {
+      "name": "Load torque",
+      "params": {
+        "final": -30,
+        "time": 1,
+        "unit": "N·m"
+      },
+      "type": "control.step",
+      "version": 1
+    },
+    "torque": {
+      "name": "Torque",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "id": "settles",
+        "kind": "settling",
+        "limit": 0.95,
+        "signal": "motor.w",
+        "target": 140,
+        "to": 1,
+        "tolerance": 2
+      },
+      {
+        "from": 1,
+        "id": "load",
+        "kind": "minimum",
+        "limit": 130,
+        "signal": "motor.w"
+      },
+      { "id": "balance", "kind": "energy_balance" }
+    ]
+  },
+  "description": "An inverter with field-oriented control turns an induction motor into a servo: a PI controller asks for torque, and the current loops deliver it within milliseconds. A load comes on at 1 s.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.001,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 2
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "speed-control",
+  "layout": {
+    "bus": {
+      "w": 480,
+      "x": 420,
+      "y": 0
+    },
+    "foc": { "x": 240, "y": 120 },
+    "inv": { "x": 440, "y": 100 },
+    "load": {
+      "flip": true,
+      "x": 860,
+      "y": 230
+    },
+    "motor": {
+      "shown": ["torque"],
+      "x": 680,
+      "y": 230
+    },
+    "pi": { "x": 60, "y": 140 },
+    "ref": { "x": -80, "y": 150 },
+    "speed": { "x": 700, "y": 400 },
+    "supply": { "x": 740, "y": 100 },
+    "tau": {
+      "flip": true,
+      "x": 1020,
+      "y": 240
+    },
+    "torque": { "x": 820, "y": 400 }
+  },
+  "name": "Speed control of an induction motor",
+  "wires": {
+    "bus-v--foc-vbus": {
+      "from": { "block": "bus", "port": "v" },
+      "to": { "block": "foc", "port": "vbus" }
+    },
+    "foc-v--inv-v": {
+      "from": { "block": "foc", "port": "v" },
+      "to": { "block": "inv", "port": "v" }
+    },
+    "foc-wf--inv-wf": {
+      "from": { "block": "foc", "port": "wf" },
+      "to": { "block": "inv", "port": "wf" }
+    },
+    "inv-ac--motor-ac": {
+      "from": { "block": "inv", "port": "ac" },
+      "to": { "block": "motor", "port": "ac" }
+    },
+    "inv-bus--bus-bus": {
+      "from": { "block": "inv", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "inv-i--foc-i": {
+      "from": { "block": "inv", "port": "i" },
+      "to": { "block": "foc", "port": "i" }
+    },
+    "motor-shaft--load-shaft": {
+      "from": { "block": "motor", "port": "shaft" },
+      "to": { "block": "load", "port": "shaft" }
+    },
+    "motor-torque--torque-u1": {
+      "from": { "block": "motor", "port": "torque" },
+      "to": { "block": "torque", "port": "u1" }
+    },
+    "motor-w--foc-w": {
+      "from": { "block": "motor", "port": "w" },
+      "to": { "block": "foc", "port": "w" }
+    },
+    "motor-w--pi-y": {
+      "from": { "block": "motor", "port": "w" },
+      "to": { "block": "pi", "port": "y" }
+    },
+    "motor-w--speed-u1": {
+      "from": { "block": "motor", "port": "w" },
+      "to": { "block": "speed", "port": "u1" }
+    },
+    "pi-u--foc-torque": {
+      "from": { "block": "pi", "port": "u" },
+      "to": { "block": "foc", "port": "torque" }
+    },
+    "pi-u--torque-u2": {
+      "from": { "block": "pi", "port": "u" },
+      "to": { "block": "torque", "port": "u2" }
+    },
+    "ref-y--pi-r": {
+      "from": { "block": "ref", "port": "y" },
+      "to": { "block": "pi", "port": "r" }
+    },
+    "ref-y--speed-u2": {
+      "from": { "block": "ref", "port": "y" },
+      "to": { "block": "speed", "port": "u2" }
+    },
+    "supply-bus--bus-bus": {
+      "from": { "block": "supply", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "tau-y--load-tau": {
+      "from": { "block": "tau", "port": "y" },
+      "to": { "block": "load", "port": "tau" }
+    }
+  }
+}

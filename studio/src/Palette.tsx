@@ -5,7 +5,7 @@ import { BlockSymbol } from './Symbol'
 import { connectionProblem, graphAt, join } from './doc'
 import type { BlockType, End } from './types'
 
-const order = ['Sources', 'Math', 'Continuous', 'Controllers', 'Plants', 'Displays', 'Discrete', 'Nonlinear', 'Microgrid', 'Storage', 'Supervision', 'Electrical', 'Structure']
+const order = ['Sources', 'Math', 'Continuous', 'Controllers', 'Plants', 'Displays', 'Machines', 'Three-Phase', 'Drives', 'Vehicle', 'Rotation', 'Microgrid', 'Power devices', 'Storage', 'Supervision', 'Discrete', 'Nonlinear', 'Electrical', 'Structure']
 export function search(catalog: BlockType[], q: string): BlockType[] {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean)
   const score = (b: BlockType) => {
@@ -19,7 +19,7 @@ export function search(catalog: BlockType[], q: string): BlockType[] {
 export function Palette() {
   const catalog = useStore((s) => s.catalog), state = useStore((s) => s.engine)
   const [q, setQ] = useState('')
-  const [closed, setClosed] = useState<Record<string, boolean>>({ Electrical: true, Structure: true })
+  const [closed, setClosed] = useState<Record<string, boolean>>({ Discrete: true, Nonlinear: true, Electrical: true, Structure: true })
   const flow = useReactFlow()
   const groups = useMemo(() => {
     const m = new Map<string, BlockType[]>()
@@ -36,7 +36,7 @@ export function Palette() {
     s.add(t, x, y)
   }
   return (
-    <aside className="palette" aria-label="Block palette">
+    <aside className="palette" aria-label="Block palette"><h2>Library</h2>
       <input type="search" id="palette-search" placeholder="Find a block  ( / )" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Find a block"
         onKeyDown={(e) => { if (e.key === 'Enter' && groups[0]?.[1][0]) place(groups[0][1][0].type); if (e.key === 'Escape') { setQ(''); e.currentTarget.blur() } }} />
       <div className="palette-list">
@@ -48,7 +48,7 @@ export function Palette() {
             {!closed[name] && <div className="items">{list.map((b) => (
               <button key={b.type} className="item" draggable data-type={b.type} title={b.doc} onDragStart={(e) => { e.dataTransfer.setData('application/x-od-block', b.type); e.dataTransfer.effectAllowed = 'copy' }}
                 onClick={(e) => { if (e.detail === 0) place(b.type) }} onDoubleClick={() => place(b.type)}>
-                <span className={`mini shape-${b.shape}`}><BlockSymbol block={{ type: b.type, version: 1, name: '' }} def={{ ...b, symbol: b.symbol.startsWith('value:') ? 'text:' + ({ K: 'K', value: '1', expr: 'ƒ', fn: 'ƒ' }[b.symbol.slice(6)] ?? '•') : b.shape === 'sum' ? 'text:+' : b.shape === 'bar' ? 'text:┇' : b.symbol === 'tf' ? 'frac:b|s+a' : b.symbol === 'tfz' ? 'frac:b|z+a' : b.symbol }} /></span>
+                <span className={`mini shape-${b.shape}${[...b.inputs, ...b.outputs].some((p) => p.kind === 'ac') ? ' dom-ac' : [...b.inputs, ...b.outputs].some((p) => p.kind === 'shaft') ? ' dom-shaft' : b.role === 'device' ? ' dom-power' : ''}`}>{b.shape === 'gain' && <svg className="outline" viewBox="0 0 60 60" preserveAspectRatio="none"><path d="M4 2l52 28L4 58z" /></svg>}<BlockSymbol block={{ type: b.type, version: 1, name: '' }} def={{ ...b, symbol: b.symbol.startsWith('value:') ? 'text:' + ({ K: 'K', value: '1', expr: 'ƒ', fn: 'ƒ' }[b.symbol.slice(6)] ?? '•') : b.shape === 'sum' ? 'text:+' : b.shape === 'bar' ? 'text:┇' : b.symbol === 'tf' ? 'frac:b|s+a' : b.symbol === 'tfz' ? 'frac:b|z+a' : b.symbol }} /></span>
                 <span>{b.title}</span>
                 {b.origin !== 'OpenDynamics' && <span className="origin" title={`Provided by ${b.origin}`}>ext</span>}
               </button>

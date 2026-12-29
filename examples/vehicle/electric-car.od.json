@@ -1,0 +1,184 @@
+{
+  "blocks": {
+    "aux": {
+      "name": "Lights and electronics",
+      "params": {
+        "Vlow": 200,
+        "profile": {
+          "t": [0],
+          "v": [300]
+        }
+      },
+      "type": "microgrid.load",
+      "version": 1
+    },
+    "battery": {
+      "name": "Battery",
+      "type": "ev.battery",
+      "version": 1
+    },
+    "bus": {
+      "name": "High-voltage bus",
+      "params": {
+        "C": 0.005,
+        "V0": 378,
+        "Vnom": 370,
+        "high": 1.1,
+        "low": 0.8
+      },
+      "type": "microgrid.bus",
+      "version": 1
+    },
+    "car": {
+      "name": "Car",
+      "type": "ev.vehicle",
+      "version": 1
+    },
+    "cycle": {
+      "name": "Drive cycle",
+      "type": "ev.cycle",
+      "version": 1
+    },
+    "driver": {
+      "name": "Driver",
+      "type": "ev.driver",
+      "version": 1
+    },
+    "gear": {
+      "name": "Gear 9 : 1",
+      "params": { "b": 0.002 },
+      "type": "shaft.gear",
+      "version": 1
+    },
+    "motor": {
+      "name": "Motor and inverter",
+      "type": "drive.motor",
+      "version": 1
+    },
+    "power": {
+      "name": "Battery level",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "speed": {
+      "name": "Speed",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "id": "follows",
+        "kind": "magnitude",
+        "limit": 0.5,
+        "signal": "cycle.v - car.v"
+      },
+      {
+        "id": "energy",
+        "kind": "maximum",
+        "limit": 500000,
+        "signal": "battery.used"
+      },
+      {
+        "id": "bus",
+        "kind": "between",
+        "lower": 340,
+        "signal": "bus.v",
+        "upper": 400
+      },
+      { "id": "balance", "kind": "energy_balance" }
+    ]
+  },
+  "description": "A 1600 kg car follows the European urban cycle. Braking energy goes back to the battery as far as the motor allows; the friction brakes do the rest. Set the driver's largest braking torque of the motor to 0 to see what recovery is worth.",
+  "experiment": {
+    "abstol": 1.0e-6,
+    "mode": "dynamic",
+    "outputInterval": 0.1,
+    "reltol": 1.0e-6,
+    "seed": 1,
+    "solver": "rodas5p",
+    "tStart": 0,
+    "tStop": 195
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "electric-car",
+  "layout": {
+    "aux": {
+      "flip": true,
+      "x": 300,
+      "y": -180
+    },
+    "battery": {
+      "flip": true,
+      "x": 520,
+      "y": -180
+    },
+    "bus": {
+      "w": 560,
+      "x": 280,
+      "y": 0
+    },
+    "car": { "x": 700, "y": 90 },
+    "cycle": { "x": -60, "y": 110 },
+    "driver": { "x": 80, "y": 110 },
+    "gear": { "x": 520, "y": 90 },
+    "motor": { "x": 300, "y": 100 },
+    "power": { "x": 340, "y": -300 },
+    "speed": { "x": 900, "y": 80 }
+  },
+  "name": "Electric car on the urban cycle",
+  "wires": {
+    "aux-bus--bus-bus": {
+      "from": { "block": "aux", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "battery-bus--bus-bus": {
+      "from": { "block": "battery", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "battery-soc--power-u1": {
+      "from": { "block": "battery", "port": "soc" },
+      "to": { "block": "power", "port": "u1" }
+    },
+    "car-v--driver-v": {
+      "from": { "block": "car", "port": "v" },
+      "to": { "block": "driver", "port": "v" }
+    },
+    "car-v--speed-u2": {
+      "from": { "block": "car", "port": "v" },
+      "to": { "block": "speed", "port": "u2" }
+    },
+    "cycle-v--driver-vref": {
+      "from": { "block": "cycle", "port": "v" },
+      "to": { "block": "driver", "port": "vref" }
+    },
+    "cycle-v--speed-u1": {
+      "from": { "block": "cycle", "port": "v" },
+      "to": { "block": "speed", "port": "u1" }
+    },
+    "driver-brake--car-brake": {
+      "from": { "block": "driver", "port": "brake" },
+      "to": { "block": "car", "port": "brake" }
+    },
+    "driver-torque--motor-torque": {
+      "from": { "block": "driver", "port": "torque" },
+      "to": { "block": "motor", "port": "torque" }
+    },
+    "gear-b--car-shaft": {
+      "from": { "block": "gear", "port": "b" },
+      "to": { "block": "car", "port": "shaft" }
+    },
+    "motor-bus--bus-bus": {
+      "from": { "block": "motor", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "motor-shaft--gear-a": {
+      "from": { "block": "motor", "port": "shaft" },
+      "to": { "block": "gear", "port": "a" }
+    }
+  }
+}

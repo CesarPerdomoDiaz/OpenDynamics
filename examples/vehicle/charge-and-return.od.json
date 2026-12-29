@@ -1,0 +1,151 @@
+{
+  "blocks": {
+    "battery": {
+      "name": "Battery",
+      "params": { "soc0": 0.5 },
+      "type": "ev.battery",
+      "version": 1
+    },
+    "bus": {
+      "name": "Car",
+      "params": {
+        "C": 0.005,
+        "V0": 363,
+        "Vnom": 370,
+        "high": 1.1,
+        "low": 0.8
+      },
+      "type": "microgrid.bus",
+      "version": 1
+    },
+    "charger": {
+      "name": "Charger",
+      "params": { "S": 11578.947368421053 },
+      "type": "ac.converter",
+      "version": 1
+    },
+    "grid": {
+      "name": "Grid",
+      "type": "ac.grid",
+      "version": 1
+    },
+    "house": {
+      "name": "House",
+      "params": { "P": 5000 },
+      "type": "ac.load",
+      "version": 1
+    },
+    "level": {
+      "name": "Battery level",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "plan": {
+      "name": "Power into the car",
+      "params": {
+        "final": -5000,
+        "initial": 10500,
+        "time": 60,
+        "unit": "W"
+      },
+      "type": "control.step",
+      "version": 1
+    },
+    "power": {
+      "name": "Grid power",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "id": "connection",
+        "kind": "magnitude",
+        "limit": 17000,
+        "signal": "grid.p"
+      },
+      {
+        "from": 61,
+        "id": "supplies itself",
+        "kind": "magnitude",
+        "limit": 300,
+        "signal": "grid.p"
+      },
+      { "id": "balance", "kind": "energy_balance" }
+    ]
+  },
+  "description": "A bidirectional charger takes 11 kW from the three-phase grid. At 60 s it turns round and supplies the house with 5 kW from the car's battery.",
+  "experiment": {
+    "abstol": 1.0e-6,
+    "mode": "dynamic",
+    "outputInterval": 0.05,
+    "reltol": 1.0e-6,
+    "seed": 1,
+    "solver": "rodas5p",
+    "tStart": 0,
+    "tStop": 120
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "charge-and-return",
+  "layout": {
+    "battery": {
+      "flip": true,
+      "x": 560,
+      "y": 160
+    },
+    "bus": {
+      "w": 480,
+      "x": 260,
+      "y": 300
+    },
+    "charger": {
+      "flip": true,
+      "x": 280,
+      "y": 160
+    },
+    "grid": {
+      "shown": ["p"],
+      "x": 0,
+      "y": 160
+    },
+    "house": { "x": 150, "y": 290 },
+    "level": { "x": 480, "y": 40 },
+    "plan": { "x": 300, "y": 40 },
+    "power": { "x": 0, "y": 0 }
+  },
+  "name": "Charging a car and feeding back",
+  "wires": {
+    "battery-bus--bus-bus": {
+      "from": { "block": "battery", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "battery-soc--level-u1": {
+      "from": { "block": "battery", "port": "soc" },
+      "to": { "block": "level", "port": "u1" }
+    },
+    "charger-bus--bus-bus": {
+      "from": { "block": "charger", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "grid-ac--charger-ac": {
+      "from": { "block": "grid", "port": "ac" },
+      "to": { "block": "charger", "port": "ac" }
+    },
+    "grid-ac--house-ac": {
+      "from": { "block": "grid", "port": "ac" },
+      "to": { "block": "house", "port": "ac" }
+    },
+    "grid-p--power-u1": {
+      "from": { "block": "grid", "port": "p" },
+      "to": { "block": "power", "port": "u1" }
+    },
+    "plan-y--charger-pref": {
+      "from": { "block": "plan", "port": "y" },
+      "to": { "block": "charger", "port": "pref" }
+    }
+  }
+}

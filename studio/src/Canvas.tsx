@@ -18,21 +18,25 @@ const handleType = (q: { dir: 'in' | 'out'; port: { kind: string } }) => (q.dir 
 const BlockView = memo(function BlockView({ data, selected }: NodeProps<BlockNode>) {
   const { block, def, shape, problem, flip } = data
   const kind = def?.shape ?? 'unknown', role = def?.role ?? 'block'
-  const cls = ['blk', `shape-${role === 'bus' ? 'bus' : role === 'device' || role === 'ems' ? 'device' : kind}`, selected && 'selected', problem && `has-${problem}`, flip && 'flip', role === 'ems' && 'ems', data.mark && `mark-${data.mark}`].filter(Boolean).join(' ')
   const signs = kind === 'sum' ? String(paramValue(block, def, 'signs')) : ''
   const many = (dir: 'in' | 'out') => Object.values(shape.spots).filter((q) => q.port.kind === 'signal' && q.dir === dir).length > 1
-  const labelled = kind !== 'sum' && kind !== 'bar' && kind !== 'scope', chars = role === 'device' || role === 'ems' ? 10 : 14
+  // which way the symbol moves to make room for labels
+  const at = (side: string) => Object.values(shape.spots).filter((q) => q.port.kind === 'signal' && q.side === side).length
+  const physical = kind === 'physical' || kind === 'terminal', left = at('left') > 1, right = at('right') > 1
+  const crowdedBelow = kind === 'physical' && at('bottom') > 0 && !at('top')
+  const cls = ['blk', `shape-${role === 'bus' ? 'bus' : role === 'device' || role === 'ems' ? 'device' : kind}`, selected && 'selected', problem && `has-${problem}`, [...(def?.inputs ?? []), ...(def?.outputs ?? [])].some((p) => p.kind === 'ac') ? 'dom-ac' : [...(def?.inputs ?? []), ...(def?.outputs ?? [])].some((p) => p.kind === 'shaft') && 'dom-shaft', flip && 'flip', crowdedBelow && 'name-above', role === 'ems' && 'ems', data.mark && `mark-${data.mark}`].filter(Boolean).join(' ')
+  const labelled = kind !== 'sum' && kind !== 'bar' && kind !== 'scope', chars = role === 'device' || role === 'ems' ? 10 : kind === 'rect' && left && right ? 9 : 14
   return (
     <div className={cls} style={{ width: shape.w, height: shape.h }} data-testid={`block-${leafOf(data.full)}`}>
       {kind === 'gain' && <svg className="outline" viewBox="0 0 60 60" preserveAspectRatio="none"><path d={flip ? 'M59 1L1 30l58 29z' : 'M1 1l58 29L1 59z'} /></svg>}
-      {kind === 'note' ? <div className="note-text">{String(paramValue(block, def, 'text'))}</div> : role === 'bus' ? null : <div className={`face ${labelled && role === 'block' && kind !== 'subsystem' && kind !== 'element' && many('in') !== many('out') ? (many('in') !== flip ? 'aside-right' : 'aside-left') : ''}`}><BlockSymbol block={block} def={def} /></div>}
+      {kind === 'note' ? <div className="note-text">{String(paramValue(block, def, 'text'))}</div> : role === 'bus' ? null : <div className={`face ${labelled && role === 'block' && kind !== 'subsystem' && kind !== 'element' && (physical ? left !== right : many('in') !== many('out')) ? ((physical ? left : many('in') !== flip) ? 'aside-right' : 'aside-left') : ''}`}><BlockSymbol block={block} def={def} /></div>}
       {Object.values(shape.spots).map((s) => (
         <div key={s.port.name}>
           <Handle id={s.port.name} type={handleType(s)} position={sides[s.side]} className={`port ${s.port.kind} ${s.dir} side-${s.side} ${role === 'bus' && s.port.kind === 'power' ? 'rail' : ''}`}
             style={role === 'bus' && s.port.kind === 'power' ? { left: 0, top: 0, width: shape.w, height: shape.h } : { left: s.x, top: s.y }} title={`${s.port.label}${s.port.unit ? ` [${s.port.unit}]` : ''}${s.port.doc ? ` — ${s.port.doc}` : ''}`}
             aria-label={`${block.name} ${s.port.label}`} />
           {kind === 'sum' && s.dir === 'in' && <span className={`sign side-${s.side}`} style={{ left: s.x, top: s.y }}>{signs[Number(s.port.name.slice(1)) - 1] === '-' ? '−' : '+'}</span>}
-          {labelled && s.port.label && role !== 'bus' && s.port.kind === 'signal' && kind !== 'element' && (Object.values(shape.spots).filter((q) => q.port.kind === 'signal' && q.dir === s.dir).length > 1 || kind === 'subsystem' || role === 'device' || role === 'ems') && (
+          {labelled && s.port.label && role !== 'bus' && s.port.kind === 'signal' && kind !== 'element' && (Object.values(shape.spots).filter((q) => q.port.kind === 'signal' && q.dir === s.dir).length > 1 || kind === 'subsystem' || kind === 'physical' && (s.side === 'top' || s.side === 'bottom') || role === 'device' || role === 'ems') && (
             <span className={`port-label side-${s.side}`} style={{ left: s.x, top: s.y }}>{s.port.label.length > chars ? s.port.label.slice(0, chars - 1) + '…' : s.port.label}</span>
           )}
         </div>
@@ -46,7 +50,7 @@ const BlockView = memo(function BlockView({ data, selected }: NodeProps<BlockNod
 
 const WireView = memo(function WireView({ data, selected, id }: EdgeProps<WireEdge>) {
   const d = data!.drawn
-  const path = pathData(d.pts, d.kind === 'electrical' ? 0 : 5)
+  const path = pathData(d.pts, d.kind === 'electrical' ? 0 : d.kind === 'signal' ? 3 : 5)
   const e = d.pts[d.pts.length - 1], f = d.pts[d.pts.length - 2] ?? e
   const a = Math.abs(e.x - f.x) >= Math.abs(e.y - f.y) ? (e.x >= f.x ? 0 : 180) : e.y > f.y ? 90 : -90
   return (

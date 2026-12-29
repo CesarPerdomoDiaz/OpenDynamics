@@ -86,11 +86,11 @@ produced them.
 function readablecode(cm::Compiled)
     sname, owner = Dict{Symbol,String}(), Dict{Symbol,String}()
     for (k, q) in enumerate(cm.signals)
-        sname[sigsym(k)] = ident(replace(q.name, "/" => "_", "." => "_"))
+        sname[sigsym(k)] = ident(replace(q.name, "/" => "_", "." => "_", "#" => "_"))
         owner[sigsym(k)] = q.path
     end
     xs, zs, ps, own = Dict{Int,String}(), Dict{Int,String}(), Dict{Int,String}(), Dict{Int,String}()
-    short(b) = ident(replace(b.path, "circuit#" => "circuit_", "/" => "_"))
+    short(b) = ident(replace(b.path, "#" => "_", "/" => "_"))
     for b in cm.insts
         for i in 1:b.nx
             xs[b.xoff+i] = "x_" * short(b) * (b.nx > 1 ? "_$i" : "")

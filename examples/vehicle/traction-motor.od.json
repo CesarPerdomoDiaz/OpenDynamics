@@ -1,0 +1,223 @@
+{
+  "blocks": {
+    "battery": {
+      "name": "Battery",
+      "type": "ev.battery",
+      "version": 1
+    },
+    "bus": {
+      "name": "High-voltage bus",
+      "params": {
+        "C": 0.002,
+        "V0": 378,
+        "Vnom": 370,
+        "high": 1.1,
+        "low": 0.8
+      },
+      "type": "microgrid.bus",
+      "version": 1
+    },
+    "car": {
+      "name": "Car",
+      "type": "ev.vehicle",
+      "version": 1
+    },
+    "currents": {
+      "name": "Currents d and q",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "foc": {
+      "name": "Field-oriented controller",
+      "type": "drive.foc",
+      "version": 1
+    },
+    "gear": {
+      "name": "Gear 9 : 1",
+      "params": { "b": 0.002 },
+      "type": "shaft.gear",
+      "version": 1
+    },
+    "inv": {
+      "name": "Inverter",
+      "type": "drive.inverter",
+      "version": 1
+    },
+    "motor": {
+      "name": "Permanent-magnet motor",
+      "params": { "J": 0.05 },
+      "type": "machine.pmsm",
+      "version": 1
+    },
+    "pedal": {
+      "name": "Pedal",
+      "params": {
+        "slope": 1000,
+        "time": 0.1,
+        "unit": "N·m"
+      },
+      "type": "control.ramp",
+      "version": 1
+    },
+    "speed": {
+      "name": "Speed of the car",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "top": {
+      "name": "Torque limit",
+      "params": { "lower": 0, "upper": 220 },
+      "type": "control.saturation",
+      "version": 1
+    },
+    "torque": {
+      "name": "Torque",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "use": {
+      "name": "Voltage used",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "id": "100 km/h",
+        "kind": "reach",
+        "limit": 27.8,
+        "signal": "car.v"
+      },
+      {
+        "id": "voltage",
+        "kind": "maximum",
+        "limit": 1.02,
+        "signal": "inv.use"
+      },
+      {
+        "id": "current",
+        "kind": "maximum",
+        "limit": 400,
+        "signal": "inv.i[2]"
+      },
+      { "id": "balance", "kind": "energy_balance" }
+    ]
+  },
+  "description": "The drivetrain in detail: battery, inverter, buried-magnet motor and field-oriented control. At about 10 m/s the voltage runs out; the controller then weakens the field with a negative d current, and torque falls while power stays.",
+  "experiment": {
+    "abstol": 1.0e-6,
+    "mode": "dynamic",
+    "outputInterval": 0.005,
+    "reltol": 1.0e-6,
+    "seed": 1,
+    "solver": "rodas5p",
+    "tStart": 0,
+    "tStop": 12
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "traction-motor",
+  "layout": {
+    "battery": { "x": 660, "y": 80 },
+    "bus": {
+      "w": 480,
+      "x": 340,
+      "y": 0
+    },
+    "car": { "x": 960, "y": 230 },
+    "currents": { "x": 700, "y": 400 },
+    "foc": { "x": 190, "y": 100 },
+    "gear": { "x": 800, "y": 230 },
+    "inv": {
+      "shown": ["use"],
+      "x": 400,
+      "y": 80
+    },
+    "motor": {
+      "shown": ["torque", "id", "iq"],
+      "x": 620,
+      "y": 230
+    },
+    "pedal": { "x": -60, "y": 120 },
+    "speed": { "x": 1130, "y": 240 },
+    "top": { "x": 60, "y": 120 },
+    "torque": { "x": 560, "y": 400 },
+    "use": { "x": 900, "y": 90 }
+  },
+  "name": "Full acceleration with a permanent-magnet motor",
+  "wires": {
+    "battery-bus--bus-bus": {
+      "from": { "block": "battery", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "bus-v--foc-vbus": {
+      "from": { "block": "bus", "port": "v" },
+      "to": { "block": "foc", "port": "vbus" }
+    },
+    "car-v--speed-u1": {
+      "from": { "block": "car", "port": "v" },
+      "to": { "block": "speed", "port": "u1" }
+    },
+    "foc-v--inv-v": {
+      "from": { "block": "foc", "port": "v" },
+      "to": { "block": "inv", "port": "v" }
+    },
+    "foc-wf--inv-wf": {
+      "from": { "block": "foc", "port": "wf" },
+      "to": { "block": "inv", "port": "wf" }
+    },
+    "gear-b--car-shaft": {
+      "from": { "block": "gear", "port": "b" },
+      "to": { "block": "car", "port": "shaft" }
+    },
+    "inv-ac--motor-ac": {
+      "from": { "block": "inv", "port": "ac" },
+      "to": { "block": "motor", "port": "ac" }
+    },
+    "inv-bus--bus-bus": {
+      "from": { "block": "inv", "port": "bus" },
+      "to": { "block": "bus", "port": "bus" }
+    },
+    "inv-i--foc-i": {
+      "from": { "block": "inv", "port": "i" },
+      "to": { "block": "foc", "port": "i" }
+    },
+    "inv-use--use-u1": {
+      "from": { "block": "inv", "port": "use" },
+      "to": { "block": "use", "port": "u1" }
+    },
+    "motor-id--currents-u1": {
+      "from": { "block": "motor", "port": "id" },
+      "to": { "block": "currents", "port": "u1" }
+    },
+    "motor-iq--currents-u2": {
+      "from": { "block": "motor", "port": "iq" },
+      "to": { "block": "currents", "port": "u2" }
+    },
+    "motor-shaft--gear-a": {
+      "from": { "block": "motor", "port": "shaft" },
+      "to": { "block": "gear", "port": "a" }
+    },
+    "motor-torque--torque-u1": {
+      "from": { "block": "motor", "port": "torque" },
+      "to": { "block": "torque", "port": "u1" }
+    },
+    "motor-w--foc-w": {
+      "from": { "block": "motor", "port": "w" },
+      "to": { "block": "foc", "port": "w" }
+    },
+    "pedal-y--top-u": {
+      "from": { "block": "pedal", "port": "y" },
+      "to": { "block": "top", "port": "u" }
+    },
+    "top-y--foc-torque": {
+      "from": { "block": "top", "port": "y" },
+      "to": { "block": "foc", "port": "torque" }
+    }
+  }
+}

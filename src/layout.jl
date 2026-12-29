@@ -13,6 +13,12 @@ function blocksize(m::Model, path, b::Block)
     dd.role === :bus && return Int(round(get(l, "w", 360))), 20
     dd.role in (:device, :ems) && return 160, max(80, 20 * (max(count(q -> q.dir === :in && q.kind === :signal, ps), no) + 2))
     s = dd.shape
+    if s in ("physical", "terminal")
+        n(dir, signal) = count(q -> q.dir === dir && (q.kind === :signal) == signal, ps)
+        hang = s == "terminal"
+        top, bottom = !hang && n(:in, false) > 0, !hang && n(:out, false) > 0
+        return max(hang ? 80 : 100, 20 * ((top ? n(:in, true) : 0) + 1), 20 * ((bottom ? n(:out, true) : 0) + 1)), max(hang ? 60 : 80, 20 * (max(top ? n(:in, false) : n(:in, true), bottom ? n(:out, false) : n(:out, true)) + 1))
+    end
     return s == "ground" ? (40, 30) : s == "element" ? (80, 40) : s == "sum" && ni <= 3 ? (40, 40) : s == "bar" ? (10, tall(60)) : s in ("gain", "scope", "terminator") ? (60, tall(60)) : s == "port" ? (70, 40) :
            s == "subsystem" ? (140, tall(80)) : s == "note" ? (Int(round(get(l, "w", 220))), 60) : (ni > 1 && no > 1 ? 160 : ni > 1 || no > 1 ? 130 : 80, tall(60))
 end

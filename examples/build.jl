@@ -244,4 +244,77 @@ put("microgrid/reversible-drive", let m = microgrid("Reversible drive", "The sha
         experiment!(m; tStop=6, outputInterval=0.005)
         m
     end)
+# ---------------------------------------------------------------- machines, drives and vehicles
+scope!(m, id, name, x, y, sigs...) = (add_block!(m, id, "control.scope"; name, n=length(sigs), at=(x, y)); foreach(((k, s),) -> connect!(m, s => "$id.u$k"), enumerate(sigs)))
+put("machines/wind-generator", let m = Model("Wind turbine with an induction generator")
+        m.description = "A small wind turbine drives an induction machine that is connected straight to the grid. The wind swings between 8 and 12 m/s. The machine turns slightly faster than the grid frequency and generates; capacitors supply part of the reactive power it needs."
+        add_block!(m, "wind", "control.sine"; name="Wind speed", amplitude=2.0, frequency=0.6, bias=10.0, unit="m/s", at=(0, 130)); add_block!(m, "rotor", "shaft.wind_turbine"; name="Wind turbine", R=1.9, J=6.0, w0=50.5, at=(140, 120)); show!(m, "rotor", "p")
+        add_block!(m, "gear", "shaft.gear"; name="Gear 1 : 3.12", ratio=1 / 3.12, b=0.05, at=(300, 120)); add_block!(m, "gen", "machine.induction"; name="Induction machine", J=0.03, b=0.002, at=(460, 120)); flip!(m, "gen"); show!(m, "gen", "p", "q")
+        add_block!(m, "caps", "ac.capacitor"; name="Capacitor bank", Q=2500.0, at=(600, 260)); add_block!(m, "load", "ac.load"; name="Local load", P=2000.0, at=(720, 260)); add_block!(m, "grid", "ac.grid"; name="Grid", at=(840, 120)); flip!(m, "grid")
+        add_block!(m, "sign", "control.gain"; name="Generator sign", K=-1.0, at=(620, 380)); add_block!(m, "signq", "control.gain"; name="Generator sign Q", K=-1.0, at=(620, 470)); scope!(m, "power", "Generated P and Q", 780, 420, "sign.y", "signq.y"); scope!(m, "mech", "Speed", 300, 420, "gen.w")
+        wire!(m, "wind.y" => "rotor.wind", "rotor.shaft" => "gear.a", "gear.b" => "gen.shaft", "gen.ac" => "grid.ac", "gen.ac" => "caps.ac", "gen.ac" => "load.ac", "gen.p" => "sign.u", "gen.q" => "signq.u")
+        experiment!(m; tStop=20, outputInterval=0.01, reltol=1e-7, abstol=1e-7)
+        demand!(m, (id="generates", kind="maximum", signal="gen.p", limit=0, from=1), (id="current", kind="magnitude", signal="gen.i", limit=12, from=1), (id="speed", kind="between", signal="gen.w", lower=157, upper=163), (id="balance", kind="energy_balance"))
+        m
+    end)
+put("machines/direct-start", let m = Model("Starting an induction motor on the grid")
+        m.description = "A 5.5 kW motor is switched straight onto the grid and accelerates a fan. The start takes several times the rated current, and the torque swings at 50 Hz while the flux builds up. Then compare a wound rotor with extra resistance."
+        add_block!(m, "grid", "ac.grid"; name="Grid", at=(0, 100)); add_block!(m, "motor", "machine.induction"; name="Induction motor", J=0.05, start="switched on", at=(200, 100)); show!(m, "motor", "torque", "i"); add_block!(m, "fan", "shaft.load"; name="Fan", T=30.0, wn=150.0, at=(400, 100))
+        scope!(m, "speed", "Speed", 160, 260, "motor.w"); scope!(m, "torque", "Torque", 270, 260, "motor.torque"); scope!(m, "current", "Current", 380, 260, "motor.i")
+        wire!(m, "grid.ac" => "motor.ac", "motor.shaft" => "fan.shaft"); experiment!(m; tStop=1, outputInterval=0.001)
+        demand!(m, (id="runs", kind="minimum", signal="motor.w", limit=145, from=0.6), (id="inrush", kind="maximum", signal="motor.i", limit=100), (id="steady", kind="maximum", signal="motor.i", limit=13, from=0.8), (id="balance", kind="energy_balance"))
+        m
+    end)
+put("machines/voltage-dip", let m = Model("A synchronous generator rides through a voltage dip")
+        m.description = "The grid voltage falls to 30 % for 150 ms. The sudden currents heat the windings of this small machine and brake it, so its load angle first falls back, then swings forward when the voltage returns. It stays in step. Try a longer dip, or a heavier rotor."
+        add_block!(m, "volt", "control.pulse"; name="Voltage", amplitude=-0.7, period=100.0, duty=0.0015, delay=1.0, at=(0, 30)); add_block!(m, "one", "control.constant"; name="Rated", value=1.0, at=(0, 120)); add_block!(m, "level", "control.sum"; name="Level", signs="++", at=(140, 70)); add_block!(m, "grid", "ac.grid"; name="Grid", at=(240, 50))
+        add_block!(m, "gen", "machine.synchronous"; name="Synchronous generator", J=1.2, delta0=22.0, at=(440, 50)); show!(m, "gen", "delta", "p"); add_block!(m, "engine", "shaft.torque"; name="Engine", at=(640, 50)); flip!(m, "engine"); add_block!(m, "torque", "control.constant"; name="Engine torque", value=50.0, unit="N·m", at=(800, 60)); flip!(m, "torque")
+        add_block!(m, "e", "control.constant"; name="Excitation", value=1.3, unit="pu", at=(340, -60))
+        scope!(m, "angle", "Load angle", 440, 230, "gen.delta"); scope!(m, "power", "Power", 550, 230, "gen.p"); scope!(m, "speed", "Speed", 660, 230, "gen.w")
+        wire!(m, "volt.y" => "level.u1", "one.y" => "level.u2", "level.y" => "grid.level", "grid.ac" => "gen.ac", "gen.shaft" => "engine.shaft", "torque.y" => "engine.tau", "e.y" => "gen.e"); experiment!(m; tStop=6, outputInterval=0.002)
+        demand!(m, (id="in step", kind="magnitude", signal="gen.delta", limit=2.5), (id="settles", kind="variation", signal="gen.delta", limit=0.05, from=5), (id="balance", kind="energy_balance"))
+        m
+    end)
+put("machines/speed-control", let m = Model("Speed control of an induction motor")
+        m.description = "An inverter with field-oriented control turns an induction motor into a servo: a PI controller asks for torque, and the current loops deliver it within milliseconds. A load comes on at 1 s."
+        add_block!(m, "bus", "microgrid.bus"; name="DC bus", C=0.005, V0=600.0, Vnom=600.0, Vmin=400.0, Vmax=750.0, at=(420, 0)); wide!(m, "bus", 480); add_block!(m, "supply", "ev.battery"; name="DC supply", ocv=[600.0, 601.0], energy=20.0, R=0.1, at=(740, 100))
+        add_block!(m, "ref", "control.step"; name="Speed wanted", time=0.2, initial=0.0, final=140.0, unit="rad/s", at=(-80, 150)); add_block!(m, "pi", "control.pid"; name="Speed controller", Kp=3.0, Ki=30.0, lower=-60.0, upper=60.0, at=(60, 140)); add_block!(m, "foc", "drive.induction_foc"; name="Induction motor controller", Imax=30.0, at=(240, 120))
+        add_block!(m, "inv", "drive.inverter"; name="Inverter", at=(440, 100)); add_block!(m, "motor", "machine.induction"; name="Induction motor", J=0.05, start="switched on", at=(680, 230)); show!(m, "motor", "torque"); add_block!(m, "load", "shaft.torque"; name="Load", at=(860, 230)); flip!(m, "load"); add_block!(m, "tau", "control.step"; name="Load torque", time=1.0, final=-30.0, unit="N·m", at=(1020, 240)); flip!(m, "tau")
+        scope!(m, "speed", "Speed", 700, 400, "motor.w", "ref.y"); scope!(m, "torque", "Torque", 820, 400, "motor.torque", "pi.u")
+        wire!(m, "ref.y" => "pi.r", "pi.u" => "foc.torque", "foc.v" => "inv.v", "foc.wf" => "inv.wf", "inv.i" => "foc.i", "bus.v" => "foc.vbus", "motor.w" => "pi.y", "motor.w" => "foc.w", "inv.bus" => "bus.bus", "supply.bus" => "bus.bus", "inv.ac" => "motor.ac", "motor.shaft" => "load.shaft", "tau.y" => "load.tau")
+        experiment!(m; tStop=2, outputInterval=0.001)
+        demand!(m, (id="settles", kind="settling", signal="motor.w", target=140, tolerance=2, limit=0.95, to=1), (id="load", kind="minimum", signal="motor.w", limit=130, from=1), (id="balance", kind="energy_balance"))
+        m
+    end)
+put("vehicle/electric-car", let m = Model("Electric car on the urban cycle")
+        m.description = "A 1600 kg car follows the European urban cycle. Braking energy goes back to the battery as far as the motor allows; the friction brakes do the rest. Set the driver's largest braking torque of the motor to 0 to see what recovery is worth."
+        add_block!(m, "bus", "microgrid.bus"; name="High-voltage bus", C=0.005, V0=378.0, Vnom=370.0, low=0.8, high=1.1, at=(280, 0)); wide!(m, "bus", 560)
+        add_block!(m, "cycle", "ev.cycle"; name="Drive cycle", at=(-60, 110)); add_block!(m, "driver", "ev.driver"; name="Driver", at=(80, 110)); add_block!(m, "motor", "drive.motor"; name="Motor and inverter", at=(300, 100)); add_block!(m, "gear", "shaft.gear"; name="Gear 9 : 1", b=0.002, at=(520, 90)); add_block!(m, "car", "ev.vehicle"; name="Car", at=(700, 90))
+        add_block!(m, "battery", "ev.battery"; name="Battery", at=(520, -180)); flip!(m, "battery"); add_block!(m, "aux", "microgrid.load"; name="Lights and electronics", profile=prof([0], [300]), Vlow=200.0, at=(300, -180)); flip!(m, "aux")
+        scope!(m, "speed", "Speed", 900, 80, "cycle.v", "car.v"); scope!(m, "power", "Battery level", 340, -300, "battery.soc")
+        wire!(m, "cycle.v" => "driver.vref", "driver.torque" => "motor.torque", "driver.brake" => "car.brake", "motor.bus" => "bus.bus", "battery.bus" => "bus.bus", "aux.bus" => "bus.bus", "motor.shaft" => "gear.a", "gear.b" => "car.shaft", "car.v" => "driver.v")
+        experiment!(m; tStop=195, outputInterval=0.1, solver="rodas5p", reltol=1e-6, abstol=1e-6)
+        demand!(m, (id="follows", kind="magnitude", signal="cycle.v - car.v", limit=0.5), (id="energy", kind="maximum", signal="battery.used", limit=500000), (id="bus", kind="between", signal="bus.v", lower=340, upper=400), (id="balance", kind="energy_balance"))
+        m
+    end)
+put("vehicle/traction-motor", let m = Model("Full acceleration with a permanent-magnet motor")
+        m.description = "The drivetrain in detail: battery, inverter, buried-magnet motor and field-oriented control. At about 10 m/s the voltage runs out; the controller then weakens the field with a negative d current, and torque falls while power stays."
+        add_block!(m, "bus", "microgrid.bus"; name="High-voltage bus", C=0.002, V0=378.0, Vnom=370.0, low=0.8, high=1.1, at=(340, 0)); wide!(m, "bus", 480); add_block!(m, "battery", "ev.battery"; name="Battery", at=(660, 80))
+        add_block!(m, "pedal", "control.ramp"; name="Pedal", slope=1000.0, time=0.1, unit="N·m", at=(-60, 120)); add_block!(m, "top", "control.saturation"; name="Torque limit", lower=0.0, upper=220.0, at=(60, 120)); add_block!(m, "foc", "drive.foc"; name="Field-oriented controller", at=(190, 100)); add_block!(m, "inv", "drive.inverter"; name="Inverter", at=(400, 80)); show!(m, "inv", "use")
+        add_block!(m, "motor", "machine.pmsm"; name="Permanent-magnet motor", J=0.05, at=(620, 230)); show!(m, "motor", "torque", "id", "iq"); add_block!(m, "gear", "shaft.gear"; name="Gear 9 : 1", b=0.002, at=(800, 230)); add_block!(m, "car", "ev.vehicle"; name="Car", at=(960, 230))
+        scope!(m, "torque", "Torque", 560, 400, "motor.torque"); scope!(m, "currents", "Currents d and q", 700, 400, "motor.id", "motor.iq"); scope!(m, "speed", "Speed of the car", 1130, 240, "car.v"); scope!(m, "use", "Voltage used", 900, 90, "inv.use")
+        wire!(m, "pedal.y" => "top.u", "top.y" => "foc.torque", "foc.v" => "inv.v", "foc.wf" => "inv.wf", "inv.i" => "foc.i", "bus.v" => "foc.vbus", "motor.w" => "foc.w", "inv.bus" => "bus.bus", "battery.bus" => "bus.bus", "inv.ac" => "motor.ac", "motor.shaft" => "gear.a", "gear.b" => "car.shaft")
+        experiment!(m; tStop=12, outputInterval=0.005, solver="rodas5p", reltol=1e-6, abstol=1e-6)
+        demand!(m, (id="100 km/h", kind="reach", signal="car.v", limit=27.8), (id="voltage", kind="maximum", signal="inv.use", limit=1.02), (id="current", kind="maximum", signal="inv.i[2]", limit=400), (id="balance", kind="energy_balance"))
+        m
+    end)
+put("vehicle/charge-and-return", let m = Model("Charging a car and feeding back")
+        m.description = "A bidirectional charger takes 11 kW from the three-phase grid. At 60 s it turns round and supplies the house with 5 kW from the car's battery."
+        add_block!(m, "grid", "ac.grid"; name="Grid", at=(0, 160)); add_block!(m, "house", "ac.load"; name="House", P=5000.0, at=(150, 290)); add_block!(m, "charger", "ac.converter"; name="Charger", S=11e3 / 0.95, at=(280, 160)); flip!(m, "charger"); add_block!(m, "bus", "microgrid.bus"; name="Car", C=0.005, V0=363.0, Vnom=370.0, low=0.8, high=1.1, at=(260, 300)); wide!(m, "bus", 480)
+        add_block!(m, "battery", "ev.battery"; name="Battery", soc0=0.5, at=(560, 160)); flip!(m, "battery"); add_block!(m, "plan", "control.step"; name="Power into the car", time=60.0, initial=10500.0, final=-5000.0, unit="W", at=(300, 40)); scope!(m, "power", "Grid power", 0, 0, "grid.p"); scope!(m, "level", "Battery level", 480, 40, "battery.soc")
+        show!(m, "grid", "p")
+        wire!(m, "grid.ac" => "charger.ac", "grid.ac" => "house.ac", "charger.bus" => "bus.bus", "battery.bus" => "bus.bus", "plan.y" => "charger.pref"); experiment!(m; tStop=120, outputInterval=0.05, solver="rodas5p", reltol=1e-6, abstol=1e-6)
+        demand!(m, (id="connection", kind="magnitude", signal="grid.p", limit=17000), (id="supplies itself", kind="magnitude", signal="grid.p", limit=300, from=61), (id="balance", kind="energy_balance"))
+        m
+    end)
 println(length(DONE), " example files written")

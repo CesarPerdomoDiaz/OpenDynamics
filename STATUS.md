@@ -1,6 +1,6 @@
 # Status
 
-Version 0.2.0, 27 December 2026. Every measured value is in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
+Version 0.2.0, 29 December 2026. Every measured value is in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
 
 | Last run | Result | Revision |
 |---|---|---|
@@ -8,7 +8,7 @@ Version 0.2.0, 27 December 2026. Every measured value is in [docs/ACCEPTANCE.md]
 | Editor unit tests, browser tests, agent client | 22, 19 and 9 pass | 197392f |
 | Offline package, built and tested | 20 of 20 checks pass, 442 MB to download | c04517d |
 
-Later commits change documents and the package test only.
+**The package is older than the program:** it has no machines, drives or vehicles and the previous editor layout. Build it again before giving it to anyone.
 
 ## What works
 
@@ -18,7 +18,7 @@ Later commits change documents and the package test only.
 | Check | 20 kinds of demand, with numerical uncertainty, variations, worst case, and a test of the checks themselves |
 | Explore | Sweeps over one or two values, the permitted range of a value, a search for values that pass every check, and fitting to measured data |
 | Agents | MCP server and JSON command line. An invited agent proposes changes to the open diagram, and the person decides |
-| Toolboxes | 80 blocks for control, electrical circuits and DC microgrids. 20 examples and 3 labs with keys |
+| Toolboxes | 107 blocks for control, circuits, electrical machines, three-phase networks, drives, vehicles and DC microgrids. 27 examples and 3 labs with keys |
 
 ## Run it
 
@@ -65,7 +65,9 @@ After changing a block, run `julia --project=bridge bridge/catalog.jl` and `npm 
 - **Fitting** has been tested on synthetic data only. Its intervals assume a right model and noise that is independent from one reading to the next. It does not work in dispatch mode.
 - **Checks** cover the numerical solution, not the choice of equations. `stable` is a local statement about small disturbances. Margins need a continuous model.
 - **Dynamic microgrid runs** take about 250 solver steps per simulated second. The implicit solver needs fewer steps but not less time. Use dispatch mode for long horizons.
-- **Models:** averaged converters, no three-phase networks, no index reduction, no code generation, no import of Simulink or FMI models. Continuous delays are approximations.
+- **Models:** averaged converters, no code generation, no import of Simulink or FMI models. Continuous delays are approximations.
+- **Machines and networks:** balanced three-phase only. No saturation, iron loss, temperature, harmonics or single-phase faults. The default data are plausible values, not those of a product. The control methods are standard and have not been tried on hardware.
+- **Vehicles:** straight-line motion without wheel slip. The drive cycles are written from the published corner points without the pauses for changing gear; their lengths agree with the published ones within 0.05 km.
 - **Large circuits** compile slowly: see the scaling table in the [benchmarks](benchmarks/README.md).
 - **Licences:** one small dependency, PureKLU, is LGPL. Its source is in the package. `THIRD-PARTY.md` lists everything.
 

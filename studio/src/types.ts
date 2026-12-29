@@ -8,7 +8,7 @@ export interface Doc extends Graph {
   format: string; formatVersion: number; id: string; name: string; description: string
   layout: Record<string, Place>; experiment: Record<string, Json>; [k: string]: unknown
 }
-export type Kind = 'signal' | 'power' | 'electrical'
+export type Kind = 'signal' | 'power' | 'electrical' | 'shaft' | 'ac'
 export interface PortDef { name: string; label: string; kind: Kind; width: number; unit: string; probe: boolean; optional: boolean; doc: string }
 export interface Terminals { inputs: PortDef[]; outputs: PortDef[] }
 export interface ParamDef {

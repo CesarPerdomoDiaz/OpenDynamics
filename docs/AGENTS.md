@@ -30,7 +30,7 @@ A complete first model, built with one call of edit_model:
 
 Then verify {"model": "loop"}.
 
-In a terminal the same call is `opendynamics call edit_model file.json`, or `-` instead of the file name to read it from standard input. The topic "shell" lists shorter commands. Other topics: "data" for measured data and profiles, "energy" for storage and dispatch over hours or days, "checks" for every kind of check.
+In a terminal the same call is `opendynamics call edit_model file.json`, or `-` instead of the file name to read it from standard input. The topic "shell" lists shorter commands. Other topics: "data" for measured data and profiles, "energy" for storage and dispatch over hours or days, "machines" for motors, three-phase networks and vehicles, "checks" for every kind of check.
 
 Rules that save time
 - Signals and parameters are written block.port and block.parameter. Inside a subsystem: sub/block.port.
@@ -166,6 +166,27 @@ A house with PV, battery and grid, complete:
 - Generators and loads give power in W at the bus. Storage keeps to its capacity, its lowest and highest state of charge, its efficiencies and its power rating. Only the response time and the taper near a limit are left out.
 - Compare designs at equal stored energy at the end, or state the difference.
 
+# Machines, three-phase networks and vehicles
+
+Terminals of the kind shaft or ac have no direction: connect any two of the same kind, and as many as you like.
+
+- Shafts: parts joined by a wire turn together and their inertias add up. shaft.gear joins two shafts of different speed. Something on the shaft needs an inertia. Give an initial speed at one part only.
+- Three-phase: every network needs an ac.grid or a drive.inverter. At the end of an ac.line or ac.transformer the voltage must be held by an ac.capacitor or a resistive ac.load.
+- Signs: a machine counts power and current into itself. Positive torque accelerates. A generator therefore shows a negative p and turns faster than its field (induction) or runs ahead of it (synchronous).
+- A machine on an inverter: connect inv.i to foc.i, motor.w to foc.w, bus.v to foc.vbus, foc.v to inv.v and foc.wf to inv.wf, and the torque wanted to foc.torque. Give foc the data of the machine.
+- Minutes of driving: use drive.motor instead of inverter, machine and controller, ev.battery on a microgrid.bus of about 5 mF, and the solver rodas5p.
+
+A motor started on the grid, complete:
+
+{"model": "start", "create": true, "edits": [
+  {"op": "add_block", "id": "grid", "type": "ac.grid"},
+  {"op": "add_block", "id": "motor", "type": "machine.induction", "params": {"start": "switched on"}},
+  {"op": "add_block", "id": "fan", "type": "shaft.load", "params": {"T": 30}},
+  {"op": "connect", "from": "grid.ac", "to": "motor.ac"},
+  {"op": "connect", "from": "motor.shaft", "to": "fan.shaft"},
+  {"op": "settings", "set": {"tStop": 1, "outputInterval": 0.001}}
+]}
+
 # In a terminal
 
 A model is named with or without its ending: `loop` means loop.od.json in the current folder.
@@ -200,36 +221,42 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - acceleration: m/s²
 - angle: deg, rad
 - angular velocity: deg/s, rad/s, rpm
+- apparent power: MVA, VA, kVA
+- area: m²
 - back-EMF constant: V·s/rad
 - capacitance: F, mF, nF, µF
 - charge: Ah, C
 - current: A, kA, mA
+- density: kg/m³
 - droop: W/V, kW/V
 - energy: J, MJ, MWh, Wh, kJ, kWh
 - energy price: 1/kWh
+- flux linkage: Wb
 - force: N
 - frequency: Hz, kHz
 - inductance: H, mH, µH
 - inertia: kg·m²
 - irradiance: W/m², kW/m²
-- length: m
+- length: km, m
 - linear friction: N·s/m
 - mass: kg
 - power: MW, W, kW, mW
 - rate: 1/s
+- reactive power: Mvar, kvar, var
 - resistance: MΩ, kΩ, mΩ, Ω
 - temperature: °C
 - temperature coefficient: 1/K
 - time: d, h, min, ms, s, us
 - torque: N·m
 - torque constant: N·m/A
-- velocity: m/s
+- torsional stiffness: N·m/rad
+- velocity: km/h, m/s
 - viscous friction: N·m·s/rad
 - voltage: V, kV, mV
 
 # What this does not do
 
-- Converters are averaged; there is no switching ripple. No three-phase networks, no code generation, no import of Simulink files.
+- Converters are averaged; there is no switching ripple. Three-phase networks are balanced and described in rotating coordinates, so there are no single-phase faults or harmonics; machines have no saturation or iron loss. No code generation, no import of Simulink files.
 - Checks show that the stated equations meet the stated demands. They do not show that the equations describe a real machine.
 - phase_margin and gain_margin need a continuous model. stable also works for sampled models.
 - The energy-dispatch level has no dynamics: do not judge voltages or currents with it.
@@ -266,6 +293,12 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - control.scope: Scope. Plots its inputs in the scope panel
 - control.terminator: Terminator. Marks an output as deliberately unused.
 
+**Drives**
+- drive.foc: Field-Oriented Controller. Makes a permanent-magnet or reluctance machine follow a torque with the least current
+- drive.induction_foc: Induction Motor Controller. Indirect field-oriented control: makes an induction machine follow a torque through an inverter
+- drive.inverter: Inverter. A three-phase inverter between a DC bus and one machine or load, averaged over the switching period
+- drive.motor: Electric Drive (system level). Motor, inverter and torque control as one block, for studies over minutes and hours
+
 **Electrical**
 - electrical.ammeter: Current Sensor. Measures the current through it without a voltage drop
 - electrical.capacitor: Capacitor. Linear capacitor
@@ -281,6 +314,14 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - control.logic: Logic. Combines conditions
 - control.minmax: Minimum or Maximum. The smallest or largest of its inputs.
 - control.switch: Switch. Passes input a while the condition is at or above the threshold, else input b
+
+**Machines**
+- machine.dc: DC Machine. A commutator machine on a shaft with magnets or a field winding
+- machine.induction: Induction Machine. A squirrel-cage asynchronous machine, the most common industrial motor and the generator of simple wind turbines
+- machine.pmsm: Permanent-Magnet Machine. A synchronous machine with magnets in the rotor, as in most electric cars
+- machine.reluctance: Synchronous Reluctance Machine. A synchronous machine without magnets or rotor windings
+- machine.synchronous: Synchronous Machine. A machine with a field winding and dampers, as in power stations and ship generators
+- machine.wound_rotor: Wound-Rotor Machine. An asynchronous machine with slip rings
 
 **Math**
 - control.convert: Unit Conversion. Converts between units of the same quantity.
@@ -322,6 +363,15 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - microgrid.pv: PV Generator. Injects an available-power profile
 - microgrid.pv_array: PV Array. A photovoltaic array at its maximum power point, computed from sunlight and air temperature with a single-diode model fitted to the module's data sheet
 
+**Rotation**
+- shaft.flexible: Flexible Shaft. A spring and damper between two shafts, for torsional vibration
+- shaft.gear: Gear. A rigid gear without play
+- shaft.inertia: Inertia. A rotating mass such as a flywheel or a rotor
+- shaft.load: Mechanical Load. A torque that opposes rotation: constant like a hoist, proportional to speed, or growing with its square like a fan or pump.
+- shaft.sensor: Speed Sensor. Reads the speed of a shaft without loading it.
+- shaft.torque: Torque Source. Puts a torque given by a signal on the shaft
+- shaft.wind_turbine: Wind Turbine. A rotor in the wind
+
 **Sources**
 - control.clock: Time. The simulation time.
 - control.constant: Constant. A constant value or vector.
@@ -345,3 +395,17 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - core.note: Note. Text on the diagram.
 - core.outport: Output Port. A terminal on the right of the enclosing subsystem.
 - core.subsystem: Subsystem. Groups blocks
+
+**Three-Phase**
+- ac.capacitor: Capacitor Bank. Capacitors that supply reactive power, for example to an induction machine
+- ac.converter: Grid Converter. Joins a DC bus to a three-phase grid
+- ac.grid: Three-Phase Grid. A stiff public grid: balanced voltages of fixed size and frequency
+- ac.line: Three-Phase Line. Resistance and inductance in series, per phase: a cable, a filter or the impedance of a weak grid
+- ac.load: Three-Phase Load. A balanced load given by the power it takes at rated voltage: a resistance, a resistance with an inductance, or a load that takes the same power whatever the voltage.
+- ac.transformer: Transformer. A three-phase transformer with its short-circuit impedance
+
+**Vehicle**
+- ev.battery: Traction Battery. A battery pack connected directly to the DC bus, as in an electric car: the bus follows the battery voltage
+- ev.cycle: Drive Cycle. A speed to follow: the European urban cycle (195 s), the extra-urban one (400 s), or four urban and one extra-urban (1180 s)
+- ev.driver: Driver. Follows a speed with the motor and the brakes
+- ev.vehicle: Vehicle Body. A road vehicle moving straight ahead on its driven axle: air drag, rolling resistance, slope and friction brakes

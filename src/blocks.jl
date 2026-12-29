@@ -26,7 +26,7 @@ recorded and can be exposed on the canvas, `hidden` inputs are wired by the comp
 Base.@kwdef struct Port
     name::Symbol
     label::String = String(name)
-    kind::Symbol = :signal        # :signal :power :electrical
+    kind::Symbol = :signal        # :signal :power :electrical :shaft :ac
     width::Int = 1
     unit::String = ""
     probe::Bool = false

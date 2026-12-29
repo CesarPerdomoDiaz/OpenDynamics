@@ -53,6 +53,20 @@ export function shapeOf(shape: string, role: string, term: Terminals | undefined
     outputs.filter((q) => q.kind === 'signal').forEach((q, i) => put(q, 'out', 'bottom', 40 + 20 * i, h))
     return { w, h, spots }
   }
+  if (shape === 'physical' || shape === 'terminal') {
+    // Shafts and three-phase terminals sit left and right (or, for something that hangs on a node, on top). Signals
+    // take the sides that are left over, and otherwise go in at the top and out at the bottom.
+    const [ai, bi] = [inputs.filter((p) => p.kind !== 'signal'), inputs.filter((p) => p.kind === 'signal')], [ao, bo] = [outputs.filter((p) => p.kind !== 'signal'), outputs.filter((p) => p.kind === 'signal')]
+    const hang = shape === 'terminal', top = !hang && ai.length > 0, bottom = !hang && ao.length > 0
+    w = Math.max(hang ? 80 : 100, 20 * ((top ? bi.length : 0) + 1), 20 * ((bottom ? bo.length : 0) + 1))
+    h = Math.max(hang ? 60 : 80, 20 * (Math.max(top ? ai.length : bi.length, bottom ? ao.length : bo.length) + 1))
+    const row = (ports: PortDef[], dir: 'in' | 'out', side: Side, y: number) => ports.forEach((p, i) => put(p, dir, side, Math.round((w - 20 * (ports.length - 1)) / 20) * 10 + 20 * i, y))
+    if (hang) row(ai, 'in', flip ? 'bottom' : 'top', flip ? h : 0); else column(ai, 'in', w, h)
+    top ? row(bi, 'in', 'top', 0) : column(bi, 'in', w, h)
+    if (!hang) column(ao, 'out', w, h)
+    bottom ? row(bo, 'out', 'bottom', h) : column(bo, 'out', w, h)
+    return { w, h, spots }
+  }
   if (shape === 'sum' && inputs.length <= 3) {
     w = h = 40
     const sides: [Side, number, number][] = inputs.length === 3 ? [['left', 0, 20], ['top', 20, 0], ['bottom', 20, 40]] : [['left', 0, 20], ['bottom', 20, 40]]
@@ -265,7 +279,7 @@ export function routeAll(g: Graph, doc: Doc, path: string, shapes: Record<string
       if (hits(pts, boxes)) pts = detour(A, B, boxes, used, key) ?? pts
       used.push(...segments(pts, key))
     }
-    if (kind === 'signal') bySource.set(key, [...(bySource.get(key) ?? []), res.length])
+    if (kind !== 'power') bySource.set(key, [...(bySource.get(key) ?? []), res.length])
     res.push({ id, pts, dots: [], kind, broken: !pa || !pb })
   }
   for (const group of bySource.values()) for (let i = 0; i < group.length; i++) for (let j = i + 1; j < group.length; j++) {

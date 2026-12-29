@@ -99,7 +99,7 @@ export function connectionProblem(g: Graph, term: Record<string, Terminals>, pat
   return null
 }
 const same = (w: Wire, a: End, b: End) => w.from.block === a.block && w.from.port === a.port && w.to.block === b.block && w.to.port === b.port
-export const kindName = (k: Kind) => (k === 'signal' ? 'signal' : k === 'power' ? 'power branch' : 'circuit pin')
+export const kindName = (k: Kind) => ({ signal: 'signal', power: 'power branch', electrical: 'circuit pin', shaft: 'shaft', ac: 'three-phase terminal' })[k] ?? k
 
 /** Connect two terminals. A signal input accepts one driver, so a new wire replaces the old one. */
 export function connect(doc: Doc, path: string, term: Record<string, Terminals>, a: End, b: End): Doc {

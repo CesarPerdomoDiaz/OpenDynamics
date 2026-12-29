@@ -20,6 +20,8 @@ const UNIT_TABLE = Dict{String,Tuple{String,Float64}}(
     "N·m" => ("torque", 1.0), "N" => ("force", 1.0), "kg" => ("mass", 1.0), "kg·m²" => ("inertia", 1.0),
     "N·m·s/rad" => ("viscous friction", 1.0), "V·s/rad" => ("back-EMF constant", 1.0), "N·m/A" => ("torque constant", 1.0),
     "m" => ("length", 1.0), "m/s" => ("velocity", 1.0), "m/s²" => ("acceleration", 1.0),
+    "km" => ("length", 1e3), "km/h" => ("velocity", 1 / 3.6), "var" => ("reactive power", 1.0), "kvar" => ("reactive power", 1e3), "Mvar" => ("reactive power", 1e6), "VA" => ("apparent power", 1.0), "kVA" => ("apparent power", 1e3), "MVA" => ("apparent power", 1e6),
+    "m²" => ("area", 1.0), "kg/m³" => ("density", 1.0), "Wb" => ("flux linkage", 1.0), "N·m/rad" => ("torsional stiffness", 1.0),
     "N·s/m" => ("linear friction", 1.0), "W/m²" => ("irradiance", 1.0), "kW/m²" => ("irradiance", 1e3), "°C" => ("temperature", 1.0), "1/K" => ("temperature coefficient", 1.0),
     "W/V" => ("droop", 1.0), "kW/V" => ("droop", 1e3), "1/kWh" => ("energy price", 1.0), "1/s" => ("rate", 1.0))
 

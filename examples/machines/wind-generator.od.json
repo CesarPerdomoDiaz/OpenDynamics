@@ -1,0 +1,191 @@
+{
+  "blocks": {
+    "caps": {
+      "name": "Capacitor bank",
+      "params": { "Q": 2500 },
+      "type": "ac.capacitor",
+      "version": 1
+    },
+    "gear": {
+      "name": "Gear 1 : 3.12",
+      "params": { "b": 0.05, "ratio": 0.3205128205128205 },
+      "type": "shaft.gear",
+      "version": 1
+    },
+    "gen": {
+      "name": "Induction machine",
+      "params": { "J": 0.03, "b": 0.002 },
+      "type": "machine.induction",
+      "version": 1
+    },
+    "grid": {
+      "name": "Grid",
+      "type": "ac.grid",
+      "version": 1
+    },
+    "load": {
+      "name": "Local load",
+      "params": { "P": 2000 },
+      "type": "ac.load",
+      "version": 1
+    },
+    "mech": {
+      "name": "Speed",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "power": {
+      "name": "Generated P and Q",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "rotor": {
+      "name": "Wind turbine",
+      "params": {
+        "J": 6,
+        "R": 1.9,
+        "w0": 50.5
+      },
+      "type": "shaft.wind_turbine",
+      "version": 1
+    },
+    "sign": {
+      "name": "Generator sign",
+      "params": { "K": -1 },
+      "type": "control.gain",
+      "version": 1
+    },
+    "signq": {
+      "name": "Generator sign Q",
+      "params": { "K": -1 },
+      "type": "control.gain",
+      "version": 1
+    },
+    "wind": {
+      "name": "Wind speed",
+      "params": {
+        "amplitude": 2,
+        "bias": 10,
+        "frequency": 0.6,
+        "unit": "m/s"
+      },
+      "type": "control.sine",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "from": 1,
+        "id": "generates",
+        "kind": "maximum",
+        "limit": 0,
+        "signal": "gen.p"
+      },
+      {
+        "from": 1,
+        "id": "current",
+        "kind": "magnitude",
+        "limit": 12,
+        "signal": "gen.i"
+      },
+      {
+        "id": "speed",
+        "kind": "between",
+        "lower": 157,
+        "signal": "gen.w",
+        "upper": 163
+      },
+      { "id": "balance", "kind": "energy_balance" }
+    ]
+  },
+  "description": "A small wind turbine drives an induction machine that is connected straight to the grid. The wind swings between 8 and 12 m/s. The machine turns slightly faster than the grid frequency and generates; capacitors supply part of the reactive power it needs.",
+  "experiment": {
+    "abstol": 1.0e-7,
+    "mode": "dynamic",
+    "outputInterval": 0.01,
+    "reltol": 1.0e-7,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 20
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "wind-generator",
+  "layout": {
+    "caps": { "x": 600, "y": 260 },
+    "gear": { "x": 300, "y": 120 },
+    "gen": {
+      "flip": true,
+      "shown": ["p", "q"],
+      "x": 460,
+      "y": 120
+    },
+    "grid": {
+      "flip": true,
+      "x": 840,
+      "y": 120
+    },
+    "load": { "x": 720, "y": 260 },
+    "mech": { "x": 300, "y": 420 },
+    "power": { "x": 780, "y": 420 },
+    "rotor": {
+      "shown": ["p"],
+      "x": 140,
+      "y": 120
+    },
+    "sign": { "x": 620, "y": 380 },
+    "signq": { "x": 620, "y": 470 },
+    "wind": { "x": 0, "y": 130 }
+  },
+  "name": "Wind turbine with an induction generator",
+  "wires": {
+    "gear-b--gen-shaft": {
+      "from": { "block": "gear", "port": "b" },
+      "to": { "block": "gen", "port": "shaft" }
+    },
+    "gen-ac--caps-ac": {
+      "from": { "block": "gen", "port": "ac" },
+      "to": { "block": "caps", "port": "ac" }
+    },
+    "gen-ac--grid-ac": {
+      "from": { "block": "gen", "port": "ac" },
+      "to": { "block": "grid", "port": "ac" }
+    },
+    "gen-ac--load-ac": {
+      "from": { "block": "gen", "port": "ac" },
+      "to": { "block": "load", "port": "ac" }
+    },
+    "gen-p--sign-u": {
+      "from": { "block": "gen", "port": "p" },
+      "to": { "block": "sign", "port": "u" }
+    },
+    "gen-q--signq-u": {
+      "from": { "block": "gen", "port": "q" },
+      "to": { "block": "signq", "port": "u" }
+    },
+    "gen-w--mech-u1": {
+      "from": { "block": "gen", "port": "w" },
+      "to": { "block": "mech", "port": "u1" }
+    },
+    "rotor-shaft--gear-a": {
+      "from": { "block": "rotor", "port": "shaft" },
+      "to": { "block": "gear", "port": "a" }
+    },
+    "sign-y--power-u1": {
+      "from": { "block": "sign", "port": "y" },
+      "to": { "block": "power", "port": "u1" }
+    },
+    "signq-y--power-u2": {
+      "from": { "block": "signq", "port": "y" },
+      "to": { "block": "power", "port": "u2" }
+    },
+    "wind-y--rotor-wind": {
+      "from": { "block": "wind", "port": "y" },
+      "to": { "block": "rotor", "port": "wind" }
+    }
+  }
+}

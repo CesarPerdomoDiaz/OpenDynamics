@@ -1,5 +1,673 @@
 [
   {
+    "category": "Three-Phase",
+    "doc": "Capacitors that supply reactive power, for example to an induction machine. At the end of a line they hold the voltage. Directly on a stiff grid their charging current after a voltage step is left out.",
+    "inputs": [
+      {
+        "doc": "Three-phase terminal, balanced",
+        "kind": "ac",
+        "label": "~",
+        "name": "ac",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "reactive power",
+        "name": "q",
+        "optional": false,
+        "probe": true,
+        "unit": "var",
+        "width": 1
+      },
+      {
+        "doc": "RMS value per phase",
+        "kind": "signal",
+        "label": "current",
+        "name": "i",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 5000,
+        "doc": "At rated voltage and frequency",
+        "group": "",
+        "kind": "real",
+        "label": "Reactive power supplied",
+        "max": null,
+        "min": 1.0e-6,
+        "name": "Q",
+        "options": [],
+        "unit": "var"
+      },
+      {
+        "default": 400,
+        "doc": "Between two phases, RMS",
+        "group": "",
+        "kind": "real",
+        "label": "Line voltage",
+        "max": null,
+        "min": 0.001,
+        "name": "V",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 50,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Frequency",
+        "max": null,
+        "min": 0.001,
+        "name": "f",
+        "options": [],
+        "unit": "Hz"
+      }
+    ],
+    "role": "block",
+    "shape": "terminal",
+    "symbol": "acbank",
+    "title": "Capacitor Bank",
+    "type": "ac.capacitor",
+    "version": 1
+  },
+  {
+    "category": "Three-Phase",
+    "doc": "Joins a DC bus to a three-phase grid. It follows an active and a reactive power reference with a current controller, in both directions, so it can be a rectifier, a solar inverter or a charger that feeds back.",
+    "inputs": [
+      {
+        "doc": "DC bus terminal",
+        "kind": "power",
+        "label": "",
+        "name": "bus",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "power into bus",
+        "name": "pref",
+        "optional": false,
+        "probe": false,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "Taken from the grid; negative supplies it.",
+        "kind": "signal",
+        "label": "reactive power",
+        "name": "qref",
+        "optional": true,
+        "probe": false,
+        "unit": "var",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Three-phase terminal, balanced",
+        "kind": "ac",
+        "label": "~",
+        "name": "ac",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Power injected into the bus; negative while absorbing.",
+        "kind": "signal",
+        "label": "bus power",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "power from grid",
+        "name": "pac",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "reactive power from grid",
+        "name": "q",
+        "optional": false,
+        "probe": true,
+        "unit": "var",
+        "width": 1
+      },
+      {
+        "doc": "RMS value per phase",
+        "kind": "signal",
+        "label": "current",
+        "name": "i",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "losses",
+        "name": "loss",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 20000,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Rated power",
+        "max": null,
+        "min": 0.001,
+        "name": "S",
+        "options": [],
+        "unit": "VA"
+      },
+      {
+        "default": 400,
+        "doc": "Sets the current limit together with the rated power.",
+        "group": "",
+        "kind": "real",
+        "label": "Rated line voltage",
+        "max": null,
+        "min": 0.001,
+        "name": "V",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 0.97,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Efficiency",
+        "max": 1,
+        "min": 0.01,
+        "name": "eta",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.002,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Current response time",
+        "max": null,
+        "min": 1.0e-6,
+        "name": "tau",
+        "options": [],
+        "unit": "s"
+      }
+    ],
+    "role": "device",
+    "shape": "device",
+    "symbol": "converter",
+    "title": "Grid Converter",
+    "type": "ac.converter",
+    "version": 1
+  },
+  {
+    "category": "Three-Phase",
+    "doc": "A stiff public grid: balanced voltages of fixed size and frequency. Join a Three-Phase Line to it for a weak grid. The optional input scales the voltage, for example to 0.5 during a sag.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "voltage factor",
+        "name": "level",
+        "optional": true,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Three-phase terminal, balanced",
+        "kind": "ac",
+        "label": "~",
+        "name": "ac",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "power delivered",
+        "name": "p",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "reactive power delivered",
+        "name": "q",
+        "optional": false,
+        "probe": true,
+        "unit": "var",
+        "width": 1
+      },
+      {
+        "doc": "RMS value per phase",
+        "kind": "signal",
+        "label": "current",
+        "name": "i",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 400,
+        "doc": "Between two phases, RMS",
+        "group": "",
+        "kind": "real",
+        "label": "Line voltage",
+        "max": null,
+        "min": 0.001,
+        "name": "V",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 50,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Frequency",
+        "max": null,
+        "min": 0.001,
+        "name": "f",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Phase angle",
+        "max": null,
+        "min": null,
+        "name": "angle",
+        "options": [],
+        "unit": "deg"
+      }
+    ],
+    "role": "block",
+    "shape": "physical",
+    "symbol": "acgrid",
+    "title": "Three-Phase Grid",
+    "type": "ac.grid",
+    "version": 1
+  },
+  {
+    "category": "Three-Phase",
+    "doc": "Resistance and inductance in series, per phase: a cable, a filter or the impedance of a weak grid. A capacitor bank or a resistive load has to hold the voltage at its far end.",
+    "inputs": [
+      {
+        "doc": "Three-phase terminal, balanced",
+        "kind": "ac",
+        "label": "~",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Three-phase terminal, balanced",
+        "kind": "ac",
+        "label": "~",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "RMS value per phase",
+        "kind": "signal",
+        "label": "current",
+        "name": "i",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "losses",
+        "name": "loss",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.1,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "R",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.001,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Inductance",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "L",
+        "options": [],
+        "unit": "H"
+      }
+    ],
+    "role": "block",
+    "shape": "physical",
+    "symbol": "line",
+    "title": "Three-Phase Line",
+    "type": "ac.line",
+    "version": 1
+  },
+  {
+    "category": "Three-Phase",
+    "doc": "A balanced load given by the power it takes at rated voltage: a resistance, a resistance with an inductance, or a load that takes the same power whatever the voltage.",
+    "inputs": [
+      {
+        "doc": "Three-phase terminal, balanced",
+        "kind": "ac",
+        "label": "~",
+        "name": "ac",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "active power",
+        "name": "p",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "reactive power",
+        "name": "q",
+        "optional": false,
+        "probe": true,
+        "unit": "var",
+        "width": 1
+      },
+      {
+        "doc": "RMS value per phase",
+        "kind": "signal",
+        "label": "current",
+        "name": "i",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": "resistive",
+        "doc": "",
+        "group": "",
+        "kind": "enum",
+        "label": "Behaviour",
+        "max": null,
+        "min": null,
+        "name": "kind",
+        "options": ["resistive", "inductive", "power"],
+        "unit": ""
+      },
+      {
+        "default": 10000,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Active power",
+        "max": null,
+        "min": 0,
+        "name": "P",
+        "options": [],
+        "unit": "W"
+      },
+      {
+        "default": 3000,
+        "doc": "Not used by a resistive load.",
+        "group": "",
+        "kind": "real",
+        "label": "Reactive power",
+        "max": null,
+        "min": null,
+        "name": "Q",
+        "options": [],
+        "unit": "var"
+      },
+      {
+        "default": 400,
+        "doc": "Between two phases, RMS",
+        "group": "",
+        "kind": "real",
+        "label": "Line voltage",
+        "max": null,
+        "min": 0.001,
+        "name": "V",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 50,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Frequency",
+        "max": null,
+        "min": 0.001,
+        "name": "f",
+        "options": [],
+        "unit": "Hz"
+      }
+    ],
+    "role": "block",
+    "shape": "terminal",
+    "symbol": "acload",
+    "title": "Three-Phase Load",
+    "type": "ac.load",
+    "version": 1
+  },
+  {
+    "category": "Three-Phase",
+    "doc": "A three-phase transformer with its short-circuit impedance. The magnetising current and the phase shift of a delta winding are left out. The voltage at the far side needs a capacitor bank or a resistive load.",
+    "inputs": [
+      {
+        "doc": "Three-phase terminal, balanced",
+        "kind": "ac",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Three-phase terminal, balanced",
+        "kind": "ac",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "RMS value per phase",
+        "kind": "signal",
+        "label": "current",
+        "name": "i",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "losses",
+        "name": "loss",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 100000,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Rated power",
+        "max": null,
+        "min": 0.001,
+        "name": "S",
+        "options": [],
+        "unit": "VA"
+      },
+      {
+        "default": 20000,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Line voltage at a",
+        "max": null,
+        "min": 0.001,
+        "name": "V1",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 400,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Line voltage at b",
+        "max": null,
+        "min": 0.001,
+        "name": "V2",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 0.04,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Short-circuit voltage",
+        "max": 1,
+        "min": 1.0e-6,
+        "name": "uk",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0.01,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Resistive part of it",
+        "max": 1,
+        "min": 0,
+        "name": "ur",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 50,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Frequency",
+        "max": null,
+        "min": 0.001,
+        "name": "f",
+        "options": [],
+        "unit": "Hz"
+      }
+    ],
+    "role": "block",
+    "shape": "physical",
+    "symbol": "transformer",
+    "title": "Transformer",
+    "type": "ac.transformer",
+    "version": 1
+  },
+  {
     "category": "Plants",
     "doc": "A pole with a point mass at its tip, hinged on a cart that a force pushes. The angle is measured from upright, where the equilibrium is unstable.",
     "inputs": [
@@ -4584,7 +5252,7 @@
         "max": null,
         "min": null,
         "name": "kind",
-        "options": ["signal", "power", "electrical"],
+        "options": ["signal", "power", "electrical", "shaft", "ac"],
         "unit": ""
       }
     ],
@@ -4661,7 +5329,7 @@
         "max": null,
         "min": null,
         "name": "kind",
-        "options": ["signal", "power", "electrical"],
+        "options": ["signal", "power", "electrical", "shaft", "ac"],
         "unit": ""
       }
     ],
@@ -4684,6 +5352,786 @@
     "symbol": "",
     "title": "Subsystem",
     "type": "core.subsystem",
+    "version": 1
+  },
+  {
+    "category": "Drives",
+    "doc": "Makes a permanent-magnet or reluctance machine follow a torque with the least current. Above the speed where the voltage runs out it weakens the field. The machine data are the controller's estimates and may differ from the machine.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "torque reference",
+        "name": "torque",
+        "optional": false,
+        "probe": false,
+        "unit": "N·m",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "speed",
+        "name": "w",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "current",
+        "name": "i",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 2
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "bus voltage",
+        "name": "vbus",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "voltage reference",
+        "name": "v",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 2
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "frequency",
+        "name": "wf",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "current reference d",
+        "name": "idref",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "current reference q",
+        "name": "iqref",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.02,
+        "doc": "",
+        "group": "Machine",
+        "kind": "real",
+        "label": "Stator resistance",
+        "max": null,
+        "min": 0,
+        "name": "Rs",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.00025,
+        "doc": "",
+        "group": "Machine",
+        "kind": "real",
+        "label": "Inductance Ld",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Ld",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.0006,
+        "doc": "",
+        "group": "Machine",
+        "kind": "real",
+        "label": "Inductance Lq",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Lq",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.07,
+        "doc": "",
+        "group": "Machine",
+        "kind": "real",
+        "label": "Magnet flux linkage",
+        "max": null,
+        "min": 0,
+        "name": "psi",
+        "options": [],
+        "unit": "Wb"
+      },
+      {
+        "default": 4,
+        "doc": "",
+        "group": "Machine",
+        "kind": "real",
+        "label": "Pole pairs",
+        "max": null,
+        "min": 1,
+        "name": "pp",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 2000,
+        "doc": "",
+        "group": "Control",
+        "kind": "real",
+        "label": "Current loop bandwidth",
+        "max": null,
+        "min": 0.001,
+        "name": "bandwidth",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 400,
+        "doc": "Length of the current vector: the peak phase value",
+        "group": "Control",
+        "kind": "real",
+        "label": "Current limit",
+        "max": null,
+        "min": 1.0e-6,
+        "name": "Imax",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": 0.05,
+        "doc": "Field weakening begins this far below the voltage limit",
+        "group": "Control",
+        "kind": "real",
+        "label": "Voltage kept in reserve",
+        "max": 0.5,
+        "min": 0,
+        "name": "reserve",
+        "options": [],
+        "unit": "1"
+      },
+      {
+        "default": 200,
+        "doc": "",
+        "group": "Control",
+        "kind": "real",
+        "label": "Field-weakening speed",
+        "max": null,
+        "min": 0,
+        "name": "weaken",
+        "options": [],
+        "unit": "1/s"
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "text:FOC",
+    "title": "Field-Oriented Controller",
+    "type": "drive.foc",
+    "version": 1
+  },
+  {
+    "category": "Drives",
+    "doc": "Indirect field-oriented control: makes an induction machine follow a torque through an inverter. The slip frequency is computed from the machine data, so wrong data, such as a warm rotor, spoil the torque. The flux is reduced above base speed.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "torque reference",
+        "name": "torque",
+        "optional": false,
+        "probe": false,
+        "unit": "N·m",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "speed",
+        "name": "w",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "current",
+        "name": "i",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 2
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "bus voltage",
+        "name": "vbus",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "voltage reference",
+        "name": "v",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 2
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "frequency",
+        "name": "wf",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "current reference d",
+        "name": "idref",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "current reference q",
+        "name": "iqref",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "rotor flux",
+        "name": "psi",
+        "optional": false,
+        "probe": true,
+        "unit": "Wb",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.8,
+        "doc": "",
+        "group": "Machine",
+        "kind": "real",
+        "label": "Stator resistance",
+        "max": null,
+        "min": 0,
+        "name": "Rs",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.6,
+        "doc": "",
+        "group": "Machine",
+        "kind": "real",
+        "label": "Rotor resistance",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "Rr",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.004,
+        "doc": "",
+        "group": "Machine",
+        "kind": "real",
+        "label": "Stator leakage inductance",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Lls",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.004,
+        "doc": "",
+        "group": "Machine",
+        "kind": "real",
+        "label": "Rotor leakage inductance",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Llr",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.12,
+        "doc": "",
+        "group": "Machine",
+        "kind": "real",
+        "label": "Magnetising inductance",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Lm",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 2,
+        "doc": "",
+        "group": "Machine",
+        "kind": "real",
+        "label": "Pole pairs",
+        "max": null,
+        "min": 1,
+        "name": "pp",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 2000,
+        "doc": "",
+        "group": "Control",
+        "kind": "real",
+        "label": "Current loop bandwidth",
+        "max": null,
+        "min": 0.001,
+        "name": "bandwidth",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 25,
+        "doc": "Length of the current vector: the peak phase value",
+        "group": "Control",
+        "kind": "real",
+        "label": "Current limit",
+        "max": null,
+        "min": 1.0e-6,
+        "name": "Imax",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": 0.05,
+        "doc": "Field weakening begins this far below the voltage limit",
+        "group": "Control",
+        "kind": "real",
+        "label": "Voltage kept in reserve",
+        "max": 0.5,
+        "min": 0,
+        "name": "reserve",
+        "options": [],
+        "unit": "1"
+      },
+      {
+        "default": 0.95,
+        "doc": "",
+        "group": "Control",
+        "kind": "real",
+        "label": "Rotor flux",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "flux",
+        "options": [],
+        "unit": "Wb"
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "text:FOC",
+    "title": "Induction Motor Controller",
+    "type": "drive.induction_foc",
+    "version": 1
+  },
+  {
+    "category": "Drives",
+    "doc": "A three-phase inverter between a DC bus and one machine or load, averaged over the switching period. It gives the voltage its controller asks for, up to what the DC bus allows with space-vector modulation, and takes the power and its losses from the bus.",
+    "inputs": [
+      {
+        "doc": "DC bus terminal",
+        "kind": "power",
+        "label": "",
+        "name": "bus",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "d and q, in the coordinates of the controller",
+        "kind": "signal",
+        "label": "voltage reference",
+        "name": "v",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 2
+      },
+      {
+        "doc": "Electrical speed of those coordinates",
+        "kind": "signal",
+        "label": "frequency",
+        "name": "wf",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Three-phase terminal, balanced",
+        "kind": "ac",
+        "label": "~",
+        "name": "ac",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Measured current, d and q",
+        "kind": "signal",
+        "label": "current",
+        "name": "i",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 2
+      },
+      {
+        "doc": "Power injected into the bus; negative while absorbing.",
+        "kind": "signal",
+        "label": "bus power",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "Length of the reference relative to the limit; above 1 the voltage is cut",
+        "kind": "signal",
+        "label": "voltage used",
+        "name": "use",
+        "optional": false,
+        "probe": true,
+        "unit": "1",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "losses",
+        "name": "loss",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 50,
+        "doc": "",
+        "group": "Losses",
+        "kind": "real",
+        "label": "Standby loss",
+        "max": null,
+        "min": 0,
+        "name": "P0",
+        "options": [],
+        "unit": "W"
+      },
+      {
+        "default": 1,
+        "doc": "Times the length of the current vector: conduction and switching",
+        "group": "Losses",
+        "kind": "real",
+        "label": "Loss per ampere",
+        "max": null,
+        "min": 0,
+        "name": "Vce",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 0.002,
+        "doc": "Times the square of the length of the current vector",
+        "group": "Losses",
+        "kind": "real",
+        "label": "Loss resistance",
+        "max": null,
+        "min": 0,
+        "name": "Ron",
+        "options": [],
+        "unit": "Ω"
+      }
+    ],
+    "role": "device",
+    "shape": "device",
+    "symbol": "inverter",
+    "title": "Inverter",
+    "type": "drive.inverter",
+    "version": 1
+  },
+  {
+    "category": "Drives",
+    "doc": "Motor, inverter and torque control as one block, for studies over minutes and hours. It delivers the torque asked for within its torque and power ratings, after a short delay, and its losses follow a formula. Use an Inverter with a machine and a controller to see currents and voltages.",
+    "inputs": [
+      {
+        "doc": "DC bus terminal",
+        "kind": "power",
+        "label": "",
+        "name": "bus",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "torque reference",
+        "name": "torque",
+        "optional": false,
+        "probe": false,
+        "unit": "N·m",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Shaft. Parts joined here turn together.",
+        "kind": "shaft",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "speed",
+        "name": "w",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "Power injected into the bus; negative while absorbing.",
+        "kind": "signal",
+        "label": "bus power",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "torque",
+        "name": "t",
+        "optional": false,
+        "probe": true,
+        "unit": "N·m",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "torque limit",
+        "name": "limit",
+        "optional": false,
+        "probe": true,
+        "unit": "N·m",
+        "width": 1
+      },
+      {
+        "doc": "Power out by power in, in either direction; 0 near standstill",
+        "kind": "signal",
+        "label": "efficiency",
+        "name": "eff",
+        "optional": false,
+        "probe": true,
+        "unit": "1",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "losses",
+        "name": "loss",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 250,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Largest torque",
+        "max": null,
+        "min": 1.0e-6,
+        "name": "Tmax",
+        "options": [],
+        "unit": "N·m"
+      },
+      {
+        "default": 100000,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Largest power",
+        "max": null,
+        "min": 0.001,
+        "name": "Pmax",
+        "options": [],
+        "unit": "W"
+      },
+      {
+        "default": 0.05,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Torque response time",
+        "max": null,
+        "min": 1.0e-6,
+        "name": "tau",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0.05,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Rotor inertia",
+        "max": null,
+        "min": 0,
+        "name": "J",
+        "options": [],
+        "unit": "kg·m²"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "w0",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 150,
+        "doc": "",
+        "group": "Losses",
+        "kind": "real",
+        "label": "Constant loss",
+        "max": null,
+        "min": 0,
+        "name": "P0",
+        "options": [],
+        "unit": "W"
+      },
+      {
+        "default": 0.08,
+        "doc": "W/(N·m)², times the square of the torque",
+        "group": "Losses",
+        "kind": "real",
+        "label": "Copper loss",
+        "max": null,
+        "min": 0,
+        "name": "kc",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.6,
+        "doc": "W·s/rad, times the speed",
+        "group": "Losses",
+        "kind": "real",
+        "label": "Iron and friction loss",
+        "max": null,
+        "min": 0,
+        "name": "ki",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.0008,
+        "doc": "W·s²/rad², times the square of the speed",
+        "group": "Losses",
+        "kind": "real",
+        "label": "Windage and eddy loss",
+        "max": null,
+        "min": 0,
+        "name": "kw",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "device",
+    "shape": "device",
+    "symbol": "drive",
+    "title": "Electric Drive (system level)",
+    "type": "drive.motor",
     "version": 1
   },
   {
@@ -5184,6 +6632,2085 @@
     "symbol": "voltmeter",
     "title": "Voltage Sensor",
     "type": "electrical.voltmeter",
+    "version": 1
+  },
+  {
+    "category": "Vehicle",
+    "doc": "A battery pack connected directly to the DC bus, as in an electric car: the bus follows the battery voltage. Give the bus a capacitance of a few millifarads and a matching initial voltage. Ageing, temperature and the limits of a battery manager are not included.",
+    "inputs": [
+      {
+        "doc": "DC bus terminal",
+        "kind": "power",
+        "label": "",
+        "name": "bus",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "state of charge",
+        "name": "soc",
+        "optional": false,
+        "probe": false,
+        "unit": "1",
+        "width": 1
+      },
+      {
+        "doc": "Positive while discharging",
+        "kind": "signal",
+        "label": "current",
+        "name": "i",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Power injected into the bus; negative while absorbing.",
+        "kind": "signal",
+        "label": "bus power",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "Net energy taken from the cells since the start",
+        "kind": "signal",
+        "label": "energy used",
+        "name": "used",
+        "optional": false,
+        "probe": true,
+        "unit": "J",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "losses",
+        "name": "loss",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 50,
+        "doc": "Energy between empty and full at open circuit",
+        "group": "",
+        "kind": "real",
+        "label": "Capacity",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "energy",
+        "options": [],
+        "unit": "kWh"
+      },
+      {
+        "default": 0.8,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Initial state of charge",
+        "max": 1,
+        "min": 0,
+        "name": "soc0",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": [300, 340, 352, 362, 378, 400],
+        "doc": "At equally spaced states of charge from empty to full",
+        "group": "",
+        "kind": "vector",
+        "label": "Open-circuit voltage",
+        "max": null,
+        "min": 0.001,
+        "name": "ocv",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 0.06,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "R",
+        "options": [],
+        "unit": "Ω"
+      }
+    ],
+    "role": "device",
+    "shape": "device",
+    "symbol": "battery",
+    "title": "Traction Battery",
+    "type": "ev.battery",
+    "version": 1
+  },
+  {
+    "category": "Vehicle",
+    "doc": "A speed to follow: the European urban cycle (195 s), the extra-urban one (400 s), or four urban and one extra-urban (1180 s). Pauses for changing gear are left out, so it is not for certification. Use a Data Profile for your own.",
+    "inputs": [],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "speed",
+        "name": "v",
+        "optional": false,
+        "probe": false,
+        "unit": "m/s",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": "urban",
+        "doc": "",
+        "group": "",
+        "kind": "enum",
+        "label": "Cycle",
+        "max": null,
+        "min": null,
+        "name": "cycle",
+        "options": ["urban", "extra-urban", "combined"],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Speed scale",
+        "max": null,
+        "min": 0,
+        "name": "scale",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": false,
+        "doc": "",
+        "group": "",
+        "kind": "bool",
+        "label": "Repeat",
+        "max": null,
+        "min": null,
+        "name": "repeat",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "block",
+    "shape": "source",
+    "symbol": "cycle",
+    "title": "Drive Cycle",
+    "type": "ev.cycle",
+    "version": 1
+  },
+  {
+    "category": "Vehicle",
+    "doc": "Follows a speed with the motor and the brakes. Slowing down is left to the motor as far as its torque allows, which returns energy to the battery; the friction brakes do the rest, and take over completely near standstill.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "speed wanted",
+        "name": "vref",
+        "optional": false,
+        "probe": false,
+        "unit": "m/s",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "speed",
+        "name": "v",
+        "optional": false,
+        "probe": false,
+        "unit": "m/s",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "motor torque",
+        "name": "torque",
+        "optional": false,
+        "probe": false,
+        "unit": "N·m",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "brake force",
+        "name": "brake",
+        "optional": false,
+        "probe": false,
+        "unit": "N",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "force wanted",
+        "name": "force",
+        "optional": false,
+        "probe": true,
+        "unit": "N",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 1600,
+        "doc": "An estimate, used to anticipate the force",
+        "group": "",
+        "kind": "real",
+        "label": "Vehicle mass",
+        "max": null,
+        "min": 0.001,
+        "name": "m",
+        "options": [],
+        "unit": "kg"
+      },
+      {
+        "default": 4,
+        "doc": "Acceleration asked for per speed error",
+        "group": "",
+        "kind": "real",
+        "label": "Reaction",
+        "max": null,
+        "min": 0,
+        "name": "Kp",
+        "options": [],
+        "unit": "1/s"
+      },
+      {
+        "default": 1,
+        "doc": "1/s²: removes a lasting error",
+        "group": "",
+        "kind": "real",
+        "label": "Correction",
+        "max": null,
+        "min": 0,
+        "name": "Ki",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.32,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Wheel radius",
+        "max": null,
+        "min": 0.001,
+        "name": "r",
+        "options": [],
+        "unit": "m"
+      },
+      {
+        "default": 9,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Gear ratio",
+        "max": null,
+        "min": 1.0e-6,
+        "name": "ratio",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 250,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Largest motor torque",
+        "max": null,
+        "min": 1.0e-6,
+        "name": "Tmax",
+        "options": [],
+        "unit": "N·m"
+      },
+      {
+        "default": 120,
+        "doc": "0 turns energy recovery off",
+        "group": "",
+        "kind": "real",
+        "label": "Largest braking torque of the motor",
+        "max": null,
+        "min": 0,
+        "name": "Tregen",
+        "options": [],
+        "unit": "N·m"
+      },
+      {
+        "default": 2,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Recovery fades out below",
+        "max": null,
+        "min": 0.001,
+        "name": "vfade",
+        "options": [],
+        "unit": "m/s"
+      },
+      {
+        "default": 12000,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Largest brake force",
+        "max": null,
+        "min": 0.001,
+        "name": "Fbrake",
+        "options": [],
+        "unit": "N"
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "pedals",
+    "title": "Driver",
+    "type": "ev.driver",
+    "version": 1
+  },
+  {
+    "category": "Vehicle",
+    "doc": "A road vehicle moving straight ahead on its driven axle: air drag, rolling resistance, slope and friction brakes. Wheels do not slip, and weight shift between axles is not included.",
+    "inputs": [
+      {
+        "doc": "Shaft. Parts joined here turn together.",
+        "kind": "shaft",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "brake force",
+        "name": "brake",
+        "optional": true,
+        "probe": false,
+        "unit": "N",
+        "width": 1
+      },
+      {
+        "doc": "Height gained per distance along the road, e.g. 0.05",
+        "kind": "signal",
+        "label": "slope",
+        "name": "slope",
+        "optional": true,
+        "probe": false,
+        "unit": "1",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "headwind",
+        "name": "wind",
+        "optional": true,
+        "probe": false,
+        "unit": "m/s",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "speed",
+        "name": "v",
+        "optional": false,
+        "probe": false,
+        "unit": "m/s",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "distance",
+        "name": "x",
+        "optional": false,
+        "probe": true,
+        "unit": "m",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "height",
+        "name": "height",
+        "optional": false,
+        "probe": true,
+        "unit": "m",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "air drag",
+        "name": "air",
+        "optional": false,
+        "probe": true,
+        "unit": "N",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "rolling resistance",
+        "name": "roll",
+        "optional": false,
+        "probe": true,
+        "unit": "N",
+        "width": 1
+      },
+      {
+        "doc": "Drag, rolling, brakes and slope",
+        "kind": "signal",
+        "label": "total resistance",
+        "name": "resist",
+        "optional": false,
+        "probe": true,
+        "unit": "N",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "brake force applied",
+        "name": "friction",
+        "optional": false,
+        "probe": true,
+        "unit": "N",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 1600,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Mass",
+        "max": null,
+        "min": 0.001,
+        "name": "m",
+        "options": [],
+        "unit": "kg"
+      },
+      {
+        "default": 0.32,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Wheel radius",
+        "max": null,
+        "min": 0.001,
+        "name": "r",
+        "options": [],
+        "unit": "m"
+      },
+      {
+        "default": 0.62,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Drag area Cd·A",
+        "max": null,
+        "min": 0,
+        "name": "CdA",
+        "options": [],
+        "unit": "m²"
+      },
+      {
+        "default": 0.01,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Rolling resistance",
+        "max": null,
+        "min": 0,
+        "name": "Crr",
+        "options": [],
+        "unit": "1"
+      },
+      {
+        "default": 4,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Inertia of all wheels",
+        "max": null,
+        "min": 0,
+        "name": "Jw",
+        "options": [],
+        "unit": "kg·m²"
+      },
+      {
+        "default": 1.2,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Air density",
+        "max": null,
+        "min": 0,
+        "name": "rho",
+        "options": [],
+        "unit": "kg/m³"
+      },
+      {
+        "default": 9.81,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Gravity",
+        "max": null,
+        "min": 0,
+        "name": "g",
+        "options": [],
+        "unit": "m/s²"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "v0",
+        "options": [],
+        "unit": "m/s"
+      }
+    ],
+    "role": "block",
+    "shape": "physical",
+    "symbol": "car",
+    "title": "Vehicle Body",
+    "type": "ev.vehicle",
+    "version": 1
+  },
+  {
+    "category": "Machines",
+    "doc": "A commutator machine on a shaft with magnets or a field winding. A series winding gives a high starting torque and runs away without load; a shunt winding holds the speed. The flux is proportional to the field current.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "v",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Shaft. Parts joined here turn together.",
+        "kind": "shaft",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "speed",
+        "name": "w",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "current",
+        "name": "i",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "field current",
+        "name": "ifield",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N·m",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "electrical power",
+        "name": "p",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "losses",
+        "name": "loss",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": "magnets",
+        "doc": "",
+        "group": "",
+        "kind": "enum",
+        "label": "Field",
+        "max": null,
+        "min": null,
+        "name": "field",
+        "options": ["magnets", "series", "shunt"],
+        "unit": ""
+      },
+      {
+        "default": 0.5,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Armature resistance",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "Ra",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.005,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Armature inductance",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "La",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 1,
+        "doc": "With magnets",
+        "group": "",
+        "kind": "real",
+        "label": "Machine constant",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "k",
+        "options": [],
+        "unit": "V·s/rad"
+      },
+      {
+        "default": 0.05,
+        "doc": "With a winding: back-EMF = Laf·i_field·ω",
+        "group": "",
+        "kind": "real",
+        "label": "Mutual inductance to the field",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Laf",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.3,
+        "doc": "A shunt winding needs far more than a series winding",
+        "group": "",
+        "kind": "real",
+        "label": "Field resistance",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "Rf",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.01,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Field inductance",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Lf",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.1,
+        "doc": "",
+        "group": "Mechanical",
+        "kind": "real",
+        "label": "Rotor inertia",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "J",
+        "options": [],
+        "unit": "kg·m²"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Mechanical",
+        "kind": "real",
+        "label": "Viscous friction",
+        "max": null,
+        "min": 0,
+        "name": "b",
+        "options": [],
+        "unit": "N·m·s/rad"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Mechanical",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "w0",
+        "options": [],
+        "unit": "rad/s"
+      }
+    ],
+    "role": "block",
+    "shape": "physical",
+    "symbol": "dcmachine",
+    "title": "DC Machine",
+    "type": "machine.dc",
+    "version": 1
+  },
+  {
+    "category": "Machines",
+    "doc": "A squirrel-cage asynchronous machine, the most common industrial motor and the generator of simple wind turbines. The fluxes are states, so start-up currents and voltage sags are included. Saturation and iron loss are not.",
+    "inputs": [
+      {
+        "doc": "Three-phase terminal, balanced",
+        "kind": "ac",
+        "label": "~",
+        "name": "ac",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Shaft. Parts joined here turn together.",
+        "kind": "shaft",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "speed",
+        "name": "w",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N·m",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "active power",
+        "name": "p",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "reactive power",
+        "name": "q",
+        "optional": false,
+        "probe": true,
+        "unit": "var",
+        "width": 1
+      },
+      {
+        "doc": "RMS value per phase",
+        "kind": "signal",
+        "label": "current",
+        "name": "i",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "losses",
+        "name": "loss",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "slip",
+        "name": "slip",
+        "optional": false,
+        "probe": true,
+        "unit": "1",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.8,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Stator resistance",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "Rs",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.6,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Rotor resistance",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "Rr",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.004,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Stator leakage inductance",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Lls",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.004,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Rotor leakage inductance",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Llr",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.12,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Magnetising inductance",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Lm",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 2,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Pole pairs",
+        "max": null,
+        "min": 1,
+        "name": "pp",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": "running",
+        "doc": "running: the fluxes begin at their steady state for the initial speed. switched on: they begin at zero.",
+        "group": "",
+        "kind": "enum",
+        "label": "At the start",
+        "max": null,
+        "min": null,
+        "name": "start",
+        "options": ["running", "switched on"],
+        "unit": ""
+      },
+      {
+        "default": 0.1,
+        "doc": "",
+        "group": "Mechanical",
+        "kind": "real",
+        "label": "Rotor inertia",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "J",
+        "options": [],
+        "unit": "kg·m²"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Mechanical",
+        "kind": "real",
+        "label": "Viscous friction",
+        "max": null,
+        "min": 0,
+        "name": "b",
+        "options": [],
+        "unit": "N·m·s/rad"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Mechanical",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "w0",
+        "options": [],
+        "unit": "rad/s"
+      }
+    ],
+    "role": "block",
+    "shape": "physical",
+    "symbol": "induction",
+    "title": "Induction Machine",
+    "type": "machine.induction",
+    "version": 1
+  },
+  {
+    "category": "Machines",
+    "doc": "A synchronous machine with magnets in the rotor, as in most electric cars. Different inductances in d and q describe buried magnets, which add reluctance torque. Feed it from an Inverter with a Field-Oriented Controller. Saturation and iron loss are not included.",
+    "inputs": [
+      {
+        "doc": "Three-phase terminal, balanced",
+        "kind": "ac",
+        "label": "~",
+        "name": "ac",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Shaft. Parts joined here turn together.",
+        "kind": "shaft",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "speed",
+        "name": "w",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N·m",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "active power",
+        "name": "p",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "reactive power",
+        "name": "q",
+        "optional": false,
+        "probe": true,
+        "unit": "var",
+        "width": 1
+      },
+      {
+        "doc": "RMS value per phase",
+        "kind": "signal",
+        "label": "current",
+        "name": "i",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "losses",
+        "name": "loss",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "current d",
+        "name": "id",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "current q",
+        "name": "iq",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.02,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Stator resistance",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "Rs",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.00025,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Inductance Ld",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Ld",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.0006,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Inductance Lq",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Lq",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.07,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Magnet flux linkage",
+        "max": null,
+        "min": 0,
+        "name": "psi",
+        "options": [],
+        "unit": "Wb"
+      },
+      {
+        "default": 4,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Pole pairs",
+        "max": null,
+        "min": 1,
+        "name": "pp",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "Electrical, relative to the network coordinates",
+        "group": "",
+        "kind": "real",
+        "label": "Initial rotor angle",
+        "max": null,
+        "min": null,
+        "name": "delta0",
+        "options": [],
+        "unit": "deg"
+      },
+      {
+        "default": 0.1,
+        "doc": "",
+        "group": "Mechanical",
+        "kind": "real",
+        "label": "Rotor inertia",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "J",
+        "options": [],
+        "unit": "kg·m²"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Mechanical",
+        "kind": "real",
+        "label": "Viscous friction",
+        "max": null,
+        "min": 0,
+        "name": "b",
+        "options": [],
+        "unit": "N·m·s/rad"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Mechanical",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "w0",
+        "options": [],
+        "unit": "rad/s"
+      }
+    ],
+    "role": "block",
+    "shape": "physical",
+    "symbol": "pmsm",
+    "title": "Permanent-Magnet Machine",
+    "type": "machine.pmsm",
+    "version": 1
+  },
+  {
+    "category": "Machines",
+    "doc": "A synchronous machine without magnets or rotor windings. Its torque comes only from the difference between the inductances in d and q. Saturation, which matters in real ones, is not included.",
+    "inputs": [
+      {
+        "doc": "Three-phase terminal, balanced",
+        "kind": "ac",
+        "label": "~",
+        "name": "ac",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Shaft. Parts joined here turn together.",
+        "kind": "shaft",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "speed",
+        "name": "w",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N·m",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "active power",
+        "name": "p",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "reactive power",
+        "name": "q",
+        "optional": false,
+        "probe": true,
+        "unit": "var",
+        "width": 1
+      },
+      {
+        "doc": "RMS value per phase",
+        "kind": "signal",
+        "label": "current",
+        "name": "i",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "losses",
+        "name": "loss",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "current d",
+        "name": "id",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "current q",
+        "name": "iq",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.5,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Stator resistance",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "Rs",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.12,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Inductance Ld",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Ld",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.03,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Inductance Lq",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Lq",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 2,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Pole pairs",
+        "max": null,
+        "min": 1,
+        "name": "pp",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "Electrical, relative to the network coordinates",
+        "group": "",
+        "kind": "real",
+        "label": "Initial rotor angle",
+        "max": null,
+        "min": null,
+        "name": "delta0",
+        "options": [],
+        "unit": "deg"
+      },
+      {
+        "default": 0.1,
+        "doc": "",
+        "group": "Mechanical",
+        "kind": "real",
+        "label": "Rotor inertia",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "J",
+        "options": [],
+        "unit": "kg·m²"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Mechanical",
+        "kind": "real",
+        "label": "Viscous friction",
+        "max": null,
+        "min": 0,
+        "name": "b",
+        "options": [],
+        "unit": "N·m·s/rad"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Mechanical",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "w0",
+        "options": [],
+        "unit": "rad/s"
+      }
+    ],
+    "role": "block",
+    "shape": "physical",
+    "symbol": "reluctance",
+    "title": "Synchronous Reluctance Machine",
+    "type": "machine.reluctance",
+    "version": 1
+  },
+  {
+    "category": "Machines",
+    "doc": "A machine with a field winding and dampers, as in power stations and ship generators. It must turn at the speed of the network; its load angle grows with the power, and it falls out of step beyond the limit. `excitation` 1 gives rated voltage at no load.",
+    "inputs": [
+      {
+        "doc": "Three-phase terminal, balanced",
+        "kind": "ac",
+        "label": "~",
+        "name": "ac",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "excitation",
+        "name": "e",
+        "optional": true,
+        "probe": false,
+        "unit": "pu",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Shaft. Parts joined here turn together.",
+        "kind": "shaft",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "speed",
+        "name": "w",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N·m",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "active power",
+        "name": "p",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "reactive power",
+        "name": "q",
+        "optional": false,
+        "probe": true,
+        "unit": "var",
+        "width": 1
+      },
+      {
+        "doc": "RMS value per phase",
+        "kind": "signal",
+        "label": "current",
+        "name": "i",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "losses",
+        "name": "loss",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "load angle",
+        "name": "delta",
+        "optional": false,
+        "probe": true,
+        "unit": "rad",
+        "width": 1
+      },
+      {
+        "doc": "Referred to the stator",
+        "kind": "signal",
+        "label": "field current",
+        "name": "ifield",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.2,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Stator resistance",
+        "max": null,
+        "min": 0,
+        "name": "Rs",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.0015,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Stator leakage inductance",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Ll",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.024,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Magnetising inductance d",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Lmd",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.014,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Magnetising inductance q",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Lmq",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.02,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Field resistance",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "Rf",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.0025,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Field leakage inductance",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Llf",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.25,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Damper resistance d",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "Rkd",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.0012,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Damper leakage d",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Llkd",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.3,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Damper resistance q",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "Rkq",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.0015,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Damper leakage q",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Llkq",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 2,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Pole pairs",
+        "max": null,
+        "min": 1,
+        "name": "pp",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 400,
+        "doc": "Between two phases, RMS",
+        "group": "",
+        "kind": "real",
+        "label": "Line voltage",
+        "max": null,
+        "min": 0.001,
+        "name": "V",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 50,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Frequency",
+        "max": null,
+        "min": 0.001,
+        "name": "f",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Initial load angle",
+        "max": null,
+        "min": null,
+        "name": "delta0",
+        "options": [],
+        "unit": "deg"
+      },
+      {
+        "default": "running",
+        "doc": "running: the fluxes begin at their steady state for the initial speed. switched on: they begin at zero.",
+        "group": "",
+        "kind": "enum",
+        "label": "At the start",
+        "max": null,
+        "min": null,
+        "name": "start",
+        "options": ["running", "switched on"],
+        "unit": ""
+      },
+      {
+        "default": 0.1,
+        "doc": "",
+        "group": "Mechanical",
+        "kind": "real",
+        "label": "Rotor inertia",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "J",
+        "options": [],
+        "unit": "kg·m²"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Mechanical",
+        "kind": "real",
+        "label": "Viscous friction",
+        "max": null,
+        "min": 0,
+        "name": "b",
+        "options": [],
+        "unit": "N·m·s/rad"
+      },
+      {
+        "default": 157.07963267948966,
+        "doc": "",
+        "group": "Mechanical",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "w0",
+        "options": [],
+        "unit": "rad/s"
+      }
+    ],
+    "role": "block",
+    "shape": "physical",
+    "symbol": "synchronous",
+    "title": "Synchronous Machine",
+    "type": "machine.synchronous",
+    "version": 1
+  },
+  {
+    "category": "Machines",
+    "doc": "An asynchronous machine with slip rings. Add resistance to the rotor for a gentle start, or feed the rotor with a voltage as in a doubly fed wind generator. Rotor quantities are referred to the stator and given in the rotating coordinates of the network.",
+    "inputs": [
+      {
+        "doc": "Three-phase terminal, balanced",
+        "kind": "ac",
+        "label": "~",
+        "name": "ac",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "rotor voltage d",
+        "name": "vrd",
+        "optional": true,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "rotor voltage q",
+        "name": "vrq",
+        "optional": true,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Shaft. Parts joined here turn together.",
+        "kind": "shaft",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "speed",
+        "name": "w",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N·m",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "active power",
+        "name": "p",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "reactive power",
+        "name": "q",
+        "optional": false,
+        "probe": true,
+        "unit": "var",
+        "width": 1
+      },
+      {
+        "doc": "RMS value per phase",
+        "kind": "signal",
+        "label": "current",
+        "name": "i",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "losses",
+        "name": "loss",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "slip",
+        "name": "slip",
+        "optional": false,
+        "probe": true,
+        "unit": "1",
+        "width": 1
+      },
+      {
+        "doc": "Electrical power fed into the slip rings",
+        "kind": "signal",
+        "label": "rotor power",
+        "name": "pr",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.8,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Stator resistance",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "Rs",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.6,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Rotor resistance",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "Rr",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.004,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Stator leakage inductance",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Lls",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.004,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Rotor leakage inductance",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Llr",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.12,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Magnetising inductance",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "Lm",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 2,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Pole pairs",
+        "max": null,
+        "min": 1,
+        "name": "pp",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "External rotor resistance",
+        "max": null,
+        "min": 0,
+        "name": "Rext",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": "running",
+        "doc": "running: the fluxes begin at their steady state for the initial speed. switched on: they begin at zero.",
+        "group": "",
+        "kind": "enum",
+        "label": "At the start",
+        "max": null,
+        "min": null,
+        "name": "start",
+        "options": ["running", "switched on"],
+        "unit": ""
+      },
+      {
+        "default": 0.1,
+        "doc": "",
+        "group": "Mechanical",
+        "kind": "real",
+        "label": "Rotor inertia",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "J",
+        "options": [],
+        "unit": "kg·m²"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Mechanical",
+        "kind": "real",
+        "label": "Viscous friction",
+        "max": null,
+        "min": 0,
+        "name": "b",
+        "options": [],
+        "unit": "N·m·s/rad"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Mechanical",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "w0",
+        "options": [],
+        "unit": "rad/s"
+      }
+    ],
+    "role": "block",
+    "shape": "physical",
+    "symbol": "woundrotor",
+    "title": "Wound-Rotor Machine",
+    "type": "machine.wound_rotor",
     "version": 1
   },
   {
@@ -7990,6 +11517,545 @@
     "symbol": "supercap",
     "title": "Supercapacitor Cell",
     "type": "microgrid.supercapacitor_cell",
+    "version": 1
+  },
+  {
+    "category": "Rotation",
+    "doc": "A spring and damper between two shafts, for torsional vibration. Each side needs its own inertia.",
+    "inputs": [
+      {
+        "doc": "Shaft. Parts joined here turn together.",
+        "kind": "shaft",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Shaft. Parts joined here turn together.",
+        "kind": "shaft",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N·m",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "twist",
+        "name": "twist",
+        "optional": false,
+        "probe": true,
+        "unit": "rad",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 1000,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Stiffness",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "k",
+        "options": [],
+        "unit": "N·m/rad"
+      },
+      {
+        "default": 1,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Damping",
+        "max": null,
+        "min": 0,
+        "name": "d",
+        "options": [],
+        "unit": "N·m·s/rad"
+      }
+    ],
+    "role": "block",
+    "shape": "physical",
+    "symbol": "spring",
+    "title": "Flexible Shaft",
+    "type": "shaft.flexible",
+    "version": 1
+  },
+  {
+    "category": "Rotation",
+    "doc": "A rigid gear without play. Side b turns `ratio` times slower than side a and carries `ratio` times the torque, less friction. Friction is given at side a.",
+    "inputs": [
+      {
+        "doc": "Shaft. Parts joined here turn together.",
+        "kind": "shaft",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Shaft. Parts joined here turn together.",
+        "kind": "shaft",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "losses",
+        "name": "loss",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 9,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Ratio a : b",
+        "max": null,
+        "min": 1.0e-6,
+        "name": "ratio",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Viscous friction at a",
+        "max": null,
+        "min": 0,
+        "name": "b",
+        "options": [],
+        "unit": "N·m·s/rad"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Constant drag at a",
+        "max": null,
+        "min": 0,
+        "name": "drag",
+        "options": [],
+        "unit": "N·m"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Inertia at a",
+        "max": null,
+        "min": 0,
+        "name": "J",
+        "options": [],
+        "unit": "kg·m²"
+      }
+    ],
+    "role": "block",
+    "shape": "physical",
+    "symbol": "gear",
+    "title": "Gear",
+    "type": "shaft.gear",
+    "version": 1
+  },
+  {
+    "category": "Rotation",
+    "doc": "A rotating mass such as a flywheel or a rotor. Parts wired to the same shaft turn together, and their inertias add up.",
+    "inputs": [
+      {
+        "doc": "Shaft. Parts joined here turn together.",
+        "kind": "shaft",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "speed",
+        "name": "w",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.1,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Inertia",
+        "max": null,
+        "min": 1.0e-12,
+        "name": "J",
+        "options": [],
+        "unit": "kg·m²"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Viscous friction",
+        "max": null,
+        "min": 0,
+        "name": "b",
+        "options": [],
+        "unit": "N·m·s/rad"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "w0",
+        "options": [],
+        "unit": "rad/s"
+      }
+    ],
+    "role": "block",
+    "shape": "physical",
+    "symbol": "flywheel",
+    "title": "Inertia",
+    "type": "shaft.inertia",
+    "version": 1
+  },
+  {
+    "category": "Rotation",
+    "doc": "A torque that opposes rotation: constant like a hoist, proportional to speed, or growing with its square like a fan or pump.",
+    "inputs": [
+      {
+        "doc": "Shaft. Parts joined here turn together.",
+        "kind": "shaft",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "load factor",
+        "name": "scale",
+        "optional": true,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "power",
+        "name": "p",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": "fan",
+        "doc": "",
+        "group": "",
+        "kind": "enum",
+        "label": "Behaviour",
+        "max": null,
+        "min": null,
+        "name": "kind",
+        "options": ["fan", "constant", "viscous"],
+        "unit": ""
+      },
+      {
+        "default": 10,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Torque at rated speed",
+        "max": null,
+        "min": 0,
+        "name": "T",
+        "options": [],
+        "unit": "N·m"
+      },
+      {
+        "default": 150,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Rated speed",
+        "max": null,
+        "min": 1.0e-6,
+        "name": "wn",
+        "options": [],
+        "unit": "rad/s"
+      }
+    ],
+    "role": "block",
+    "shape": "physical",
+    "symbol": "fan",
+    "title": "Mechanical Load",
+    "type": "shaft.load",
+    "version": 1
+  },
+  {
+    "category": "Rotation",
+    "doc": "Reads the speed of a shaft without loading it.",
+    "inputs": [
+      {
+        "doc": "Shaft. Parts joined here turn together.",
+        "kind": "shaft",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "speed",
+        "name": "w",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      }
+    ],
+    "params": [],
+    "role": "block",
+    "shape": "physical",
+    "symbol": "gauge",
+    "title": "Speed Sensor",
+    "type": "shaft.sensor",
+    "version": 1
+  },
+  {
+    "category": "Rotation",
+    "doc": "Puts a torque given by a signal on the shaft. A negative value brakes positive rotation.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "torque",
+        "name": "tau",
+        "optional": false,
+        "probe": false,
+        "unit": "N·m",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Shaft. Parts joined here turn together.",
+        "kind": "shaft",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "power",
+        "name": "p",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [],
+    "role": "block",
+    "shape": "physical",
+    "symbol": "torque",
+    "title": "Torque Source",
+    "type": "shaft.torque",
+    "version": 1
+  },
+  {
+    "category": "Rotation",
+    "doc": "A rotor in the wind. Its efficiency depends on the ratio of blade-tip speed to wind speed and on the blade angle, and peaks at 0.48 for a ratio of 8.1. Connect a gear to reach the speed of a generator.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "wind speed",
+        "name": "wind",
+        "optional": false,
+        "probe": false,
+        "unit": "m/s",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "blade angle",
+        "name": "pitch",
+        "optional": true,
+        "probe": false,
+        "unit": "deg",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Shaft. Parts joined here turn together.",
+        "kind": "shaft",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "mechanical power",
+        "name": "p",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "power coefficient",
+        "name": "cp",
+        "optional": false,
+        "probe": true,
+        "unit": "1",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "tip-speed ratio",
+        "name": "tip",
+        "optional": false,
+        "probe": true,
+        "unit": "1",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 10,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Blade length",
+        "max": null,
+        "min": 0.001,
+        "name": "R",
+        "options": [],
+        "unit": "m"
+      },
+      {
+        "default": 1.225,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Air density",
+        "max": null,
+        "min": 0,
+        "name": "rho",
+        "options": [],
+        "unit": "kg/m³"
+      },
+      {
+        "default": 5000,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Inertia",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "J",
+        "options": [],
+        "unit": "kg·m²"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "w0",
+        "options": [],
+        "unit": "rad/s"
+      }
+    ],
+    "role": "block",
+    "shape": "physical",
+    "symbol": "turbine",
+    "title": "Wind Turbine",
+    "type": "shaft.wind_turbine",
     "version": 1
   }
 ]

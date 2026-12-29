@@ -33,7 +33,7 @@ A complete first model, built with one call of edit_model:
 
 Then verify {"model": "loop"}.
 
-In a terminal the same call is `opendynamics call edit_model file.json`, or `-` instead of the file name to read it from standard input. The topic "shell" lists shorter commands. Other topics: "data" for measured data and profiles, "energy" for storage and dispatch over hours or days, "checks" for every kind of check.
+In a terminal the same call is `opendynamics call edit_model file.json`, or `-` instead of the file name to read it from standard input. The topic "shell" lists shorter commands. Other topics: "data" for measured data and profiles, "energy" for storage and dispatch over hours or days, "machines" for motors, three-phase networks and vehicles, "checks" for every kind of check.
 
 Rules that save time
 - Signals and parameters are written block.port and block.parameter. Inside a subsystem: sub/block.port.
@@ -118,6 +118,28 @@ A meter reading that falls, a repeated time or a missing value is reported, neve
 Example, a load metered in kWh:
 {"op": "add_block", "id": "load", "type": "microgrid.load", "params": {"profile": {"path": "meters.csv", "column": "load_meter_kWh", "unit": "kWh", "kind": "cumulative"}}}
 """,
+"machines" => () -> """
+# Machines, three-phase networks and vehicles
+
+Terminals of the kind shaft or ac have no direction: connect any two of the same kind, and as many as you like.
+
+- Shafts: parts joined by a wire turn together and their inertias add up. shaft.gear joins two shafts of different speed. Something on the shaft needs an inertia. Give an initial speed at one part only.
+- Three-phase: every network needs an ac.grid or a drive.inverter. At the end of an ac.line or ac.transformer the voltage must be held by an ac.capacitor or a resistive ac.load.
+- Signs: a machine counts power and current into itself. Positive torque accelerates. A generator therefore shows a negative p and turns faster than its field (induction) or runs ahead of it (synchronous).
+- A machine on an inverter: connect inv.i to foc.i, motor.w to foc.w, bus.v to foc.vbus, foc.v to inv.v and foc.wf to inv.wf, and the torque wanted to foc.torque. Give foc the data of the machine.
+- Minutes of driving: use drive.motor instead of inverter, machine and controller, ev.battery on a microgrid.bus of about 5 mF, and the solver rodas5p.
+
+A motor started on the grid, complete:
+
+{"model": "start", "create": true, "edits": [
+  {"op": "add_block", "id": "grid", "type": "ac.grid"},
+  {"op": "add_block", "id": "motor", "type": "machine.induction", "params": {"start": "switched on"}},
+  {"op": "add_block", "id": "fan", "type": "shaft.load", "params": {"T": 30}},
+  {"op": "connect", "from": "grid.ac", "to": "motor.ac"},
+  {"op": "connect", "from": "motor.shaft", "to": "fan.shaft"},
+  {"op": "settings", "set": {"tStop": 1, "outputInterval": 0.001}}
+]}
+""",
 "energy" => () -> """
 # Energy over hours and days
 
@@ -174,7 +196,7 @@ You cannot change it directly. propose_change offers edits with a reason. The pe
 "limits" => () -> """
 # What this does not do
 
-- Converters are averaged; there is no switching ripple. No three-phase networks, no code generation, no import of Simulink files.
+- Converters are averaged; there is no switching ripple. Three-phase networks are balanced and described in rotating coordinates, so there are no single-phase faults or harmonics; machines have no saturation or iron loss. No code generation, no import of Simulink files.
 - Checks show that the stated equations meet the stated demands. They do not show that the equations describe a real machine.
 - phase_margin and gain_margin need a continuous model. stable also works for sampled models.
 - The energy-dispatch level has no dynamics: do not judge voltages or currents with it.
@@ -183,4 +205,4 @@ You cannot change it directly. propose_change offers edits with a reason. The pe
 """)
 guidetext(topic) = haskey(GUIDE, topic) ? Base.invokelatest(GUIDE[topic]) : fail("unknown-topic", "There is no topic \"$topic\"."; hint="Topics: $(join(sort!(collect(keys(GUIDE))), ", ")).")
 "All topics as one document, checked in as docs/AGENTS.md."
-guidedocument() = "<!-- Written by `opendynamics guide --all`. Change src/guide.jl instead. -->\n" * join((guidetext(t) for t in ("start", "edits", "checks", "search", "data", "energy", "shell", "studio", "units", "limits", "blocks")), "\n")
+guidedocument() = "<!-- Written by `opendynamics guide --all`. Change src/guide.jl instead. -->\n" * join((guidetext(t) for t in ("start", "edits", "checks", "search", "data", "energy", "machines", "shell", "studio", "units", "limits", "blocks")), "\n")
