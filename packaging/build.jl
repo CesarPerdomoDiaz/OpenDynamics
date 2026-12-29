@@ -2,7 +2,7 @@
 #   julia packaging/build.jl [output folder]
 # The application lives inside the packaged Julia depot, so that its compiled code stays valid wherever the
 # folder is moved. Building downloads the registered packages; the result downloads nothing.
-using Pkg, TOML, SHA
+using Pkg, TOML, SHA, Downloads
 const ROOT = normpath(joinpath(@__DIR__, ".."))
 const VERSION_ = TOML.parsefile(joinpath(ROOT, "Project.toml"))["version"]
 const NAME = "OpenDynamicsStudio-$VERSION_-$(Sys.iswindows() ? "windows" : Sys.isapple() ? "macos" : "linux")-$(Sys.ARCH)"
@@ -69,7 +69,7 @@ function licence(dir)
     isempty(fs) && return "", ""
     s = join((read(joinpath(dir, f), String) for f in fs), "\n\n")
     kind = occursin("GNU LESSER", s) ? "LGPL" : occursin("GNU GENERAL", s) ? "GPL" : occursin("Mozilla Public License", s) ? "MPL-2.0" : occursin("Apache License", s) ? "Apache-2.0" :
-           occursin(r"permission is hereby granted, free of charge"i, s) ? "MIT" : occursin("SIL OPEN FONT", s) ? "OFL-1.1" : occursin(r"redistribution and use in source and binary"i, s) ? "BSD" : occursin(r"permission to use, copy, modify, and/or distribute"i, s) ? "ISC" : "see text"
+           occursin(r"permission is hereby granted, free of charge"i, s) ? "MIT" : occursin("SIL OPEN FONT", s) ? "OFL-1.1" : occursin(r"redistribution and use in source and binary"i, s) ? "BSD" : occursin(r"permission to use, copy, modify, and/or distribute"i, s) ? "ISC" : occursin("released into the public domain", s) ? "Unlicense" : "see text"
     return kind, s
 end
 rows, texts = Tuple{String,String,String,String}[], joinpath(OUT, "licenses")
@@ -93,13 +93,16 @@ for a in readdir(joinpath(DEPOT, "artifacts"); join=true)
     isdir(lic) && for d in readdir(lic; join=true); note("binary", basename(d), "", d); end
 end
 cp(joinpath(JULIA, "LICENSE.md"), joinpath(texts, "Julia.md"); force=true)
+# Julia itself contains libraries under the GPL and LGPL: their list, the texts of these licences and where the source is
+Downloads.download("https://raw.githubusercontent.com/JuliaLang/julia/v$VERSION/THIRDPARTY.md", joinpath(texts, "Julia-THIRDPARTY.md"))
+for f in readdir(joinpath(ROOT, "packaging", "licenses")); cp(joinpath(ROOT, "packaging", "licenses", f), joinpath(texts, f); force=true); end
 npm = joinpath(ROOT, "studio", "package-lock.json")
 for m in eachmatch(r"\"node_modules/([^\"]+)\": \{\s*\"version\": \"([^\"]+)\"(.*?)\n    \}"s, read(npm, String))
     occursin("\"dev\": true", m[3]) || occursin("\"devOptional\": true", m[3]) || note("editor", m[1], m[2], joinpath(ROOT, "studio", "node_modules", m[1]))
 end
 sort!(rows)
 open(joinpath(OUT, "THIRD-PARTY.md"), "w") do io
-    println(io, "# Third-party software in this package\n\nOpenDynamics Studio itself is MIT licensed. Full texts are in `licenses`. Julia and the libraries it contains are described in `licenses/Julia.md`.\n\n| Part | Name | Version | Licence |\n|---|---|---|---|")
+    println(io, "# Third-party software in this package\n\nOpenDynamics Studio itself is MIT licensed. Full texts are in `licenses`. Julia and the libraries it contains are described in `licenses/Julia.md` and `licenses/Julia-THIRDPARTY.md`. Some of them, such as SuiteSparse, GMP, MPFR and libgit2, are under the GPL or LGPL and are included unchanged. Their complete source code is `julia-$VERSION-full.tar.gz`, offered next to this package and at https://github.com/JuliaLang/julia/releases/tag/v$VERSION.\n\n| Part | Name | Version | Licence |\n|---|---|---|---|")
     foreach(r -> println(io, "| ", join(r, " | "), " |"), rows)
 end
 
@@ -123,7 +126,14 @@ step("archive")
 # tar is part of Windows 10 and later, macOS and Linux; it writes zip files on the first two
 const ARCHIVE = OUT * (Sys.iswindows() ? ".zip" : ".tar.gz")
 rm(ARCHIVE; force=true)
-Sys.iswindows() ? run(`$(joinpath(ENV["SystemRoot"], "System32", "tar.exe")) -a -c -f $ARCHIVE -C $(dirname(OUT)) $(basename(OUT))`) : run(`tar -czf $ARCHIVE -C $(dirname(OUT)) $(basename(OUT))`)
+# The folder inside is called OpenDynamics: with the long name, unpacking in a Downloads folder exceeds the 260 characters that Windows allows.
+const SHORT = joinpath(dirname(OUT), "OpenDynamics")
+mv(OUT, SHORT)
+try
+    Sys.iswindows() ? run(`$(joinpath(ENV["SystemRoot"], "System32", "tar.exe")) -a -c -f $ARCHIVE -C $(dirname(SHORT)) OpenDynamics`) : run(`tar -czf $ARCHIVE -C $(dirname(SHORT)) OpenDynamics`)
+finally
+    mv(SHORT, OUT)
+end
 write(ARCHIVE * ".sha256", bytes2hex(open(sha256, ARCHIVE)), "  ", basename(ARCHIVE), "\n")
 println(basename(ARCHIVE), ": ", round(filesize(ARCHIVE) / 2^20), " MiB to download")
 println("\n", OUT, "\n", round(size / 2^20), " MiB, ", length(rows), " third-party parts, licence not found for: ", join([r[2] for r in rows if r[4] == "NOT FOUND"], ", "))
