@@ -48,4 +48,4 @@ The first start downloads and compiles the Julia packages, which takes several m
 
 Much of the code, tests and documents was written with the AI assistant Claude, directed by a person. Results are checked by automatic tests against solutions obtained another way; check them yourself before you rely on them.
 
-MIT licence. Not affiliated with MathWorks; Simulink is their registered trademark.
+MIT licence. The licences of the software and fonts in the built editor are in [licenses.txt](studio/dist/licenses.txt). Not affiliated with MathWorks; Simulink is their registered trademark.
