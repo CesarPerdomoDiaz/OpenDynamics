@@ -1,5 +1,7 @@
 ![OpenDynamics Studio: draw machines, drives, microgrids and control systems, run them, check them](docs/images/banner.png)
 
+[![Tests](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml)
+
 **A free, open-source block-diagram simulator for electrical engineering and control, written in Julia.** Draw a system, run it, state what it must do, and have that checked. For people, and for AI agents working with them.
 
 ![An electric car on the urban drive cycle: diagram, settings, results and checks](docs/images/demo.gif)
@@ -68,7 +70,7 @@ cd OpenDynamics
 
 On Windows run `.\opendynamics.cmd`, on Linux or macOS `./opendynamics`. The first start downloads and compiles the Julia packages, which takes several minutes. After that it starts in seconds and needs no network. The editor opens in your browser; choose **File › Examples…** to begin.
 
-So far it has been tested on Windows 11 with Chrome only.
+The engine is tested automatically on Windows, Linux and macOS, and the editor in Chrome on Windows and Linux. Nobody has used it by hand on Linux or macOS yet, so please [report](https://github.com/CesarPerdomoDiaz/OpenDynamics/issues) what you find.
 
 ## Try these examples
 
@@ -87,7 +89,7 @@ There are 27 examples and three labs with answers: a [first feedback loop](docs/
 
 This is version 0.2, a young project.
 
-- **Checked:** 1,128 automatic checks of the engine pass. Among other things they compare it with exact solutions, textbook circuits and separately written models. [All values](docs/ACCEPTANCE.md)
+- **Checked:** 1,123 automatic checks of the engine pass on Windows, Linux and macOS. Among other things they compare it with exact solutions, textbook circuits and separately written models. [All values](docs/ACCEPTANCE.md)
 - **Not yet checked:** nothing has been compared with our own measurements or tried on hardware. The default machine data are plausible values, not those of a product.
 - **Not modelled:** switching ripple, magnetic saturation, iron loss, harmonics and unbalanced faults.
 

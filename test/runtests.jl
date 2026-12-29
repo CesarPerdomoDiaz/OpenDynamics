@@ -12,5 +12,5 @@ const RAN = String[]
             push!(RAN, g)
         end
     end
-    @test RAN == GROUPS
+    RAN == GROUPS || error("ran $RAN instead of $GROUPS")      # no @test: the number of checks must not depend on how the groups are split
 end

@@ -8,9 +8,9 @@ Except for the PV module (B06), all cases are synthetic. They show that the soft
 
 | Suite | Command | Result |
 |---|---|---|
-| engine | `julia --project=. test/runtests.jl` | pass, 1083 of 1083 checks |
-| predictive | `julia --project=bridge test/runtests.jl predictive stiff` | pass, 33 of 33 checks |
-| extended | `julia --project=. test/runtests.jl extended` | pass, 12 of 12 checks |
+| engine | `julia --project=. test/runtests.jl` | pass, 1080 of 1080 checks |
+| predictive | `julia --project=bridge test/runtests.jl predictive stiff` | pass, 32 of 32 checks |
+| extended | `julia --project=. test/runtests.jl extended` | pass, 11 of 11 checks |
 | browser | `node e2e/all.mjs` in `studio` | pass, 22 of 22 tests |
 | clean install, Windows | `node e2e/package.mjs <folder>` in `studio` | pass, 20 of 20 checks |
 
