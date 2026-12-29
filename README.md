@@ -103,6 +103,6 @@ This is version 0.2, a young project.
 
 Made by [CesarPerdomoDiaz](https://github.com/CesarPerdomoDiaz) with **Claude**, Anthropic's AI assistant, as co-author. Claude wrote much of the code, tests and documents under a person's direction, so check results yourself before you rely on them.
 
-Ideas, bug reports and contributions are welcome as [issues](https://github.com/CesarPerdomoDiaz/OpenDynamics/issues).
+Ideas, bug reports and contributions are welcome: see [Contributing](CONTRIBUTING.md).
 
 [MIT licence](LICENSE). The licences of the software and fonts in the built editor are in [licenses.txt](studio/dist/licenses.txt). Not affiliated with MathWorks; Simulink is their registered trademark.

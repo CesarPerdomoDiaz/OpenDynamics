@@ -16,6 +16,13 @@ export function search(catalog: BlockType[], q: string): BlockType[] {
   return catalog.map((b) => [score(b), b] as const).filter(([s]) => s >= 0).sort((a, b) => b[0] - a[0] || a[1].title.length - b[1].title.length).map(([, b]) => b)
 }
 
+/** What the library shows for blocks whose symbol on the diagram depends on a setting. */
+const sample: Record<string, string> = {
+  'control.gain': 'K', 'control.constant': '1', 'control.expression': 'ƒ(u)', 'control.math': '√u', 'control.compare': 'a > b', 'control.logic': 'AND', 'control.minmax': 'min', 'control.product': '×',
+  'control.sum': '+', 'control.terminator': '⊣', 'core.inport': 'In', 'core.outport': 'Out', 'core.note': 'Text', 'microgrid.bus': 'DC',
+}
+const inLibrary = (b: BlockType) => sample[b.type] ? 'text:' + sample[b.type] : b.symbol.startsWith('value:') ? 'text:' + b.title : b.shape === 'bar' ? 'text:' : b.symbol === 'tf' ? 'frac:b|s+a' : b.symbol === 'tfz' ? 'frac:b|z+a' : b.symbol
+
 export function Palette() {
   const catalog = useStore((s) => s.catalog), state = useStore((s) => s.engine)
   const [q, setQ] = useState('')
@@ -48,7 +55,7 @@ export function Palette() {
             {!closed[name] && <div className="items">{list.map((b) => (
               <button key={b.type} className="item" draggable data-type={b.type} title={b.doc} onDragStart={(e) => { e.dataTransfer.setData('application/x-od-block', b.type); e.dataTransfer.effectAllowed = 'copy' }}
                 onClick={(e) => { if (e.detail === 0) place(b.type) }} onDoubleClick={() => place(b.type)}>
-                <span className={`mini shape-${b.shape}${[...b.inputs, ...b.outputs].some((p) => p.kind === 'ac') ? ' dom-ac' : [...b.inputs, ...b.outputs].some((p) => p.kind === 'shaft') ? ' dom-shaft' : b.role === 'device' ? ' dom-power' : ''}`}>{b.shape === 'gain' && <svg className="outline" viewBox="0 0 60 60" preserveAspectRatio="none"><path d="M4 2l52 28L4 58z" /></svg>}<BlockSymbol block={{ type: b.type, version: 1, name: '' }} def={{ ...b, symbol: b.symbol.startsWith('value:') ? 'text:' + ({ K: 'K', value: '1', expr: 'ƒ', fn: 'ƒ' }[b.symbol.slice(6)] ?? '•') : b.shape === 'sum' ? 'text:+' : b.shape === 'bar' ? 'text:┇' : b.symbol === 'tf' ? 'frac:b|s+a' : b.symbol === 'tfz' ? 'frac:b|z+a' : b.symbol }} /></span>
+                <span className={`mini shape-${b.shape}${[...b.inputs, ...b.outputs].some((p) => p.kind === 'ac') ? ' dom-ac' : [...b.inputs, ...b.outputs].some((p) => p.kind === 'shaft') ? ' dom-shaft' : b.role === 'device' ? ' dom-power' : ''}`}>{b.shape === 'gain' && <svg className="outline" viewBox="0 0 60 60" preserveAspectRatio="none"><path d="M4 2l52 28L4 58z" /></svg>}<BlockSymbol block={{ type: b.type, version: 1, name: '' }} def={{ ...b, symbol: inLibrary(b) }} /></span>
                 <span>{b.title}</span>
                 {b.origin !== 'OpenDynamics' && <span className="origin" title={`Provided by ${b.origin}`}>ext</span>}
               </button>

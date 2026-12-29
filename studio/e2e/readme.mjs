@@ -77,7 +77,7 @@ async function gallery() {
     document.documentElement.style.cssText = document.body.style.cssText = 'height:auto;overflow:visible'; document.body.append(box)
     return { shown: box.querySelectorAll('.item').length, left: [...found.keys()] }
   }, groups)
-  await page.addStyleTag({ content: '#gallery .item { background: none !important; border-color: transparent !important } #gallery .mini .sym-text { white-space: nowrap; font-size: 9px } #gallery .mini .sym.big { width: 30px; height: 30px } #gallery [data-type="control.terminator"] .sym-text { font-size: 7.5px; padding: 0 } #gallery .mini.shape-bus .sym-text { color: #fff }' })
+  await page.addStyleTag({ content: '#gallery .item { background: none !important; border-color: transparent !important }' })
   await page.mouse.move(0, 0)
   console.log('gallery', JSON.stringify(n))
   const box = await page.locator('#gallery').boundingBox()
