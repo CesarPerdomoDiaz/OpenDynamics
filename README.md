@@ -1,51 +1,106 @@
-![OpenDynamics Studio](docs/images/logo.svg)
+![OpenDynamics Studio: draw machines, drives, microgrids and control systems, run them, check them](docs/images/banner.png)
 
-Draw a control system, an electric drive or a microgrid as a block diagram, state what it must do, and have that checked. For people, and for AI agents working with them. Free and open source, solved in Julia, and usable offline.
+**A free, open-source block-diagram simulator for electrical engineering and control, written in Julia.** Draw a system, run it, state what it must do, and have that checked. For people, and for AI agents working with them.
 
-Three toolboxes are included: **Control Systems**, **Machines, Drives & Electric Vehicles** and **Microgrids & Energy Management**.
+![An electric car on the urban drive cycle: diagram, settings, results and checks](docs/images/demo.gif)
 
-![A wind turbine drives an induction generator on a three-phase grid](docs/images/wind-generator.png)
+## Three toolboxes
 
-| Machines | Networks and drives | Vehicles |
-|---|---|---|
-| Induction, wound-rotor, synchronous, permanent-magnet, reluctance and DC machines | Grid, lines, transformers, loads, capacitor banks, inverters, field-oriented control | Battery, motor, gear, car, driver and drive cycles, with energy recovery |
+<table>
+<tr>
+<td width="58%"><img src="docs/images/drives.png" alt="Battery, inverter, permanent-magnet motor, gear and car, with the speed of the car below"></td>
+<td><h3>⚡ Machines, Drives &amp; Electric Vehicles</h3>
+<ul>
+<li>Induction, wound-rotor, synchronous, permanent-magnet, reluctance and DC machines</li>
+<li>Three-phase grid, lines, transformers, loads and capacitor banks</li>
+<li>Inverters, field-oriented control and field weakening</li>
+<li>Battery, gear, car, driver and European drive cycles</li>
+</ul></td>
+</tr>
+<tr>
+<td><img src="docs/images/microgrid.png" alt="A solar array, a village, a battery and a generator set on a DC bus, with their power over a day below"></td>
+<td><h3>🔋 Microgrids &amp; Energy Management</h3>
+<ul>
+<li>Solar arrays, generators, loads and grid connections</li>
+<li>Batteries and supercapacitors</li>
+<li>Rule-based and predictive energy management</li>
+<li>From bus voltages over seconds to energy over days</li>
+</ul></td>
+</tr>
+<tr>
+<td><img src="docs/images/control.png" alt="A sampled controller drives a motor, with the speed and its reference below"></td>
+<td><h3>🎛️ Control Systems</h3>
+<ul>
+<li>Continuous, sampled and event-driven models</li>
+<li>PID, state feedback, observers and transfer functions</li>
+<li>Linear analysis and stability margins</li>
+<li>Electrical circuits with resistors, inductors and capacitors</li>
+</ul></td>
+</tr>
+</table>
 
-![An agent has proposed a change. The new blocks are outlined, the checks are shown before and after, and the person accepts or rejects it.](docs/images/review.png)
+## All 107 blocks
+
+![Every block with its symbol, sorted by toolbox](docs/images/blocks.png)
+
+Something missing? [Add your own blocks](docs/EXTENDING.md) as a Julia package.
+
+## More than running a model
+
+| | |
+|---|---|
+| ✅ **Check** | 20 kinds of demand, from overshoot to energy balance, with numerical uncertainty and variations |
+| 🔍 **Explore** | Sweep values, find the permitted range, search for values that pass every check, fit to measured data |
+| 📈 **Analyse** | Linear models, stability, margins and an energy balance |
+| 🧾 **Reuse** | Models are readable files. Export a run as a Julia script, or work from the command line |
+| 🤖 **Work with an agent** | An AI agent can propose a change. You see it on the diagram, with the checks before and after, and decide |
+
+![An agent has proposed a change. The new blocks are outlined, and the person accepts or rejects it.](docs/images/review.png)
 
 ## Start
 
-**From a package:** unpack it and double-click `opendynamics.cmd` on Windows, or run `./opendynamics` on Linux. Nothing else is needed.
+Install [Julia 1.13](https://julialang.org/downloads/) and get the code:
 
-**From this repository:** install [Julia 1.13](https://julialang.org/downloads/), then
-
-```powershell
-.\opendynamics.cmd
+```
+git clone https://github.com/CesarPerdomoDiaz/OpenDynamics.git
+cd OpenDynamics
 ```
 
-The first start downloads and compiles the Julia packages, which takes several minutes. Later starts take seconds. The editor opens in your browser; close the tab to finish.
+On Windows run `.\opendynamics.cmd`, on Linux or macOS `./opendynamics`. The first start downloads and compiles the Julia packages, which takes several minutes. After that it starts in seconds and needs no network. The editor opens in your browser; choose **File › Examples…** to begin.
 
-## Learn
+So far it has been tested on Windows 11 with Chrome only.
 
-| | |
+## Try these examples
+
+| Example | What you see |
 |---|---|
-| [Lab 1](docs/labs/LAB1.md) | A first feedback loop, 20 minutes ([key](docs/labs/LAB1-KEY.md)) |
-| [Lab 2](docs/labs/LAB2.md) | Sharing a load step between a battery and a supercapacitor, 35 minutes ([key](docs/labs/LAB2-KEY.md)) |
-| [Lab 3](docs/labs/LAB3.md) | Design a motor controller to a specification, 45 minutes ([key](docs/labs/LAB3-KEY.md)) |
-| [User guide](docs/GUIDE.md) | Editor, checks, agents, settings, data, command line and limits |
-| [For agents and scripts](docs/AGENTS.md) | Operations, edits, checks and blocks. Also printed by `opendynamics guide` |
-| [Adding blocks](docs/EXTENDING.md) | Write and install an extension |
-| [Wind study](studies/awe/README.md) | Five ways to buffer a cyclic source, with the unfavourable results kept |
+| [Electric car on the urban cycle](examples/vehicle/electric-car.od.json) | How much energy braking brings back |
+| [Full acceleration](examples/vehicle/traction-motor.od.json) | Field weakening once the voltage runs out |
+| [Wind turbine with an induction generator](examples/machines/wind-generator.od.json) | Changing wind on a three-phase grid |
+| [Voltage dip](examples/machines/voltage-dip.od.json) | Whether a synchronous generator stays in step |
+| [A day on an island](examples/microgrid/island-day.od.json) | Sun, battery and generator supply a village |
+| [Motor speed control](examples/control/motor-speed.od.json) | A sampled controller with a voltage limit |
 
-## Check
+There are 27 examples and three labs with answers: a [first feedback loop](docs/labs/LAB1.md), [battery and supercapacitor](docs/labs/LAB2.md) and [motor control to a specification](docs/labs/LAB3.md).
 
-| | |
-|---|---|
-| [STATUS.md](STATUS.md) | What works, what does not, and how to reproduce it |
-| [Acceptance matrix](docs/ACCEPTANCE.md) | Every required test with expected and measured values |
-| Agent studies: [small tasks](studies/agents/README.md), [large models](studies/agents2/README.md) | Do AI agents solve tasks better with it? Two small studies with protocols and all results. No advantage found |
-| [Benchmarks](benchmarks/README.md) | Timings, method and raw data, including matched Simulink runs |
-| [Design decisions](docs/DECISIONS.md) | What was chosen and why |
+## How far you can trust it
 
-Much of the code, tests and documents was written with the AI assistant Claude, directed by a person. Results are checked by automatic tests against solutions obtained another way; check them yourself before you rely on them.
+This is version 0.2, a young project.
 
-MIT licence. The licences of the software and fonts in the built editor are in [licenses.txt](studio/dist/licenses.txt). Not affiliated with MathWorks; Simulink is their registered trademark.
+- **Checked:** 1,128 automatic checks of the engine pass. Among other things they compare it with exact solutions, textbook circuits and separately written models. [All values](docs/ACCEPTANCE.md)
+- **Not yet checked:** nothing has been compared with our own measurements or tried on hardware. The default machine data are plausible values, not those of a product.
+- **Not modelled:** switching ripple, magnetic saturation, iron loss, harmonics and unbalanced faults.
+
+[STATUS.md](STATUS.md) lists what works, what does not, and how to reproduce every result.
+
+## Read more
+
+[User guide](docs/GUIDE.md) · [For agents and scripts](docs/AGENTS.md) · [Adding blocks](docs/EXTENDING.md) · [Design decisions](docs/DECISIONS.md) · [Benchmarks](benchmarks/README.md) · [Wind study](studies/awe/README.md) · Agent studies [1](studies/agents/README.md) and [2](studies/agents2/README.md)
+
+## Authors
+
+Made by [CesarPerdomoDiaz](https://github.com/CesarPerdomoDiaz) with **Claude**, Anthropic's AI assistant, as co-author. Claude wrote much of the code, tests and documents under a person's direction, so check results yourself before you rely on them.
+
+Ideas, bug reports and contributions are welcome as [issues](https://github.com/CesarPerdomoDiaz/OpenDynamics/issues).
+
+[MIT licence](LICENSE). The licences of the software and fonts in the built editor are in [licenses.txt](studio/dist/licenses.txt). Not affiliated with MathWorks; Simulink is their registered trademark.
