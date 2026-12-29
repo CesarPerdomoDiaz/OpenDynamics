@@ -4,11 +4,11 @@ Version 0.2.0, 29 December 2026. Every measured value is in [docs/ACCEPTANCE.md]
 
 | Last run | Result | Revision |
 |---|---|---|
-| Engine, extended, predictive and stiff suites | 1123 checks pass | 182dbf0 |
-| Editor unit tests, browser tests, agent client | 22, 22 and 9 pass | 182dbf0 |
-| Offline package, built and tested | 20 of 20 checks pass, 442 MB to download | c04517d |
+| Engine, extended, predictive and stiff suites, on Windows, Linux and macOS | 1123 checks pass | c26ec4e |
+| Editor unit tests, browser tests, agent client, on Windows and Linux | 22, 22 and 9 pass | c26ec4e |
+| Offline package, built and tested on Windows and Linux | 20 of 20 checks pass on each, 441 and 430 MB to download | c26ec4e |
 
-**The package is older than the program:** it has no machines, drives or vehicles and the previous editor layout. Build it again before giving it to anyone.
+GitHub repeats [all of this](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml) after every change. The logs of c26ec4e show 1126 checks, because the test runner then counted itself three times. No package is published yet.
 
 ## What works
 
@@ -59,7 +59,7 @@ After changing a block, run `julia --project=bridge bridge/catalog.jl` and `npm 
 ## Known limits
 
 - **No advantage for agents has been shown.** In a [first study](studies/agents/README.md) with small tasks the same agent was right in 8 of 8 with plain Python and in 6 of 8 with OpenDynamics. In a [second one](studies/agents2/README.md) with large existing models it was right in 9 of 10 with Python and in 10 of 10 with OpenDynamics, which is no measurable difference. Python needed fewer tokens and, in most tasks, less time. More agent attempts of this kind are not recommended.
-- **Platforms:** tested on one Windows 11 computer, in Chrome only. Linux and macOS are untested: the launcher runs in a POSIX shell on Windows, and nothing more is known. The CI configuration has never run.
+- **Platforms:** Linux and macOS have been tested only by GitHub's automatic runs, on x86-64 Linux and Apple's ARM processors. No person has used the program there. The editor is tested in Chrome only, and not on macOS. There is no package for macOS.
 - **Validation:** results are checked against exact solutions and other solvers. Only the PV module is compared with published data. Nothing is compared with measurements of our own.
 - **Classroom use:** no student or instructor has used it. The durations of the labs are estimates.
 - **Fitting** has been tested on synthetic data only. Its intervals assume a right model and noise that is independent from one reading to the next. It does not work in dispatch mode.
@@ -74,6 +74,6 @@ After changing a block, run `julia --project=bridge bridge/catalog.jl` and `npm 
 ## Next
 
 1. Let one instructor and a few students do Lab 3 without help, and watch. Everything else depends on what they need.
-2. Build and test the package on Linux: `julia packaging/build.jl`, then `node e2e/package.mjs`.
+2. Let someone who works on Linux or macOS use it for a day and report.
 3. Test with people whether the diagram and its checks help them to find a wrong change made by an agent.
 4. Compare the battery and supercapacitor models with measurements. The tool for it, *Fit to a measurement*, now exists; the measurements do not.
