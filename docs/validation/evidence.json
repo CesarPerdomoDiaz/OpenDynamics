@@ -1,5 +1,5 @@
 {
- "reportRevision": "c04517d",
+ "reportRevision": "182dbf0",
  "measured": {
   "A04": [
    {
@@ -388,6 +388,389 @@
     "limit": 1e-10,
     "pass": true,
     "value": 1.741316773147055e-15
+   }
+  ],
+  "D01": [
+   {
+    "check": "torque, power and current at four speeds, rel. error",
+    "id": "D01",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 9.69634766982518e-09
+   }
+  ],
+  "D02": [
+   {
+    "check": "start-up torque, largest difference [N·m] of 206",
+    "id": "D02",
+    "limit": 0.02,
+    "pass": true,
+    "value": 2.7101107846760897e-07
+   },
+   {
+    "check": "start-up speed, largest difference [rad/s]",
+    "id": "D02",
+    "limit": 0.002,
+    "pass": true,
+    "value": 1.0138387551705819e-07
+   },
+   {
+    "check": "energy balance",
+    "id": "D02",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 1.782212632638629e-11
+   }
+  ],
+  "D03": [
+   {
+    "check": "power at the final load angle, rel. error",
+    "id": "D03",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 5.95047998421818e-08
+   },
+   {
+    "check": "power against shaft power less copper loss, rel. error",
+    "id": "D03",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 5.969168704583927e-08
+   },
+   {
+    "check": "without resistance: mean power against the formula, rel. error",
+    "id": "D03",
+    "limit": 0.0001,
+    "pass": true,
+    "value": 8.223323347826995e-09
+   },
+   {
+    "check": "energy balance",
+    "id": "D03",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 6.32937522802044e-15
+   },
+   {
+    "check": "current at no load and excitation 1 [A]",
+    "id": "D03",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 3.600858644776493e-07
+   }
+  ],
+  "D04": [
+   {
+    "check": "speed, largest difference [rad/s] of 77",
+    "id": "D04",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 4.263256414560601e-14
+   },
+   {
+    "check": "current q, largest difference [A]",
+    "id": "D04",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 2.1323220966706913e-14
+   },
+   {
+    "check": "energy balance",
+    "id": "D04",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 5.772935870952752e-10
+   },
+   {
+    "check": "torque on a grid against the steady state, rel. error",
+    "id": "D04",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 2.3188581067713467e-07
+   }
+  ],
+  "D05": [
+   {
+    "check": "current above the smallest found by search, rel.",
+    "id": "D05",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 0.0
+   },
+   {
+    "check": "largest torque against search, rel. error",
+    "id": "D05",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 6.05766465311765e-09
+   },
+   {
+    "check": "torque reached at low speed, rel. error",
+    "id": "D05",
+    "limit": 0.0001,
+    "pass": true,
+    "value": 9.414202777691116e-06
+   },
+   {
+    "check": "energy balance, weak",
+    "id": "D05",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 6.215246704606171e-07
+   },
+   {
+    "check": "torque at 900 rad/s with field weakening, rel. error",
+    "id": "D05",
+    "limit": 0.001,
+    "pass": true,
+    "value": 5.921189464667501e-16
+   },
+   {
+    "check": "voltage used of the limit",
+    "id": "D05",
+    "limit": 0.96,
+    "pass": true,
+    "value": 0.9500003273993629
+   },
+   {
+    "check": "energy balance, on",
+    "id": "D05",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 7.19946808227187e-07
+   }
+  ],
+  "D06": [
+   {
+    "check": "power from the grid, rel. error",
+    "id": "D06",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 4.677865380422008e-12
+   },
+   {
+    "check": "line current, rel. error",
+    "id": "D06",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 6.43169318325334e-11
+   },
+   {
+    "check": "power of the far load, rel. error",
+    "id": "D06",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 1.175336360375484e-10
+   },
+   {
+    "check": "energy balance",
+    "id": "D06",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 7.752223321630333e-14
+   },
+   {
+    "check": "converter power, both directions, rel. error",
+    "id": "D06",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 2.2737367544323206e-16
+   },
+   {
+    "check": "converter energy balance",
+    "id": "D06",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 1.0560129249973835e-12
+   }
+  ],
+  "D07": [
+   {
+    "check": "speed through a gear, rel. error",
+    "id": "D07",
+    "limit": 1e-09,
+    "pass": true,
+    "value": 1.1513423959075697e-16
+   },
+   {
+    "check": "torsional vibration against the exact solution [rad/s]",
+    "id": "D07",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 6.868511093216512e-09
+   },
+   {
+    "check": "energy balance",
+    "id": "D07",
+    "limit": 1e-07,
+    "pass": true,
+    "value": 3.008636978441004e-09
+   }
+  ],
+  "D08": [
+   {
+    "check": "coasting speed, largest error [m/s]",
+    "id": "D08",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 5.3073989647600683e-11
+   },
+   {
+    "check": "energy balance",
+    "id": "D08",
+    "limit": 1e-07,
+    "pass": true,
+    "value": 2.8169607037296275e-13
+   },
+   {
+    "check": "urban cycle, error of its length [km]",
+    "id": "D08",
+    "limit": 0.001,
+    "pass": true,
+    "value": 2.7777777777848733e-05
+   },
+   {
+    "check": "extra-urban cycle, error of its length [km]",
+    "id": "D08",
+    "limit": 0.05,
+    "pass": true,
+    "value": 0.04111111111111221
+   }
+  ],
+  "D09": [
+   {
+    "check": "speed error [m/s]",
+    "id": "D09",
+    "limit": 0.5,
+    "pass": true,
+    "value": 0.3077545098160626
+   },
+   {
+    "check": "energy balance",
+    "id": "D09",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 7.012083718232286e-08
+   },
+   {
+    "check": "height against slope times distance [m]",
+    "id": "D09",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 1.3322676295501878e-14
+   }
+  ],
+  "D10": [
+   {
+    "check": "torque reached, rel. error",
+    "id": "D10",
+    "limit": 0.001,
+    "pass": true,
+    "value": 0.0009917601514352725
+   },
+   {
+    "check": "energy balance",
+    "id": "D10",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 9.49227339663877e-09
+   },
+   {
+    "check": "torque at twice the base speed, rel. error",
+    "id": "D10",
+    "limit": 0.01,
+    "pass": true,
+    "value": 1.8433809758100496e-05
+   }
+  ],
+  "D11": [
+   {
+    "check": "wound rotor: torque and power, rel. error",
+    "id": "D11",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 5.418865917091723e-07
+   },
+   {
+    "check": "energy balance",
+    "id": "D11",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 1.951898786370358e-09
+   },
+   {
+    "check": "reluctance machine: torque reached, rel. error",
+    "id": "D11",
+    "limit": 0.001,
+    "pass": true,
+    "value": 1.0114236241420827e-06
+   },
+   {
+    "check": "reluctance machine: d and q currents equal, rel.",
+    "id": "D11",
+    "limit": 0.01,
+    "pass": true,
+    "value": 0.004475896988389424
+   },
+   {
+    "check": "series DC machine: torque, rel. error",
+    "id": "D11",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 2.7418235951301987e-07
+   },
+   {
+    "check": "shunt DC machine: torque, rel. error",
+    "id": "D11",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 1.8857841604059153e-09
+   },
+   {
+    "check": "magnets DC machine: torque, rel. error",
+    "id": "D11",
+    "limit": 1e-05,
+    "pass": true,
+    "value": 5.973793950175832e-07
+   },
+   {
+    "check": "wind turbine: best efficiency, error against 0.48",
+    "id": "D11",
+    "limit": 0.001,
+    "pass": true,
+    "value": 1.1902510339167893e-05
+   },
+   {
+    "check": "wind turbine: tip-speed ratio there, error against 8.1",
+    "id": "D11",
+    "limit": 0.05,
+    "pass": true,
+    "value": 1.7763568394002505e-15
+   }
+  ],
+  "D13": [
+   {
+    "check": "load angle through a voltage dip, largest difference [rad]",
+    "id": "D13",
+    "limit": 0.0001,
+    "pass": true,
+    "value": 7.693998110847033e-08
+   },
+   {
+    "check": "torque through a voltage dip, largest difference [N·m] of 361",
+    "id": "D13",
+    "limit": 0.05,
+    "pass": true,
+    "value": 5.972399947040685e-05
+   }
+  ],
+  "D14": [
+   {
+    "check": "exported script, final speed, rel. error",
+    "id": "D14",
+    "limit": 1e-10,
+    "pass": true,
+    "value": 0.0
    }
   ],
   "FIX": [
@@ -1089,6 +1472,21 @@
    "pass": true
   },
   {
+   "file": "drives",
+   "title": "draw a motor on the grid with a fan, wire it, run it and see it speed up",
+   "pass": true
+  },
+  {
+   "file": "drives",
+   "title": "a motor without a source is explained, and the toolbar opens what it says",
+   "pass": true
+  },
+  {
+   "file": "drives",
+   "title": "the electric car returns energy when it brakes",
+   "pass": true
+  },
+  {
    "file": "examples",
    "title": "every example opens complete: all terminals, all wires drawn, everything in view, ready to run",
    "pass": true
@@ -1158,7 +1556,7 @@
   {
    "name": "the official client connects",
    "pass": true,
-   "detail": "3.9 s"
+   "detail": "3.7 s"
   },
   {
    "name": "it accepts the tool list",
@@ -1168,17 +1566,17 @@
   {
    "name": "it reads the guide",
    "pass": true,
-   "detail": "3.9 s"
+   "detail": "3.7 s"
   },
   {
    "name": "the example of the guide builds",
    "pass": true,
-   "detail": "4.0 s"
+   "detail": "3.9 s"
   },
   {
    "name": "and passes its checks",
    "pass": true,
-   "detail": "4.2 s"
+   "detail": "4.1 s"
   },
   {
    "name": "a mistake comes back as advice",
@@ -1188,7 +1586,7 @@
   {
    "name": "verifications follow each other quickly",
    "pass": true,
-   "detail": "3.9 ms each"
+   "detail": "3.0 ms each"
   },
   {
    "name": "twenty requests at once get their own answers",

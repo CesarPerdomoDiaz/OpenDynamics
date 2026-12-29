@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-Written by `packaging/acceptance.py` from the last test runs. The report was written at revision c04517d; [STATUS.md](../STATUS.md) says at which revision each suite ran. Requirements are those of section 8 of the [development plan](DEVELOPMENT_PLAN.md). Raw values are in [validation/evidence.json](validation/evidence.json).
+Written by `packaging/acceptance.py` from the last test runs. The report was written at revision 182dbf0; [STATUS.md](../STATUS.md) says at which revision each suite ran. Requirements are those of section 8 of the [development plan](DEVELOPMENT_PLAN.md). Raw values are in [validation/evidence.json](validation/evidence.json).
 
 Except for the PV module (B06), all cases are synthetic. They show that the software solves the stated equations, not that a model matches a real machine.
 
@@ -8,10 +8,10 @@ Except for the PV module (B06), all cases are synthetic. They show that the soft
 
 | Suite | Command | Result |
 |---|---|---|
-| engine | `julia --project=. test/runtests.jl` | pass, 934 of 934 checks |
+| engine | `julia --project=. test/runtests.jl` | pass, 1083 of 1083 checks |
 | predictive | `julia --project=bridge test/runtests.jl predictive stiff` | pass, 33 of 33 checks |
 | extended | `julia --project=. test/runtests.jl extended` | pass, 12 of 12 checks |
-| browser | `node e2e/all.mjs` in `studio` | pass, 19 of 19 tests |
+| browser | `node e2e/all.mjs` in `studio` | pass, 22 of 22 tests |
 | clean install, Windows | `node e2e/package.mjs <folder>` in `studio` | pass, 20 of 20 checks |
 
 ## Required cases
@@ -165,6 +165,57 @@ Except for the PV module (B06), all cases are synthetic. They show that the soft
 |  |  | published power at 800 W/m², 47 °C, relative | 0.00271 | 0.01 | pass |
 |  |  | published voltage and current there, relative | 0.0128 | 0.02 | pass |
 |  |  | maximum power against a scan of the curve | 4.62e-09 | 1e-06 | pass |
+| D01 | Induction machine against its equivalent circuit | torque, power and current at four speeds, rel. error | 9.7e-09 | 1e-06 | pass |
+| D02 | Induction machine against a model in phase quantities | start-up torque, largest difference [N·m] of 206 | 2.71e-07 | 0.02 | pass |
+|  |  | start-up speed, largest difference [rad/s] | 1.01e-07 | 0.002 | pass |
+|  |  | energy balance | 1.78e-11 | 1e-06 | pass |
+| D03 | Synchronous machine: load angle, limit, no load | power at the final load angle, rel. error | 5.95e-08 | 1e-05 | pass |
+|  |  | power against shaft power less copper loss, rel. error | 5.97e-08 | 1e-05 | pass |
+|  |  | without resistance: mean power against the formula, rel. error | 8.22e-09 | 0.0001 | pass |
+|  |  | energy balance | 6.33e-15 | 1e-06 | pass |
+|  |  | current at no load and excitation 1 [A] | 3.6e-07 | 1e-06 | pass |
+| D04 | Permanent-magnet machine in two formulations | speed, largest difference [rad/s] of 77 | 4.26e-14 | 1e-05 | pass |
+|  |  | current q, largest difference [A] | 2.13e-14 | 1e-05 | pass |
+|  |  | energy balance | 5.77e-10 | 1e-06 | pass |
+|  |  | torque on a grid against the steady state, rel. error | 2.32e-07 | 1e-05 | pass |
+| D05 | Torque per ampere and field weakening | current above the smallest found by search, rel. | 0 | 1e-06 | pass |
+|  |  | largest torque against search, rel. error | 6.06e-09 | 1e-06 | pass |
+|  |  | torque reached at low speed, rel. error | 9.41e-06 | 0.0001 | pass |
+|  |  | energy balance, weak | 6.22e-07 | 1e-05 | pass |
+|  |  | torque at 900 rad/s with field weakening, rel. error | 5.92e-16 | 0.001 | pass |
+|  |  | voltage used of the limit | 0.95 | 0.96 | pass |
+|  |  | energy balance, on | 7.2e-07 | 1e-05 | pass |
+| D06 | Three-phase network against phasors, grid converter | power from the grid, rel. error | 4.68e-12 | 1e-05 | pass |
+|  |  | line current, rel. error | 6.43e-11 | 1e-05 | pass |
+|  |  | power of the far load, rel. error | 1.18e-10 | 1e-05 | pass |
+|  |  | energy balance | 7.75e-14 | 1e-06 | pass |
+|  |  | converter power, both directions, rel. error | 2.27e-16 | 1e-05 | pass |
+|  |  | converter energy balance | 1.06e-12 | 1e-06 | pass |
+| D07 | Gears and torsional vibration | speed through a gear, rel. error | 1.15e-16 | 1e-09 | pass |
+|  |  | torsional vibration against the exact solution [rad/s] | 6.87e-09 | 1e-06 | pass |
+|  |  | energy balance | 3.01e-09 | 1e-07 | pass |
+| D08 | Vehicle coasting, drive cycle lengths | coasting speed, largest error [m/s] | 5.31e-11 | 1e-06 | pass |
+|  |  | energy balance | 2.82e-13 | 1e-07 | pass |
+|  |  | urban cycle, error of its length [km] | 2.78e-05 | 0.001 | pass |
+|  |  | extra-urban cycle, error of its length [km] | 0.0411 | 0.05 | pass |
+| D09 | Electric car on the urban cycle | speed error [m/s] | 0.308 | 0.5 | pass |
+|  |  | energy balance | 7.01e-08 | 1e-05 | pass |
+|  |  | height against slope times distance [m] | 1.33e-14 | 1e-06 | pass |
+| D10 | Field-oriented induction motor | torque reached, rel. error | 0.000992 | 0.001 | pass |
+|  |  | energy balance | 9.49e-09 | 1e-05 | pass |
+|  |  | torque at twice the base speed, rel. error | 1.84e-05 | 0.01 | pass |
+| D11 | Wound rotor, reluctance and DC machines, wind turbine | wound rotor: torque and power, rel. error | 5.42e-07 | 1e-05 | pass |
+|  |  | energy balance | 1.95e-09 | 1e-05 | pass |
+|  |  | reluctance machine: torque reached, rel. error | 1.01e-06 | 0.001 | pass |
+|  |  | reluctance machine: d and q currents equal, rel. | 0.00448 | 0.01 | pass |
+|  |  | series DC machine: torque, rel. error | 2.74e-07 | 1e-05 | pass |
+|  |  | shunt DC machine: torque, rel. error | 1.89e-09 | 1e-05 | pass |
+|  |  | magnets DC machine: torque, rel. error | 5.97e-07 | 1e-05 | pass |
+|  |  | wind turbine: best efficiency, error against 0.48 | 1.19e-05 | 0.001 | pass |
+|  |  | wind turbine: tip-speed ratio there, error against 8.1 | 1.78e-15 | 0.05 | pass |
+| D13 | Synchronous machine against a model in phase quantities | load angle through a voltage dip, largest difference [rad] | 7.69e-08 | 0.0001 | pass |
+|  |  | torque through a voltage dip, largest difference [N·m] of 361 | 5.97e-05 | 0.05 | pass |
+| D14 | Export, linear analysis and layout of machine models | exported script, final speed, rel. error | 0 | 1e-10 | pass |
 
 ## Agents
 
@@ -172,13 +223,13 @@ The official Model Context Protocol client for JavaScript, connected to a real s
 
 | Check | Detail | |
 |---|---|---|
-| the official client connects | 3.9 s | pass |
+| the official client connects | 3.7 s | pass |
 | it accepts the tool list | 17 tools | pass |
-| it reads the guide | 3.9 s | pass |
-| the example of the guide builds | 4.0 s | pass |
-| and passes its checks | 4.2 s | pass |
+| it reads the guide | 3.7 s | pass |
+| the example of the guide builds | 3.9 s | pass |
+| and passes its checks | 4.1 s | pass |
 | a mistake comes back as advice | Did you mean K? Parameters: K, unit. | pass |
-| verifications follow each other quickly | 3.9 ms each | pass |
+| verifications follow each other quickly | 3.0 ms each | pass |
 | twenty requests at once get their own answers |  | pass |
 | the guide is also a resource | 10 topics | pass |
 

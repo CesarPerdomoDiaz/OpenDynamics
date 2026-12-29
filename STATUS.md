@@ -4,8 +4,8 @@ Version 0.2.0, 29 December 2026. Every measured value is in [docs/ACCEPTANCE.md]
 
 | Last run | Result | Revision |
 |---|---|---|
-| Engine, extended, predictive and stiff suites | 979 checks pass | 197392f |
-| Editor unit tests, browser tests, agent client | 22, 19 and 9 pass | 197392f |
+| Engine, extended, predictive and stiff suites | 1128 checks pass | 182dbf0 |
+| Editor unit tests, browser tests, agent client | 22, 22 and 9 pass | 182dbf0 |
 | Offline package, built and tested | 20 of 20 checks pass, 442 MB to download | c04517d |
 
 **The package is older than the program:** it has no machines, drives or vehicles and the previous editor layout. Build it again before giving it to anyone.
