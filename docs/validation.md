@@ -1,6 +1,6 @@
 # Test results
 
-Written by `docs/make_validation.py` from the last test runs on one computer, at revision df174cf. GitHub repeats the tests [after every change](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml). The requirements began as section 8 of the [first plan](design/004-first-plan.md). Raw values are in [validation/evidence.json](validation/evidence.json).
+Written by `docs/make_validation.py` from the last test runs on one computer, at revision 732ce3e. GitHub repeats the tests [after every change](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml). The requirements began as section 8 of the [first plan](design/004-first-plan.md). Raw values are in [validation/evidence.json](validation/evidence.json).
 
 Except for the PV module (B06), all cases are synthetic. They show that the software solves the stated equations, not that a model matches a real machine.
 
@@ -12,7 +12,7 @@ Except for the PV module (B06), all cases are synthetic. They show that the soft
 | predictive | `julia --project=editor/server test/runtests.jl predictive stiff` | pass, 32 of 32 checks |
 | extended | `julia --project=. test/runtests.jl extended` | pass, 11 of 11 checks |
 | browser | `node test/all.mjs` in `editor` | pass, 22 of 22 tests |
-| clean install, Windows | `node test/package.mjs <folder>` in `editor` | not run |
+| clean install, Windows | `node test/package.mjs <folder>` in `editor` | pass, 20 of 20 checks |
 
 ## Required cases
 
@@ -241,7 +241,26 @@ An empty user profile, a folder name with spaces and accents, no Julia, Node or 
 
 | Check | Detail | |
 |---|---|---|
-| | | not run |
+| command line starts | 5.6 s  | pass |
+| lab 1 runs headlessly | 5.9 s  | pass |
+| an example passes its own checks | 7.4 s  | pass |
+| the largest load of an example is found | 0.084272 N m, 8.0 s  | pass |
+| a model is fitted to a recorded file | τ = 1 s, 8.1 s  | pass |
+| the agent server answers with nothing else on its output | 5.4 s | pass |
+| nothing was compiled again |  | pass |
+| editor opens | 2.4 s | pass |
+| first result on screen | 5.5 s | pass |
+| lab 1 final value 2/3 | 0.6666664627312215 | pass |
+| headless result equals the editor | 0.6666664627312215 | pass |
+| gain 4 without a rebuild | 0.7999999999888884 | pass |
+| saved in the user folder | …\build\clean install é/user/OpenDynamics/mi práctica 1.od.json | pass |
+| saved model runs headlessly | 5.5 s | pass |
+| lab 2 battery peak 20.12 A | 20.116880635967807 | pass |
+| lab 2 energy balance | 1.0682101193541852e-13 | pass |
+| bundle exports and unpacks | lab2-solution.od-bundle  | pass |
+| unpacked model is ready to run | ready to run | pass |
+| optimiser works offline | {"count":96,"failed":0,"first":[{"exclusive":true,"objective":1.5504478947368423 | pass |
+| no request left the computer |  | pass |
 
 ## Platforms
 
