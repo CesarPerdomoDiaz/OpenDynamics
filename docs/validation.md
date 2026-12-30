@@ -1,0 +1,251 @@
+# Test results
+
+Written by `docs/make_validation.py` from the last test runs on one computer, at revision df174cf. GitHub repeats the tests [after every change](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml). The requirements began as section 8 of the [first plan](design/004-first-plan.md). Raw values are in [validation/evidence.json](validation/evidence.json).
+
+Except for the PV module (B06), all cases are synthetic. They show that the software solves the stated equations, not that a model matches a real machine.
+
+## Suites
+
+| Suite | Command | Result |
+|---|---|---|
+| engine | `julia --project=. test/runtests.jl` | pass, 1081 of 1081 checks |
+| predictive | `julia --project=editor/server test/runtests.jl predictive stiff` | pass, 32 of 32 checks |
+| extended | `julia --project=. test/runtests.jl extended` | pass, 11 of 11 checks |
+| browser | `node test/all.mjs` in `editor` | pass, 22 of 22 tests |
+| clean install, Windows | `node test/package.mjs <folder>` in `editor` | not run |
+
+## Required cases
+
+| ID | Requirement | Check | Measured | Limit | |
+|---|---|---|---:|---:|---|
+| G01 | Build the first loop in the editor, undo, save, reopen, run in the command line and as exported Julia | browser: build the first loop on a blank canvas, compare gains, save, reopen and replay |  |  | pass |
+| G02 | Invalid models are explained at the block before running | browser: invalid models are explained at the block and do not run |  |  | pass |
+| G03 | Subsystems, extensions, migration, interrupted save, cancellation, crash | browser: cancelling a run keeps the earlier one, and only the newest result is shown |  |  | pass |
+|  |  | browser: an engine crash loses no work and the next run succeeds |  |  | pass |
+|  |  | browser: saving never destroys the last good file |  |  | pass |
+|  |  | browser: grouping blocks into a subsystem keeps the response |  |  | pass |
+|  |  | browser: a model that needs an extension says so, and works once it is installed |  |  | pass |
+| C01 | First loop, y(t) = 2(1 − e^−3t)/3 | max ¦error¦ over 0–5 s | 1.92e-10 | 1e-06 | pass |
+|  |  | ¦y(1) − 0.6334752877547574¦ | 1.03e-10 | 1e-06 | pass |
+|  |  | fixed-step RK4, max ¦error¦ | 1.7e-09 | 1e-06 | pass |
+|  |  | ¦RK4 convergence order − 4¦ | 0.181 | 0.35 | pass |
+| C02 | Gain 4: final value 0.8, no rebuild | ¦final value − 0.8¦ | 1.11e-11 | 1e-06 | pass |
+|  |  | second run starts at ¦y¦ | 0 | 0 | pass |
+|  |  | ¦pole + 5¦ | 7.76e-12 | 1e-06 | pass |
+| C03 | Sampled integrator, x[k] = 1 − 0.9^k | ¦x(1) − 0.6513215599¦ | 0 | 1e-08 | pass |
+|  |  | max ¦u[k] − 0.9^k¦ | 2.78e-16 | 1e-08 | pass |
+|  |  | tick count − 11 | 0 | 0 | pass |
+| C04 | Two clocks, 51 and 21 ticks | ticks of 20 ms clock − 51 | 0 | 0 | pass |
+|  |  | ticks of 50 ms clock − 21 | 0 | 0 | pass |
+|  |  | shared instants − 11 | 0 | 0 | pass |
+| C05 | Motor against a matrix exponential | relative error of ω(20 s) against 40 rad/s | 8.02e-11 | 1e-05 | pass |
+|  |  | relative error of i(20 s) against 4 A | 1.48e-09 | 1e-05 | pass |
+|  |  | max transient error against exp(At) | 1.04e-07 | 1e-05 | pass |
+|  |  | energy ledger residual | 6.57e-12 | 1e-06 | pass |
+| C06 | Saturating PI with anti-windup | max ¦u − expected¦ | 0 | 0 | pass |
+|  |  | max ¦integral¦ | 0 | 0 | pass |
+| C07 | Bode, LQR, uncontrollable case | ¦¦G(j1)¦ − 1/√2¦ | 1.11e-16 | 1e-08 | pass |
+|  |  | ¦∠G(j1) + 45°¦ | 0 | 1e-06 | pass |
+|  |  | max ¦K − [1, √3]¦ | 1.78e-15 | 1e-10 | pass |
+|  |  | Riccati residual | 1.74e-15 | 1e-10 | pass |
+| P01 | RC circuit | ¦v_C(1 s) − 0.6321205588¦ | 2.85e-11 | 1e-06 | pass |
+|  |  | max node current imbalance (A) | 0 | 1e-12 | pass |
+|  |  | max source–loop current imbalance (A) | 0 | 1e-12 | pass |
+| P02 | Stiff solver | stiff response, largest error | 1.17e-10 | 1e-06 | pass |
+| M01 | Store efficiencies | energy after charging, error [kWh] | 0 | 1e-08 | pass |
+|  |  | final energy, error [kWh] | 0 | 1e-08 | pass |
+|  |  | total losses, error [kWh] | 0 | 1e-08 | pass |
+| M02 | Cumulative meter readings | energy after resampling, error [kWh] | 0 | 1e-12 | pass |
+| M03 | Lossless wind cycle | net storage change, one load [J] | 0 | 0.01 | pass |
+|  |  | net storage change, duplicated [J] | 0 | 0.01 | pass |
+|  |  | net storage change, split unevenly [J] | 0 | 0.01 | pass |
+| M04 | Shortage: import cap and unserved energy | import, error [kWh] | 0 | 1e-09 | pass |
+|  |  | unserved, error [kWh] | 0 | 1e-09 | pass |
+| M05 | Bus energy | bus voltage after 2000.0 W, error [V] | 5.68e-14 | 0.0001 | pass |
+|  |  | bus voltage after -2000.0 W, error [V] | 0 | 0.0001 | pass |
+| M06 | Supercapacitor cell | internal voltage, error [V] | 1.85e-13 | 1e-09 | pass |
+|  |  | terminal voltage, error [V] | 1.85e-13 | 1e-09 | pass |
+|  |  | stored energy change, error [J] | 9.02e-10 | 1e-06 | pass |
+|  |  | loss, error [J] | 0 | 1e-06 | pass |
+|  |  | delivered, error [J] | 4.55e-12 | 1e-06 | pass |
+| M07 | Reversible drive, both directions | motoring at 100.0 rad/s, normalised residual | 2.09e-13 | 1e-06 | pass |
+|  |  | motoring at -100.0 rad/s, normalised residual | 2.09e-13 | 1e-06 | pass |
+|  |  | generating at 100.0 rad/s, normalised residual | 2.32e-13 | 1e-06 | pass |
+|  |  | generating at -100.0 rad/s, normalised residual | 2.32e-13 | 1e-06 | pass |
+|  |  | round-trip efficiency below | 0.626 | 0.765 | pass |
+| M08 | Two-slot optimal dispatch | imports against [1, 0] kW, largest error [W] | 0 | 0.001 | pass |
+|  |  | cost against 1, error | 0 | 1e-06 | pass |
+|  |  | final energy [J] | 0 | 1 | pass |
+| M09 | Ten dynamic cycles under refinement | ledger residual | 1.9e-13 | 0.0001 | pass |
+|  |  | ledger residual, tighter | 7.71e-14 | 0.0001 | pass |
+|  |  | bat.irms, relative change under refinement | 3.29e-10 | 0.005 | pass |
+|  |  | sc.irms, relative change under refinement | 4.18e-10 | 0.005 | pass |
+|  |  | bus.vmin, relative change under refinement | 4.3e-10 | 0.005 | pass |
+|  |  | bus.vmax, relative change under refinement | 7.33e-10 | 0.005 | pass |
+| levels | Dispatch and dynamic models agree where both apply | stored-energy change, dispatch against dynamic, relative to throughput | 8.37e-06 | 0.001 | pass |
+|  |  | state of charge, store, dispatch against dynamic | 1.37e-07 | 0.001 | pass |
+|  |  | state of charge, battery, dispatch against dynamic | 8.01e-08 | 0.001 | pass |
+| X01 | Random linear networks | 120 random networks, largest error | 7.39e-11 | 1e-06 | pass |
+| X02 | Random direct loops are found | wrongly classified random diagrams | 0 | 0 | pass |
+| X03 | 5,000 switches | relay: largest error of 5,000 switch times [s] | 3.65e-07 | 1e-06 | pass |
+| X04 | Error follows the tolerance | error at the tightest tolerance | 2.2e-12 | 1e-09 | pass |
+| X05 | Order of the fixed-step solver | RK4 order differs from 4 by | 0.0904 | 0.2 | pass |
+| X06 | Runs end exactly at the stop time | end time differs from the stop time by [s] | 0 | 0 | pass |
+|  |  | final state against the triangle wave | 5.36e-10 | 1e-09 | pass |
+| X07 | Random demands judged against exact responses | wrong verdicts on random demands | 0 | 0 | pass |
+| FIX | Checked-in fixtures and exported scripts | models and scripts against recorded traces | 0 | 1e-08 | pass |
+| V01 | Checks measure what the solution does between plot samples | overshoot against exp(−πζ/√(1−ζ²)) [%] | 0.000236 | 0.001 | pass |
+|  |  | time of the peak against π/ω_d [s] | 0.00356 | 0.02 | pass |
+|  |  | rise time against ln(9)/3 [s] | 5.71e-06 | 0.0001 | pass |
+|  |  | settling time against ln(50)/3 [s] | 3e-06 | 0.0001 | pass |
+|  |  | peak of 1 + 3 sin(2πt) | 5.92e-07 | 0.002 | pass |
+|  |  | its RMS value against √5.5 | 0.000631 | 0.001 | pass |
+|  |  | its integral over 4 s | 2.45e-08 | 0.001 | pass |
+|  |  | a formula: ¦y − 1¦ | 5.92e-07 | 0.002 | pass |
+| V02 | The stated uncertainty covers the true error | cases where the uncertainty was too small | 0 | 0 | pass |
+| V04 | Stability and margins, continuous and sampled | sampled loop: multiplier against e^−T − K(1 − e^−T) | 8.04e-12 | 1e-05 | pass |
+|  |  | sampled PI and motor: multiplier against the exact map | 1.99e-12 | 1e-05 | pass |
+|  |  | gain margin against 20 log(6/K) [dB] | 5.53e-12 | 1e-06 | pass |
+|  |  | phase margin seen from g.y [°] | 3.8e-11 | 0.0001 | pass |
+|  |  | phase margin seen from i.y [°] | 4.95e-11 | 0.0001 | pass |
+|  |  | phase margin seen from e.y [°] | 3.8e-11 | 0.0001 | pass |
+| V05 | Worst case over variations | value at the counterexample against (1 − e^−10)/2 | 8.02e-14 | 1e-08 | pass |
+| V06 | Which parameter moves a value | sensitivity of y(4) to K against 0.05·K/(1+K)² | 1.4e-05 | 0.0002 | pass |
+| V07 | Tuning finds a known optimum | tuned damping ratio against the exact optimum | 3.25e-05 | 0.005 | pass |
+| V09 | Stability of a continuous PI loop | PI loop: slowest pole against (−3 + √5)/2 | 0 | 1e-06 | pass |
+| V10 | Signals inside subsystems in checks and formulas | browser: formulas of signals inside subsystems, written by choosing |  |  | pass |
+| V11 | How much a signal varies | first order from 3 to 4.5 s against 2(e^−3 − e^−4.5) | 1.48e-06 | 1e-05 | pass |
+|  |  | 400 + 3 sin 2πt, plotted once a second, against 6 | 1.18e-06 | 0.004 | pass |
+| V12 | Limits of a parameter against exact solutions and the charger of the agent study | largest gain with a peak below 3, relative to 3/y(5) | 5e-05 | 0.0001 | pass |
+|  |  | smallest gain with an end above 0.5 | 1.62e-05 | 0.0001 | pass |
+|  |  | stability limit of a third-order loop against 6 | 0.0001 | 0.001 | pass |
+|  |  | the same with a slower lag as a scenario against 3 | 0.0001 | 0.001 | pass |
+|  |  | ends of the parts against π/54, 5π/54 and 13π/54 | 9.34e-06 | 3e-05 | pass |
+|  |  | charger of the agent study: largest power against 14.61 kW | 0.004 | 0.01 | pass |
+|  |  | browser: how far one value can go, and what fails beyond |  |  | pass |
+| V13 | Values at the times of measured readings | irregular times against the exact response | 3.01e-10 | 1e-07 | pass |
+|  |  | a sampled signal, at and between its samples | 2.96e-10 | 1e-07 | pass |
+| V14 | Fitting against an independent solution of the same problem | exact data give back K = 1.7 | 5.52e-11 | 1e-06 | pass |
+|  |  | exact data give back τ = 0.6 s | 1.19e-10 | 1e-06 | pass |
+|  |  | noisy data: K against the separate solution | 1.52e-10 | 1e-06 | pass |
+|  |  | noisy data: τ against the separate solution | 7.54e-10 | 1e-06 | pass |
+|  |  | half width of the interval of K, relative | 1.58e-08 | 0.001 | pass |
+|  |  | half width of the interval of τ, relative | 2.31e-07 | 0.001 | pass |
+|  |  | inertia of a motor from speed in rpm and power, relative | 1.55e-15 | 1e-05 | pass |
+|  |  | browser: values from a measurement, and which single value has changed |  |  | pass |
+| V15 | What a fit claims: coverage of its intervals, wrong and undetermined models, the changed component of the agent study | known noise: share of intervals with the truth against 0.95 | 0.0175 | 0.045 | pass |
+|  |  | estimated noise: share of intervals with the truth against 0.95 | 0.0175 | 0.045 | pass |
+|  |  | share of right models called wrong | 0 | 0.02 | pass |
+|  |  | changed component: distance to the truth in half intervals | 0.354 | 1.6 | pass |
+| A04 | Automatic layout of 60 random diagrams and all examples | blocks drawn on top of each other or without a place | 0 | 0 | pass |
+| A09 | Nonsense from an agent is explained, never fatal | calls that failed without a proper explanation | 0 | 0 | pass |
+| A10 | Metered data through the operations agents use | battery and meters: import against the reference [kWh] | 1.82e-12 | 1e-06 | pass |
+|  |  | export against the reference [kWh] | 0 | 1e-06 | pass |
+| B01 | Switches and comparisons | switch: integral over a period against √3 | 1.44e-09 | 1e-08 | pass |
+|  |  | maximum of sin and cos: integral against 2√2 | 3.87e-09 | 1e-08 | pass |
+|  |  | switching instants against π/6 and 5π/6 [s] | 2.23e-13 | 1e-09 | pass |
+| B02 | Tables, steps and rate limits | table, held beyond its ends | 0 | 1e-12 | pass |
+|  |  | table, extended | 0 | 1e-12 | pass |
+|  |  | 2-D table of u·v reproduces u·v | 1.78e-15 | 1e-12 | pass |
+|  |  | rate limiter during a 1.5 s rise | 3.55e-15 | 1e-06 | pass |
+|  |  | discrete rate limiter, 0.3 per sample | 1.11e-16 | 1e-12 | pass |
+| B03 | Delays | Padé delay of a sine, two radians | 1.4e-09 | 1e-05 | pass |
+|  |  | critical gain of a delayed loop against π/(2Td) | 4.12e-11 | 1e-06 | pass |
+|  |  | discrete delay of five samples | 2.22e-16 | 1e-12 | pass |
+|  |  | filtered derivative against its frequency response | 2.11e-09 | 1e-07 | pass |
+| B04 | Cart and pole | energy without force or friction, relative drift | 1.73e-09 | 1e-07 | pass |
+|  |  | horizontal momentum stays zero [kg·m/s] | 1.39e-09 | 1e-07 | pass |
+|  |  | centre of mass stays put [m] | 4.24e-10 | 1e-07 | pass |
+|  |  | unstable pole against √(g(M+m)/(M l)) | 3.72e-11 | 1e-06 | pass |
+|  |  | energy balance with force and friction | 2.6e-11 | 1e-08 | pass |
+| B05 | Permanent-magnet machine | locked rotor currents against 1 − exp(−Rt/L) [A] | 1.41e-10 | 1e-07 | pass |
+|  |  | steady state satisfies voltage and torque equations | 1.82e-09 | 1e-05 | pass |
+|  |  | energy balance from standstill | 9.06e-13 | 1e-09 | pass |
+| B06 | PV module, against its published data sheet | fitted module: power at standard conditions [W] | 0 | 1e-06 | pass |
+|  |  | published power at 800 W/m², 47 °C, relative | 0.00271 | 0.01 | pass |
+|  |  | published voltage and current there, relative | 0.0128 | 0.02 | pass |
+|  |  | maximum power against a scan of the curve | 4.62e-09 | 1e-06 | pass |
+| D01 | Induction machine against its equivalent circuit | torque, power and current at four speeds, rel. error | 9.7e-09 | 1e-06 | pass |
+| D02 | Induction machine against a model in phase quantities | start-up torque, largest difference [N·m] of 206 | 2.71e-07 | 0.02 | pass |
+|  |  | start-up speed, largest difference [rad/s] | 1.01e-07 | 0.002 | pass |
+|  |  | energy balance | 1.78e-11 | 1e-06 | pass |
+| D03 | Synchronous machine: load angle, limit, no load | power at the final load angle, rel. error | 5.95e-08 | 1e-05 | pass |
+|  |  | power against shaft power less copper loss, rel. error | 5.97e-08 | 1e-05 | pass |
+|  |  | without resistance: mean power against the formula, rel. error | 8.22e-09 | 0.0001 | pass |
+|  |  | energy balance | 6.33e-15 | 1e-06 | pass |
+|  |  | current at no load and excitation 1 [A] | 3.6e-07 | 1e-06 | pass |
+| D04 | Permanent-magnet machine in two formulations | speed, largest difference [rad/s] of 77 | 4.26e-14 | 1e-05 | pass |
+|  |  | current q, largest difference [A] | 2.13e-14 | 1e-05 | pass |
+|  |  | energy balance | 5.77e-10 | 1e-06 | pass |
+|  |  | torque on a grid against the steady state, rel. error | 2.32e-07 | 1e-05 | pass |
+| D05 | Torque per ampere and field weakening | current above the smallest found by search, rel. | 0 | 1e-06 | pass |
+|  |  | largest torque against search, rel. error | 6.06e-09 | 1e-06 | pass |
+|  |  | torque reached at low speed, rel. error | 9.41e-06 | 0.0001 | pass |
+|  |  | energy balance, weak | 6.22e-07 | 1e-05 | pass |
+|  |  | torque at 900 rad/s with field weakening, rel. error | 5.92e-16 | 0.001 | pass |
+|  |  | voltage used of the limit | 0.95 | 0.96 | pass |
+|  |  | energy balance, on | 7.2e-07 | 1e-05 | pass |
+| D06 | Three-phase network against phasors, grid converter | power from the grid, rel. error | 4.68e-12 | 1e-05 | pass |
+|  |  | line current, rel. error | 6.43e-11 | 1e-05 | pass |
+|  |  | power of the far load, rel. error | 1.18e-10 | 1e-05 | pass |
+|  |  | energy balance | 7.75e-14 | 1e-06 | pass |
+|  |  | converter power, both directions, rel. error | 2.27e-16 | 1e-05 | pass |
+|  |  | converter energy balance | 1.06e-12 | 1e-06 | pass |
+| D07 | Gears and torsional vibration | speed through a gear, rel. error | 1.15e-16 | 1e-09 | pass |
+|  |  | torsional vibration against the exact solution [rad/s] | 6.87e-09 | 1e-06 | pass |
+|  |  | energy balance | 3.01e-09 | 1e-07 | pass |
+| D08 | Vehicle coasting, drive cycle lengths | coasting speed, largest error [m/s] | 5.31e-11 | 1e-06 | pass |
+|  |  | energy balance | 2.82e-13 | 1e-07 | pass |
+|  |  | urban cycle, error of its length [km] | 2.78e-05 | 0.001 | pass |
+|  |  | extra-urban cycle, error of its length [km] | 0.0411 | 0.05 | pass |
+| D09 | Electric car on the urban cycle | speed error [m/s] | 0.308 | 0.5 | pass |
+|  |  | energy balance | 7.01e-08 | 1e-05 | pass |
+|  |  | height against slope times distance [m] | 1.33e-14 | 1e-06 | pass |
+| D10 | Field-oriented induction motor | torque reached, rel. error | 0.000992 | 0.001 | pass |
+|  |  | energy balance | 9.49e-09 | 1e-05 | pass |
+|  |  | torque at twice the base speed, rel. error | 1.84e-05 | 0.01 | pass |
+| D11 | Wound rotor, reluctance and DC machines, wind turbine | wound rotor: torque and power, rel. error | 5.42e-07 | 1e-05 | pass |
+|  |  | energy balance | 1.95e-09 | 1e-05 | pass |
+|  |  | reluctance machine: torque reached, rel. error | 1.01e-06 | 0.001 | pass |
+|  |  | reluctance machine: d and q currents equal, rel. | 0.00448 | 0.01 | pass |
+|  |  | series DC machine: torque, rel. error | 2.74e-07 | 1e-05 | pass |
+|  |  | shunt DC machine: torque, rel. error | 1.89e-09 | 1e-05 | pass |
+|  |  | magnets DC machine: torque, rel. error | 5.97e-07 | 1e-05 | pass |
+|  |  | wind turbine: best efficiency, error against 0.48 | 1.19e-05 | 0.001 | pass |
+|  |  | wind turbine: tip-speed ratio there, error against 8.1 | 1.78e-15 | 0.05 | pass |
+| D13 | Synchronous machine against a model in phase quantities | load angle through a voltage dip, largest difference [rad] | 7.69e-08 | 0.0001 | pass |
+|  |  | torque through a voltage dip, largest difference [N·m] of 361 | 5.97e-05 | 0.05 | pass |
+| D14 | Export, linear analysis and layout of machine models | exported script, final speed, rel. error | 0 | 1e-10 | pass |
+
+## Agents
+
+The official Model Context Protocol client for JavaScript, connected to a real server process.
+
+| Check | Detail | |
+|---|---|---|
+| the official client connects | 10.3 s | pass |
+| it accepts the tool list | 17 tools | pass |
+| it reads the guide | 10.3 s | pass |
+| the example of the guide builds | 10.6 s | pass |
+| and passes its checks | 11.0 s | pass |
+| a mistake comes back as advice | Did you mean K? Parameters: K, unit. | pass |
+| verifications follow each other quickly | 6.8 ms each | pass |
+| twenty requests at once get their own answers |  | pass |
+| the guide is also a resource | 10 topics | pass |
+
+Checks of exact counts, messages and files (ticks, diagnostic codes, migration, atomic save) have no single number. They are part of the suites above.
+
+## Clean install
+
+An empty user profile, a folder name with spaces and accents, no Julia, Node or Git on the path, and all outside addresses blocked by a dead proxy.
+
+| Check | Detail | |
+|---|---|---|
+| | | not run |
+
+## Platforms
+
+| Platform | Status |
+|---|---|
+| Windows 11, x86-64 | Tested as listed above |
+| Windows, Linux and macOS | The engine suites run on all three on GitHub, the editor on Linux, the download on Windows and Linux. Nobody has used the program by hand on Linux or macOS yet |

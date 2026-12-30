@@ -15,8 +15,9 @@ struct Diagnostic
     hint::String
     related::Vector{String}
 end
-Diagnostic(sev, code, msg; block="", port="", hint="", related=String[]) =
+function Diagnostic(sev, code, msg; block = "", port = "", hint = "", related = String[])
     Diagnostic(sev, code, msg, block, port, hint, related)
+end
 
 struct ModelError <: Exception
     diagnostics::Vector{Diagnostic}
@@ -26,16 +27,18 @@ ModelError(d::Diagnostic) = ModelError([d])
 function Base.showerror(io::IO, e::ModelError)
     for (i, d) in enumerate(e.diagnostics)
         print(io, i > 1 ? "\n" : "", "[", d.severity, " ", d.code, "] ", d.message)
-        isempty(d.block) || print(io, " (block ", d.block, isempty(d.port) ? "" : ", port " * d.port, ")")
+        isempty(d.block) ||
+            print(io, " (block ", d.block, isempty(d.port) ? "" : ", port " * d.port, ")")
         isempty(d.hint) || print(io, "\n    hint: ", d.hint)
     end
 end
 Base.show(io::IO, d::Diagnostic) = print(io, "[", d.severity, " ", d.code, "] ", d.message)
 
 "The names closest to a misspelt one, as a hint. Empty when nothing is close."
-function didyoumean(word, options; n=3)
+function didyoumean(word, options; n = 3)
     w = lowercase(String(word))
-    score(o) = (q = lowercase(String(o)); d = editdistance(w, q); occursin(w, q) || occursin(q, w) ? min(d, 1) : d)
+    score(o) = (q = lowercase(String(o)); d = editdistance(w, q);
+        occursin(w, q) || occursin(q, w) ? min(d, 1) : d)
     ranked = sort!([(score(o), String(o)) for o in options])
     near = [o for (s, o) in ranked if s <= max(2, length(w) ÷ 3)]
     return isempty(near) ? "" : "Did you mean $(join(first(near, n), ", "))?"
@@ -46,7 +49,8 @@ function editdistance(a, b)
     for i in eachindex(x)
         diag, row[1] = row[1], i
         for j in eachindex(y)
-            diag, row[j+1] = row[j+1], min(row[j+1] + 1, row[j] + 1, diag + (x[i] != y[j]))
+            diag, row[j + 1] = row[j + 1],
+            min(row[j + 1] + 1, row[j] + 1, diag + (x[i] != y[j]))
         end
     end
     return row[end]
@@ -55,5 +59,8 @@ end
 haserrors(ds) = any(d -> d.severity === :error, ds)
 fail(code, msg; kw...) = throw(ModelError(Diagnostic(:error, code, msg; kw...)))
 
-todict(d::Diagnostic) = Dict{String,Any}("severity" => String(d.severity), "code" => d.code,
-    "message" => d.message, "block" => d.block, "port" => d.port, "hint" => d.hint, "related" => d.related)
+function todict(d::Diagnostic)
+    Dict{String, Any}("severity" => String(d.severity), "code" => d.code,
+        "message" => d.message, "block" => d.block, "port" => d.port, "hint" => d.hint, "related" =>
+            d.related)
+end

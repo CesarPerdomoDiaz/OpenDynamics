@@ -13,14 +13,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - run: npm ci
-        working-directory: studio
-      - run: julia packaging/build.jl
+        working-directory: editor
+      - run: julia bin/package/build.jl
       - name: Unpack the archive and test what is in it
         run: |
           mkdir ../build/unpacked && cd ../build/unpacked
           ${{ runner.os == 'Windows' && '/c/Windows/System32/tar.exe' || 'tar' }} -xf ../package/OpenDynamicsStudio-*${{ runner.os == 'Windows' && 'zip' || 'gz' }}
-          cd ../../studio && node e2e/package.mjs ../build/unpacked/OpenDynamics
-        working-directory: studio
+          cd ../../editor && node test/package.mjs ../build/unpacked/OpenDynamics
+        working-directory: editor
         shell: bash
       - uses: actions/upload-artifact@v4
         with:
@@ -46,5 +46,5 @@ jobs:
           curl -fsSLO https://github.com/JuliaLang/julia/releases/download/v1.13.5/julia-1.13.5-full.tar.gz
           curl -fsSL https://julialang-s3.julialang.org/bin/checksums/julia-1.13.5.sha256 | grep full.tar.gz | sha256sum -c
           version=$(grep -m1 '^version' ../Project.toml | cut -d'"' -f2)
-          gh release create "v$version" --draft --prerelease --target "$GITHUB_SHA" --title "OpenDynamics Studio $version (early test version)" --notes-file ../packaging/release-notes.md OpenDynamicsStudio-*.zip OpenDynamicsStudio-*.tar.gz *.sha256 julia-1.13.5-full.tar.gz
+          gh release create "v$version" --draft --prerelease --target "$GITHUB_SHA" --title "OpenDynamics Studio $version (early test version)" --notes-file ../bin/package/release-notes.md OpenDynamicsStudio-*.zip OpenDynamicsStudio-*.tar.gz *.sha256 julia-1.13.5-full.tar.gz
         env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }

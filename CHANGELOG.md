@@ -1,0 +1,45 @@
+# Changelog
+
+## Unreleased
+
+- The goal is now an open electrical library: a [roadmap](docs/design/002-roadmap.md) in eight stages, and a [comparison](docs/design/003-coverage.md) of 435 blocks
+- A [study](docs/studies/switching/README.md) of circuits with ideal switches and diodes, the basis of the first stage. It is not part of the program yet
+- A new order of folders. The start scripts are in `bin`, the editor is in `editor`, and the guide has chapters
+- A [block reference](docs/blocks.md) with the terminals and settings of every block
+
+## 0.2.0 (2026-12-29)
+
+The first public version, meant for testing. The interface may still change.
+
+### Models and simulation
+
+- Block diagrams, drawn in the editor or written in Julia, with continuous, sampled and event-driven parts and subsystems
+- Explicit, implicit and fixed-step solvers. Sample times, limits and switches are located exactly
+- Dispatch mode for energy over days, beside the dynamic mode
+
+### Blocks
+
+- 107 blocks for control, circuits, electrical machines, three-phase networks, drives, vehicles and DC microgrids
+- 27 examples and three labs with answers
+- Blocks of your own as a Julia package
+
+### Analysis
+
+- 20 kinds of demand a model must meet, judged with their numerical uncertainty and over variations
+- Sweeps, the permitted range of a value, a search for values, and fitting to measured data
+- Linear models, stability, margins and an energy balance
+
+### Other ways to work
+
+- A command line, and export of a run as a Julia script
+- An MCP server. An invited agent proposes changes to the open diagram, and the person decides
+- Downloads for Windows and Linux that need no installation
+
+### Known limits
+
+- Converters are averaged, and three-phase networks are balanced. Machines have no saturation, iron loss or temperature.
+- Results are compared with exact solutions and other solvers. Only the solar module is compared with published data, nothing with our own measurements.
+- The engine is tested automatically on Windows, Linux and macOS, the editor in Chrome only. There is no download for macOS.
+- Circuits are not part of the energy balance.
+- Large circuits compile slowly, and dynamic microgrid models need about 250 solver steps per simulated second.
+- Fitting has been tested with synthetic data only.
