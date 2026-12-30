@@ -8,9 +8,13 @@ include("pulses.jl")
 include("bridges.jl")
 include("thyristors.jl")
 include("transforms.jl")
+include("measurements.jl")
+include("lockedloops.jl")
 
 publish!(PulseWidthModulator, BridgeModulator, ModuleModulator, ModulationWave,
     ThyristorPulses, ClarkeTransform, ParkTransform, AxesRotation, SymmetricalComponents,
-    MultiphaseTransform)
+    MultiphaseTransform, MovingAverage, RmsMeasurement, HarmonicMeasurement,
+    DistortionMeasurement, PowerMeasurement, InstantaneousPower, SequenceMeasurement,
+    PhaseLockedLoop)
 
 end

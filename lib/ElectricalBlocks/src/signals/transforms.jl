@@ -94,12 +94,20 @@ function phasors(components)
 end
 inports(b::SymmetricalComponents) = phasors(b.inverse)
 outports(b::SymmetricalComponents) = phasors(!b.inverse)
+"Positive, negative and zero sequence of three phasors."
+function sequences(p, q, r)
+    a = complex(-0.5, ROOT3 / 2)
+    return ((p + a * q + a' * r) / 3, (p + a' * q + a * r) / 3, (p + q + r) / 3)
+end
+"The three phasors of these sequences."
+function unsequences(p, q, r)
+    a = complex(-0.5, ROOT3 / 2)
+    return (p + q + r, a' * p + a * q + r, a * p + a' * q + r)
+end
 function outputs!(y, b::SymmetricalComponents, x, z, u, t)
     p, q, r = complex(u[1][1], u[2][1]), complex(u[1][2], u[2][2]),
     complex(u[1][3], u[2][3])
-    a = complex(-0.5, ROOT3 / 2)
-    s = b.inverse ? (p + q + r, a' * p + a * q + r, a * p + a' * q + r) :
-        ((p + a * q + a' * r) / 3, (p + a' * q + a * r) / 3, (p + q + r) / 3)
+    s = b.inverse ? unsequences(p, q, r) : sequences(p, q, r)
     y[1] .= real.(s)
     y[2] .= imag.(s)
     return nothing

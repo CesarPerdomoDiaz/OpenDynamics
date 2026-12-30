@@ -46,7 +46,7 @@ end
         worst = 0.0
         for M in (0.3, 0.9)
             b = BridgeModulator(; phases = 1, frequency = p * f0, sampling)
-            r = simulate(["m" => b], [], 1.1 / f0; start = -0.1 / f0,
+            r = run_model(["m" => b], [], 1.1 / f0; start = -0.1 / f0,
                 inputs = ["m.reference" => t -> [M * cospi(2 * f0 * t)]])
             e = jumps(edges_of(r, "m.gates")[1], 0.0, 1 / f0)
             worst = max(worst, maximum(1:130) do h
@@ -60,7 +60,7 @@ end
 @testset "spectrum of modules in series" begin
     f0, p, M, N = 50.0, 15, 0.85, 3
     b = ModuleModulator(; phases = 1, modules = N, frequency = p * f0, sampling = "natural")
-    r = simulate(["m" => b], [], 1.1 / f0; start = -0.1 / f0,
+    r = run_model(["m" => b], [], 1.1 / f0; start = -0.1 / f0,
         inputs = ["m.reference" => t -> [M * cospi(2 * f0 * t)]])
     e = edges_of(r, "m.gates")
     # the voltage of the chain: the first leg of each module less the second, 1 for all on

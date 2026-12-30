@@ -107,15 +107,16 @@ end
     end
     record("SC08", "Vienna rectifier: average voltage against the wave", worst, 1e-14)
     # The modulator keeps every gate on as long as the wave says.
-    worst, f = 0.0, 5e3
-    for (phases, stars) in ((3, 1), (5, 1), (6, 2)), sampling in ("once", "twice"),
-        (bridge, common_mode) in (("two levels", "space vector"), (
-            "three levels", "space vector"),
-            ("two levels", "discontinuous"), ("Vienna rectifier", "harmonic"),
-            ("three levels", "discontinuous low"))
+    f = 5e3
+    cases = [(phases, stars, sampling, bridge, common_mode)
+             for (phases, stars) in ((3, 1), (5, 1), (6, 2)), sampling in ("once", "twice"),
+    (bridge, common_mode) in (("two levels", "space vector"),
+        ("three levels", "space vector"), ("two levels", "discontinuous"),
+        ("Vienna rectifier", "harmonic"), ("three levels", "discontinuous low"))]
+    worst = worst_of(cases) do phases, stars, sampling, bridge, common_mode
         v = balanced(0.77, 0.4, phases)
         d = evaluate(ModulationWave(; phases, stars, bridge, common_mode), v)[2]
-        r = simulate(
+        r = run_model(
             ["m" => BridgeModulator(;
                 phases, stars, bridge, common_mode, sampling, frequency = f)],
             [], 5 / f; inputs = ["m.reference" => t -> v])
@@ -123,7 +124,7 @@ end
         during = [r.t[k] > 1 / f + 1e-12 && r.t[k] <= 5 / f + 1e-12 for k in 2:length(r.t)]
         on = [sum((r.t[k + 1] - r.t[k]) * g[i, k] for k in eachindex(during) if during[k])
               for i in axes(g, 1)]
-        worst = max(worst, maximum(abs, on * f / 4 - d))
+        return maximum(abs, on * f / 4 - d)
     end
     record("SC09", "time on of every gate against the modulation wave", worst, 1e-11)
 end

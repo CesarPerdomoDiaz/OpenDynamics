@@ -3,14 +3,17 @@
 const FIRST = (1, 6, 3, 2, 5, 4)      # a+, c-, b+, a-, c+, b- in the port
 
 @testset "pulses at the right angle" begin
-    worst, w = 0.0, 2pi * 50
+    w = 2pi * 50
     # an angle that jumps back after each turn, one that does not, and a frequency that changes
     angles = (t -> rem2pi(w * t + 0.7, RoundNearest), t -> w * t - 2.0, t -> w * t + 900t^2)
-    for (k, angle) in enumerate(angles), pulses in ("6", "12"),
-        firing in (0.0, 0.9, 2.6, Float64(pi)),
-        (width, double) in ((0.35, true), (pi / 3, true), (0.02, false), (2.0, false))
+    cases = [(k, angle, pulses, firing, width, double)
+             for (k, angle) in enumerate(angles), pulses in ("6", "12"),
+    firing in (0.0, 0.9, 2.6, Float64(pi)),
+    (width, double) in ((0.35, true), (pi / 3, true), (0.02, false), (2.0, false))]
+    worst = worst_of(cases) do k, angle, pulses, firing, width, double
+        local worst = 0.0
         b = ThyristorPulses(; pulses, width, double)
-        r = simulate(["p" => b], [], 0.05; inputs = [
+        r = run_model(["p" => b], [], 0.05; inputs = [
             "p.angle" => angle, "p.firing" => t -> firing])
         e = edges_of(r, "p.gates")
         whole(t) = (0.7 + w * t, w * t - 2.0, w * t + 900t^2)[k]
@@ -31,6 +34,7 @@ const FIRST = (1, 6, 3, 2, 5, 4)      # a+, c-, b+, a-, c+, b- in the port
                 worst, distance(inside(whole.(found.rises)), inside(first.(spans))),
                 distance(inside(whole.(found.falls)), inside(last.(spans))))
         end
+        return worst
     end
     record("SC11", "largest error of a pulse in rad, 6 and 12 pulses", worst, 1e-12)
 end
@@ -75,7 +79,7 @@ end
 @testset "a rectifier with 12 pulses" begin
     worst, w = 0.0, 2pi * 50
     for firing in (0.3, 1.0, 2.2)
-        r = simulate(
+        r = run_model(
             ["pulses" => ThyristorPulses(pulses = "12"),
                 "upper" => IdealBridge(325.0, 0.0, 0),
                 "lower" => IdealBridge(325.0, pi / 6, 6)],
@@ -96,7 +100,7 @@ end
     # the new angle.
     w = 2pi * 50
     firing(t) = 0.05 < t < 0.11 ? 0.4 : 0.4 + pi / 2
-    r = simulate(["p" => ThyristorPulses(double = false)], [], 0.2; stops = [0.05, 0.11],
+    r = run_model(["p" => ThyristorPulses(double = false)], [], 0.2; stops = [0.05, 0.11],
         inputs = ["p.angle" => t -> w * t, "p.firing" => firing])
     worst = 0.0
     for (v, i) in enumerate(FIRST),
