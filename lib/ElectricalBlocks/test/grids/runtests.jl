@@ -12,6 +12,7 @@ include("test_linear.jl")
 include("test_limits.jl")
 include("test_curves.jl")
 include("test_editions.jl")
+include("test_open_exciters.jl")
 include("test_together.jl")
 
 include("systems.jl")

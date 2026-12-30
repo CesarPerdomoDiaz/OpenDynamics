@@ -287,7 +287,7 @@ end
 function loaded(v, drop)
     i = drop / v
     return v * (i <= sqrt(3) / 4 ? 1 - i / sqrt(3) :
-            i <= 0.75 ? sqrt(0.75 - i^2) : sqrt(3) * (1 - i))
+            i <= 0.75 ? sqrt(0.75 - i^2) : sqrt(3) * max(1 - i, 0.0))
 end
 
 @testset "2016: with their curves" begin

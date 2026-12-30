@@ -398,32 +398,32 @@ Control,Renewables Control,Impedance Scan (Three-Phase),missing,,,6,
 Control,Renewables Control,Solar PV Controller (Three-Phase),missing,,,6,
 Control,SM Control,SM Governor with Droop,covered,library.steam_governor,,6,SteamGovernor
 Control,SM Control,SM AC1C,covered,library.ac_exciter,,6,ACExciter
-Control,SM Control,SM AC2C,missing,,,6,
-Control,SM Control,SM AC3C,missing,,,6,
-Control,SM Control,SM AC4C,missing,,,6,
-Control,SM Control,SM AC5C,missing,,,6,
-Control,SM Control,SM AC6C,missing,,,6,
+Control,SM Control,SM AC2C,missing,,,6,ACExciter
+Control,SM Control,SM AC3C,missing,,,6,ACExciterSelfFed
+Control,SM Control,SM AC4C,missing,,,6,ACExciterControlled
+Control,SM Control,SM AC5C,missing,,,6,ACExciter
+Control,SM Control,SM AC6C,missing,,,6,ACExciterTerminalFed
 Control,SM Control,SM AC7C,covered,library.ac_exciter_field_current,,6,ACExciterFieldCurrent
 Control,SM Control,SM AC8C,covered,library.ac_exciter_pid,,6,ACExciterPID
-Control,SM Control,SM AC9C,missing,,,6,
+Control,SM Control,SM AC9C,missing,,,6,ACExciterPowerStage
 Control,SM Control,SM AC10C,missing,,,6,
-Control,SM Control,SM AC11C,missing,,,6,
+Control,SM Control,SM AC11C,missing,,,6,ACExciterPaths
 Control,SM Control,SM DC1C,covered,library.dc_exciter,,6,DCExciter
 Control,SM Control,SM DC2C,covered,library.dc_exciter,,6,DCExciter
 Control,SM Control,SM DC4C,covered,library.dc_exciter_pid,,6,DCExciterPID
 Control,SM Control,SM ST1C,covered,library.static_exciter,,6,StaticExciter
-Control,SM Control,SM ST2C,missing,,,6,
-Control,SM Control,SM ST3C,missing,,,6,
+Control,SM Control,SM ST2C,missing,,,6,StaticExciterCompound
+Control,SM Control,SM ST3C,missing,,,6,StaticExciterFieldVoltage
 Control,SM Control,SM ST4C,covered,library.source_controlled_exciter,,6,SourceControlledExciter
 Control,SM Control,SM ST5C,covered,library.static_exciter_paths,,6,StaticExciterPaths
 Control,SM Control,SM ST6C,covered,library.static_exciter_feedforward,,6,StaticExciterFeedforward
-Control,SM Control,SM ST7C,missing,,,6,
+Control,SM Control,SM ST7C,missing,,,6,StaticExciterReference
 Control,SM Control,SM ST8C,covered,library.static_exciter_field_current,,6,StaticExciterFieldCurrent
-Control,SM Control,SM ST9C,missing,,,6,
-Control,SM Control,SM ST10C,missing,,,6,
+Control,SM Control,SM ST9C,missing,,,6,StaticExciterDifferential
+Control,SM Control,SM ST10C,missing,,,6,StaticExciterStages
 Control,SM Control,SM PSS1A,covered,library.speed_stabiliser,,6,SpeedStabiliser
 Control,SM Control,SM PSS2C,covered,library.dual_stabiliser,,6,DualStabiliser
-Control,SM Control,SM PSS7C,missing,,,6,
+Control,SM Control,SM PSS7C,missing,,,6,DualStabiliser
 Control,SM Control,SM Current Controller,covered,library.field_current_controller,,5,FieldCurrentController
 Control,SM Control,SM Current Reference Generator,covered,library.field_current_reference,,5,FieldCurrentReference
 Control,SM Control,SM Field-Oriented Control,covered,library.field_winding_control,,5,FieldWindingControl

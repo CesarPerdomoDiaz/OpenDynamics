@@ -280,6 +280,8 @@ struct ACExciter <: Diagram
     time::Float64
     lower::Float64
     upper::Float64
+    second_gain::Float64
+    current_feedback::Float64
     lowest_drive::Float64
     highest_drive::Float64
     exciter_constant::Float64
@@ -293,8 +295,11 @@ struct ACExciter <: Diagram
     factor_1::Float64
     voltage_2::Float64
     factor_2::Float64
+    feedback_from::String
     feedback_gain::Float64
     feedback_time::Float64
+    feedback_lead_time::Float64
+    feedback_lag_time::Float64
     underexcitation::String
     overexcitation::String
     start_field_voltage::Float64
@@ -305,37 +310,52 @@ struct ACExciter <: Diagram
     limiters::Limiters
     reference::Float64
     old::Bool
+    own::Bool                          # the regulator's own output is fed back
 end
 function settings(::Type{<:ACExciter})
     [form_setting("1981",
          "In that of 1981 only the regulator is limited, and the voltage of the exciter does not fall below zero");
      filter_setting(); leadlag_settings(); amplifier_settings(200.0, 0.02, -10.0, 10.0);
+     perunit("second_gain", 1.0, "Gain of a second stage, K_B"; POSITIVE...);
+     perunit("current_feedback", 0.0,
+         "Part of the exciter's field current that the second stage reads, K_H"; NONNEGATIVE...);
      perunit("lowest_drive", -8.0, "Lowest field voltage of the exciter");
      perunit("highest_drive", 8.0, "Highest field voltage of the exciter");
-     alternator_settings(); feedback_settings(0.03, 1.0);
+     alternator_settings();
+     Setting("feedback_from", :choice, "field current";
+         options = ["field current", "regulator"],
+         help = "What the damping feedback reads: the field current of the exciter, or the output of the regulator");
+     feedback_settings(0.03, 1.0);
+     seconds("feedback_lead_time", 0.0, "Lead in this feedback, T_F3"; NONNEGATIVE...);
+     seconds("feedback_lag_time", 0.0, "Second lag in this feedback, T_F2"; NONNEGATIVE...);
      limiter_settings([PLACES[1:2]; "output gate"]); start_voltages(); start_current()]
 end
 function about(::Type{<:ACExciter})
     About("Exciter with alternator and diodes"; group = "Exciters",
-        help = "An alternator feeds the field through diodes, often without brushes. Its field current is the damping feedback. In its form of 2016 it is an exciter of type AC1C, which also limits voltage and current of the exciter's field; in that of 1981 one of type AC1.",
+        help = "An alternator feeds the field through diodes, often without brushes. In its form of 2016 it is an exciter of type AC1C, which also limits voltage and current of the exciter's field. With a second stage that reads this current it is one of type AC2C, and with a feedback from the regulator one of type AC5C. In its form of 1981 it is one of type AC1.",
         source = "For the form of 1981 $IEEE1981, as shown in $LECTURES, and the documentation of the open programs PowerSimulationsDynamics.jl and GridKit; for what that of 2016 adds $STEPSS, after one description only",
         symbol = "exciter")
 end
 function make(T::Type{<:ACExciter}, given...)
     p, old = named(T, given), given[1] == "1981"
     proper(T, p.lead_time, p.lag_time)
+    proper(T, p.feedback_lead_time, p.feedback_lag_time)
     ordered(T, p.lower, p.upper, "output of the regulator")
     ordered(T, p.lowest_drive, p.highest_drive, "field voltage of the exciter")
     machine = Alternator(T, p, !old)
-    e, r = alternator_at_start(T, machine, p)
+    e, drive = alternator_at_start(T, machine, p)
+    r = drive / p.second_gain + p.current_feedback * drive
+    own = p.feedback_from == "regulator"
     reachable(T, r, p.lower, p.upper, "the output of the regulator")
     old ||
-        reachable(T, r, p.lowest_drive, p.highest_drive, "the field voltage of the exciter")
+        reachable(
+            T, drive, p.lowest_drive, p.highest_drive, "the field voltage of the exciter")
     v = p.start_terminal_voltage
-    # measurement, lead-lag, regulator and its place, feedback, exciter voltage and its place
-    start = [v, r / p.gain, r, 0.0, r, e, 0.0]
+    # measurement, lead-lag, regulator and its place, feedback, exciter voltage and its place,
+    # second stage of the feedback
+    start = [v, r / p.gain, r, 0.0, own ? r : drive, e, 0.0, 0.0]
     return T(given..., start, machine, Limiters(p.underexcitation, p.overexcitation, 4),
-        v + r / p.gain, old)
+        v + r / p.gain, old, own)
 end
 inports(b::ACExciter) = [regulator_inputs(); field_current(); limiter_ports(b.limiters)]
 outports(::ACExciter) = field_voltage()
@@ -352,15 +372,19 @@ function walk(w, b::ACExciter, x, u)
     output!(w, 1, b.machine, e, i)
     lag!(w, x, 1, b.filter_time, u[1][])
     error = b.reference + u[2][] + u[3][] + added(b.limiters, u) -
-            lag(x, 1, b.filter_time, u[1][]) -
-            washout(x, 5, b.feedback_gain, b.feedback_time, needed)
-    lag!(w, x, 2, b.lag_time, error)
-    lag!(w, x, 5, b.feedback_time, needed)
+            lag(x, 1, b.filter_time, u[1][])
     r = limited(x, 3, b.lower, b.upper)
+    fed = b.own ? r : needed
+    back = washout(x, 5, b.feedback_gain, b.feedback_time, fed)
+    lag!(w, x, 5, b.feedback_time, fed)
+    lag!(w, x, 8, b.feedback_lag_time, back)
+    error -= leadlag(x, 8, b.feedback_lead_time, b.feedback_lag_time, back)
+    lag!(w, x, 2, b.lag_time, error)
     a = leadlag(x, 2, b.lead_time, b.lag_time, error)
     limit!(w, 3, x, 3, (b.gain * a - r) / b.time, b.lower, b.upper)
+    second = b.second_gain * (r - b.current_feedback * needed)
     low, high = b.old ? (-Inf, Inf) : (b.lowest_drive, b.highest_drive)
-    drive = cut!(w, 7, gates!(w, 5, b.limiters, u, r, OUTPUT), low, high)
+    drive = cut!(w, 7, gates!(w, 5, b.limiters, u, second, OUTPUT), low, high)
     return excite!(w, 4, b.machine, x, 6, e, i, drive)
 end
 
