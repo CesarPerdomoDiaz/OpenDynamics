@@ -8,6 +8,8 @@ const CORE_SETTINGS = [
     Setting("core_resistance", :number, 0.0; unit = "Ω",
         help = "Resistance beside it that stands for the losses in the core, 0 leaves them out",
         NONNEGATIVE...)]
+const CORE_VOLTAGE = "Voltage that the flux induces, seen from the first winding"
+const CORE_CURRENT = "Magnetising current, seen from the first winding"
 const TRANSFORMER_SOURCE = "A. E. Fitzgerald, C. Kingsley, S. D. Umans, Electric Machinery, chapter 2"
 
 "The first winding from node p to node n and the core. Returns the node behind its impedance."
@@ -81,13 +83,14 @@ function assembly(b::SinglePhaseTransformer)
 end
 parts(b::SinglePhaseTransformer) = assembly(b).list
 function measures(b::SinglePhaseTransformer)
-    list = Pair{String, Tuple{Int, Symbol}}[]
+    list = Pair{String, Tuple{Int, Symbol, String}}[]
     for name in ["1"; first.(secondaries(b))]
-        push!(list, "current$name" => (at(b, "current$name"), :i))
+        where_ = name == "2b" ? "c2, into the second half of its winding" : "p$name"
+        push!(list, "current$name" => (at(b, "current$name"), :i, "Current into $where_"))
     end
-    push!(list, "core_voltage" => (at(b, "winding2"), :v))
+    push!(list, "core_voltage" => (at(b, "winding2"), :v, CORE_VOLTAGE))
     b.magnetising_inductance > 0 &&
-        push!(list, "magnetising_current" => (at(b, "core"), :i))
+        push!(list, "magnetising_current" => (at(b, "core"), :i, CORE_CURRENT))
     return list
 end
 
@@ -154,9 +157,10 @@ function assembly(b::TapChangingTransformer)
 end
 parts(b::TapChangingTransformer) = assembly(b).list
 function measures(b::TapChangingTransformer)
-    list = ["current1" => (at(b, "current1"), :i), "current2" => (at(b, "current2"), :i),
-        "core_voltage" => (at(b, "winding1"), :v)]
+    list = ["current1" => (at(b, "current1"), :i, "Current into p1"),
+        "current2" => (at(b, "current2"), :i, "Current into p2"),
+        "core_voltage" => (at(b, "winding1"), :v, CORE_VOLTAGE)]
     b.magnetising_inductance > 0 &&
-        push!(list, "magnetising_current" => (at(b, "core"), :i))
+        push!(list, "magnetising_current" => (at(b, "core"), :i, CORE_CURRENT))
     return list
 end

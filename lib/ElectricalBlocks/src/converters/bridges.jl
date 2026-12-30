@@ -30,7 +30,10 @@ function assembly(b::GatedValve)
     return q
 end
 parts(b::GatedValve) = assembly(b).list
-measures(::GatedValve) = ["voltage" => (1, :v), "current" => (2, :i)]
+function measures(::GatedValve)
+    ["voltage" => (1, :v, "Voltage from p to n"),
+        "current" => (2, :i, "Current into p, with that of diode and snubber")]
+end
 
 """
 Two valves in a row between the rails, with the output between them.
@@ -65,7 +68,10 @@ function assembly(b::HalfBridge)
     return q
 end
 parts(b::HalfBridge) = assembly(b).list
-measures(::HalfBridge) = ["voltage" => (1, :v), "current" => (2, :i)]
+function measures(::HalfBridge)
+    ["voltage" => (1, :v, "Voltage from out to n"),
+        "current" => (2, :i, "Current out of the terminal out")]
+end
 
 """
 Two half bridges on the same rails, with the load between their outputs.
@@ -104,7 +110,10 @@ function assembly(b::FullBridge)
     return q
 end
 parts(b::FullBridge) = assembly(b).list
-measures(::FullBridge) = ["voltage" => (1, :v), "current" => (2, :i)]
+function measures(::FullBridge)
+    ["voltage" => (1, :v, "Voltage from a to b"),
+        "current" => (2, :i, "Current out of the terminal a and back into b")]
+end
 
 """
 Two valves and two diodes: the current keeps its direction, the voltage can have both signs.
@@ -144,7 +153,10 @@ function assembly(b::AsymmetricBridge)
     return q
 end
 parts(b::AsymmetricBridge) = assembly(b).list
-measures(::AsymmetricBridge) = ["voltage" => (1, :v), "current" => (2, :i)]
+function measures(::AsymmetricBridge)
+    ["voltage" => (1, :v, "Voltage from a to b"),
+        "current" => (2, :i, "Current out of the terminal a and back into b")]
+end
 
 """
 One valve and one diode between the rails, with the output between them.
@@ -190,4 +202,7 @@ function assembly(b::OneQuadrantChopper)
     return q
 end
 parts(b::OneQuadrantChopper) = assembly(b).list
-measures(::OneQuadrantChopper) = ["voltage" => (1, :v), "current" => (2, :i)]
+function measures(::OneQuadrantChopper)
+    ["voltage" => (1, :v, "Voltage from out to n"),
+        "current" => (2, :i, "Current out of the terminal out")]
+end

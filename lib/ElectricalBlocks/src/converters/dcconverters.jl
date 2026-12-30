@@ -86,6 +86,9 @@ function assembly(b::DCConverter)
 end
 parts(b::DCConverter) = assembly(b).list
 function measures(b::DCConverter)
-    ["output_voltage" => (1, :v), "coil_current" => (at(b, "coil"), :i),
-        "capacitor_voltage" => (at(b, "capacitor"), :v)]
+    ["output_voltage" => (1, :v, "Voltage from out to n"),
+        "coil_current" => (at(b, "coil"), :i,
+            "Current of the coil, positive when power flows from in to out"),
+        "capacitor_voltage" => (at(b, "capacitor"), :v,
+            "Voltage of the capacitor without its resistance")]
 end

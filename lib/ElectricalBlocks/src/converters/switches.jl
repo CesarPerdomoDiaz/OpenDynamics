@@ -37,8 +37,10 @@ function parts(b::PositionSwitch)
                 r = b.resistance) for j in 1:(b.poles) for k in 1:(b.positions)]
 end
 function measures(b::PositionSwitch)
-    return [name * "_" * pole(j) * string(k) => ((j - 1) * b.positions + k, quantity)
-            for (name, quantity) in (("voltage", :v), ("current", :i))
+    return [name * "_" * pole(j) * string(k) => ((j - 1) * b.positions + k, quantity,
+                "$what from $(pole(j)) to $(pole(j))$k")
+            for (name, quantity, what) in (
+        ("voltage", :v, "Voltage"), ("current", :i, "Current"))
             for j in 1:(b.poles) for k in 1:(b.positions)]
 end
 
@@ -68,6 +70,9 @@ function outputs!(y, b::PositionGates, x, z, u, t)
     return nothing
 end
 
+const CONTACT_MEASURES = ["voltage" => (2, :v, "Voltage from a to b"),
+    "current" => (1, :i, "Current from a to b")]
+
 """
 A breaker that is told to open and does so when its current passes zero.
 """
@@ -92,7 +97,7 @@ function parts(b::Breaker)
     until_zero!(q, m, 2, b.resistance)
     return q.list
 end
-measures(::Breaker) = ["voltage" => (2, :v), "current" => (1, :i)]
+measures(::Breaker) = CONTACT_MEASURES
 
 """
 A fault between two points: a resistance that is there while the gate is on.
@@ -123,4 +128,4 @@ function parts(b::Fault)
     add!(q, Circuits.switch("contact", m, 2; gate = 1, r = b.resistance))
     return q.list
 end
-measures(::Fault) = ["voltage" => (2, :v), "current" => (1, :i)]
+measures(::Fault) = CONTACT_MEASURES

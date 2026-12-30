@@ -139,3 +139,41 @@ function answer(b::CircuitBlock, w)
     A, C, B, D = X[1:n, :], X[(n + 1):end, :], U[1:n, :], U[(n + 1):end, :]
     return C * ((im * w * I - A) \ B) + D
 end
+
+"The states x at the time t of x' = f(x, t), from x at 0, by n steps of the classical method of order 4."
+function march(f, x, t, n)
+    h = t / n
+    for k in 0:(n - 1)
+        s = k * h
+        k1 = f(x, s)
+        k2 = f(x + h / 2 * k1, s + h / 2)
+        k3 = f(x + h / 2 * k2, s + h / 2)
+        k4 = f(x + h * k3, s + h)
+        x = x + h / 6 * (k1 + 2k2 + 2k3 + k4)
+    end
+    return x
+end
+
+"The place between lo and hi where f changes its sign."
+function root(f, lo, hi)
+    s = sign(f(lo))
+    @assert sign(f(hi)) != s
+    while (m = (lo + hi) / 2; lo < m < hi)
+        sign(f(m)) == s ? (lo = m) : (hi = m)
+    end
+    return hi
+end
+
+"""
+A block that gives an inner voltage, as a source in series with a resistor R, and `rest` between
+its terminals: blocks by name and joints with "top" for the positive side.
+"""
+function as_source(
+        b, R, rest, joints, ground; stop, inputs = [], outputs = String[], kw...)
+    c = circuit(["cell" => VoltageSource(); "inner" => Resistor(R); rest],
+        ["cell.p inner.p"; joints], "cell.n " * ground)
+    return simulate(
+        ["b" => b, "c" => CircuitBlock(c; outputs = ["cell.current"; outputs])],
+        ["b.voltage" => "c.cell_voltage", "c.cell_current" => "b.current"], stop;
+        inputs, kw...)
+end

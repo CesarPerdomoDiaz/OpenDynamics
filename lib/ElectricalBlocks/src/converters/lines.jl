@@ -93,8 +93,10 @@ function assembly(b::SectionedLine)
 end
 parts(b::SectionedLine) = assembly(b).list
 function measures(::SectionedLine)
-    ["voltage_a" => (1, :v), "voltage_b" => (2, :v), "current_a" => (3, :i),
-        "current_b" => (4, :i)]
+    ["voltage_a" => (1, :v, "Voltage from a to n"),
+        "voltage_b" => (2, :v, "Voltage from b to n"),
+        "current_a" => (3, :i, "Current into the line at a"),
+        "current_b" => (4, :i, "Current out of the line at b")]
 end
 
 """
@@ -144,6 +146,9 @@ end
 parts(b::CoupledLinePair) = assembly(b).list
 couplings(b::CoupledLinePair) = assembly(b).coupled
 function measures(::CoupledLinePair)
-    [["voltage_" * q => (k, :v) for (k, q) in enumerate(("a1", "b1", "a2", "b2"))];
-     ["current_" * q => (k + 4, :i) for (k, q) in enumerate(("a1", "b1", "a2", "b2"))]]
+    [["voltage_" * q => (k, :v, "Voltage from $q to n")
+      for (k, q) in enumerate(("a1", "b1", "a2", "b2"))];
+     ["current_" * q => (k + 4, :i,
+          "Current $(q[1] == 'a' ? "into" : "out of") the line at $q")
+      for (k, q) in enumerate(("a1", "b1", "a2", "b2"))]]
 end
