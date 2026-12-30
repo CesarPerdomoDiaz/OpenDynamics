@@ -188,7 +188,9 @@ end
         exact = Circuits.Position(c, Bool[], BigFloat)[1]
         # each row against its own largest number, unless that is a zero with rounding
         function off(X, Y)
-            zero_ = 1e-25 * maximum(abs, Y)
+            # The smallest rows that are not zero are 1e-16 of the largest number here, and
+            # rounding leaves 1e-32 where the exact value is zero.
+            zero_ = 1e-20 * maximum(abs, Y)
             return maximum(maximum(abs, X[i, :] - Y[i, :]) /
                            max(maximum(abs, Y[i, :]), zero_)
             for i in axes(X, 1))

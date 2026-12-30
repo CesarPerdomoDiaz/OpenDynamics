@@ -186,7 +186,7 @@ What no position of the valves can cure, such as two voltage sources side by sid
 | 1,000 random circuits with transformers and gyrators: 628 ran, 372 refused with a reason | laws of all parts, diodes right after every step | 2·10⁻⁹ |
 | Amplifiers with a gain up to 10¹², transformer with windings on a magnetic core | formulas, and an electric circuit | 2·10⁻¹⁵ |
 | A circuit with 20 µV beside a converter with 10 kV | the same circuit alone | 9·10⁻¹⁰ |
-| Inductances with a ratio of 10³ to 10¹⁵ in one transformer | calculation with 77 digits | 5·10⁻¹¹ |
+| Inductances with a ratio of 10³ to 10¹⁵ in one transformer | calculation with 77 digits | 5·10⁻¹⁶ |
 | Rectifier behind an amplifier, and 23 random circuits with controlled sources, transformers and gyrators | ngspice | 1·10⁻⁶ |
 | Fuse and battery, blocks with a behaviour of their own | exact solutions | 6·10⁻¹⁰ |
 | Machine with magnets at an inverter in one circuit, in star and delta, with dead time | the signal form of the machine | 1·10⁻⁸ of full scale |
