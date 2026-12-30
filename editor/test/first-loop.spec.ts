@@ -5,15 +5,24 @@ import { home, drop, run, setParam, start, studio, wire } from './helpers'
 
 const exact = (K: number, t: number) => (K / (1 + K)) * (1 - Math.exp(-(1 + K) * t))
 const readCsv = (text: string) => {
-  const rows = text.trim().split('\n').filter((l) => !l.startsWith('#')).map((l) => l.split(','))
+  const rows = text
+    .trim()
+    .split('\n')
+    .filter((l) => !l.startsWith('#'))
+    .map((l) => l.split(','))
   return { head: rows[0], rows: rows.slice(1).map((r) => r.map(Number)) }
 }
 
-test('G01, C01, C02: build the first loop on a blank canvas, compare gains, save, reopen and replay', async ({ page }) => {
+test('G01, C01, C02: build the first loop on a blank canvas, compare gains, save, reopen and replay', async ({
+  page,
+}) => {
   rmSync(home + '/first loop é.od.json', { force: true })
   await start(page)
-  const ref = await drop(page, 'control.step', 120, 160), err = await drop(page, 'control.sum', 260, 160), gain = await drop(page, 'control.gain', 400, 160)
-  const plant = await drop(page, 'control.first_order', 560, 160), scope = await drop(page, 'control.scope', 760, 160)
+  const ref = await drop(page, 'control.step', 120, 160),
+    err = await drop(page, 'control.sum', 260, 160),
+    gain = await drop(page, 'control.gain', 400, 160)
+  const plant = await drop(page, 'control.first_order', 560, 160),
+    scope = await drop(page, 'control.scope', 760, 160)
   await wire(page, [ref, 'y'], [err, 'u1'])
   await wire(page, [err, 'y'], [gain, 'u'])
   await wire(page, [gain, 'y'], [plant, 'u'])
@@ -34,7 +43,9 @@ test('G01, C01, C02: build the first loop on a blank canvas, compare gains, save
     await page.getByTestId('tab-scopes').click()
     return text
   }
-  const csv1 = await fetchCsv(), a = readCsv(csv1), k = a.head.findIndex((h) => h.startsWith(sig))
+  const csv1 = await fetchCsv(),
+    a = readCsv(csv1),
+    k = a.head.findIndex((h) => h.startsWith(sig))
   expect(Math.max(...a.rows.map((r) => Math.abs(r[k] - exact(2, r[0]))))).toBeLessThan(1e-6)
   await expect(page.getByTestId('plot').locator('canvas')).toBeVisible()
 
@@ -56,7 +67,10 @@ test('G01, C01, C02: build the first loop on a blank canvas, compare gains, save
   // moving a block changes neither the results nor the program
   const box = (await page.getByTestId(`block-${scope}`).boundingBox())!
   const layout0 = await studio(page, `s.doc.layout.${scope}`)
-  await page.mouse.move(box.x + 30, box.y + 30); await page.mouse.down(); await page.mouse.move(box.x + 90, box.y + 80, { steps: 5 }); await page.mouse.up()
+  await page.mouse.move(box.x + 30, box.y + 30)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 90, box.y + 80, { steps: 5 })
+  await page.mouse.up()
   await expect.poll(() => studio(page, `s.doc.layout.${scope}.x`)).not.toBe(layout0.x)
   await expect(page.getByTestId('stale')).toBeHidden()
   const third = await run(page)
@@ -68,7 +82,8 @@ test('G01, C01, C02: build the first loop on a blank canvas, compare gains, save
   expect(await studio(page, `s.doc.layout.${scope}`)).toEqual(layout0)
   await page.keyboard.press('Control+z')
   expect(await studio(page, `s.doc.blocks.${gain}.params.K`)).toEqual([2])
-  await page.keyboard.press('Control+y'); await page.keyboard.press('Control+y')
+  await page.keyboard.press('Control+y')
+  await page.keyboard.press('Control+y')
   expect(await studio(page, `s.doc.blocks.${gain}.params.K`)).toEqual([4])
 
   // save under a name with a space and an accent, reopen, run again
@@ -84,8 +99,13 @@ test('G01, C01, C02: build the first loop on a blank canvas, compare gains, save
   await page.getByRole('menuitem', { name: 'Open…' }).click()
   await page.getByTestId('file-first loop é.od.json').click()
   await expect.poll(() => studio(page, 'Object.keys(s.doc.blocks).length')).toBe(5)
-  const sorted = (s: string) => JSON.stringify(JSON.parse(s), (_k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v))
-  expect(sorted(await studio(page, 'JSON.stringify([s.doc.blocks, s.doc.wires, s.doc.layout])'))).toBe(sorted(graph))
+  const sorted = (s: string) =>
+    JSON.stringify(JSON.parse(s), (_k, v) =>
+      v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v,
+    )
+  expect(sorted(await studio(page, 'JSON.stringify([s.doc.blocks, s.doc.wires, s.doc.layout])'))).toBe(
+    sorted(graph),
+  )
   await run(page)
   const gui = await fetchCsv()
 
@@ -93,15 +113,28 @@ test('G01, C01, C02: build the first loop on a blank canvas, compare gains, save
   const dir = home
   mkdirSync(dir, { recursive: true })
   await page.getByTestId('tab-equations').click()
-  const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export Julia script' }).click()])
+  const [d] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Export Julia script' }).click(),
+  ])
   writeFileSync(`${dir}/replay.jl`, readFileSync(await d.path()))
-  execFileSync('julia', ['--startup-file=no', '--project=..', '../bin/opendynamics.jl', 'run', `${dir}/first loop é.od.json`, '--csv', `${dir}/cli.csv`])
+  execFileSync('julia', [
+    '--startup-file=no',
+    '--project=..',
+    '../bin/opendynamics.jl',
+    'run',
+    `${dir}/first loop é.od.json`,
+    '--csv',
+    `${dir}/cli.csv`,
+  ])
   execFileSync('julia', ['--startup-file=no', '--project=..', `${dir}/replay.jl`, `${dir}/replay.csv`])
   const G = readCsv(gui)
   for (const f of ['cli.csv', 'replay.csv']) {
     const q = readCsv(readFileSync(`${dir}/${f}`, 'utf8'))
     expect(q.head).toEqual(G.head)
     expect(q.rows.length).toBe(G.rows.length)
-    expect(Math.max(...q.rows.map((r, i) => Math.max(...r.map((v, j) => Math.abs(v - G.rows[i][j])))))).toBeLessThanOrEqual(1e-8)
+    expect(
+      Math.max(...q.rows.map((r, i) => Math.max(...r.map((v, j) => Math.abs(v - G.rows[i][j]))))),
+    ).toBeLessThanOrEqual(1e-8)
   }
 })

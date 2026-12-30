@@ -3,7 +3,12 @@ type Listener = (msg: any) => void
 type State = 'connecting' | 'starting' | 'ready' | 'lost' | 'denied'
 
 export class EngineError extends Error {
-  constructor(message: string, public diagnostics: any[] = []) { super(message) }
+  constructor(
+    message: string,
+    public diagnostics: any[] = [],
+  ) {
+    super(message)
+  }
 }
 
 const token = (() => {
@@ -39,9 +44,19 @@ class Engine {
       setTimeout(() => this.connect(), (this.retry = Math.min(this.retry * 2, 4000)))
     }
   }
-  on(f: Listener) { this.listeners.add(f); return () => { this.listeners.delete(f) } }
-  private emit(m: any) { this.listeners.forEach((f) => f(m)) }
-  private set(s: State) { this.state = s; this.emit({ event: 'state', state: s }) }
+  on(f: Listener) {
+    this.listeners.add(f)
+    return () => {
+      this.listeners.delete(f)
+    }
+  }
+  private emit(m: any) {
+    this.listeners.forEach((f) => f(m))
+  }
+  private set(s: State) {
+    this.state = s
+    this.emit({ event: 'state', state: s })
+  }
   private failAll(why: string) {
     this.waiting.forEach((w) => w.fail(new EngineError(why)))
     this.waiting.clear()

@@ -2,11 +2,15 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { drop, example, home, menu, run, setParam, start, studio, wire } from './helpers'
 
-const crash = (page: any) => page.evaluate(() => { (window as any).studio.call('crash').catch(() => {}) })
+const crash = (page: any) =>
+  page.evaluate(() => {
+    ;(window as any).studio.call('crash').catch(() => {})
+  })
 
 test('G02: invalid models are explained at the block and do not run', async ({ page }) => {
   await start(page)
-  const sum = await drop(page, 'control.sum', 260, 160), a = await drop(page, 'control.gain', 420, 160)
+  const sum = await drop(page, 'control.sum', 260, 160),
+    a = await drop(page, 'control.gain', 420, 160)
   await wire(page, [sum, 'y'], [a, 'u'])
   await page.getByTestId('tab-problems').click()
   await expect(page.getByTestId('problems')).toContainText('not connected')
@@ -15,7 +19,9 @@ test('G02: invalid models are explained at the block and do not run', async ({ p
   await wire(page, [ref, 'y'], [sum, 'u1'])
   await wire(page, [a, 'y'], [sum, 'u2'])
   await expect(page.getByTestId('problems')).toContainText(/algebraic/i)
-  await expect.poll(() => studio(page, `s.diagnostics.find(d => d.code === 'algebraic-loop')?.related.length`)).toBe(2)
+  await expect
+    .poll(() => studio(page, `s.diagnostics.find(d => d.code === 'algebraic-loop')?.related.length`))
+    .toBe(2)
   await page.getByTestId('problems').getByRole('button').first().click()
   expect(await studio(page, 's.selected.length')).toBe(1)
   const n = await studio(page, 's.runs.length')
@@ -25,7 +31,8 @@ test('G02: invalid models are explained at the block and do not run', async ({ p
   // a value that is not a number never reaches the model
   const before = await studio(page, `s.doc.blocks.${a}.params?.K ?? null`)
   await page.getByTestId(`block-${a}`).click()
-  await page.getByTestId('param-K').fill('system("calc")'); await page.getByTestId('param-K').press('Enter')
+  await page.getByTestId('param-K').fill('system("calc")')
+  await page.getByTestId('param-K').press('Enter')
   await expect(page.getByTestId('inspector')).toContainText('Enter')
   expect(await studio(page, `s.doc.blocks.${a}.params?.K ?? null`)).toEqual(before)
 })
@@ -35,7 +42,8 @@ test('G03: cancelling a run keeps the earlier one, and only the newest result is
   await example(page, 'control/sampled-loop')
   const good = await run(page)
   await page.getByTestId('keep-run').check()
-  await page.getByTestId('horizon').fill('500000'); await page.getByTestId('horizon').press('Enter')
+  await page.getByTestId('horizon').fill('500000')
+  await page.getByTestId('horizon').press('Enter')
   await page.getByTestId('run').click()
   await expect.poll(() => studio(page, 's.running?.phase')).toBe('running')
   await page.getByTestId('stop').click()
@@ -46,13 +54,25 @@ test('G03: cancelling a run keeps the earlier one, and only the newest result is
 
   // live tuning during a long run: the replaced run must never come back over the newer one
   await page.getByTestId('live').check()
-  await page.getByTestId('horizon').fill('200000'); await page.getByTestId('horizon').press('Enter')
+  await page.getByTestId('horizon').fill('200000')
+  await page.getByTestId('horizon').press('Enter')
   await expect.poll(() => studio(page, 's.running?.phase')).toBe('running')
-  await page.getByTestId('horizon').fill('3'); await page.getByTestId('horizon').press('Enter')
-  await expect.poll(async () => (await studio(page, 's.running')) === null && (await studio(page, 's.runs.at(-1).status')) === 'success').toBe(true)
+  await page.getByTestId('horizon').fill('3')
+  await page.getByTestId('horizon').press('Enter')
+  await expect
+    .poll(
+      async () =>
+        (await studio(page, 's.running')) === null &&
+        (await studio(page, 's.runs.at(-1).status')) === 'success',
+    )
+    .toBe(true)
   await page.waitForTimeout(1500)
-  const now = await studio(page, '({ rev: s.revision, run: s.runs.at(-1).revision, n: s.runs.filter(r => !r.pinned).length })')
-  expect(now.run).toBe(now.rev); expect(now.n).toBe(1)
+  const now = await studio(
+    page,
+    '({ rev: s.revision, run: s.runs.at(-1).revision, n: s.runs.filter(r => !r.pinned).length })',
+  )
+  expect(now.run).toBe(now.rev)
+  expect(now.n).toBe(1)
   await expect(page.getByTestId('stale')).toBeHidden()
 })
 
@@ -81,7 +101,8 @@ test('G03: saving never destroys the last good file', async ({ page }) => {
   const file = `${home}/recovery check.od.json`
   for (const f of [file, file + '.bak']) rmSync(f, { force: true }) // written by an earlier run of this test
   await menu(page, 'File', 'Save as…')
-  await page.getByTestId('save-name').fill('recovery check'); await page.getByTestId('save-ok').click()
+  await page.getByTestId('save-name').fill('recovery check')
+  await page.getByTestId('save-ok').click()
   await expect.poll(() => studio(page, 's.dialog === null && s.file?.source')).toBe('home')
   const first = readFileSync(file, 'utf8')
   await setParam(page, 'gain', 'K', '7')

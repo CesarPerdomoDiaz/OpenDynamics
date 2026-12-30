@@ -2,11 +2,24 @@ import { create } from 'zustand'
 import { engine, EngineError } from './api'
 import * as D from './doc'
 import type { BlockType, Diagnostic, Doc, End, FileRef, Json, Run, RunSummary, Terminals } from './types'
-import { applySet, checkKey, experimentOf, signalsIn, type Proposal, type Verdict, type Verification } from './demands'
+import {
+  applySet,
+  checkKey,
+  experimentOf,
+  signalsIn,
+  type Proposal,
+  type Verdict,
+  type Verification,
+} from './demands'
 
 export type Mark = 'added' | 'removed' | 'changed'
-export type Tab = 'scopes' | 'signals' | 'checks' | 'explore' | 'problems' | 'equations' | 'analysis' | 'energy' | 'runs'
-export interface Toast { id: number; text: string; tone: 'info' | 'error' }
+export type Tab =
+  'scopes' | 'signals' | 'checks' | 'explore' | 'problems' | 'equations' | 'analysis' | 'energy' | 'runs'
+export interface Toast {
+  id: number
+  text: string
+  tone: 'info' | 'error'
+}
 export type Dialog = null | 'open' | 'save' | 'examples' | 'help' | 'design' | 'agent'
 
 interface State {
@@ -47,7 +60,14 @@ interface State {
   invited: boolean
   proposals: Proposal[]
   /** A proposal on show: the diagram drawn is `doc`, not the one being edited, and it cannot be changed. */
-  preview: { id: string; side: 'now' | 'proposed'; doc: Doc; terminals: Record<string, Terminals>; marks: Record<string, Mark>; wires: Record<string, Mark> } | null
+  preview: {
+    id: string
+    side: 'now' | 'proposed'
+    doc: Doc
+    terminals: Record<string, Terminals>
+    marks: Record<string, Mark>
+    wires: Record<string, Mark>
+  } | null
 }
 interface Actions {
   commit: (d: Doc) => void
@@ -83,7 +103,12 @@ interface Actions {
   arrange: () => Promise<void>
   invite: (on: boolean) => Promise<void>
   look: (p: Proposal | null, side?: 'now' | 'proposed') => Promise<void>
-  decide: (id: string, decision: 'accepted' | 'rejected', keys: string[] | null, note: string) => Promise<{ theirs: string; message: string }[] | null>
+  decide: (
+    id: string,
+    decision: 'accepted' | 'rejected',
+    keys: string[] | null,
+    note: string,
+  ) => Promise<{ theirs: string; message: string }[] | null>
   compareProposal: (p: Proposal) => Promise<void>
 }
 
@@ -92,7 +117,9 @@ const recovery = (() => {
   try {
     const r = JSON.parse(localStorage.getItem(RECOVERY) ?? 'null')
     return r?.doc?.format === 'opendynamics-model' ? (r as { doc: Doc; file: FileRef | null }) : null
-  } catch { return null }
+  } catch {
+    return null
+  }
 })()
 
 let clip: D.Clip | null = null
@@ -107,11 +134,20 @@ export const useStore = create<State & Actions>((set, get) => {
     clearTimeout(checkTimer)
     checkTimer = window.setTimeout(async () => {
       const { doc, revision, file } = get()
-      if (!Object.keys(doc.blocks).length) return set({ diagnostics: [], terminals: {}, equations: {}, checkedRevision: revision })
+      if (!Object.keys(doc.blocks).length)
+        return set({ diagnostics: [], terminals: {}, equations: {}, checkedRevision: revision })
       try {
         const r = await engine.call('check', { model: doc, revision, file })
-        if (r.revision === get().revision) set({ diagnostics: r.diagnostics, terminals: r.terminals, equations: r.equations, checkedRevision: revision })
-      } catch { /* reported by the connection state */ }
+        if (r.revision === get().revision)
+          set({
+            diagnostics: r.diagnostics,
+            terminals: r.terminals,
+            equations: r.equations,
+            checkedRevision: revision,
+          })
+      } catch {
+        /* reported by the connection state */
+      }
     }, 60)
   }
   const writeRecovery = () => {
@@ -120,18 +156,53 @@ export const useStore = create<State & Actions>((set, get) => {
     try {
       if (doc === savedDoc || !Object.keys(doc.blocks).length) localStorage.removeItem(RECOVERY)
       else localStorage.setItem(RECOVERY, JSON.stringify({ doc, file }))
-    } catch { /* storage full or blocked: saving to a file still works */ }
+    } catch {
+      /* storage full or blocked: saving to a file still works */
+    }
   }
-  const scheduleRecovery = () => { clearTimeout(saveTimer); saveTimer = window.setTimeout(writeRecovery, 250) }
-  const edit = (f: (d: Doc, path: string) => Doc) => { const s = get(); const d = f(s.doc, s.path); if (d !== s.doc) s.commit(d) }
+  const scheduleRecovery = () => {
+    clearTimeout(saveTimer)
+    saveTimer = window.setTimeout(writeRecovery, 250)
+  }
+  const edit = (f: (d: Doc, path: string) => Doc) => {
+    const s = get()
+    const d = f(s.doc, s.path)
+    if (d !== s.doc) s.commit(d)
+  }
 
   let shareTimer = 0
-  const share = () => { clearTimeout(shareTimer); shareTimer = window.setTimeout(() => { const s = get(); if (s.invited) engine.call('share', { on: true, model: s.doc, file: s.file, selected: s.selected.map((id) => D.join(s.path, id)) }).catch(() => {}) }, 120) }
-  setTimeout(() => useStore.subscribe((s, p) => { if (s.invited && (s.doc !== p.doc || s.selected !== p.selected || !p.invited)) share() }))
+  const share = () => {
+    clearTimeout(shareTimer)
+    shareTimer = window.setTimeout(() => {
+      const s = get()
+      if (s.invited)
+        engine
+          .call('share', {
+            on: true,
+            model: s.doc,
+            file: s.file,
+            selected: s.selected.map((id) => D.join(s.path, id)),
+          })
+          .catch(() => {})
+    }, 120)
+  }
+  setTimeout(() =>
+    useStore.subscribe((s, p) => {
+      if (s.invited && (s.doc !== p.doc || s.selected !== p.selected || !p.invited)) share()
+    }),
+  )
 
-  const setCatalog = (c: BlockType[]) => set({ catalog: c, types: Object.fromEntries(c.map((b) => [b.type, b])) })
+  const setCatalog = (c: BlockType[]) =>
+    set({ catalog: c, types: Object.fromEntries(c.map((b) => [b.type, b])) })
   // The built-in blocks come with the editor, so a diagram can be drawn while Julia is still starting.
-  fetch('/catalog.json').then((r) => r.json()).then((c) => { if (!get().catalog.length) setCatalog(c) }).catch(() => { /* the engine sends it anyway */ })
+  fetch('/catalog.json')
+    .then((r) => r.json())
+    .then((c) => {
+      if (!get().catalog.length) setCatalog(c)
+    })
+    .catch(() => {
+      /* the engine sends it anyway */
+    })
 
   engine.on((m) => {
     if (m.event === 'state') {
@@ -150,7 +221,12 @@ export const useStore = create<State & Actions>((set, get) => {
       set({ job: { ...get().job!, fraction: m.fraction } })
     } else if (m.event === 'worker-exit') {
       set({ running: null, runs: [], current: null, job: null, proposals: [], preview: null })
-      get().toast(m.restarting ? 'The engine stopped and is restarting. Your diagram is unchanged; run it again when it is ready.' : 'The engine keeps stopping. Restart OpenDynamics Studio.', 'error')
+      get().toast(
+        m.restarting
+          ? 'The engine stopped and is restarting. Your diagram is unchanged; run it again when it is ready.'
+          : 'The engine keeps stopping. Restart OpenDynamics Studio.',
+        'error',
+      )
     } else if (get().running?.id === m.runId) {
       if (m.event === 'progress') set({ running: { ...get().running!, fraction: m.fraction } })
       if (m.event === 'phase') set({ running: { ...get().running!, phase: m.phase } })
@@ -159,12 +235,45 @@ export const useStore = create<State & Actions>((set, get) => {
 
   const first = recovery?.doc ?? D.emptyDoc()
   return {
-    engine: engine.state, hello: null, catalog: [], types: {},
-    doc: first, past: [], future: [], revision: 1, savedDoc: recovery ? null : first, file: recovery?.file ?? null, path: '', selected: [], selectedWires: [],
-    terminals: {}, equations: {}, diagnostics: [], checkedRevision: 0, runs: [], current: null, running: null, live: false,
-    tab: 'scopes', dock: true, dialog: null, toasts: [], theme: (localStorage.getItem('od-theme') as 'light' | 'dark') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
-    picked: [], cursor: { a: null, b: null }, focusRequest: null, recovered: !!recovery, overwrite: false,
-    verification: null, job: null, plotRange: null, invited: false, proposals: [], preview: null,
+    engine: engine.state,
+    hello: null,
+    catalog: [],
+    types: {},
+    doc: first,
+    past: [],
+    future: [],
+    revision: 1,
+    savedDoc: recovery ? null : first,
+    file: recovery?.file ?? null,
+    path: '',
+    selected: [],
+    selectedWires: [],
+    terminals: {},
+    equations: {},
+    diagnostics: [],
+    checkedRevision: 0,
+    runs: [],
+    current: null,
+    running: null,
+    live: false,
+    tab: 'scopes',
+    dock: true,
+    dialog: null,
+    toasts: [],
+    theme:
+      (localStorage.getItem('od-theme') as 'light' | 'dark') ??
+      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+    picked: [],
+    cursor: { a: null, b: null },
+    focusRequest: null,
+    recovered: !!recovery,
+    overwrite: false,
+    verification: null,
+    job: null,
+    plotRange: null,
+    invited: false,
+    proposals: [],
+    preview: null,
 
     set: (p) => set(p),
     commit: (doc) => {
@@ -180,30 +289,65 @@ export const useStore = create<State & Actions>((set, get) => {
     undo: () => {
       const s = get()
       if (!s.past.length) return
-      set({ doc: s.past.at(-1)!, past: s.past.slice(0, -1), future: [s.doc, ...s.future], revision: s.revision + 1, path: D.graphAt(s.past.at(-1)!, s.path) === (s.past.at(-1) as unknown) ? '' : s.path })
-      scheduleCheck(); scheduleRecovery()
+      set({
+        doc: s.past.at(-1)!,
+        past: s.past.slice(0, -1),
+        future: [s.doc, ...s.future],
+        revision: s.revision + 1,
+        path: D.graphAt(s.past.at(-1)!, s.path) === (s.past.at(-1) as unknown) ? '' : s.path,
+      })
+      scheduleCheck()
+      scheduleRecovery()
     },
     redo: () => {
       const s = get()
       if (!s.future.length) return
       set({ doc: s.future[0], future: s.future.slice(1), past: [...s.past, s.doc], revision: s.revision + 1 })
-      scheduleCheck(); scheduleRecovery()
+      scheduleCheck()
+      scheduleRecovery()
     },
     load: (doc, file) => {
-      set({ doc, file, savedDoc: file ? doc : null, past: [], future: [], revision: get().revision + 1, path: '', selected: [], selectedWires: [], runs: [], current: null, picked: [], cursor: { a: null, b: null }, dialog: null, recovered: false, terminals: {}, diagnostics: [], tab: 'scopes', verification: null, plotRange: null, preview: null })
+      set({
+        doc,
+        file,
+        savedDoc: file ? doc : null,
+        past: [],
+        future: [],
+        revision: get().revision + 1,
+        path: '',
+        selected: [],
+        selectedWires: [],
+        runs: [],
+        current: null,
+        picked: [],
+        cursor: { a: null, b: null },
+        dialog: null,
+        recovered: false,
+        terminals: {},
+        diagnostics: [],
+        tab: 'scopes',
+        verification: null,
+        plotRange: null,
+        preview: null,
+      })
       runNumber = 1
-      scheduleCheck(); scheduleRecovery()
+      scheduleCheck()
+      scheduleRecovery()
       set({ focusRequest: { path: '', n: Date.now() } })
     },
     select: (selected, selectedWires = []) => set({ selected, selectedWires }),
-    enter: (path) => set({ path, selected: [], selectedWires: [], focusRequest: { path: '', n: Date.now() } }),
+    enter: (path) =>
+      set({ path, selected: [], selectedWires: [], focusRequest: { path: '', n: Date.now() } }),
     add: (type, x, y, params, wire) => {
-      const s = get(), def = s.types[type]
+      const s = get(),
+        def = s.types[type]
       if (!def) return null
       let [d, id] = D.addBlock(s.doc, s.path, def, Math.round(x / 10) * 10, Math.round(y / 10) * 10, params)
       if (wire) {
         const term = { ...allTerminals(s), [D.join(s.path, id)]: def }
-        const port = [...def.inputs, ...def.outputs.filter((p) => !p.probe)].find((p) => !D.connectionProblem(D.graphAt(d, s.path), term, s.path, wire, { block: id, port: p.name }))
+        const port = [...def.inputs, ...def.outputs.filter((p) => !p.probe)].find(
+          (p) => !D.connectionProblem(D.graphAt(d, s.path), term, s.path, wire, { block: id, port: p.name }),
+        )
         if (port) d = D.connect(d, s.path, term, wire, { block: id, port: port.name })
       }
       s.commit(d)
@@ -213,7 +357,10 @@ export const useStore = create<State & Actions>((set, get) => {
     connect: (a, b) => {
       const s = get()
       const why = D.connectionProblem(D.graphAt(s.doc, s.path), allTerminals(s), s.path, a, b)
-      if (why) { if (why !== 'Same terminal' && why !== 'Already connected') s.toast(why + '.', 'error'); return }
+      if (why) {
+        if (why !== 'Same terminal' && why !== 'Already connected') s.toast(why + '.', 'error')
+        return
+      }
       edit((d, p) => D.connect(d, p, allTerminals(s), a, b))
     },
     removeSelected: () => {
@@ -222,8 +369,14 @@ export const useStore = create<State & Actions>((set, get) => {
       edit((d, p) => D.removeItems(d, p, s.selected, s.selectedWires))
       set({ selected: [], selectedWires: [] })
     },
-    copy: () => { const s = get(); if (s.selected.length) clip = D.copyItems(s.doc, s.path, s.selected) },
-    cut: () => { get().copy(); get().removeSelected() },
+    copy: () => {
+      const s = get()
+      if (s.selected.length) clip = D.copyItems(s.doc, s.path, s.selected)
+    },
+    cut: () => {
+      get().copy()
+      get().removeSelected()
+    },
     paste: () => {
       const s = get()
       if (!clip) return
@@ -249,18 +402,37 @@ export const useStore = create<State & Actions>((set, get) => {
     flip: () => {
       const s = get()
       if (!s.selected.length) return
-      edit((d, p) => s.selected.reduce((q, id) => D.setPlace(q, D.join(p, id), { flip: !q.layout[D.join(p, id)]?.flip }), d))
+      edit((d, p) =>
+        s.selected.reduce(
+          (q, id) => D.setPlace(q, D.join(p, id), { flip: !q.layout[D.join(p, id)]?.flip }),
+          d,
+        ),
+      )
     },
     nudge: (dx, dy) => {
       const s = get()
       if (!s.selected.length) return
-      edit((d, p) => D.moveBlocks(d, p, Object.fromEntries(s.selected.map((id) => { const q = d.layout[D.join(p, id)] ?? { x: 0, y: 0 }; return [id, { x: q.x + dx, y: q.y + dy }] }))))
+      edit((d, p) =>
+        D.moveBlocks(
+          d,
+          p,
+          Object.fromEntries(
+            s.selected.map((id) => {
+              const q = d.layout[D.join(p, id)] ?? { x: 0, y: 0 }
+              return [id, { x: q.x + dx, y: q.y + dy }]
+            }),
+          ),
+        ),
+      )
     },
     setParam: (path, name, v) => edit((d) => D.setParam(d, path, name, v)),
 
     run: async () => {
       const s = get()
-      if (s.running) { if (!s.live) return; engine.call('cancel', { runId: s.running.id }).catch(() => {}) }
+      if (s.running) {
+        if (!s.live) return
+        engine.call('cancel', { runId: s.running.id }).catch(() => {})
+      }
       const id = crypto.randomUUID()
       const { doc, revision, file } = s
       const key = D.mathKey(doc)
@@ -273,9 +445,18 @@ export const useStore = create<State & Actions>((set, get) => {
         const used = new Set(kept.map((q) => q.slot))
         let slot = 0
         while (used.has(slot)) slot++
-        const run: Run = { ...r, label: `Run ${runNumber++}`, slot, pinned: false, mathKey: key, elapsed: performance.now() - t0 }
+        const run: Run = {
+          ...r,
+          label: `Run ${runNumber++}`,
+          slot,
+          pinned: false,
+          mathKey: key,
+          elapsed: performance.now() - t0,
+        }
         set({ runs: [...kept, run], current: id, running: null })
-        if (r.status === 'failed' || r.status === 'infeasible') { s.toast(r.message, 'error') }
+        if (r.status === 'failed' || r.status === 'infeasible') {
+          s.toast(r.message, 'error')
+        }
         const st = get()
         if (st.tab === 'problems' || st.tab === 'equations') set({ tab: 'scopes' })
       } catch (e) {
@@ -285,27 +466,52 @@ export const useStore = create<State & Actions>((set, get) => {
         else s.toast((e as Error).message, 'error')
       }
     },
-    stop: () => { const r = get().running; if (r) engine.call('cancel', { runId: r.id }).catch(() => {}) },
-    pin: (id, on) => set({ runs: get().runs.map((r) => (r.runId === id ? { ...r, pinned: on } : r)).filter((r) => r.pinned || r.runId === get().current) }),
+    stop: () => {
+      const r = get().running
+      if (r) engine.call('cancel', { runId: r.id }).catch(() => {})
+    },
+    pin: (id, on) =>
+      set({
+        runs: get()
+          .runs.map((r) => (r.runId === id ? { ...r, pinned: on } : r))
+          .filter((r) => r.pinned || r.runId === get().current),
+      }),
     renameRun: (id, label) => set({ runs: get().runs.map((r) => (r.runId === id ? { ...r, label } : r)) }),
     toast: (text, tone = 'info') => {
       const id = toastId++
       set({ toasts: [...get().toasts.slice(-3), { id, text, tone }] })
-      setTimeout(() => set({ toasts: get().toasts.filter((t) => t.id !== id) }), tone === 'error' ? 9000 : 4000)
+      setTimeout(
+        () => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
+        tone === 'error' ? 9000 : 4000,
+      )
     },
     locate: (path) => {
       const s = get()
       if (!D.blockAt(s.doc, path)) return
-      set({ path: D.parentOf(path), selected: [D.leafOf(path)], selectedWires: [], focusRequest: { path, n: Date.now() } })
+      set({
+        path: D.parentOf(path),
+        selected: [D.leafOf(path)],
+        selectedWires: [],
+        focusRequest: { path, n: Date.now() },
+      })
     },
     save: async (as, overwrite) => {
       const s = get()
       const path = as ?? (s.file?.source === 'home' ? s.file.path : undefined)
-      if (!path) { set({ dialog: 'save' }); return false }
+      if (!path) {
+        set({ dialog: 'save' })
+        return false
+      }
       const doc = s.doc
       try {
         const r = await engine.call('save', { path, model: doc, overwrite: overwrite ?? !as })
-        set({ savedDoc: doc, file: { path: r.path, source: 'home' }, dialog: null, recovered: false, overwrite: false })
+        set({
+          savedDoc: doc,
+          file: { path: r.path, source: 'home' },
+          dialog: null,
+          recovered: false,
+          overwrite: false,
+        })
         writeRecovery() // at once: a page reloaded right after saving must not call the model unsaved
         scheduleRecovery()
         s.toast(`Saved ${r.path}`)
@@ -320,68 +526,156 @@ export const useStore = create<State & Actions>((set, get) => {
       try {
         const r = await engine.call('open', { path: f.path, source: f.source })
         get().load(r.model, f)
-      } catch (e) { get().toast((e as Error).message, 'error') }
+      } catch (e) {
+        get().toast((e as Error).message, 'error')
+      }
     },
 
-    work: async <T,>(label: string, method: string, params: Record<string, unknown>) => {
-      const s = get(), id = crypto.randomUUID()
+    work: async <T>(label: string, method: string, params: Record<string, unknown>) => {
+      const s = get(),
+        id = crypto.randomUUID()
       if (s.job) return null
       set({ job: { id, label, fraction: 0 } })
-      try { return await engine.call<T>(method, { model: s.doc, file: s.file, jobId: id, ...params }) } catch (e) { get().toast((e as Error).message, 'error'); return null } finally { if (get().job?.id === id) set({ job: null }) }
+      try {
+        return await engine.call<T>(method, { model: s.doc, file: s.file, jobId: id, ...params })
+      } catch (e) {
+        get().toast((e as Error).message, 'error')
+        return null
+      } finally {
+        if (get().job?.id === id) set({ job: null })
+      }
     },
     verify: async () => {
-      const doc = get().doc, key = D.mathKey(doc) + checkKey(doc)
+      const doc = get().doc,
+        key = D.mathKey(doc) + checkKey(doc)
       const result = await get().work<Verification>('Checking', 'verify', {})
       if (result) set({ verification: { key, result } })
     },
     runVariant: async (doc, label) => {
-      const id = crypto.randomUUID(), t0 = performance.now()
+      const id = crypto.randomUUID(),
+        t0 = performance.now()
       try {
-        const r = await engine.call<RunSummary>('run', { model: doc, runId: id, revision: -1, file: get().file })
-        const runs = get().runs.filter((q) => q.label !== label), used = new Set(runs.map((q) => q.slot))
+        const r = await engine.call<RunSummary>('run', {
+          model: doc,
+          runId: id,
+          revision: -1,
+          file: get().file,
+        })
+        const runs = get().runs.filter((q) => q.label !== label),
+          used = new Set(runs.map((q) => q.slot))
         let slot = 0
         while (used.has(slot)) slot++
-        const run: Run = { ...r, label, slot, pinned: true, variant: true, mathKey: D.mathKey(doc), elapsed: performance.now() - t0 }
+        const run: Run = {
+          ...r,
+          label,
+          slot,
+          pinned: true,
+          variant: true,
+          mathKey: D.mathKey(doc),
+          elapsed: performance.now() - t0,
+        }
         set({ runs: [...runs, run], current: get().current ?? id })
         return run
-      } catch (e) { get().toast((e as Error).message, 'error'); return null }
+      } catch (e) {
+        get().toast((e as Error).message, 'error')
+        return null
+      }
     },
     showCase: async (v) => {
-      const s = get(), e = experimentOf(s.doc), varied = Object.keys(v.set ?? {}).length > 0
-      const doc = { ...applySet(s.doc, v.set ?? {}), experiment: { ...s.doc.experiment, ...((e.run as Record<string, Json>) ?? {}) } }
+      const s = get(),
+        e = experimentOf(s.doc),
+        varied = Object.keys(v.set ?? {}).length > 0
+      const doc = {
+        ...applySet(s.doc, v.set ?? {}),
+        experiment: { ...s.doc.experiment, ...((e.run as Record<string, Json>) ?? {}) },
+      }
       const run = await get().runVariant(doc, varied ? 'Worst case' : 'Checked')
       if (!run) return
-      const own = new Set(run.signals.map((q) => q.name)), names = signalsIn(v.signal, (n) => (own.has(n) ? n : run.aliases?.[n])), t1 = Number(doc.experiment.tStop), t0 = Number(doc.experiment.tStart ?? 0), w = (t1 - t0) * 0.08
-      set({ tab: 'signals', dock: true, picked: names.slice(0, 8), plotRange: v.at != null && v.status !== 'passed' ? { a: Math.max(t0, v.at - w), b: Math.min(t1, v.at + w), n: Date.now() } : null, cursor: { a: v.at, b: null } })
+      const own = new Set(run.signals.map((q) => q.name)),
+        names = signalsIn(v.signal, (n) => (own.has(n) ? n : run.aliases?.[n])),
+        t1 = Number(doc.experiment.tStop),
+        t0 = Number(doc.experiment.tStart ?? 0),
+        w = (t1 - t0) * 0.08
+      set({
+        tab: 'signals',
+        dock: true,
+        picked: names.slice(0, 8),
+        plotRange:
+          v.at != null && v.status !== 'passed'
+            ? { a: Math.max(t0, v.at - w), b: Math.min(t1, v.at + w), n: Date.now() }
+            : null,
+        cursor: { a: v.at, b: null },
+      })
     },
     arrange: async () => {
       const s = get()
-      try { const r = await engine.call('arrange', { model: s.doc, file: s.file }); if (get().doc === s.doc) { s.commit({ ...s.doc, layout: r.model.layout }); set({ focusRequest: { path: '', n: Date.now() } }) } } catch (e) { s.toast((e as Error).message, 'error') }
+      try {
+        const r = await engine.call('arrange', { model: s.doc, file: s.file })
+        if (get().doc === s.doc) {
+          s.commit({ ...s.doc, layout: r.model.layout })
+          set({ focusRequest: { path: '', n: Date.now() } })
+        }
+      } catch (e) {
+        s.toast((e as Error).message, 'error')
+      }
     },
 
     invite: async (on) => {
       try {
         await engine.call('agent.invite', { on })
         if (!on) await engine.call('share', { on: false })
-        set({ invited: on, proposals: on ? get().proposals : [], preview: on ? get().preview : null, dialog: on ? 'agent' : get().dialog })
-      } catch (e) { get().toast((e as Error).message, 'error') }
+        set({
+          invited: on,
+          proposals: on ? get().proposals : [],
+          preview: on ? get().preview : null,
+          dialog: on ? 'agent' : get().dialog,
+        })
+      } catch (e) {
+        get().toast((e as Error).message, 'error')
+      }
     },
     look: async (p, side = 'proposed') => {
       if (!p) return set({ preview: null })
-      const s = get(), doc = side === 'proposed' ? p.model : s.doc, marks: Record<string, Mark> = {}, wires: Record<string, Mark> = {}
+      const s = get(),
+        doc = side === 'proposed' ? p.model : s.doc,
+        marks: Record<string, Mark> = {},
+        wires: Record<string, Mark> = {}
       for (const c of p.changes) {
         if (c.cosmetic) continue
-        if (c.kind === 'block-added' || c.kind === 'block-removed') marks[c.block!] = c.kind === 'block-added' ? 'added' : 'removed'
+        if (c.kind === 'block-added' || c.kind === 'block-removed')
+          marks[c.block!] = c.kind === 'block-added' ? 'added' : 'removed'
         else if (c.kind === 'parameter') marks[c.block!] ??= 'changed'
       }
-      const ends = (g: Doc) => new Map(Object.entries(g.wires).map(([id, w]) => [`${w.from.block}.${w.from.port}>${w.to.block}.${w.to.port}`, id]))
+      const ends = (g: Doc) =>
+        new Map(
+          Object.entries(g.wires).map(([id, w]) => [
+            `${w.from.block}.${w.from.port}>${w.to.block}.${w.to.port}`,
+            id,
+          ]),
+        )
       const [a, b] = [ends(s.doc), ends(p.model)]
-      for (const [k, id] of side === 'proposed' ? b : a) if (!(side === 'proposed' ? a : b).has(k)) wires[id] = side === 'proposed' ? 'added' : 'removed'
-      const old = s.preview, same = old?.id === p.id && old.side === side
+      for (const [k, id] of side === 'proposed' ? b : a)
+        if (!(side === 'proposed' ? a : b).has(k)) wires[id] = side === 'proposed' ? 'added' : 'removed'
+      const old = s.preview,
+        same = old?.id === p.id && old.side === side
       if (old?.id !== p.id) set(withoutComparison(s)) // runs of another proposal must not stand beside this one
-      set({ preview: { id: p.id, side, doc, terminals: same ? old.terminals : side === 'now' ? s.terminals : {}, marks, wires }, selected: [], selectedWires: [], path: '', focusRequest: { path: '', n: Date.now() } })
+      set({
+        preview: {
+          id: p.id,
+          side,
+          doc,
+          terminals: same ? old.terminals : side === 'now' ? s.terminals : {},
+          marks,
+          wires,
+        },
+        selected: [],
+        selectedWires: [],
+        path: '',
+        focusRequest: { path: '', n: Date.now() },
+      })
       if (side === 'proposed') {
-        const r = await engine.call('check', { model: doc, revision: 0, file: s.file }).catch(() => null), now = get().preview
+        const r = await engine.call('check', { model: doc, revision: 0, file: s.file }).catch(() => null),
+          now = get().preview
         if (r && now?.id === p.id && now.side === side) set({ preview: { ...now, terminals: r.terminals } })
       }
     },
@@ -389,17 +683,36 @@ export const useStore = create<State & Actions>((set, get) => {
       const s = get()
       try {
         if (decision === 'accepted') {
-          const r = await engine.call('proposal.apply', { id, model: s.doc, file: s.file, ...(keys ? { changes: keys } : {}) })
+          const r = await engine.call('proposal.apply', {
+            id,
+            model: s.doc,
+            file: s.file,
+            ...(keys ? { changes: keys } : {}),
+          })
           if (r.conflicts.length) return r.conflicts
-          if (get().doc !== s.doc) { s.toast('The diagram changed while the proposal was applied. Accept again.', 'error'); return null }
+          if (get().doc !== s.doc) {
+            s.toast('The diagram changed while the proposal was applied. Accept again.', 'error')
+            return null
+          }
           set({ preview: null })
           get().commit(r.model)
-          if (r.verification) set({ verification: { key: D.mathKey(r.model) + checkKey(r.model), result: r.verification } })
-          s.toast(r.verification && r.verification.status !== 'passed' ? 'Applied. Not every check passes; see Checks.' : 'Applied. Undo with Ctrl Z.')
+          if (r.verification)
+            set({ verification: { key: D.mathKey(r.model) + checkKey(r.model), result: r.verification } })
+          s.toast(
+            r.verification && r.verification.status !== 'passed'
+              ? 'Applied. Not every check passes; see Checks.'
+              : 'Applied. Undo with Ctrl Z.',
+          )
         }
         await engine.call('proposal.decide', { id, decision, note })
-        set({ preview: null, proposals: get().proposals.map((p) => (p.id === id ? { ...p, status: decision, note } : p)), ...withoutComparison(get()) })
-      } catch (e) { s.toast((e as Error).message, 'error') }
+        set({
+          preview: null,
+          proposals: get().proposals.map((p) => (p.id === id ? { ...p, status: decision, note } : p)),
+          ...withoutComparison(get()),
+        })
+      } catch (e) {
+        s.toast((e as Error).message, 'error')
+      }
       return null
     },
     compareProposal: async (p) => {
@@ -411,7 +724,9 @@ export const useStore = create<State & Actions>((set, get) => {
 })
 
 /** Terminals from the last check, or the type's defaults for blocks the engine has not seen yet. */
-export function allTerminals(s: Pick<State, 'terminals' | 'types' | 'doc' | 'path'>): Record<string, Terminals> {
+export function allTerminals(
+  s: Pick<State, 'terminals' | 'types' | 'doc' | 'path'>,
+): Record<string, Terminals> {
   const g = D.graphAt(s.doc, s.path)
   const r: Record<string, Terminals> = {}
   for (const [id, b] of Object.entries(g.blocks)) {
@@ -423,14 +738,26 @@ export function allTerminals(s: Pick<State, 'terminals' | 'types' | 'doc' | 'pat
   return r
 }
 const boundary = (g: Doc | { blocks: Doc['blocks'] }): Terminals => {
-  const side = (type: string) => Object.entries(g.blocks).filter(([, b]) => b.type === type).map(([id, b]) => ({ name: id, label: String(b.params?.label ?? b.name), kind: (b.params?.kind ?? 'signal') as 'signal', width: 0, unit: '', probe: false, optional: true, doc: '' }))
+  const side = (type: string) =>
+    Object.entries(g.blocks)
+      .filter(([, b]) => b.type === type)
+      .map(([id, b]) => ({
+        name: id,
+        label: String(b.params?.label ?? b.name),
+        kind: (b.params?.kind ?? 'signal') as 'signal',
+        width: 0,
+        unit: '',
+        probe: false,
+        optional: true,
+        doc: '',
+      }))
   return { inputs: side('core.inport'), outputs: side('core.outport') }
 }
 
 /** The runs named Now and Proposed belong to one proposal and go with it. */
 function withoutComparison(s: State) {
   const runs = s.runs.filter((r) => !(r.variant && (r.label === 'Now' || r.label === 'Proposed')))
-  return { runs, current: runs.some((r) => r.runId === s.current) ? s.current : runs.at(-1)?.runId ?? null }
+  return { runs, current: runs.some((r) => r.runId === s.current) ? s.current : (runs.at(-1)?.runId ?? null) }
 }
 
 export const currentRun = (s: State) => s.runs.find((r) => r.runId === s.current) ?? null

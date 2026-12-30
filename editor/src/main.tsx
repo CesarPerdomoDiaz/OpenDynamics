@@ -9,5 +9,8 @@ import { useStore } from './store'
 import { engine } from './api'
 
 // Handle for the automated editor tests and for debugging from the console.
-;(window as unknown as { studio: unknown }).studio = { state: () => useStore.getState(), call: engine.call.bind(engine) }
+;(window as unknown as { studio: unknown }).studio = {
+  state: () => useStore.getState(),
+  call: engine.call.bind(engine),
+}
 createRoot(document.getElementById('root')!).render(<App />)
