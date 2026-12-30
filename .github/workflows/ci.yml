@@ -24,6 +24,20 @@ jobs:
       - run: julia --project=editor/server test/runtests.jl predictive stiff
       - if: github.event_name != 'pull_request'
         run: julia --project=. test/runtests.jl extended
+  electrical:      # the package for other simulators, alone, on the oldest and the current Julia; then against ngspice
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest, macos-latest], julia: ['1.10', '1.13'] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: { JULIA_NUM_THREADS: auto }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with: { version: '${{ matrix.julia }}' }
+      - uses: julia-actions/cache@v2
+      - run: julia --project=lib/ElectricalBlocks -e 'using Pkg; Pkg.test()'
+      - if: matrix.julia == '1.13'
+        run: julia --project=test/reference/ngspice -e 'using Pkg; Pkg.instantiate()' && julia --project=test/reference/ngspice test/reference/ngspice/runtests.jl
+        shell: bash
   editor:
     runs-on: ubuntu-latest
     timeout-minutes: 45

@@ -1,6 +1,6 @@
 # Study: circuits with switches and diodes
 
-30 December 2026. **Question:** can circuits with ideal switches and diodes be solved with the engine we have, exactly and fast enough, or do they need a second solver? **Answer:** they fit. This folder is a working model of the method, not yet part of the program. Stage 1 of the [roadmap](../../design/002-roadmap.md) puts it there.
+30 December 2026. **Question:** can circuits with ideal switches and diodes be solved with the engine we have, exactly and fast enough, or do they need a second solver? **Answer:** they fit. This folder is the working model with which the method was chosen. The package [ElectricalBlocks](../../../lib/ElectricalBlocks/README.md) has since replaced it and [corrects it in four points](#what-the-package-corrected).
 
 ## Method
 
@@ -60,12 +60,21 @@ Most of that difference is the effect of the added resistances, not an error of 
 
 ## What is open
 
-- **Five random circuits** switch back and forth without end: seeds 1047, 1473, 1676, 3454 and 3929.
+- **Five random circuits** switch back and forth without end: seeds 1047, 1473, 1676, 3454 and 3929. *Solved since, see below.*
 - Many random circuits have time constants below a microsecond. The explicit solver then needs too many steps and the implicit one is required.
 - A source that changes in time may not fix a capacitor voltage or a coil current directly. It has to be constant between events, or have a small resistance.
 - Smooth diodes beside a coil need the capacitance of the diode, as in reality. That belongs to stage 8.
 - The check of the random circuits is the law of the ideal diode at the end of every solver step. It does not compare the course of the solution with a second program.
 - All times were taken while other programs kept the computer fully busy, as the best of several runs.
+
+## What the package corrected
+
+Added when the method became a package. Its test loop uses matrix exponentials instead of a solver, so the two codes also check each other. Of 3,170 circuits with states that ran in both, 3,165 agree within 10⁻⁶ of full scale, half of them within 10⁻¹⁰.
+
+- **The five open circuits were a flaw of the search, not of the method.** An event was noticed when a current was a little below zero, and the search went on from there. A coil whose current should have stayed at zero was therefore driven back and forth across it. Now the search starts from exactly zero, where the diode really changed. In the fifth circuit a diode was judged by the next instant although it was wrong now; the search now accepts only positions that hold at both.
+- **13 of the 389 refusals because of a jump were wrong.** The search looked 10⁻⁹ s ahead and saw two capacitors joined that meet only after a very fast discharge. Now it also looks closer before it refuses. In six of the 13 the supposed jump would even have gained energy.
+- **3 circuits ran that should have been refused.** The allowed jump of a voltage was compared with the largest current. Two ideal capacitors with different voltages were joined, 57 mV apart in the worst case.
+- **Short conduction can be missed.** Circuit 2161 has a diode that conducts for 10 µs near the top of a sine. Looking at four points in every solver step is not enough to see that. The new test loop also compares the slopes at both ends.
 
 ## What the program must take care of
 

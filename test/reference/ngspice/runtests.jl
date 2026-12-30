@@ -1,0 +1,236 @@
+# Circuits against ngspice.   julia --project=test/reference/ngspice test/reference/ngspice/runtests.jl
+# This environment holds ngspice and nothing of the program. ngspice is used for these tests only.
+using Test, LinearAlgebra, Random
+function record(id, what, value, limit)
+    (
+        println(rpad(id, 5), rpad(what, 60), " ",
+            round(Float64(value); sigdigits = 3), " ≤ ", limit);
+        @test value <= limit)
+end
+include("ngspice.jl")
+const PACKAGE = joinpath(@__DIR__, "../../../lib/ElectricalBlocks")
+include(joinpath(PACKAGE, "src/ElectricalBlocks.jl"))
+using .ElectricalBlocks
+using .ElectricalBlocks: Circuits
+include(joinpath(PACKAGE, "test/circuits/run.jl"))
+
+# ---------------------------------------------------------------- switches and diodes with a straight characteristic: the same circuit in both programs
+
+const OFF = 1e6                                            # resistance of an open switch in ngspice, which knows no other kind
+number(v) = string(Float64(v))
+"The netlist of a circuit whose switches follow `edges[k]`, the times at which gate k changes, beginning with an open switch."
+function netlist(ps, s::Waves, edges, tend)
+    lines, probes = String[], String[]
+    for (k, p) in enumerate(ps)
+        ends = "$(p.a) $(p.b)"
+        if p.kind === :R
+            push!(lines, "R$k $ends $(number(p.val))")
+        elseif p.kind === :C
+            push!(lines, "C$k $ends $(number(p.val)) IC=0")
+        elseif p.kind === :L
+            push!(lines, "L$k $ends $(number(p.val)) IC=0")
+            push!(probes, "l$k#branch")
+        elseif p.kind === :V
+            f = s.w[p.k] / 2pi
+            push!(lines,
+                f == 0 ? "V$k $ends DC $(number(s.offset[p.k]))" :
+                "V$k $ends SIN($(number(s.offset[p.k])) $(number(s.amplitude[p.k])) $(number(f)) 0 0 $(number(rad2deg(s.phase[p.k]))))")
+        elseif p.kind === :D
+            push!(lines, "B$k $ends I=max(0,(V($(p.a))-V($(p.b))-$(number(p.vf)))/$(number(p.val)))")
+        elseif p.kind === :S
+            points, v, w = ["0 0"], 0, 1e-11              # the gate voltage passes one half at the edge; with 1 ns here, the converter below differs by 1e-5
+            for t in edges[p.k]
+                push!(points, "$(number(t - w / 2)) $v", "$(number(t + w / 2)) $(1 - v)")
+                v = 1 - v
+            end
+            push!(lines, "Vg$k g$k 0 PWL($(join(points, " ")) $(number(2tend)) $v)",
+                "S$k $ends g$k 0 M$k",
+                ".model M$k SW(RON=$(number(p.val)) ROFF=$(number(OFF)) VT=0.5 VH=0)")
+        end
+    end
+    return replace(join(lines, "\n"), "V(0)" => "0"), probes
+end
+"The same circuit for the core: the leakage of an open switch is a resistor beside it, so a closed one gets a little more than RON."
+function beside(ps)
+    reduce(vcat,
+        [p.kind === :S ?
+         [switch(p.name, p.a, p.b; gate = p.k, r = 1 / (1 / p.val - 1 / OFF)),
+             resistor(p.name * " open", p.a, p.b, OFF)] : [p] for p in ps])
+end
+
+"Largest difference of all node voltages and coil currents at the end, relative to the largest of the run."
+function difference(ps, s, edges, tend; step, method = "trap")
+    c = Circuit(beside(ps))
+    q = travel(c, s, t -> [isodd(count(<(t), e)) for e in edges],
+        sort!(reduce(vcat, edges; init = Float64[])), tend)
+    u = inputs(s, tend)
+    text, coils = netlist(ps, s, edges, tend)
+    nodes = 1:c.nodes
+    out = NgSpice.transient(text, [string.(nodes); coils]; tstop = tend, step,
+        options = "reltol=1e-6 abstol=1e-11 vntol=1e-8 method=$method")
+    A, b = zeros(length(c.parts), c.nodes), zeros(length(c.parts))
+    for (k, p) in enumerate(c.parts)
+        p.a > 0 && (A[k, p.a] += 1)
+        p.b > 0 && (A[k, p.b] -= 1)
+        b[k] = branch(c, k, q.x, q.z, u)[1]
+    end
+    potential = A \ b
+    volts = maximum(abs(out[1 + n][end] - potential[n]) for n in nodes) /
+            maximum(maximum(abs, out[1 + n]) for n in nodes)
+    amps = [out[1 + c.nodes + j][end] - branch(c, k, q.x, q.z, u)[2]
+            for (j, k) in enumerate(findall(p -> p.kind === :L, c.parts))]
+    full = maximum(maximum(abs, out[1 + c.nodes + j]) for j in eachindex(coils); init = 1e-12)
+    return max(volts, maximum(abs, amps; init = 0.0) / full), q.changes
+end
+
+@testset "converter with a switch and a diode" begin
+    T, N = 2e-5, 12
+    ps = [source("V1", 1, 0; input = 1), switch("S1", 1, 2; gate = 1, r = 0.02),
+        diode("D1", 0, 2; r = 0.03, vf = 0.7), inductor("L1", 2, 3, 100e-6),
+        capacitor("C1", 3, 0, 20e-6), resistor("R1", 3, 0, 4.0), resistor("R2", 2, 0, 1e4)]
+    e, n = difference(ps, constant(48.0),
+        [reduce(vcat, [[(k + 0.05) * T, (k + 0.45) * T] for k in 0:(N - 1)])],
+        N * T; step = "0.01u")
+    record("N01", "buck converter, $n changes of position", e, 1e-5)
+end
+@testset "three-phase rectifier" begin
+    w = 2pi * 50
+    ps = [[source("V$j", j, 0; input = j) for j in 1:3];
+          [inductor("L$j", j, 3 + j, 2e-3) for j in 1:3];
+          [diode("DH$j", 3 + j, 7; r = 0.02, vf = 0.7) for j in 1:3];
+          [diode("DL$j", 8, 3 + j; r = 0.02, vf = 0.7) for j in 1:3];
+          resistor("R1", 7, 8, 20.0); capacitor("C1", 7, 8, 200e-6);
+          [resistor("RG$j", 3 + j, 0, 1e5) for j in 1:3]; resistor("RG7", 7, 0, 1e5);
+          resistor("RG8", 8, 0, 1e5)]
+    e, n = difference(
+        ps, Waves(zeros(3), fill(325.0, 3), fill(w, 3), [0, -2pi / 3, 2pi / 3]),
+        Vector{Float64}[], 0.03; step = "2u")
+    record("N02", "diode bridge with coils and a capacitor, $n changes", e, 1e-5)
+end
+@testset "random circuits" begin
+    worst, ran, changes = 0.0, 0, 0
+    for seed in 1:40
+        rng = Xoshiro(seed)
+        nn, tend = rand(rng, 3:5), 2e-3
+        between(lo, hi) = 10.0^(lo + (hi - lo) * rand(rng))
+        ps, edges = [
+            source("V1", nn + 1, 0; input = 1), resistor("Rs", nn + 1, 1, between(-0.5, 1))],
+        Vector{Float64}[]
+        for n in 1:nn
+            push!(ps, resistor("R$n", n, 0, between(1, 3)))
+        end
+        for k in 1:rand(rng, 5:9)
+            a = rand(rng, 0:nn)
+            b = rand(rng, setdiff(0:nn, a))
+            q = rand(rng)
+            if q < 0.2
+                push!(ps, inductor("L$k", a, b, between(-3.5, -2)))
+            elseif q < 0.4
+                push!(ps, capacitor("C$k", a, b, between(-6, -4.5)))
+            elseif q < 0.8
+                push!(ps, diode(
+                    "D$k", a, b; r = between(-2, 0), vf = rand(rng, (0.0, 0.7))))
+            else
+                push!(edges, sort!(tend .* rand(rng, 4)))
+                push!(ps, switch("S$k", a, b; gate = length(edges), r = between(-2, 0)))
+            end
+        end
+        e, n = try
+            difference(ps,
+                Waves([0.0], [10 + 90rand(rng)], [2pi * rand(rng, (400.0, 1000.0))], [0.0]),
+                edges,
+                tend;
+                step = "0.05u")
+        catch err
+            println("      $seed: ", first(sprint(showerror, err), 200))
+            continue
+        end
+        ran += 1
+        changes += n
+        e > 1e-5 && println("      $seed: $e after $n changes")
+        worst = max(worst, e)
+    end
+    println("      $ran circuits, $changes changes of position")
+    record("N03", "random circuits, largest difference", worst, 1e-5)
+    @test ran == 40
+end
+
+# ---------------------------------------------------------------- diodes with the exponential law
+
+# The states are held, and the network is solved for all voltages by Newton's method in every evaluation. The time steps are the classical
+# Runge-Kutta method with a fixed step. This tries the method for smooth parts, which the core does not have yet.
+const VT = 1.380649e-23 * 300.15 / 1.602176634e-19
+const CRITICAL = VT * log(VT / (sqrt(2) * 1e-14))
+function law(v)
+    (z = min(v / VT, 200.0);
+        (1e-14 * (exp(z) - 1) + 1e-12 * v, 1e-14 / VT * exp(z) + 1e-12))
+end      # current and conductance; ngspice adds the same 1e-12 S
+# Newton's step is shortened where the exponential would run away (Nagel, SPICE2, 1975).
+function shorten(v, o)
+    v <= CRITICAL || abs(v - o) <= 2VT ? v :
+    o > 0 ? (a = 1 + (v - o) / VT; a > 0 ? o + VT * log(a) : CRITICAL) : VT * log(v / VT)
+end
+function smooth(c, diodes, voltage, tend, steps)
+    q, nx = Circuits.equations(c, Bool[]), length(c.stores)
+    D, v = [Circuits.drop(diode("", a, b), q.n) for (a, b) in diodes], zeros(length(diodes))
+    Z = reduce(vcat,
+        [c.parts[k].kind === :C ? [j == q.row[k] ? 1.0 : 0.0 for _ in 1:1, j in 1:q.n] :
+         Circuits.drop(c.parts[k], q.n) for k in c.stores])
+    function network(x, t)
+        r = q.R * [x; voltage(t); 1.0]
+        for _ in 1:200
+            J, b = copy(q.M), copy(r)
+            for (j, w) in enumerate(D)
+                i, g = law(v[j])
+                J .+= g .* (w' * w)
+                b .-= vec(w) .* (i - g * v[j])
+            end
+            y, done = J \ b, true
+            for (j, w) in enumerate(D)
+                new = shorten(dot(w, y), v[j])
+                abs(new - v[j]) > 1e-9 * max(1, abs(new)) && (done = false)
+                v[j] = new
+            end
+            done && return y
+        end
+        error("Newton's method did not end at t = $t")
+    end
+    x, h, slope = zeros(nx), tend / steps, (x, t) -> c.Einv * (Z * network(x, t))
+    for n in 0:(steps - 1)
+        t = n * h
+        k1 = slope(x, t)
+        k2 = slope(x + h / 2 * k1, t + h / 2)
+        k3 = slope(x + h / 2 * k2, t + h / 2)
+        k4 = slope(x + h * k3, t + h)
+        x += h / 6 * (k1 + 2k2 + 2k3 + k4)
+    end
+    return x, network(x, tend)
+end
+@testset "exponential diodes" begin
+    model, options = ".model D D(IS=1e-14 N=1)",
+    "reltol=1e-6 abstol=1e-11 vntol=1e-8 method=gear maxord=2"
+    c = Circuit([source("V1", 1, 0; input = 1), resistor("R1", 1, 2, 1.0),
+        capacitor("C1", 3, 4, 100e-6),
+        resistor("R2", 3, 4, 100.0), resistor("R3", 4, 0, 1e3)])
+    x, = smooth(c, [(2, 3), (0, 3), (4, 2), (4, 0)], t -> 20sin(2pi * 50t), 0.055, 5500)
+    t, a, b = NgSpice.transient(
+        "V1 1 0 SIN(0 20 50)\nR1 1 2 1\nC1 3 4 100u IC=0\nR2 3 4 100\nR3 4 0 1k\nD1 2 3 D\nD2 0 3 D\nD3 4 2 D\nD4 4 0 D\n$model",
+        ["3", "4"];
+        tstop = 0.055,
+        step = "1u",
+        options)
+    record(
+        "N04", "rectifier bridge with a smoothing capacitor", abs(x[1] /
+                                                                  (a[end] - b[end]) - 1), 1e-5)
+    c = Circuit([source("V1", 1, 0; input = 1), resistor("R1", 1, 2, 1e3),
+        resistor("R2", 2, 3, 100.0), inductor("L1", 3, 0, 0.1)])
+    x, y = smooth(c, [(2, 0), (0, 2)], t -> 5sin(2pi * 200t), 0.0112, 5600)
+    t, v, i = NgSpice.transient(
+        "V1 1 0 SIN(0 5 200)\nR1 1 2 1k\nR2 2 3 100\nL1 3 0 0.1 IC=0\nD1 2 0 D\nD2 0 2 D\n$model",
+        ["2", "l1#branch"];
+        tstop = 0.0112,
+        step = "0.2u",
+        options)
+    record("N05", "voltage limiter without any capacitor",
+        max(abs(y[2] / v[end] - 1), abs(x[1] / i[end] - 1)), 1e-5)
+end

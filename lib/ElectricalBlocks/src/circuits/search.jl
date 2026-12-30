@@ -1,0 +1,221 @@
+# Which position holds now, and what is needed to go from one to the next.
+
+const JUMP = 1e-6        # a stored value may move this much, of the same sizes, to meet a constraint
+
+quantity(c, j) = c.parts[c.stores[j]].kind === :C ? 1 : 2
+function small(c, d, limit, sizes)
+    all(j -> abs(d[j]) <= limit * sizes[quantity(c, j)], eachindex(d))
+end
+
+# row i of Z times [x; u; 1], and the size of its terms
+function rowvalue(Z, i, x, u)
+    n = length(x)
+    v = Z[i, end]
+    @inbounds for j in 1:n
+        v += Z[i, j] * x[j]
+    end
+    @inbounds for j in eachindex(u)
+        v += Z[i, n + j] * u[j]
+    end
+    return v
+end
+function rowsize(Z, i, x, u)
+    n = length(x)
+    v = abs(Z[i, end])
+    @inbounds for j in 1:n
+        v += abs(Z[i, j] * x[j])
+    end
+    @inbounds for j in eachindex(u)
+        v += abs(Z[i, n + j] * u[j])
+    end
+    return v
+end
+
+# The position in which every diode is right an instant later, the `i`th of INSTANTS. With one
+# step of the implicit Euler method every part acts as a resistance, so this is a linear
+# complementarity problem, which has one solution for passive parts. Diodes are exchanged until
+# it is found. `may` tells which valves open or close by themselves.
+function search(c, x, u, rate, closed, may, i, sizes)
+    u = rate === nothing ? u : u .+ INSTANTS[i] .* rate
+    for iter in 1:(500 + 20length(c.valves))
+        q, wrong = outlook(c, closed, i), Int[]
+        for j in eachindex(c.valves)
+            may[j] || continue
+            s = closed[j] ? 2 : 1
+            v = rowvalue(q.infinite, j, x, u)
+            # An infinite value stands for a jump. One too small to matter is left to the
+            # constraints, or the diode would bring back the same event for ever.
+            bad = if abs(v) > 2WRONG * sizes[3 - s]
+                v < 0
+            else
+                rowvalue(q.soon, j, x, u) <
+                -WRONG / 100 * sizes[s] - 1e-15 * rowsize(q.noise, s, x, u)
+            end
+            bad && push!(wrong, j)
+        end
+        isempty(wrong) && return closed
+        closed = copy(closed)
+        # one at a time, the first one first, always ends for passive parts
+        for j in (iter <= 10 ? wrong : wrong[1:1])
+            closed[j] = !closed[j]
+        end
+    end
+    return nothing
+end
+
+# Move the states along the constraints so that margin j, now v, becomes zero. The least energy
+# decides how, and the move must stay within the uncertainty that WRONG means anyway: a value
+# that hardly depends on the states is left alone.
+function touch!(c, q, j, x, v, sizes)
+    row = q.C[2c.valves[j] - (q.closed[j] ? 0 : 1), :]
+    d = q.free * row
+    s = dot(row, d)
+    s > 0 || return
+    d .*= (q.closed[j] ? -v : v) / s
+    small(c, d, 10WRONG, sizes) && (x .+= d)
+    return
+end
+
+"""
+    commutate!(x, z, circuit, u, gates; rate)
+
+Find the position that holds from now on, with all gates read at once, write it into the memory
+`z` and put the states `x` on its constraints. To be called at the start, when an input jumps,
+and when one of the [`margins!`](@ref) falls below zero. Returns whether the position changed.
+The states may move in any case, by less than a millionth of the largest voltage or current so
+far. A [`Refusal`](@ref) is thrown if there is no position, for example when a switch interrupts
+a coil that has no other path.
+
+`rate` = du/dt decides close cases, such as a diode whose voltage is just zero while its source
+rises. Leave it out if all inputs are constant between events. If it is not known, the answer
+can come one event later.
+"""
+function commutate!(x, z, c::Circuit, u, gates; rate = nothing)
+    y, m, changed = commutate(c, x, z, u, gates; rate)
+    copyto!(x, y)
+    copyto!(z, m)
+    return changed
+end
+
+"The same as [`commutate!`](@ref), but returns new states, new memory and whether the position changed."
+function commutate(c::Circuit, x0, z, u, gates; rate = nothing)
+    nv, x = length(c.valves), Float64[q for q in x0]
+    old, sizes, fresh = position(c, z), largest(c, x, z, u), iszero(z[nv + 1])
+    guess, raised = copy(old.closed), false
+    y = old.P * x + old.Q * [u; 1]       # what the solver drifted off the constraints ...
+    fresh || !small(c, y - x, JUMP, sizes) || (x = y)       # ... unless an input jumped
+    exact = copy(x)       # with the values that raised the event at zero, where they were when it happened
+    for (j, k) in enumerate(c.valves)
+        p = c.parts[k]
+        if p.kind === :S
+            guess[j] = ison(gates[p.k])
+        elseif !fresh
+            v, s = margin(c, old, j, x, u, gates)
+            v < -WRONG / 2 * sizes[s] || continue
+            raised = true
+            guess[j] = !guess[j]         # the search begins with the diode that raised the event
+            touch!(c, old, j, exact, margin(c, old, j, exact, u, gates)[1], sizes)
+        end
+    end
+    may = map(enumerate(c.valves)) do (j, k)
+        p = c.parts[k]
+        p.kind === :D || p.kind === :H && (ison(gates[p.k]) || old.closed[j])
+    end
+    q, y = place(
+        c, old, exact, u, gates, rate, guess, may, eachindex(INSTANTS), sizes, fresh)
+    if raised && q isa Position && q.closed == old.closed
+        # Nothing would change, although a diode has left its range: a source may move it whose
+        # `rate` is not given. So ask again with the values as they are, a little beyond zero,
+        # and as near to the present as possible. If the answer stays, the circuit comes back by
+        # itself.
+        p, w = place(c, old, x, u, gates, rate, guess, may, reverse(eachindex(INSTANTS)),
+            sizes, fresh)
+        p isa Position && p.closed != q.closed && ((q, y) = (p, w))
+    end
+    q isa Refusal && throw(q)
+    m = Float64[q.closed; sizes[1]; sizes[2]]
+    observe!(m, c, y, u)
+    return y, m, fresh || q.closed != old.closed
+end
+
+# The position for the states x, and x on its constraints; or a refusal.
+function place(c, old, x, u, gates, rate, guess, may, instants, sizes, fresh)
+    nv, input = length(guess), [u; 1]
+    refusal, second = nothing, nothing
+    for i in instants
+        from, start = x, guess
+        for again in 1:3
+            closed = search(c, from, u, rate, start, may, i, sizes)
+            if closed === nothing
+                refusal = something(refusal, undecided(c, guess))
+                break
+            end
+            q = position(c, closed)
+            isempty(q.conflict) || (refusal = conflict(c, q); break)
+            isempty(q.moving) || (refusal = moving(c, q); break)
+            y = q.P * from + q.Q * input
+            small(c, y - x, JUMP, sizes) ||
+                (refusal = jump(c, old, q, x, y, sizes, fresh); break)
+            wrong = fill(false, nv)
+            for pass in 1:20                     # moving one to zero may move another a little
+                for j in 1:nv
+                    c.parts[c.valves[j]].kind === :S && continue
+                    v, s = margin(c, q, j, y, u, gates)
+                    wrong[j] = v < -WRONG / 2 * sizes[s]
+                    wrong[j] && touch!(c, q, j, y, v, sizes)
+                end
+                any(wrong) || break
+            end
+            if !any(wrong)
+                small(c, y - x, 20WRONG, sizes) && return q, y
+                # It moves the states noticeably: perhaps the look ahead skipped something fast.
+                second === nothing && (second = (q, y))
+                break
+            end
+            refusal = something(refusal, undecided(c, wrong))
+            from, start = y, closed .⊻ wrong     # what the constraints moved, however little, may have decided it
+        end
+    end
+    return second === nothing ? (refusal, x) : second
+end
+
+# ---------------------------------------------------------------- refusals
+
+function undecided(c, js)
+    ks = [c.valves[j] for j in eachindex(js) if js[j]]
+    return Refusal(:undecided,
+        "No position of the valves was found in which every diode is right" *
+        (isempty(ks) ? "." : ", among them $(listed(c.parts, ks))."),
+        "Give a diode or a switch there a small resistance.", ks)
+end
+function moving(c, q)
+    return Refusal(:moving,
+        "In this position $(listed(c.parts, q.moving)) fix a stored voltage or current to a source that changes in time.",
+        "Add a small resistance to the source.", q.moving)
+end
+function conflict(c, q)
+    ks = q.conflict
+    loop = [k for k in ks if c.parts[k].kind !== :I]
+    any(k -> c.parts[k].kind === :V || oneway(c.parts[k]), loop) &&
+        return Refusal(:conflict,
+            "$(listed(c.parts, loop)) form a loop without any resistance, and their voltages do not add up to zero.",
+            "Open a switch, or add a small resistance.", ks)
+    return Refusal(:conflict, "The current of $(listed(c.parts, ks)) has no path.",
+        "Give it one, for example a resistor in parallel.", ks)
+end
+function jump(c, old, q, x, y, sizes, fresh)
+    js = [j for j in eachindex(x) if abs(y[j] - x[j]) > JUMP * sizes[quantity(c, j)]]
+    ks = c.stores[js]
+    valves = [k for (i, k) in enumerate(c.valves) if !fresh && q.closed[i] != old.closed[i]]
+    volts = c.parts[ks[1]].kind === :C
+    show(v, s) = string(round(v; sigdigits = 4), " ", s)
+    unit = volts ? "V" : "A"
+    text = "The $(volts ? "voltage" : "current") of $(c.parts[ks[1]].name) would have to jump from $(show(x[js[1]], unit)) to $(show(y[js[1]], unit))"
+    isempty(valves) ||
+        (text *= " when $(listed(c.parts, valves)) $(length(valves) == 1 ? "changes" : "change")")
+    lost = (dot(x, c.E, x) - dot(y, c.E, y)) / 2
+    lost > 0 && (text *= ". $(show(lost, "J")) would have nowhere to go")
+    return Refusal(:jump, text * ".",
+        volts ? "Add a small resistance in series." :
+        "Give the current another path, for example a diode or a resistor.", [ks; valves])
+end
