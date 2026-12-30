@@ -1,6 +1,6 @@
 # The electrical library
 
-At the end of the block library, under *Electrical library*, are blocks for power electronics, machines and power stations: pulse generators, transforms, measurements, phase-locked loops, machine control, exciters and governors. They come from the package [ElectricalBlocks](../../lib/ElectricalBlocks/README.md), which can also be used without the editor. Its [list](../../lib/ElectricalBlocks/BLOCKS.md) says for each block what its settings mean and where its equations come from.
+At the end of the block library, under *Electrical library*, are blocks for power electronics, machines and power stations: pulse generators, three-phase waves, transforms, measurements, filters, timers and counters, controllers for converters and machines, batteries and solar cells, exciters, governors, and a network with its generators. They come from the package [ElectricalBlocks](../../lib/ElectricalBlocks/README.md), which can also be used without the editor. Its [list](../../lib/ElectricalBlocks/BLOCKS.md) says for each block what its settings mean and where its equations come from.
 
 All of these blocks have signals as inputs and outputs. Blocks with terminals, such as valves and lines, follow later.
 
