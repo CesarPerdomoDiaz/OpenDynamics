@@ -1,6 +1,6 @@
 # Test results
 
-Written by `docs/make_validation.py` from the last test runs on one computer, at revision 7fccd81. GitHub repeats the tests [after every change](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml). The requirements began as section 8 of the [first plan](design/004-first-plan.md). Raw values are in [validation/evidence.json](validation/evidence.json).
+Written by `docs/make_validation.py` from the last test runs on one computer, at revision 849e3db. GitHub repeats the tests [after every change](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml). The requirements began as section 8 of the [first plan](design/004-first-plan.md). Raw values are in [validation/evidence.json](validation/evidence.json).
 
 Except for the PV module (B06), all cases are synthetic. They show that the software solves the stated equations, not that a model matches a real machine.
 
@@ -8,11 +8,11 @@ Except for the PV module (B06), all cases are synthetic. They show that the soft
 
 | Suite | Command | Result |
 |---|---|---|
-| engine | `julia --project=. test/runtests.jl` | pass, 1081 of 1081 checks |
-| predictive | `julia --project=editor/server test/runtests.jl predictive stiff` | pass, 32 of 32 checks |
+| engine | `julia --project=. test/runtests.jl` | pass, 3756 of 3756 checks |
+| predictive | `julia --project=editor/server test/runtests.jl predictive stiff` | pass, 36 of 36 checks |
 | extended | `julia --project=. test/runtests.jl extended` | pass, 11 of 11 checks |
-| electrical | `julia --project=lib/ElectricalBlocks -e "using Pkg; Pkg.test()"` | pass, 1086 of 1086 checks |
-| browser | `node test/all.mjs` in `editor` | pass, 22 of 22 tests |
+| electrical | `julia --project=lib/ElectricalBlocks -e "using Pkg; Pkg.test()"` | pass, 1606 of 1606 checks |
+| browser | `node test/all.mjs` in `editor` | pass, 25 of 25 tests |
 | clean install, Windows | `node test/package.mjs <folder>` in `editor` | pass, 20 of 20 checks |
 
 ## Required cases
@@ -257,6 +257,33 @@ Except for the PV module (B06), all cases are synthetic. They show that the soft
 | E24 | ElectricalBlocks: random circuits with thyristors as one signal block | random circuits with thyristors as one block, largest difference | 2.24e-09 | 1e-05 | pass |
 | E25 | ElectricalBlocks: converter with a modulator and in a closed loop | modulator and converter, 200 periods | 1.21e-11 | 1e-09 | pass |
 |  |  | with a controller in a closed loop, 300 periods | 5.24e-11 | 1e-08 | pass |
+| E26 | ElectricalBlocks: fuse, a block with a behaviour of its own | fuse at a sine, error of the moment in seconds | 2.83e-13 | 1e-09 | pass |
+|  |  | energy balance | 1.21e-16 | 1e-09 | pass |
+|  |  | coil current after it has melted | 6.35e-10 | 1e-08 | pass |
+|  |  | its energy balance | 3.81e-11 | 1e-09 | pass |
+| E27 | ElectricalBlocks: battery whose voltage falls with its charge | battery at a resistor, charge | 4.99e-12 | 1e-09 | pass |
+|  |  | voltage of the load | 9.22e-12 | 1e-09 | pass |
+|  |  | energy balance | 8.91e-13 | 1e-09 | pass |
+| E28 | ElectricalBlocks: a behaviour that switches | a behaviour that switches, error of its edges in seconds | 5.91e-11 | 1e-09 | pass |
+|  |  | energy balance | 2e-11 | 1e-09 | pass |
+| E29 | ElectricalBlocks: machine at an inverter in one circuit, against its signal form | machine in a circuit, star, driven from 150 rad/s: currents, of full scale | 3.31e-09 | 2e-08 | pass |
+|  |  | torque | 3.47e-08 | 1e-07 | pass |
+|  |  | energy balance | 8.74e-15 | 1e-07 | pass |
+|  |  | machine in a circuit, star, from rest: currents, of full scale | 7.04e-09 | 2e-08 | pass |
+|  |  | torque | 3.3e-10 | 1e-07 | pass |
+|  |  | energy balance | 1.02e-14 | 1e-07 | pass |
+|  |  | machine in a circuit, delta, driven from 100 rad/s: currents, of full scale | 4.57e-09 | 2e-08 | pass |
+|  |  | torque | 6.71e-08 | 1e-07 | pass |
+|  |  | energy balance | 9.19e-16 | 1e-07 | pass |
+|  |  | machine in a circuit, delta, too fast: it charges the battery before: currents, of full scale | 7.03e-09 | 2e-08 | pass |
+|  |  | torque | 2.75e-08 | 1e-07 | pass |
+|  |  | energy balance | 1.18e-10 | 1e-07 | pass |
+|  |  | machine in a circuit, star, too fast: currents, of full scale | 1.95e-09 | 2e-08 | pass |
+|  |  | torque | 2.03e-08 | 1e-07 | pass |
+|  |  | energy balance | 7.08e-10 | 1e-07 | pass |
+|  |  | slopes with different inductances, from one linear equation | 8.7e-15 | 1e-10 | pass |
+| E30 | ElectricalBlocks: any parts between any nodes | 2,000 networks of any parts, neither calculated nor refused | 0 | 0 | pass |
+|  |  | Kirchhoff's laws and the laws of the parts, every position | 2.51e-13 | 1e-09 | pass |
 | N01 | ElectricalBlocks: converter against ngspice | buck converter, 25 changes of position | 8.07e-08 | 1e-05 | pass |
 | N02 | ElectricalBlocks: three-phase rectifier against ngspice | diode bridge with coils and a capacitor, 24 changes | 4.51e-08 | 1e-05 | pass |
 | N03 | ElectricalBlocks: random circuits against ngspice | random circuits, largest difference | 6.45e-07 | 1e-05 | pass |
@@ -269,7 +296,10 @@ Except for the PV module (B06), all cases are synthetic. They show that the soft
 | BA03 | ElectricalBlocks: closed loop, 400 periods against the exact recursion | closed loop, 400 periods against the exact recursion | 3.41e-12 | 1e-09 | pass |
 | BA04 | ElectricalBlocks: transforms back to the start, and power in both forms | transforms back to the start, and power in both forms | 1.42e-14 | 1e-13 | pass |
 | BA05 | ElectricalBlocks: sums of a sampled block, with and without delay | sums of a sampled block, with and without delay | 1.18e-15 | 1e-12 | pass |
-| BA06 | ElectricalBlocks: slopes of 41 blocks with states against differences | slopes of 41 blocks with states against differences | 3.28e-10 | 1e-05 | pass |
+| BA06 | ElectricalBlocks: slopes of 64 blocks with states against differences | slopes of 64 blocks with states against differences | 4.1e-08 | 1e-05 | pass |
+| BA07 | ElectricalBlocks: controller around a coil whose voltage is shown as well | controller around a coil whose voltage is shown as well | 1.16e-10 | 1e-08 | pass |
+| BA08 | ElectricalBlocks: two DC machines on one shaft, current and speed | two DC machines on one shaft, current and speed | 1.77e-10 | 1e-08 | pass |
+|  |  | energy balance | 8.32e-12 | 1e-09 | pass |
 | GR01 | ElectricalBlocks: lead-lag, washout and integrator against the exact answer | lead-lag, washout and integrator against the exact answer | 1.58e-11 | 1e-09 | pass |
 | GR02 | ElectricalBlocks: exciter with DC machine: steps of five inputs | exciter with DC machine: steps of five inputs | 2.05e-12 | 1e-09 | pass |
 | GR03 | ElectricalBlocks: exciter with PID regulator: steps of reference and stabiliser | exciter with PID regulator: steps of reference and stabiliser | 5.56e-13 | 1e-09 | pass |
@@ -340,6 +370,45 @@ Except for the PV module (B06), all cases are synthetic. They show that the soft
 | GR26 | ElectricalBlocks: load controller: steps of three inputs | load controller: steps of three inputs | 7.85e-14 | 1e-09 | pass |
 |  |  | load controller at its limits | 1.39e-17 | 1e-09 | pass |
 |  |  | with a governor and its turbine | 1.55e-12 | 1e-09 | pass |
+| GR30 | ElectricalBlocks: 14 buses, archive: voltages against the published ones | 14 buses, archive: voltages against the published ones | 0.00133 | 0.002 | pass |
+|  |  | angles in degrees | 0.0171 | 0.02 | pass |
+|  |  | active and reactive power of the generators | 0.0168 | 0.02 | pass |
+|  |  | power missing at a bus, counted by branches | 6.11e-15 | 1e-11 | pass |
+|  |  | 14 buses, pandapower: voltages against the published ones | 5.48e-12 | 1e-09 | pass |
+|  |  | angles in degrees | 2.62e-10 | 1e-07 | pass |
+|  |  | active and reactive power of the generators | 5.98e-11 | 1e-09 | pass |
+|  |  | power missing at a bus, counted by branches | 6.11e-15 | 1e-11 | pass |
+|  |  | 9 buses: voltages against the published ones | 4.97e-06 | 6e-06 | pass |
+|  |  | angles in degrees | 4.92e-05 | 6e-05 | pass |
+|  |  | active and reactive power of the generators | 5.08e-06 | 6e-06 | pass |
+|  |  | power missing at a bus, counted by branches | 1.27e-14 | 1e-11 | pass |
+| GR31 | ElectricalBlocks: two buses against the formula | two buses against the formula | 5.55e-17 | 1e-12 | pass |
+|  |  | phase shifter of 25 degrees | 4.52e-16 | 1e-12 | pass |
+|  |  | reactive power of a generator that holds its voltage | 1.94e-16 | 1e-12 | pass |
+|  |  | voltage of a generator at its limit | 1.11e-16 | 1e-12 | pass |
+| GR32 | ElectricalBlocks: network in eight stages: impedances and equal axes | network in eight stages: impedances and equal axes | 2.4e-15 | 1e-10 | pass |
+|  |  | network in eight stages: axes that differ | 9.55e-16 | 1e-10 | pass |
+|  |  | network in eight stages: axes that differ, loads with constant current and power | 1.78e-15 | 1e-10 | pass |
+|  |  | voltage and current of each stator | 1.11e-16 | 1e-12 | pass |
+|  |  | times at which the network changes | 0 | 1e-14 | pass |
+|  |  | voltage of a load near and beyond what the line can carry | 3.14e-15 | 1e-10 | pass |
+| GR33 | ElectricalBlocks: round rotor: at rest, both descriptions | round rotor: at rest, both descriptions | 2.66e-15 | 1e-12 | pass |
+|  |  | round rotor: angle, speed and field current after a short circuit | 4.05e-12 | 1e-08 | pass |
+|  |  | salient poles: at rest, both descriptions | 4.63e-15 | 1e-12 | pass |
+|  |  | salient poles: angle, speed and field current after a short circuit | 8.29e-13 | 1e-08 | pass |
+|  |  | two windings: at rest, both descriptions | 6.41e-17 | 1e-12 | pass |
+|  |  | two windings: angle, speed and field current after a short circuit | 1.68e-11 | 1e-08 | pass |
+|  |  | field alone: at rest, both descriptions | 6.41e-17 | 1e-12 | pass |
+|  |  | field alone: angle, speed and field current after a short circuit | 8.97e-13 | 1e-08 | pass |
+| GR34 | ElectricalBlocks: field current without load, for both given fluxes | field current without load, for both given fluxes | 2.22e-16 | 1e-14 | pass |
+|  |  | round rotor with saturation, after GridKit | 1.95e-13 | 1e-08 | pass |
+| GR35 | ElectricalBlocks: small swing against the linear model, relative to the swing | small swing against the linear model, relative to the swing | 1.29e-05 | 0.0001 | pass |
+| GR36 | ElectricalBlocks: angle at the start against the formula | angle at the start against the formula | 1.11e-16 | 1e-14 | pass |
+|  |  | longest fault: wrong judgements 0.01 % below and above it | 0 | 0 | pass |
+|  |  | longest fault in a line that then opens: wrong judgements | 0 | 0 | pass |
+| GR37 | ElectricalBlocks: nine buses: voltages at rest against the load flow | nine buses: voltages at rest against the load flow | 4.55e-14 | 1e-08 | pass |
+|  |  | speed of the machines | 4.93e-17 | 1e-09 | pass |
+|  |  | power of the machines against the load flow | 7.61e-14 | 1e-08 | pass |
 | MD01 | ElectricalBlocks: shaft with two machines against the exact solution | shaft with two machines against the exact solution | 3.04e-11 | 1e-08 | pass |
 |  |  | its energy balance | 2.46e-12 | 1e-09 | pass |
 |  |  | shaft that dry friction stops and holds, exact solution | 3.55e-16 | 1e-08 | pass |
@@ -404,6 +473,40 @@ Except for the PV module (B06), all cases are synthetic. They show that the soft
 |  |  | speed with a duty cycle of 1.0, without commutation | 0.0243 | 0.05 | pass |
 |  |  | speed with a duty cycle of 0.6, without commutation | 0.0237 | 0.05 | pass |
 | MD18 | ElectricalBlocks: 184 switching instants against logarithms, in seconds | 184 switching instants against logarithms, in seconds | 1.06e-13 | 1e-09 | pass |
+| MD19 | ElectricalBlocks: three currents after a step at rest, against 1 - exp(-bandwidth k T) | three currents after a step at rest, against 1 - exp(-bandwidth k T) | 4.96e-14 | 1e-09 | pass |
+|  |  | at high speed and with limits, against the exact sampled model | 1.05e-10 | 1e-08 | pass |
+|  |  | with one period to calculate | 1.01e-10 | 1e-08 | pass |
+| MD20 | ElectricalBlocks: best field current at 120 points against a search | best field current at 120 points against a search | 3.95e-13 | 1e-09 | pass |
+|  |  | all three currents at 8 points against a search | 5.41e-11 | 1e-06 | pass |
+| MD21 | ElectricalBlocks: drive with field winding: mean torque, pulses against average | drive with field winding: mean torque, pulses against average | 1.66e-05 | 0.001 | pass |
+|  |  | mean speed | 1.19e-07 | 0.001 | pass |
+|  |  | mean field current, by the largest one | 9.37e-05 | 0.001 | pass |
+|  |  | the same made of single blocks | 0 | 1e-12 | pass |
+|  |  | drive with field winding, field weakened: mean torque, pulses against average | 0.000257 | 0.001 | pass |
+|  |  | mean speed | 2.03e-05 | 0.001 | pass |
+|  |  | mean field current, by the largest one | 0.000488 | 0.001 | pass |
+|  |  | the same made of single blocks | 0 | 1e-12 | pass |
+| MD22 | ElectricalBlocks: current of a DC machine against the exact recursion | current of a DC machine against the exact recursion | 1.32e-14 | 1e-08 | pass |
+|  |  | voltage of a capacitor against the exact recursion | 6.39e-16 | 1e-08 | pass |
+| MD23 | ElectricalBlocks: brushless machine at rest against 1 - exp(-bandwidth k T) | brushless machine at rest against 1 - exp(-bandwidth k T) | 8.14e-12 | 1e-09 | pass |
+|  |  | torque by twice voltage constant and reference, upper valve pulsed | 0.0421 | 0.07 | pass |
+|  |  | torque by twice voltage constant and reference, both pulsed | 0.0298 | 0.07 | pass |
+|  |  | torque by twice voltage constant and reference, both pulsed, braking | 0.045 | 0.07 | pass |
+| MD24 | ElectricalBlocks: samples of 12000 with another valve than by hand | samples of 12000 with another valve than by hand | 0 | 0 | pass |
+|  |  | torque against the exact solution | 1.21e-12 | 1e-06 | pass |
+|  |  | way beyond the band by the largest change in one period | 0.881 | 1 | pass |
+|  |  | the same way at twice the frequency | 0.445 | 0.7 | pass |
+| MD25 | ElectricalBlocks: direct torque control with space vectors: mean torque, pulses against average | direct torque control with space vectors: mean torque, pulses against average | 3.18e-06 | 0.001 | pass |
+|  |  | mean speed | 7.16e-07 | 0.001 | pass |
+|  |  | torque that is asked for | 0.000478 | 0.005 | pass |
+|  |  | flux of the stator that it finds | 0.00033 | 0.005 | pass |
+|  |  | the same with a weakened field: mean torque, pulses against average | 4.04e-05 | 0.001 | pass |
+|  |  | mean speed | 8.89e-09 | 0.001 | pass |
+|  |  | torque that is asked for | 0.000497 | 0.005 | pass |
+|  |  | flux of the stator that it finds | 0.00054 | 0.005 | pass |
+|  |  | largest current by its limit, while the flux is built up | 0.955 | 1.02 | pass |
+|  |  | part of a torque step that is missing after 2 ms | 0.0512 | 0.1 | pass |
+|  |  | and after 40 ms | 7.83e-05 | 0.005 | pass |
 | PE01 | ElectricalBlocks: voltage and current of a MOSFET, an IGBT and a GTO, A | voltage and current of a MOSFET, an IGBT and a GTO, A | 1.78e-15 | 1e-12 | pass |
 |  |  | their energy balance | 5.76e-17 | 1e-09 | pass |
 | PE02 | ElectricalBlocks: valve with a snubber after it has opened | valve with a snubber after it has opened | 5.36e-11 | 1e-08 | pass |
@@ -459,6 +562,36 @@ Except for the PV module (B06), all cases are synthetic. They show that the soft
 |  |  | time of every corner, s | 0 | 1e-12 | pass |
 | PE23 | ElectricalBlocks: pulses with slopes from a voltage and a current source | pulses with slopes from a voltage and a current source | 6.66e-16 | 1e-09 | pass |
 |  |  | energy balance | 1.94e-16 | 1e-09 | pass |
+| PE24 | ElectricalBlocks: battery with a constant current against its formula | battery with a constant current against its formula | 1.08e-11 | 1e-09 | pass |
+|  |  | chemical and electrical energy and heat | 5.16e-13 | 1e-09 | pass |
+| PE25 | ElectricalBlocks: moment at which the battery is empty or full | moment at which the battery is empty or full | 3.41e-15 | 1e-09 | pass |
+|  |  | energy balance beyond it | 8.5e-11 | 1e-09 | pass |
+| PE26 | ElectricalBlocks: battery from tables, two pairs | battery from tables, two pairs | 1.17e-12 | 1e-09 | pass |
+|  |  | energy balance | 1.9e-10 | 1e-09 | pass |
+|  |  | against the formula, 400 levels | 2.67e-12 | 1e-05 | pass |
+| PE27 | ElectricalBlocks: battery, coil and resistor in a circuit | battery, coil and resistor in a circuit | 1.26e-10 | 1e-08 | pass |
+|  |  | energy balance of battery and circuit | 2.01e-14 | 1e-09 | pass |
+| PE28 | ElectricalBlocks: supercapacitor with three branches, charge, rest and discharge | supercapacitor with three branches, charge, rest and discharge | 3.98e-11 | 1e-09 | pass |
+|  |  | energy balance | 1.62e-11 | 1e-09 | pass |
+|  |  | one branch against its charge | 1.3e-12 | 1e-09 | pass |
+| PE29 | ElectricalBlocks: lasting voltage of fuel cell and electrolyser | lasting voltage of fuel cell and electrolyser | 5.49e-11 | 1e-09 | pass |
+|  |  | hydrogen against the law of Faraday | 8.48e-10 | 1e-06 | pass |
+|  |  | voltage during a step of the current | 6e-12 | 1e-08 | pass |
+|  |  | chemical and electrical energy and heat | 2.41e-11 | 1e-09 | pass |
+| PE30 | ElectricalBlocks: both cells in a circuit | both cells in a circuit | 3.05e-11 | 1e-08 | pass |
+|  |  | energy balance | 8.47e-13 | 1e-09 | pass |
+| PE31 | ElectricalBlocks: 120 published points of 12 modules | 120 published points of 12 modules | 3.63e-13 | 1e-11 | pass |
+| PE32 | ElectricalBlocks: light from 1 to 1300 W/m², 230 to 360 K, up to 400 V | light from 1 to 1300 W/m², 230 to 360 K, up to 400 V | 1.1e-14 | 1e-09 | pass |
+| PE33 | ElectricalBlocks: solar field, capacitor and resistor in a circuit | solar field, capacitor and resistor in a circuit | 7.39e-11 | 1e-08 | pass |
+|  |  | light, electrical power and heat | 1.31e-12 | 1e-09 | pass |
+| PE34 | ElectricalBlocks: time after which a fuse melts | time after which a fuse melts | 6.96e-10 | 1e-08 | pass |
+|  |  | in a circuit with a sine | 5.96e-12 | 1e-09 | pass |
+|  |  | end of the current, s | 0 | 1e-09 | pass |
+| PE35 | ElectricalBlocks: contacts of a relay with its coil in a circuit, s | contacts of a relay with its coil in a circuit, s | 3.06e-12 | 1e-10 | pass |
+| PE36 | ElectricalBlocks: loads that discharge a capacitor | loads that discharge a capacitor | 1.17e-10 | 1e-09 | pass |
+|  |  | energy balance | 3.7e-11 | 1e-09 | pass |
+| PE37 | ElectricalBlocks: load with a time constant behind a resistor | load with a time constant behind a resistor | 8.73e-11 | 1e-08 | pass |
+|  |  | energy balance | 0 | 1e-09 | pass |
 | SC01 | ElectricalBlocks: two levels, 1 to 6 phases: largest error of an edge in s | two levels, 1 to 6 phases: largest error of an edge in s | 1.08e-19 | 1e-12 | pass |
 |  |  | three levels, 1 to 6 phases: largest error of an edge in s | 1.08e-19 | 1e-12 | pass |
 |  |  | Vienna rectifier, 1 to 6 phases: largest error of an edge in s | 1.08e-19 | 1e-12 | pass |
@@ -514,6 +647,81 @@ Except for the PV module (B06), all cases are synthetic. They show that the soft
 | SC29 | ElectricalBlocks: RMS value at a frequency that a loop has found | RMS value at a frequency that a loop has found | 2.97e-11 | 1e-08 | pass |
 |  |  | distortion | 4.33e-10 | 1e-08 | pass |
 |  |  | firing angle of a thyristor in rad | 1.87e-09 | 1e-08 | pass |
+| SC30 | ElectricalBlocks: programmed three-phase wave against phasors | programmed three-phase wave against phasors | 7.11e-15 | 1e-11 | pass |
+|  |  | points of the programme that a run has missed | 0 | 0 | pass |
+| SC31 | ElectricalBlocks: sequences found in the programmed wave | sequences found in the programmed wave | 4.85e-12 | 1e-08 | pass |
+|  |  | and in three sines in the other order | 1.92e-14 | 1e-08 | pass |
+| SC32 | ElectricalBlocks: stairs: largest error of a step in s | stairs: largest error of a step in s | 0 | 1e-12 | pass |
+|  |  | wrong values | 0 | 0 | pass |
+| SC33 | ElectricalBlocks: counters, registers, latches, holds: wrong values | counters, registers, latches, holds: wrong values | 0 | 0 | pass |
+| SC34 | ElectricalBlocks: pulses of fixed length and delays: largest error of an edge in s | pulses of fixed length and delays: largest error of an edge in s | 0 | 1e-12 | pass |
+| SC35 | ElectricalBlocks: short pulses that a counter has lost, of 200 | short pulses that a counter has lost, of 200 | 0 | 0 | pass |
+|  |  | changes that a sampled detector has not seen, of 400 | 0 | 0 | pass |
+| SC36 | ElectricalBlocks: low-pass filter while its time constant grows | low-pass filter while its time constant grows | 1.07e-10 | 1e-08 | pass |
+|  |  | sampled against continuous with held inputs | 1.69e-10 | 1e-09 | pass |
+| SC37 | ElectricalBlocks: four kinds of filters: gain and phase at three frequencies | four kinds of filters: gain and phase at three frequencies | 1.88e-10 | 1e-06 | pass |
+|  |  | a step while the frequency rises | 1.73e-10 | 1e-08 | pass |
+| SC38 | ElectricalBlocks: wrapped integrator against the exact integral | wrapped integrator against the exact integral | 6.73e-10 | 1e-08 | pass |
+|  |  | how far it leaves its range | 0 | 1e-08 | pass |
+|  |  | sampled, three rules against their exact sums | 3.55e-15 | 1e-11 | pass |
+| SC39 | ElectricalBlocks: RST controller: a step against the poles it was designed for | RST controller: a step against the poles it was designed for | 6.57e-11 | 1e-09 | pass |
+|  |  | what is left of a constant disturbance | 4.56e-11 | 1e-09 | pass |
+|  |  | with limits, against equation 66 with lists | 2.22e-16 | 1e-12 | pass |
+| SC40 | ElectricalBlocks: Smith predictor: the plant against itself without delay | Smith predictor: the plant against itself without delay | 5.8e-14 | 1e-09 | pass |
+|  |  | what is left of a constant disturbance | 4.38e-12 | 1e-09 | pass |
+| SC41 | ElectricalBlocks: adaptive controller at 1 kHz against continuous time | adaptive controller at 1 kHz against continuous time | 0.00651 | 0.02 | pass |
+|  |  | carried on to endless sampling | 6.25e-05 | 0.0001 | pass |
+|  |  | gains after 300 s against those that fit exactly | 3.02e-14 | 1e-06 | pass |
+|  |  | error at the samples of the last 4 s, relative to the first | 1.96e-06 | 1e-05 | pass |
+| SC42 | ElectricalBlocks: time until the line is reached, in s | time until the line is reached, in s | 7.69e-06 | 0.0001 | pass |
+|  |  | error on the line against exp(-slope t) | 3.72e-05 | 0.001 | pass |
+|  |  | distance at rest in the boundary layer | 1.22e-15 | 1e-09 | pass |
+|  |  | error at rest | 7.49e-11 | 1e-09 | pass |
+| TP01 | ElectricalBlocks: uneven loads, series and parallel, in star and delta | uneven loads, series and parallel, in star and delta | 7.4e-15 | 1e-09 | pass |
+|  |  | fed by currents | 8.42e-16 | 1e-09 | pass |
+| TP02 | ElectricalBlocks: power of rated loads in star and delta | power of rated loads in star and delta | 7.57e-12 | 1e-09 | pass |
+| TP03 | ElectricalBlocks: filters: reactive power at the grid frequency | filters: reactive power at the grid frequency | 8.22e-15 | 1e-09 | pass |
+|  |  | reactance at the tuned harmonic, of the resistance | 7.23e-14 | 1e-09 | pass |
+|  |  | elements of the C-type against the published equations | 6.79e-14 | 1e-09 | pass |
+| TP04 | ElectricalBlocks: mutual resistance and inductance against sequences | mutual resistance and inductance against sequences | 9.38e-15 | 1e-09 | pass |
+| TP05 | ElectricalBlocks: line with uneven loads against its two-ports | line with uneven loads against its two-ports | 4.44e-13 | 1e-09 | pass |
+|  |  | positive, negative and zero sequence alone | 4.49e-13 | 1e-09 | pass |
+| TP06 | ElectricalBlocks: unbalanced load in all connections and clock numbers | unbalanced load in all connections and clock numbers | 9.67e-13 | 1e-09 | pass |
+|  |  | ratio and shift of the voltages without load | 5.19e-08 | 1e-06 | pass |
+| TP07 | ElectricalBlocks: Dyn11 and YNzn11 with uneven loads against winding equations | Dyn11 and YNzn11 with uneven loads against winding equations | 2.52e-14 | 1e-09 | pass |
+| TP08 | ElectricalBlocks: earthing transformer: sequences, and a fault to earth | earthing transformer: sequences, and a fault to earth | 8.4e-12 | 1e-09 | pass |
+| TP09 | ElectricalBlocks: breaker: times of opening, s | breaker: times of opening, s | 7.75e-11 | 1e-09 | pass |
+|  |  | currents before, between and after | 1.18e-08 | 1e-07 | pass |
+|  |  | energy balance | 1.15e-11 | 1e-09 | pass |
+| TP10 | ElectricalBlocks: faults against the formulas of symmetrical components | faults against the formulas of symmetrical components | 1.57e-08 | 1e-07 | pass |
+| TP11 | ElectricalBlocks: a load between two grids, poles together and one by one, A | a load between two grids, poles together and one by one, A | 7.22e-16 | 1e-09 | pass |
+|  |  | energy balance | 3.85e-17 | 1e-09 | pass |
+| TP12 | ElectricalBlocks: openings that are missing or too many | openings that are missing or too many | 0 | 0 | pass |
+|  |  | fault, breaker, transformer and line against matrix exponentials | 4.15e-08 | 1e-07 | pass |
+|  |  | times at which poles and fault open, s | 6.27e-09 | 1e-08 | pass |
+|  |  | energy balance | 1.31e-12 | 1e-09 | pass |
+| TP13 | ElectricalBlocks: machine behind a transformer, both sequences | machine behind a transformer, both sequences | 1.6e-09 | 1e-07 | pass |
+|  |  | energy balance | 6.43e-13 | 1e-09 | pass |
+| TP14 | ElectricalBlocks: rectifier: mean voltage with overlap | rectifier: mean voltage with overlap | 3.03e-11 | 1e-07 | pass |
+|  |  | power through the meter | 9.03e-13 | 1e-07 | pass |
+|  |  | energy balance | 6.57e-11 | 1e-09 | pass |
+| LB01 | The electrical library in the program: 104 blocks against the package, worst: BrushlessMachine | 104 blocks against the package, worst: BrushlessMachine | 7.71e-09 | 1e-07 | pass |
+| LB02 | The electrical library in the program: drive with 10 kHz pulses against the package | drive with 10 kHz pulses against the package | 7.7e-14 | 1e-06 | pass |
+|  |  | energy balance of machine and shaft | 4.48e-16 | 1e-08 | pass |
+| LB03 | The electrical library in the program: phase-locked loop and measurements against the package | phase-locked loop and measurements against the package | 2.23e-10 | 1e-06 | pass |
+|  |  | frequency of the loop [Hz] against 49 | 0.00311 | 0.01 | pass |
+|  |  | RMS value [V] against 325/√2 | 0.016 | 0.05 | pass |
+| LB04 | The electrical library in the program: exciter, stabiliser and governor at their limits against the package | exciter, stabiliser and governor at their limits against the package | 4.53e-10 | 1e-07 | pass |
+| LB05 | The electrical library in the program: edges of short pulses [s] | edges of short pulses [s] | 0 | 1e-12 | pass |
+|  |  | integral of the pulses | 7.59e-19 | 1e-15 | pass |
+| LB06 | The electrical library in the program: buck converter as a block against the package | buck converter as a block against the package | 6.5e-12 | 1e-06 | pass |
+|  |  | energy balance of the converter | 2.42e-14 | 1e-08 | pass |
+| LB07 | The electrical library in the program: lead-lag: linear model against 2(1 + 0.3s)/(1 + 0.1s) | lead-lag: linear model against 2(1 + 0.3s)/(1 + 0.1s) | 1.78e-15 | 1e-06 | pass |
+| LB08 | The electrical library in the program: a run in two parts against one | a run in two parts against one | 0 | 1e-09 | pass |
+| LB09 | The electrical library in the program: a time constant found from a recording | a time constant found from a recording | 4.72e-16 | 1e-06 | pass |
+| LB10 | The electrical library in the program: example in the guide: d against 325 V | example in the guide: d against 325 V | 0.000919 | 0.1 | pass |
+| LB11 | The electrical library in the program: exciter at its limit: Rodas5P against Tsit5 | exciter at its limit: Rodas5P against Tsit5 | 1.39e-08 | 1e-06 | pass |
+|  |  | converter with pulses: Rodas5P against Tsit5 | 3.61e-12 | 1e-06 | pass |
 
 ## Agents
 

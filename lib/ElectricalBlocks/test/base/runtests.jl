@@ -336,6 +336,7 @@ end
     @test check(AllKinds())
     @test AllKinds(order = 3.0, gains = [1, 2]).gains == [1.0, 2.0] &&
           AllKinds(order = 3.0).order === 3
+    @test size(AllKinds(map = zeros(0, 0)).map) == (0, 2)       # no rows, but still two columns
     for (given, words) in ((:order => 2.5, "a whole number from 1.0 up to 9.0"), (
         :order => 10, "up to 9.0"),
         (:limited => 1, "true or false"), (:shape => "square", "one of round, flat"),
