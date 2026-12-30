@@ -1,6 +1,6 @@
 # Test results
 
-Written by `docs/make_validation.py` from the last test runs on one computer, at revision 732ce3e. GitHub repeats the tests [after every change](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml). The requirements began as section 8 of the [first plan](design/004-first-plan.md). Raw values are in [validation/evidence.json](validation/evidence.json).
+Written by `docs/make_validation.py` from the last test runs on one computer, at revision 807ca03. GitHub repeats the tests [after every change](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml). The requirements began as section 8 of the [first plan](design/004-first-plan.md). Raw values are in [validation/evidence.json](validation/evidence.json).
 
 Except for the PV module (B06), all cases are synthetic. They show that the software solves the stated equations, not that a model matches a real machine.
 
@@ -11,6 +11,7 @@ Except for the PV module (B06), all cases are synthetic. They show that the soft
 | engine | `julia --project=. test/runtests.jl` | pass, 1081 of 1081 checks |
 | predictive | `julia --project=editor/server test/runtests.jl predictive stiff` | pass, 32 of 32 checks |
 | extended | `julia --project=. test/runtests.jl extended` | pass, 11 of 11 checks |
+| electrical | `julia --project=lib/ElectricalBlocks -e "using Pkg; Pkg.test()"` | pass, 109 of 109 checks |
 | browser | `node test/all.mjs` in `editor` | pass, 22 of 22 tests |
 | clean install, Windows | `node test/package.mjs <folder>` in `editor` | pass, 20 of 20 checks |
 
@@ -216,6 +217,37 @@ Except for the PV module (B06), all cases are synthetic. They show that the soft
 | D13 | Synchronous machine against a model in phase quantities | load angle through a voltage dip, largest difference [rad] | 7.69e-08 | 0.0001 | pass |
 |  |  | torque through a voltage dip, largest difference [N·m] of 361 | 5.97e-05 | 0.05 | pass |
 | D14 | Export, linear analysis and layout of machine models | exported script, final speed, rel. error | 0 | 1e-10 | pass |
+| E01 | ElectricalBlocks: buck converter | buck converter with losses, 400 periods from rest | 1.2e-12 | 1e-09 | pass |
+| E02 | ElectricalBlocks: boost converter with interrupted current | boost converter whose current reaches zero, ideal parts | 3.73e-11 | 1e-08 | pass |
+| E03 | ElectricalBlocks: flyback converter with an ideal transformer | flyback converter with an ideal transformer | 4.91e-13 | 1e-08 | pass |
+| E04 | ElectricalBlocks: coupled coils | current slope of coupled coils | 1.22e-15 | 1e-12 | pass |
+| E05 | ElectricalBlocks: three-phase inverter with 12 switches and diodes | three-phase inverter, 6 switches and 6 diodes, 10 kHz | 2.19e-12 | 1e-11 | pass |
+| E06 | ElectricalBlocks: diode bridge with overlap | diode bridge with overlap, mean voltage | 2.27e-11 | 1e-09 | pass |
+| E07 | ElectricalBlocks: thyristor bridge at 30° | thyristor bridge fired at 30°, mean voltage | 3e-11 | 1e-09 | pass |
+| E08 | ElectricalBlocks: thyristor bridge at 75° | thyristor bridge fired at 75°, mean voltage | 3e-11 | 1e-09 | pass |
+| E09 | ElectricalBlocks: thyristor bridge at 120° | thyristor bridge fired at 120°, mean voltage | 3e-11 | 1e-09 | pass |
+| E10 | ElectricalBlocks: thyristor after one short pulse | thyristor with a coil, current half a radian after firing | 2e-15 | 1e-12 | pass |
+| E11 | ElectricalBlocks: open switches in series | two open switches in series share the voltage | 0 | 1e-12 | pass |
+| E12 | ElectricalBlocks: closed switches in parallel | two closed switches in parallel share the current | 0 | 1e-12 | pass |
+| E13 | ElectricalBlocks: a circuit in a simulator with states and events only | buck converter in a simulator with states and events only | 2.07e-13 | 1e-09 | pass |
+| E14 | ElectricalBlocks: which outputs depend at once on which sources | dependences missing in the tables of 60 random circuits | 0 | 0 | pass |
+| E15 | ElectricalBlocks: random circuits | 4,002 random circuits not solved or wrong | 0 | 0 | pass |
+|  |  | a diode beyond its range, of full scale | 4.06e-09 | 1e-08 | pass |
+|  |  | Kirchhoff's laws and the laws of the parts | 4.57e-14 | 1e-10 | pass |
+|  |  | a state moved by a change of position | 3.12e-07 | 1e-06 | pass |
+|  |  | share with a move above 3e-8 | 0.0012 | 0.002 | pass |
+| E16 | ElectricalBlocks: random circuits with thyristors | 1,000 random circuits with thyristors not solved or wrong | 0 | 0 | pass |
+|  |  | a diode beyond its range, of full scale | 2.1e-09 | 1e-08 | pass |
+|  |  | Kirchhoff's laws and the laws of the parts | 6.02e-15 | 1e-10 | pass |
+|  |  | a state moved by a change of position | 1e-08 | 1e-06 | pass |
+|  |  | share with a move above 3e-8 | 0 | 0.002 | pass |
+| E17 | ElectricalBlocks: random circuits without the slope of the sources | 703 circuits that end differently without the slope | 0 | 0 | pass |
+|  |  | largest difference of a state, of full scale | 3.38e-09 | 1e-06 | pass |
+| N01 | ElectricalBlocks: converter against ngspice | buck converter, 25 changes of position | 8.07e-08 | 1e-05 | pass |
+| N02 | ElectricalBlocks: three-phase rectifier against ngspice | diode bridge with coils and a capacitor, 24 changes | 4.51e-08 | 1e-05 | pass |
+| N03 | ElectricalBlocks: random circuits against ngspice | random circuits, largest difference | 6.45e-07 | 1e-05 | pass |
+| N04 | ElectricalBlocks: exponential diodes in a bridge against ngspice | rectifier bridge with a smoothing capacitor | 3.01e-08 | 1e-05 | pass |
+| N05 | ElectricalBlocks: exponential diodes without a capacitor against ngspice | voltage limiter without any capacitor | 2.34e-07 | 1e-05 | pass |
 
 ## Agents
 
