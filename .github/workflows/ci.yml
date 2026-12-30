@@ -38,6 +38,15 @@ jobs:
       - if: matrix.julia == '1.13'
         run: julia --project=test/reference/ngspice -e 'using Pkg; Pkg.instantiate()' && julia --project=test/reference/ngspice test/reference/ngspice/runtests.jl
         shell: bash
+  grids:           # the machines and networks for grid studies against PowerSimulationsDynamics, which needs many packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with: { version: '1.10' }
+      - uses: julia-actions/cache@v2
+      - run: julia --project=test/reference/powersystems -e 'using Pkg; Pkg.instantiate()' && julia --project=test/reference/powersystems test/reference/powersystems/runtests.jl
   editor:
     runs-on: ubuntu-latest
     timeout-minutes: 45

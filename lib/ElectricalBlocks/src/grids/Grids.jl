@@ -6,17 +6,22 @@ All quantities are in per unit on the rating of the machine, times are in second
 module Grids
 
 include("../names.jl")
+using LinearAlgebra: diagm, issuccess, lu
 include("pieces.jl")
 include("elements.jl")
 include("exciters.jl")
 include("static.jl")
 include("stabilisers.jl")
 include("governors.jl")
+include("machines.jl")
+include("network.jl")
+include("loadflow.jl")
 
 publish!(LeadLag, Washout, LimitedIntegrator, ValueGate, ExciterSaturation, DCExciter,
     DCExciterPID, ACExciter, ACExciterPID, ACExciterFieldCurrent, StaticExciter,
     SourceControlledExciter, StaticExciterPaths, StaticExciterFeedforward,
     StaticExciterFieldCurrent, SpeedStabiliser, DualStabiliser, SteamGovernor,
-    SteamTurbineGovernor, HydroGovernor, LoadController)
+    SteamTurbineGovernor, HydroGovernor, LoadController, ClassicalMachine, TransientMachine,
+    RoundRotorMachine, SalientPoleMachine, GridMachineMeter, GridNetwork)
 
 end
