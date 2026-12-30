@@ -1,5 +1,5 @@
 {
- "reportRevision": "732ce3e",
+ "reportRevision": "807ca03",
  "measured": {
   "A04": [
    {
@@ -773,6 +773,222 @@
     "value": 0.0
    }
   ],
+  "E01": [
+   {
+    "id": "E01",
+    "check": "buck converter with losses, 400 periods from rest",
+    "value": 1.2027937677432577e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "E02": [
+   {
+    "id": "E02",
+    "check": "boost converter whose current reaches zero, ideal parts",
+    "value": 3.7329601946314025e-11,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "E03": [
+   {
+    "id": "E03",
+    "check": "flyback converter with an ideal transformer",
+    "value": 4.90960079715042e-13,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "E04": [
+   {
+    "id": "E04",
+    "check": "current slope of coupled coils",
+    "value": 1.2212453270876722e-15,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "E05": [
+   {
+    "id": "E05",
+    "check": "three-phase inverter, 6 switches and 6 diodes, 10 kHz",
+    "value": 2.1938102697951482e-12,
+    "limit": 1e-11,
+    "pass": true
+   }
+  ],
+  "E06": [
+   {
+    "id": "E06",
+    "check": "diode bridge with overlap, mean voltage",
+    "value": 2.271860477520704e-11,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "E07": [
+   {
+    "id": "E07",
+    "check": "thyristor bridge fired at 30°, mean voltage",
+    "value": 2.999982484652719e-11,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "E08": [
+   {
+    "id": "E08",
+    "check": "thyristor bridge fired at 75°, mean voltage",
+    "value": 3.000181436618732e-11,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "E09": [
+   {
+    "id": "E09",
+    "check": "thyristor bridge fired at 120°, mean voltage",
+    "value": 3.0001530149093015e-11,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "E10": [
+   {
+    "id": "E10",
+    "check": "thyristor with a coil, current half a radian after firing",
+    "value": 1.9984014443252818e-15,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "E11": [
+   {
+    "id": "E11",
+    "check": "two open switches in series share the voltage",
+    "value": 0.0,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "E12": [
+   {
+    "id": "E12",
+    "check": "two closed switches in parallel share the current",
+    "value": 0.0,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "E13": [
+   {
+    "id": "E13",
+    "check": "buck converter in a simulator with states and events only",
+    "value": 2.071787817961412e-13,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "E14": [
+   {
+    "id": "E14",
+    "check": "dependences missing in the tables of 60 random circuits",
+    "value": 0.0,
+    "limit": 0.0,
+    "pass": true
+   }
+  ],
+  "E15": [
+   {
+    "id": "E15",
+    "check": "4,002 random circuits not solved or wrong",
+    "value": 0.0,
+    "limit": 0.0,
+    "pass": true
+   },
+   {
+    "id": "E15",
+    "check": "a diode beyond its range, of full scale",
+    "value": 4.063409570627411e-09,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "E15",
+    "check": "Kirchhoff's laws and the laws of the parts",
+    "value": 4.574118861455645e-14,
+    "limit": 1e-10,
+    "pass": true
+   },
+   {
+    "id": "E15",
+    "check": "a state moved by a change of position",
+    "value": 3.116132292023981e-07,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "E15",
+    "check": "share with a move above 3e-8",
+    "value": 0.0011951000896325067,
+    "limit": 0.002,
+    "pass": true
+   }
+  ],
+  "E16": [
+   {
+    "id": "E16",
+    "check": "1,000 random circuits with thyristors not solved or wrong",
+    "value": 0.0,
+    "limit": 0.0,
+    "pass": true
+   },
+   {
+    "id": "E16",
+    "check": "a diode beyond its range, of full scale",
+    "value": 2.099605865299333e-09,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "E16",
+    "check": "Kirchhoff's laws and the laws of the parts",
+    "value": 6.0229599085914766e-15,
+    "limit": 1e-10,
+    "pass": true
+   },
+   {
+    "id": "E16",
+    "check": "a state moved by a change of position",
+    "value": 9.995339434040916e-09,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "E16",
+    "check": "share with a move above 3e-8",
+    "value": 0.0,
+    "limit": 0.002,
+    "pass": true
+   }
+  ],
+  "E17": [
+   {
+    "id": "E17",
+    "check": "703 circuits that end differently without the slope",
+    "value": 0.0,
+    "limit": 0.0,
+    "pass": true
+   },
+   {
+    "id": "E17",
+    "check": "largest difference of a state, of full scale",
+    "value": 3.3756135318826654e-09,
+    "limit": 1e-06,
+    "pass": true
+   }
+  ],
   "FIX": [
    {
     "check": "models and scripts against recorded traces",
@@ -1031,6 +1247,51 @@
     "limit": 0.005,
     "pass": true,
     "value": 7.327131984266128e-10
+   }
+  ],
+  "N01": [
+   {
+    "id": "N01",
+    "check": "buck converter, 25 changes of position",
+    "value": 8.07100336193874e-08,
+    "limit": 1e-05,
+    "pass": true
+   }
+  ],
+  "N02": [
+   {
+    "id": "N02",
+    "check": "diode bridge with coils and a capacitor, 24 changes",
+    "value": 4.511594639893887e-08,
+    "limit": 1e-05,
+    "pass": true
+   }
+  ],
+  "N03": [
+   {
+    "id": "N03",
+    "check": "random circuits, largest difference",
+    "value": 6.447449784086944e-07,
+    "limit": 1e-05,
+    "pass": true
+   }
+  ],
+  "N04": [
+   {
+    "id": "N04",
+    "check": "rectifier bridge with a smoothing capacitor",
+    "value": 3.012903448951221e-08,
+    "limit": 1e-05,
+    "pass": true
+   }
+  ],
+  "N05": [
+   {
+    "id": "N05",
+    "check": "voltage limiter without any capacitor",
+    "value": 2.3421398465117704e-07,
+    "limit": 1e-05,
+    "pass": true
    }
   ],
   "P01": [
