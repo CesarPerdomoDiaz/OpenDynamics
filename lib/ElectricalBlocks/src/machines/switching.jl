@@ -1,5 +1,9 @@
 # Controllers that decide about the valves themselves, at the instant at which something happens.
 # What they remember is a continuous state with the rate zero, which only events change.
+#
+# Each position has a condition of its own. Several events can come at the same instant, such as a
+# new angle from a sensor just after the first look at it. With a single condition, which simply
+# goes on to hold, a simulator would not see that there is something to do once more.
 
 "Three legs with two valves each."
 const SIX_GATES = Port("gates"; size = (6,),
@@ -54,9 +58,13 @@ function outputs!(y, b::SixStepCommutation, x, z, u, t)
     y[1][2low] = pulse || b.chopping == "upper"
     return nothing
 end
-condition_count(::SixStepCommutation) = 1
+condition_count(::SixStepCommutation) = 7
 function conditions!(on, b::SixStepCommutation, x, z, u, t)
-    on[1] = t > z[1] && step_at(b, u[1][]) != step_now(x)
+    n = step_now(x)
+    leaves = t > z[1] && step_at(b, u[1][]) != n
+    for k in 1:7
+        on[k] = leaves && n == k - 2
+    end
     return nothing
 end
 event!(x, b::SixStepCommutation, k, on, z, u, t) = (x[1] = step_at(b, u[1][]); nothing)
@@ -99,14 +107,16 @@ function outputs!(y, ::HysteresisControl, x, z, u, t)
     end
     return nothing
 end
-condition_count(::HysteresisControl) = 3
+condition_count(::HysteresisControl) = 6          # for each phase: leave the lower, leave the upper valve
 function conditions!(on, b::HysteresisControl, x, z, u, t)
     for k in 1:3
-        on[k] = t > z[1] && wants_change(b, x, u, k)
+        leaves = t > z[1] && wants_change(b, x, u, k)
+        on[2k - 1], on[2k] = leaves && !(x[k] > 0.5), leaves && x[k] > 0.5
     end
     return nothing
 end
-function event!(x, b::HysteresisControl, k, on, z, u, t)
+function event!(x, b::HysteresisControl, c, on, z, u, t)
+    k = cld(c, 2)
     wants_change(b, x, u, k) && (x[k] = x[k] > 0.5 ? 0 : 1)
     return nothing
 end
