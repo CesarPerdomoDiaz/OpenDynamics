@@ -74,7 +74,8 @@ function theirs(flow, controlled)
     for (bus, p, q) in eachrow(NINE.loads)
         # the other program counts an impedance as its power at the voltage of the load flow
         add_component!(sys,
-            StandardLoad(; name = "load $(Int(bus))", available = true, bus = buses[Int(bus)],
+            StandardLoad(;
+                name = "load $(Int(bus))", available = true, bus = buses[Int(bus)],
                 base_power = 100.0, impedance_active_power = p, impedance_reactive_power = q,
                 max_impedance_active_power = p, max_impedance_reactive_power = q))
     end
@@ -104,7 +105,8 @@ function theirs(flow, controlled)
             NetworkSwitch(END, admittances(; without = OPENS))];
         frequency_reference = PSID.ConstantFrequency(), console_level = Logging.Error)
     # The voltages of the buses jump when the network changes, so they are solved again there.
-    status = execute!(sim, Rodas5P(); abstol = 1e-10, reltol = 1e-9, dtmax = 0.005, saveat = 0.01,
+    status = execute!(
+        sim, Rodas5P(); abstol = 1e-10, reltol = 1e-9, dtmax = 0.005, saveat = 0.01,
         initializealg = BrownFullBasicInit(abstol = 1e-10))
     if status != PSID.SIMULATION_FINALIZED
         for file in filter(endswith(".log"), readdir(folder; join = true))
@@ -125,7 +127,8 @@ end
 
 function ours(flow, controlled)
     common(k) = (; Grids.terminal(flow, k)..., inertia = INERTIA[k], frequency = FREQUENCY,
-        mechanical_input = "torque")
+        # the governor of the other program gives power, and its fixed turbine gives torque
+        mechanical_input = controlled ? "power" : "torque")
     iron = (; saturation = "scaled quadratic", factor_10 = IRON[1], factor_12 = IRON[2])
     machines = [
         Grids.SalientPoleMachine(; common(1)..., iron..., d_reactance = POLES.Xd,
@@ -187,7 +190,8 @@ end
 function at_times(r, name, t; element = 0)
     all_ = r[name]
     found = [findfirst(q -> abs(q - s) < 1e-9, r.t) for s in t]
-    counts = [i !== nothing && all(q -> abs(s - q) > 0.006, (BEGIN, END)) for (i, s) in zip(found, t)]
+    counts = [i !== nothing && all(q -> abs(s - q) > 0.006, (BEGIN, END))
+              for (i, s) in zip(found, t)]
     return [element == 0 ? all_[i] : all_[element, i] for i in found[counts]], counts
 end
 
@@ -210,7 +214,8 @@ end
         record(id, "  angles between the rotors, in rad",
             maximum(maximum(abs, angles[k + 1] - angles[1] - apart[k]) for k in 1:2), 1e-4)
         record(id, "  speeds",
-            maximum(maximum(abs, at_times(us, "m$k.speed", them.t)[1] .+ 1 - them.speeds[k][counts])
+            maximum(maximum(abs, at_times(us, "m$k.speed", them.t)[1] .+ 1 -
+                                 them.speeds[k][counts])
             for k in 1:3), 1e-5)
         worst = 0.0
         for k in 1:9
