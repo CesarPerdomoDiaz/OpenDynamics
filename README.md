@@ -2,11 +2,34 @@
 
 [![Tests](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml)
 
-**A free, open-source block-diagram simulator for electrical engineering and control, written in Julia.** Draw a system, run it, state what it must do, and have that checked. For people, and for AI agents working with them.
+**A free, open-source block-diagram simulator for electrical engineering, written in Julia, on its way to a complete electrical library.** Draw a system, run it, state what it must do, and have that checked. For people, and for AI agents working with them.
 
 ![An electric car on the urban drive cycle: diagram, settings, results and checks](docs/images/demo.gif)
 
-## Three toolboxes
+## Where this is going: an open electrical library
+
+Machines, power converters, grids and electronics in Julia, as broad as the commercial libraries engineers use today, with equations anyone can read and change. We measure ourselves against the block list of one of them, Simscape Electrical.
+
+<!-- coverage:summary -->
+**30 of its 435 blocks are covered today.** We have 69 more in a simpler form, and 66 can be put together from existing blocks.
+<!-- /coverage:summary -->
+
+[![Bars for each area, divided into covered, partly, buildable and missing](docs/images/coverage.svg)](docs/ELECTRICAL_COVERAGE.md)
+
+| Stage | What it brings | |
+|:-:|---|---|
+| 1 | Circuits with switches, diodes and nonlinear parts | **next** |
+| 2 | Pulse generators, transforms, filters and measurements | |
+| 3 | Power electronics: converters, thyristors, relays, batteries and solar cells in a circuit | |
+| 4 | Three phases one by one: faults, unbalance, harmonics, rectifiers and inverters | |
+| 5 | Machines and drives: saturation, brushless DC, stepper and switched reluctance machines | |
+| 6 | Power stations and grids: exciters, governors, load flow and long lines | |
+| 7 | Heat, magnetism and motion | |
+| 8 | Electronics: transistors, amplifiers and logic | |
+
+The [roadmap](docs/ROADMAP.md) gives every block its stage and says how each is checked. For stage 1, a [study](studies/switching/README.md) has already shown that the method works. Would you like to take a few blocks? See [Contributing](CONTRIBUTING.md).
+
+## What you can use today: three toolboxes
 
 <table>
 <tr>
@@ -100,13 +123,13 @@ This is version 0.2, a young project.
 
 - **Checked:** 1,123 automatic checks of the engine pass on Windows, Linux and macOS. Among other things they compare it with exact solutions, textbook circuits and separately written models. [All values](docs/ACCEPTANCE.md)
 - **Not yet checked:** nothing has been compared with our own measurements or tried on hardware. The default machine data are plausible values, not those of a product.
-- **Not modelled:** switching ripple, magnetic saturation, iron loss, harmonics and unbalanced faults.
+- **Not modelled yet:** switching ripple, magnetic saturation, iron loss, harmonics and unbalanced faults. They belong to stages 3 to 5 of the [roadmap](docs/ROADMAP.md).
 
 [STATUS.md](STATUS.md) lists what works, what does not, and how to reproduce every result.
 
 ## Read more
 
-[User guide](docs/GUIDE.md) · [For agents and scripts](docs/AGENTS.md) · [Adding blocks](docs/EXTENDING.md) · [Design decisions](docs/DECISIONS.md) · [Benchmarks](benchmarks/README.md) · [Wind study](studies/awe/README.md) · Agent studies [1](studies/agents/README.md) and [2](studies/agents2/README.md)
+[User guide](docs/GUIDE.md) · [Roadmap](docs/ROADMAP.md) · [For agents and scripts](docs/AGENTS.md) · [Adding blocks](docs/EXTENDING.md) · [Design decisions](docs/DECISIONS.md) · [Benchmarks](benchmarks/README.md) · [Wind study](studies/awe/README.md) · Agent studies [1](studies/agents/README.md) and [2](studies/agents2/README.md)
 
 ## Authors
 

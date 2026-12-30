@@ -5,6 +5,8 @@
 **Initial toolboxes** — Control Systems and Microgrids & Energy Management  
 **Status** — Proposed design and acceptance criteria. No implementation or performance result is implied. OpenDynamics Studio is a working name.
 
+> The first plan, kept for the record. Since 30 December 2026 the [roadmap](ROADMAP.md) sets the direction. In particular it takes up switching converters and three-phase transients, which this plan left out.
+
 ## 1. Product decision
 
 Build a stand-alone graphical environment where students can draw a feedback loop, run it, change a gain and explain the response. A researcher should be able to take the same saved model into Julia, reproduce the traces, replace the controller and run a parameter study without reconstructing the plant. A microgrid researcher should be able to add a battery or supercapacitor branch through the palette without editing the solver.

@@ -73,7 +73,11 @@ After changing a block, run `julia --project=bridge bridge/catalog.jl` and `npm 
 
 ## Next
 
-1. Let one instructor and a few students do Lab 3 without help, and watch. Everything else depends on what they need.
+An open electrical library, in eight stages: see the [roadmap](docs/ROADMAP.md). First comes the circuit solver for switches, diodes and nonlinear parts. A [study](studies/switching/README.md) has shown that the method works; it is not in the program yet.
+
+These need other people:
+
+1. Let one instructor and a few students do Lab 3 without help, and watch.
 2. Let someone who works on Linux or macOS use it for a day and report.
 3. Test with people whether the diagram and its checks help them to find a wrong change made by an agent.
-4. Compare the battery and supercapacitor models with measurements. The tool for it, *Fit to a measurement*, now exists; the measurements do not.
+4. Compare the battery and supercapacitor models with measurements. The tool for it, *Fit to a measurement*, exists; the measurements do not.
