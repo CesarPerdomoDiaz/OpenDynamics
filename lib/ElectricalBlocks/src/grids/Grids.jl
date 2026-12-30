@@ -9,11 +9,14 @@ include("../names.jl")
 include("pieces.jl")
 include("elements.jl")
 include("exciters.jl")
+include("static.jl")
 include("stabilisers.jl")
 include("governors.jl")
 
 publish!(LeadLag, Washout, LimitedIntegrator, ValueGate, ExciterSaturation, DCExciter,
-    DCExciterPID, ACExciter, StaticExciter, SourceControlledExciter, SpeedStabiliser,
-    SteamGovernor, SteamTurbineGovernor, HydroGovernor)
+    DCExciterPID, ACExciter, ACExciterPID, ACExciterFieldCurrent, StaticExciter,
+    SourceControlledExciter, StaticExciterPaths, StaticExciterFeedforward,
+    StaticExciterFieldCurrent, SpeedStabiliser, DualStabiliser, SteamGovernor,
+    SteamTurbineGovernor, HydroGovernor, LoadController)
 
 end

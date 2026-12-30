@@ -19,7 +19,7 @@
     for form in ("quadratic", "scaled quadratic", "exponential")
         s = ExciterSaturation(; points..., saturation = form)
         for (e, factor) in ((2.8, 0.04), (3.73, 0.33))
-            r = simulate(["s" => s], [], 1.0; inputs = ["s.voltage" => t -> e])
+            r = play(["s" => s], [], 1.0; inputs = ["s.voltage" => t -> e])
             worst = max(worst, abs(last(r, "s.factor") - factor),
                 abs(last(r, "s.added") - e * factor))
         end
@@ -50,7 +50,8 @@ end
                         for (n, f) in (("terminal_voltage", voltage),
                            ("stabiliser", signal), ("reference", t -> 0.0))];
                        ["b.$n" => f for (n, f) in names]]
-    b = ACExciter(; start_field_voltage = 3.0, commutation = 0.6, demagnetisation = 0.5,
+    b = ACExciter(;
+        form = "1981", start_field_voltage = 3.0, commutation = 0.6, demagnetisation = 0.5,
         gain = 20.0, time = 0.05, lower = -30.0, upper = 30.0,
         feedback_gain = 0.05, saturation = "exponential")
     s = log(0.3 / 0.1) / (5.0 - 4.0)
@@ -69,12 +70,12 @@ end
     wanted = x[2] * (i <= 0.433012 ? 1 - i / sqrt(3) :
               i <= 0.75 ? sqrt(0.75 - i^2) :
               sqrt(3) * (1 - i))
-    r = simulate(
+    r = play(
         ["b" => b], [], 2.0; inputs = given("field_current" => current), stops = [0.5])
     record("GR17", "alternator with saturation and loaded rectifier",
         abs(last(r, "b.field_voltage") - wanted), 1e-8)
 
-    b = DCExciterPID(; lower = -30.0, upper = 30.0, feedback_gain = 0.03,
+    b = DCExciterPID(; form = "2005", lower = -30.0, upper = 30.0, feedback_gain = 0.03,
         voltage_1 = 2.0, factor_1 = 0.1, voltage_2 = 4.0, factor_2 = 0.5)
     # sqrt(S) is a straight line through the two points
     root(e) = max(0.0, sqrt(0.1) + (sqrt(0.5) - sqrt(0.1)) * (e - 2.0) / 2.0)
@@ -87,13 +88,13 @@ end
     end
     x = [2.0, b.start[5], b.start[2], 0.0, 2.0]
     x = march(direct, march((x, t) -> direct(x, 0.0), x, 0.5, 5000), 2.0, 15000; from = 0.5)
-    r = simulate(["b" => b], [], 2.0; inputs = given(), stops = [0.5])
+    r = play(["b" => b], [], 2.0; inputs = given(), stops = [0.5])
     record("GR17", "DC machine with saturation, fed from the terminals",
         abs(last(r, "b.field_voltage") - x[1]), 1e-8)
 
     # The source of voltage and current, in real numbers: with the angle a, the parts along and
     # across the voltage of K_P V + j (K_I + K_P X) I.
-    b = SourceControlledExciter(;
+    b = SourceControlledExciter(; form = "2005",
         voltage_gain = 5.0, voltage_angle = 20.0, current_gain = 1.0,
         source_reactance = 0.1, commutation = 0.3, integral_gain = 0.0, lower = -9.0,
         upper = 9.0, inner_lower = -9.0, inner_upper = 9.0, inner_feedback = 0.1,
@@ -112,9 +113,9 @@ end
         e = field(x, t)
         [(4 * (b.reference + signal(t) - voltage(t)) - x[1]) / 0.02, 2 * (x[1] - 0.1e)]
     end
-    x = [b.start[4], b.start[5]]
+    x = [b.start[4], b.start[6]]
     x = march(static, march((x, t) -> static(x, 0.0), x, 0.5, 5000), 2.0, 15000; from = 0.5)
-    r = simulate(["b" => b], [], 2.0;
+    r = play(["b" => b], [], 2.0;
         inputs = given("field_current" => current, "active_current" => active,
             "reactive_current" => reactive), stops = [0.5])
     record("GR17", "source of voltage and current with an inner loop",
@@ -135,19 +136,28 @@ end
         SourceControlledExciter(; fed..., inner_integral_gain = 1.0, integral_gain = 0.0,
         inner_feedback = 0.2, upper = 2.0),
         SteamGovernor(damping = 1.0), SteamTurbineGovernor(), HydroGovernor(),
-        SpeedStabiliser(), Washout())
+        SpeedStabiliser(), Washout(), DCExciterPID(; start..., current_gain = 0.2),
+        ACExciter(; fed..., underexcitation = "sum"), ACExciterPID(; fed..., current_gain = 0.2),
+        ACExciterFieldCurrent(; fed..., inner_integral_gain = 1.0),
+        ACExciterFieldCurrent(; fed..., supplied_by = "field voltage"),
+        StaticExciter(; fed..., time = 0.0, current_gain = 1.0, current_limit = 2.0),
+        SourceControlledExciter(; fed..., time = 0.0, inner_feedback = 0.1),
+        StaticExciterPaths(; fed...), StaticExciterFeedforward(; fed..., time = 0.0),
+        StaticExciterFeedforward(; fed..., current_gain = 9.0),
+        StaticExciterFieldCurrent(; fed..., second_gain = 0.2), DualStabiliser(), LoadController())
         values = Dict(
             "terminal_voltage" => v, "field_current" => i, "active_current" => 0.8,
-            "reactive_current" => 0.3, "in" => 7.0)
+            "reactive_current" => 0.3, "in" => 7.0, "first" => 1.0, "second" => 0.8,
+            "power" => 0.8)
         inputs = ["b.$(p.name)" => (t -> get(values, p.name, 0.0)) for p in EB.inports(b)]
-        r = simulate(["b" => b], [], 5.0; inputs, reltol = 1e-10)
+        r = play(["b" => b], [], 5.0; inputs, reltol = 1e-10)
         for p in EB.outports(b)
             y = r["b.$(p.name)"]
             worst = max(worst, maximum(abs, y .- y[1]))
             p.name == "field_voltage" && (worst = max(worst, abs(y[1] - 2.2)))
         end
     end
-    record("GR18", "thirteen controllers stay in their operating point", worst, 1e-9)
+    record("GR18", "all controllers stay in their operating point", worst, 1e-9)
     b = DCExciter(self_excited = true, start_field_voltage = 3.5)
     record("GR18", "a self-excited exciter needs no regulator at the start", abs(b.start[3]), 1e-15)
 
@@ -160,6 +170,12 @@ end
         () -> ExciterSaturation(saturation = "exponential", factor_1 = 0.0)),
         ("a gain above zero",
         () -> SourceControlledExciter(proportional_gain = 0.0, integral_gain = 0.0)),
+        ("no error would ever count", () -> LoadController(deadband = 0.5)),
+        ("switch off at a lower", () -> DualStabiliser(switched = true, power_off = 0.5)),
+        ("limiter of the field current would act",
+        () -> StaticExciterFeedforward(current_limit = 2.05)),
+        ("list of four numbers", () -> StaticExciterPaths(over_times = [1.0])),
+        ("resistance above zero", () -> ACExciter(exciter_constant = 0.0)),
         ("ring for ever", () -> SpeedStabiliser(filter_a2 = 0.1)),
         ("two columns", () -> SteamTurbineGovernor(valve_curve = [0.0 0.0; 1.0 0.0])),
         ("lists of four", () -> SteamTurbineGovernor(stage_times = [1.0])),
@@ -170,7 +186,7 @@ end
     # the forms that the defaults do not reach
     for b in (DCExciter(underexcitation = "gate", overexcitation = "gate", supply = "terminals"),
         DCExciter(underexcitation = "sum", overexcitation = "gate"),
-        DCExciterPID(underexcitation = "gate", overexcitation = "sum"),
+        DCExciterPID(underexcitation = "gate", overexcitation = "sum", current_gain = 1.0),
         SourceControlledExciter(overexcitation = "gate", current_gain = 1.0, underexcitation = "sum"),
         StaticExciter(time = 0.0), LeadLag(limit = "state"), LeadLag(limit = "output"),
         LimitedIntegrator(limit = "output"), Washout(limited = true),

@@ -63,7 +63,7 @@ EB.event!(x, h::Held, k, on, z, u, t) = EB.event!(x, h.inner, k, on, z, given(h,
     record("GR02", "exciter with DC machine: steps of five inputs", worst, TIGHT)
 
     # the regulator is fed from the terminals, so with a constant voltage it is linear
-    b = DCExciterPID(;
+    b = DCExciterPID(; form = "2005",
         proportional_gain = 10.0, integral_gain = 5.0, derivative_gain = 1.0,
         derivative_time = 0.1, gain = 2.0, time = 0.05, exciter_constant = 0.8,
         exciter_time = 0.7, feedback_gain = 0.05, feedback_time = 1.2, STRAIGHT...,
@@ -78,7 +78,8 @@ EB.event!(x, h::Held, k, on, z, u, t) = EB.event!(x, h.inner, k, on, z, given(h,
     worst = against(held, m, [0.01, -0.03]; base = [2.0])
     record("GR03", "exciter with PID regulator: steps of reference and stabiliser", worst, TIGHT)
 
-    b = ACExciter(; filter_time = 0.01, lead_time = 0.5, lag_time = 4.0, gain = 100.0,
+    b = ACExciter(;
+        form = "1981", filter_time = 0.01, lead_time = 0.5, lag_time = 4.0, gain = 100.0,
         time = 0.03, exciter_constant = 1.1, exciter_time = 0.9, commutation = 0.15,
         demagnetisation = 0.35, feedback_gain = 0.04, feedback_time = 0.9, STRAIGHT...)
     # the first range of the rectifier loses K_C I / √3
@@ -95,7 +96,7 @@ EB.event!(x, h::Held, k, on, z, u, t) = EB.event!(x, h.inner, k, on, z, given(h,
 
     worst = 0.0
     for (ta, kf, tr) in ((0.02, 0.02, 0.02), (0.0, 0.0, 0.0))
-        b = StaticExciter(;
+        b = StaticExciter(; form = "1981",
             filter_time = tr, lead_time = 1.0, lag_time = 5.0, gain = 150.0,
             time = ta, feedback_gain = kf, feedback_time = 0.7)
         m = Exact(
@@ -110,7 +111,8 @@ EB.event!(x, h::Held, k, on, z, u, t) = EB.event!(x, h.inner, k, on, z, given(h,
 
     worst = 0.0
     for (kpm, kim, kg) in ((1.0, 0.0, 0.0), (0.8, 3.0, 0.12), (0.0, 5.0, 0.12))
-        b = SourceControlledExciter(; proportional_gain = 3.0, integral_gain = 2.0,
+        b = SourceControlledExciter(;
+            form = "2005", proportional_gain = 3.0, integral_gain = 2.0,
             time = 0.03, inner_proportional_gain = kpm, inner_integral_gain = kim,
             inner_feedback = kg, voltage_gain = 6.0, commutation = 0.2, filter_time = 0.0)
         supply = 6.0 - 0.2 * 2.0 / sqrt(3)
