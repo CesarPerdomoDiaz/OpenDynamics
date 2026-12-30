@@ -745,4 +745,140 @@ put("vehicle/charge-and-return",
             (id = "balance", kind = "energy_balance"))
         m
     end)
+# ---------------------------------------------------------------- blocks of the electrical library
+put("electrical/pulsed-drive",
+    let m = Model("A drive with every pulse of its inverter")
+        m.description = "Speed control of a permanent-magnet motor. The space-vector modulator gives 10,000 pulses per second to each leg of the inverter, so the currents show their real ripple."
+        add_block!(m, "wanted", "control.step"; name = "Wanted speed", time = 0.005,
+            final = 100.0, unit = "rad/s", at = (0, 40))
+        add_block!(m, "outer", "library.speed_controller"; name = "Speed controller",
+            proportional_gain = 1.5, integral_time = 0.2, torque_limit = 25.0, at = (
+                130, 40))
+        add_block!(m, "rate", "control.rate_transition"; name = "1 kHz to 10 kHz",
+            Ts = 1e-4, at = (310, 40))
+        add_block!(m, "supply", "control.constant"; name = "Supply voltage",
+            value = 400.0, unit = "V", at = (310, 150))
+        add_block!(
+            m, "inner", "library.synchronous_control"; name = "Torque and current control",
+            voltage_limit = 1.15, calculation_delay = true, at = (450, 40))
+        add_block!(
+            m, "pulses", "library.bridge_modulator"; name = "Space-vector modulator",
+            common_mode = "space vector", at = (680, 50))
+        add_block!(m, "legs", "control.matrix_gain"; name = "Inverter legs, ±200 V",
+            K = [j == 2i - 1 ? 200.0 : j == 2i ? -200.0 : 0.0 for i in 1:3, j in 1:6], at = (
+                820, 50))
+        add_block!(
+            m, "motor", "library.permanent_magnet_machine"; name = "Motor", at = (960, 40))
+        add_block!(m, "load", "control.step"; name = "Load", time = 0.08, final = 10.0,
+            unit = "N·m", at = (1000, 160))
+        add_block!(m, "shaft", "library.shaft"; name = "Shaft", at = (1180, 40))
+        scope!(m, "speeds", "Speed", 1420, 40, "wanted.y", "shaft.speed")
+        scope!(m, "currents", "Currents of the phases", 1180, 160, "motor.current")
+        scope!(m, "gates", "Gates", 820, 160, "pulses.gates")
+        wire!(m, "wanted.y" => "outer.speed_reference", "shaft.speed" => "outer.speed",
+            "outer.torque_reference" => "rate.u", "rate.y" => "inner.torque_reference",
+            "supply.y" => "inner.supply_voltage", "motor.current" => "inner.current",
+            "shaft.angle" => "inner.angle", "shaft.speed" => "inner.speed",
+            "inner.reference" => "pulses.reference", "pulses.gates" => "legs.u",
+            "legs.y" => "motor.voltage", "shaft.angle" => "motor.angle",
+            "shaft.speed" => "motor.speed", "motor.torque" => "shaft.torque",
+            "load.y" => "shaft.load")
+        experiment!(m; tStop = 0.12, outputInterval = 1e-4)
+        demand!(m,
+            (id = "speed", kind = "settling", signal = "shaft.speed", target = 100.0,
+                tolerance = 3.0, from = 0.005, to = 0.079, limit = 0.055),
+            (id = "under load", kind = "between", signal = "shaft.speed",
+                lower = 90.0, upper = 103.0, from = 0.08),
+            (id = "current", kind = "magnitude", signal = "motor.current[1]", limit = 65.0),
+            (id = "balance", kind = "energy_balance"))
+        m
+    end)
+put("electrical/phase-locked-loop",
+    let m = Model("Following a weak grid")
+        m.description = "A phase-locked loop finds angle, frequency and amplitude of three voltages at 49.5 Hz. At 0.2 s phase b loses 60 % of its voltage. The loop keeps the angle of the positive sequence, and the measurements show how unequal the phases are."
+        for (k, name, place) in ((1, "a", (180, 0)), (2, "b", (0, 90)), (
+            3, "c", (180, 190)))
+            add_block!(m, name, "control.sine"; name = "Phase $name", amplitude = 325.0,
+                frequency = 2pi * 49.5, phase = -2pi * (k - 1) / 3, unit = "V", at = place)
+        end
+        add_block!(
+            m, "dip", "control.step"; name = "Dip of phase b", time = 0.2, initial = 1.0,
+            final = 0.4, at = (0, 190))
+        add_block!(m, "left", "control.product"; name = "What is left", at = (130, 100))
+        add_block!(m, "abc", "control.mux"; name = "Three phases", n = 3, at = (320, 90))
+        add_block!(m, "pll", "library.phase_locked_loop";
+            name = "Phase-locked loop", at = (400, 0))
+        add_block!(
+            m, "park", "library.park_transform"; name = "Park transform", at = (620, 80))
+        add_block!(m, "rms", "library.rms_measurement"; name = "RMS values", channels = 3,
+            frequency_input = true, at = (620, 180))
+        add_block!(m, "parts", "library.sequence_measurement";
+            name = "Sequences", at = (620, 280))
+        scope!(m, "frequency", "Frequency", 860, 0, "pll.frequency")
+        scope!(m, "dq", "Voltages d, q and zero", 860, 80, "park.vector")
+        scope!(m, "values", "RMS value of each phase", 860, 180, "rms.rms")
+        scope!(m, "sequences", "Amplitudes of the sequences", 860, 280, "parts.amplitude")
+        wire!(m, "a.y" => "abc.u1", "b.y" => "left.u1",
+            "dip.y" => "left.u2", "left.y" => "abc.u2",
+            "c.y" => "abc.u3", "abc.y" => "pll.voltage", "abc.y" => "park.phases",
+            "pll.angle" => "park.angle", "abc.y" => "rms.signal", "pll.frequency" => "rms.frequency",
+            "abc.y" => "parts.phases")
+        experiment!(m; tStop = 0.5, outputInterval = 5e-4)
+        demand!(m,
+            (id = "locked", kind = "between",
+                signal = "pll.frequency", lower = 49.4, upper = 49.6,
+                from = 0.15, to = 0.199),
+            (id = "still locked", kind = "between", signal = "pll.frequency",
+                lower = 49.2, upper = 49.8, from = 0.4),
+            (id = "phase b", kind = "final", signal = "rms.rms[2]",
+                target = 0.4 * 325 / sqrt(2), tolerance = 0.5))
+        m
+    end)
+put("electrical/exciter-and-stabiliser",
+    let m = Model("A generator that stops swinging")
+        k1, k2, k3, k4, k5, k6 = 0.8, 0.9, 0.35, 1.4, -0.1, 0.4      # P. Kundur, Power System Stability and Control, section 12.3
+        turn, inertia, open_, damping = 100pi, 3.5, 7.0, 1.0
+        m.description = "A generator on a stiff grid, described for small swings, with exciter, stabiliser and governor. The voltage reference rises at 1 s and the load at 6 s. The exciter reaches its limit on the way. Without the stabiliser the swings last much longer: set its gain to 0."
+        add_block!(m, "voltage", "control.step"; name = "Voltage reference",
+            time = 1.0, final = 0.08, at = (0, 60))
+        add_block!(
+            m, "exciter", "library.dc_exciter"; name = "Exciter", gain = 60.0, time = 0.03,
+            exciter_time = 0.3, feedback_gain = 0.02, feedback_time = 0.6, filter_time = 0.02,
+            lower = -3.0, upper = 3.0, at = (150, 40))
+        add_block!(m, "stabiliser", "library.speed_stabiliser";
+            name = "Stabiliser", gain = 8.0, lead_1 = 0.25,
+            lag_1 = 0.03, lead_2 = 0.25, lag_2 = 0.03, lower = -0.01, upper = 0.01, at = (
+                170, 170))
+        flip!(m, "stabiliser")
+        add_block!(m, "power", "control.step"; name = "Load reference",
+            time = 6.0, final = 0.05, at = (0, 320))
+        add_block!(
+            m, "governor", "library.steam_governor"; name = "Governor", at = (150, 310))
+        add_block!(m, "one", "control.constant"; name = "One", at = (270, 430))
+        add_block!(
+            m, "inputs", "control.mux"; name = "Inputs", n = 3, at = (400, 150))
+        add_block!(m, "machine", "control.state_space"; name = "Generator on a stiff grid",
+            A = [0 turn 0; -k1/2inertia -damping/2inertia -k2/2inertia;
+                 -k4/open_ 0 -1/(k3 * open_)],
+            B = [0 0 0; 0 1/2inertia -0.8/2inertia; 1/open_ 0 -2/open_],
+            C = [0.0 1 0; k5 0 k6; 1 0 0], D = [0.0 0 0; 0 0 1; 0 0 0], at = (490, 160))
+        add_block!(m, "outputs", "control.demux"; name = "Outputs",
+            sizes = [1, 1, 1], at = (630, 150))
+        scope!(m, "swing", "Speed deviation", 740, 60, "outputs.y1")
+        scope!(m, "terminal", "Terminal voltage", 740, 160, "outputs.y2")
+        scope!(m, "field", "Field voltage", 400, 30, "exciter.field_voltage")
+        wire!(m, "voltage.y" => "exciter.reference",
+            "outputs.y2" => "exciter.terminal_voltage",
+            "stabiliser.signal" => "exciter.stabiliser", "outputs.y1" => "stabiliser.in",
+            "outputs.y1" => "governor.speed", "power.y" => "governor.load_reference",
+            "exciter.field_voltage" => "inputs.u1", "governor.power" => "inputs.u2", "one.y" => "inputs.u3",
+            "inputs.y" => "machine.u", "machine.y" => "outputs.u")
+        experiment!(m; tStop = 15, outputInterval = 0.02)
+        demand!(m,
+            (id = "field", kind = "maximum", signal = "exciter.field_voltage", limit = 3.5),
+            (id = "swing", kind = "magnitude", signal = "outputs.y1", limit = 0.01),
+            (id = "quiet", kind = "magnitude",
+                signal = "outputs.y1", limit = 0.0005, from = 13.0))
+        m
+    end)
 println(length(DONE), " example files written")

@@ -19,6 +19,12 @@ Open them in the editor under *File › Examples…*, or run one from a terminal
 | [Wind turbine with an induction generator](machines/wind-generator.od.json) | Changing wind on a three-phase grid |
 | [A synchronous generator rides through a voltage dip](machines/voltage-dip.od.json) | Whether the generator stays in step |
 
+| Electrical library | Shows |
+|---|---|
+| [A drive with every pulse of its inverter](electrical/pulsed-drive.od.json) | Space-vector pulses, real current ripple, two controllers |
+| [Following a weak grid](electrical/phase-locked-loop.od.json) | A phase-locked loop and measurements while one phase drops |
+| [A generator that stops swinging](electrical/exciter-and-stabiliser.od.json) | Exciter, stabiliser and governor with their limits |
+
 | Microgrids | Shows |
 |---|---|
 | [A day on an island](microgrid/island-day.od.json) | Sun, battery and generator set supply a village |

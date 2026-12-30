@@ -1,10 +1,11 @@
-# julia --project=. test/runtests.jl [group ...]   groups: document control hierarchy plugins worker microgrids fixtures verify search agent blocks drives, extended, and predictive and stiff (with --project=editor/server)
+# julia --project=. test/runtests.jl [group ...]   groups: document control hierarchy plugins worker microgrids fixtures verify search agent blocks drives library libraryuse, extended, and predictive and stiff (with --project=editor/server)
 using Test
 include("models.jl")
 include("evidence.jl")
 const GROUPS = isempty(ARGS) ?
                ["document", "control", "hierarchy", "plugins", "worker", "microgrids",
-    "fixtures", "verify", "search", "agent", "blocks", "drives"] : copy(ARGS)      # a copy: a test may change ARGS
+    "fixtures", "verify", "search", "agent", "blocks", "drives",
+    "library", "libraryuse"] : copy(ARGS)      # a copy: a test may change ARGS
 const RAN = String[]
 @testset "OpenDynamics $(join(GROUPS, " "))" verbose = true begin
     for g in GROUPS

@@ -40,25 +40,25 @@ Today it covers motor drives, electric vehicles, three-phase and DC networks, an
 The yardstick is the block list of Simscape Electrical, a commercial library.
 
 <!-- coverage:summary -->
-**30 of its 435 blocks are covered today.** We have 69 more in a simpler form, and 66 can be put together from existing blocks. Another 181 are finished in the library package and wait for their place in the program.
+**106 of its 435 blocks are covered today.** We have 60 more in a simpler form, and 54 can be put together from existing blocks. Another 105 are finished in the library package and wait for their place in the program.
 <!-- /coverage:summary -->
 
 [![Bars for each area, divided into covered, partly, buildable and missing](docs/images/coverage.svg)](docs/design/003-coverage.md)
 
 <!-- coverage:progress -->
-| Stage |  | What it brings | Blocks | In the package |
-|:-:|---|---|--:|--:|
-| 1 | Circuit solver | Circuits with switches, diodes and nonlinear parts | 22 | 5 |
-| 2 | Signals and control | Pulse generators, transforms, filters and measurements | 60 | 59 |
-| 3 | Power electronics | Converters, thyristors, relays, batteries and solar cells in a circuit | 63 | 45 |
-| 4 | Three-phase networks and converters | Three phases one by one: faults, unbalance, harmonics, rectifiers and inverters | 57 | 20 |
-| 5 | Machines and drives | Saturation, brushless DC, stepper and switched reluctance machines, and their control | 63 | 30 |
-| 6 | Power stations and grids | Exciters, governors, load flow and long lines | 49 | 22 |
-| 7 | Heat, magnetism and motion | Heat sinks, magnetic circuits, gears and loads | 30 | 0 |
-| 8 | Electronics | Transistors, amplifiers and logic | 60 | 0 |
+| Stage |  | What it brings | Blocks | In the program | Only in the package |
+|:-:|---|---|--:|--:|--:|
+| 1 | Circuit solver | Circuits with switches, diodes and nonlinear parts | 22 | 0 | 5 |
+| 2 | Signals and control | Pulse generators, transforms, filters and measurements | 60 | 42 | 17 |
+| 3 | Power electronics | Converters, thyristors, relays, batteries and solar cells in a circuit | 63 | 2 | 43 |
+| 4 | Three-phase networks and converters | Three phases one by one: faults, unbalance, harmonics, rectifiers and inverters | 57 | 0 | 20 |
+| 5 | Machines and drives | Saturation, brushless DC, stepper and switched reluctance machines, and their control | 63 | 15 | 15 |
+| 6 | Power stations and grids | Exciters, governors, load flow and long lines | 49 | 17 | 5 |
+| 7 | Heat, magnetism and motion | Heat sinks, magnetic circuits, gears and loads | 30 | 0 | 0 |
+| 8 | Electronics | Transistors, amplifiers and logic | 60 | 0 | 0 |
 <!-- /coverage:progress -->
 
-The [roadmap](docs/design/002-roadmap.md) gives every block its stage and says how each is checked. A [study](docs/studies/switching/README.md) has shown that the method for stage 1 works. The library is a [package of its own](lib/ElectricalBlocks/README.md) with a [list of all blocks](lib/ElectricalBlocks/BLOCKS.md) and a [plain interface](docs/design/005-library-interface.md), so that other block-diagram simulators in Julia can use it too. The next big step is its link to the program.
+The [roadmap](docs/design/002-roadmap.md) gives every block its stage and says how each is checked. A [study](docs/studies/switching/README.md) has shown that the method for stage 1 works. The library is a [package of its own](lib/ElectricalBlocks/README.md) with a [list of all blocks](lib/ElectricalBlocks/BLOCKS.md) and a [plain interface](docs/design/005-library-interface.md), so that other block-diagram simulators in Julia can use it too. Its signal blocks work [in the program](docs/guide/electricalLibrary.md). Blocks with terminals, drawn as circuits, are the next step.
 
 ## Install
 
@@ -114,7 +114,7 @@ The same from a terminal: `bin/opendynamics verify examples/control/motor-speed.
 
 ![Every block with its symbol, sorted by toolbox](docs/images/blocks.png)
 
-The [block reference](docs/blocks.md) lists the terminals and settings of all 107 blocks.
+The [block reference](docs/blocks.md) lists all blocks with their terminals and settings.
 
 ## Documentation
 

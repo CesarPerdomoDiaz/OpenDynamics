@@ -19,9 +19,10 @@ function stabilityof(cm::Compiled, ex, at, limit, final = nothing)
             throw(Unevaluated("invalid", "\"at\" must be \"steady\", \"initial\" or a time"))
         c2 = withsettings(cm, ex)
         xop, R, t = operatingpoint(c2, sym)
+        nopulses(c2, xop, R, t)
         A = jacobian((dx, z) -> (c2.prog.rhs(dx, z, R, t); dx), xop, nx)
         A = withoutidle(A, 0.0)
-        λ, u = maximum(real, eigvals(A)), max(1e-9, 1e-7 * opnorm(A, 1))
+        λ, u = maximum(real, eigvals(A)), max(1e-9, 1e-7 * balancednorm(A))
         λ + limit < u && nolimitactive(c2, xop, R, t)         # with a frozen integral the pole sits at zero
         return λ + limit, u,
         t,
@@ -39,7 +40,13 @@ function stabilityof(cm::Compiled, ex, at, limit, final = nothing)
             "the clocks share no short common period, so one full cycle is too long to analyse"))
     fine = merge(ex, Dict{String, Any}("reltol" => 1e-10, "abstol" => 1e-12, "tStop" => ta))
     x0, z0 = at === nothing && final !== nothing ? final : finalstate(cm, fine)
-    slots = sort!(unique!(Int[k for b in cm.insts
+    if !isempty(cm.units)
+        R = rundata(cm, runoptions(cm.model.experiment), EventRecord[])
+        copyto!(R.z, z0)
+        nopulses(cm, x0, R, ta)
+    end
+    # a continuous library block keeps in its discrete states only when it started
+    slots = sort!(unique!(Int[k for b in cm.insts if b.unit == 0 || b.clock > 0
                               for (o, n) in ((o => b.outw[q] for (q, o) in b.hoff)..., b.doff =>
         b.nd) for k in (o + 1):(o + n)]))
     cycle = merge(fine,
@@ -71,6 +78,15 @@ function stabilityof(cm::Compiled, ex, at, limit, final = nothing)
     "over one cycle of $(short(Float64(H))) s the slowest deviation is multiplied by $(short(ρ)); it must be below $(short(1 - limit))"
 end
 """
+The norm of a matrix after its states have been scaled to one another. The scale of a state, such as volts or per unit,
+changes the norm but neither the poles nor how well they are known.
+"""
+function balancednorm(A)
+    B = copy(A)
+    LAPACK.gebal!('S', B)
+    return opnorm(B, 1)
+end
+"""
 Leave out states that nothing acts on and that act on nothing, such as the derivative filter of a PI controller. They
 stay where they are for ever (`stay`: 0 on the diagonal of a derivative matrix, 1 on that of a map) and are no mode of the loop.
 """
@@ -82,12 +98,19 @@ function withoutidle(A, stay)
     return isempty(keep) ? A : A[keep, keep]
 end
 
+"Pulses have no small deviations that could die out: an edge comes a little earlier or later instead."
+function nopulses(cm, x, R, t)
+    names = unsmooth(cm, R, x, t)[1]
+    isempty(names) || throw(Unevaluated("inconclusive",
+        "$(pulsetext(names)), and such a model has no operating point whose stability could be judged; use averaged voltages instead of the modulator, or limits on signals after a disturbance"))
+end
+
 # At an active limit small changes no longer pass, so the loop is open there. What remains may well be stable, but it is
 # not the loop that was asked about.
 function nolimitactive(cm, x, R, t)
     y = zeros(length(cm.signals) + length(cm.stores))
     cm.prog.sig(y, x, R, t)
-    names = String[]
+    names = unsmooth(cm, R, x, t)[2]
     for (k, s) in enumerate(cm.signals)
         b = get(cm.flat.byid, s.path, nothing)
         b === nothing && continue

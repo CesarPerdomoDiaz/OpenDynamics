@@ -55,7 +55,7 @@ export interface Terminals {
 export interface ParamDef {
   name: string
   label: string
-  kind: 'real' | 'int' | 'bool' | 'enum' | 'vector' | 'matrix' | 'string' | 'profile' | 'json'
+  kind: 'real' | 'int' | 'bool' | 'enum' | 'vector' | 'matrix' | 'string' | 'names' | 'profile' | 'json'
   default: Json
   unit: string
   min: number | null

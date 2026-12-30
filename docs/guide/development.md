@@ -71,7 +71,7 @@ The download contains software under other licences; its `THIRD-PARTY.md` lists 
 
 | You changed | Run |
 |---|---|
-| a block or its help, or `src/guide.jl` | `julia --project=. docs/make_blocks.jl`, then `npm run build` in `editor` |
+| a block or its help, also one of the electrical library, or `src/guide.jl` | `julia --project=. docs/make_blocks.jl`, then `npm run build` in `editor` |
 | the editor | `npm run build` in `editor` |
 | a kind of check | `julia --project=. docs/make_schema.jl` |
 | a block of the [roadmap](../design/002-roadmap.md) | its line in `docs/design/coverage.csv`, then `python docs/make_coverage.py` |

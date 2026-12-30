@@ -127,6 +127,16 @@ Machines and converters have both forms: terminals for circuits, and a signal fo
 - `test/host.jl` is a small simulator that works as real ones do. Blocks are tested in it, without the Studio and without any other program.
 - The code follows the SciML style.
 
+## In OpenDynamics Studio
+
+[`src/library.jl`](../../src/library.jl) is the adapter. `BridgeModulator` is there `library.bridge_modulator`, with the same settings, ports and texts. Three things are different, because the program works in another way:
+
+- A wire names only a port, not whether it is an input or an output. An output that is called like an input of its block has the ending `_out`.
+- A model file cannot hold infinity. A setting whose default is infinite shows 0, which means no limit.
+- Two sampled blocks of different frequency need a *Rate Transition* between them, like all sampled blocks of the program.
+
+What happens at one instant, and in which order, is decision 30 in the [design decisions](001-decisions.md).
+
 ## What each side does
 
 | Library | OpenDynamics Studio | Another simulator |

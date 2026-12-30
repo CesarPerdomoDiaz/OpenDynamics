@@ -2,7 +2,7 @@
 
 julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "8062802a8f7b204218b9c4d9b5edd4f5c7604ccb"
+project_hash = "5fd1c6e65a4d258b6a576207b5ce1c39465dee69"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -397,6 +397,12 @@ version = "0.10.2"
 deps = ["ArgTools", "FileWatching", "LibCURL", "NetworkOptions"]
 uuid = "f43a241f-c20a-4ad4-852c-f6b1247861c6"
 version = "1.7.0"
+
+[[deps.ElectricalBlocks]]
+deps = ["LinearAlgebra"]
+path = "../../lib/ElectricalBlocks"
+uuid = "35bdc1e1-2452-4ba0-8c73-77ad4a861772"
+version = "0.1.0"
 
 [[deps.EnumX]]
 git-tree-sha1 = "c49898e8438c828577f04b92fc9368c388ac783c"
@@ -1026,7 +1032,7 @@ uuid = "4536629a-c528-5b80-bd46-f80d51c5b363"
 version = "0.3.30+1"
 
 [[deps.OpenDynamics]]
-deps = ["ADTypes", "Base64", "Dates", "DiffEqBase", "FunctionWrappers", "JSON", "LinearAlgebra", "OrdinaryDiffEqLowOrderRK", "OrdinaryDiffEqTsit5", "PrecompileTools", "Random", "SHA", "SciMLBase", "SciMLLogging", "Sockets"]
+deps = ["ADTypes", "Base64", "Dates", "DiffEqBase", "ElectricalBlocks", "FunctionWrappers", "JSON", "LinearAlgebra", "OrdinaryDiffEqLowOrderRK", "OrdinaryDiffEqTsit5", "PrecompileTools", "Random", "SHA", "SciMLBase", "SciMLLogging", "Sockets"]
 path = "../.."
 uuid = "6f1d2c0a-5b7e-4b57-9a53-0d1f0c5e7a11"
 version = "0.2.0"
@@ -1038,7 +1044,7 @@ weakdeps = ["ControlSystemsBase", "HiGHS", "JuMP", "OrdinaryDiffEqRosenbrock"]
     OpenDynamicsStiffExt = "OrdinaryDiffEqRosenbrock"
 
 [[deps.OpenDynamicsServer]]
-deps = ["ControlSystemsBase", "HTTP", "HiGHS", "JSON", "JuMP", "OpenDynamics", "OrdinaryDiffEqRosenbrock", "PrecompileTools", "Random", "Sockets"]
+deps = ["ControlSystemsBase", "ElectricalBlocks", "HTTP", "HiGHS", "JSON", "JuMP", "OpenDynamics", "OrdinaryDiffEqRosenbrock", "PrecompileTools", "Random", "Sockets"]
 path = "."
 uuid = "0c6a5a52-6c0e-4a5e-9d0b-3a0e6e0c9b11"
 version = "0.2.0"

@@ -1,7 +1,7 @@
 <!-- Written by docs/make_blocks.jl. Change the help of the block instead. -->
 # Block reference
 
-The 107 built-in blocks with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
+The 169 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 107 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
 
 | Group | Blocks |
 |---|---|
@@ -24,6 +24,7 @@ The 107 built-in blocks with their terminals and settings. Numbers accept units,
 | [Microgrid](#microgrid) | DC Bus, Energy Management |
 | [Power devices](#power-devices) | Reversible Drive, Signed Generator, Dispatchable Generator, Grid Connection, Load, PV Generator, PV Array |
 | [Storage](#storage) | Battery, Battery Cell, Bidirectional Converter, Energy Store, Supercapacitor, Supercapacitor Cell |
+| [Electrical library](#electrical-library) | Circuits as blocks, Pulses, Transforms, Measurements, Shafts and loads, Machines with signals, Machine measurements, Machine control, Control pieces, Exciters, Stabilisers, Governors, Switches, Sources |
 
 ## Sources
 
@@ -1586,3 +1587,139 @@ Outputs: `v` [V], `status`, `vint` [V]
 | Series resistance | `R` | 0.02 | Ω |  |
 | Leakage conductance | `leak` | 0 | S |  |
 | Taper near limits | `taper` | 0.01 |  | Fraction of the operating range over which permitted power falls to zero, so that a limit is approached and never crossed. |
+
+## Electrical library
+
+Blocks of the package ElectricalBlocks, which other simulators can use too. Its own [list](../lib/ElectricalBlocks/BLOCKS.md) has their settings, their ports and the sources of their equations, all under the same names. Here, an output that is called like an input of its block has the ending `_out`.
+
+### Circuits as blocks
+
+| Block | Type | |
+|---|---|---|
+| [Circuit](../lib/ElectricalBlocks/BLOCKS.md#circuit) | `library.circuit_block` | A circuit with ideal switches, diodes and thyristors as one block. |
+
+### Pulses
+
+| Block | Type | |
+|---|---|---|
+| [Pulse-width modulator](../lib/ElectricalBlocks/BLOCKS.md#pulse-width-modulator) | `library.pulse_width_modulator` | Turns a duty cycle into pulses. The duty cycle is read once in each period. |
+| [Bridge modulator](../lib/ElectricalBlocks/BLOCKS.md#bridge-modulator) | `library.bridge_modulator` | Turns one reference for each phase, from -1 to 1, into the gates of a bridge. Beyond that range a leg stays at its rail. A leg with three levels has its four valves in the order from top to bottom, and the triangles of its two pairs are in phase. |
+| [Modulator for modules in series](../lib/ElectricalBlocks/BLOCKS.md#modulator-for-modules-in-series) | `library.module_modulator` | Turns the reference of each chain, from -1 to 1, into the gates of all its modules. Their triangles are shifted evenly, so that the ripple of N full bridges begins at 2N times the frequency. |
+| [Modulation wave](../lib/ElectricalBlocks/BLOCKS.md#modulation-wave) | `library.modulation_wave` | Adds the common mode to the references of a bridge and gives the share of a period in which each gate is on, without dead time. The pulse of an upper valve lies in the middle of the period, so it begins at (1 - duty)/2 and ends at (1 + duty)/2. |
+| [Thyristor pulses](../lib/ElectricalBlocks/BLOCKS.md#thyristor-pulses) | `library.thyristor_pulses` | Fires the valves of a bridge one after the other, a sixth of a period apart. The firing angle counts from the moment at which a diode would take over, and is limited to 0 to π. |
+| [Gate driver](../lib/ElectricalBlocks/BLOCKS.md#gate-driver) | `library.gate_driver` | Passes a command on to one valve or to the two valves of a half bridge, with delays, a dead time, and without pulses that are too short. A pulse that the delays shorten to nothing does not reach the gate. |
+
+### Transforms
+
+| Block | Type | |
+|---|---|---|
+| [Clarke transform](../lib/ElectricalBlocks/BLOCKS.md#clarke-transform) | `library.clarke_transform` | Three phases as a vector in standing axes and a zero component, or back. The axis alpha lies on phase a. |
+| [Park transform](../lib/ElectricalBlocks/BLOCKS.md#park-transform) | `library.park_transform` | Three phases as a vector in turning axes and a zero component, or back. The d axis lies on phase a when the angle is zero, and q is a quarter turn ahead. |
+| [Rotation of axes](../lib/ElectricalBlocks/BLOCKS.md#rotation-of-axes) | `library.axes_rotation` | A vector in standing axes seen from turning ones, or back. The zero component stays as it is. |
+| [Symmetrical components](../lib/ElectricalBlocks/BLOCKS.md#symmetrical-components) | `library.symmetrical_components` | Phasors of three phases as positive, negative and zero sequence, all referred to phase a, or back. Phasors are given by their real and imaginary parts. |
+| [Transform for five and six phases](../lib/ElectricalBlocks/BLOCKS.md#transform-for-five-and-six-phases) | `library.multiphase_transform` | Splits the phases into a first plane, which carries the fundamental, a second plane for the harmonics that do not mix with it, and zero components; or back. With the angle zero the axes stand still. |
+
+### Measurements
+
+| Block | Type | |
+|---|---|---|
+| [Moving average](../lib/ElectricalBlocks/BLOCKS.md#moving-average) | `library.moving_average` | Mean value over the last period of a frequency. The results belong to the last full period and are renewed several times in each, see "parts". Before the first period has passed they show the setting "initial". |
+| [RMS value](../lib/ElectricalBlocks/BLOCKS.md#rms-value) | `library.rms_measurement` | Root of the mean square over the last period, with the mean value and all harmonics. The results belong to the last full period and are renewed several times in each, see "parts". Before the first period has passed they show the setting "initial". |
+| [Harmonics](../lib/ElectricalBlocks/BLOCKS.md#harmonics) | `library.harmonic_measurement` | Amplitude and phase of chosen harmonics. Harmonic h is A cos(h w t + phase), with t from the time zero, or from the start of the run if the frequency is an input. For the order 0 the amplitude is the mean value with its sign. The results belong to the last full period and are renewed several times in each, see "parts". Before the first period has passed they show the setting "initial". |
+| [Total harmonic distortion](../lib/ElectricalBlocks/BLOCKS.md#total-harmonic-distortion) | `library.distortion_measurement` | RMS value of all harmonics from the second on, up to any order, relative to the fundamental. The mean value does not count. 0.05 means 5 %. Without a fundamental the ratio has no limit, and the output stays at 10⁹. The results belong to the last full period and are renewed several times in each, see "parts". Before the first period has passed they show the setting "initial". |
+| [Power over a period](../lib/ElectricalBlocks/BLOCKS.md#power-over-a-period) | `library.power_measurement` | Active power with all harmonics, reactive power of the fundamental, positive if the current lags, and apparent power from the RMS values of all phases together. The results belong to the last full period and are renewed several times in each, see "parts". Before the first period has passed they show the setting "initial". |
+| [Power of the instant](../lib/ElectricalBlocks/BLOCKS.md#power-of-the-instant) | `library.instantaneous_power` | Active and reactive power of three phases at every moment, without a window. With balanced sines both are constant. The reactive power is positive if the current lags. |
+| [Sequences of three phases](../lib/ElectricalBlocks/BLOCKS.md#sequences-of-three-phases) | `library.sequence_measurement` | Splits the fundamental of three phases, or one harmonic, into positive, negative and zero sequence. Phases are those of phase a, counted as in the block for harmonics. The results belong to the last full period and are renewed several times in each, see "parts". Before the first period has passed they show the setting "initial". |
+| [Phase-locked loop](../lib/ElectricalBlocks/BLOCKS.md#phase-locked-loop) | `library.phase_locked_loop` | Angle, frequency and amplitude of a voltage. At the start it assumes the usual frequency, the angle 0 and the amplitude 0; the outputs are right only after it has locked, some 5/(damping * natural frequency) seconds later. |
+
+### Shafts and loads
+
+| Block | Type | |
+|---|---|---|
+| [Shaft](../lib/ElectricalBlocks/BLOCKS.md#shaft) | `library.shaft` | A stiff turning mass with friction. It adds the torques of its machines and gives angle and speed. The angle counts on over many turns. |
+
+### Machines with signals
+
+| Block | Type | |
+|---|---|---|
+| [Induction machine](../lib/ElectricalBlocks/BLOCKS.md#induction-machine) | `library.induction_machine` | An asynchronous machine with a cage or a wound rotor. Its main flux can saturate. Iron loss and the crowding of the current in deep rotor bars are left out. |
+| [Permanent-magnet machine](../lib/ElectricalBlocks/BLOCKS.md#permanent-magnet-machine) | `library.permanent_magnet_machine` | A synchronous machine with magnets in the rotor and sinusoidal flux. Different inductances in d and q describe buried magnets. Saturation and iron loss are left out. |
+| [Synchronous reluctance machine](../lib/ElectricalBlocks/BLOCKS.md#synchronous-reluctance-machine) | `library.synchronous_reluctance_machine` | A synchronous machine without magnets or a winding in the rotor. Its torque comes from the difference between the inductances in d and q. Saturation, which matters in real ones, is left out. |
+| [Machine with magnets and field winding](../lib/ElectricalBlocks/BLOCKS.md#machine-with-magnets-and-field-winding) | `library.hybrid_excitation_machine` | A synchronous machine whose field winding strengthens or weakens the flux of its magnets. All quantities of the field winding are its own, not referred to the stator. Saturation and iron loss are left out. |
+| [Brushless DC machine](../lib/ElectricalBlocks/BLOCKS.md#brushless-dc-machine) | `library.brushless_machine` | A machine with magnets whose induced voltage is a trapezoid, fed in six steps. Saturation and iron loss are left out. |
+
+### Machine measurements
+
+| Block | Type | |
+|---|---|---|
+| [Machine measurement](../lib/ElectricalBlocks/BLOCKS.md#machine-measurement) | `library.machine_measurement` | Power at the terminals and on the shaft, and voltages and currents in the axes d and q of the rotor. All values are those of the instant. For windings in delta, d and q belong to the terminals, not to the windings. |
+| [Slip measurement](../lib/ElectricalBlocks/BLOCKS.md#slip-measurement) | `library.slip_measurement` | Slip of an induction machine from the speed at which its rotor flux turns, also while voltage and speed change. Not for a rotor that is fed by a source of its own. |
+
+### Machine control
+
+| Block | Type | |
+|---|---|---|
+| [Current controller](../lib/ElectricalBlocks/BLOCKS.md#current-controller) | `library.current_controller` | Two regulators for the currents d and q of a machine, with the voltages that couple them. For an induction machine use the leakage inductance seen from the stator, a flux input of rotor flux times mutual by rotor inductance, and the angle and speed of the flux. |
+| [Voltage limiter](../lib/ElectricalBlocks/BLOCKS.md#voltage-limiter) | `library.voltage_limiter` | Shortens a voltage vector d, q that is longer than the inverter can give. Either its direction is kept, or one of its two parts. |
+| [Current references](../lib/ElectricalBlocks/BLOCKS.md#current-references) | `library.current_reference` | Currents d and q for a wanted torque: most torque per ampere at low speed, a weaker field where the voltage runs out, and most torque per volt beyond. It relies on the data of the machine and does not correct them. |
+| [Speed controller](../lib/ElectricalBlocks/BLOCKS.md#speed-controller) | `library.speed_controller` | A sampled regulator with a proportional and an integral part and a limit on the torque. |
+| [Control of a synchronous machine](../lib/ElectricalBlocks/BLOCKS.md#control-of-a-synchronous-machine) | `library.synchronous_control` | Field-oriented control of a permanent-magnet or reluctance machine. It follows a torque with the least current and weakens the field where the voltage runs out. |
+| [Torque estimator](../lib/ElectricalBlocks/BLOCKS.md#torque-estimator) | `library.torque_estimator` | The torque of a permanent-magnet or reluctance machine from its measured currents. |
+| [Rotor flux observer](../lib/ElectricalBlocks/BLOCKS.md#rotor-flux-observer) | `library.rotor_flux_observer` | Size, angle and speed of the rotor flux of an induction machine, and its torque, from the measured currents and speed. It needs no voltage and works from standstill on. A wrong rotor resistance, as in a warm rotor, turns the angle. |
+| [Control of an induction machine](../lib/ElectricalBlocks/BLOCKS.md#control-of-an-induction-machine) | `library.induction_control` | Field-oriented control along the rotor flux. It follows a torque and weakens the field where the voltage runs out. It relies on the data of the machine and leaves saturation out. |
+| [Voltage and frequency control](../lib/ElectricalBlocks/BLOCKS.md#voltage-and-frequency-control) | `library.scalar_control` | Feeds a machine with a voltage in proportion to its frequency. The shaft of an induction machine stays behind the wanted speed by the slip. A negative speed turns the field backwards. |
+| [Six-step commutation](../lib/ElectricalBlocks/BLOCKS.md#six-step-commutation) | `library.six_step_commutation` | Connects two of the three phases of a brushless machine to the supply, those whose induced voltage is at its flat top. The third is off. A pulse input sets how much of the supply is used. |
+| [Hysteresis current control](../lib/ElectricalBlocks/BLOCKS.md#hysteresis-current-control) | `library.hysteresis_control` | Switches each leg of an inverter so that the current of its phase stays near its reference. The frequency of the pulses follows by itself. In a star without neutral the phases disturb each other, and a current can go up to twice as far. |
+
+### Control pieces
+
+| Block | Type | |
+|---|---|---|
+| [Lead-lag](../lib/ElectricalBlocks/BLOCKS.md#lead-lag) | `library.lead_lag` | Gain times (1 + s lead) / (1 + s lag). A limit on the state is left as soon as the input allows it, a limit on the output only when the state has come back. |
+| [Washout](../lib/ElectricalBlocks/BLOCKS.md#washout) | `library.washout` | Gain times s T / (1 + s T): passes changes and forgets what stays. It starts at rest, with the output zero. |
+| [Limited integrator](../lib/ElectricalBlocks/BLOCKS.md#limited-integrator) | `library.limited_integrator` | Gain divided by s. With a limit on the state it leaves the limit at the instant at which the input changes its sign. |
+| [Value gate](../lib/ElectricalBlocks/BLOCKS.md#value-gate) | `library.value_gate` | Passes the highest or the lowest of several values. Limiters use it to take over from a regulator. |
+| [Exciter saturation](../lib/ElectricalBlocks/BLOCKS.md#exciter-saturation) | `library.exciter_saturation` | How much more field current an exciter needs because its iron saturates, from the factor at two voltages. |
+
+### Exciters
+
+| Block | Type | |
+|---|---|---|
+| [Exciter with DC machine](../lib/ElectricalBlocks/BLOCKS.md#exciter-with-dc-machine) | `library.dc_exciter` | A direct-current machine feeds the field, and a regulator with a lag feeds the field of that machine. With an independent supply it is an exciter of type DC1C, fed from the terminals one of type DC2C, after the descriptions in its sources. |
+| [Exciter with DC machine and PID regulator](../lib/ElectricalBlocks/BLOCKS.md#exciter-with-dc-machine-and-pid-regulator) | `library.dc_exciter_pid` | A direct-current machine with a newer digital regulator. In its form of 2016 it is an exciter of type DC4C: a rectifier with a source of its own stands between regulator and machine. In that of 2005 it is one of type DC4B. |
+| [Exciter with alternator and diodes](../lib/ElectricalBlocks/BLOCKS.md#exciter-with-alternator-and-diodes) | `library.ac_exciter` | An alternator feeds the field through diodes, often without brushes. Its field current is the damping feedback. In its form of 2016 it is an exciter of type AC1C, which also limits voltage and current of the exciter's field; in that of 1981 one of type AC1. |
+| [Exciter with alternator and PID regulator](../lib/ElectricalBlocks/BLOCKS.md#exciter-with-alternator-and-pid-regulator) | `library.ac_exciter_pid` | An alternator with diodes. A digital regulator with three parts drives it through a rectifier with a source of its own. An exciter of type AC8C, after the description in its source; with a constant source it is close to the older AC8B. |
+| [Exciter with alternator and regulator of its field current](../lib/ElectricalBlocks/BLOCKS.md#exciter-with-alternator-and-regulator-of-its-field-current) | `library.ac_exciter_field_current` | An alternator with diodes. The voltage regulator gives the reference for an inner regulator, which reads field current and field voltage. An exciter of type AC7C, after the description in its source. |
+| [Static exciter](../lib/ElectricalBlocks/BLOCKS.md#static-exciter) | `library.static_exciter` | A thyristor bridge feeds the field from the terminals, so its highest voltage falls with theirs. In its form of 2016 it is an exciter of type ST1C, in that of 1981 one of type ST1. |
+| [Static exciter with two regulators](../lib/ElectricalBlocks/BLOCKS.md#static-exciter-with-two-regulators) | `library.source_controlled_exciter` | A controlled rectifier behind a source made of terminal voltage and stator current. An inner regulator can hold the field voltage. In its form of 2016 it is an exciter of type ST4C, in that of 2005 one of type ST4B. |
+| [Static exciter with three paths](../lib/ElectricalBlocks/BLOCKS.md#static-exciter-with-three-paths) | `library.static_exciter_paths` | A thyristor bridge at the terminals. Voltage regulator and limiters each have two stages of lead and lag of their own, and the path of the one that acts drives the bridge. An exciter of type ST5C, after the description in its source. |
+| [Static exciter with limiter of the field current](../lib/ElectricalBlocks/BLOCKS.md#static-exciter-with-limiter-of-the-field-current) | `library.static_exciter_feedforward` | A controlled rectifier. The voltage regulator acts through an inner regulator of the field voltage and past it, and a limiter of the field current takes over at a gate. An exciter of type ST6C, after the descriptions in its sources. |
+| [Static exciter with regulator of the field current](../lib/ElectricalBlocks/BLOCKS.md#static-exciter-with-regulator-of-the-field-current) | `library.static_exciter_field_current` | A controlled rectifier. The voltage regulator gives the reference for an inner regulator of the field current. A second source can add voltage from the stator current. An exciter of type ST8C, after the descriptions in its sources. |
+
+### Stabilisers
+
+| Block | Type | |
+|---|---|---|
+| [Stabiliser with one input](../lib/ElectricalBlocks/BLOCKS.md#stabiliser-with-one-input) | `library.speed_stabiliser` | Damps the swings of a machine through its exciter: a washout, a filter against twisting of the shaft, two stages of lead and lag, and limits. Its input is speed, frequency or power, as its change or as a whole. A stabiliser of type PSS1A, after the descriptions in its sources. |
+| [Stabiliser with two inputs](../lib/ElectricalBlocks/BLOCKS.md#stabiliser-with-two-inputs) | `library.dual_stabiliser` | Finds the change of speed from speed and electrical power together. So it neither sees the twisting of the shaft nor reacts to a change of the turbine power. A stabiliser of type PSS2C, after the description in its source; with three stages and without the switch it is one of type PSS2B. |
+
+### Governors
+
+| Block | Type | |
+|---|---|---|
+| [Governor with droop](../lib/ElectricalBlocks/BLOCKS.md#governor-with-droop) | `library.steam_governor` | The simplest governor: the valve follows the speed with a droop, and a steam turbine with a reheater follows the valve. A governor of type TGOV1, after the descriptions in its sources. |
+| [Governor and steam turbine](../lib/ElectricalBlocks/BLOCKS.md#governor-and-steam-turbine) | `library.steam_turbine_governor` | A valve with limits on its speed and its way, and a steam turbine of up to four stages on one or two shafts. A governor of type IEEEG1, after the descriptions in its sources. The dead band at the valve, a loose gear, is not included. |
+| [Governor and water turbine](../lib/ElectricalBlocks/BLOCKS.md#governor-and-water-turbine) | `library.hydro_governor` | A gate with limits on its speed and its way, an additional droop for fast changes, and a water turbine for small changes. When the gate opens, the power falls at first, because the water has to gain speed. A governor of type IEEEG3, after the descriptions in its sources. The load reference is a position of the gate. |
+| [Load controller](../lib/ElectricalBlocks/BLOCKS.md#load-controller) | `library.load_controller` | Brings the electrical power back to its set value within minutes. It moves the load reference of a governor. A controller of type LCFB1, after the description in its source. |
+
+### Switches
+
+| Block | Type | |
+|---|---|---|
+| [Gates of a position](../lib/ElectricalBlocks/BLOCKS.md#gates-of-a-position) | `library.position_gates` | Turns on the gate whose number is nearest to the input. At 0, or beyond the last position, all gates are off. |
+
+### Sources
+
+| Block | Type | |
+|---|---|---|
+| [Programmed signal](../lib/ElectricalBlocks/BLOCKS.md#programmed-signal) | `library.programmed_signal` | Steps, ramps, pulses, or any line through points. A pulse with slopes needs four points and a period. Before the first point the first value holds, after the last point the last one. In front of a voltage or current source it makes a programmable source. |

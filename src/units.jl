@@ -38,12 +38,17 @@ const UNIT_TABLE = Dict{String, Tuple{String, Float64}}(
         ("irradiance", 1e3),
     "°C" => ("temperature", 1.0), "1/K" => ("temperature coefficient", 1.0),
     "W/V" => ("droop", 1.0), "kW/V" => ("droop", 1e3), "1/kWh" => ("energy price", 1.0), "1/s" =>
-        ("rate", 1.0))
+        ("rate", 1.0),
+    "Hz/s" => ("rate of frequency", 1.0), "s²" => ("time squared", 1.0),
+    "Ω/m" => ("resistance per length", 1.0), "H/m" => ("inductance per length", 1.0), "F/m" =>
+        ("capacitance per length", 1.0),
+    "S/m" => ("conductance per length", 1.0))
 
 const UNIT_ALIAS = Dict("ohm" => "Ω", "Ohm" => "Ω", "kohm" => "kΩ",
     "mohm" => "mΩ", "uF" => "µF", "μF" => "µF", "uH" => "µH",
     "μH" => "µH", "N*m" => "N·m", "Nm" => "N·m", "N.m" => "N·m", "µs" => "us",
-    "sec" => "s", "hour" => "h", "kg*m^2" => "kg·m²", "RPM" => "rpm",
+    "sec" => "s", "hour" => "h", "kg*m^2" => "kg·m²", "N*m*s/rad" => "N·m·s/rad", "V*s/rad" => "V·s/rad",
+    "V*s" => "Wb", "s^2" => "s²", "RPM" => "rpm",
     "W/m2" => "W/m²", "W/m^2" => "W/m²", "kW/m2" => "kW/m²", "degC" => "°C")
 
 normunit(u::AbstractString) = (s = strip(String(u)); get(UNIT_ALIAS, s, String(s)))

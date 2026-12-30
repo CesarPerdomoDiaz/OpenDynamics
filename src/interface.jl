@@ -6,7 +6,7 @@
 Base.@kwdef struct ParamSpec
     name::Symbol
     label::String = String(name)
-    kind::Symbol = :real          # :real :int :bool :enum :vector :matrix :string :profile :json
+    kind::Symbol = :real          # :real :int :bool :enum :vector :matrix :string :names :profile :json
     default::Any = 0.0
     unit::String = ""
     min::Float64 = -Inf
@@ -90,6 +90,7 @@ Base.@kwdef struct BlockDef
     meters::Function = b -> Meter[]
     stores::Function = b -> Pair{String, Any}[]
     kernel::Union{Nothing, Function} = nothing
+    library::Union{Nothing, Function} = nothing      # a block of ElectricalBlocks from its parameters, see library.jl
     maxstep::Function = b -> Inf
     equations::Function = b -> String[]
     validate::Function = prm -> String[]
@@ -124,11 +125,13 @@ mutable struct Inst
     ioff::Int
     clock::Int
     kernel::Int
+    unit::Int                          # number among the blocks of the electrical library
+    woff::Int                          # where it remembers which of its conditions held
 end
 function Inst(path, name, def, prm)
     (io = def.ports(prm);
         Inst(0, path, name, def, prm, io[1], io[2], Dict(), Dict(), Dict(), Dict(), Dict(),
-            0, 0, 0, 0, Dict(), 0, 0, 0, 0, 0, 0))
+            0, 0, 0, 0, Dict(), 0, 0, 0, 0, 0, 0, 0, 0))
 end
 
 # Accessors used inside block definitions. They return expressions, not values.
@@ -298,7 +301,9 @@ function convertparam(q::ParamSpec, raw, unit, basedir)
         factor = unitfactor(string(get(raw, "unit", q.unit)), q.unit)
         raw = raw["value"]
     end
-    check(v) = v < q.min ? throw(ArgumentError("must be at least $(q.min) $(q.unit)")) :
+    check(v) = v < q.min ?
+               throw(ArgumentError(q.min == floatmin() ? "must be above 0" :
+                                   "must be at least $(q.min) $(q.unit)")) :
                v > q.max ? throw(ArgumentError("must be at most $(q.max) $(q.unit)")) : v
     if q.kind === :real
         return check(tofloat(raw) * factor)
@@ -331,6 +336,10 @@ function convertparam(q::ParamSpec, raw, unit, basedir)
         return resolveprofile(raw, q.unit, basedir)
     elseif q.kind === :string
         return string(raw)
+    elseif q.kind === :names
+        raw isa AbstractVector && all(e -> e isa AbstractString, raw) ||
+            throw(ArgumentError("expected a list of names"))
+        return String[e for e in raw]
     else
         return raw
     end

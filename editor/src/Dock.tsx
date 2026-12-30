@@ -383,6 +383,13 @@ function Details() {
     ],
   ]
   if (m.discarded) rows.push(['Left out at this level', m.discarded.join('; ')])
+  if (m.switchings && Object.keys(m.switchings).length)
+    rows.push([
+      'Switchings, counted',
+      Object.entries(m.switchings as Record<string, number>)
+        .map(([k, n]) => `${blockAt(doc, k)?.name ?? k}: ${n.toLocaleString('en')}`)
+        .join('; '),
+    ])
   return (
     <div className="details">
       <table className="mini-table">

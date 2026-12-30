@@ -138,6 +138,7 @@ function describeblock(type)
             "unit" =>
                 startswith(q.unit, "~") ? "same as the other ports marked with it" : q.unit,
             "kind" => q.kind === :signal ? "" : String(q.kind),
+            "values" => q.width > 1 ? q.width : nothing,
             "optional" => q.optional,
             "internal" => q.probe,
             "doc" => q.doc))
@@ -166,7 +167,8 @@ function describeblock(type)
             for q in first(
                 [q
                  for q in dd.params
-                 if q.kind in (:real, :vector, :string, :enum)], 2))))
+                 if q.kind in (:real, :vector, :string, :enum) &&
+                    !occursin('\n', string(q.default))], 2))))
 end
 function findblocks(s, a)
     haskey(a, "type") && return describeblock(string(a["type"]))

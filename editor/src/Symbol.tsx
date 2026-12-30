@@ -1,14 +1,10 @@
-// Drawings inside blocks. All original line art on a 24-unit field, stroked with the current ink.
+// What is drawn inside a block.
 import type { ReactNode } from 'react'
 import type { Block, BlockType, Json } from './types'
 import { formatNumber, matrixText } from './doc'
+import { beads, big, Frac, line, machine, round, spokes } from './drawing'
+import { librarySymbols } from './librarySymbols'
 
-const line = (d: string, extra?: ReactNode) => (
-  <svg viewBox="0 0 24 24" className="sym" aria-hidden="true">
-    <path d={d} />
-    {extra}
-  </svg>
-)
 const axes = <path d="M4 3v17h17" className="faint" />
 const art: Record<string, ReactNode> = {
   step: line('M4 17h8V7h9', axes),
@@ -52,41 +48,6 @@ const art: Record<string, ReactNode> = {
 }
 
 // ---- machines, three-phase parts, shafts and vehicles, on a 48-unit field
-const big = (d: string, extra?: ReactNode) => (
-  <svg viewBox="0 0 48 48" className="sym big" aria-hidden="true">
-    <path d={d} />
-    {extra}
-  </svg>
-)
-const round = (x: number, y: number, r: number) =>
-  `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`
-const spokes = (n: number, r0: number, r1: number, turn = 0) =>
-  Array.from({ length: n }, (_, k) => {
-    const a = (2 * Math.PI * k) / n + turn,
-      c = Math.cos(a),
-      s = Math.sin(a),
-      f = (v: number) => (24 + v).toFixed(2)
-    return `M${f(r0 * c)} ${f(r0 * s)}L${f(r1 * c)} ${f(r1 * s)}`
-  }).join('')
-const beads = (n: number, r: number, q: number) => (
-  <g className="solid">
-    {Array.from({ length: n }, (_, k) => {
-      const a = (2 * Math.PI * k) / n
-      return (
-        <circle key={k} cx={(24 + r * Math.cos(a)).toFixed(2)} cy={(24 + r * Math.sin(a)).toFixed(2)} r={q} />
-      )
-    })}
-  </g>
-)
-/** A stator with twelve slots around a rotor that tells the machines apart. */
-const machine = (rotor: ReactNode) =>
-  big(
-    round(24, 24, 21) + spokes(12, 15.5, 18.5),
-    <>
-      <path d={round(24, 24, 13)} className="faint" />
-      {rotor}
-    </>,
-  )
 Object.assign(art, {
   induction: machine(beads(10, 9.5, 1.5)),
   woundrotor: machine(
@@ -204,6 +165,8 @@ Object.assign(art, {
   pedals: big('M9 6l6 26h10L19 6zM12 17h9M14 25h9M31 6v30h9V6zM31 14h9M31 21h9M31 28h9M4 43h40'),
 })
 
+Object.assign(art, librarySymbols)
+
 const superscript = (n: number) => (n === 1 ? '' : <sup>{n}</sup>)
 function Poly({ v, s }: { v: number[]; s: string }) {
   const c = v.slice(v.findIndex((x) => x !== 0))
@@ -223,13 +186,6 @@ function Poly({ v, s }: { v: number[]; s: string }) {
   })
   return <>{parts.length ? parts : '0'}</>
 }
-const Frac = ({ a, b }: { a: ReactNode; b: ReactNode }) => (
-  <span className="frac">
-    <span>{a}</span>
-    <span>{b}</span>
-  </span>
-)
-
 export const paramValue = (b: Block, def: BlockType | undefined, name: string): Json => {
   const v = b.params?.[name] ?? def?.params.find((p) => p.name === name)?.default ?? ''
   return v !== null && typeof v === 'object' && !Array.isArray(v) && 'value' in v ? v.value : v

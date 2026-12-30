@@ -98,6 +98,8 @@ function Base.show(io::IO, r::RunResult)
         " signals, t = ", isempty(r.t) ? "–" : "$(r.t[1])…$(r.t[end]) s", ")")
 end
 
+const MAX_JUMPS = 20_000      # so many switchings are recorded with both sides, then only the output instants
+
 struct KernelEnv
     seed::Int
     path::String
@@ -110,7 +112,91 @@ function rundata(cm::Compiled, opts::RunOptions, events)
     ub = [zeros(sum(length(v) for v in values(cm.insts[i].src); init = 0))
           for i in cm.kernels]
     return RunData(copy(cm.p), copy(cm.z0), fill(false, length(cm.clocks)),
-        cm.idx, cm.tabs, ks, ub, zeros(8))
+        cm.idx, cm.tabs, ks, ub, zeros(8), Any[LibraryUnit(cm.insts[i]) for i in cm.units],
+        fill(false, length(ks)), nothing, Inf)
+end
+
+"""
+    firstvalues!(compiled, R, x, t)
+
+Source levels, modes and, for blocks of the electrical library, their first states. `R.due` says which sampled blocks
+have a sample at this time. Those states may depend on modes, and modes on them, so both are found again until they agree.
+"""
+function firstvalues!(cm::Compiled, R::RunData, x, t)
+    pr, none = cm.prog, zeros(1)
+    pr.src(none, x, R, t)
+    pr.act(0, x, R, t)
+    isempty(cm.units) && return nothing
+    for _ in 1:20
+        before = copy(x), copy(R.z)
+        pr.start(none, x, R, t)
+        pr.act(0, x, R, t)
+        isequal(before, (x, R.z)) && return nothing
+    end
+    fail("no-start", "The first values at t = $t s depend on each other in a circle.";
+        hint = "Give one of the blocks in that loop a start value of its own, or put a lag into the loop.")
+end
+"What holds now counts as handled."
+function rememberconditions!(cm::Compiled, R::RunData, x, t)
+    now = zeros(cm.nwatch)
+    cm.prog.con(now, x, R, t)
+    copyto!(R.z, cm.woff + 1, now, 1, cm.nwatch)
+    return nothing
+end
+"The first condition that is not as it was, or 0."
+function changedcondition(now, z, woff)
+    for i in eachindex(now)
+        (now[i] > 0.5) == (z[woff + i] > 0.5) || return i
+    end
+    return 0
+end
+"""
+    libraryevents!(compiled, R, x, t, counts, now, ticking)
+
+Events of the library blocks at one instant: one for each condition that changed, until nothing changes. At a sample
+(`ticking`) the due outputs are found again after each round, because they may depend on what an event has changed. The
+next discrete states come afterwards, from the final values. Returns whether anything happened.
+"""
+function libraryevents!(cm::Compiled, R::RunData, x, t, counts, now, ticking)
+    cm.nwatch == 0 && return false
+    pr = cm.prog
+    for round in 1:101
+        pr.con(now, x, R, t)
+        k = changedcondition(now, R.z, cm.woff)
+        k == 0 && return round > 1
+        round == 101 && throw(UnitRefusal(
+            cm.insts[cm.units[findlast(i -> cm.insts[i].woff - cm.woff < k, cm.units)]].name,
+            EB.Refusal(:events, "events at t = $t s keep triggering each other.",
+                "Add hysteresis or a delay.", Int[])))
+        pr.evt(counts, x, R, t)
+        ticking && pr.tick(now, x, R, t)
+    end
+end
+"`f(args...)`, which a library block may refuse. Its reason is then kept in `R`, and the answer is `refused`."
+function attempt(f::F, R::RunData, refused, args::Vararg{Any, N}) where {F, N}
+    try
+        return f(args...)
+    catch e
+        e isa UnitRefusal || rethrow()
+        R.refused = e
+        return refused
+    end
+end
+"Is a condition of a library block at `t`, within the last step, no longer as it was?"
+function haschanged(cm::Compiled, R::RunData, integ, xs, now, t)
+    x = t == integ.t ? integ.u : (integ(xs, t); xs)
+    cm.prog.con(now, x, R, t)
+    return changedcondition(now, R.z, cm.woff) > 0
+end
+"The first moment from `a` to `b` at which a condition of a library block has changed, or `Inf`."
+function firstchange(cm::Compiled, R::RunData, integ, xs, now, a, b)
+    haschanged(cm, R, integ, xs, now, b) || return Inf
+    while b - a > 1e-13 * max(1.0, abs(b))
+        mid = a + (b - a) / 2
+        a < mid < b || break
+        haschanged(cm, R, integ, xs, now, mid) ? (b = mid) : (a = mid)
+    end
+    return b
 end
 
 """
@@ -281,22 +367,53 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress,
     # Initial conditions: exogenous levels, then modes, then controllers sampling at the start time.
     xv = start === nothing ? copy(cm.x0) : copy(start[1])
     t = opts.t0
-    if start === nothing
-        pr.src(dummy, xv, R, t)
-        pr.act(0, xv, R, t)
-    else
-        copyto!(R.z, start[2])
-    end
+    start === nothing || copyto!(R.z, start[2])
     status, message = :success, ""
 
-    function dotick!(n, tn, xq)
+    # Blocks of the electrical library: which of their conditions hold, how often one began to, and their next edge.
+    library = !isempty(cm.units)
+    now, began, edge = zeros(cm.nwatch), zeros(length(cm.units)), zeros(1)
+    jumps = Ref(0)
+    # A library block may refuse to go on. The run then ends with its reason.
+    function refused(tn)
+        R.refused === nothing && return false
+        status, message = :failed,
+        "Stopped at t = $(round(tn; sigdigits = 8)) s. $(sprint(showerror, R.refused))"
+        return true
+    end
+    function events!(tn, xq, ticking = false)
+        happened = attempt(libraryevents!, R, true, cm, R, xq, tn, began, now, ticking)
+        refused(tn)
+        return happened
+    end
+    # Both sides of a jump, until there are so many that they would fill the memory.
+    function logjump!(tn, xq)
+        record || return nothing
+        dense > 0 || opts.limits === :all ||
+            opts.limits === :auto && jumps[] < 2MAX_JUMPS || return nothing
+        jumps[] += 1
+        jumps[] == 2MAX_JUMPS && dense == 0 && opts.limits === :auto &&
+            push!(warnings,
+                "There are more than $MAX_JUMPS switchings. From t = $(round(tn; sigdigits = 6)) s on, the record has only the output instants, so pulses between them are not shown. The calculation is not affected.")
+        return logpoint!(tn, xq)
+    end
+
+    function setdue!(n)
         anydue = false
         for c in eachindex(per)
             R.due[c] = nextick[c] == n
             anydue |= R.due[c]
         end
-        anydue || return false
+        return anydue
+    end
+    function dotick!(n, tn, xq, first = false)
+        setdue!(n) || return false
         pr.tick(dummy, xq, R, tn)
+        if library
+            first || events!(tn, xq, true)
+            pr.commit(dummy, xq, R, tn)
+            fill!(R.stepped, false)
+        end
         pr.sig(ybuf, xq, R, tn)
         for c in eachindex(per)
             R.due[c] || continue
@@ -350,7 +467,21 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress,
         return false
     end
 
-    start === nothing && dotick!(ticksof(tb, r0), t, xv)
+    if start === nothing
+        n0 = ticksof(tb, r0)
+        setdue!(n0)
+        try
+            firstvalues!(cm, R, xv, t)
+            dotick!(n0, t, xv, true)
+            if library                  # what is due at the start happens just after it
+                rememberconditions!(cm, R, xv, t)
+                libraryevents!(cm, R, xv, nextfloat(t), began, now, false)
+            end
+        catch e
+            e isa UnitRefusal || rethrow()
+            fail("refused", "At the start, $(sprint(showerror, e))")
+        end
+    end
     ng > 0 && pr.grd(gnow, xv, R, t)
     for k in 1:ng          # a stop condition already violated at the start
         g = cm.guards[k][2]
@@ -378,6 +509,37 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress,
             save_end = false, dense = false, calck = true, resume_dt_after_tstop = true,
             maxiters = typemax(Int), verbose = QUIET)
     end
+    # Guards after a jump that library blocks have made, and what these guards do to library blocks in turn.
+    function follow!(tn, xq)
+        ng == 0 && return status !== :success
+        for _ in 1:100
+            settle!(tn, xq) && return true
+            library && events!(tn, xq) || return status !== :success
+            status === :success || return true
+        end
+        status, message = :failed,
+        "Events at t = $tn s keep triggering each other. Add hysteresis."
+        return true
+    end
+    near(tn) = 2e-14 * max(1.0, abs(tn))
+    # Where the next step has to end: at the boundary `tn` or at an edge that a library block knows in advance. An edge
+    # that is closer than the solver can step takes place at once; one that close to the boundary belongs to it.
+    function nextstop!(tn)
+        for _ in 1:1000
+            R.last = Inf
+            pr.edg(edge, integ.u, R, integ.t)
+            e = edge[1]
+            e > integ.t + near(integ.t) && return e < tn - near(tn) ? e : tn
+            logjump!(integ.t, integ.u)
+            events!(e, integ.u) || return tn
+            follow!(integ.t, integ.u) && return tn
+            logjump!(integ.t, integ.u)
+            SciMLBase.derivative_discontinuity!(integ, true)
+        end
+        status, message = :failed,
+        "At t = $(integ.t) s, pulses follow each other faster than time can be counted."
+        return tn
+    end
     xs = similar(xv)
     ib, steps, nkink, lastkink = 1, 0, 0, -Inf
     lastprogress = time()
@@ -392,8 +554,17 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress,
         if integ.t < tn
             tn < opts.t1 && add_tstop!(integ, tn)
             while integ.t < tn
+                target = cm.edges ? nextstop!(tn) : tn
+                if cm.edges
+                    while SciMLBase.has_tstop(integ) && SciMLBase.first_tstop(integ) < tn
+                        SciMLBase.pop_tstop!(integ)
+                    end
+                    target < tn && add_tstop!(integ, target)
+                end
+                library && (R.last = prevfloat(target))
                 tprev = integ.t
-                step!(integ)
+                status === :success && attempt(step!, R, nothing, integ)
+                (refused(tprev) || status !== :success) && (done = true; break)
                 steps += 1
                 rc = integ.sol.retcode
                 if !(SciMLBase.successful_retcode(rc) ||
@@ -411,8 +582,8 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress,
                     break
                 end
                 # locate the first zero crossing inside the step
-                hit, thit = 0, integ.t
-                if ng > 0
+                hit, thit = 0, integ.t        # hit is the number of a guard, or -1 for a condition of a library block
+                if ng > 0 || cm.nwatch > 0
                     tl = tprev
                     for q in 1:4
                         tq = q == 4 ? integ.t : tprev + (integ.t - tprev) * q / 4
@@ -441,15 +612,22 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress,
                             end
                             (hit == 0 || b < thit) && (hit = k; thit = b)
                         end
-                        hit > 0 && break
+                        if cm.nwatch > 0
+                            tc = attempt(firstchange, R, tl, cm, R, integ,
+                                xs, now, tl, hit == 0 ? tq : thit)
+                            (hit == 0 ? tc < Inf : tc < thit) && (hit = -1; thit = tc)
+                        end
+                        hit != 0 && break
                         for k in 1:ng
                             gnew[k] != 0 && (gnow[k] = gnew[k])
                         end
                         tl = tq
                     end
                 end
+                refused(tprev) && (done = true; break)
+                landed = hit == 0 && target < tn && integ.t >= target        # an edge known in advance is an event too
                 # regular output instants strictly before the boundary (or the event)
-                tend = hit > 0 ? thit : integ.t
+                tend = hit != 0 ? thit : integ.t
                 if dense > 0
                     for q in 1:dense
                         tg = q == dense ? tend : tprev + (tend - tprev) * q / dense
@@ -467,7 +645,7 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress,
                 end
                 while ngrid < nb
                     tg = seconds(tb, ngrid)
-                    (tg < tend || (tg == tend && hit == 0)) || break
+                    (tg < tend || (tg == tend && hit == 0 && !landed)) || break
                     if record
                         if tg == integ.t
                             logpoint!(tg, integ.u)
@@ -478,12 +656,38 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress,
                     end
                     ngrid += ndout
                 end
-                if hit > 0
+                if landed || hit < 0
+                    if thit < integ.t
+                        SciMLBase.change_t_via_interpolation!(integ, thit)
+                        thit < tn && add_tstop!(integ, tn)
+                    end
+                    logjump!(thit, integ.u)
+                    R.last = Inf
+                    events!(thit, integ.u)
+                    if status !== :success || follow!(thit, integ.u)
+                        done = true
+                        break
+                    end
+                    logjump!(thit, integ.u)
+                    SciMLBase.derivative_discontinuity!(integ, true)
+                    if hit < 0
+                        nkink = thit - lastkink < 1e-9 * (opts.t1 - opts.t0) ? nkink + 1 : 0
+                        lastkink = thit
+                        if nkink > 200
+                            k = findmax(began)[2]
+                            status, message = :failed,
+                            "$(cm.insts[cm.units[k]].name) switches endlessly near t = $(round(thit; sigdigits=8)) s (chattering). Add hysteresis or a small time constant."
+                            done = true
+                            break
+                        end
+                    end
+                elseif hit > 0
                     if thit < integ.t
                         SciMLBase.change_t_via_interpolation!(integ, thit)
                         # the solver forgets a stop once it lands on it, the end of the run included
                         thit < tn && add_tstop!(integ, tn)
                     end
+                    R.last = Inf
                     g = cm.guards[hit][2]
                     acts = !isempty(g.actions) || g.kind === :stop
                     acts && limits && logpoint!(thit, integ.u)
@@ -496,7 +700,7 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress,
                         (k == hit || !crossed(gnow[k], gnew[k], cm.guards[k][2].dir)) &&
                             (gnow[k] = passed(gnow[k], gnew[k], k == hit))
                     end
-                    if acts && settle!(thit, integ.u)
+                    if (acts || library) && follow!(thit, integ.u)
                         done = true
                         break
                     end
@@ -528,6 +732,7 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress,
         isbreak = ib <= length(nbrk) && nbrk[ib] == nb
         istick = any(==(nb), nextick)
         (isbreak || istick) && limits && dense == 0 && logpoint!(tn, integ.u)
+        R.last = Inf
         if isbreak
             pr.src(dummy, integ.u, R, tn)
             ib += 1
@@ -536,7 +741,8 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress,
             end
         end
         ticked = dotick!(nb, tn, integ.u)
-        if ticked && settle!(tn, integ.u)
+        jumped = library && !ticked && events!(tn, integ.u)
+        if status !== :success || (ticked || jumped) && follow!(tn, integ.u)
             break
         end
         ongrid = ngrid == nb
@@ -548,7 +754,7 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress,
             sample!(tn, integ.u)
         end
         nb == n1 && break
-        (isbreak || ticked) && SciMLBase.derivative_discontinuity!(integ, true)
+        (isbreak || ticked || jumped) && SciMLBase.derivative_discontinuity!(integ, true)
     end
     tend = integ.t
     state === nothing || (state[] = (copy(integ.u), copy(R.z)))
@@ -575,6 +781,8 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress,
         "solves" => solvelog(R.kernels), "assembleSeconds" => cm.timing["assemble"],
         "compileSeconds" => cm.timing["native"], "structuralCacheHit" => cm.cachehit,
         "runSeconds" => (time_ns() - wall0) / 1e9, "versions" => versions())
+    library && (meta["switchings"] = Dict{String, Any}(
+        cm.insts[i].path => Int(n) for (i, n) in zip(cm.units, began) if n > 0))
     all_ && return RunResult(status, message, tlog, dlog, cm.signals, cm.index, ticktimes,
         tickdata, tickcols, events, ledger, warnings, copy(integ.u), meta)
     place = Dict(k => i for (i, k) in enumerate(kept))

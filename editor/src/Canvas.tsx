@@ -20,7 +20,7 @@ import {
   type OnNodesChange,
 } from '@xyflow/react'
 import { allTerminals, currentRun, useStore } from './store'
-import { connectionProblem, graphAt, join, leafOf, moveBlocks, setPlace } from './doc'
+import { connectionProblem, graphAt, join, leafOf, moveBlocks, portInfo, setPlace } from './doc'
 import { pathData, routeAll, shapeOf, type Drawn, type Pt, type Shape } from './route'
 import { BlockSymbol, paramValue } from './Symbol'
 import type { Block, BlockType, End } from './types'
@@ -36,7 +36,7 @@ type Data = {
   mark?: string
 }
 type BlockNode = Node<Data, 'block'>
-type WireEdge = Edge<{ drawn: Drawn; mark?: string }, 'wire'>
+type WireEdge = Edge<{ drawn: Drawn; mark?: string; several: boolean }, 'wire'>
 const sides = { left: Position.Left, right: Position.Right, top: Position.Top, bottom: Position.Bottom }
 
 // React Flow does not draw a wire that starts at a 'target'. Pins and bus terminals have no direction.
@@ -106,7 +106,7 @@ const BlockView = memo(function BlockView({ data, selected }: NodeProps<BlockNod
                 ? { left: 0, top: 0, width: shape.w, height: shape.h }
                 : { left: s.x, top: s.y }
             }
-            title={`${s.port.label}${s.port.unit ? ` [${s.port.unit}]` : ''}${s.port.doc ? ` — ${s.port.doc}` : ''}`}
+            title={`${s.port.label}${s.port.unit ? ` [${s.port.unit}]` : ''}${s.port.width > 1 ? `, ${s.port.width} values` : ''}${s.port.doc ? ` — ${s.port.doc}` : ''}`}
             aria-label={`${block.name} ${s.port.label}`}
           />
           {kind === 'sum' && s.dir === 'in' && (
@@ -159,7 +159,7 @@ const WireView = memo(function WireView({ data, selected, id }: EdgeProps<WireEd
   const a = Math.abs(e.x - f.x) >= Math.abs(e.y - f.y) ? (e.x >= f.x ? 0 : 180) : e.y > f.y ? 90 : -90
   return (
     <g
-      className={`wire ${d.kind} ${selected ? 'selected' : ''} ${d.broken ? 'broken' : ''} ${data!.mark ? `mark-${data!.mark}` : ''}`}
+      className={`wire ${d.kind} ${data!.several ? 'several' : ''} ${selected ? 'selected' : ''} ${d.broken ? 'broken' : ''} ${data!.mark ? `mark-${data!.mark}` : ''}`}
       data-wire={id}
       data-testid={`wire-${id}`}
     >
@@ -320,10 +320,15 @@ export function Canvas() {
     const r = drawn.map((d) => {
       const w = g.wires[d.id],
         old = edgeCache.current.get(d.id),
-        mark = preview?.wires[d.id]
+        mark = preview?.wires[d.id],
+        // a signal of several values, as far as the block at one of its ends always has that many
+        several =
+          d.kind === 'signal' &&
+          [w.from, w.to].some((e) => (portInfo(term[join(path, e.block)], e.port)?.width ?? 0) > 1)
       if (
         old &&
         old.data!.mark === mark &&
+        old.data!.several === several &&
         old.selected === sel.has(d.id) &&
         old.source === w.from.block &&
         old.target === w.to.block &&
@@ -340,14 +345,14 @@ export function Canvas() {
         sourceHandle: w.from.port,
         targetHandle: w.to.port,
         selected: sel.has(d.id),
-        data: { drawn: d, mark },
+        data: { drawn: d, mark, several },
       }
       next.set(d.id, e)
       return e
     })
     edgeCache.current = next
     return r
-  }, [drawn, g, selectedWires, preview])
+  }, [drawn, g, selectedWires, preview, term, path])
 
   const onNodesChange: OnNodesChange<BlockNode> = useCallback((changes) => {
     const s = useStore.getState()

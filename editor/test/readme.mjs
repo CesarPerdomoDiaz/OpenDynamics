@@ -57,6 +57,8 @@ async function toolboxes() {
     ['control', 'control/motor-speed', 'Speed'],
     ['drives', 'vehicle/traction-motor', 'Speed of the car'],
     ['microgrid', 'microgrid/island-day', 'Power'],
+    ['pulsed-drive', 'electrical/pulsed-drive', 'Currents of the phases'],
+    ['exciter', 'electrical/exciter-and-stabiliser', 'Speed deviation'],
   ]) {
     await open(page, f)
     await page.evaluate(() => window.studio.state().run?.())

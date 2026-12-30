@@ -25,20 +25,32 @@ function operatingpoint(cm::Compiled, at)
     nx = length(cm.x0) - length(cm.meters)
     t = at isa Real ? Float64(at) : runoptions(cm.model.experiment).t0
     xv = copy(cm.x0)
+    fill!(R.due, true)
     if at isa Real && at > runoptions(cm.model.experiment).t0
-        r = simulate(cm, merge(cm.model.experiment, Dict{String, Any}("tStop" => t)); record = false)
+        ending = Ref{Any}(nothing)
+        r = simulate(cm, merge(cm.model.experiment, Dict{String, Any}("tStop" => t));
+            record = false, state = ending)
         r.status === :success ||
             fail("operating-point", "The run to t = $t s did not finish: $(r.message)")
         xv = r.xend
+        copylibrary!(cm, R, ending[][2])
+        cm.prog.src(zeros(1), xv, R, t)
+        cm.prog.act(0, xv, R, t)
+        cm.prog.tick(zeros(1), xv, R, t)
+    else
+        firstvalues!(cm, R, xv, t)
+        cm.prog.tick(zeros(1), xv, R, t)
+        rememberconditions!(cm, R, xv, t)
+        settlelibrary!(cm, R, xv, nextfloat(t))
     end
-    cm.prog.src(zeros(1), xv, R, t)
-    cm.prog.act(0, xv, R, t)
-    fill!(R.due, true)
-    cm.prog.tick(zeros(1), xv, R, t)
     if at === :steady
         # Sources are taken at the end of the run so that a step has already happened.
         t = runoptions(cm.model.experiment).t1
         cm.prog.src(zeros(1), xv, R, t)
+        settlelibrary!(cm, R, xv, t)
+        rounds = 0
+        @label again
+        rounds += 1
         f!(dx, z) = (cm.prog.rhs(dx, z, R, t); dx)
         dx = similar(xv)
         for _ in 1:60
@@ -60,8 +72,71 @@ function operatingpoint(cm::Compiled, at)
             end
             λ <= 1e-4 && break
         end
+        # a library block may have reached a limit on the way, and then the equilibrium is another one
+        rounds < 20 && settlelibrary!(cm, R, xv, t) && @goto again
     end
     return xv, R, t
+end
+
+"Take over what library blocks remember from the state vector of a run."
+function copylibrary!(cm::Compiled, R::RunData, z)
+    for i in cm.units
+        b = cm.insts[i]
+        for k in (b.doff + 1):(b.doff + b.nd)
+            R.z[k] = z[k]
+        end
+    end
+    copyto!(R.z, cm.woff + 1, z, cm.woff + 1, cm.nwatch)
+    return nothing
+end
+"Events of library blocks that are due in this state. Returns whether there were any."
+function settlelibrary!(cm::Compiled, R::RunData, x, t)
+    return libraryevents!(cm, R, x, t, zeros(length(cm.units)), zeros(cm.nwatch), false)
+end
+
+"""
+    unsmooth(compiled, R, x, t) -> pulsing, idle
+
+Library blocks that a linear model cannot describe in this state: those that change at times of their own, such as a
+modulator, and those whose outputs follow no small change, because they are at a limit or only switch.
+"""
+function unsmooth(cm::Compiled, R::RunData, x, t)
+    pulsing, idle = String[], String[]
+    cm.nwatch == 0 && return pulsing, idle
+    cm.prog.con(zeros(cm.nwatch), x, R, t)       # also hands every such block its inputs
+    for i in cm.units
+        b, w = cm.insts[i], R.units[cm.insts[i].unit]
+        (isempty(w.on) || isempty(b.ins)) && continue
+        xv, zv = x[(b.xoff + 1):(b.xoff + b.nx)], R.z[(b.doff + 1):(b.doff + b.nd)]
+        if knowsedges(w.block) && EB.next_edge(w.block, xv, zv, w.u, t) < Inf
+            push!(pulsing, b.name)
+        elseif !follows(w, xv, zv, t)
+            push!(idle, b.name)
+        end
+    end
+    return pulsing, idle
+end
+"Does an output follow a small change of a state or of an input that acts at once?"
+function follows(w::LibraryUnit, x, z, t)
+    out(x, u) = (y = map(similar, w.y); EB.outputs!(y, w.block, x, z, u, t); y)
+    at_rest = out(x, w.u)
+    for k in eachindex(x), side in (1, -1)
+
+        v = copy(x)
+        v[k] += side * 1e-6 * max(1, abs(v[k]))
+        isequal(out(v, w.u), at_rest) || return true
+    end
+    direct = EB.feedthrough(w.block)
+    for k in eachindex(w.u), e in eachindex(w.u[k]), side in (1, -1)
+        direct[k] || continue
+        u = deepcopy(w.u)
+        u[k][e] += side * 1e-6 * max(1, abs(u[k][e]))
+        isequal(out(x, u), at_rest) || return true
+    end
+    return false
+end
+function pulsetext(names)
+    return "$(join(names, " and ")) $(length(names) == 1 ? "changes" : "change") at times of $(length(names) == 1 ? "its" : "their") own, as pulses or once in a period"
 end
 
 # Central differences with a step scaled to each state: exact up to rounding for linear models.
@@ -95,17 +170,24 @@ function linearize(m::Model, input::AbstractString, output::AbstractString;
     isempty(base.clocks) || fail("not-smooth",
         "This diagram contains sampled blocks, so it has no single continuous linear model.";
         hint = "Linearise the continuous plant alone, or replace the sampled controller by its continuous counterpart.")
-    xop, _, _ = Base.invokelatest(operatingpoint, base, at)
+    xop, Rop, top = Base.invokelatest(operatingpoint, base, at)
+    pulsing, idle = Base.invokelatest(unsmooth, base, Rop, xop, top)
+    isempty(pulsing) ||
+        fail("not-smooth", "$(pulsetext(pulsing)), so this diagram has no linear model.";
+            hint = "Linearise the plant and the controller without the modulator, with averaged voltages.")
+    append!(warnings,
+        ["$q is at a limit or only switches: its output does not follow small changes at this operating point."
+         for q in idle])
     for q in (input, output)
         haskey(base.index, q) ||
             fail("unknown-signal", "There is no signal \"$q\"."; hint = didyoumean(q, keys(base.index)))
     end
     cm = compile(m; inject = [base.signals[base.index[input]].name], cut = openloop)
     return Base.invokelatest(
-        linearize_at, base, cm, xop, input, output, at, openloop, warnings)
+        linearize_at, base, cm, xop, Rop.z, input, output, at, openloop, warnings)
 end
 
-function linearize_at(base, cm, xop, input, output, at, openloop, warnings)
+function linearize_at(base, cm, xop, zop, input, output, at, openloop, warnings)
     nx = length(cm.x0) - length(cm.meters)
     nx = max(nx, 0)
     _, R0, t = operatingpoint(base, at isa Real ? at : :initial)
@@ -113,6 +195,8 @@ function linearize_at(base, cm, xop, input, output, at, openloop, warnings)
     R = rundata(cm, runoptions(cm.model.experiment), EventRecord[])
     cm.prog.src(zeros(1), xop, R, t)
     cm.prog.act(0, xop, R, t)
+    copylibrary!(cm, R, zop)
+    copylibrary!(base, R0, zop)
     base.prog.src(zeros(1), xop, R0, t)
     yb = zeros(length(base.signals) + length(base.stores))
     base.prog.sig(yb, xop, R0, t)

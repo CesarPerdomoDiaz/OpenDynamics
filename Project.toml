@@ -4,6 +4,7 @@ version = "0.2.0"
 license = "MIT"
 
 [deps]
+ElectricalBlocks = "35bdc1e1-2452-4ba0-8c73-77ad4a861772"
 Sockets = "6462fe0b-24de-5631-8697-dd941f90decc"
 Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
 OrdinaryDiffEqLowOrderRK = "1344f307-1e59-4825-a18e-ace9aa3fa4c6"
@@ -19,6 +20,9 @@ SciMLLogging = "a6db7da4-7206-11f0-1eab-35f2a5dbe1d1"
 DiffEqBase = "2b5f629d-d688-5b77-993f-72d75c75574e"
 SHA = "ea8e919c-243c-51af-8825-aaa63cd721ce"
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+
+[sources]
+ElectricalBlocks = {path = "lib/ElectricalBlocks"}
 
 [weakdeps]
 JuMP = "4076af6c-e467-56ae-b986-b466b2749572"
