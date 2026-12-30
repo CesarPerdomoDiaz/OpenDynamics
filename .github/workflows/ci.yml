@@ -47,6 +47,7 @@ jobs:
         with: { version: '1.10' }
       - uses: julia-actions/cache@v2
       - run: julia --project=test/reference/powersystems -e 'using Pkg; Pkg.instantiate()' && julia --project=test/reference/powersystems test/reference/powersystems/runtests.jl
+      - run: echo MANIFEST && base64 -w 0 test/reference/powersystems/Manifest.toml && echo
   editor:
     runs-on: ubuntu-latest
     timeout-minutes: 45

@@ -6,7 +6,7 @@ All quantities are in per unit on the rating of the machine, times are in second
 module Grids
 
 include("../names.jl")
-using LinearAlgebra: diagm, issuccess, lu
+using LinearAlgebra: ColumnNorm, diagm, issuccess, lu, qr
 include("pieces.jl")
 include("elements.jl")
 include("exciters.jl")

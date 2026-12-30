@@ -112,6 +112,37 @@ How machines use this is worked out in [Machines in circuits](006-machines-in-ci
 
 Machines and converters have both forms: terminals for circuits, and a signal form with voltages as inputs and currents, torque and speed as outputs.
 
+## Grids
+
+Studies of power stations and grids use phasors in per unit instead of circuits. One block, `GridNetwork`, holds all lines, transformers and loads, and each machine is a block of its own. A machine gives the network a port `rotor`, which depends on its states only, and gets a port `stator` back with its voltage and current. So there is no loop between them. `GridMachineMeter` finds from both what exciters read.
+
+A load flow gives the operating point, and the blocks then start at rest. These functions stay in `ElectricalBlocks.Grids`, because their names are too general to be exported.
+
+```julia
+using ElectricalBlocks
+using ElectricalBlocks: Grids
+
+flow = Grids.load_flow(; buses = 3,
+    #        from to  r     x     charging ratio shift
+    lines = [1    2   0.01  0.1   0.02     1     0
+             2    3   0.01  0.1   0.02     1     0],
+    generators = [1 0.0 1.02      # bus, active power, voltage; the first one takes what is missing
+                  3 0.6 1.01],
+    loads = [2 1.0 0.3])          # bus, active and reactive power
+
+machine = RoundRotorMachine(; Grids.terminal(flow, 2)...)      # generator 2, at bus 3
+point = Grids.operating_point(machine)
+exciter = Grids.at_rest(StaticExciter, point; gain = 150.0)
+governor = Grids.at_rest(SteamGovernor, point)
+
+# Generator 1 is a stiff bus. A short circuit of one phase at bus 2 lasts from 1.0 s to 1.1 s.
+network = GridNetwork(flow, [nothing, machine];
+    bus_faults = [2 1.0 1.1 0 0], bus_fault_kinds = ["one phase to ground"],
+    zero_lines = [0.03 0.3 0.01; 0.03 0.3 0.01], sequence_machines = [0 0.2 0 0.1])
+```
+
+`load_flow` refuses a load flow without a solution and names the bus where most power is missing. `terminal(flow, k; rating)` says what generator `k` gives, on the rating of its machine. `operating_point` returns field voltage, power and terminal values, and `at_rest` hands on those that a type of block has as settings.
+
 ## Settings and names
 
 - Every block lists its settings with name, kind, default, unit, help, and smallest and largest value. It can be built from their values, `PulseWidthModulator(frequency = 20e3)`, and gives them back. A wrong name or value is refused with a sentence that says what is allowed. Editors and file formats need nothing else.
