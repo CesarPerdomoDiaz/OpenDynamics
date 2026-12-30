@@ -130,20 +130,27 @@ end
 
 """
 The network of a circuit, and where its sources (first list) and gates (second list) find their
-values: the number of the input of the circuit, and the place in the array of that input.
+values: the number of the input of the circuit, and the place in the array of that input. The
+number −1 stands for the outputs of all behaviours, one after the other. The last list says for
+each block how many parts, inputs and outputs of behaviours come before its own.
 """
 function network(c::Circuit)
     isempty(c.names) && fault("The circuit is empty.")
     node, n = nodes(c)
     list, sources, gates, ports = Part[], Tuple{Int, Int}[], Tuple{Int, Int}[], 0
+    outs, before = 0, NTuple{3, Int}[]
     coupled, constant = Pair{Tuple{String, String}, Float64}[], Int[]
     for (name, b) in zip(c.names, c.blocks)
         ends, own, inside = terminals(b), parts(b), n
         spot(k) = k <= length(ends) ? node["$name.$(ends[k])"] : inside + k - length(ends)
         called(p) = isempty(p.name) ? name : "$name.$(p.name)"
         # the values that the block needs, counted element by element
-        values = [(ports + i, e) for (i, p) in enumerate(inports(b))
-                  for e in 1:prod(p.size)]
+        push!(before, (length(list), ports, outs))
+        w = behaviour(b)
+        driven = w === nothing ? 0 : sum(p -> prod(p.size), outports(w); init = 0)
+        values = [[(ports + i, e) for (i, p) in enumerate(outside(b))
+                   for e in 1:prod(p.size)];
+                  [(-1, outs + e) for e in 1:driven]]
         for p in own
             k = 0
             if p.kind in (:V, :I)
@@ -163,9 +170,10 @@ function network(c::Circuit)
             push!(coupled, (called(own[i]), called(own[j])) => M)
         end
         n += max(0, maximum(p -> max(p.a, p.b, p.c, p.d), own; init = 0) - length(ends))
-        ports += length(inports(b))
+        ports += length(outside(b))
+        outs += driven
     end
-    return Network(list; coupled, steady = constant), sources, gates
+    return Network(list; coupled, steady = constant), sources, gates, before
 end
 
 """
@@ -174,9 +182,12 @@ The input "gate" of the block "valve" is called "valve_gate".
 """
 function inports(c::Circuit)
     return [Port("$(name)_$(p.name)", p.size, p.unit, p.help)
-            for (name, b) in zip(c.names, c.blocks) for p in inports(b)]
+            for (name, b) in zip(c.names, c.blocks) for p in outside(b)]
 end
 "Everything that can be measured in a circuit, such as \"load.voltage\"."
 function measures(c::Circuit)
-    return ["$name.$m" for (name, b) in zip(c.names, c.blocks) for (m, _) in measures(b)]
+    return ["$name.$m" for (name, b) in zip(c.names, c.blocks)
+            for m in [first.(measures(b)); told(b)]]
 end
+"The names of the outputs of its behaviour."
+told(b) = (w = behaviour(b); w === nothing ? String[] : [p.name for p in outports(w)])

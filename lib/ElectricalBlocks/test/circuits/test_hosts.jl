@@ -271,9 +271,12 @@ end
         c = threelevel(; r, capacitors)
         at(name, i) = 2findfirst(p -> p.name == name, c.parts) - (i == :v)
         rows = [at("L0", :i), at("R1", :v), at("G2", :i), at("Rstar", :v), at("L0", :v)]
-        table = immediate(c; rows, effort = 300)       # if anything stayed in doubt, it would be true
+        table = immediate(c; rows)                     # if anything stayed in doubt, it would be true
         @test nvalves(c) == 30 && !any(table[rows[1:4], :])
         # The voltage of a coil follows from the leg and the grid of its own phase only.
         @test table[at("L0", :v), :] == [!capacitors, !capacitors, true, false, false]
+        # With less effort more stays in doubt, but nothing is missed.
+        coarse = immediate(c; rows, effort = 1)
+        @test !any(table[rows, :] .& .!coarse[rows, :])
     end
 end

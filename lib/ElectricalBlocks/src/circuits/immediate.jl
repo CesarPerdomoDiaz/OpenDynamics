@@ -12,11 +12,11 @@ function generic(c::Network)
         i, j = at[one], at[two]
         (one, two) => M * sqrt(value(i) * value(j) / (c.parts[i].val * c.parts[j].val))
     end
-    return Network(parts; coupled, steady = findall(c.steady))
+    return unchecked(parts; coupled, steady = findall(c.steady))
 end
 
 """
-    immediate(circuit; rows, effort = 2000)
+    immediate(circuit; rows, effort = 1e10)
 
 A table of true and false: does the voltage (row 2k−1) or current (row 2k) of part k depend at
 once on input j, in any position of the valves? It is read from the structure of the circuit and
@@ -24,31 +24,39 @@ holds for any values of its parts. Everything else reaches an output only throug
 event; gates always do. With `rows`, only these are asked for, and the others stay false.
 
 No entry is missing, and none is needless. The positions are not all looked at, because there can
-be too many: valves are decided one after the other, and what cannot depend whatever the rest
-does is left out. Should that take more than `effort` calculations, entries still in doubt
-count as true.
+be too many: valves are decided one after the other, those first that matter most, and what
+cannot depend whatever the rest does is left out. `effort` limits the work, counted roughly in
+additions and multiplications; the default ends after some seconds however large the circuit is.
+Entries that are still in doubt then count as true.
 """
-function immediate(c::Network; rows = 1:(2length(c.parts)), effort = 2000)
+function immediate(c::Network; rows = 1:(2length(c.parts)), effort = 1e10)
     g = generic(c)
     found = falses(2length(c.parts), c.inputs)
     (isempty(rows) || c.inputs == 0) && return found
-    asked = falses(size(found))
-    asked[collect(rows), :] .= true
     # Valves in parallel, such as a switch and its diode, count as one if all or none of them
     # are ideal.
     ends = [(minmax(p.a, p.b), p.val == 0) for p in c.parts[c.valves]]
     places = unique(ends)
     of = Int[findfirst(==(q), places) for q in ends]
     n = length(places)
-    function look!(closed)
-        q = Position(g, Bool[closed[k] for k in of])
-        isempty(q.conflict) && isempty(q.moving) || return
-        for j in 1:(c.inputs), i in axes(found, 1)
+    search = Search(g, of, Dict{Any, Any}(), 0.0, effort)
+    # what cannot depend in any position
+    doubt = falses(size(found))
+    for i in unique(rows), j in 1:(c.inputs)
 
-            asked[i, j] && (found[i, j] |= abs(q.D[i, j]) > STRUCTURE)
-        end
+        answer = possible(search, zeros(Int8, n), i, j)
+        doubt[i, j] = answer !== false
     end
     # Most of what is true shows up in a few positions.
+    function look!(closed)
+        any(doubt) && search.work < effort / 3 || return
+        q = Position(g, Bool[closed[k] for k in of])
+        search.work += cost(q)
+        isempty(q.conflict) && isempty(q.moving) || return
+        for I in findall(doubt)
+            abs(q.D[I]) > STRUCTURE && (found[I] = true; doubt[I] = false)
+        end
+    end
     look!(falses(n))
     for k in 1:n
         look!(1:n .== k)
@@ -62,11 +70,8 @@ function immediate(c::Network; rows = 1:(2length(c.parts)), effort = 2000)
         look!([all(_ -> coin(), 1:mod1(round, 3)) for _ in 1:n])
     end
     # The rest is found or refuted by deciding the valves one after the other.
-    search = Search(g, of, Dict{Any, Any}(), 0, effort)
-    for j in 1:(c.inputs), i in axes(found, 1)
-
-        asked[i, j] && !found[i, j] || continue
-        found[i, j] = depends!(search, zeros(Int8, n), i, j)
+    for I in findall(doubt)
+        found[I] = depends!(search, zeros(Int8, n), I[1], I[2])
     end
     return found
 end
@@ -75,13 +80,22 @@ mutable struct Search
     const network::Network
     const of::Vector{Int}            # the place of each valve
     const kept::Dict{Any, Any}       # what was calculated for a state of the places
-    steps::Int
-    const effort::Int
+    work::Float64
+    const effort::Float64
 end
+"Roughly the work for the equations of one position."
+cost(q::Position) = 60.0 * (size(q.C, 1) / 2 + size(q.A, 1))^3
 
 # Can row i depend on input j while the places have the `state` 1 (open), 2 (closed) or 0
 # (not decided)?
 function depends!(s::Search, state, i, j)
+    answer = possible(s, state, i, j)
+    return answer isa Bool ? answer : anyway!(s, state, i, j, answer)
+end
+# The same from one calculation: `false` or `true` if that is certain, else the number of the
+# place that matters most and should be decided next, or 0 if none matters. If the effort is
+# spent, the answer is true.
+function possible(s::Search, state, i, j)
     c, k = s.network, cld(i, 2)
     p = c.parts[k]
     # known without any calculation
@@ -91,23 +105,25 @@ function depends!(s::Search, state, i, j)
     own = v === nothing ? 0 : state[s.of[v]]
     iseven(i) && own == 1 && return false
     isodd(i) && own == 2 && p.val == 0 && return false
-    s.steps > s.effort && return true                # in doubt
     # Potentials: a coil that can end up without a path passes them on. Currents: it does not,
     # because its own is a state. Where parts without resistance form a loop, they share what
     # flows through it.
     potential = isodd(i) && !(p.kind === :R || own == 2)
     sharing = iseven(i) && (p.kind in (:C, :V, :T) || isvalve(p) && p.val == 0)
-    b = get!(s.kept, (copy(state), potential, sharing)) do
-        s.steps += 1
+    key = (copy(state), potential, sharing)
+    s.work > s.effort && !haskey(s.kept, key) && return true
+    b = get!(s.kept, key) do
+        n = c.nodes + count(p -> p.kind in (:C, :V, :T), c.parts)
+        s.work += 2.0n^3 + 100.0n * length(c.parts)
         bound(c, state[s.of], potential, sharing)
     end
     b === nothing && return false                    # no such position is ever taken
     w = iseven(i) && haskey(b.row, k) ? [Float64(q == b.row[k]) for q in 1:(b.n)] :
         vec(drop(p, b.n))
+    s.work += 4.0b.n^2 + 10.0b.n * length(c.valves)
     y, back = b.F \ b.R[:, j], b.F' \ w
-    all(isfinite, y) && all(isfinite, back) || return anyway!(s, state, i, j, 0)
+    all(isfinite, y) && all(isfinite, back) || return 0
     abs(dot(w, y)) > STRUCTURE || return false
-    # The valve that matters most for this entry is decided next.
     best, place = STRUCTURE, 0
     for (m, q) in enumerate(c.valves)
         state[s.of[m]] == 0 || continue
@@ -115,14 +131,15 @@ function depends!(s::Search, state, i, j)
         weight = abs(dot(d, y) * dot(d, back))
         weight > best && ((best, place) = (weight, s.of[m]))
     end
-    return anyway!(s, state, i, j, place)
+    return place
 end
 function anyway!(s, state, i, j, place)
+    s.work > s.effort && return true                 # in doubt
     if place == 0                                    # none matters: any position will do
-        s.steps += 2
         for rest in (1, 2)
             closed = Bool[(q == 0 ? rest : q) == 2 for q in state]
             q = Position(s.network, closed[s.of])
+            s.work += cost(q)
             isempty(q.conflict) && isempty(q.moving) || continue
             abs(q.D[i, j]) > STRUCTURE && return true
         end

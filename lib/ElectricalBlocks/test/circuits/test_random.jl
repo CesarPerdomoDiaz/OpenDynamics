@@ -56,3 +56,14 @@ end
     record("E17", "703 circuits that end differently without the slope", other, 0)
     record("E17", "  largest difference of a state, of full scale", worst, 1e-6)
 end
+
+@testset "any parts between any nodes" begin
+    q = everyposition(1:2000)
+    println("      ", join(
+        ["$n $k"
+         for (k, n) in sort!(collect(q.seen); by = last, rev = true)], ", "))
+    foreach(f -> println("      ! ", f), first(q.failures, 10))
+    record("E30", "2,000 networks of any parts, neither calculated nor refused", length(q.failures), 0)
+    record("E30", "  Kirchhoff's laws and the laws of the parts, every position", q.laws, 1e-9)
+    @test q.seen["made"] > 500
+end

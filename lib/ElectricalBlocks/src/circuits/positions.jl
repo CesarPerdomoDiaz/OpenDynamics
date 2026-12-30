@@ -69,6 +69,15 @@ struct Network
     outlooks::Vector{Store{Outlook}}      # one for each of the INSTANTS
 end
 function Network(parts::Vector{Part}; coupled = [], steady = Int[])
+    c = unchecked(parts; coupled, steady)
+    # With a resistor for every valve only those contradictions are left that no position ends.
+    fixed = [isvalve(p) ? resistor(p.name, p.a, p.b, 1.0) : p for p in parts]
+    q = Position(any(isvalve, parts) ? unchecked(fixed; coupled, steady) : c, Bool[])
+    isempty(q.conflict) || throw(conflict(c, q; always = true))
+    isempty(q.moving) || throw(moving(c, q; always = true))
+    return c
+end
+function unchecked(parts; coupled = [], steady = Int[])
     checkvalues(parts)
     n = maximum(max(p.a, p.b, p.c, p.d) for p in parts)
     checkreference(parts, n)
@@ -157,33 +166,50 @@ end
 
 # Solve M y = r where M leaves something open. First the extra equations T y = s decide, then the
 # limit e → 0 of equal small leakages e in all open valves and equal small resistances e in the
-# ideal closed ones. The solution is Y1/e + Y0; Y1 is not zero where a value is infinite.
+# ideal closed ones. What is still open after that, such as the shares of two ideal transformers
+# in parallel, follows from the same limit with much smaller leakages and resistances in all other
+# parts. The solution is Y1/e + Y0; Y1 is not zero where a value is infinite.
 function solveopen(c, q, T, r, s)
     V, k = q.free, size(q.free, 2)
     k == 0 && return zero(r), q.M \ r
     K = size(T, 1) == 0 ? V :
         V * nullspace(T * V; atol = STRUCTURE * max(1.0, maximum(abs, T)))
-    L = zeros(q.n, q.n)
-    for j in c.valves
-        p = c.parts[j]
-        if haskey(q.row, j)
-            p.val == 0 && (L[q.row[j], q.row[j]] = -1.0)
-        else
-            w = drop(p, q.n)
-            L .+= w' * w
-        end
-    end
     Y1, S = zero(r), T
     if size(K, 2) > 0
-        H = K' * L * K
-        g = K' * r
-        g[abs.(g) .< STRUCTURE] .= 0.0
-        Y1 = K * (H \ g)
-        r, S = r - L * Y1, [T; K' * L]
-        s = [s; zeros(size(K, 2), size(r, 2))]
+        L, others = leakage(c, q)
+        decided, rest = divide(K, L)
+        for (B, G) in ((divide(rest, others)[1], others), (decided, L))
+            size(B, 2) == 0 && continue
+            g = B' * r
+            g[abs.(g) .< STRUCTURE] .= 0.0
+            Y = B * ((B' * G * B) \ g)
+            Y1 += Y
+            r = r - G * Y
+            S = [S; B' * G]
+        end
+        s = [s; zeros(size(S, 1) - size(s, 1), size(r, 2))]
     end
-    scale = Float64[maximum(abs, S[i, :]) for i in axes(S, 1)]
-    return Y1, ([q.M V; S ./ scale zeros(k, k)] \ [r; s ./ scale])[1:(q.n), :]
+    scale = Float64[max(maximum(abs, S[i, :]), floatmin()) for i in axes(S, 1)]
+    return Y1, ([q.M V; S ./ scale zeros(size(S, 1), k)] \ [r; s ./ scale])[1:(q.n), :]
+end
+"The directions in K that the leakages G decide, and the others. Those get no equation at all."
+function divide(K, G)
+    size(K, 2) == 0 && return K, K
+    F = eigen(Symmetric(K' * G * K))
+    some = abs.(F.values) .> STRUCTURE
+    return K * F.vectors[:, some], K * F.vectors[:, .!some]
+end
+"The leakages and resistances of the valves without resistance, and those of all other parts."
+function leakage(c, q)
+    L, others = zeros(q.n, q.n), zeros(q.n, q.n)
+    for (k, p) in enumerate(c.parts)
+        G = isvalve(p) ? L : others
+        haskey(q.row, k) && !(isvalve(p) && p.val > 0) && (G[q.row[k], q.row[k]] -= 1.0)
+        haskey(q.row, k) && p.kind !== :T && continue
+        w = drop(p, q.n)
+        G .+= w' * w
+    end
+    return L, others
 end
 
 function outlook(c::Network, closed, h)

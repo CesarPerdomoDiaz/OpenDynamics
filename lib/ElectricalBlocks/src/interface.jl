@@ -97,4 +97,24 @@ not the terminals of the block.
 """
 measures(::TerminalBlock) = ["voltage" => (1, :v), "current" => (1, :i)]
 
+"""
+What the block does beyond its parts: `nothing`, or a continuous [`SignalBlock`](@ref) with states
+and events of its own, such as the charge of a battery or the heat in a fuse.
+
+An input of the behaviour with the name of something that the block measures reads that value.
+Any other is an input of the block from outside, whether [`inports`](@ref) lists it or not.
+`parts` counts the inputs from outside first, then the outputs of the behaviour, element by
+element, so a source or a gate can be driven by either. The outputs of the behaviour can also be
+measured like the rest. `start!` of a behaviour may use the time, but no input.
+"""
+behaviour(::TerminalBlock) = nothing
+
+"All inputs of the block from outside: its own, then those that only its behaviour asks for."
+function outside(b::TerminalBlock)
+    own, w = inports(b), behaviour(b)
+    w === nothing && return own
+    known = [[p.name for p in own]; first.(measures(b))]
+    return [own; filter(p -> !(p.name in known), inports(w))]
+end
+
 const Block = Union{SignalBlock, TerminalBlock}

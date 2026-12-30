@@ -111,6 +111,29 @@ function check(b::SignalBlock; inputs = nothing, t = 0.0)
     end
     return true
 end
+"The signal block inside a block with terminals: it is tested alone, then what it is joined to."
+function checkbehaviour(b, fail)
+    names = [first.(measures(b)); told(b)]
+    allunique(names) ||
+        fail("two measured values or outputs of its behaviour have the same name")
+    w = behaviour(b)
+    w === nothing && return
+    all(p -> !(p.name in names), inports(b)) ||
+        fail("an input has the name of something that it measures")
+    w isa SignalBlock && sample_time(w) === nothing ||
+        fail("its behaviour has to be a continuous signal block")
+    check(w)
+    for p in inports(w)
+        k = findfirst(q -> first(q) == p.name, measures(b))
+        n = k === nothing ? prod(p.size) : length(last(measures(b)[k])[1])
+        n == prod(p.size) ||
+            fail("its behaviour reads \"$(p.name)\" with $(prod(p.size)) values, but $n are measured")
+        k = findfirst(q -> q.name == p.name, inports(b))
+        k === nothing || inports(b)[k].size == p.size ||
+            fail("the input \"$(p.name)\" has another size for its behaviour")
+    end
+end
+
 """
     check(b::TerminalBlock)
 
@@ -124,10 +147,13 @@ function check(b::TerminalBlock; inputs = nothing)
          "after `publish!($(nameof(blocktype(b))))`")
     ends, own = terminals(b), parts(b)
     allunique(ends) || fail("two terminals have the same name")
-    for q in [ends; [p.name for p in inports(b)]; first.(measures(b))]
+    for q in [ends; [p.name for p in outside(b)]; first.(measures(b)); told(b)]
         occursin(r"^[A-Za-z]\w*$", q) || fail("the name \"$q\" is not a plain word")
     end
-    given = sum(p -> prod(p.size), inports(b); init = 0)
+    checkbehaviour(b, fail)
+    given = sum(p -> prod(p.size), outside(b); init = 0)
+    w = behaviour(b)
+    w === nothing || (given += sum(p -> prod(p.size), outports(w); init = 0))
     nodes = length(ends)
     for (k, p) in enumerate(own)
         length(own) == 1 || !isempty(p.name) || fail("part $k needs a name")
