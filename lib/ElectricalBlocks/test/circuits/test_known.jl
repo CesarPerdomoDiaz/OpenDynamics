@@ -173,14 +173,14 @@ end
         worst = max(worst, abs(until(a + 0.5).x[1] / (Vm / Z) - f(a + 0.5)))
         # off, on, off; and it stays off in the next positive half-wave
         @test s.changes == 3 && abs(s.x[1]) < 1e-7
-        @test until(lo - 1e-6).z[1] == 1 && until(lo + 1e-6).z[1] == 0
+        @test isclosed(c, 1, until(lo - 1e-6).z) && !isclosed(c, 1, until(lo + 1e-6).z)
     end
     record("E10", "thyristor with a coil, current half a radian after firing", worst, 1e-12)
     c = Circuit([source("V1", 1, 0; input = 1), source("V2", 2, 0; input = 2),
         thyristor("T1", 1, 3; gate = 1), thyristor("T2", 2, 3; gate = 2),
         resistor("R1", 3, 0, 2.0)])
     z, x = initialmemory(c), Float64[]
-    now(u, gates) = (commutate!(x, z, c, u, gates); z[1:2])
+    now(u, gates) = (commutate!(x, z, c, u, gates); [isclosed(c, 1, z), isclosed(c, 2, z)])
     @test now([-10.0, 20.0], [true, false]) == [0, 0]      # not against its direction
     @test now([10.0, 20.0], [false, false]) == [0, 0]      # not without its gate
     @test now([10.0, 20.0], [true, false]) == [1, 0]
@@ -193,13 +193,27 @@ end
     @test now([10.0, 20.0], [false, false]) == [0, 0]
 end
 
+@testset "a current that only fades away ends as well" begin
+    # The thyristor discharges a capacitor into another one. Its current never turns negative,
+    # but a hundred time constants later it is off, and a later pulse of the source finds it so.
+    c = Circuit(
+        [source("V1", 1, 0; input = 1), capacitor("C1", 1, 2, 1e-6; x0 = -10.0),
+            thyristor("T1", 2, 3; gate = 1, r = 1.0), capacitor("C2", 3, 0, 1e-6)];
+        steady = [1])
+    s = travel(c, constant(0.0), t -> [t < 1e-7], [1e-7], 1e-4)
+    @test s.x ≈ [-5, 5] && !isclosed(c, 1, s.z)
+    x, z = copy(s.x), copy(s.z)
+    commutate!(x, z, c, [20.0], [false])
+    @test !isclosed(c, 1, z) && x == s.x
+end
+
 @testset "what an ideal circuit leaves open" begin
     c = Circuit([source("V1", 1, 0; input = 1), switch("S1", 1, 2; gate = 1),
         switch("S2", 2, 0; gate = 2)])
     record("E11", "two open switches in series share the voltage",
-        abs(branch(c, 2, Float64[], [0, 0], [10.0])[1] - 5), 1e-12)
+        abs(branch(c, 2, Float64[], [0.0], [10.0])[1] - 5), 1e-12)
     c = Circuit([source("V1", 1, 0; input = 1), resistor("R1", 1, 2, 1.0),
         switch("S1", 2, 0; gate = 1), switch("S2", 2, 0; gate = 2)])
     record("E12", "two closed switches in parallel share the current",
-        abs(branch(c, 3, Float64[], [1, 1], [10.0])[2] - 5), 1e-12)
+        abs(branch(c, 3, Float64[], [3.0], [10.0])[2] - 5), 1e-12)
 end

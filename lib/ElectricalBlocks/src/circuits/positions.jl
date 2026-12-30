@@ -78,7 +78,7 @@ function Circuit(parts::Vector{Part}; coupled = [], steady = Int[])
     return Circuit(parts, n, stores, findall(isvalve, parts), inputs,
         maximum((p.k for p in parts if p.kind in (:S, :H)); init = 0),
         [k in steady for k in 1:inputs],
-        Pair{Tuple{String, String}, Float64}[q for q in coupled], E, inv(E),
+        Pair{Tuple{String, String}, Float64}[q for q in coupled], E, inverse(E),
         maximum((1 / p.val for p in parts if p.kind === :R); init = 0.0),
         maximum(p.vf for p in parts), Store{Position}(),
         [Store{Outlook}() for _ in INSTANTS])
@@ -87,6 +87,8 @@ function Base.show(io::IO, c::Circuit)
     print(io, "Circuit(", length(c.parts), " parts, ", c.nodes,
         " nodes, ", length(c.stores), " states, ", length(c.valves), " valves)")
 end
+
+inverse(A) = isempty(A) ? Matrix{Float64}(A) : Matrix{Float64}(inv(A))      # Julia 1.10 cannot invert an empty matrix
 
 const STRUCTURE = 1e-9            # zero for numbers made of ones and turns ratios only
 fixesvoltage(p, closed) = p.kind in (:C, :V, :T) || (isvalve(p) && closed)
@@ -200,7 +202,7 @@ function outlook(c::Circuit, closed, h)
     return Outlook(soon, infinite, [volts; amps])
 end
 function outlook(c::Circuit, closed, i::Int)
-    fetch!((c, q) -> outlook(c, q, INSTANTS[i]), c.outlooks[i], c, closed, length(c.valves))
+    fetch!((c, q) -> outlook(c, q, INSTANTS[i]), c.outlooks[i], c, packed(closed))
 end
 
 """
@@ -242,7 +244,7 @@ function Position(c::Circuit, closed)
         p.kind === :L && (W[2k, q.col[k]] = 1.0)
         p.kind === :I && (W[2k, nx + p.k] = 1.0)
     end
-    AB, G = c.Einv * Z * y, c.Einv * N' * inv(Symmetric(N * c.Einv * N'))
+    AB, G = c.Einv * Z * y, c.Einv * N' * inverse(Symmetric(N * c.Einv * N'))
     P = I - G * N
     return Position(
         closed, AB[:, 1:nx], AB[:, (nx + 1):end], W[:, 1:nx], W[:, (nx + 1):end],

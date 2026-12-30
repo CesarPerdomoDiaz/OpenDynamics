@@ -43,7 +43,7 @@ Two more are optional. A simulator that does not know them loses comfort, not co
 Rules:
 
 1. The functions have no side effects and allocate no memory between events. The solver may call them often, go back and try again.
-2. **All memory is in the states.** What only an event changes, such as the position of a switch, is a continuous state with rate zero. A run can then be saved, continued and repeated by any simulator. One number is enough for the position of up to 50 switches and diodes.
+2. **All memory is in the states.** What only an event changes, such as the position of a switch, is a continuous state with rate zero. A run can then be saved, continued and repeated by any simulator. One number is enough for the position of up to 53 switches and diodes. A circuit keeps two more, the largest voltage and current so far, because zero can only be judged against them.
 3. An input that acts only through an event, such as a gate, has no feedthrough. A controller can then close the loop around a converter.
 4. A run may begin with a gate already on.
 5. Numbers keep their type where that costs nothing.

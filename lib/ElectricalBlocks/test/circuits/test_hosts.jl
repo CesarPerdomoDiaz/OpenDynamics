@@ -16,8 +16,10 @@ function minisimulator(c, u, gates, instants, tend, h)
         d = slope(s + h / 2 * b)
         return s + h / 6 * (a + 2b + 2d + slope(s + h * d))
     end
-    due(s, g) = any(j -> conducts(c, j, s[1:nx], s[(nx + 1):end], u, g) != s[nx + j],
-        1:nvalves(c))
+    function due(s, g)
+        x, z = s[1:nx], s[(nx + 1):end]
+        return any(j -> conducts(c, j, x, z, u, g) != isclosed(c, j, z), 1:nvalves(c))
+    end
     event(s, g) = (q = commutate(c, s[1:nx], s[(nx + 1):end], u, g); [q[1]; q[2]])
     for stop in [filter(q -> 0 < q < tend, instants); tend]
         g = gates((t + stop) / 2)
@@ -63,24 +65,24 @@ end
 
 @testset "plain functions of vectors" begin
     c, s, gate, ts, tend, x = buck(; N = 20)
-    @test (nstates(c), ninputs(c), ngates(c), nvalves(c), nmemory(c)) == (2, 1, 1, 2, 4)
+    @test (nstates(c), ninputs(c), ngates(c), nvalves(c), nmemory(c)) == (2, 1, 1, 2, 3)
     record("E13", "buck converter in a simulator with states and events only",
         maximum(abs, minisimulator(c, [48.0], gate, ts, tend, 2e-7) - x) / maximum(x), 1e-9)
 
     # a run may start with a gate already on, and its first position comes from the start values
-    for (gate, on) in ((true, [1, 0]), (false, [0, 1])), one_ in (true, 1.0)
+    for (gate, on) in ((true, 1), (false, 2)), one_ in (true, 1.0)
 
         x, z = [5.0, 20.0], initialmemory(c)
-        @test commutate!(x, z, c, [48.0], [gate * one_]) && z[1:2] == on && x == [5.0, 20.0]
+        @test commutate!(x, z, c, [48.0], [gate * one_]) && z[1] == on && x == [5.0, 20.0]
     end
     # the position can be read, kept and written, by hand as well
     x, u, dx = [5.0, 20.0], [48.0], zeros(2)
     slope(z) = derivatives!(dx, c, x, z, u)[1] * 100e-6
-    @test slope([1, 0, 0, 0]) ≈ 48 - 20 - 5 * 0.01 && slope([0, 1, 0, 0]) ≈ -20.7 - 5 * 0.02
+    @test slope([1, 0, 0]) ≈ 48 - 20 - 5 * 0.01 && slope([2, 0, 0]) ≈ -20.7 - 5 * 0.02
     # the arguments stay as they are
-    z = [1.0, 0.0, 48.0, 12.0]
+    z = [1.0, 48.0, 12.0]
     y, m, changed = commutate(c, x, z, u, [false])
-    @test changed && m[1:2] == [0, 1] && x == [5, 20] && z == [1, 0, 48, 12] && y == x
+    @test changed && m[1] == 2 && x == [5, 20] && z == [1, 48, 12] && y == x
     @test conducts(c, 1, x, z, u, [false]) == false && conducts(c, 1, x, z, u, [true])
     @test margins!(zeros(2), c, x, z, u, [false])[1] < 0 <
           margins!(zeros(2), c, x, z, u, [true])[1]
@@ -93,6 +95,25 @@ end
     y, g = zeros(12), zeros(2)
     work(1, y, g, dx, c, x, z, u, (true,))
     @test (@allocated work(1000, y, g, dx, c, x, z, u, (true,))) < 1000
+end
+
+@testset "more valves than fit into one number" begin
+    # 120 switches in a row, each beside a resistor of 1 Ω: the current tells how many are open.
+    n = 120
+    ps = [source("V1", 1, 0; input = 1), resistor("R0", n + 1, 0, 1.0)]
+    for k in 1:n
+        push!(ps, switch("S$k", k, k + 1; gate = k), resistor("R$k", k, k + 1, 1.0))
+    end
+    c = Circuit(ps)
+    x, z = initialstates(c), initialmemory(c)
+    @test nmemory(c) == 5
+    for seed in 1:5
+        gates = rand(Xoshiro(seed), Bool, n)
+        commutate!(x, z, c, [100.0], gates)
+        @test [isclosed(c, j, z) for j in 1:n] == gates
+        @test branch(c, 2, x, z, [100.0])[2] ≈ 100 / (1 + n - count(gates))
+    end
+    @test length(Circuits.kept(c.positions)) == 6
 end
 
 @testset "one circuit in several threads" begin

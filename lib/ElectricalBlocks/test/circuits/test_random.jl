@@ -30,3 +30,29 @@ end
     @test q.seen["ran"] > 3200
     report("E16", "1,000 random circuits with thyristors", campaign(1:1000; thyristors = true))
 end
+
+@testset "random circuits without the slope of the sources" begin
+    # Many simulators do not know how fast an input changes. The outcome has to be the same.
+    worst, other, more, lk = 0.0, 0, [0, 0], ReentrantLock()
+    outcome(seed, rates) =
+        try
+            run(randomcase(seed; thyristors = true); rates)
+        catch e
+            e isa Refusal ? e.code : rethrow()
+        end
+    Threads.@threads :dynamic for seed in [1:700; 855]
+        a, b = outcome(seed, true), outcome(seed, false)
+        lock(lk) do
+            if a isa Symbol || b isa Symbol
+                other += a !== b
+            else
+                full = [k === :C ? a.z[end - 1] : a.z[end] for k in kinds(seed)]
+                worst = maximum(abs.(a.x - b.x) ./ full; init = worst)
+                more .+= [a.changes, b.changes]
+            end
+        end
+    end
+    println("      changes of position with and without the slope: ", join(more, " and "))
+    record("E17", "701 circuits that end differently without the slope", other, 0)
+    record("E17", "  largest difference of a state, of full scale", worst, 1e-6)
+end

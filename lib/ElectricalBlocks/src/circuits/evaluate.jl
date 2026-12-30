@@ -1,14 +1,15 @@
 # The functions a simulator calls. They change nothing but the vectors named first.
 #
-# The memory z of a circuit: 1 or 0 for each valve, then the largest voltage and the largest
-# current so far. A simulator that keeps numbers only in states can hold it as states that do
-# not change between events.
+# The memory z of a circuit: the position of the valves, then the largest voltage and the largest
+# current so far. One number holds the position of up to 53 valves: valve j counts 2^(j-1) if it
+# conducts. A simulator that keeps numbers only in states can hold z as states that do not
+# change between events.
 
 nstates(c::Circuit) = length(c.stores)
 ninputs(c::Circuit) = c.inputs
 ngates(c::Circuit) = c.gates
 nvalves(c::Circuit) = length(c.valves)
-nmemory(c::Circuit) = length(c.valves) + 2
+nmemory(c::Circuit) = words(length(c.valves)) + 2
 initialstates(c::Circuit) = Float64[c.parts[k].x0 for k in c.stores]
 """
     initialmemory(circuit; conducting)
@@ -21,11 +22,14 @@ function initialmemory(c::Circuit; conducting = String[])
         any(k -> c.parts[k].name == name, c.valves) ||
             throw(Refusal(:value, "There is no valve called $name.", "", Int[]))
     end
-    return [Float64[c.parts[k].name in conducting for k in c.valves]; 0.0; 0.0]
+    return [packed([c.parts[k].name in conducting for k in c.valves]); 0.0; 0.0]
 end
+"Does valve `j` conduct in the memory `z`?"
+isclosed(::Circuit, j::Int, z) = bit(z, j)
 
 "The equations for the position in the memory `z`. They can stand for `z` in the functions below."
-position(c::Circuit, z) = fetch!(Position, c.positions, c, z, length(c.valves))
+position(c::Circuit, z) = fetch!(Position, c.positions, c, z)
+position(c::Circuit, closed::AbstractVector{Bool}) = position(c, packed(closed))
 position(::Circuit, q::Position) = q
 
 # row i of X x + U [u; 1]
@@ -84,7 +88,7 @@ const WRONG = 1e-9
 
 "Largest voltage and current: those in the memory, and what is known at this instant for free."
 function largest(c::Circuit, x, z, u)
-    n = length(c.valves)
+    n = words(length(c.valves))
     volts, amps = max(z[n + 1], c.forward, floatmin()), max(z[n + 2], floatmin())
     for (j, k) in enumerate(c.stores)
         c.parts[k].kind === :C ? (volts = max(volts, abs(x[j]))) :
@@ -104,7 +108,7 @@ Keep the largest voltage and current so far, against which zero is judged. A sim
 it after every step; [`commutate!`](@ref) does it at events.
 """
 function observe!(z, c::Circuit, x, u)
-    n, q = length(c.valves), position(c, z)
+    n, q = words(length(c.valves)), position(c, z)
     volts, amps = largest(c, x, z, u)
     for k in eachindex(c.parts)
         v, i = branch(c, k, x, q, u)
@@ -116,13 +120,23 @@ end
 
 # The current of a conducting diode, or the voltage a blocking one still has to its forward
 # voltage, and which of the two sizes it is compared with. A thyristor without a gate pulse has
-# no forward voltage at which it would close.
-function margin(c::Circuit, q::Position, j, x, u, gates)
+# no forward voltage at which it would close. It opens when its current has ended, even if that
+# never turns negative but fades away: 2 WRONG are taken off, so it has to be above zero.
+function margin(c::Circuit, q::Position, j, x, u, gates, sizes)
     k = c.valves[j]
     p = c.parts[k]
-    q.closed[j] && return rowtimes(q.C, q.D, 2k, x, u), 2
+    if q.closed[j]
+        i = rowtimes(q.C, q.D, 2k, x, u)
+        return latched(c, q, j, gates) ? i - 2WRONG * sizes[2] : i, 2
+    end
     v = p.vf - rowtimes(q.C, q.D, 2k - 1, x, u)
     return p.kind === :D || ison(gates[p.k]) ? v : oftype(v, Inf), 1
+end
+
+"A thyristor that conducts without a gate pulse."
+function latched(c, q, j, gates)
+    p = c.parts[c.valves[j]]
+    return p.kind === :H && q.closed[j] && !ison(gates[p.k])
 end
 
 """
@@ -139,7 +153,7 @@ function margins!(g, c::Circuit, x, z, u, gates)
         if p.kind === :S
             g[j] = q.closed[j] == ison(gates[p.k]) ? 1 : -1
         else
-            v, i = margin(c, q, j, x, u, gates)
+            v, i = margin(c, q, j, x, u, gates, sizes)
             g[j] = isfinite(v) ? v + WRONG * sizes[i] : one(v)
         end
     end
@@ -149,13 +163,13 @@ end
 """
     conducts(circuit, j, x, z, u, gates)
 
-Should valve `j` conduct now? If the answer differs from `z[j]`, [`commutate!`](@ref) is due. It
-may change other valves too.
+Should valve `j` conduct now? If the answer differs from [`isclosed`](@ref), [`commutate!`](@ref)
+is due. It may change other valves too.
 """
 function conducts(c::Circuit, j::Int, x, z, u, gates)
     p = c.parts[c.valves[j]]
     p.kind === :S && return ison(gates[p.k])
-    q = position(c, z)
-    v, i = margin(c, q, j, x, u, gates)
-    return q.closed[j] ⊻ (v < -WRONG * largest(c, x, z, u)[i])
+    q, sizes = position(c, z), largest(c, x, z, u)
+    v, i = margin(c, q, j, x, u, gates, sizes)
+    return q.closed[j] ⊻ (v < -WRONG * sizes[i])
 end
