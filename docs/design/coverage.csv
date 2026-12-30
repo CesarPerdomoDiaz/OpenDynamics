@@ -119,9 +119,9 @@ Passive,Basic,Varistor,missing,,,1,
 Passive,Basic,Winding,missing,,,7,
 Passive,Lines,AC Cable (Three-Phase),partly,ac.line ac.capacitor,resistance and inductance only; add banks for the capacitance,4,
 Passive,Lines,Transmission Line (Three-Phase),partly,ac.line ac.capacitor,resistance and inductance only; add banks for the capacitance,4,
-Passive,Lines,DC Cable,buildable,electrical.resistor electrical.inductor electrical.capacitor,as lumped sections,3,
-Passive,Lines,Transmission Line,buildable,electrical.resistor electrical.inductor electrical.capacitor,as lumped sections,3,
-Passive,Lines,Coupled Lines (Pair),missing,,,3,
+Passive,Lines,DC Cable,buildable,electrical.resistor electrical.inductor electrical.capacitor,as lumped sections,3,SectionedLine
+Passive,Lines,Transmission Line,buildable,electrical.resistor electrical.inductor electrical.capacitor,as lumped sections,3,SectionedLine
+Passive,Lines,Coupled Lines (Pair),missing,,,3,CoupledLinePair
 Passive,Lines,Coupled Lines (Three-Phase),missing,,,4,
 Passive,Lines,Multiphase Coupled Lines,missing,,,4,
 Passive,Lines,Frequency-Dependent Overhead Line (Three-Phase),missing,,,6,
@@ -137,25 +137,25 @@ Passive,Thermal,Foster Thermal Model,buildable,control.first_order electrical.ca
 Passive,Thermal,Heatsink,missing,,,7,
 Passive,Thermal,Thermal Resistor,missing,,,7,
 Passive,Transformers,Two-Winding Transformer (Three-Phase),partly,ac.transformer,"no magnetising current, no phase shift",4,
-Passive,Transformers,Center-Tapped Transformer,missing,,,3,
+Passive,Transformers,Center-Tapped Transformer,missing,,,3,SinglePhaseTransformer
 Passive,Transformers,Earthing Transformer,missing,,,4,
 Passive,Transformers,Mutual Inductor,missing,,,1,CoupledInductors
 Passive,Transformers,Nonlinear Transformer,missing,,,3,
 Passive,Transformers,Phase-Shifting Transformer,missing,,,4,
-Passive,Transformers,Tap-Changing Transformer,missing,,,3,
+Passive,Transformers,Tap-Changing Transformer,missing,,,3,TapChangingTransformer
 Passive,Transformers,Three-Winding Mutual Inductor,missing,,,1,
 Passive,Transformers,Three-Winding Nonlinear Transformer,missing,,,3,
 Passive,Transformers,Three-Winding Transformer (Three-Phase),missing,,,4,
 Passive,Transformers,Zigzag-Delta-Wye Transformer,missing,,,4,
 Semiconductors and Converters,Semiconductors,Current Limiter,missing,,,3,
 Semiconductors and Converters,Semiconductors,Diode,missing,,,1,IdealDiode
-Semiconductors and Converters,Semiconductors,Gate Driver,missing,,,3,
-Semiconductors and Converters,Semiconductors,GTO,missing,,,3,
-Semiconductors and Converters,Semiconductors,Half-Bridge Driver,missing,,,3,
-Semiconductors and Converters,Semiconductors,"Half-Bridge (Ideal, Switching)",missing,,,3,
+Semiconductors and Converters,Semiconductors,Gate Driver,missing,,,3,GateDriver
+Semiconductors and Converters,Semiconductors,GTO,missing,,,3,GatedValve
+Semiconductors and Converters,Semiconductors,Half-Bridge Driver,missing,,,3,GateDriver
+Semiconductors and Converters,Semiconductors,"Half-Bridge (Ideal, Switching)",missing,,,3,HalfBridge
 Semiconductors and Converters,Semiconductors,Ideal Semiconductor Switch,missing,,,1,IdealSwitch
-Semiconductors and Converters,Semiconductors,"IGBT (Ideal, Switching)",missing,,,3,
-Semiconductors and Converters,Semiconductors,"MOSFET (Ideal, Switching)",missing,,,3,
+Semiconductors and Converters,Semiconductors,"IGBT (Ideal, Switching)",missing,,,3,GatedValve
+Semiconductors and Converters,Semiconductors,"MOSFET (Ideal, Switching)",missing,,,3,GatedValve
 Semiconductors and Converters,Semiconductors,N-Channel IGBT,missing,,,8,
 Semiconductors and Converters,Semiconductors,N-Channel JFET,missing,,,8,
 Semiconductors and Converters,Semiconductors,N-Channel LDMOS FET,missing,,,8,
@@ -168,7 +168,7 @@ Semiconductors and Converters,Semiconductors,P-Channel LDMOS FET,missing,,,8,
 Semiconductors and Converters,Semiconductors,P-Channel MOSFET,missing,,,8,
 Semiconductors and Converters,Semiconductors,PMOS Capacitor,missing,,,8,
 Semiconductors and Converters,Semiconductors,PNP Bipolar Transistor,missing,,,8,
-Semiconductors and Converters,Semiconductors,Semiconductor Switch Selector,missing,,,3,
+Semiconductors and Converters,Semiconductors,Semiconductor Switch Selector,missing,,,3,GatedValve
 Semiconductors and Converters,Semiconductors,SPICE-Imported MOSFET,missing,,,8,
 Semiconductors and Converters,Semiconductors,Thyristor,missing,,,8,
 Semiconductors and Converters,Semiconductors,Thyristor (Piecewise Linear),missing,,,3,IdealThyristor
@@ -178,22 +178,22 @@ Semiconductors and Converters,Converters,AC-DC Converter (Three-Phase),partly,ac
 Semiconductors and Converters,Converters,Average-Value Rectifier (Three-Phase),partly,ac.converter,controlled and averaged; no diode rectifier,4,
 Semiconductors and Converters,Converters,Average-Value DC-DC Converter,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,
 Semiconductors and Converters,Converters,Average-Value Chopper,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,
-Semiconductors and Converters,Converters,Bidirectional DC-DC Converter,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,
+Semiconductors and Converters,Converters,Bidirectional DC-DC Converter,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,DCConverter
 Semiconductors and Converters,Converters,DC-DC Converter,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,
-Semiconductors and Converters,Converters,Four-Quadrant Chopper,partly,microgrid.drive,"averaged, built into one drive",3,
+Semiconductors and Converters,Converters,Four-Quadrant Chopper,partly,microgrid.drive,"averaged, built into one drive",3,FullBridge
 Semiconductors and Converters,Converters,Average-Value Voltage Source Converter,missing,,,3,
-Semiconductors and Converters,Converters,Boost Converter,missing,,,3,
-Semiconductors and Converters,Converters,Buck Converter,missing,,,3,
-Semiconductors and Converters,Converters,Buck-Boost Converter,missing,,,3,
+Semiconductors and Converters,Converters,Boost Converter,missing,,,3,DCConverter
+Semiconductors and Converters,Converters,Buck Converter,missing,,,3,DCConverter
+Semiconductors and Converters,Converters,Buck-Boost Converter,missing,,,3,DCConverter
 Semiconductors and Converters,Converters,Converter (Three-Phase),missing,,,4,
-Semiconductors and Converters,Converters,H-Bridge,missing,,,3,
+Semiconductors and Converters,Converters,H-Bridge,missing,,,3,FullBridge
 Semiconductors and Converters,Converters,Modular Multilevel Converter Arm,missing,,,4,
 Semiconductors and Converters,Converters,Modular Multilevel Converter Leg,missing,,,4,
 Semiconductors and Converters,Converters,Modular Multilevel Converter (Three-Phase),missing,,,4,
-Semiconductors and Converters,Converters,One-Quadrant Chopper,missing,,,3,
+Semiconductors and Converters,Converters,One-Quadrant Chopper,missing,,,3,OneQuadrantChopper
 Semiconductors and Converters,Converters,Rectifier (Three-Phase),missing,,,4,
 Semiconductors and Converters,Converters,Three-Level Converter (Three-Phase),missing,,,4,
-Semiconductors and Converters,Converters,Two-Quadrant Chopper,missing,,,3,
+Semiconductors and Converters,Converters,Two-Quadrant Chopper,missing,,,3,HalfBridge AsymmetricBridge
 Semiconductors and Converters,Converters,Four-Pulse Gate Multiplexer,missing,,,3,
 Semiconductors and Converters,Converters,Six-Pulse Gate Multiplexer,missing,,,4,
 Semiconductors and Converters,Converters,Eight-Pulse Gate Multiplexer,missing,,,4,
@@ -224,7 +224,7 @@ Sensors and Transducers,Encoders and Transducers,Strain Gauge,missing,,,7,
 Sensors and Transducers,Encoders and Transducers,Thermistor,missing,,,7,
 Sensors and Transducers,Encoders and Transducers,Thermocouple,missing,,,7,
 Sources,Sources,Voltage Source,covered,electrical.voltage_source,with any signal block,0,VoltageSource
-Sources,Sources,Programmable Voltage Source,buildable,electrical.voltage_source control.sine control.expression,,3,
+Sources,Sources,Programmable Voltage Source,buildable,electrical.voltage_source control.sine control.expression,,3,ProgrammedSignal VoltageSource
 Sources,Sources,Current Source,covered,electrical.current_source,with any signal block,0,CurrentSource
 Sources,Sources,Voltage Source (Three-Phase),partly,ac.grid,balanced; only its size can change during a run,4,
 Sources,Sources,Programmable Voltage Source (Three-Phase),partly,ac.grid,balanced; only its size can change during a run,4,
@@ -235,29 +235,29 @@ Sources,Sources,Solar Cell,partly,microgrid.pv_array,always at its best operatin
 Sources,Sources,Fuel Cell,partly,microgrid.genset,delivers a power; no cell voltage,3,
 Sources,Sources,Positive Supply Rail,buildable,electrical.voltage_source control.constant,,3,
 Sources,Sources,Negative Supply Rail,buildable,electrical.voltage_source control.constant,,3,
-Sources,Sources,Piecewise Linear Voltage Source,buildable,electrical.voltage_source electrical.current_source control.profile,,3,
-Sources,Sources,Piecewise Linear Current Source,buildable,electrical.voltage_source electrical.current_source control.profile,,3,
-Sources,Sources,Pulse Voltage Source,buildable,electrical.voltage_source electrical.current_source control.pulse,,3,
-Sources,Sources,Pulse Current Source,buildable,electrical.voltage_source electrical.current_source control.pulse,,3,
+Sources,Sources,Piecewise Linear Voltage Source,buildable,electrical.voltage_source electrical.current_source control.profile,,3,ProgrammedSignal VoltageSource
+Sources,Sources,Piecewise Linear Current Source,buildable,electrical.voltage_source electrical.current_source control.profile,,3,ProgrammedSignal CurrentSource
+Sources,Sources,Pulse Voltage Source,buildable,electrical.voltage_source electrical.current_source control.pulse,,3,ProgrammedSignal VoltageSource
+Sources,Sources,Pulse Current Source,buildable,electrical.voltage_source electrical.current_source control.pulse,,3,ProgrammedSignal CurrentSource
 Sources,Sources,Controlled Current Source (Three-Phase),missing,,,4,
 Sources,Sources,Current Source (Three-Phase),missing,,,4,
 Sources,Sources,Electrolyzer,missing,,,3,
 Sources,Sources,Load Flow Source,missing,,,6,
-Switches and Breakers,"Switches, breakers and relays",Circuit Breaker,missing,,,3,
+Switches and Breakers,"Switches, breakers and relays",Circuit Breaker,missing,,,3,Breaker
 Switches and Breakers,"Switches, breakers and relays",Circuit Breaker (Three Phase),missing,,,4,
 Switches and Breakers,"Switches, breakers and relays",Circuit Breaker (with arc),missing,,,3,
-Switches and Breakers,"Switches, breakers and relays",DPDT Switch,missing,,,3,
-Switches and Breakers,"Switches, breakers and relays",DPST Switch,missing,,,3,
+Switches and Breakers,"Switches, breakers and relays",DPDT Switch,missing,,,3,PositionSwitch
+Switches and Breakers,"Switches, breakers and relays",DPST Switch,missing,,,3,PositionSwitch
 Switches and Breakers,"Switches, breakers and relays",Fuse,missing,,,3,
-Switches and Breakers,"Switches, breakers and relays",SPDT Switch,missing,,,3,
+Switches and Breakers,"Switches, breakers and relays",SPDT Switch,missing,,,3,PositionSwitch
 Switches and Breakers,"Switches, breakers and relays",SPDT Switch (Three-Phase),missing,,,4,
-Switches and Breakers,"Switches, breakers and relays",SPMT Switch,missing,,,3,
+Switches and Breakers,"Switches, breakers and relays",SPMT Switch,missing,,,3,PositionSwitch
 Switches and Breakers,"Switches, breakers and relays",SPST Switch,missing,,,1,IdealSwitch
 Switches and Breakers,"Switches, breakers and relays",SPST Switch (Three-Phase),missing,,,4,
 Switches and Breakers,"Switches, breakers and relays",SPDT Relay,missing,,,3,
 Switches and Breakers,"Switches, breakers and relays",SPST Relay,missing,,,3,
 Utilities,Utilities,Environment Parameters,missing,,,7,
-Utilities,Utilities,Fault,missing,,,3,
+Utilities,Utilities,Fault,missing,,,3,Fault
 Utilities,Utilities,Fault (Three-Phase),missing,,,4,
 DQ0 Components,DQ0 Components,"Converter (Three-Phase, DQ0)",covered,drive.inverter,,0,
 DQ0 Components,DQ0 Components,PMSM (DQ0),covered,control.pmsm,"constant inductances, no iron loss",0,
