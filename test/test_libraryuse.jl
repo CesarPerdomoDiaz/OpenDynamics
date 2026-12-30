@@ -232,7 +232,8 @@ end
     @test simulate(inner)["s.out"][end] ≈ r["b.out"][end]
     # energy dispatch leaves the block out and says so
     # the examples in the guide for agents, exactly as printed
-    inguide(topic) = [LB.parsejson(q.match)["edits"] for q in eachmatch(r"\{\"model\".*?\}\}\]\}"s, LB.guidetext(topic))]
+    inguide(topic) = [LB.parsejson(q.match)["edits"]
+                      for q in eachmatch(r"\{\"model\".*?\}\}\]\}"s, LB.guidetext(topic))]
     house = LB.applyedits(Model("house"), only(inguide("energy")))
     add_block!(house, "src", "control.constant")
     add_block!(house, "piece", "library.lead_lag"; name = "Piece")

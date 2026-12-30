@@ -114,24 +114,24 @@
     "a": { "x": 400, "y": 0 },
     "b": { "x": 400, "y": 140 },
     "c": { "x": 400, "y": 280 },
-    "currents": { "x": 760, "y": 280 },
-    "each": { "x": 280, "y": -130 },
+    "currents": { "x": 740, "y": 300 },
+    "each": { "x": 310, "y": -130 },
     "earth": { "x": 140, "y": 420 },
-    "load": { "x": 930, "y": 220 },
+    "load": { "x": 960, "y": 220 },
     "meter": { "x": 760, "y": 140 },
     "phases": {
       "flip": true,
       "x": 600,
       "y": 140
     },
-    "pulses": { "x": 140, "y": -120 },
+    "pulses": { "x": 180, "y": -120 },
     "supply": {
       "flip": true,
       "x": 120,
       "y": 120
     },
     "value": { "x": 0, "y": 60 },
-    "voltages": { "x": 840, "y": 280 },
+    "voltages": { "x": 880, "y": 300 },
     "wanted": { "x": 0, "y": -120 }
   },
   "name": "An inverter made of three half bridges",

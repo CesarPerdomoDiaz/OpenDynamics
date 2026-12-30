@@ -191,14 +191,37 @@ A motor started on the grid, complete:
 
 Blocks whose type begins with library. come from the package ElectricalBlocks: pulse generators for bridges and thyristors, transforms between phases and turning axes, measurements over a period, phase-locked loops, controllers for machines, machines with plain signals, exciters, stabilisers and governors. find_blocks shows them with all others.
 
-- They have signal ports only. A port may carry several values, which describe shows as "values": three phases are one port with 3, the gates of a bridge one port with 2 for each phase, upper valve first. control.mux joins single signals, control.demux takes them apart, control.matrix_gain combines them.
+- Most have signal ports. A port may carry several values, which describe shows as "values": three phases are one port with 3, the gates of a bridge one port with 2 for each phase, upper valve first. control.mux joins single signals, control.demux takes them apart, control.matrix_gain combines them.
 - An output that is called like an input of the same block has the ending _out: library.voltage_limiter has voltage and voltage_out.
 - Gates are 1 and 0. The voltages of an ideal inverter with two levels are Vdc/2 times the difference of the two gates of each leg: control.matrix_gain with K = [Vdc/2, -Vdc/2, 0, 0, 0, 0; 0, 0, Vdc/2, -Vdc/2, 0, 0; 0, 0, 0, 0, Vdc/2, -Vdc/2].
 - Pulses know their edges, and the solver stops exactly there. A run takes longer the more pulses it has: simulate a few hundred periods, not hours. "outputInterval" does not change the result, only what is recorded.
 - Sampled controllers have the setting sampling_frequency. Between two of different frequency belongs a control.rate_transition with the sample time of the receiver.
 - Three-phase values are the phases themselves, a, b and c, not the rotating coordinates of the ac. and machine. blocks. Amplitudes are peak values. In exciters and governors everything is in per unit, and "reference", "stabiliser" and "speed" are differences from the operating point.
-- library.circuit_block is a circuit with ideal switches and diodes, written as text, as one block.
+- Others have terminals: valves, bridges, lines, transformers, breakers, sources. describe shows the kind of each: join electrical to electrical and phases to phases, in any direction and as many as you like. "phases" is a pin for a, b and c together, such as line.abc1; the single terminals line.a1, line.b1 and line.c1 exist as well. electrical.phase_splitter leads from one to the others.
+- Every circuit needs one electrical.ground, and no terminal may stay open: put a library.open_end on it. electrical.ammeter and electrical.voltmeter and the other electrical blocks fit into the same circuit.
+- Measured values are outputs of the blocks, internal ones too: connect "coil.current" to a scope or a controller. A direct loop arises only if the value depends at once on what the controller sets.
+- If a run of a circuit takes very many steps, it has very fast parts: set the solver to rodas5p.
+- library.circuit_block is a circuit written as text, as one block.
 - linearize, "stable", phase_margin and gain_margin work with controllers of the library, but not with modulators and measurements over a period: those change at times of their own. Dispatch mode leaves library blocks out, as it does all signal blocks, and says so.
+
+A buck converter, complete:
+
+{"model": "buck", "create": true, "edits": [
+  {"op": "add_block", "id": "vin", "type": "control.constant", "params": {"value": 24}},
+  {"op": "add_block", "id": "duty", "type": "control.constant", "params": {"value": 0.4}},
+  {"op": "add_block", "id": "pwm", "type": "library.pulse_width_modulator", "params": {"frequency": 100000}},
+  {"op": "add_block", "id": "supply", "type": "library.voltage_source"},
+  {"op": "add_block", "id": "valve", "type": "library.ideal_switch"},
+  {"op": "add_block", "id": "diode", "type": "library.ideal_diode"},
+  {"op": "add_block", "id": "coil", "type": "library.inductor", "params": {"inductance": 0.0001}},
+  {"op": "add_block", "id": "cap", "type": "library.capacitor", "params": {"capacitance": 0.0001}},
+  {"op": "add_block", "id": "load", "type": "library.resistor", "params": {"resistance": 4}},
+  {"op": "add_block", "id": "earth", "type": "electrical.ground"},
+  {"op": "connect", "from": "vin.y", "to": "supply.voltage"}, {"op": "connect", "from": "duty.y", "to": "pwm.duty"}, {"op": "connect", "from": "pwm.gate", "to": "valve.gate"},
+  {"op": "connect", "from": "supply.p", "to": "valve.a"}, {"op": "connect", "from": "valve.b", "to": "coil.a"}, {"op": "connect", "from": "diode.cathode", "to": "coil.a"},
+  {"op": "connect", "from": "coil.b", "to": "cap.p"}, {"op": "connect", "from": "coil.b", "to": "load.p"},
+  {"op": "connect", "from": "supply.n", "to": "earth.p"}, {"op": "connect", "from": "diode.anode", "to": "earth.p"}, {"op": "connect", "from": "cap.n", "to": "earth.p"}, {"op": "connect", "from": "load.n", "to": "earth.p"},
+  {"op": "settings", "set": {"tStop": 0.002, "outputInterval": 0.000001}}]}
 
 Three phases, their angle and their components in turning axes, complete:
 
@@ -295,7 +318,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 
 # What this does not do
 
-- Inverters and converters with terminals are averaged; there is no switching ripple. Three-phase networks are balanced and described in rotating coordinates, so there are no single-phase faults or harmonics; machines with terminals have no saturation or iron loss. The blocks of the topic "library" know pulses, single phases and saturation, but have signals instead of terminals. No code generation, no import of Simulink files.
+- The blocks drive., ac. and microgrid. are averaged: no switching ripple, balanced networks in rotating coordinates, no single-phase faults or harmonics. The blocks of the topic "library" know every pulse and every phase. No code generation, no import of Simulink files.
 - Checks show that the stated equations meet the stated demands. They do not show that the equations describe a real machine.
 - phase_margin and gain_margin need a continuous model. stable also works for sampled models.
 - The energy-dispatch level has no dynamics: do not judge voltages or currents with it.

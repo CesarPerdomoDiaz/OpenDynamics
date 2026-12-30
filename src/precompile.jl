@@ -80,7 +80,8 @@ end
         end
         # a circuit, a microgrid with two stores, a motor with a sampled controller, one with pulses, and two circuits
         # with switches, the second with three phases
-        for (f, stop) in ("control/rc-circuit" => 0.2, "labs/lab2-solution" => 0.2, "control/motor-speed" => 0.2,
+        for (f, stop) in ("control/rc-circuit" => 0.2, "labs/lab2-solution" => 0.2,
+            "control/motor-speed" => 0.2,
             "electrical/pulsed-drive" => 1e-3, "electrical/buck-converter" => 5e-5,
             "electrical/inverter-with-valves" => 5e-4)
             m = loadmodel(joinpath(@__DIR__, "..", "examples", f * ".od.json"))

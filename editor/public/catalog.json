@@ -10872,7 +10872,7 @@
       {
         "doc": "",
         "kind": "electrical",
-        "label": "−",
+        "label": "n",
         "name": "n",
         "optional": false,
         "probe": false,
@@ -11567,7 +11567,7 @@
       {
         "doc": "",
         "kind": "electrical",
-        "label": "−",
+        "label": "n",
         "name": "n",
         "optional": false,
         "probe": false,
@@ -13924,7 +13924,7 @@
       {
         "doc": "",
         "kind": "electrical",
-        "label": "−",
+        "label": "n",
         "name": "n",
         "optional": false,
         "probe": false,
@@ -19491,7 +19491,7 @@
     "outputs": [],
     "params": [],
     "role": "part",
-    "shape": "terminal",
+    "shape": "element",
     "symbol": "open_end",
     "title": "Open end",
     "type": "library.open_end",
@@ -22259,7 +22259,7 @@
       {
         "doc": "",
         "kind": "electrical",
-        "label": "−",
+        "label": "n",
         "name": "n",
         "optional": false,
         "probe": false,
@@ -27636,7 +27636,7 @@
       {
         "doc": "",
         "kind": "electrical",
-        "label": "−",
+        "label": "n",
         "name": "n",
         "optional": false,
         "probe": false,
@@ -27785,7 +27785,7 @@
       {
         "doc": "",
         "kind": "electrical",
-        "label": "−",
+        "label": "n",
         "name": "n",
         "optional": false,
         "probe": false,
@@ -28150,7 +28150,7 @@
       {
         "doc": "",
         "kind": "electrical",
-        "label": "−",
+        "label": "n",
         "name": "n",
         "optional": false,
         "probe": false,
@@ -28552,7 +28552,7 @@
       {
         "doc": "",
         "kind": "electrical",
-        "label": "−",
+        "label": "n",
         "name": "n",
         "optional": false,
         "probe": false,
@@ -29492,7 +29492,7 @@
       {
         "doc": "",
         "kind": "electrical",
-        "label": "−",
+        "label": "n",
         "name": "n",
         "optional": false,
         "probe": false,
