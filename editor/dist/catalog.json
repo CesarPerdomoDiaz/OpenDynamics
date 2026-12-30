@@ -10685,6 +10685,340 @@
     "version": 1
   },
   {
+    "category": "Controllers",
+    "doc": "Makes three voltages of low frequency from a grid, with a bridge for each direction of each current. Only one bridge of a phase has pulses, so no current circulates between them. When its current has ended, the other one takes over after a pause: at once if the wanted voltage has the other sign, otherwise after a sixth of a period without a current. The wanted frequency should stay below about a third of that of the grid.",
+    "inputs": [
+      {
+        "doc": "Wanted voltages of the output",
+        "kind": "signal",
+        "label": "voltage reference",
+        "name": "voltage_reference",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 3
+      },
+      {
+        "doc": "Currents out of the converter",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Peak value of a phase of the grid, for example from a phase-locked loop",
+        "kind": "signal",
+        "label": "grid amplitude",
+        "name": "grid_amplitude",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Frequency of the grid",
+        "kind": "signal",
+        "label": "grid frequency",
+        "name": "grid_frequency",
+        "optional": false,
+        "probe": false,
+        "unit": "Hz",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Firing angles. Phase by phase, the bridge for positive current before the one for negative current",
+        "kind": "signal",
+        "label": "firing",
+        "name": "firing",
+        "optional": false,
+        "probe": false,
+        "unit": "rad",
+        "width": 6
+      },
+      {
+        "doc": "1 for the bridge that may have pulses. Phase by phase, the bridge for positive current before the one for negative current",
+        "kind": "signal",
+        "label": "enable",
+        "name": "enable",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 6
+      }
+    ],
+    "params": [
+      {
+        "default": 0.001,
+        "doc": "Inductance of each phase of the grid. While a current changes from valve to valve it costs voltage",
+        "group": "",
+        "kind": "real",
+        "label": "Grid inductance",
+        "max": null,
+        "min": 0,
+        "name": "grid_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.1,
+        "doc": "A smaller current counts as none",
+        "group": "",
+        "kind": "real",
+        "label": "Zero current",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "zero_current",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": 0.001,
+        "doc": "Time without pulses before the other bridge takes over. It has to be longer than the valves need to recover, or both bridges short the grid",
+        "group": "",
+        "kind": "real",
+        "label": "Pause",
+        "max": null,
+        "min": 0,
+        "name": "pause",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0.1,
+        "doc": "Smallest firing angle, so that the voltage across a valve is positive when it is fired",
+        "group": "",
+        "kind": "real",
+        "label": "Smallest firing",
+        "max": 1.5707963267948966,
+        "min": 0,
+        "name": "smallest_firing",
+        "options": [],
+        "unit": "rad"
+      },
+      {
+        "default": 2.6,
+        "doc": "Largest firing angle. Below π by enough for a current to change its valve and for the valve to recover, or the bridge fails as an inverter",
+        "group": "",
+        "kind": "real",
+        "label": "Largest firing",
+        "max": 3.141592653589793,
+        "min": 1.5707963267948966,
+        "name": "largest_firing",
+        "options": [],
+        "unit": "rad"
+      },
+      {
+        "default": 5000,
+        "doc": "How often per second the block reads its inputs",
+        "group": "",
+        "kind": "real",
+        "label": "Sampling frequency",
+        "max": 1000000000,
+        "min": 0.001,
+        "name": "sampling_frequency",
+        "options": [],
+        "unit": "Hz"
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "cycloconverter_controller",
+    "title": "Voltage controller for a cycloconverter",
+    "type": "library.cycloconverter_controller",
+    "version": 1
+  },
+  {
+    "category": "Controllers",
+    "doc": "Finds the duty cycle for a wanted output voltage, through a loop for the current of the coil. It should read once in each period of the pulses, at their beginning, with pulses in the centre: there the current has its mean value. For a buck-boost converter the output voltage and its reference are negative.",
+    "inputs": [
+      {
+        "doc": "Wanted output voltage",
+        "kind": "signal",
+        "label": "voltage reference",
+        "name": "voltage_reference",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Output voltage of the converter",
+        "kind": "signal",
+        "label": "output voltage",
+        "name": "output_voltage",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current of the coil",
+        "kind": "signal",
+        "label": "coil current",
+        "name": "coil_current",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Voltage of the supply",
+        "kind": "signal",
+        "label": "input voltage",
+        "name": "input_voltage",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Part of a period in which the first valve is on",
+        "kind": "signal",
+        "label": "duty",
+        "name": "duty",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Wanted current of the coil",
+        "kind": "signal",
+        "label": "current reference",
+        "name": "current_reference",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": "buck",
+        "doc": "Kind of the converter",
+        "group": "",
+        "kind": "enum",
+        "label": "Converter",
+        "max": null,
+        "min": null,
+        "name": "converter",
+        "options": ["buck", "boost", "buck-boost"],
+        "unit": ""
+      },
+      {
+        "default": 0.0001,
+        "doc": "Inductance of its coil",
+        "group": "",
+        "kind": "real",
+        "label": "Inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.0001,
+        "doc": "Capacitance at its output",
+        "group": "",
+        "kind": "real",
+        "label": "Capacitance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "capacitance",
+        "options": [],
+        "unit": "F"
+      },
+      {
+        "default": 10000,
+        "doc": "How fast the current of the coil follows. At most about a third of the sampling frequency",
+        "group": "",
+        "kind": "real",
+        "label": "Current bandwidth",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "current_bandwidth",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 1000,
+        "doc": "How fast the voltage follows, about a tenth of the bandwidth of the current. A boost or buck-boost converter needs less: when it has to give more, its output falls first",
+        "group": "",
+        "kind": "real",
+        "label": "Voltage bandwidth",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "voltage_bandwidth",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 20,
+        "doc": "Largest wanted current of the coil. The ripple comes on top",
+        "group": "",
+        "kind": "real",
+        "label": "Current limit",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "current_limit",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": false,
+        "doc": "The current may also flow back, in a converter with two valves",
+        "group": "",
+        "kind": "bool",
+        "label": "Both directions",
+        "max": null,
+        "min": null,
+        "name": "both_directions",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.95,
+        "doc": "Largest duty cycle",
+        "group": "",
+        "kind": "real",
+        "label": "Largest duty",
+        "max": 1,
+        "min": 0,
+        "name": "largest_duty",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 20000,
+        "doc": "How often per second the block reads its inputs",
+        "group": "",
+        "kind": "real",
+        "label": "Sampling frequency",
+        "max": 1000000000,
+        "min": 0.001,
+        "name": "sampling_frequency",
+        "options": [],
+        "unit": "Hz"
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "dc_converter_controller",
+    "title": "Voltage controller for a DC converter",
+    "type": "library.dc_converter_controller",
+    "version": 1
+  },
+  {
     "category": "Machine control",
     "doc": "Regulates the current of a DC machine through a chopper or a full bridge. The voltage that the speed induces is known in advance and added.",
     "inputs": [
@@ -17812,6 +18146,233 @@
     "version": 1
   },
   {
+    "category": "Controllers",
+    "doc": "Keeps the direct voltage of a bridge with six valves and takes sines in phase with the voltage from the grid. Power can flow back. The bridge can only raise the voltage: the direct voltage has to be above the peak value between two phases, also at the start.",
+    "inputs": [
+      {
+        "doc": "Wanted direct voltage",
+        "kind": "signal",
+        "label": "voltage reference",
+        "name": "voltage_reference",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "The present direct voltage",
+        "kind": "signal",
+        "label": "direct voltage",
+        "name": "direct_voltage",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Currents from the grid into the rectifier",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Voltages of the grid against its star point",
+        "kind": "signal",
+        "label": "grid voltage",
+        "name": "grid_voltage",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 3
+      },
+      {
+        "doc": "Angle of the grid: phase a is largest at zero. From a phase-locked loop",
+        "kind": "signal",
+        "label": "angle",
+        "name": "angle",
+        "optional": false,
+        "probe": false,
+        "unit": "rad",
+        "width": 1
+      },
+      {
+        "doc": "Frequency of the grid",
+        "kind": "signal",
+        "label": "grid frequency",
+        "name": "grid_frequency",
+        "optional": false,
+        "probe": false,
+        "unit": "Hz",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Wanted voltage of each phase for a modulator, 1 for half the direct voltage",
+        "kind": "signal",
+        "label": "reference",
+        "name": "reference",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 3
+      },
+      {
+        "doc": "Currents in phase with the voltage and a quarter turn ahead",
+        "kind": "signal",
+        "label": "current dq",
+        "name": "current_dq",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 2
+      },
+      {
+        "doc": "What they should be",
+        "kind": "signal",
+        "label": "current reference",
+        "name": "current_reference",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 2
+      }
+    ],
+    "params": [
+      {
+        "default": 0.005,
+        "doc": "Inductance between grid and rectifier in each phase",
+        "group": "",
+        "kind": "real",
+        "label": "Inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.1,
+        "doc": "Resistance of each phase",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.001,
+        "doc": "Capacitance at the direct voltage",
+        "group": "",
+        "kind": "real",
+        "label": "Capacitance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "capacitance",
+        "options": [],
+        "unit": "F"
+      },
+      {
+        "default": 1000,
+        "doc": "How fast the currents follow, at most about a tenth of 2π times the sampling frequency",
+        "group": "",
+        "kind": "real",
+        "label": "Current bandwidth",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "current_bandwidth",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 100,
+        "doc": "How fast the direct voltage follows, about a tenth of the bandwidth of the currents",
+        "group": "",
+        "kind": "real",
+        "label": "Voltage bandwidth",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "voltage_bandwidth",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 50,
+        "doc": "Largest current vector: the peak value of one phase",
+        "group": "",
+        "kind": "real",
+        "label": "Current limit",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "current_limit",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": 0,
+        "doc": "Peak value of a current a quarter turn ahead of the voltage. 0 for a power factor of one",
+        "group": "",
+        "kind": "real",
+        "label": "Reactive current",
+        "max": null,
+        "min": null,
+        "name": "reactive_current",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": 1.1547005383792517,
+        "doc": "Longest voltage vector, 1 for half the direct voltage. A modulator without common mode allows 1, one with space vectors or a third harmonic 1.1547",
+        "group": "",
+        "kind": "real",
+        "label": "Voltage limit",
+        "max": 1.1547005383792517,
+        "min": 0,
+        "name": "voltage_limit",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 10000,
+        "doc": "How often per second the block reads its inputs",
+        "group": "",
+        "kind": "real",
+        "label": "Sampling frequency",
+        "max": 1000000000,
+        "min": 0.001,
+        "name": "sampling_frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": false,
+        "doc": "The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate",
+        "group": "",
+        "kind": "bool",
+        "label": "Calculation delay",
+        "max": null,
+        "min": null,
+        "name": "calculation_delay",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "rectifier_controller",
+    "title": "Controller for a rectifier with a power factor of one",
+    "type": "library.rectifier_controller",
+    "version": 1
+  },
+  {
     "category": "Protection",
     "doc": "Two gates for contacts that take turns: the first is closed while the relay is pulled, the second while it rests. They change after the times of the relay, without bouncing. If the coil lets go before the contact has moved, nothing happens. The relay is at rest at the start.",
     "inputs": [
@@ -24285,6 +24846,18 @@
         "name": "largest_step",
         "options": [],
         "unit": "s"
+      },
+      {
+        "default": false,
+        "doc": "An input switches all pulses on and off, for example to change between two bridges",
+        "group": "",
+        "kind": "bool",
+        "label": "Enable input",
+        "max": null,
+        "min": null,
+        "name": "enable_input",
+        "options": [],
+        "unit": ""
       }
     ],
     "role": "block",
@@ -24292,6 +24865,143 @@
     "symbol": "pulses",
     "title": "Thyristor pulses",
     "type": "library.thyristor_pulses",
+    "version": 1
+  },
+  {
+    "category": "Controllers",
+    "doc": "Turns the wanted mean voltage of a bridge with six pulses into the firing angle for the thyristor pulses. The drop by overlap is added in advance, and an integral part removes the rest. A negative voltage makes the bridge an inverter.",
+    "inputs": [
+      {
+        "doc": "Wanted mean voltage of the bridge",
+        "kind": "signal",
+        "label": "voltage reference",
+        "name": "voltage_reference",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Direct current of the bridge",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Peak value of a phase of the grid, for example from a phase-locked loop",
+        "kind": "signal",
+        "label": "grid amplitude",
+        "name": "grid_amplitude",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Frequency of the grid",
+        "kind": "signal",
+        "label": "grid frequency",
+        "name": "grid_frequency",
+        "optional": false,
+        "probe": false,
+        "unit": "Hz",
+        "width": 1
+      },
+      {
+        "doc": "Mean voltage of the bridge. Take a moving average over a sixth of a period of the grid: single samples of a voltage with steep edges do not have the right mean value",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Firing angle",
+        "kind": "signal",
+        "label": "firing",
+        "name": "firing",
+        "optional": false,
+        "probe": false,
+        "unit": "rad",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.001,
+        "doc": "Inductance of each phase of the grid. While a current changes from valve to valve it costs voltage",
+        "group": "",
+        "kind": "real",
+        "label": "Grid inductance",
+        "max": null,
+        "min": 0,
+        "name": "grid_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 20,
+        "doc": "How fast the measured voltage corrects what the formula does not know. 0: the formula alone, and the voltage is not read",
+        "group": "",
+        "kind": "real",
+        "label": "Integral gain",
+        "max": null,
+        "min": 0,
+        "name": "integral_gain",
+        "options": [],
+        "unit": "1/s"
+      },
+      {
+        "default": 0.1,
+        "doc": "Smallest firing angle, so that the voltage across a valve is positive when it is fired",
+        "group": "",
+        "kind": "real",
+        "label": "Smallest firing",
+        "max": 1.5707963267948966,
+        "min": 0,
+        "name": "smallest_firing",
+        "options": [],
+        "unit": "rad"
+      },
+      {
+        "default": 2.6,
+        "doc": "Largest firing angle. Below π by enough for a current to change its valve and for the valve to recover, or the bridge fails as an inverter",
+        "group": "",
+        "kind": "real",
+        "label": "Largest firing",
+        "max": 3.141592653589793,
+        "min": 1.5707963267948966,
+        "name": "largest_firing",
+        "options": [],
+        "unit": "rad"
+      },
+      {
+        "default": 5000,
+        "doc": "How often per second the block reads its inputs",
+        "group": "",
+        "kind": "real",
+        "label": "Sampling frequency",
+        "max": 1000000000,
+        "min": 0.001,
+        "name": "sampling_frequency",
+        "options": [],
+        "unit": "Hz"
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "thyristor_voltage_controller",
+    "title": "Voltage controller for a thyristor bridge",
+    "type": "library.thyristor_voltage_controller",
     "version": 1
   },
   {

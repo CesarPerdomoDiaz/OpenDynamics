@@ -45,7 +45,8 @@ function settings(::Type{<:DCConverterController})
     [
         Setting("converter", :choice, "buck"; options = ["buck", "boost", "buck-boost"],
             help = "Kind of the converter"),
-        Setting("inductance", :number, 1e-4; unit = "H", help = "Inductance of its coil", POSITIVE...),
+        Setting("inductance", :number, 1e-4; unit = "H",
+            help = "Inductance of its coil", POSITIVE...),
         Setting("capacitance", :number, 1e-4; unit = "F",
             help = "Capacitance at its output", POSITIVE...),
         speed_setting("current_bandwidth", 1e4,
@@ -93,8 +94,9 @@ function sample(b::DCConverterController, z, u)
     duty = clamp(asked, 0.0, b.largest_duty)
     # the current that this duty cycle asks for
     reached = duty == asked || share <= 0 ? aim : i + (share * duty - rest) / volts
-    next = z[1] + T * b.voltage_bandwidth / 4 *
-                  (gain * (wanted - out) + (reached - raw) / ratio)
+    next = z[1] +
+           T * b.voltage_bandwidth / 4 *
+           (gain * (wanted - out) + (reached - raw) / ratio)
     return (next,), (duty, aim)
 end
 
@@ -106,9 +108,11 @@ largest_mean(amplitude) = 3ROOT3 / pi * amplitude
 overlap(frequency, L) = 6frequency * L
 const THYRISTOR_SOURCE = "Mean voltage with overlap: Wikipedia, HVDC converter, section on the line-commutated six-pulse bridge"
 const FIRING_LIMITS = [
-    Setting("smallest_firing", :number, 0.1; unit = "rad", smallest = 0.0, largest = pi / 2,
+    Setting(
+        "smallest_firing", :number, 0.1; unit = "rad", smallest = 0.0, largest = pi / 2,
         help = "Smallest firing angle, so that the voltage across a valve is positive when it is fired"),
-    Setting("largest_firing", :number, 2.6; unit = "rad", smallest = pi / 2, largest = Float64(pi),
+    Setting("largest_firing", :number, 2.6; unit = "rad",
+        smallest = pi / 2, largest = Float64(pi),
         help = "Largest firing angle. Below π by enough for a current to change its valve and for the valve to recover, or the bridge fails as an inverter")]
 const COMMUTATING = Setting("grid_inductance", :number, 1e-3; unit = "H", NONNEGATIVE...,
     help = "Inductance of each phase of the grid. While a current changes from valve to valve it costs voltage")
@@ -141,14 +145,20 @@ function about(::Type{<:ThyristorVoltageController})
         source = THYRISTOR_SOURCE, symbol = "thyristor_voltage_controller")
 end
 function inports(b::ThyristorVoltageController)
-    ports = [Port("voltage_reference"; unit = "V", help = "Wanted mean voltage of the bridge"),
+    ports = [
+        Port("voltage_reference"; unit = "V", help = "Wanted mean voltage of the bridge"),
         Port("current"; unit = "A", help = "Direct current of the bridge"),
         GRID_AMPLITUDE, GRID_FREQUENCY]
     b.integral_gain > 0 &&
-        push!(ports, Port("voltage"; unit = "V", help = "Mean voltage of the bridge. Take a moving average over a sixth of a period of the grid: single samples of a voltage with steep edges do not have the right mean value"))
+        push!(ports,
+            Port("voltage";
+                unit = "V",
+                help = "Mean voltage of the bridge. Take a moving average over a sixth of a period of the grid: single samples of a voltage with steep edges do not have the right mean value"))
     return ports
 end
-outports(::ThyristorVoltageController) = [Port("firing"; unit = "rad", help = "Firing angle")]
+function outports(::ThyristorVoltageController)
+    [Port("firing"; unit = "rad", help = "Firing angle")]
+end
 memory(::ThyristorVoltageController) = [0.0]
 function sample(b::ThyristorVoltageController, z, u)
     most = largest_mean(u[3][])
@@ -187,7 +197,8 @@ function about(::Type{<:CycloconverterController})
         symbol = "cycloconverter_controller")
 end
 function inports(::CycloconverterController)
-    [Port("voltage_reference"; size = (3,), unit = "V", help = "Wanted voltages of the output"),
+    [
+        Port("voltage_reference"; size = (3,), unit = "V", help = "Wanted voltages of the output"),
         Port("current"; size = (3,), unit = "A", help = "Currents out of the converter"),
         GRID_AMPLITUDE, GRID_FREQUENCY]
 end
@@ -282,12 +293,18 @@ function inports(::RectifierController)
         Port("direct_voltage"; unit = "V", help = "The present direct voltage"),
         Port("current"; size = (3,), unit = "A", help = "Currents from the grid into the rectifier"),
         Port("grid_voltage"; size = (3,), unit = "V", help = "Voltages of the grid against its star point"),
-        Port("angle"; unit = "rad", help = "Angle of the grid: phase a is largest at zero. From a phase-locked loop"),
+        Port("angle";
+            unit = "rad",
+            help = "Angle of the grid: phase a is largest at zero. From a phase-locked loop"),
         GRID_FREQUENCY]
 end
 function outports(::RectifierController)
-    [Port("reference"; size = (3,), help = "Wanted voltage of each phase for a modulator, 1 for half the direct voltage"),
-        Port("current_dq"; size = (2,), unit = "A", help = "Currents in phase with the voltage and a quarter turn ahead"),
+    [
+        Port("reference";
+            size = (3,),
+            help = "Wanted voltage of each phase for a modulator, 1 for half the direct voltage"),
+        Port("current_dq"; size = (2,), unit = "A",
+            help = "Currents in phase with the voltage and a quarter turn ahead"),
         Port("current_reference"; size = (2,), unit = "A", help = "What they should be")]
 end
 memory(::RectifierController) = zeros(3)       # power in watt, and two voltages

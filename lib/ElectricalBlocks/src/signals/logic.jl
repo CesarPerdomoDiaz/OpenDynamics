@@ -5,7 +5,7 @@
 # event. That holds until the event has been handled, so an event that is reported twice does
 # nothing the second time, and a timer cannot be missed.
 
-abstract type TriggeredBlock <: SignalBlock end
+abstract type TriggeredBlock <: DueBlock end
 
 # What a type has to say: which inputs it watches; what happens at the start, when signals are
 # seen for the first time, and when signal i goes on or off.
@@ -21,16 +21,14 @@ expire!(x, ::TriggeredBlock, u, t) = nothing
 # been seen yet. The discrete state is the time of the start.
 "The states of a type, after those of the watched inputs."
 own(::TriggeredBlock) = Float64[]
-initial_continuous(b::TriggeredBlock) = [fill(-1.0, length(watched(b))); own(b)]
+initial_continuous(b::TriggeredBlock) = [fill(-1.0, length(watched(b))); own(b); 1.0]
 initial_discrete(::TriggeredBlock) = [0.0]
 start!(x, z, ::TriggeredBlock, u, t) = (z[1] = t; nothing)
 feedthrough(b::TriggeredBlock) = fill(false, length(inports(b)))
 is_on(v) = v[1] > 0.5
 seen(x, i) = x[i] > 0.5
-condition_count(::TriggeredBlock) = 1
-function conditions!(on, b::TriggeredBlock, x, z, u, t)
-    on[1] = t > z[1] && (t >= expires(b, x) || x[1] < -0.5 || news(b, x, u))
-    return nothing
+function is_due(b::TriggeredBlock, x, z, u, t)
+    return t > z[1] && (t >= expires(b, x) || x[1] < -0.5 || news(b, x, u))
 end
 "Has a watched input changed?"
 function news(b, x, u)
@@ -40,8 +38,7 @@ function news(b, x, u)
     return false
 end
 next_edge(b::TriggeredBlock, x, z, u, t) = max(expires(b, x), nextfloat(z[1]))
-function event!(x, b::TriggeredBlock, k, on, z, u, t)
-    t > z[1] || return nothing
+function handle!(x, b::TriggeredBlock, z, u, t)
     if x[1] < -0.5
         for (i, k) in enumerate(watched(b))
             x[i] = is_on(u[k])
@@ -103,7 +100,7 @@ function outputs!(y, b::SampleAndHold, x, z, u, t)
 end
 
 "A memory for one yes or no."
-struct SetResetFlipFlop <: SignalBlock
+struct SetResetFlipFlop <: DueBlock
     priority::String
     initial::Bool
 end
@@ -125,22 +122,15 @@ function outports(::SetResetFlipFlop)
     [Port("on"; help = "1 or 0"), Port("off"; help = "The opposite")]
 end
 feedthrough(::SetResetFlipFlop) = [false, false]
-initial_continuous(b::SetResetFlipFlop) = [Float64(b.initial)]
+initial_continuous(b::SetResetFlipFlop) = [Float64(b.initial), 1.0]
 initial_discrete(::SetResetFlipFlop) = [0.0]
 start!(x, z, ::SetResetFlipFlop, u, t) = (z[1] = t; nothing)
 function latch(b::SetResetFlipFlop, x, u)
     s, r = is_on(u[1]), is_on(u[2])
     return s && r ? b.priority == "set" : s || (!r && x[1] > 0.5)
 end
-condition_count(::SetResetFlipFlop) = 1
-function conditions!(on, b::SetResetFlipFlop, x, z, u, t)
-    on[1] = t > z[1] && latch(b, x, u) != (x[1] > 0.5)
-    return nothing
-end
-function event!(x, b::SetResetFlipFlop, k, on, z, u, t)
-    t > z[1] && (x[1] = latch(b, x, u))
-    return nothing
-end
+is_due(b::SetResetFlipFlop, x, z, u, t) = t > z[1] && latch(b, x, u) != (x[1] > 0.5)
+handle!(x, b::SetResetFlipFlop, z, u, t) = (x[1] = latch(b, x, u); nothing)
 function outputs!(y, ::SetResetFlipFlop, x, z, u, t)
     y[1][] = x[1] > 0.5
     y[2][] = x[1] <= 0.5
