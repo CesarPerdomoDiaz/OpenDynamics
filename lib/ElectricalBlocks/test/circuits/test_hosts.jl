@@ -108,7 +108,7 @@ end
     for k in 1:n
         push!(ps, switch("S$k", k, k + 1; gate = k), resistor("R$k", k, k + 1, 1.0))
     end
-    c = Circuit(ps)
+    c = Network(ps)
     x, z = initialstates(c), initialmemory(c)
     @test nmemory(c) == 10
     for seed in 1:5
@@ -124,7 +124,7 @@ end
     # Slopes from differences vary every state by about 1.5e-8 of its value, or 6e-6 if both
     # sides are used. That must not look like another position.
     n = 48
-    c = Circuit([source("V1", 1, 0; input = 1);
+    c = Network([source("V1", 1, 0; input = 1);
                  [switch("S$k", 1, 0; gate = k, r = 1.0) for k in 1:n]])
     z, x = initialmemory(c), Float64[]
     commutate!(x, z, c, [1.0], trues(n))
@@ -166,11 +166,32 @@ end
     record("E18", "second calls that change something, of $calls", again, 0)
 end
 
+@testset "an event that only drift has caused does not come back" begin
+    # Two capacitors in parallel, whose voltages a solver lets drift apart by a hair. For one of
+    # them the diode seems to conduct, for their mean it does not.
+    c = Network([
+        source("V1", 1, 0; input = 1), diode("D1", 1, 2), resistor("R1", 2, 0, 1e3),
+        capacitor("C1", 2, 0, 1e-6; x0 = 10.0), switch("S1", 2, 3; gate = 1),
+        capacitor("C2", 3, 0, 1e-6; x0 = 10.0)])
+    x, z = initialstates(c), initialmemory(c)
+    commutate!(x, z, c, [5.0], [true])
+    asked = 0
+    for d in (4e-8, -4e-8)
+        drifted = [10 + d, 10 - d]
+        margins!(zeros(2), c, drifted, z, [10.0], [true])[1] < 0 || continue
+        asked += 1
+        y, m, changed = commutate(c, drifted, z, [10.0], [true])
+        @test !changed && y ≈ [10, 10] &&
+              all(>=(0), margins!(zeros(2), c, y, m, [10.0], [true]))
+    end
+    @test asked == 1
+end
+
 @testset "one circuit in several threads" begin
     for seed in (1047, 1473, 1676, 3454)
         q = STUBBORN[seed]
         x = run(q).x
-        q = Case(Circuit(q.circuit.parts), q.sources, q.phase, q.duty)      # with an empty store
+        q = Case(Network(q.circuit.parts), q.sources, q.phase, q.duty)      # with an empty store
         tasks = [Threads.@spawn run(q).x for _ in 1:12]
         @test all(t -> fetch(t) == x, tasks)
         positions = [p.closed for p in Circuits.kept(q.circuit.positions)]
@@ -185,7 +206,7 @@ end
     @test t[row(c, "V1")[1], 1] && t[row(c, "L1")[1], 1] && t[row(c, "S1")[1], 1]
     @test !any(t[[row(c, "R1")...; row(c, "C1")...; row(c, "L1")[2]], 1])
     # Beside an open coil, a node voltage depends on a source it does not depend on otherwise.
-    c = Circuit([source("V1", 1, 0; input = 1), inductor("L1", 1, 2, 1e-3),
+    c = Network([source("V1", 1, 0; input = 1), inductor("L1", 1, 2, 1e-3),
         switch("S1", 2, 0; gate = 1), diode("D1", 2, 3), capacitor("C1", 3, 0, 1e-3),
         resistor("R1", 3, 0, 1.0)])
     @test immediate(c)[row(c, "S1")[1], 1] && !immediate(c)[row(c, "D1")[2], 1]

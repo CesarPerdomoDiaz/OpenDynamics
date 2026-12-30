@@ -4,7 +4,7 @@
 
 - The goal is now an open electrical library: a [roadmap](docs/design/002-roadmap.md) in eight stages, and a [comparison](docs/design/003-coverage.md) of 435 blocks
 - A [study](docs/studies/switching/README.md) of circuits with ideal switches and diodes, the basis of the first stage
-- [ElectricalBlocks](lib/ElectricalBlocks/README.md), a package of its own for this and other simulators: circuits with ideal switches, diodes and thyristors. The program does not use it yet
+- [ElectricalBlocks](lib/ElectricalBlocks/README.md), a package of its own for this and other simulators: circuits with ideal switches, diodes and thyristors, put together by names, saved as text and used as one block. The program does not use it yet
 - The library will be a package of its own that other simulators can use: the [interface](docs/design/005-library-interface.md)
 - A new order of folders. The start scripts are in `bin`, the editor is in `editor`, and the guide has chapters
 - A [block reference](docs/blocks.md) with the terminals and settings of every block

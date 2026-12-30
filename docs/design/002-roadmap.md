@@ -57,7 +57,7 @@ The order follows what depends on what. Stages 2 and 6 need nothing from the cir
 
 ## Stage 1: Circuit solver
 
-Switches, diodes and nonlinear parts become parts of a circuit. **Done so far:** the package [ElectricalBlocks](../../lib/ElectricalBlocks/README.md) with the circuit core and the thyristor, and its comparison with ngspice in the automatic tests.
+Switches, diodes and nonlinear parts become parts of a circuit. **Done so far:** the package [ElectricalBlocks](../../lib/ElectricalBlocks/README.md) with the circuit core and the thyristor, circuits as one signal block with settings and text files, and the comparison with ngspice in the automatic tests.
 
 | Work | |
 |---|---|

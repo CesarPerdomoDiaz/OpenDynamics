@@ -2,7 +2,7 @@
 # docs/studies/switching. They are written out, because random numbers differ between versions of Julia.
 const STUBBORN = Dict(
     1047 => Case(
-        Circuit([source("Source1", 5, 0; input = 1),
+        Network([source("Source1", 5, 0; input = 1),
             resistor("Resistor2", 5, 1, 0.212109640189161),
             source("Source3", 6, 0; input = 2),
             resistor("Resistor4", 6, 2, 0.14945635187354991),
@@ -21,7 +21,7 @@ const STUBBORN = Dict(
         [0.8914711314069452, 0.27052511722825345, 0.22798262044402562], [
             0.6129355095926718, 0.32155792138179057, 0.27271390702751386]),
     1473 => Case(
-        Circuit([source("Source1", 5, 0; input = 1),
+        Network([source("Source1", 5, 0; input = 1),
             resistor("Resistor2", 5, 1, 0.18915870821630207),
             source("Source3", 6, 0; input = 2),
             resistor("Resistor4", 6, 2, 1.1263343927646188),
@@ -41,7 +41,7 @@ const STUBBORN = Dict(
             [2.5707963267948966, 3.5707963267948966]),
         [0.04442809128266789], [0.3532728872631917]),
     1676 => Case(
-        Circuit([source("Source1", 4, 0; input = 1),
+        Network([source("Source1", 4, 0; input = 1),
             resistor("Resistor2", 4, 1, 0.25770927051910747),
             resistor("Resistor3", 3, 0, 1.0299077584709582),
             diode("Diode4", 2, 0; r = 0.001),
@@ -55,7 +55,7 @@ const STUBBORN = Dict(
             [2.5707963267948966]),
         Float64[], Float64[]),
     3454 => Case(
-        Circuit([source("Source1", 5, 0; input = 1),
+        Network([source("Source1", 5, 0; input = 1),
             resistor("Resistor2", 5, 1, 7.480035983703982),
             source("Source3", 6, 0; input = 2),
             resistor("Resistor4", 6, 2, 1.6374646081252389),
@@ -75,7 +75,7 @@ const STUBBORN = Dict(
             [2.5707963267948966, 3.5707963267948966]),
         [0.4347920811929137], [0.37726951425728517]),
     3929 => Case(
-        Circuit([source("Source1", 4, 0; input = 1),
+        Network([source("Source1", 4, 0; input = 1),
             resistor("Resistor2", 4, 1, 0.4425999255386066),
             source("Source3", 5, 0; input = 2),
             resistor("Resistor4", 5, 2, 1.5170048968667553),
@@ -92,7 +92,7 @@ const STUBBORN = Dict(
             [2.5707963267948966, 3.5707963267948966]),
         Float64[], Float64[]),
     52 => Case(
-        Circuit([source("Source1", 4, 0; input = 1),
+        Network([source("Source1", 4, 0; input = 1),
             resistor("Resistor2", 4, 1, 1.0860613006601216),
             source("Source3", 5, 0; input = 2),
             resistor("Resistor4", 5, 2, 0.21827540296689124),
@@ -114,7 +114,7 @@ const STUBBORN = Dict(
         [0.016850066575395783, 0.7106261374794988], [
             0.24787930398857258, 0.7816491549795659]),
     2161 => Case(
-        Circuit([source("Source1", 5, 0; input = 1),
+        Network([source("Source1", 5, 0; input = 1),
             resistor("Resistor2", 5, 1, 0.5178353868043563),
             source("Source3", 6, 0; input = 2),
             resistor("Resistor4", 6, 2, 0.2722280103421687),
@@ -129,7 +129,7 @@ const STUBBORN = Dict(
             [2.5707963267948966, 3.5707963267948966]),
         Float64[], Float64[]),
     1300 => Case(
-        Circuit([source("Source1", 5, 0; input = 1),
+        Network([source("Source1", 5, 0; input = 1),
             resistor("Resistor2", 5, 1, 8.614913786881077),
             source("Source3", 6, 0; input = 2),
             resistor("Resistor4", 6, 2, 0.14859413683431213),
@@ -148,7 +148,7 @@ const STUBBORN = Dict(
         [0.30973608368961436, 0.3427255992314363, 0.2637064811074785], [
             0.5874706912033685, 0.7763860865525745, 0.5170562462693482]),
     2531 => Case(
-        Circuit([source("Source1", 5, 0; input = 1),
+        Network([source("Source1", 5, 0; input = 1),
             resistor("Resistor2", 5, 1, 0.8301074982287163),
             source("Source3", 6, 0; input = 2),
             resistor("Resistor4", 6, 2, 0.5240918896233547),

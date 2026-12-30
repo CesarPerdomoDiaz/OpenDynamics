@@ -23,7 +23,7 @@ end
 
 function buck(; V = 48.0, L = 100e-6, C = 100e-6, R = 4.0, Rs = 0.01, Rd = 0.02, Vf = 0.7,
         T = 2e-5, D = 0.4, N = 400)
-    c = Circuit([source("V1", 1, 0; input = 1), switch("S1", 1, 2; gate = 1, r = Rs),
+    c = Network([source("V1", 1, 0; input = 1), switch("S1", 1, 2; gate = 1, r = Rs),
         diode("D1", 0, 2; r = Rd, vf = Vf), inductor("L1", 2, 3, L),
         capacitor("C1", 3, 0, C), resistor("R1", 3, 0, R)])
     x = zeros(2)
@@ -43,7 +43,7 @@ function inverter(; Vdc = 600.0, R = 5.0, L = 5e-3, r = 0.0)
             diode("DL$j", 0, 1 + j; r), inductor("L$j", 1 + j, 4 + j, L),
             resistor("R$j", 4 + j, 8, R))
     end
-    return Circuit(ps)
+    return Network(ps)
 end
 
 @testset "converters against exact solutions" begin
@@ -59,7 +59,7 @@ end
             on = [x[1] + V / L * D * T, idle(x, D * T)[2]]
             x = untilzero([0 -1/L; 1/C -1/(R * C)], [V / L, 0], on, (1 - D) * T, idle)
         end
-        c = Circuit([source("V1", 1, 0; input = 1), inductor("L1", 1, 2, L),
+        c = Network([source("V1", 1, 0; input = 1), inductor("L1", 1, 2, L),
             switch("S1", 2, 0; gate = 1), diode("D1", 2, 3),
             capacitor("C1", 3, 0, C; x0 = 20.0), resistor("R1", 3, 0, R)])
         s = travel(c, constant(V), pulses(T, D, N)..., N * T)
@@ -75,14 +75,14 @@ end
         end
         rest = [switch("S1", 2, 0; gate = 1), diode("D1", 3, 4), capacitor("C1", 4, 0, C),
             resistor("R1", 4, 0, R)]
-        c = Circuit([source("V1", 1, 0; input = 1); inductor("Lm", 1, 2, Lm);
+        c = Network([source("V1", 1, 0; input = 1); inductor("Lm", 1, 2, Lm);
                      transformer("T1", 1, 2, 0, 3, n); rest])
         s = travel(c, constant(V), pulses(T, D, N)..., N * T)
         record("E03", "flyback converter with an ideal transformer",
             abs(s.x[2] - x[2]) / x[2], 1e-8)
         # Two coils with 98 % coupling instead: with the second one open, only the first counts.
         # Its leakage has no path when the switch opens, so the run is refused.
-        c = Circuit(
+        c = Network(
             [source("V1", 1, 0; input = 1); inductor("L1", 1, 2, Lm);
              inductor("L2", 0, 3, Lm / n^2); rest];
             coupled = [("L1", "L2") => 0.98Lm / n])
@@ -126,7 +126,7 @@ end
                 inductor("L$j", j, 3 + j, L; x0 = (0.0, -Id, Id)[j]),
                 valve("T$j", 3 + j, 7, j), valve("T$(3 + j)", 8, 3 + j, 3 + j))
         end
-        return Circuit([currentsource("Id", 7, 8; input = 4); ps]; steady = [4])
+        return Network([currentsource("Id", 7, 8; input = 4); ps]; steady = [4])
     end
     lost = 3w * L / pi * Id                      # by the overlap of two conducting valves
     s = travel(bridge((n, a, b, k) -> diode(n, a, b)), waves(0.0), t -> Bool[], Float64[],
@@ -153,7 +153,7 @@ end
 @testset "a thyristor goes on without its gate until its current ends" begin
     Vm, R, L, w = 325.0, 10.0, 30e-3, 2pi * 50
     phi, Z = atan(w * L, R), hypot(R, w * L)
-    c = Circuit([source("V1", 1, 0; input = 1), thyristor("T1", 1, 2; gate = 1),
+    c = Network([source("V1", 1, 0; input = 1), thyristor("T1", 1, 2; gate = 1),
         resistor("R1", 2, 3, R), inductor("L1", 3, 0, L)])
     worst = 0.0
     for degrees in (20, 60, 90, 150)
@@ -176,7 +176,7 @@ end
         @test isclosed(c, 1, until(lo - 1e-6).z) && !isclosed(c, 1, until(lo + 1e-6).z)
     end
     record("E10", "thyristor with a coil, current half a radian after firing", worst, 1e-12)
-    c = Circuit([source("V1", 1, 0; input = 1), source("V2", 2, 0; input = 2),
+    c = Network([source("V1", 1, 0; input = 1), source("V2", 2, 0; input = 2),
         thyristor("T1", 1, 3; gate = 1), thyristor("T2", 2, 3; gate = 2),
         resistor("R1", 3, 0, 2.0)])
     z, x = initialmemory(c), Float64[]
@@ -196,7 +196,7 @@ end
 @testset "a current that only fades away ends as well" begin
     # The thyristor discharges a capacitor into another one. Its current never turns negative,
     # but a hundred time constants later it is off, and a later pulse of the source finds it so.
-    c = Circuit(
+    c = Network(
         [source("V1", 1, 0; input = 1), capacitor("C1", 1, 2, 1e-6; x0 = -10.0),
             thyristor("T1", 2, 3; gate = 1, r = 1.0), capacitor("C2", 3, 0, 1e-6)];
         steady = [1])
@@ -208,11 +208,11 @@ end
 end
 
 @testset "what an ideal circuit leaves open" begin
-    c = Circuit([source("V1", 1, 0; input = 1), switch("S1", 1, 2; gate = 1),
+    c = Network([source("V1", 1, 0; input = 1), switch("S1", 1, 2; gate = 1),
         switch("S2", 2, 0; gate = 2)])
     record("E11", "two open switches in series share the voltage",
         abs(branch(c, 2, Float64[], [0.0], [10.0])[1] - 5), 1e-12)
-    c = Circuit([source("V1", 1, 0; input = 1), resistor("R1", 1, 2, 1.0),
+    c = Network([source("V1", 1, 0; input = 1), resistor("R1", 1, 2, 1.0),
         switch("S1", 2, 0; gate = 1), switch("S2", 2, 0; gate = 2)])
     record("E12", "two closed switches in parallel share the current",
         abs(branch(c, 3, Float64[], [3.0], [10.0])[2] - 5), 1e-12)

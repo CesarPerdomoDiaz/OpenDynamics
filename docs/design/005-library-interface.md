@@ -1,6 +1,6 @@
 # The interface of the electrical library
 
-How a block of `lib/ElectricalBlocks` (a working title) is written, so that OpenDynamics Studio and other simulators in Julia can use it. Written on 30 December 2026, before the library exists. Stage 1 of the [roadmap](002-roadmap.md) builds it and may refine it.
+How a block of `lib/ElectricalBlocks` (a working title) is written, so that OpenDynamics Studio and other simulators in Julia can use it. Written on 30 December 2026. Stage 1 of the [roadmap](002-roadmap.md) builds it and may refine it. Circuits as signal blocks, settings and text files exist; `powers` and `energies` do not yet.
 
 ## Why not our present block definition
 

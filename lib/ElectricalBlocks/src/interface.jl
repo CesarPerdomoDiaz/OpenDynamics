@@ -1,0 +1,88 @@
+# What a simulator asks a block. The names, the order of the arguments and their meaning are
+# described in docs/design/005-library-interface.md.
+#
+# `x` are the continuous states, `z` the discrete ones, `t` is the time. `u` and `y` hold one
+# array for each port, and the array of a single number has no dimension: `u[1][]`.
+
+"""
+A block with inputs and outputs, an immutable structure that holds its settings. It defines only
+those of the functions below that it needs.
+"""
+abstract type SignalBlock end
+
+"One input or output: its name, the size of its array, its unit and one sentence of help."
+struct Port
+    name::String
+    size::Tuple{Vararg{Int}}
+    unit::String
+    help::String
+end
+Port(name; size = (), unit = "", help = "") = Port(name, size, unit, help)
+
+"The inputs, a list of [`Port`](@ref)."
+inports(::SignalBlock) = Port[]
+"The outputs, a list of [`Port`](@ref)."
+outports(::SignalBlock) = Port[]
+"""
+For each input: does an output depend on it at once? Where the answer is no, `outputs!` and
+`start!` never read the input, because a simulator may have nothing there yet.
+"""
+feedthrough(b::SignalBlock) = fill(true, length(inports(b)))
+"The period of a sampled block as an exact fraction of a second, or `nothing` if continuous."
+sample_time(::SignalBlock) = nothing
+"Continuous states before `start!`."
+initial_continuous(::SignalBlock) = Float64[]
+"Discrete states before `start!`."
+initial_discrete(::SignalBlock) = Float64[]
+"Set states that depend on the first inputs or on the time of the start."
+start!(x, z, ::SignalBlock, u, t) = nothing
+"The outputs."
+outputs!(y, ::SignalBlock, x, z, u, t) = nothing
+"The rates of the continuous states."
+derivatives!(dx, ::SignalBlock, x, z, u, t) = (fill!(dx, 0); nothing)
+"The next discrete state of a sampled block."
+update!(znext, ::SignalBlock, x, z, u, t) = (copyto!(znext, z); nothing)
+"How many conditions a solver has to watch."
+condition_count(::SignalBlock) = 0
+"""
+Which conditions hold. When one of them changes within a step, the solver finds the moment and
+calls [`event!`](@ref).
+"""
+conditions!(on, ::SignalBlock, x, z, u, t) = nothing
+"""
+Change the continuous states because condition `k` has become `on`. If several change at once,
+each may be reported, in any order; a call for which nothing is left to do changes nothing.
+"""
+event!(x, ::SignalBlock, k, on, z, u, t) = nothing
+"The longest step in seconds that a solver may take."
+largest_step(::SignalBlock) = Inf
+"The time of the next change, where a block knows it."
+next_edge(::SignalBlock, x, z, u, t) = Inf
+
+# ---------------------------------------------------------------- blocks with terminals
+
+"""
+A block with terminals, such as a resistor or a bridge of six valves. It is described by the
+circuit parts between its terminals.
+"""
+abstract type TerminalBlock end
+
+"The names of the terminals."
+terminals(::TerminalBlock) = String[]
+"The signals it needs: values of sources and gates, a list of [`Port`](@ref)."
+inports(::TerminalBlock) = Port[]
+"""
+The circuit parts of the block, made with the functions of [`Circuits`](@ref). Node k is terminal
+k, and higher numbers are nodes inside. Numbers of inputs and gates count along `inports`. A
+single part has no name; several need one each.
+"""
+parts(::TerminalBlock) = Part[]
+"Mutual inductances between two of its parts, by their numbers: `(1, 2) => M`."
+couplings(::TerminalBlock) = Pair{Tuple{Int, Int}, Float64}[]
+"The numbers of the inputs that change only in steps."
+steady(::TerminalBlock) = Int[]
+"""
+What can be measured: `name => (part, quantity, unit)`, with the number of a part and `:v` or
+`:i`. Current counts from the first to the second node of the part, through it.
+"""
+measures(::TerminalBlock) = ["voltage" => (1, :v), "current" => (1, :i)]

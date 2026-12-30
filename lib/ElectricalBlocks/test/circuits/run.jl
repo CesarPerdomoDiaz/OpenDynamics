@@ -61,7 +61,7 @@ of that part from `from` on, `rates = false` hides the slope of the sources from
 ends the run. In the result, `moved` is the most a state was changed by a change of position, of
 full scale.
 """
-function travel(c::Circuit, s::Waves, @nospecialize(gates), instants, tend;
+function travel(c::Network, s::Waves, @nospecialize(gates), instants, tend;
         x0 = initialstates(c), z0 = initialmemory(c), watch = (x, z, u, t, gate) -> nothing,
         refused = (x, z, u, gate) -> nothing, most = 200_000, mean = 0, from = 0.0,
         rates = true, look = false)
