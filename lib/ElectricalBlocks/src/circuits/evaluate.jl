@@ -118,26 +118,29 @@ function observe!(z, c::Circuit, x, u)
     return z
 end
 
+# Is the gate of valve j on? Switches and thyristors have one; a diode is always ready.
+function ready(c, j, gates)
+    p = c.parts[c.valves[j]]
+    return p.kind === :D || ison(gates[p.k])
+end
+
 # The current of a conducting diode, or the voltage a blocking one still has to its forward
 # voltage, and which of the two sizes it is compared with. A thyristor without a gate pulse has
 # no forward voltage at which it would close. It opens when its current has ended, even if that
 # never turns negative but fades away: 2 WRONG are taken off, so it has to be above zero.
-function margin(c::Circuit, q::Position, j, x, u, gates, sizes)
+function margin(c::Circuit, q::Position, j, x, u, on, sizes)
     k = c.valves[j]
     p = c.parts[k]
     if q.closed[j]
         i = rowtimes(q.C, q.D, 2k, x, u)
-        return latched(c, q, j, gates) ? i - 2WRONG * sizes[2] : i, 2
+        return latched(c, q, j, on) ? i - 2WRONG * sizes[2] : i, 2
     end
     v = p.vf - rowtimes(q.C, q.D, 2k - 1, x, u)
-    return p.kind === :D || ison(gates[p.k]) ? v : oftype(v, Inf), 1
+    return on ? v : oftype(v, Inf), 1
 end
 
 "A thyristor that conducts without a gate pulse."
-function latched(c, q, j, gates)
-    p = c.parts[c.valves[j]]
-    return p.kind === :H && q.closed[j] && !ison(gates[p.k])
-end
+latched(c, q, j, on) = !on && q.closed[j] && c.parts[c.valves[j]].kind === :H
 
 """
     margins!(g, circuit, x, z, u, gates)
@@ -153,7 +156,7 @@ function margins!(g, c::Circuit, x, z, u, gates)
         if p.kind === :S
             g[j] = q.closed[j] == ison(gates[p.k]) ? 1 : -1
         else
-            v, i = margin(c, q, j, x, u, gates, sizes)
+            v, i = margin(c, q, j, x, u, ready(c, j, gates), sizes)
             g[j] = isfinite(v) ? v + WRONG * sizes[i] : one(v)
         end
     end
@@ -170,6 +173,6 @@ function conducts(c::Circuit, j::Int, x, z, u, gates)
     p = c.parts[c.valves[j]]
     p.kind === :S && return ison(gates[p.k])
     q, sizes = position(c, z), largest(c, x, z, u)
-    v, i = margin(c, q, j, x, u, gates, sizes)
+    v, i = margin(c, q, j, x, u, ready(c, j, gates), sizes)
     return q.closed[j] ⊻ (v < -WRONG * sizes[i])
 end
