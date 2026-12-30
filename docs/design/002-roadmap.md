@@ -4,7 +4,7 @@
 
 **Yardstick.** The blocks of Simscape Electrical R2026b, [compared one by one](003-coverage.md) with ours.
 <!-- coverage:summary -->
-**106 of its 435 blocks are covered today.** We have 60 more in a simpler form, and 54 can be put together from existing blocks. Another 105 are finished in the library package and wait for their place in the program.
+**132 of its 435 blocks are covered today.** We have 61 more in a simpler form, and 41 can be put together from existing blocks. Another 82 are finished in the library package and wait for their place in the program.
 <!-- /coverage:summary -->
 
 Written on 30 December 2026. It replaces the limits of the [first development plan](004-first-plan.md), which left out switching converters and three-phase transients.
@@ -15,10 +15,10 @@ Written on 30 December 2026. It replaces the limits of the [first development pl
 | Stage |  | Blocks | Covered | Only in the package | Needs stage | Covered when finished |
 |--:|---|--:|--:|--:|---|--:|
 | 1 | [Circuit solver](#stage-1-circuit-solver) | 22 | 0 | 5 | – | 52 of 435 |
-| 2 | [Signals and control](#stage-2-signals-and-control) | 60 | 42 | 17 | – | 112 of 435 |
+| 2 | [Signals and control](#stage-2-signals-and-control) | 60 | 59 | 0 | – | 112 of 435 |
 | 3 | [Power electronics](#stage-3-power-electronics) | 63 | 2 | 43 | 1, 2 | 175 of 435 |
-| 4 | [Three-phase networks and converters](#stage-4-three-phase-networks-and-converters) | 57 | 0 | 20 | 3 | 232 of 435 |
-| 5 | [Machines and drives](#stage-5-machines-and-drives) | 63 | 15 | 15 | 4 | 295 of 435 |
+| 4 | [Three-phase networks and converters](#stage-4-three-phase-networks-and-converters) | 57 | 0 | 23 | 3 | 232 of 435 |
+| 5 | [Machines and drives](#stage-5-machines-and-drives) | 63 | 24 | 6 | 4 | 295 of 435 |
 | 6 | [Power stations and grids](#stage-6-power-stations-and-grids) | 49 | 17 | 5 | 2; 4 for single-phase faults | 344 of 435 |
 | 7 | [Heat, magnetism and motion](#stage-7-heat-magnetism-and-motion) | 30 | 0 | 0 | 1 | 374 of 435 |
 | 8 | [Electronics](#stage-8-electronics) | 60 | 0 | 0 | 1 | 434 of 435 |
@@ -89,7 +89,7 @@ Switches, diodes and nonlinear parts become parts of a circuit. **Done so far:**
 Pulse generators for two and three levels and for several phases, transforms between phase and rotating quantities, filters, latches and counters, measurements such as RMS value, harmonics, distortion and phase-locked loops, and further controllers.
 
 <!-- coverage:done-2 -->
-**Done so far:** 42 of 60 blocks work in the program, and 17 more are finished in the package. Types: `SampleAndHold`, `RSTController`, `SmithPredictor`, `VariableLowPass`, `SampledLowPass`, `VariableSecondOrderFilter`, `MovingAverage`, `ChangeDetector`, `Counter`, `SetResetFlipFlop`, `ProgrammedThreePhase`, `ThreePhaseSine`, `StairGenerator`, `AdaptiveController`, `SlidingModeController`, `HarmonicMeasurement`, `WrappedIntegrator`, `SampledWrappedIntegrator`, `Monostable`, `OnOffDelay`, `ShiftRegister`, `ClarkeTransform`, `ParkTransform`, `AxesRotation`, `MultiphaseTransform`, `SymmetricalComponents`, `PowerMeasurement`, `InstantaneousPower`, `RmsMeasurement`, `SequenceMeasurement`, `PhaseLockedLoop`, `DistortionMeasurement`, `PulseWidthModulator`, `ModuleModulator`, `BridgeModulator`, `ModulationWave`, `ThyristorPulses`.
+**Done so far:** 59 of 60 blocks work in the program. Types: `SampleAndHold`, `RSTController`, `SmithPredictor`, `VariableLowPass`, `SampledLowPass`, `VariableSecondOrderFilter`, `MovingAverage`, `ChangeDetector`, `Counter`, `SetResetFlipFlop`, `ProgrammedThreePhase`, `ThreePhaseSine`, `StairGenerator`, `AdaptiveController`, `SlidingModeController`, `HarmonicMeasurement`, `WrappedIntegrator`, `SampledWrappedIntegrator`, `Monostable`, `OnOffDelay`, `ShiftRegister`, `ClarkeTransform`, `ParkTransform`, `AxesRotation`, `MultiphaseTransform`, `SymmetricalComponents`, `PowerMeasurement`, `InstantaneousPower`, `RmsMeasurement`, `SequenceMeasurement`, `PhaseLockedLoop`, `DistortionMeasurement`, `PulseWidthModulator`, `ModuleModulator`, `BridgeModulator`, `ModulationWave`, `ThyristorPulses`.
 <!-- /coverage:done-2 -->
 
 **In the engine:** events that are known in advance. A pulse generator knows when its next edge comes and says so, and the solver stops there. Looking for the edge afterwards could miss a narrow pulse.
@@ -113,7 +113,7 @@ Switches, breakers with and without arc, relays and fuses; thyristor, GTO, IGBT 
 A three-phase wire with a conductor per phase, neutral points, coupled lines, transformers with their vector groups, breakers, all kinds of faults, sensors, two-level, three-level and modular multilevel converters, diode and thyristor rectifiers.
 
 <!-- coverage:done-4 -->
-**Done so far:** 20 of 57 blocks are finished in the package. Types: `HarmonicFilter`, `ThreePhaseLine`, `ThreePhaseImpedance`, `ThreePhaseLoad`, `ThreePhaseRatedLoad`, `ThreePhaseRLC`, `ThreePhaseTransformer`, `EarthingTransformer`, `ThreePhaseMeter`, `PowerMeasurement`, `InstantaneousPower`, `ThreePhaseVoltageSource`, `ThreePhaseCurrentSource`, `ThreePhaseBreaker`, `PositionSwitch`, `ThreePhaseSwitch`, `ThreePhaseFault`.
+**Done so far:** 23 of 57 blocks are finished in the package. Types: `HarmonicFilter`, `ThreePhaseLine`, `ThreePhaseImpedance`, `ThreePhaseLoad`, `ThreePhaseRatedLoad`, `ThreePhaseRLC`, `ThreePhaseTransformer`, `EarthingTransformer`, `ThreePhaseMeter`, `PowerMeasurement`, `InstantaneousPower`, `ThreePhaseSine`, `ThreePhaseVoltageSource`, `ProgrammedThreePhase`, `ThreePhaseCurrentSource`, `ThreePhaseBreaker`, `PositionSwitch`, `ThreePhaseSwitch`, `ThreePhaseFault`.
 <!-- /coverage:done-4 -->
 
 **Checks:** single-phase, two-phase and three-phase faults against symmetrical components. Phase shift of every vector group. Harmonics of 6-pulse and 12-pulse rectifiers and of two-level and three-level inverters against their formulas. A balanced system must agree with the present network within 10⁻⁶.
@@ -123,7 +123,7 @@ A three-phase wire with a conductor per phase, neutral points, coupled lines, tr
 Saturation, iron loss and measured flux tables for the present machines; brushless DC, switched reluctance, stepper, single-phase and multi-phase machines; encoders and resolvers; six-step, hysteresis, direct-torque and voltage-frequency control, and field-oriented control of machines with a field winding.
 
 <!-- coverage:done-5 -->
-**Done so far:** 15 of 63 blocks work in the program, and 15 more are finished in the package. Types: `InductionMachine`, `MachineMeasurement`, `SlipMeasurement`, `PermanentMagnetMachine`, `BrushlessMachine`, `HybridExcitationMachine`, `SynchronousReluctanceMachine`, `SixStepCommutation`, `BrushlessCurrentController`, `PulseWidthModulator`, `SpeedController`, `DCCurrentController`, `DCVoltageController`, `HysteresisControl`, `InductionControl`, `CurrentController`, `ScalarControl`, `DirectTorqueControl`, `DirectTorqueVectorControl`, `RotorFluxObserver`, `SynchronousControl`, `CurrentReference`, `TorqueEstimator`, `VoltageLimiter`, `FieldCurrentController`, `FieldCurrentReference`, `FieldWindingControl`.
+**Done so far:** 24 of 63 blocks work in the program, and 6 more are finished in the package. Types: `InductionMachine`, `MachineMeasurement`, `SlipMeasurement`, `PermanentMagnetMachine`, `BrushlessMachine`, `HybridExcitationMachine`, `SynchronousReluctanceMachine`, `SixStepCommutation`, `BrushlessCurrentController`, `PulseWidthModulator`, `SpeedController`, `DCCurrentController`, `DCVoltageController`, `HysteresisControl`, `InductionControl`, `CurrentController`, `ScalarControl`, `DirectTorqueControl`, `DirectTorqueVectorControl`, `RotorFluxObserver`, `SynchronousControl`, `CurrentReference`, `TorqueEstimator`, `VoltageLimiter`, `FieldCurrentController`, `FieldCurrentReference`, `FieldWindingControl`.
 <!-- /coverage:done-5 -->
 
 **Checks:** every machine in two separately written forms, in phase and in rotating quantities, within 10⁻⁶. Torque equal to the change of magnetic energy with position. No-load and locked-rotor points of machines with published data, where such data can be used.

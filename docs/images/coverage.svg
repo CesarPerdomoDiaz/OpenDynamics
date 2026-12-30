@@ -1,16 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="434" viewBox="0 0 900 434" role="img" aria-label="106 of 435 blocks are covered. Bars show each area." font-family="system-ui, Segoe UI, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="434" viewBox="0 0 900 434" role="img" aria-label="132 of 435 blocks are covered. Bars show each area." font-family="system-ui, Segoe UI, Helvetica, Arial, sans-serif">
 <rect x="0.5" y="0.5" width="899" height="433" rx="10" fill="#ffffff" stroke="#dddddd"/>
-<text x="24" y="36" font-size="18" font-weight="600" fill="#191919">106 of 435 blocks covered so far</text>
+<text x="24" y="36" font-size="18" font-weight="600" fill="#191919">132 of 435 blocks covered so far</text>
 <rect x="24" y="54" width="12" height="12" rx="3" fill="#0f4a96"/><text x="42" y="64.5" font-size="13" fill="#666666">covered</text>
 <rect x="117.0" y="54" width="12" height="12" rx="3" fill="#257de0"/><text x="135.0" y="64.5" font-size="13" fill="#666666">partly</text>
 <rect x="203.0" y="54" width="12" height="12" rx="3" fill="#84b9f3"/><text x="221.0" y="64.5" font-size="13" fill="#666666">can be put together from existing blocks</text>
 <rect x="527.0" y="54" width="12" height="12" rx="3" fill="#e4e4e4"/><text x="545.0" y="64.5" font-size="13" fill="#666666">missing</text>
 <text x="204" y="105" font-size="13" text-anchor="end" fill="#191919">Control</text>
-<path d="M216 92 h334 v16 h-334 z" fill="#0f4a96"/>
-<path d="M552 92 h2 v16 h-2 z" fill="#257de0"/>
-<path d="M556 92 h50 v16 h-50 z" fill="#84b9f3"/>
-<path d="M608 92 h160 a4 4 0 0 1 4 4 v8 a4 4 0 0 1 -4 4 h-160 z" fill="#e4e4e4"/>
-<text x="780" y="105" font-size="13" fill="#666666">84 of 139</text>
+<path d="M216 92 h438 v16 h-438 z" fill="#0f4a96"/>
+<path d="M656 92 h2 v16 h-2 z" fill="#84b9f3"/>
+<path d="M660 92 h108 a4 4 0 0 1 4 4 v8 a4 4 0 0 1 -4 4 h-108 z" fill="#e4e4e4"/>
+<text x="780" y="105" font-size="13" fill="#666666">110 of 139</text>
 <text x="204" y="132" font-size="13" text-anchor="end" fill="#191919">Machines and actuators</text>
 <path d="M216 119 h26 v16 h-26 z" fill="#0f4a96"/>
 <path d="M244 119 h62 v16 h-62 z" fill="#257de0"/>
@@ -19,8 +18,8 @@
 <text x="460" y="132" font-size="13" fill="#666666">7 of 59</text>
 <text x="204" y="159" font-size="13" text-anchor="end" fill="#191919">Passive</text>
 <path d="M216 146 h10 v16 h-10 z" fill="#0f4a96"/>
-<path d="M228 146 h54 v16 h-54 z" fill="#257de0"/>
-<path d="M284 146 h22 v16 h-22 z" fill="#84b9f3"/>
+<path d="M228 146 h58 v16 h-58 z" fill="#257de0"/>
+<path d="M288 146 h18 v16 h-18 z" fill="#84b9f3"/>
 <path d="M308 146 h120 a4 4 0 0 1 4 4 v8 a4 4 0 0 1 -4 4 h-120 z" fill="#e4e4e4"/>
 <text x="440" y="159" font-size="13" fill="#666666">3 of 54</text>
 <text x="204" y="186" font-size="13" text-anchor="end" fill="#191919">Semiconductors and Converters</text>
@@ -46,9 +45,9 @@
 <text x="308" y="267" font-size="13" fill="#666666">0 of 21</text>
 <text x="204" y="294" font-size="13" text-anchor="end" fill="#191919">Sources</text>
 <path d="M216 281 h6 v16 h-6 z" fill="#0f4a96"/>
-<path d="M224 281 h26 v16 h-26 z" fill="#257de0"/>
-<path d="M252 281 h26 v16 h-26 z" fill="#84b9f3"/>
-<path d="M280 281 h12 a4 4 0 0 1 4 4 v8 a4 4 0 0 1 -4 4 h-12 z" fill="#e4e4e4"/>
+<path d="M224 281 h30 v16 h-30 z" fill="#257de0"/>
+<path d="M256 281 h26 v16 h-26 z" fill="#84b9f3"/>
+<path d="M284 281 h8 a4 4 0 0 1 4 4 v8 a4 4 0 0 1 -4 4 h-8 z" fill="#e4e4e4"/>
 <text x="304" y="294" font-size="13" fill="#666666">2 of 20</text>
 <text x="204" y="321" font-size="13" text-anchor="end" fill="#191919">Connections</text>
 <path d="M216 308 h6 v16 h-6 z" fill="#0f4a96"/>

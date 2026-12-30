@@ -3,7 +3,7 @@
 The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Electrical R2026b, read on 30 December 2026, against the blocks of OpenDynamics Studio. The numbers and tables come from one list, [coverage.csv](coverage.csv).
 
 <!-- coverage:result -->
-**Of 435 blocks, 106 are covered, 60 partly, 54 can be put together from blocks we have, and 215 are missing.**
+**Of 435 blocks, 132 are covered, 61 partly, 41 can be put together from blocks we have, and 201 are missing.**
 <!-- /coverage:result -->
 
 ![Bars for each area, divided into covered, partly, buildable and missing](../images/coverage.svg)
@@ -14,16 +14,16 @@ The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Elec
 | Connectors and References | 14 | 2 | 1 | 0 | 11 |
 | Electromechanical | 59 | 7 | 16 | 2 | 34 |
 | Integrated Circuits | 21 | 0 | 9 | 4 | 8 |
-| Passive | 54 | 3 | 14 | 6 | 31 |
+| Passive | 54 | 3 | 15 | 5 | 31 |
 | Semiconductors and Converters | 52 | 4 | 7 | 0 | 41 |
 | Sensors and Transducers | 24 | 2 | 3 | 2 | 17 |
-| Sources | 20 | 2 | 7 | 7 | 4 |
+| Sources | 20 | 2 | 8 | 7 | 3 |
 | Switches and Breakers | 13 | 0 | 0 | 0 | 13 |
 | Utilities | 3 | 0 | 0 | 0 | 3 |
 | DQ0 Components | 4 | 2 | 1 | 0 | 1 |
 | Additional Components (SPICE) | 32 | 0 | 1 | 20 | 11 |
-| Control | 139 | 84 | 1 | 13 | 41 |
-| **Total** | **435** | **106** | **60** | **54** | **215** |
+| Control | 139 | 110 | 0 | 1 | 28 |
+| **Total** | **435** | **132** | **61** | **41** | **201** |
 <!-- /coverage:areas -->
 
 - **Covered:** one of our blocks does the same job in ordinary use. Options such as thermal terminals may be absent.
@@ -136,9 +136,10 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 |---|---|---|---|--:|
 | Simplified Synchronous Machine | covered | `machine.synchronous` | ours is the more detailed one |  |
 | Synchronous Machine Model 2.1 | covered | `machine.synchronous` | same windings, balanced in both; field voltage is a signal |  |
-| Synchronous Machine Salient Pole | partly | `machine.synchronous` | balanced, no saturation | 6 |
-| Synchronous Machine Model 1.0, Synchronous Machine Round Rotor, Synchronous Machine GENROU | partly | `machine.synchronous` | other number of dampers; no saturation | 6 |
-| Synchronous Machine Measurement, Simplified Synchronous Machine Measurement | partly | `machine.synchronous` | the machine shows its own values | 6 |
+| Synchronous Machine Salient Pole | partly | `machine.synchronous`, `library.salient_pole_machine` | balanced, no saturation; a second form with voltages and currents as signals | 6 |
+| Synchronous Machine Model 1.0 | partly | `machine.synchronous` | other number of dampers; no saturation | 6 |
+| Synchronous Machine Round Rotor, Synchronous Machine GENROU | partly | `machine.synchronous`, `library.round_rotor_machine` | other number of dampers; no saturation; a second form with voltages and currents as signals | 6 |
+| Synchronous Machine Measurement, Simplified Synchronous Machine Measurement | partly | `machine.synchronous`, `library.grid_machine_meter` | the machine shows its own values; a second form with voltages and currents as signals | 6 |
 | Synchronous Machine Field Circuit | partly | `machine.synchronous` | field voltage is a signal | 6 |
 | FEM-Parameterized Synchronous Machine | missing |  |  | 5 |
 | Synchronous Machine GENTPJ, Synchronous Machine GENQEC, Vectorized Synchronous Machine GENROU | missing |  |  | 6 |
@@ -176,10 +177,10 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Capacitor | covered | `electrical.capacitor` |  |  |
 | Inductor | covered | `electrical.inductor` |  |  |
 | Constant Power Load (Three-Phase) | partly | `ac.load` | does not turn into an impedance at low voltage | 4 |
-| Constant Power Load, Dynamic Load | partly | `microgrid.load` | on a DC bus only | 3 |
+| Constant Power Load, Dynamic Load | partly | `microgrid.load`, `library.controlled_load` | on a DC bus only; a second form with voltages and currents as signals | 3 |
 | Dynamic Load (Three-Phase) | partly | `ac.load` | active and reactive power scale together | 4 |
-| Supercapacitor | partly | `microgrid.supercapacitor_cell`, `microgrid.supercapacitor` | connected by signals, not by terminals | 3 |
-| Constant Current Load | buildable | `electrical.current_source`, `control.constant` |  | 3 |
+| Supercapacitor | partly | `microgrid.supercapacitor_cell`, `microgrid.supercapacitor`, `library.supercapacitor` | connected by signals, not by terminals; a second form with voltages and currents as signals | 3 |
+| Constant Current Load | partly | `electrical.current_source`, `control.constant`, `library.controlled_load` | voltages and currents are signals, not terminals | 3 |
 | Crystal | buildable | `electrical.resistor`, `electrical.inductor`, `electrical.capacitor` |  | 8 |
 | Constant Current Load (Three-Phase) | missing |  |  | 4 |
 | Diffusion Resistor | missing |  |  | 8 |
@@ -310,14 +311,15 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Programmable Voltage Source | buildable | `electrical.voltage_source`, `control.sine`, `control.expression` |  | 3 |
 | Current Source | covered | `electrical.current_source` | with any signal block |  |
 | Voltage Source (Three-Phase), Programmable Voltage Source (Three-Phase), Controlled Voltage Source (Three-Phase) | partly | `ac.grid` | balanced; only its size can change during a run | 4 |
-| Battery, Battery (Table-Based) | partly | `microgrid.battery_cell`, `microgrid.battery`, `ev.battery` | on a DC bus or by signals; no temperature or ageing | 3 |
-| Solar Cell | partly | `microgrid.pv_array` | always at its best operating point | 3 |
-| Fuel Cell | partly | `microgrid.genset` | delivers a power; no cell voltage | 3 |
+| Battery | partly | `microgrid.battery_cell`, `microgrid.battery`, `ev.battery`, `library.battery` | on a DC bus or by signals; no temperature or ageing; a second form with voltages and currents as signals | 3 |
+| Battery (Table-Based) | partly | `microgrid.battery_cell`, `microgrid.battery`, `ev.battery`, `library.table_battery` | on a DC bus or by signals; no temperature or ageing; a second form with voltages and currents as signals | 3 |
+| Solar Cell | partly | `microgrid.pv_array`, `library.solar_array` | always at its best operating point; a second form with voltages and currents as signals | 3 |
+| Fuel Cell | partly | `microgrid.genset`, `library.fuel_cell` | delivers a power; no cell voltage; a second form with voltages and currents as signals | 3 |
 | Positive Supply Rail, Negative Supply Rail | buildable | `electrical.voltage_source`, `control.constant` |  | 3 |
 | Piecewise Linear Voltage Source, Piecewise Linear Current Source | buildable | `electrical.voltage_source`, `electrical.current_source`, `control.profile` |  | 3 |
 | Pulse Voltage Source, Pulse Current Source | buildable | `electrical.voltage_source`, `electrical.current_source`, `control.pulse` |  | 3 |
 | Controlled Current Source (Three-Phase), Current Source (Three-Phase) | missing |  |  | 4 |
-| Electrolyzer | missing |  |  | 3 |
+| Electrolyzer | partly | `library.electrolyser` | voltages and currents are signals, not terminals | 3 |
 | Load Flow Source | missing |  |  | 6 |
 
 ### Switches and Breakers
@@ -369,7 +371,8 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
 | BLDC Commutation Logic | covered | `library.six_step_commutation` |  | 5 |
-| BLDC Current Controller, BLDC Current Controller with PWM Generation | missing |  |  | 5 |
+| BLDC Current Controller | covered | `library.brushless_current_controller` |  | 5 |
+| BLDC Current Controller with PWM Generation | covered | `library.brushless_current_controller`, `library.pulse_width_modulator`, `library.six_step_commutation` |  | 5 |
 
 **Converter Control**
 
@@ -388,26 +391,34 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Second-Order Filter, Second-Order Low-Pass Filter (Discrete or Continuous), Washout (Discrete or Continuous), Lead-Lag (Discrete or Continuous) | covered | `control.transfer_function`, `control.discrete_tf` |  |  |
 | Filtered Derivative (Discrete or Continuous) | covered | `control.derivative` |  |  |
 | Integrator (Discrete or Continuous) | covered | `control.integrator`, `control.discrete_integrator` |  |  |
-| Signal Sample and Hold | partly | `control.zoh` | samples at fixed times, not on a trigger | 2 |
-| RST Controller | buildable | `control.transfer_function`, `control.sum` |  | 2 |
-| Smith Predictor Controller | buildable | `control.pid`, `control.delay`, `control.transfer_function` |  | 2 |
-| Low-Pass Filter (Variable Time Constant, Discrete or Continuous), Variable-Frequency Second-Order Filter | buildable | `control.expression`, `control.integrator` |  | 2 |
+| Signal Sample and Hold | covered | `library.sample_and_hold` |  | 2 |
+| RST Controller | covered | `library.rst_controller` |  | 2 |
+| Smith Predictor Controller | covered | `library.smith_predictor` |  | 2 |
+| Low-Pass Filter (Variable Time Constant, Discrete or Continuous) | covered | `library.variable_low_pass`, `library.sampled_low_pass` |  | 2 |
+| Variable-Frequency Second-Order Filter | covered | `library.variable_second_order_filter` |  | 2 |
 | Moving Average | covered | `library.moving_average` |  | 2 |
-| Change Detector, Counter, Set-Reset Flip-Flop | buildable | `control.logic`, `control.compare`, `control.unit_delay`, `control.sum` |  | 2 |
-| Programmable Signal Generator (Three-Phase), Sine Wave Generator (Three-Phase) | buildable | `control.sine`, `control.mux` |  | 2 |
-| Stair Generator | buildable | `control.profile` |  | 2 |
-| Model Reference Adaptive Controller, Sliding Mode Controller | missing |  |  | 2 |
+| Change Detector | covered | `library.change_detector` |  | 2 |
+| Counter | covered | `library.counter` |  | 2 |
+| Set-Reset Flip-Flop | covered | `library.set_reset_flip_flop` |  | 2 |
+| Programmable Signal Generator (Three-Phase) | covered | `library.programmed_three_phase` |  | 2 |
+| Sine Wave Generator (Three-Phase) | covered | `library.three_phase_sine` |  | 2 |
+| Stair Generator | covered | `library.stair_generator` |  | 2 |
+| Model Reference Adaptive Controller | covered | `library.adaptive_controller` |  | 2 |
+| Sliding Mode Controller | covered | `library.sliding_mode_controller` |  | 2 |
 | Fourier Analysis | covered | `library.harmonic_measurement` |  | 2 |
-| Integrator with Wrapped State (Discrete or Continuous), Monostable Flip-Flop | missing |  |  | 2 |
+| Integrator with Wrapped State (Discrete or Continuous) | covered | `library.wrapped_integrator`, `library.sampled_wrapped_integrator` |  | 2 |
+| Monostable Flip-Flop | covered | `library.monostable` |  | 2 |
 | Moving Average (Variable Frequency) | covered | `library.moving_average` |  | 2 |
-| On-Off Delay, Serial-In Parallel-Out Shift Register | missing |  |  | 2 |
+| On-Off Delay | covered | `library.on_off_delay` |  | 2 |
+| Serial-In Parallel-Out Shift Register | covered | `library.shift_register` |  | 2 |
 
 **General Machine Control**
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
 | Velocity Controller | covered | `library.speed_controller` |  | 5 |
-| DC Current Controller, DC Voltage Controller | buildable | `control.pid`, `control.discrete_pid` |  | 5 |
+| DC Current Controller | covered | `library.dc_current_controller` |  | 5 |
+| DC Voltage Controller | covered | `library.dc_voltage_controller` |  | 5 |
 | Hysteresis Current Controller (Three-Phase) | covered | `library.hysteresis_control` |  | 5 |
 
 **Induction Machine Control**
@@ -417,7 +428,10 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Induction Machine Field-Oriented Control | covered | `library.induction_control` |  | 5 |
 | Induction Machine Current Controller | covered | `library.current_controller` |  | 5 |
 | Induction Machine Scalar Control | covered | `library.scalar_control` |  | 5 |
-| Induction Machine Direct Torque Control, Induction Machine Direct Torque Control (Single-Phase), Induction Machine Direct Torque Control with Space Vector Modulator, Induction Machine Field-Oriented Control (Single-Phase) | missing |  |  | 5 |
+| Induction Machine Direct Torque Control | covered | `library.direct_torque_control` |  | 5 |
+| Induction Machine Direct Torque Control (Single-Phase) | missing |  |  | 5 |
+| Induction Machine Direct Torque Control with Space Vector Modulator | covered | `library.direct_torque_vector_control` |  | 5 |
+| Induction Machine Field-Oriented Control (Single-Phase) | missing |  |  | 5 |
 
 **Mathematical Transforms**
 
@@ -504,7 +518,9 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | SM PSS1A | covered | `library.speed_stabiliser` |  | 6 |
 | SM PSS2C | covered | `library.dual_stabiliser` |  | 6 |
 | SM PSS7C | missing |  |  | 6 |
-| SM Current Controller, SM Current Reference Generator, SM Field-Oriented Control | missing |  |  | 5 |
+| SM Current Controller | covered | `library.field_current_controller` |  | 5 |
+| SM Current Reference Generator | covered | `library.field_current_reference` |  | 5 |
+| SM Field-Oriented Control | covered | `library.field_winding_control` |  | 5 |
 
 **SRM Control**
 

@@ -60,12 +60,12 @@ Electromechanical,Reluctance and Stepper,Unipolar Stepper Motor,missing,,,5,
 Electromechanical,Reluctance and Stepper,Unipolar Stepper Motor Driver,missing,,,5,
 Electromechanical,Synchronous,Simplified Synchronous Machine,covered,machine.synchronous,ours is the more detailed one,0,
 Electromechanical,Synchronous,Synchronous Machine Model 2.1,covered,machine.synchronous,"same windings, balanced in both; field voltage is a signal",0,
-Electromechanical,Synchronous,Synchronous Machine Salient Pole,partly,machine.synchronous,"balanced, no saturation",6,SalientPoleMachine
+Electromechanical,Synchronous,Synchronous Machine Salient Pole,partly,machine.synchronous library.salient_pole_machine,"balanced, no saturation; a second form with voltages and currents as signals",6,SalientPoleMachine
 Electromechanical,Synchronous,Synchronous Machine Model 1.0,partly,machine.synchronous,other number of dampers; no saturation,6,
-Electromechanical,Synchronous,Synchronous Machine Round Rotor,partly,machine.synchronous,other number of dampers; no saturation,6,RoundRotorMachine
-Electromechanical,Synchronous,Synchronous Machine GENROU,partly,machine.synchronous,other number of dampers; no saturation,6,RoundRotorMachine
-Electromechanical,Synchronous,Synchronous Machine Measurement,partly,machine.synchronous,the machine shows its own values,6,GridMachineMeter
-Electromechanical,Synchronous,Simplified Synchronous Machine Measurement,partly,machine.synchronous,the machine shows its own values,6,GridMachineMeter
+Electromechanical,Synchronous,Synchronous Machine Round Rotor,partly,machine.synchronous library.round_rotor_machine,other number of dampers; no saturation; a second form with voltages and currents as signals,6,RoundRotorMachine
+Electromechanical,Synchronous,Synchronous Machine GENROU,partly,machine.synchronous library.round_rotor_machine,other number of dampers; no saturation; a second form with voltages and currents as signals,6,RoundRotorMachine
+Electromechanical,Synchronous,Synchronous Machine Measurement,partly,machine.synchronous library.grid_machine_meter,the machine shows its own values; a second form with voltages and currents as signals,6,GridMachineMeter
+Electromechanical,Synchronous,Simplified Synchronous Machine Measurement,partly,machine.synchronous library.grid_machine_meter,the machine shows its own values; a second form with voltages and currents as signals,6,GridMachineMeter
 Electromechanical,Synchronous,Synchronous Machine Field Circuit,partly,machine.synchronous,field voltage is a signal,6,
 Electromechanical,Synchronous,FEM-Parameterized Synchronous Machine,missing,,,5,
 Electromechanical,Synchronous,Synchronous Machine GENTPJ,missing,,,6,
@@ -97,11 +97,11 @@ Passive,Basic,Resistor,covered,electrical.resistor,,0,Resistor
 Passive,Basic,Capacitor,covered,electrical.capacitor,,0,Capacitor
 Passive,Basic,Inductor,covered,electrical.inductor,,0,Inductor
 Passive,Basic,Constant Power Load (Three-Phase),partly,ac.load,does not turn into an impedance at low voltage,4,
-Passive,Basic,Constant Power Load,partly,microgrid.load,on a DC bus only,3,ControlledLoad
-Passive,Basic,Dynamic Load,partly,microgrid.load,on a DC bus only,3,ControlledLoad
+Passive,Basic,Constant Power Load,partly,microgrid.load library.controlled_load,on a DC bus only; a second form with voltages and currents as signals,3,ControlledLoad
+Passive,Basic,Dynamic Load,partly,microgrid.load library.controlled_load,on a DC bus only; a second form with voltages and currents as signals,3,ControlledLoad
 Passive,Basic,Dynamic Load (Three-Phase),partly,ac.load,active and reactive power scale together,4,
-Passive,Basic,Supercapacitor,partly,microgrid.supercapacitor_cell microgrid.supercapacitor,"connected by signals, not by terminals",3,Supercapacitor
-Passive,Basic,Constant Current Load,buildable,electrical.current_source control.constant,,3,ControlledLoad
+Passive,Basic,Supercapacitor,partly,microgrid.supercapacitor_cell microgrid.supercapacitor library.supercapacitor,"connected by signals, not by terminals; a second form with voltages and currents as signals",3,Supercapacitor
+Passive,Basic,Constant Current Load,partly,electrical.current_source control.constant library.controlled_load,"voltages and currents are signals, not terminals",3,ControlledLoad
 Passive,Basic,Crystal,buildable,electrical.resistor electrical.inductor electrical.capacitor,,8,
 Passive,Basic,Constant Current Load (Three-Phase),missing,,,4,
 Passive,Basic,Diffusion Resistor,missing,,,8,
@@ -226,13 +226,13 @@ Sensors and Transducers,Encoders and Transducers,Thermocouple,missing,,,7,
 Sources,Sources,Voltage Source,covered,electrical.voltage_source,with any signal block,0,VoltageSource
 Sources,Sources,Programmable Voltage Source,buildable,electrical.voltage_source control.sine control.expression,,3,ProgrammedSignal VoltageSource
 Sources,Sources,Current Source,covered,electrical.current_source,with any signal block,0,CurrentSource
-Sources,Sources,Voltage Source (Three-Phase),partly,ac.grid,balanced; only its size can change during a run,4,
-Sources,Sources,Programmable Voltage Source (Three-Phase),partly,ac.grid,balanced; only its size can change during a run,4,
+Sources,Sources,Voltage Source (Three-Phase),partly,ac.grid,balanced; only its size can change during a run,4,ThreePhaseSine ThreePhaseVoltageSource
+Sources,Sources,Programmable Voltage Source (Three-Phase),partly,ac.grid,balanced; only its size can change during a run,4,ProgrammedThreePhase ThreePhaseVoltageSource
 Sources,Sources,Controlled Voltage Source (Three-Phase),partly,ac.grid,balanced; only its size can change during a run,4,ThreePhaseVoltageSource
-Sources,Sources,Battery,partly,microgrid.battery_cell microgrid.battery ev.battery,on a DC bus or by signals; no temperature or ageing,3,Battery
-Sources,Sources,Battery (Table-Based),partly,microgrid.battery_cell microgrid.battery ev.battery,on a DC bus or by signals; no temperature or ageing,3,TableBattery
-Sources,Sources,Solar Cell,partly,microgrid.pv_array,always at its best operating point,3,SolarArray
-Sources,Sources,Fuel Cell,partly,microgrid.genset,delivers a power; no cell voltage,3,FuelCell
+Sources,Sources,Battery,partly,microgrid.battery_cell microgrid.battery ev.battery library.battery,on a DC bus or by signals; no temperature or ageing; a second form with voltages and currents as signals,3,Battery
+Sources,Sources,Battery (Table-Based),partly,microgrid.battery_cell microgrid.battery ev.battery library.table_battery,on a DC bus or by signals; no temperature or ageing; a second form with voltages and currents as signals,3,TableBattery
+Sources,Sources,Solar Cell,partly,microgrid.pv_array library.solar_array,always at its best operating point; a second form with voltages and currents as signals,3,SolarArray
+Sources,Sources,Fuel Cell,partly,microgrid.genset library.fuel_cell,delivers a power; no cell voltage; a second form with voltages and currents as signals,3,FuelCell
 Sources,Sources,Positive Supply Rail,buildable,electrical.voltage_source control.constant,,3,
 Sources,Sources,Negative Supply Rail,buildable,electrical.voltage_source control.constant,,3,
 Sources,Sources,Piecewise Linear Voltage Source,buildable,electrical.voltage_source electrical.current_source control.profile,,3,ProgrammedSignal VoltageSource
@@ -240,8 +240,8 @@ Sources,Sources,Piecewise Linear Current Source,buildable,electrical.voltage_sou
 Sources,Sources,Pulse Voltage Source,buildable,electrical.voltage_source electrical.current_source control.pulse,,3,ProgrammedSignal VoltageSource
 Sources,Sources,Pulse Current Source,buildable,electrical.voltage_source electrical.current_source control.pulse,,3,ProgrammedSignal CurrentSource
 Sources,Sources,Controlled Current Source (Three-Phase),missing,,,4,ThreePhaseCurrentSource
-Sources,Sources,Current Source (Three-Phase),missing,,,4,
-Sources,Sources,Electrolyzer,missing,,,3,Electrolyser
+Sources,Sources,Current Source (Three-Phase),missing,,,4,ThreePhaseSine ThreePhaseCurrentSource
+Sources,Sources,Electrolyzer,partly,library.electrolyser,"voltages and currents are signals, not terminals",3,Electrolyser
 Sources,Sources,Load Flow Source,missing,,,6,
 Switches and Breakers,"Switches, breakers and relays",Circuit Breaker,missing,,,3,Breaker
 Switches and Breakers,"Switches, breakers and relays",Circuit Breaker (Three Phase),missing,,,4,ThreePhaseBreaker
@@ -296,8 +296,8 @@ Additional Components (SPICE),SPICE and cosimulation,SPICE PJFET,missing,,,8,
 Additional Components (SPICE),SPICE and cosimulation,SPICE PMOS,missing,,,8,
 Additional Components (SPICE),SPICE and cosimulation,SPICE PNP,missing,,,8,
 Control,BLDC Control,BLDC Commutation Logic,covered,library.six_step_commutation,,5,SixStepCommutation
-Control,BLDC Control,BLDC Current Controller,missing,,,5,BrushlessCurrentController
-Control,BLDC Control,BLDC Current Controller with PWM Generation,missing,,,5,BrushlessCurrentController PulseWidthModulator SixStepCommutation
+Control,BLDC Control,BLDC Current Controller,covered,library.brushless_current_controller,,5,BrushlessCurrentController
+Control,BLDC Control,BLDC Current Controller with PWM Generation,covered,library.brushless_current_controller library.pulse_width_modulator library.six_step_commutation,,5,BrushlessCurrentController PulseWidthModulator SixStepCommutation
 Control,Converter Control,DC-DC Voltage Controller,buildable,control.pid,,3,
 Control,Converter Control,Bridge Cycloconverter Voltage Controller (Three-Phase),missing,,,4,
 Control,Converter Control,PFC Rectifier Controller (Three-Phase),missing,,,4,
@@ -312,36 +312,36 @@ Control,General Control,Washout (Discrete or Continuous),covered,control.transfe
 Control,General Control,Lead-Lag (Discrete or Continuous),covered,control.transfer_function control.discrete_tf,,0,
 Control,General Control,Filtered Derivative (Discrete or Continuous),covered,control.derivative,,0,
 Control,General Control,Integrator (Discrete or Continuous),covered,control.integrator control.discrete_integrator,,0,
-Control,General Control,Signal Sample and Hold,partly,control.zoh,"samples at fixed times, not on a trigger",2,SampleAndHold
-Control,General Control,RST Controller,buildable,control.transfer_function control.sum,,2,RSTController
-Control,General Control,Smith Predictor Controller,buildable,control.pid control.delay control.transfer_function,,2,SmithPredictor
-Control,General Control,"Low-Pass Filter (Variable Time Constant, Discrete or Continuous)",buildable,control.expression control.integrator,,2,VariableLowPass SampledLowPass
-Control,General Control,Variable-Frequency Second-Order Filter,buildable,control.expression control.integrator,,2,VariableSecondOrderFilter
+Control,General Control,Signal Sample and Hold,covered,library.sample_and_hold,,2,SampleAndHold
+Control,General Control,RST Controller,covered,library.rst_controller,,2,RSTController
+Control,General Control,Smith Predictor Controller,covered,library.smith_predictor,,2,SmithPredictor
+Control,General Control,"Low-Pass Filter (Variable Time Constant, Discrete or Continuous)",covered,library.variable_low_pass library.sampled_low_pass,,2,VariableLowPass SampledLowPass
+Control,General Control,Variable-Frequency Second-Order Filter,covered,library.variable_second_order_filter,,2,VariableSecondOrderFilter
 Control,General Control,Moving Average,covered,library.moving_average,,2,MovingAverage
-Control,General Control,Change Detector,buildable,control.logic control.compare control.unit_delay control.sum,,2,ChangeDetector
-Control,General Control,Counter,buildable,control.logic control.compare control.unit_delay control.sum,,2,Counter
-Control,General Control,Set-Reset Flip-Flop,buildable,control.logic control.compare control.unit_delay control.sum,,2,SetResetFlipFlop
-Control,General Control,Programmable Signal Generator (Three-Phase),buildable,control.sine control.mux,,2,ProgrammedThreePhase
-Control,General Control,Sine Wave Generator (Three-Phase),buildable,control.sine control.mux,,2,ThreePhaseSine
-Control,General Control,Stair Generator,buildable,control.profile,,2,StairGenerator
-Control,General Control,Model Reference Adaptive Controller,missing,,,2,AdaptiveController
-Control,General Control,Sliding Mode Controller,missing,,,2,SlidingModeController
+Control,General Control,Change Detector,covered,library.change_detector,,2,ChangeDetector
+Control,General Control,Counter,covered,library.counter,,2,Counter
+Control,General Control,Set-Reset Flip-Flop,covered,library.set_reset_flip_flop,,2,SetResetFlipFlop
+Control,General Control,Programmable Signal Generator (Three-Phase),covered,library.programmed_three_phase,,2,ProgrammedThreePhase
+Control,General Control,Sine Wave Generator (Three-Phase),covered,library.three_phase_sine,,2,ThreePhaseSine
+Control,General Control,Stair Generator,covered,library.stair_generator,,2,StairGenerator
+Control,General Control,Model Reference Adaptive Controller,covered,library.adaptive_controller,,2,AdaptiveController
+Control,General Control,Sliding Mode Controller,covered,library.sliding_mode_controller,,2,SlidingModeController
 Control,General Control,Fourier Analysis,covered,library.harmonic_measurement,,2,HarmonicMeasurement
-Control,General Control,Integrator with Wrapped State (Discrete or Continuous),missing,,,2,WrappedIntegrator SampledWrappedIntegrator
-Control,General Control,Monostable Flip-Flop,missing,,,2,Monostable
+Control,General Control,Integrator with Wrapped State (Discrete or Continuous),covered,library.wrapped_integrator library.sampled_wrapped_integrator,,2,WrappedIntegrator SampledWrappedIntegrator
+Control,General Control,Monostable Flip-Flop,covered,library.monostable,,2,Monostable
 Control,General Control,Moving Average (Variable Frequency),covered,library.moving_average,,2,MovingAverage
-Control,General Control,On-Off Delay,missing,,,2,OnOffDelay
-Control,General Control,Serial-In Parallel-Out Shift Register,missing,,,2,ShiftRegister
+Control,General Control,On-Off Delay,covered,library.on_off_delay,,2,OnOffDelay
+Control,General Control,Serial-In Parallel-Out Shift Register,covered,library.shift_register,,2,ShiftRegister
 Control,General Machine Control,Velocity Controller,covered,library.speed_controller,,5,SpeedController
-Control,General Machine Control,DC Current Controller,buildable,control.pid control.discrete_pid,,5,DCCurrentController
-Control,General Machine Control,DC Voltage Controller,buildable,control.pid control.discrete_pid,,5,DCVoltageController
+Control,General Machine Control,DC Current Controller,covered,library.dc_current_controller,,5,DCCurrentController
+Control,General Machine Control,DC Voltage Controller,covered,library.dc_voltage_controller,,5,DCVoltageController
 Control,General Machine Control,Hysteresis Current Controller (Three-Phase),covered,library.hysteresis_control,,5,HysteresisControl
 Control,Induction Machine Control,Induction Machine Field-Oriented Control,covered,library.induction_control,,5,InductionControl
 Control,Induction Machine Control,Induction Machine Current Controller,covered,library.current_controller,,5,CurrentController
 Control,Induction Machine Control,Induction Machine Scalar Control,covered,library.scalar_control,,5,ScalarControl
-Control,Induction Machine Control,Induction Machine Direct Torque Control,missing,,,5,DirectTorqueControl
+Control,Induction Machine Control,Induction Machine Direct Torque Control,covered,library.direct_torque_control,,5,DirectTorqueControl
 Control,Induction Machine Control,Induction Machine Direct Torque Control (Single-Phase),missing,,,5,
-Control,Induction Machine Control,Induction Machine Direct Torque Control with Space Vector Modulator,missing,,,5,DirectTorqueVectorControl
+Control,Induction Machine Control,Induction Machine Direct Torque Control with Space Vector Modulator,covered,library.direct_torque_vector_control,,5,DirectTorqueVectorControl
 Control,Induction Machine Control,Induction Machine Field-Oriented Control (Single-Phase),missing,,,5,
 Control,Mathematical Transforms,Clarke Transform,covered,library.clarke_transform,,2,ClarkeTransform
 Control,Mathematical Transforms,Inverse Clarke Transform,covered,library.clarke_transform,,2,ClarkeTransform
@@ -424,9 +424,9 @@ Control,SM Control,SM ST10C,missing,,,6,
 Control,SM Control,SM PSS1A,covered,library.speed_stabiliser,,6,SpeedStabiliser
 Control,SM Control,SM PSS2C,covered,library.dual_stabiliser,,6,DualStabiliser
 Control,SM Control,SM PSS7C,missing,,,6,
-Control,SM Control,SM Current Controller,missing,,,5,FieldCurrentController
-Control,SM Control,SM Current Reference Generator,missing,,,5,FieldCurrentReference
-Control,SM Control,SM Field-Oriented Control,missing,,,5,FieldWindingControl
+Control,SM Control,SM Current Controller,covered,library.field_current_controller,,5,FieldCurrentController
+Control,SM Control,SM Current Reference Generator,covered,library.field_current_reference,,5,FieldCurrentReference
+Control,SM Control,SM Field-Oriented Control,covered,library.field_winding_control,,5,FieldWindingControl
 Control,SRM Control,SRM Commutation Logic,missing,,,5,
 Control,SRM Control,SRM Current Controller,missing,,,5,
 Control,SRM Control,SRM Current Controller with PWM Generation,missing,,,5,

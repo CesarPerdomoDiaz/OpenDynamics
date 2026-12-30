@@ -18,7 +18,8 @@ islibrary(dd::BlockDef) = dd.library !== nothing
 
 # Groups of the package that would be mixed up with groups of our own.
 const LIBRARY_GROUPS = Dict("Machines" => "Machines with signals",
-    "Control" => "Machine control", "Circuits" => "Circuits as blocks")
+    "Control" => "Machine control", "Circuits" => "Circuits as blocks",
+    "Storage" => "Storage with signals", "Loads" => "Loads with signals")
 
 plainwords(name) = replace(String(name), '_' => ' ')
 

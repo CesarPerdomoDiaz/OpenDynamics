@@ -245,17 +245,22 @@ You cannot change it directly. propose_change offers edits with a reason. The pe
 A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is converted. Wires between different units of the same quantity need a control.convert block; different quantities are refused.
 
 - plain numbers: %, 1, pu
+- absolute temperature: K
 - acceleration: m/s²
+- amount per time: mol/s
 - angle: deg, rad
 - angular velocity: deg/s, rad/s, rpm
 - apparent power: MVA, VA, kVA
 - area: m²
 - back-EMF constant: V·s/rad
+- band gap: eV
 - capacitance: F, mF, nF, µF
 - capacitance per length: F/m
+- capacitance per voltage: F/V
 - charge: Ah, C
 - conductance per length: S/m
 - current: A, kA, mA
+- current per temperature: A/K
 - density: kg/m³
 - droop: W/V, kW/V
 - energy: J, MJ, MWh, Wh, kJ, kWh
@@ -270,6 +275,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - length: km, m
 - linear friction: N·s/m
 - mass: kg
+- melting integral: A²·s
 - power: MW, W, kW, mW
 - rate: 1/s
 - rate of frequency: Hz/s
@@ -321,6 +327,10 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - control.observer: Luenberger Observer. Estimates the state of a linear plant from its input and measured output.
 - control.pid: PID Controller. Continuous PID in parallel form with a filtered derivative, output limits and anti-windup
 - control.state_feedback: State Feedback. u = Kr·r − K x
+- library.adaptive_controller: Adaptive controller with reference model. output = gain * reference - feedback * measured + offset
+- library.rst_controller: RST controller. R output = T reference - S measured, with polynomials in the delay of one sample
+- library.sliding_mode_controller: Sliding mode controller. output = (known + slope * rate + switching_gain * sign(s)) / plant_gain, with s = rate + slope * error, where rate is that of the error
+- library.smith_predictor: Smith predictor. A controller with a proportional and an integral part for a plant that answers only after a delay
 
 **Discrete**
 - control.discrete_delay: Discrete Delay. Outputs the input from n samples ago
@@ -364,11 +374,21 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.static_exciter_field_current: Static exciter with regulator of the field current. A controlled rectifier
 - library.static_exciter_paths: Static exciter with three paths. A thyristor bridge at the terminals
 
+**Filters**
+- library.sampled_low_pass: Sampled low-pass filter with variable time constant. Smooths a signal in steps
+- library.sampled_wrapped_integrator: Sampled wrapped integrator. Integrates a signal in steps, for example a speed to an angle in a controller
+- library.variable_low_pass: Low-pass filter with variable time constant. Smooths a signal
+- library.variable_second_order_filter: Second-order filter with variable frequency. Low-pass, high-pass, band-pass or notch filter whose frequency is an input, for example from a phase-locked loop
+- library.wrapped_integrator: Wrapped integrator. Integrates a signal, for example a speed to an angle
+
 **Governors**
 - library.hydro_governor: Governor and water turbine. A gate with limits on its speed and its way, an additional droop for fast changes, and a water turbine for small changes
 - library.load_controller: Load controller. Brings the electrical power back to its set value within minutes
 - library.steam_governor: Governor with droop. The simplest governor: the valve follows the speed with a droop, and a steam turbine with a reheater follows the valve
 - library.steam_turbine_governor: Governor and steam turbine. A valve with limits on its speed and its way, and a steam turbine of up to four stages on one or two shafts
+
+**Loads with signals**
+- library.controlled_load: Load with constant power or current. The current of a load that takes the power or the current that the input asks for
 
 **Logic**
 - control.compare: Compare. 1 while the comparison of input a with input b holds, else 0
@@ -376,9 +396,26 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - control.minmax: Minimum or Maximum. The smallest or largest of its inputs.
 - control.switch: Switch. Passes input a while the condition is at or above the threshold, else input b
 
+**Logic and time**
+- library.change_detector: Change detector. Compares a signal with its value one sample before
+- library.counter: Counter. Counts by one, up or down, each time its input goes on
+- library.monostable: Monostable flip-flop. Gives a pulse of fixed length each time its input goes on, or off
+- library.on_off_delay: On-off delay. The output goes on when the input has been on without a break for the first time, and off when it has been off for the second
+- library.sample_and_hold: Sample and hold. Keeps the value that a signal has when the trigger comes
+- library.set_reset_flip_flop: Set-reset flip-flop. Goes on when "set" is on, off when "reset" is on, and otherwise stays as it is
+- library.shift_register: Shift register. When "clock" goes on, every value moves on by one place and the input takes the first
+
 **Machine control**
+- library.brushless_current_controller: Brushless current controller. Regulates the current that flows through the two active phases of a brushless machine
 - library.current_controller: Current controller. Two regulators for the currents d and q of a machine, with the voltages that couple them
 - library.current_reference: Current references. Currents d and q for a wanted torque: most torque per ampere at low speed, a weaker field where the voltage runs out, and most torque per volt beyond
+- library.dc_current_controller: DC current controller. Regulates the current of a DC machine through a chopper or a full bridge
+- library.dc_voltage_controller: DC voltage controller. Asks for the current that keeps the voltage of a capacitor, such as the one between two converters
+- library.direct_torque_control: Direct torque control. Switches the valves of an inverter directly so that torque and stator flux of an induction machine stay within bands
+- library.direct_torque_vector_control: Direct torque control with space vectors. Controls torque and stator flux of an induction machine through a modulator, with pulses of a constant frequency and little ripple
+- library.field_current_controller: Current controller with field winding. Regulators for the currents d and q and the field current of a synchronous machine
+- library.field_current_reference: Current references with field winding. Currents d and q and the field current for a wanted torque, with the least heat in the windings
+- library.field_winding_control: Control of a machine with field winding. Field-oriented control of a synchronous machine with a field winding, with or without magnets
 - library.hysteresis_control: Hysteresis current control. Switches each leg of an inverter so that the current of its phase stays near its reference
 - library.induction_control: Control of an induction machine. Field-oriented control along the rotor flux
 - library.rotor_flux_observer: Rotor flux observer. Size, angle and speed of the rotor flux of an induction machine, and its torque, from the measured currents and speed
@@ -400,6 +437,13 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - machine.reluctance: Synchronous Reluctance Machine. A synchronous machine without magnets or rotor windings
 - machine.synchronous: Synchronous Machine. A machine with a field winding and dampers, as in power stations and ship generators
 - machine.wound_rotor: Wound-Rotor Machine. An asynchronous machine with slip rings
+
+**Machines for grids**
+- library.classical_machine: Classical machine. The simplest synchronous machine: a constant voltage behind a reactance, and the inertia of the shaft
+- library.grid_machine_meter: Meter of a grid machine. Finds the values that need both the machine and the network, such as power, terminal voltage and field current
+- library.round_rotor_machine: Machine with round rotor. A synchronous machine for steam and gas turbines: field and damper in the d axis, two windings in the q axis, and saturation of both axes
+- library.salient_pole_machine: Machine with salient poles. A synchronous machine for water turbines: field and damper in the d axis, a damper in the q axis, and saturation of the d axis
+- library.transient_machine: Machine with transient windings. A synchronous machine whose rotor has a field winding and one winding in the q axis, or the field winding alone
 
 **Machines with signals**
 - library.brushless_machine: Brushless DC machine. A machine with magnets whose induced voltage is a trapezoid, fed in six steps
@@ -434,6 +478,9 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - microgrid.bus: DC Bus. A named DC bus with finite capacitance
 - microgrid.ems: Energy Management. Reads every device on its bus at each sample and shares out power
 
+**Networks**
+- library.grid_network: Network in phasors. Lines, transformers with taps, shunts and loads, and all machines with their stators
+
 **Nonlinear**
 - control.deadzone: Dead Zone. Zero inside the band, offset outside it.
 - control.lookup: Lookup Table. Straight lines between the given points
@@ -457,6 +504,10 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - microgrid.load: Load. Consumes a power profile, a signal, or the power of a resistance
 - microgrid.pv: PV Generator. Injects an available-power profile
 - microgrid.pv_array: PV Array. A photovoltaic array at its maximum power point, computed from sunlight and air temperature with a single-diode model fitted to the module's data sheet
+
+**Protection**
+- library.fuse: Fuse. The gate goes off for ever when the fuse has melted
+- library.relay_contact: Contacts of a relay. Two gates for contacts that take turns: the first is closed while the relay is pulled, the second while it rests
 
 **Pulses**
 - library.bridge_modulator: Bridge modulator. Turns one reference for each phase, from -1 to 1, into the gates of a bridge
@@ -487,7 +538,12 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - control.ramp: Ramp. Constant until the start time, then rises with the given slope.
 - control.sine: Sine. y = bias + amplitude·sin(ω t + φ).
 - control.step: Step. Switches from the initial to the final value at the step time
+- library.fuel_cell: Fuel cell. A stack of hydrogen fuel cells at a fixed temperature and pressure, with the losses of activation, resistance and gas supply, and the charge layer that holds the voltage for a moment
 - library.programmed_signal: Programmed signal. Steps, ramps, pulses, or any line through points
+- library.programmed_three_phase: Programmed three-phase wave. Three phases whose amplitude, frequency and phase go through points, in lines or steps: a voltage dip, a drifting grid, a jump of the angle
+- library.solar_array: Solar cells. The current of a module or a field of equal modules in equal light, from its voltage, the light and the temperature
+- library.stair_generator: Stairs. A value that rises or falls in equal steps, once or again and again
+- library.three_phase_sine: Three-phase sine. Three equal sines, a third of a period apart, and their angle.
 
 **Stabilisers**
 - library.dual_stabiliser: Stabiliser with two inputs. Finds the change of speed from speed and electrical power together
@@ -500,6 +556,12 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - microgrid.store: Energy Store. A store described only by its energy, power rating and one efficiency per direction
 - microgrid.supercapacitor: Supercapacitor. A supercapacitor with series resistance and optional leakage behind an averaged bidirectional converter
 - microgrid.supercapacitor_cell: Supercapacitor Cell. Capacitance, series resistance and optional leakage, driven by a current
+
+**Storage with signals**
+- library.battery: Battery. A battery whose open voltage follows a formula: it falls fast at first, then slowly, and fast again near the end
+- library.electrolyser: Electrolyser. A stack of cells that make hydrogen from water, at a fixed temperature and pressure, with the losses of activation and resistance, and the charge layer
+- library.supercapacitor: Supercapacitor. A double-layer capacitor whose charge moves on into slow branches, so its voltage changes after the current has ended
+- library.table_battery: Battery from tables. A battery whose open voltage, resistance and resistor-capacitor pairs are given at some charge levels, with straight lines in between
 
 **Structure**
 - core.inport: Input Port. A terminal on the left of the enclosing subsystem.

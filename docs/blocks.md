@@ -1,7 +1,7 @@
 <!-- Written by docs/make_blocks.jl. Change the help of the block instead. -->
 # Block reference
 
-The 169 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 107 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
+The 211 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 107 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
 
 | Group | Blocks |
 |---|---|
@@ -24,7 +24,7 @@ The 169 built-in blocks. Those of the [electrical library](#electrical-library) 
 | [Microgrid](#microgrid) | DC Bus, Energy Management |
 | [Power devices](#power-devices) | Reversible Drive, Signed Generator, Dispatchable Generator, Grid Connection, Load, PV Generator, PV Array |
 | [Storage](#storage) | Battery, Battery Cell, Bidirectional Converter, Energy Store, Supercapacitor, Supercapacitor Cell |
-| [Electrical library](#electrical-library) | Circuits as blocks, Pulses, Transforms, Measurements, Shafts and loads, Machines with signals, Machine measurements, Machine control, Control pieces, Exciters, Stabilisers, Governors, Switches, Sources |
+| [Electrical library](#electrical-library) | Circuits as blocks, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Shafts and loads, Machines with signals, Machine measurements, Machine control, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Switches, Storage with signals, Protection, Loads with signals |
 
 ## Sources
 
@@ -1627,10 +1627,52 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [RMS value](../lib/ElectricalBlocks/BLOCKS.md#rms-value) | `library.rms_measurement` | Root of the mean square over the last period, with the mean value and all harmonics. The results belong to the last full period and are renewed several times in each, see "parts". Before the first period has passed they show the setting "initial". |
 | [Harmonics](../lib/ElectricalBlocks/BLOCKS.md#harmonics) | `library.harmonic_measurement` | Amplitude and phase of chosen harmonics. Harmonic h is A cos(h w t + phase), with t from the time zero, or from the start of the run if the frequency is an input. For the order 0 the amplitude is the mean value with its sign. The results belong to the last full period and are renewed several times in each, see "parts". Before the first period has passed they show the setting "initial". |
 | [Total harmonic distortion](../lib/ElectricalBlocks/BLOCKS.md#total-harmonic-distortion) | `library.distortion_measurement` | RMS value of all harmonics from the second on, up to any order, relative to the fundamental. The mean value does not count. 0.05 means 5 %. Without a fundamental the ratio has no limit, and the output stays at 10⁹. The results belong to the last full period and are renewed several times in each, see "parts". Before the first period has passed they show the setting "initial". |
-| [Power over a period](../lib/ElectricalBlocks/BLOCKS.md#power-over-a-period) | `library.power_measurement` | Active power with all harmonics, reactive power of the fundamental, positive if the current lags, and apparent power from the RMS values of all phases together. The results belong to the last full period and are renewed several times in each, see "parts". Before the first period has passed they show the setting "initial". |
+| [Power over a period](../lib/ElectricalBlocks/BLOCKS.md#power-over-a-period) | `library.power_measurement` | Active power with all harmonics, reactive power of the fundamental, positive if the current lags, and apparent power from the RMS values of all phases together. The current of a neutral wire is not counted. IEEE Std 1459 counts it, so its apparent power differs if that wire is loaded. The results belong to the last full period and are renewed several times in each, see "parts". Before the first period has passed they show the setting "initial". |
 | [Power of the instant](../lib/ElectricalBlocks/BLOCKS.md#power-of-the-instant) | `library.instantaneous_power` | Active and reactive power of three phases at every moment, without a window. With balanced sines both are constant. The reactive power is positive if the current lags. |
 | [Sequences of three phases](../lib/ElectricalBlocks/BLOCKS.md#sequences-of-three-phases) | `library.sequence_measurement` | Splits the fundamental of three phases, or one harmonic, into positive, negative and zero sequence. Phases are those of phase a, counted as in the block for harmonics. The results belong to the last full period and are renewed several times in each, see "parts". Before the first period has passed they show the setting "initial". |
 | [Phase-locked loop](../lib/ElectricalBlocks/BLOCKS.md#phase-locked-loop) | `library.phase_locked_loop` | Angle, frequency and amplitude of a voltage. At the start it assumes the usual frequency, the angle 0 and the amplitude 0; the outputs are right only after it has locked, some 5/(damping * natural frequency) seconds later. |
+
+### Sources
+
+| Block | Type | |
+|---|---|---|
+| [Three-phase sine](../lib/ElectricalBlocks/BLOCKS.md#three-phase-sine) | `library.three_phase_sine` | Three equal sines, a third of a period apart, and their angle. |
+| [Programmed three-phase wave](../lib/ElectricalBlocks/BLOCKS.md#programmed-three-phase-wave) | `library.programmed_three_phase` | Three phases whose amplitude, frequency and phase go through points, in lines or steps: a voltage dip, a drifting grid, a jump of the angle. Harmonics and unequal phases can be added, also for a while only. The angle is the exact integral of the frequency. |
+| [Stairs](../lib/ElectricalBlocks/BLOCKS.md#stairs) | `library.stair_generator` | A value that rises or falls in equal steps, once or again and again. For any other list of values take the programmed signal. |
+| [Programmed signal](../lib/ElectricalBlocks/BLOCKS.md#programmed-signal) | `library.programmed_signal` | Steps, ramps, pulses, or any line through points. A pulse with slopes needs four points and a period. Before the first point the first value holds, after the last point the last one. In front of a voltage or current source it makes a programmable source. |
+| [Fuel cell](../lib/ElectricalBlocks/BLOCKS.md#fuel-cell) | `library.fuel_cell` | A stack of hydrogen fuel cells at a fixed temperature and pressure, with the losses of activation, resistance and gas supply, and the charge layer that holds the voltage for a moment. In a circuit it is a voltage source in series with a resistor, both given by its outputs, and a diode that keeps the current from flowing back. |
+| [Solar cells](../lib/ElectricalBlocks/BLOCKS.md#solar-cells) | `library.solar_array` | The current of a module or a field of equal modules in equal light, from its voltage, the light and the temperature. In a circuit it is a current source beside a capacitor, because the current depends at once on the voltage. |
+
+### Logic and time
+
+| Block | Type | |
+|---|---|---|
+| [Sample and hold](../lib/ElectricalBlocks/BLOCKS.md#sample-and-hold) | `library.sample_and_hold` | Keeps the value that a signal has when the trigger comes. With "at the edge", what is on at the start does not count. For samples at regular times take a sampled block. |
+| [Set-reset flip-flop](../lib/ElectricalBlocks/BLOCKS.md#set-reset-flip-flop) | `library.set_reset_flip_flop` | Goes on when "set" is on, off when "reset" is on, and otherwise stays as it is. An input that is on at the start counts. |
+| [Shift register](../lib/ElectricalBlocks/BLOCKS.md#shift-register) | `library.shift_register` | When "clock" goes on, every value moves on by one place and the input takes the first. All values can be read at the same time. What is on at the start does not count as going on. While "reset" is on, nothing is taken in. |
+| [Counter](../lib/ElectricalBlocks/BLOCKS.md#counter) | `library.counter` | Counts by one, up or down, each time its input goes on. What is on at the start does not count as going on. While "reset" is on, it stays at the first value. |
+| [Change detector](../lib/ElectricalBlocks/BLOCKS.md#change-detector) | `library.change_detector` | Compares a signal with its value one sample before. The output is 1 for the one sample at which it has changed. At the first sample there is nothing to compare, so the output is 0. |
+| [Monostable flip-flop](../lib/ElectricalBlocks/BLOCKS.md#monostable-flip-flop) | `library.monostable` | Gives a pulse of fixed length each time its input goes on, or off. What is on at the start does not count as going on. The end of the pulse is known in advance, so it is exact. |
+| [On-off delay](../lib/ElectricalBlocks/BLOCKS.md#on-off-delay) | `library.on_off_delay` | The output goes on when the input has been on without a break for the first time, and off when it has been off for the second. Shorter pulses and gaps are left out. The output begins with 0; an input that is on at the start counts as going on then. |
+
+### Filters
+
+| Block | Type | |
+|---|---|---|
+| [Low-pass filter with variable time constant](../lib/ElectricalBlocks/BLOCKS.md#low-pass-filter-with-variable-time-constant) | `library.variable_low_pass` | Smooths a signal. The time constant is an input and may change at any time; the output does not jump when it does. |
+| [Sampled low-pass filter with variable time constant](../lib/ElectricalBlocks/BLOCKS.md#sampled-low-pass-filter-with-variable-time-constant) | `library.sampled_low_pass` | Smooths a signal in steps. At every sample it has the value of the continuous filter whose inputs are held between the samples. |
+| [Second-order filter with variable frequency](../lib/ElectricalBlocks/BLOCKS.md#second-order-filter-with-variable-frequency) | `library.variable_second_order_filter` | Low-pass, high-pass, band-pass or notch filter whose frequency is an input, for example from a phase-locked loop. In the middle of its band, or far on the side it lets through, the gain is 1. |
+| [Wrapped integrator](../lib/ElectricalBlocks/BLOCKS.md#wrapped-integrator) | `library.wrapped_integrator` | Integrates a signal, for example a speed to an angle. At one end of its range it goes on at the other, so that it never grows without limit and stays exact in long runs. |
+| [Sampled wrapped integrator](../lib/ElectricalBlocks/BLOCKS.md#sampled-wrapped-integrator) | `library.sampled_wrapped_integrator` | Integrates a signal in steps, for example a speed to an angle in a controller. At one end of its range it goes on at the other. The first sample shows the initial value. |
+
+### Controllers
+
+| Block | Type | |
+|---|---|---|
+| [RST controller](../lib/ElectricalBlocks/BLOCKS.md#rst-controller) | `library.rst_controller` | R output = T reference - S measured, with polynomials in the delay of one sample. Every linear controller for one output has this form. At a limit it does not wind up. The defaults are a controller with a proportional and an integral part. |
+| [Smith predictor](../lib/ElectricalBlocks/BLOCKS.md#smith-predictor) | `library.smith_predictor` | A controller with a proportional and an integral part for a plant that answers only after a delay. It sees what the plant would show without the delay, from a model of the first order, so it can be as fast as without it. The plant has to be stable by itself. The delay is a whole number of samples; one that varies continuously is not possible. |
+| [Adaptive controller with reference model](../lib/ElectricalBlocks/BLOCKS.md#adaptive-controller-with-reference-model) | `library.adaptive_controller` | output = gain * reference - feedback * measured + offset. The gains change until the plant follows the reference like the model. For plants that behave like the first order and whose output rises with the input. Nothing is adjusted while the output is at a limit. |
+| [Sliding mode controller](../lib/ElectricalBlocks/BLOCKS.md#sliding-mode-controller) | `library.sliding_mode_controller` | output = (known + slope * rate + switching_gain * sign(s)) / plant_gain, with s = rate + slope * error, where rate is that of the error. For plants whose acceleration follows the output, such as a position. It does not need to know the disturbances, only how large they can be. |
 
 ### Shafts and loads
 
@@ -1670,6 +1712,14 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Voltage and frequency control](../lib/ElectricalBlocks/BLOCKS.md#voltage-and-frequency-control) | `library.scalar_control` | Feeds a machine with a voltage in proportion to its frequency. The shaft of an induction machine stays behind the wanted speed by the slip. A negative speed turns the field backwards. |
 | [Six-step commutation](../lib/ElectricalBlocks/BLOCKS.md#six-step-commutation) | `library.six_step_commutation` | Connects two of the three phases of a brushless machine to the supply, those whose induced voltage is at its flat top. The third is off. A pulse input sets how much of the supply is used. |
 | [Hysteresis current control](../lib/ElectricalBlocks/BLOCKS.md#hysteresis-current-control) | `library.hysteresis_control` | Switches each leg of an inverter so that the current of its phase stays near its reference. The frequency of the pulses follows by itself. In a star without neutral the phases disturb each other, and a current can go up to twice as far. |
+| [Current controller with field winding](../lib/ElectricalBlocks/BLOCKS.md#current-controller-with-field-winding) | `library.field_current_controller` | Regulators for the currents d and q and the field current of a synchronous machine. The field and the d axis share a flux, so both are regulated together: a step of one current does not disturb the other. |
+| [Current references with field winding](../lib/ElectricalBlocks/BLOCKS.md#current-references-with-field-winding) | `library.field_current_reference` | Currents d and q and the field current for a wanted torque, with the least heat in the windings. The field current changes slowly, so d and q are chosen for the field current that there is, and the torque is right meanwhile, too. |
+| [Control of a machine with field winding](../lib/ElectricalBlocks/BLOCKS.md#control-of-a-machine-with-field-winding) | `library.field_winding_control` | Field-oriented control of a synchronous machine with a field winding, with or without magnets. It follows a torque with the least heat in the windings and weakens the field where the voltage runs out. |
+| [Brushless current controller](../lib/ElectricalBlocks/BLOCKS.md#brushless-current-controller) | `library.brushless_current_controller` | Regulates the current that flows through the two active phases of a brushless machine. Its outputs go to a pulse-width modulator and to the six-step commutation. To brake a turning machine with a controlled current, the pulses have to interrupt both valves. |
+| [DC current controller](../lib/ElectricalBlocks/BLOCKS.md#dc-current-controller) | `library.dc_current_controller` | Regulates the current of a DC machine through a chopper or a full bridge. The voltage that the speed induces is known in advance and added. |
+| [DC voltage controller](../lib/ElectricalBlocks/BLOCKS.md#dc-voltage-controller) | `library.dc_voltage_controller` | Asks for the current that keeps the voltage of a capacitor, such as the one between two converters. A current controller has to provide it. The current of the load is added at once, if it is measured. |
+| [Direct torque control](../lib/ElectricalBlocks/BLOCKS.md#direct-torque-control) | `library.direct_torque_control` | Switches the valves of an inverter directly so that torque and stator flux of an induction machine stay within bands. The torque reacts at once, but it has a ripple that depends on the sampling frequency. |
+| [Direct torque control with space vectors](../lib/ElectricalBlocks/BLOCKS.md#direct-torque-control-with-space-vectors) | `library.direct_torque_vector_control` | Controls torque and stator flux of an induction machine through a modulator, with pulses of a constant frequency and little ripple. It has no regulators to tune and relies on the data of the machine. |
 
 ### Control pieces
 
@@ -1712,14 +1762,46 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Governor and water turbine](../lib/ElectricalBlocks/BLOCKS.md#governor-and-water-turbine) | `library.hydro_governor` | A gate with limits on its speed and its way, an additional droop for fast changes, and a water turbine for small changes. When the gate opens, the power falls at first, because the water has to gain speed. A governor of type IEEEG3, after the descriptions in its sources. The load reference is a position of the gate. |
 | [Load controller](../lib/ElectricalBlocks/BLOCKS.md#load-controller) | `library.load_controller` | Brings the electrical power back to its set value within minutes. It moves the load reference of a governor. A controller of type LCFB1, after the description in its source. |
 
+### Machines for grids
+
+| Block | Type | |
+|---|---|---|
+| [Classical machine](../lib/ElectricalBlocks/BLOCKS.md#classical-machine) | `library.classical_machine` | The simplest synchronous machine: a constant voltage behind a reactance, and the inertia of the shaft. Good for the first swing. It does not read the field voltage. |
+| [Machine with transient windings](../lib/ElectricalBlocks/BLOCKS.md#machine-with-transient-windings) | `library.transient_machine` | A synchronous machine whose rotor has a field winding and one winding in the q axis, or the field winding alone. Both axes may have different transient reactances. Without saturation. |
+| [Machine with round rotor](../lib/ElectricalBlocks/BLOCKS.md#machine-with-round-rotor) | `library.round_rotor_machine` | A synchronous machine for steam and gas turbines: field and damper in the d axis, two windings in the q axis, and saturation of both axes. A machine of type GENROU, or GENROE with the power law, after the descriptions in its sources. |
+| [Machine with salient poles](../lib/ElectricalBlocks/BLOCKS.md#machine-with-salient-poles) | `library.salient_pole_machine` | A synchronous machine for water turbines: field and damper in the d axis, a damper in the q axis, and saturation of the d axis. A machine of type GENSAL, or GENSAE with the power law, after the descriptions in its sources. |
+| [Meter of a grid machine](../lib/ElectricalBlocks/BLOCKS.md#meter-of-a-grid-machine) | `library.grid_machine_meter` | Finds the values that need both the machine and the network, such as power, terminal voltage and field current. Exciters read them. It fits every machine for grid studies. |
+
+### Networks
+
+| Block | Type | |
+|---|---|---|
+| [Network in phasors](../lib/ElectricalBlocks/BLOCKS.md#network-in-phasors) | `library.grid_network` | Lines, transformers with taps, shunts and loads, and all machines with their stators. It finds the voltages of all buses at each instant. Faults and outages begin and end at given times. The frequency counts as rated in all reactances. |
+
 ### Switches
 
 | Block | Type | |
 |---|---|---|
 | [Gates of a position](../lib/ElectricalBlocks/BLOCKS.md#gates-of-a-position) | `library.position_gates` | Turns on the gate whose number is nearest to the input. At 0, or beyond the last position, all gates are off. |
 
-### Sources
+### Storage with signals
 
 | Block | Type | |
 |---|---|---|
-| [Programmed signal](../lib/ElectricalBlocks/BLOCKS.md#programmed-signal) | `library.programmed_signal` | Steps, ramps, pulses, or any line through points. A pulse with slopes needs four points and a period. Before the first point the first value holds, after the last point the last one. In front of a voltage or current source it makes a programmable source. |
+| [Battery](../lib/ElectricalBlocks/BLOCKS.md#battery) | `library.battery` | A battery whose open voltage follows a formula: it falls fast at first, then slowly, and fast again near the end. Temperature, ageing and self-discharge are left out. In a circuit it is a voltage source in series with a resistor, both given by its outputs. |
+| [Battery from tables](../lib/ElectricalBlocks/BLOCKS.md#battery-from-tables) | `library.table_battery` | A battery whose open voltage, resistance and resistor-capacitor pairs are given at some charge levels, with straight lines in between. Temperature, ageing and self-discharge are left out. In a circuit it is a voltage source in series with a resistor, both given by its outputs. |
+| [Supercapacitor](../lib/ElectricalBlocks/BLOCKS.md#supercapacitor) | `library.supercapacitor` | A double-layer capacitor whose charge moves on into slow branches, so its voltage changes after the current has ended. In a circuit it is a voltage source in series with a resistor, both given by its outputs. This resistor is that of all branches in parallel. |
+| [Electrolyser](../lib/ElectricalBlocks/BLOCKS.md#electrolyser) | `library.electrolyser` | A stack of cells that make hydrogen from water, at a fixed temperature and pressure, with the losses of activation and resistance, and the charge layer. In a circuit it is a voltage source in series with a resistor, both given by its outputs, and a diode that keeps the current from flowing back. |
+
+### Protection
+
+| Block | Type | |
+|---|---|---|
+| [Fuse](../lib/ElectricalBlocks/BLOCKS.md#fuse) | `library.fuse` | The gate goes off for ever when the fuse has melted. With a breaker behind it the current ends at its next zero, with an ideal switch at once. The voltage of the arc is left out. |
+| [Contacts of a relay](../lib/ElectricalBlocks/BLOCKS.md#contacts-of-a-relay) | `library.relay_contact` | Two gates for contacts that take turns: the first is closed while the relay is pulled, the second while it rests. They change after the times of the relay, without bouncing. If the coil lets go before the contact has moved, nothing happens. The relay is at rest at the start. |
+
+### Loads with signals
+
+| Block | Type | |
+|---|---|---|
+| [Load with constant power or current](../lib/ElectricalBlocks/BLOCKS.md#load-with-constant-power-or-current) | `library.controlled_load` | The current of a load that takes the power or the current that the input asks for. Below its lowest voltage it becomes the resistor that takes the same there. In a circuit it is a current source beside a capacitor. |

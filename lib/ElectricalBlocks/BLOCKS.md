@@ -1,14 +1,15 @@
 # Blocks of ElectricalBlocks
 
-Written by `docs/make_library.jl` from the package itself. 86 blocks so far. Inputs and outputs are shown for the default settings; some settings add more. How to use one: `BridgeModulator(frequency = 20e3)` makes it, and the [interface](../../docs/design/005-library-interface.md) says what a simulator does with it.
+Written by `docs/make_library.jl` from the package itself. 142 blocks so far. Inputs and outputs are shown for the default settings; some settings add more. How to use one: `BridgeModulator(frequency = 20e3)` makes it, and the [interface](../../docs/design/005-library-interface.md) says what a simulator does with it.
 
 | Library | Blocks |
 |---|---|
 | [Circuits](#circuits) | [Resistor](#resistor), [Capacitor](#capacitor), [Inductor](#inductor), [Coupled inductors](#coupled-inductors), [Ideal transformer](#ideal-transformer), [Voltage source](#voltage-source), [Current source](#current-source), [Ideal switch](#ideal-switch), [Ideal diode](#ideal-diode), [Ideal thyristor](#ideal-thyristor), [Open end](#open-end), [Circuit](#circuit) |
-| [Signals and control](#signals-and-control) | [Pulse-width modulator](#pulse-width-modulator), [Bridge modulator](#bridge-modulator), [Modulator for modules in series](#modulator-for-modules-in-series), [Modulation wave](#modulation-wave), [Thyristor pulses](#thyristor-pulses), [Clarke transform](#clarke-transform), [Park transform](#park-transform), [Rotation of axes](#rotation-of-axes), [Symmetrical components](#symmetrical-components), [Transform for five and six phases](#transform-for-five-and-six-phases), [Moving average](#moving-average), [RMS value](#rms-value), [Harmonics](#harmonics), [Total harmonic distortion](#total-harmonic-distortion), [Power over a period](#power-over-a-period), [Power of the instant](#power-of-the-instant), [Sequences of three phases](#sequences-of-three-phases), [Phase-locked loop](#phase-locked-loop) |
-| [Machines and drives](#machines-and-drives) | [Shaft](#shaft), [Induction machine](#induction-machine), [Permanent-magnet machine](#permanent-magnet-machine), [Synchronous reluctance machine](#synchronous-reluctance-machine), [Machine with magnets and field winding](#machine-with-magnets-and-field-winding), [Brushless DC machine](#brushless-dc-machine), [Machine measurement](#machine-measurement), [Slip measurement](#slip-measurement), [Current controller](#current-controller), [Voltage limiter](#voltage-limiter), [Current references](#current-references), [Speed controller](#speed-controller), [Control of a synchronous machine](#control-of-a-synchronous-machine), [Torque estimator](#torque-estimator), [Rotor flux observer](#rotor-flux-observer), [Control of an induction machine](#control-of-an-induction-machine), [Voltage and frequency control](#voltage-and-frequency-control), [Six-step commutation](#six-step-commutation), [Hysteresis current control](#hysteresis-current-control) |
-| [Power stations and grids](#power-stations-and-grids) | [Lead-lag](#lead-lag), [Washout](#washout), [Limited integrator](#limited-integrator), [Value gate](#value-gate), [Exciter saturation](#exciter-saturation), [Exciter with DC machine](#exciter-with-dc-machine), [Exciter with DC machine and PID regulator](#exciter-with-dc-machine-and-pid-regulator), [Exciter with alternator and diodes](#exciter-with-alternator-and-diodes), [Exciter with alternator and PID regulator](#exciter-with-alternator-and-pid-regulator), [Exciter with alternator and regulator of its field current](#exciter-with-alternator-and-regulator-of-its-field-current), [Static exciter](#static-exciter), [Static exciter with two regulators](#static-exciter-with-two-regulators), [Static exciter with three paths](#static-exciter-with-three-paths), [Static exciter with limiter of the field current](#static-exciter-with-limiter-of-the-field-current), [Static exciter with regulator of the field current](#static-exciter-with-regulator-of-the-field-current), [Stabiliser with one input](#stabiliser-with-one-input), [Stabiliser with two inputs](#stabiliser-with-two-inputs), [Governor with droop](#governor-with-droop), [Governor and steam turbine](#governor-and-steam-turbine), [Governor and water turbine](#governor-and-water-turbine), [Load controller](#load-controller) |
-| [Power electronics](#power-electronics) | [IGBT, MOSFET or GTO](#igbt-mosfet-or-gto), [Half bridge](#half-bridge), [Full bridge](#full-bridge), [Asymmetric half bridge](#asymmetric-half-bridge), [Chopper for one quadrant](#chopper-for-one-quadrant), [DC converter](#dc-converter), [Switch with positions](#switch-with-positions), [Gates of a position](#gates-of-a-position), [Circuit breaker](#circuit-breaker), [Fault](#fault), [Line or cable](#line-or-cable), [Pair of coupled lines](#pair-of-coupled-lines), [Transformer](#transformer), [Transformer with taps](#transformer-with-taps), [Gate driver](#gate-driver), [Programmed signal](#programmed-signal) |
+| [Signals and control](#signals-and-control) | [Pulse-width modulator](#pulse-width-modulator), [Bridge modulator](#bridge-modulator), [Modulator for modules in series](#modulator-for-modules-in-series), [Modulation wave](#modulation-wave), [Thyristor pulses](#thyristor-pulses), [Clarke transform](#clarke-transform), [Park transform](#park-transform), [Rotation of axes](#rotation-of-axes), [Symmetrical components](#symmetrical-components), [Transform for five and six phases](#transform-for-five-and-six-phases), [Moving average](#moving-average), [RMS value](#rms-value), [Harmonics](#harmonics), [Total harmonic distortion](#total-harmonic-distortion), [Power over a period](#power-over-a-period), [Power of the instant](#power-of-the-instant), [Sequences of three phases](#sequences-of-three-phases), [Phase-locked loop](#phase-locked-loop), [Three-phase sine](#three-phase-sine), [Programmed three-phase wave](#programmed-three-phase-wave), [Stairs](#stairs), [Sample and hold](#sample-and-hold), [Set-reset flip-flop](#set-reset-flip-flop), [Shift register](#shift-register), [Counter](#counter), [Change detector](#change-detector), [Monostable flip-flop](#monostable-flip-flop), [On-off delay](#on-off-delay), [Low-pass filter with variable time constant](#low-pass-filter-with-variable-time-constant), [Sampled low-pass filter with variable time constant](#sampled-low-pass-filter-with-variable-time-constant), [Second-order filter with variable frequency](#second-order-filter-with-variable-frequency), [Wrapped integrator](#wrapped-integrator), [Sampled wrapped integrator](#sampled-wrapped-integrator), [RST controller](#rst-controller), [Smith predictor](#smith-predictor), [Adaptive controller with reference model](#adaptive-controller-with-reference-model), [Sliding mode controller](#sliding-mode-controller) |
+| [Machines and drives](#machines-and-drives) | [Shaft](#shaft), [Induction machine](#induction-machine), [Permanent-magnet machine](#permanent-magnet-machine), [Synchronous reluctance machine](#synchronous-reluctance-machine), [Machine with magnets and field winding](#machine-with-magnets-and-field-winding), [Brushless DC machine](#brushless-dc-machine), [Machine measurement](#machine-measurement), [Slip measurement](#slip-measurement), [Current controller](#current-controller), [Voltage limiter](#voltage-limiter), [Current references](#current-references), [Speed controller](#speed-controller), [Control of a synchronous machine](#control-of-a-synchronous-machine), [Torque estimator](#torque-estimator), [Rotor flux observer](#rotor-flux-observer), [Control of an induction machine](#control-of-an-induction-machine), [Voltage and frequency control](#voltage-and-frequency-control), [Six-step commutation](#six-step-commutation), [Hysteresis current control](#hysteresis-current-control), [Current controller with field winding](#current-controller-with-field-winding), [Current references with field winding](#current-references-with-field-winding), [Control of a machine with field winding](#control-of-a-machine-with-field-winding), [Brushless current controller](#brushless-current-controller), [DC current controller](#dc-current-controller), [DC voltage controller](#dc-voltage-controller), [Direct torque control](#direct-torque-control), [Direct torque control with space vectors](#direct-torque-control-with-space-vectors) |
+| [Power stations and grids](#power-stations-and-grids) | [Lead-lag](#lead-lag), [Washout](#washout), [Limited integrator](#limited-integrator), [Value gate](#value-gate), [Exciter saturation](#exciter-saturation), [Exciter with DC machine](#exciter-with-dc-machine), [Exciter with DC machine and PID regulator](#exciter-with-dc-machine-and-pid-regulator), [Exciter with alternator and diodes](#exciter-with-alternator-and-diodes), [Exciter with alternator and PID regulator](#exciter-with-alternator-and-pid-regulator), [Exciter with alternator and regulator of its field current](#exciter-with-alternator-and-regulator-of-its-field-current), [Static exciter](#static-exciter), [Static exciter with two regulators](#static-exciter-with-two-regulators), [Static exciter with three paths](#static-exciter-with-three-paths), [Static exciter with limiter of the field current](#static-exciter-with-limiter-of-the-field-current), [Static exciter with regulator of the field current](#static-exciter-with-regulator-of-the-field-current), [Stabiliser with one input](#stabiliser-with-one-input), [Stabiliser with two inputs](#stabiliser-with-two-inputs), [Governor with droop](#governor-with-droop), [Governor and steam turbine](#governor-and-steam-turbine), [Governor and water turbine](#governor-and-water-turbine), [Load controller](#load-controller), [Classical machine](#classical-machine), [Machine with transient windings](#machine-with-transient-windings), [Machine with round rotor](#machine-with-round-rotor), [Machine with salient poles](#machine-with-salient-poles), [Meter of a grid machine](#meter-of-a-grid-machine), [Network in phasors](#network-in-phasors) |
+| [Power electronics](#power-electronics) | [IGBT, MOSFET or GTO](#igbt-mosfet-or-gto), [Half bridge](#half-bridge), [Full bridge](#full-bridge), [Asymmetric half bridge](#asymmetric-half-bridge), [Chopper for one quadrant](#chopper-for-one-quadrant), [DC converter](#dc-converter), [Switch with positions](#switch-with-positions), [Gates of a position](#gates-of-a-position), [Circuit breaker](#circuit-breaker), [Fault](#fault), [Line or cable](#line-or-cable), [Pair of coupled lines](#pair-of-coupled-lines), [Transformer](#transformer), [Transformer with taps](#transformer-with-taps), [Gate driver](#gate-driver), [Programmed signal](#programmed-signal), [Battery](#battery), [Battery from tables](#battery-from-tables), [Supercapacitor](#supercapacitor), [Fuel cell](#fuel-cell), [Electrolyser](#electrolyser), [Solar cells](#solar-cells), [Fuse](#fuse), [Contacts of a relay](#contacts-of-a-relay), [Load with constant power or current](#load-with-constant-power-or-current) |
+| [Three-phase networks and converters](#three-phase-networks-and-converters) | [Three-phase voltage source](#three-phase-voltage-source), [Three-phase current source](#three-phase-current-source), [Three-phase meter](#three-phase-meter), [Three-phase RLC](#three-phase-rlc), [Three-phase load](#three-phase-load), [Three-phase load by its power](#three-phase-load-by-its-power), [Harmonic filter](#harmonic-filter), [Three-phase impedance](#three-phase-impedance), [Three-phase line or cable](#three-phase-line-or-cable), [Three-phase transformer](#three-phase-transformer), [Earthing transformer](#earthing-transformer), [Three-phase switch](#three-phase-switch), [Three-phase breaker](#three-phase-breaker), [Three-phase fault](#three-phase-fault) |
 
 ## Circuits
 
@@ -454,7 +455,7 @@ Written by `docs/make_library.jl` from the package itself. 86 blocks so far. Inp
 
 #### Power over a period
 
-`PowerMeasurement`. Active power with all harmonics, reactive power of the fundamental, positive if the current lags, and apparent power from the RMS values of all phases together. The results belong to the last full period and are renewed several times in each, see "parts". Before the first period has passed they show the setting "initial".
+`PowerMeasurement`. Active power with all harmonics, reactive power of the fundamental, positive if the current lags, and apparent power from the RMS values of all phases together. The current of a neutral wire is not counted. IEEE Std 1459 counts it, so its apparent power differs if that wire is loaded. The results belong to the last full period and are renewed several times in each, see "parts". Before the first period has passed they show the setting "initial".
 
 **Inputs:** `voltage` (3) in V, `current` (3) in A
 
@@ -468,7 +469,7 @@ Written by `docs/make_library.jl` from the package itself. 86 blocks so far. Inp
 | `parts` | 4 |  | How often in a period the results are renewed |
 | `initial` | 0.0 |  | What all outputs show until the first full period has passed. Until then the output "ready" is 0 |
 
-*Source:* IEEE Std 1459-2010, Definitions for the Measurement of Electric Power Quantities; the apparent power is the effective one for three wires
+*Source:* N. Muñoz-Galeano, J. C. Alfonso-Gil, S. Orts-Grau, S. Seguí-Chilet, F. J. Gimeno-Sales, Instantaneous approach to IEEE Std. 1459 power terms and quality indices, Electric Power Systems Research 125 (2015), equations 6 to 8 for the apparent power
 
 #### Power of the instant
 
@@ -517,6 +518,350 @@ Written by `docs/make_library.jl` from the package itself. 86 blocks so far. Inp
 | `smallest_amplitude` | 1.0 | V | Below this amplitude the loop reacts less and less. Without a voltage it keeps its frequency |
 
 *Source:* Loop and filter: Y. Han, M. Luo, X. Zhao, J. M. Guerrero, L. Xu, Comparative Performance Evaluation of Orthogonal-Signal-Generators-Based Single-Phase PLL Algorithms, IEEE Transactions on Power Electronics 31 (2016) 5; one phase: M. Ciobotaru, R. Teodorescu, F. Blaabjerg, A new single-phase PLL structure based on second order generalized integrator, PESC 2006; positive sequence: P. Rodriguez and others, New positive-sequence voltage detector for grid synchronization of power converters under faulty grid conditions, PESC 2006
+
+### Sources
+
+#### Three-phase sine
+
+`ThreePhaseSine`. Three equal sines, a third of a period apart, and their angle.
+
+**Outputs:** `phases` (3), `angle` in rad
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `amplitude` | 325.0 |  | Peak value of each phase, in the unit you want at the output |
+| `frequency` | 50.0 | Hz | Frequency. A negative one turns backwards |
+| `phase` | 0.0 | rad | Angle of phase a at the time zero. Phase a is largest at the angle zero |
+| `offset` | 0.0 |  | Added to all three phases |
+| `order` | a, b, c |  | Which phase follows which. One of: a, b, c, a, c, b. |
+
+*Source:* Definition of a balanced set of three phases
+
+#### Programmed three-phase wave
+
+`ProgrammedThreePhase`. Three phases whose amplitude, frequency and phase go through points, in lines or steps: a voltage dip, a drifting grid, a jump of the angle. Harmonics and unequal phases can be added, also for a while only. The angle is the exact integral of the frequency.
+
+**Outputs:** `phases` (3), `angle` in rad, `frequency` in Hz
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `amplitude` | 325.0 |  | Peak value of each phase, in the unit you want at the output |
+| `frequency` | 50.0 | Hz | Frequency. A negative one turns backwards |
+| `phase` | 0.0 | rad | Angle of phase a at the time zero. Phase a is largest at the angle zero |
+| `times` | none | s | Points of the programme, in rising order. The same time twice makes a jump. Empty: nothing changes |
+| `amplitude_factors` | none |  | Factor of the amplitude at each point, 1 for no change. Empty: always 1 |
+| `frequency_changes` | none | Hz | What is added to the frequency at each point. Empty: nothing |
+| `phase_changes` | none | rad | What is added to the angle at each point. Empty: nothing |
+| `disturbance_factors` | none |  | Factor of the harmonics and of the unequal phases at each point: 0 without, 1 as they are set. Empty: always 1 |
+| `shape` | lines |  | Straight lines from point to point, or each value until the next point. Before the first point its values hold, after the last one likewise. One of: lines, steps. |
+| `negative_sequence` | 0.0 |  | Peak value of a set that turns backwards, as a part of the amplitude. It makes the phases unequal |
+| `negative_phase` | 0.0 | rad | Its phase |
+| `zero_sequence` | 0.0 |  | Peak value of a sine that all phases have in common, as a part of the amplitude |
+| `zero_phase` | 0.0 | rad | Its phase |
+| `harmonic_orders` | none |  | Orders of the harmonics, such as 5 and 7. Each has the order of phases that it has in a grid: 7 forward, 5 backward, 3 the same in all |
+| `harmonic_parts` | none |  | Their peak values, as parts of the amplitude |
+| `harmonic_phases` | none | rad | Their phases in phase a. Empty: all zero |
+
+*Source:* Definitions of balanced sets, symmetrical components and harmonics. Harmonic h of a phase that comes later by a third of a period is later by h thirds of its own
+
+#### Stairs
+
+`StairGenerator`. A value that rises or falls in equal steps, once or again and again. For any other list of values take the programmed signal.
+
+**Outputs:** `value`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `first_value` | 0.0 |  | Value of the first stair |
+| `step` | 1.0 |  | From one stair to the next, negative to go down |
+| `steps` | 5 |  | How many steps there are. Stairs are one more |
+| `duration` | 0.1 | s | Time on each stair |
+| `delay` | 0.0 | s | Time at which it begins. The first value holds before |
+| `afterwards` | stay |  | What follows the last stair: it holds, the first one comes again, or the same stairs lead back, up and down without end. One of: stay, begin again, go back. |
+
+*Source:* Definition: first value plus number of the stair times step
+
+### Logic and time
+
+#### Sample and hold
+
+`SampleAndHold`. Keeps the value that a signal has when the trigger comes. With "at the edge", what is on at the start does not count. For samples at regular times take a sampled block.
+
+**Inputs:** `signal`, `trigger`
+
+**Outputs:** `held`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `channels` | 1 |  | Signals that are kept together |
+| `mode` | at the edge |  | At the edge: the value at which the trigger goes on is kept until the next time. While on: the output follows the signal, and keeps the last value when the trigger goes off. One of: at the edge, while on. |
+| `initial` | 0.0 |  | The output before the first trigger |
+
+*Source:* Definition
+
+#### Set-reset flip-flop
+
+`SetResetFlipFlop`. Goes on when "set" is on, off when "reset" is on, and otherwise stays as it is. An input that is on at the start counts.
+
+**Inputs:** `set`, `reset`
+
+**Outputs:** `on`, `off`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `priority` | reset |  | Which input wins if both are on. One of: set, reset. |
+| `initial` | false |  | The output at the start |
+
+*Source:* Truth table of the set-reset latch
+
+#### Shift register
+
+`ShiftRegister`. When "clock" goes on, every value moves on by one place and the input takes the first. All values can be read at the same time. What is on at the start does not count as going on. While "reset" is on, nothing is taken in.
+
+**Inputs:** `value`, `clock`, `reset`
+
+**Outputs:** `values` (8)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `places` | 8 |  | How many values are kept |
+| `initial` | 0.0 |  | All values at the start and after a reset |
+
+*Source:* Definition
+
+#### Counter
+
+`Counter`. Counts by one, up or down, each time its input goes on. What is on at the start does not count as going on. While "reset" is on, it stays at the first value.
+
+**Inputs:** `pulses`, `reset`
+
+**Outputs:** `value`, `last`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `first_value` | 0 |  | Where it begins, and where a reset leads |
+| `last_value` | 10 |  | Where it ends. Below the first value it counts down |
+| `at_the_end` | begin again |  | What the next pulse after the last value does. One of: begin again, stay. |
+
+*Source:* Definition
+
+#### Change detector
+
+`ChangeDetector`. Compares a signal with its value one sample before. The output is 1 for the one sample at which it has changed. At the first sample there is nothing to compare, so the output is 0.
+
+**Inputs:** `signal`
+
+**Outputs:** `changed`, `change`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `direction` | any |  | Which changes count. One of: any, up, down. |
+| `threshold` | 0.0 |  | Only a change by more than this counts |
+| `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
+
+*Source:* Definition
+
+#### Monostable flip-flop
+
+`Monostable`. Gives a pulse of fixed length each time its input goes on, or off. What is on at the start does not count as going on. The end of the pulse is known in advance, so it is exact.
+
+**Inputs:** `trigger`
+
+**Outputs:** `pulse`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `duration` | 0.001 | s | Length of the pulse |
+| `edge` | going on |  | What starts a pulse. One of: going on, going off, both. |
+| `prolong` | false |  | A new start during a pulse makes it last the full time from then on. Otherwise it is ignored |
+
+*Source:* Definition
+
+#### On-off delay
+
+`OnOffDelay`. The output goes on when the input has been on without a break for the first time, and off when it has been off for the second. Shorter pulses and gaps are left out. The output begins with 0; an input that is on at the start counts as going on then.
+
+**Inputs:** `signal`
+
+**Outputs:** `late`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `on_delay` | 0.001 | s | How long the input has to be on before the output goes on |
+| `off_delay` | 0.001 | s | How long the input has to be off before the output goes off |
+
+*Source:* Definition
+
+### Filters
+
+#### Low-pass filter with variable time constant
+
+`VariableLowPass`. Smooths a signal. The time constant is an input and may change at any time; the output does not jump when it does.
+
+**Inputs:** `signal`, `time_constant` in s
+
+**Outputs:** `filtered`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `smallest_time_constant` | 1.0e-6 | s | A smaller time constant at the input counts as this one, because the filter would become endlessly fast |
+| `initial` | 0.0 |  | The output at the start |
+
+*Source:* Differential equation of the first order: time constant * dy/dt = signal - y
+
+#### Sampled low-pass filter with variable time constant
+
+`SampledLowPass`. Smooths a signal in steps. At every sample it has the value of the continuous filter whose inputs are held between the samples.
+
+**Inputs:** `signal`, `time_constant` in s
+
+**Outputs:** `filtered`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `smallest_time_constant` | 1.0e-6 | s | A smaller time constant at the input counts as this one, because the filter would become endlessly fast |
+| `initial` | 0.0 |  | The output at the start |
+| `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
+
+*Source:* Differential equation of the first order: time constant * dy/dt = signal - y. Its exact solution over one sample
+
+#### Second-order filter with variable frequency
+
+`VariableSecondOrderFilter`. Low-pass, high-pass, band-pass or notch filter whose frequency is an input, for example from a phase-locked loop. In the middle of its band, or far on the side it lets through, the gain is 1.
+
+**Inputs:** `signal`, `frequency` in Hz
+
+**Outputs:** `filtered`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `passes` | low |  | What it lets through: frequencies below the one at the input, above it, around it, or all but those around it. One of: low, high, band, all but a band. |
+| `damping` | 0.7 |  | A small value gives a peak at the frequency, or a narrow band |
+
+*Source:* Transfer functions of the second order, w²/(s² + 2 d w s + w²) and its relatives, as two integrators whose speed follows w
+
+#### Wrapped integrator
+
+`WrappedIntegrator`. Integrates a signal, for example a speed to an angle. At one end of its range it goes on at the other, so that it never grows without limit and stays exact in long runs.
+
+**Inputs:** `rate`
+
+**Outputs:** `value`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `lower` | 0.0 |  | Lower end of the range, which belongs to it |
+| `upper` | 6.283185307179586 |  | Upper end of the range. From here the value goes on at the lower end |
+| `initial` | 0.0 |  | The output at the start |
+
+*Source:* Definition of the integral, less whole ranges
+
+#### Sampled wrapped integrator
+
+`SampledWrappedIntegrator`. Integrates a signal in steps, for example a speed to an angle in a controller. At one end of its range it goes on at the other. The first sample shows the initial value.
+
+**Inputs:** `rate`
+
+**Outputs:** `value`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `lower` | 0.0 |  | Lower end of the range, which belongs to it |
+| `upper` | 6.283185307179586 |  | Upper end of the range. From here the value goes on at the lower end |
+| `initial` | 0.0 |  | The output at the start |
+| `method` | forward |  | Forward: the signal is taken as constant until the next sample, and the output does not depend on it at once. Backward: as constant since the last sample. Trapezoid: as a straight line since the last sample. One of: forward, backward, trapezoid. |
+| `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
+
+*Source:* Rectangle and trapezoid rule, less whole ranges
+
+### Controllers
+
+#### RST controller
+
+`RSTController`. R output = T reference - S measured, with polynomials in the delay of one sample. Every linear controller for one output has this form. At a limit it does not wind up. The defaults are a controller with a proportional and an integral part.
+
+**Inputs:** `reference`, `measured`
+
+**Outputs:** `output`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `r` | 1.0, -1.0 |  | Coefficients of the output. First the present sample, then one sample back, and so on |
+| `s` | 1.2, -1.0 |  | Coefficients of the measured value |
+| `t` | 0.2 |  | Coefficients of the reference |
+| `recovery` | 1.0 |  | Polynomial that takes the place of "r" while the output is at a limit. It has to be stable. The value 1 alone forgets the past at once |
+| `lower_limit` | -1.0e6 |  | Smallest output |
+| `upper_limit` | 1.0e6 |  | Largest output |
+| `sampling_frequency` | 1000.0 | Hz | How often per second the block reads its inputs |
+| `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
+
+*Source:* B. Wittenmark, K. J. Åström, K.-E. Årzén, Computer Control: An Overview, IFAC Professional Brief: polynomial design, and equation 66 for the limits
+
+#### Smith predictor
+
+`SmithPredictor`. A controller with a proportional and an integral part for a plant that answers only after a delay. It sees what the plant would show without the delay, from a model of the first order, so it can be as fast as without it. The plant has to be stable by itself. The delay is a whole number of samples; one that varies continuously is not possible.
+
+**Inputs:** `reference`, `measured`
+
+**Outputs:** `output`, `predicted`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `proportional_gain` | 2.0 |  | Output for each unit of the error |
+| `integral_gain` | 20.0 | 1/s | How fast the output grows for each unit of the error |
+| `model_gain` | 1.0 |  | Measured value for each unit of the output, at rest |
+| `model_time_constant` | 0.1 | s | Time constant of the plant, without its delay |
+| `delay_samples` | 10 |  | Delay of the plant in samples. Only whole samples are possible, because a block has a fixed number of states. Choose the sampling frequency to match |
+| `lower_limit` | -1.0e6 |  | Smallest output |
+| `upper_limit` | 1.0e6 |  | Largest output |
+| `sampling_frequency` | 1000.0 | Hz | How often per second the block reads its inputs |
+
+*Source:* J. E. Normey-Rico, T. L. M. Santos, R. C. C. Flesch, B. C. Torrico, Control of dead-time process: From the Smith predictor to general multi-input multi-output dead-time compensators, Frontiers in Control Engineering 3 (2022), section 3.1
+
+#### Adaptive controller with reference model
+
+`AdaptiveController`. output = gain * reference - feedback * measured + offset. The gains change until the plant follows the reference like the model. For plants that behave like the first order and whose output rises with the input. Nothing is adjusted while the output is at a limit.
+
+**Inputs:** `reference`, `measured`
+
+**Outputs:** `output`, `model`, `gains` (3)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `model_time_constant` | 0.1 | s | The plant should follow the reference like a filter of the first order with this time constant |
+| `adaptation` | 10.0 |  | How fast both gains are adjusted. The effect grows with the square of the signals, so scale these to about 1. Too fast for the sampling makes the gains swing |
+| `offset_adaptation` | 0.0 |  | How fast an offset is adjusted that cancels a constant disturbance, 0 for none |
+| `dead_zone` | 0.0 |  | Errors up to this size change nothing, so that noise does not make the gains drift |
+| `reference_gain` | 0.0 |  | Gain of the reference at the start |
+| `feedback_gain` | 0.0 |  | Gain of the measured value at the start |
+| `lower_limit` | -1.0e6 |  | Smallest output |
+| `upper_limit` | 1.0e6 |  | Largest output |
+| `sampling_frequency` | 1000.0 | Hz | How often per second the block reads its inputs |
+
+*Source:* Adaptation law from a Lyapunov function: D. Giaouris, Robust and Adaptive Control Systems, course EEE8115, Newcastle University, chapter 5, equations 15 to 18, here for a plant of the first order with unknown gain. Dead zone: I. D. Landau, R. Lozano, M. M'Saad, A. Karimi, Adaptive Control, section 10.4
+
+#### Sliding mode controller
+
+`SlidingModeController`. output = (known + slope * rate + switching_gain * sign(s)) / plant_gain, with s = rate + slope * error, where rate is that of the error. For plants whose acceleration follows the output, such as a position. It does not need to know the disturbances, only how large they can be.
+
+**Inputs:** `error`, `known`, `rate`
+
+**Outputs:** `output`, `distance`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `plant_gain` | 1.0 |  | Acceleration of the measured value for each unit of the output, as well as it is known |
+| `slope` | 50.0 | 1/s | On the line the error dies away with the time constant 1/slope |
+| `switching_gain` | 10.0 |  | Size of the part that switches, as an acceleration. It has to be larger than everything unknown that acts on the plant |
+| `linear_gain` | 0.0 |  | Adds a part in proportion to the distance from the line, which is then reached faster from far away |
+| `boundary_layer` | 0.0 |  | Within this distance from the line the output changes in proportion instead of switching. 0: it switches at every sample, which is exact but rough. Less than half of switching_gain / sampling_frequency makes it swing |
+| `rate_input` | true |  | The rate of the error is an input. Otherwise it is the difference between two samples |
+| `lower_limit` | -1.0e6 |  | Smallest output |
+| `upper_limit` | 1.0e6 |  | Largest output |
+| `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
+| `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
+
+*Source:* D. Giaouris, Robust and Adaptive Control Systems, course EEE8115, Newcastle University, chapter 5, equations 7 to 12. The boundary layer is the same law with a steep line in place of the jump
 
 
 ## Machines and drives
@@ -904,6 +1249,211 @@ Written by `docs/make_library.jl` from the package itself. 86 blocks so far. Inp
 | `band` | 1.0 | A | The leg switches when the current is this far from its reference |
 
 *Source:* D. M. Brod, D. W. Novotny, Current Control of VSI-PWM Inverters, IEEE Transactions on Industry Applications 21 (1985), pages 562-570
+
+#### Current controller with field winding
+
+`FieldCurrentController`. Regulators for the currents d and q and the field current of a synchronous machine. The field and the d axis share a flux, so both are regulated together: a step of one current does not disturb the other.
+
+**Inputs:** `current_reference` (2) in A, `field_current_reference` in A, `current` (3) in A, `field_current` in A, `angle` in rad, `speed` in rad/s, `supply_voltage` in V, `field_supply_voltage` in V
+
+**Outputs:** `reference` (3), `voltage` (2) in V, `field_voltage` in V, `field_reference`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `resistance` | 0.05 | Ω | Resistance of one phase of the stator |
+| `inductance_d` | 0.0006 | H | Inductance in the d axis |
+| `inductance_q` | 0.0008 | H | Inductance in the q axis |
+| `magnet_flux` | 0.06 | V*s | Flux linkage of one phase with the magnets, 0 for a machine with a field winding only |
+| `mutual_inductance` | 0.005 | H | Flux linkage of one phase per ampere in the field winding, largest value |
+| `field_resistance` | 5.0 | Ω | Resistance of the field winding |
+| `field_inductance` | 0.2 | H | Inductance of the field winding |
+| `pole_pairs` | 4 |  | Pairs of poles, if angle and speed are those of the shaft. 1 if they are electrical |
+| `bandwidth` | 1000.0 | rad/s | How fast the currents follow: the error falls by the factor e in the time 1/bandwidth. With calculation delay, more than a quarter of the sampling frequency makes them overshoot |
+| `field_bandwidth` | 200.0 | rad/s | The same for the field current. Its winding is slow, so a high value asks for a high voltage |
+| `voltage_limit` | 1.0 |  | Longest voltage vector, 1 for half the supply. A modulator without common mode allows 1, one with space vectors or a third harmonic 1.1547 |
+| `priority` | none |  | What is kept if the voltage vector is too long. None: its direction. d or q: that part, as far as possible. One of: none, d, q. |
+| `feedforward` | true |  | Add the voltages that the turning field induces, so that d and q do not disturb each other |
+| `field_bridge` | both directions |  | Whether the converter of the field winding can also give a negative voltage, which removes the field current quickly. One of: one direction, both directions. |
+| `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
+| `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
+
+*Source:* Derived here from the equations of the machine, solved exactly for one period: P. C. Krause, O. Wasynczuk, S. D. Sudhoff, S. Pekarek, Analysis of Electric Machinery and Drive Systems, chapter on synchronous machines, cited from memory. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739
+
+#### Current references with field winding
+
+`FieldCurrentReference`. Currents d and q and the field current for a wanted torque, with the least heat in the windings. The field current changes slowly, so d and q are chosen for the field current that there is, and the torque is right meanwhile, too.
+
+**Inputs:** `torque_reference` in N*m, `field_current` in A, `speed` in rad/s, `supply_voltage` in V
+
+**Outputs:** `current_reference` (2) in A, `field_current_reference` in A, `torque` in N*m
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `resistance` | 0.05 | Ω | Resistance of one phase of the stator |
+| `inductance_d` | 0.0006 | H | Inductance in the d axis |
+| `inductance_q` | 0.0008 | H | Inductance in the q axis |
+| `magnet_flux` | 0.06 | V*s | Flux linkage of one phase with the magnets, 0 for a machine with a field winding only |
+| `mutual_inductance` | 0.005 | H | Flux linkage of one phase per ampere in the field winding, largest value |
+| `field_resistance` | 5.0 | Ω | Resistance of the field winding |
+| `pole_pairs` | 4 |  | Pairs of poles |
+| `current_limit` | 50.0 | A | Longest current vector: the peak value of one phase |
+| `lowest_field_current` | 0.0 | A | Smallest field current. A positive value keeps a flux without torque, so that a torque comes quickly. A negative one lets the field winding weaken the magnets |
+| `highest_field_current` | 10.0 | A | Largest field current |
+| `voltage_limit` | 1.0 |  | Longest voltage vector, 1 for half the supply. A modulator without common mode allows 1, one with space vectors or a third harmonic 1.1547 |
+| `voltage_reserve` | 0.05 |  | Part of the voltage that is kept for the current controller. The field is weakened when the rest is used up |
+| `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
+
+*Source:* The point with the least heat is derived here and calculated exactly at each sample. Limits of current and voltage: S. Morimoto, Y. Takeda, T. Hirasa, K. Taniguchi, Expansion of Operating Limits for Permanent Magnet Motor by Current Vector Control Considering Inverter Capacity, IEEE Transactions on Industry Applications 26 (1990), pages 866-871
+
+#### Control of a machine with field winding
+
+`FieldWindingControl`. Field-oriented control of a synchronous machine with a field winding, with or without magnets. It follows a torque with the least heat in the windings and weakens the field where the voltage runs out.
+
+**Inputs:** `torque_reference` in N*m, `current` (3) in A, `field_current` in A, `angle` in rad, `speed` in rad/s, `supply_voltage` in V, `field_supply_voltage` in V
+
+**Outputs:** `reference` (3), `field_voltage` in V, `field_reference`, `current_reference` (2) in A, `field_current_reference` in A
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `resistance` | 0.05 | Ω | Resistance of one phase of the stator |
+| `inductance_d` | 0.0006 | H | Inductance in the d axis |
+| `inductance_q` | 0.0008 | H | Inductance in the q axis |
+| `magnet_flux` | 0.06 | V*s | Flux linkage of one phase with the magnets, 0 for a machine with a field winding only |
+| `mutual_inductance` | 0.005 | H | Flux linkage of one phase per ampere in the field winding, largest value |
+| `field_resistance` | 5.0 | Ω | Resistance of the field winding |
+| `field_inductance` | 0.2 | H | Inductance of the field winding |
+| `pole_pairs` | 4 |  | Pairs of poles |
+| `current_limit` | 50.0 | A | Longest current vector: the peak value of one phase |
+| `lowest_field_current` | 0.0 | A | Smallest field current. A positive value keeps a flux without torque, so that a torque comes quickly. A negative one lets the field winding weaken the magnets |
+| `highest_field_current` | 10.0 | A | Largest field current |
+| `voltage_limit` | 1.0 |  | Longest voltage vector, 1 for half the supply. A modulator without common mode allows 1, one with space vectors or a third harmonic 1.1547 |
+| `voltage_reserve` | 0.05 |  | Part of the voltage that is kept for the current controller. The field is weakened when the rest is used up |
+| `bandwidth` | 1000.0 | rad/s | How fast the currents follow: the error falls by the factor e in the time 1/bandwidth. With calculation delay, more than a quarter of the sampling frequency makes them overshoot |
+| `field_bandwidth` | 200.0 | rad/s | The same for the field current. Its winding is slow, so a high value asks for a high voltage |
+| `priority` | none |  | What is kept if the voltage vector is too long. None: its direction. d or q: that part, as far as possible. One of: none, d, q. |
+| `feedforward` | true |  | Add the voltages that the turning field induces, so that d and q do not disturb each other |
+| `field_bridge` | both directions |  | Whether the converter of the field winding can also give a negative voltage, which removes the field current quickly. One of: one direction, both directions. |
+| `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
+| `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
+
+*Source:* The point with the least heat is derived here and calculated exactly at each sample. Limits of current and voltage: S. Morimoto, Y. Takeda, T. Hirasa, K. Taniguchi, Expansion of Operating Limits for Permanent Magnet Motor by Current Vector Control Considering Inverter Capacity, IEEE Transactions on Industry Applications 26 (1990), pages 866-871. Derived here from the equations of the machine, solved exactly for one period: P. C. Krause, O. Wasynczuk, S. D. Sudhoff, S. Pekarek, Analysis of Electric Machinery and Drive Systems, chapter on synchronous machines, cited from memory. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739
+
+#### Brushless current controller
+
+`BrushlessCurrentController`. Regulates the current that flows through the two active phases of a brushless machine. Its outputs go to a pulse-width modulator and to the six-step commutation. To brake a turning machine with a controlled current, the pulses have to interrupt both valves.
+
+**Inputs:** `current_reference` in A, `current` (3) in A, `angle` in rad, `speed` in rad/s, `supply_voltage` in V
+
+**Outputs:** `duty`, `drive`, `current` in A
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `resistance` | 0.2 | Ω | Resistance of one phase of the stator |
+| `inductance` | 0.0005 | H | Inductance of one phase less the mutual inductance to another one, or half of what is measured between two terminals of a star |
+| `voltage_constant` | 0.05 | V*s/rad | Flat top of the voltage induced in one phase, per speed of the shaft |
+| `pole_pairs` | 4 |  | Pairs of poles |
+| `advance` | 0.0 | rad | Electrical angle by which each step comes earlier when the shaft turns forward |
+| `chopping` | upper |  | Which valves the pulse interrupts. Upper: the current goes on through the lower valve and a diode. Both: it goes back to the supply. One of: upper, both. |
+| `bandwidth` | 1000.0 | rad/s | How fast the currents follow: the error falls by the factor e in the time 1/bandwidth. With calculation delay, more than a quarter of the sampling frequency makes them overshoot |
+| `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
+| `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
+
+*Source:* Average voltage of both kinds of chopping, and braking: Freescale Semiconductor, BLDC Motor Control with Hall Effect Sensors Using the 9S08MP, application note AN4058. Regulator for the exact sampled model of a coil, derived here. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739
+
+#### DC current controller
+
+`DCCurrentController`. Regulates the current of a DC machine through a chopper or a full bridge. The voltage that the speed induces is known in advance and added.
+
+**Inputs:** `current_reference` in A, `current` in A, `speed` in rad/s, `supply_voltage` in V
+
+**Outputs:** `reference`, `voltage` in V
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `resistance` | 0.5 | Ω | Resistance of the winding |
+| `inductance` | 0.005 | H | Inductance of the winding |
+| `voltage_constant` | 0.5 | V*s/rad | Induced voltage per speed of the shaft, 0 for a coil |
+| `bridge` | both directions |  | Whether the converter can give a negative voltage as well. One of: one direction, both directions. |
+| `bandwidth` | 1000.0 | rad/s | How fast the currents follow: the error falls by the factor e in the time 1/bandwidth. With calculation delay, more than a quarter of the sampling frequency makes them overshoot |
+| `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
+| `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
+
+*Source:* Regulator for the exact sampled model of a coil, derived here. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739
+
+#### DC voltage controller
+
+`DCVoltageController`. Asks for the current that keeps the voltage of a capacitor, such as the one between two converters. A current controller has to provide it. The current of the load is added at once, if it is measured.
+
+**Inputs:** `voltage_reference` in V, `voltage` in V, `load_current` in A
+
+**Outputs:** `current_reference` in A
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `capacitance` | 0.001 | F | Capacitance whose voltage is kept |
+| `bandwidth` | 100.0 | rad/s | How fast the voltage follows. It has to be well below the bandwidth of the current |
+| `integral_time` | 0.05 | s | In this time the integral adds as much current as the proportional part gives for a steady error |
+| `lowest_current` | -50.0 | A | Smallest current. 0 if it cannot flow back |
+| `highest_current` | 50.0 | A | Largest current |
+| `sampling_frequency` | 1000.0 | Hz | How often per second the block reads its inputs |
+
+*Source:* Charge of a capacitor in one period, derived here. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739
+
+#### Direct torque control
+
+`DirectTorqueControl`. Switches the valves of an inverter directly so that torque and stator flux of an induction machine stay within bands. The torque reacts at once, but it has a ripple that depends on the sampling frequency.
+
+**Inputs:** `torque_reference` in N*m, `current` (3) in A, `speed` in rad/s, `supply_voltage` in V
+
+**Outputs:** `gates` (6), `torque` in N*m, `flux` in V*s
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `resistance` | 1.0 | Ω | Resistance of one phase of the stator |
+| `rotor_resistance` | 0.8 | Ω | Resistance of one phase of the rotor, referred to the stator |
+| `leakage_inductance` | 0.005 | H | Leakage inductance of one phase of the stator |
+| `rotor_leakage_inductance` | 0.005 | H | Leakage inductance of one phase of the rotor, referred to the stator |
+| `magnetising_inductance` | 0.15 | H | Main flux linkage per magnetising current |
+| `pole_pairs` | 2 |  | Pairs of poles |
+| `rated_flux` | 0.9 | V*s | Flux linkage of the stator that is kept, peak value of one phase |
+| `least_flux` | 0.05 | V*s | Without a flux the slip has no meaning. Below this value it is calculated as if there were this much |
+| `current_limit` | 50.0 | A | Longest current vector: the peak value of one phase |
+| `torque_limit` | 50.0 | N*m | Largest torque in both directions |
+| `torque_band` | 0.5 | N*m | The valves act when the torque is this far from its reference. Decisions fall at samples only, so it goes beyond by what it changes in one period |
+| `flux_band` | 0.01 | V*s | The same for the flux linkage of the stator |
+| `voltage_reserve` | 0.05 |  | Part of the voltage that is kept for the current controller. The field is weakened when the rest is used up |
+| `sampling_frequency` | 40000.0 | Hz | How often per second the block reads its inputs |
+| `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
+
+*Source:* C. Djamila, M. Yahia, Direct Torque Control Strategies of Induction Machine: Comparative Studies, in: Direct Torque Control Strategies of Electrical Machines, IntechOpen 2020, DOI 10.5772/intechopen.90199, with the table of Takahashi and Noguchi. The zero vector is the one that switches fewer valves. Added here: the limits of current and angle, and a vector along the flux, which the table lacks, to build up a flux that is too small by twice its band while the torque is right. The flux is found from currents and speed, as in the rotor flux observer
+
+#### Direct torque control with space vectors
+
+`DirectTorqueVectorControl`. Controls torque and stator flux of an induction machine through a modulator, with pulses of a constant frequency and little ripple. It has no regulators to tune and relies on the data of the machine.
+
+**Inputs:** `torque_reference` in N*m, `current` (3) in A, `speed` in rad/s, `supply_voltage` in V
+
+**Outputs:** `reference` (3), `torque` in N*m, `flux` in V*s
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `resistance` | 1.0 | Ω | Resistance of one phase of the stator |
+| `rotor_resistance` | 0.8 | Ω | Resistance of one phase of the rotor, referred to the stator |
+| `leakage_inductance` | 0.005 | H | Leakage inductance of one phase of the stator |
+| `rotor_leakage_inductance` | 0.005 | H | Leakage inductance of one phase of the rotor, referred to the stator |
+| `magnetising_inductance` | 0.15 | H | Main flux linkage per magnetising current |
+| `pole_pairs` | 2 |  | Pairs of poles |
+| `rated_flux` | 0.9 | V*s | Flux linkage of the stator that is kept, peak value of one phase |
+| `least_flux` | 0.05 | V*s | Without a flux the slip has no meaning. Below this value it is calculated as if there were this much |
+| `current_limit` | 50.0 | A | Longest current vector: the peak value of one phase |
+| `torque_limit` | 50.0 | N*m | Largest torque in both directions |
+| `bandwidth` | 1500.0 | rad/s | How fast the flux moves to where it should be. With calculation delay, more than a quarter of the sampling frequency makes it overshoot |
+| `voltage_limit` | 1.0 |  | Longest voltage vector, 1 for half the supply. A modulator without common mode allows 1, one with space vectors or a third harmonic 1.1547 |
+| `voltage_reserve` | 0.05 |  | Part of the voltage that is kept for the current controller. The field is weakened when the rest is used up |
+| `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
+| `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
+
+*Source:* Torque from the angle between both fluxes: C. Djamila, M. Yahia, Direct Torque Control Strategies of Induction Machine: Comparative Studies, in: Direct Torque Control Strategies of Electrical Machines, IntechOpen 2020, DOI 10.5772/intechopen.90199. The voltage for one period is derived here. The flux is found from currents and speed, as in the rotor flux observer
 
 
 ## Power stations and grids
@@ -1594,6 +2144,170 @@ Written by `docs/make_library.jl` from the package itself. 86 blocks so far. Inp
 
 *Source:* STEPSS documentation, P. Aristidou and T. Van Cutsem, Cyprus University of Technology, CC BY 4.0, after one description only
 
+### Machines for grids
+
+#### Classical machine
+
+`ClassicalMachine`. The simplest synchronous machine: a constant voltage behind a reactance, and the inertia of the shaft. Good for the first swing. It does not read the field voltage.
+
+**Inputs:** `stator` (4) in pu, `field_voltage` in pu, `mechanical` in pu
+
+**Outputs:** `rotor` (5) in pu, `speed` in pu
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `transient_reactance` | 0.3 | pu | Reactance behind which the voltage stays, x'd |
+| `stator_resistance` | 0.0 | pu | Resistance of the stator |
+| `inertia` | 4.0 | s | Inertia constant H: energy at rated speed for each unit of the rating |
+| `damping` | 0.0 | pu | Torque that brakes for a change of speed, D |
+| `frequency` | 50.0 | Hz | Rated frequency |
+| `mechanical_input` | power |  | What the turbine gives. Power is divided by the speed. One of: power, torque. |
+| `voltage_with_speed` | false |  | The inner voltage grows with the speed. Descriptions differ in this; without it, the speed counts as rated in the stator |
+| `start_voltage` | 1.0 | pu | Voltage at the terminals at the start |
+| `start_angle` | 0.0 | deg | Angle of this voltage at the start |
+| `start_active_power` | 0.8 | pu | Active power at the start |
+| `start_reactive_power` | 0.3 | pu | Reactive power at the start |
+
+*Source:* Documentation of the open program PowerSimulationsDynamics.jl; P. Kundur, Power System Stability and Control
+
+#### Machine with transient windings
+
+`TransientMachine`. A synchronous machine whose rotor has a field winding and one winding in the q axis, or the field winding alone. Both axes may have different transient reactances. Without saturation.
+
+**Inputs:** `stator` (4) in pu, `field_voltage` in pu, `mechanical` in pu
+
+**Outputs:** `rotor` (5) in pu, `speed` in pu
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `windings` | field and q axis |  | The windings of the rotor. With the field alone, the transient values of the q axis do not count. One of: field, field and q axis. |
+| `d_reactance` | 1.6 | pu | Synchronous reactance of the d axis, xd |
+| `q_reactance` | 1.5 | pu | Synchronous reactance of the q axis, xq |
+| `d_transient_reactance` | 0.3 | pu | Transient reactance of the d axis, x'd |
+| `q_transient_reactance` | 0.5 | pu | Transient reactance of the q axis, x'q |
+| `d_transient_time` | 6.0 | s | Transient time of the d axis with an open stator, T'd0 |
+| `q_transient_time` | 0.8 | s | Transient time of the q axis with an open stator, T'q0 |
+| `stator_resistance` | 0.0 | pu | Resistance of the stator |
+| `inertia` | 4.0 | s | Inertia constant H: energy at rated speed for each unit of the rating |
+| `damping` | 0.0 | pu | Torque that brakes for a change of speed, D |
+| `frequency` | 50.0 | Hz | Rated frequency |
+| `mechanical_input` | power |  | What the turbine gives. Power is divided by the speed. One of: power, torque. |
+| `voltage_with_speed` | false |  | The inner voltage grows with the speed. Descriptions differ in this; without it, the speed counts as rated in the stator |
+| `start_voltage` | 1.0 | pu | Voltage at the terminals at the start |
+| `start_angle` | 0.0 | deg | Angle of this voltage at the start |
+| `start_active_power` | 0.8 | pu | Active power at the start |
+| `start_reactive_power` | 0.3 | pu | Reactive power at the start |
+
+*Source:* Documentation of the open program PowerSimulationsDynamics.jl, machine with one winding in each axis; P. W. Sauer, M. A. Pai, Power System Dynamics and Stability, chapter 5
+
+#### Machine with round rotor
+
+`RoundRotorMachine`. A synchronous machine for steam and gas turbines: field and damper in the d axis, two windings in the q axis, and saturation of both axes. A machine of type GENROU, or GENROE with the power law, after the descriptions in its sources.
+
+**Inputs:** `stator` (4) in pu, `field_voltage` in pu, `mechanical` in pu
+
+**Outputs:** `rotor` (5) in pu, `speed` in pu
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `d_reactance` | 1.8 | pu | Synchronous reactance of the d axis, xd |
+| `q_reactance` | 1.7 | pu | Synchronous reactance of the q axis, xq |
+| `d_transient_reactance` | 0.3 | pu | Transient reactance of the d axis, x'd |
+| `q_transient_reactance` | 0.5 | pu | Transient reactance of the q axis, x'q |
+| `subtransient_reactance` | 0.25 | pu | Subtransient reactance of both axes, x'' |
+| `leakage_reactance` | 0.2 | pu | Leakage reactance of the stator, xl |
+| `d_transient_time` | 8.0 | s | Transient time of the d axis with an open stator, T'd0 |
+| `q_transient_time` | 0.8 | s | Transient time of the q axis with an open stator, T'q0 |
+| `d_subtransient_time` | 0.03 | s | Subtransient time of the d axis, T''d0 |
+| `q_subtransient_time` | 0.05 | s | Subtransient time of the q axis, T''q0 |
+| `saturation` | scaled quadratic |  | Curve through the two factors: S = B (ψ - A)², ψ S = B (ψ - A)², or S = B ψ^A. One of: quadratic, scaled quadratic, power. |
+| `factor_10` | 0.1 |  | Saturation factor at the flux 1.0 |
+| `factor_12` | 0.4 |  | Saturation factor at the flux 1.2 |
+| `stator_resistance` | 0.0 | pu | Resistance of the stator |
+| `inertia` | 4.0 | s | Inertia constant H: energy at rated speed for each unit of the rating |
+| `damping` | 0.0 | pu | Torque that brakes for a change of speed, D |
+| `frequency` | 50.0 | Hz | Rated frequency |
+| `mechanical_input` | power |  | What the turbine gives. Power is divided by the speed. One of: power, torque. |
+| `voltage_with_speed` | false |  | The inner voltage grows with the speed. Descriptions differ in this; without it, the speed counts as rated in the stator |
+| `start_voltage` | 1.0 | pu | Voltage at the terminals at the start |
+| `start_angle` | 0.0 | deg | Angle of this voltage at the start |
+| `start_active_power` | 0.8 | pu | Active power at the start |
+| `start_reactive_power` | 0.3 | pu | Reactive power at the start |
+
+*Source:* Documentation of the open program PowerSimulationsDynamics.jl; documentation of the open program GridKit
+
+#### Machine with salient poles
+
+`SalientPoleMachine`. A synchronous machine for water turbines: field and damper in the d axis, a damper in the q axis, and saturation of the d axis. A machine of type GENSAL, or GENSAE with the power law, after the descriptions in its sources.
+
+**Inputs:** `stator` (4) in pu, `field_voltage` in pu, `mechanical` in pu
+
+**Outputs:** `rotor` (5) in pu, `speed` in pu
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `d_reactance` | 1.1 | pu | Synchronous reactance of the d axis, xd |
+| `q_reactance` | 0.7 | pu | Synchronous reactance of the q axis, xq |
+| `d_transient_reactance` | 0.3 | pu | Transient reactance of the d axis, x'd |
+| `subtransient_reactance` | 0.2 | pu | Subtransient reactance of the d axis, x''d |
+| `q_subtransient_reactance` | 0.2 | pu | Subtransient reactance of the q axis, x''q |
+| `leakage_reactance` | 0.12 | pu | Leakage reactance of the stator, xl |
+| `d_transient_time` | 6.0 | s | Transient time of the d axis with an open stator, T'd0 |
+| `d_subtransient_time` | 0.04 | s | Subtransient time of the d axis, T''d0 |
+| `q_subtransient_time` | 0.06 | s | Subtransient time of the q axis, T''q0 |
+| `saturation` | scaled quadratic |  | Curve through the two factors: S = B (ψ - A)², ψ S = B (ψ - A)², or S = B ψ^A. One of: quadratic, scaled quadratic, power. |
+| `factor_10` | 0.1 |  | Saturation factor at the flux 1.0 |
+| `factor_12` | 0.4 |  | Saturation factor at the flux 1.2 |
+| `stator_resistance` | 0.0 | pu | Resistance of the stator |
+| `inertia` | 4.0 | s | Inertia constant H: energy at rated speed for each unit of the rating |
+| `damping` | 0.0 | pu | Torque that brakes for a change of speed, D |
+| `frequency` | 50.0 | Hz | Rated frequency |
+| `mechanical_input` | power |  | What the turbine gives. Power is divided by the speed. One of: power, torque. |
+| `voltage_with_speed` | false |  | The inner voltage grows with the speed. Descriptions differ in this; without it, the speed counts as rated in the stator |
+| `start_voltage` | 1.0 | pu | Voltage at the terminals at the start |
+| `start_angle` | 0.0 | deg | Angle of this voltage at the start |
+| `start_active_power` | 0.8 | pu | Active power at the start |
+| `start_reactive_power` | 0.3 | pu | Reactive power at the start |
+
+*Source:* Documentation of the open program PowerSimulationsDynamics.jl; documentation of the open program GridKit, where both subtransient reactances are equal
+
+#### Meter of a grid machine
+
+`GridMachineMeter`. Finds the values that need both the machine and the network, such as power, terminal voltage and field current. Exciters read them. It fits every machine for grid studies.
+
+**Inputs:** `rotor` (5) in pu, `stator` (4) in pu
+
+**Outputs:** `field_current` in pu, `terminal_voltage` in pu, `current` in pu, `active_power` in pu, `reactive_power` in pu, `active_current` in pu, `reactive_current` in pu, `load_angle` in rad
+
+*Source:* Documentation of the open program PowerSimulationsDynamics.jl; documentation of the open program GridKit
+
+### Networks
+
+#### Network in phasors
+
+`GridNetwork`. Lines, transformers with taps, shunts and loads, and all machines with their stators. It finds the voltages of all buses at each instant. Faults and outages begin and end at given times. The frequency counts as rated in all reactances.
+
+**Inputs:** `machine_1` (5) in pu
+
+**Outputs:** `stator_1` (4) in pu, `voltage` (2) in pu, `real_voltage` (2) in pu, `imaginary_voltage` (2) in pu
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `buses` | 2 |  | Number of buses |
+| `lines` | table |  | Lines and transformers, all in per unit on the base of the network. Columns: from bus, to bus, resistance, reactance, charging, ratio on the side of the first bus, phase shift in degrees |
+| `machines` | table |  | Machines, with what they show the network on their own rating. Columns: bus, rating as a multiple of the base, resistance, reactance of the d axis, reactance of the q axis |
+| `stiff` | table |  | Buses with a voltage that nothing changes. Columns: bus, voltage, angle in degrees |
+| `shunts` | table |  | Coils, capacitors and resistances to ground. Columns: bus, conductance, susceptance |
+| `loads` | table |  | Loads. What has no constant current or power is an impedance. Columns: bus, active power, reactive power, voltage at which it takes them, share with constant current, share with constant power |
+| `lowest_voltage` | 0.7 | pu | Below this voltage, loads with constant current or power act as impedances. A load that asks for more than the lines can carry pulls the voltage down to there |
+| `bus_faults` | table |  | Short circuits of all three phases at a bus. Without resistance and reactance the voltage is zero. Columns: bus, begin, end, resistance, reactance |
+| `line_faults` | table |  | Short circuits of all three phases along a line. Columns: line, place as a part of its length, begin, end, resistance, reactance |
+| `open_lines` | table |  | Lines that are open for a time. Columns: number, begin, end |
+| `lost_loads` | table |  | Loads that are off for a time. Columns: number, begin, end |
+| `lost_machines` | table |  | Machines that are off for a time. Columns: number, begin, end |
+
+*Source:* Documentation of the open program PowerSimulationsDynamics.jl, network model; F. Milano, Power System Modelling and Scripting
+
 
 ## Power electronics
 
@@ -1607,7 +2321,7 @@ Written by `docs/make_library.jl` from the package itself. 86 blocks so far. Inp
 
 **Inputs:** `gate`
 
-**Measured:** `voltage`, `current`
+**Measured:** `voltage` (Voltage from p to n), `current` (Current into p, with that of diode and snubber)
 
 | Setting | Default | Unit | |
 |---|---|---|---|
@@ -1631,7 +2345,7 @@ Written by `docs/make_library.jl` from the package itself. 86 blocks so far. Inp
 
 **Inputs:** `gates` (2)
 
-**Measured:** `voltage`, `current`
+**Measured:** `voltage` (Voltage from out to n), `current` (Current out of the terminal out)
 
 | Setting | Default | Unit | |
 |---|---|---|---|
@@ -1653,7 +2367,7 @@ Written by `docs/make_library.jl` from the package itself. 86 blocks so far. Inp
 
 **Inputs:** `gates` (4)
 
-**Measured:** `voltage`, `current`
+**Measured:** `voltage` (Voltage from a to b), `current` (Current out of the terminal a and back into b)
 
 | Setting | Default | Unit | |
 |---|---|---|---|
@@ -1675,7 +2389,7 @@ Written by `docs/make_library.jl` from the package itself. 86 blocks so far. Inp
 
 **Inputs:** `gates` (2)
 
-**Measured:** `voltage`, `current`
+**Measured:** `voltage` (Voltage from a to b), `current` (Current out of the terminal a and back into b)
 
 | Setting | Default | Unit | |
 |---|---|---|---|
@@ -1697,7 +2411,7 @@ Written by `docs/make_library.jl` from the package itself. 86 blocks so far. Inp
 
 **Inputs:** `gate`
 
-**Measured:** `voltage`, `current`
+**Measured:** `voltage` (Voltage from out to n), `current` (Current out of the terminal out)
 
 | Setting | Default | Unit | |
 |---|---|---|---|
@@ -1722,7 +2436,7 @@ Written by `docs/make_library.jl` from the package itself. 86 blocks so far. Inp
 
 **Inputs:** `gate`
 
-**Measured:** `output_voltage`, `coil_current`, `capacitor_voltage`
+**Measured:** `output_voltage` (Voltage from out to n), `coil_current` (Current of the coil, positive when power flows from in to out), `capacitor_voltage` (Voltage of the capacitor without its resistance)
 
 | Setting | Default | Unit | |
 |---|---|---|---|
@@ -1754,7 +2468,7 @@ Written by `docs/make_library.jl` from the package itself. 86 blocks so far. Inp
 
 **Inputs:** `gates` (2)
 
-**Measured:** `voltage_a1`, `voltage_a2`, `current_a1`, `current_a2`
+**Measured:** `voltage_a1` (Voltage from a to a1), `voltage_a2` (Voltage from a to a2), `current_a1` (Current from a to a1), `current_a2` (Current from a to a2)
 
 | Setting | Default | Unit | |
 |---|---|---|---|
@@ -1786,7 +2500,7 @@ Written by `docs/make_library.jl` from the package itself. 86 blocks so far. Inp
 
 **Inputs:** `gate`
 
-**Measured:** `voltage`, `current`
+**Measured:** `voltage` (Voltage from a to b), `current` (Current from a to b)
 
 | Setting | Default | Unit | |
 |---|---|---|---|
@@ -1802,7 +2516,7 @@ Written by `docs/make_library.jl` from the package itself. 86 blocks so far. Inp
 
 **Inputs:** `gate`
 
-**Measured:** `voltage`, `current`
+**Measured:** `voltage` (Voltage from a to b), `current` (Current from a to b)
 
 | Setting | Default | Unit | |
 |---|---|---|---|
@@ -1819,7 +2533,7 @@ Written by `docs/make_library.jl` from the package itself. 86 blocks so far. Inp
 
 **Terminals:** a, b, n
 
-**Measured:** `voltage_a`, `voltage_b`, `current_a`, `current_b`
+**Measured:** `voltage_a` (Voltage from a to n), `voltage_b` (Voltage from b to n), `current_a` (Current into the line at a), `current_b` (Current out of the line at b)
 
 | Setting | Default | Unit | |
 |---|---|---|---|
@@ -1839,7 +2553,7 @@ Written by `docs/make_library.jl` from the package itself. 86 blocks so far. Inp
 
 **Terminals:** a1, b1, a2, b2, n
 
-**Measured:** `voltage_a1`, `voltage_b1`, `voltage_a2`, `voltage_b2`, `current_a1`, `current_b1`, `current_a2`, `current_b2`
+**Measured:** `voltage_a1` (Voltage from a1 to n), `voltage_b1` (Voltage from b1 to n), `voltage_a2` (Voltage from a2 to n), `voltage_b2` (Voltage from b2 to n), `current_a1` (Current into the line at a1), `current_b1` (Current out of the line at b1), `current_a2` (Current into the line at a2), `current_b2` (Current out of the line at b2)
 
 | Setting | Default | Unit | |
 |---|---|---|---|
@@ -1862,7 +2576,7 @@ Written by `docs/make_library.jl` from the package itself. 86 blocks so far. Inp
 
 **Terminals:** p1, n1, p2, n2
 
-**Measured:** `current1`, `current2`, `core_voltage`, `magnetising_current`
+**Measured:** `current1` (Current into p1), `current2` (Current into p2), `core_voltage` (Voltage that the flux induces, seen from the first winding), `magnetising_current` (Magnetising current, seen from the first winding)
 
 | Setting | Default | Unit | |
 |---|---|---|---|
@@ -1883,7 +2597,7 @@ Written by `docs/make_library.jl` from the package itself. 86 blocks so far. Inp
 
 **Inputs:** `gates` (3)
 
-**Measured:** `current1`, `current2`, `core_voltage`, `magnetising_current`
+**Measured:** `current1` (Current into p1), `current2` (Current into p2), `core_voltage` (Voltage that the flux induces, seen from the first winding), `magnetising_current` (Magnetising current, seen from the first winding)
 
 | Setting | Default | Unit | |
 |---|---|---|---|
@@ -1935,3 +2649,469 @@ Written by `docs/make_library.jl` from the package itself. 86 blocks so far. Inp
 | `delay` | 0.0 | s | Time at which it begins. The first value holds before |
 
 *Source:* Straight line through two points
+
+#### Fuel cell
+
+`FuelCell`. A stack of hydrogen fuel cells at a fixed temperature and pressure, with the losses of activation, resistance and gas supply, and the charge layer that holds the voltage for a moment. In a circuit it is a voltage source in series with a resistor, both given by its outputs, and a diode that keeps the current from flowing back.
+
+**Inputs:** `current` in A
+
+**Outputs:** `voltage` in V, `resistance` in Ω, `hydrogen` in mol/s
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `cells` | 50 |  | Cells in a row |
+| `ideal_voltage` | 1.2 | V | Voltage of a cell without any losses. For hydrogen and oxygen at 25 °C and standard pressure it is 1.229 V |
+| `activation_voltage` | 0.05 | V | Slope of the overvoltage over the logarithm of a large current |
+| `exchange_current` | 0.05 | A | Current from which on the overvoltage grows with the logarithm |
+| `resistance` | 0.002 | Ω | Resistance of a cell, handed on to the output "resistance" |
+| `layer_capacitance` | 2.0 | F | Capacitance of the charge layer of a cell |
+| `limiting_current` | 100.0 | A | Largest lasting current, because no more gas reaches the electrodes |
+| `concentration_voltage` | 0.03 | V | How the voltage falls near this current: by this times −ln(1 − i / limit) |
+
+*Source:* U.S. Department of Energy, Fuel Cell Handbook, seventh edition (2004), equations 2-20 and 2-29. V. Liso and others, Energies 11 (2018) 3273, equation 31: activation also for small currents
+
+#### Solar cells
+
+`SolarArray`. The current of a module or a field of equal modules in equal light, from its voltage, the light and the temperature. In a circuit it is a current source beside a capacitor, because the current depends at once on the voltage.
+
+**Inputs:** `voltage` in V, `light` in W/m², `temperature` in K
+
+**Outputs:** `current` in A
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `photocurrent` | 8.0 | A | Current that the light makes at the reference |
+| `saturation_current` | 1.0e-9 | A | Saturation current of the diode at the reference |
+| `ideality` | 1.1 |  | Ideality of the diode, about 1 to 2 |
+| `cells_in_series` | 60 |  | Cells in a row in a module |
+| `series_resistance` | 0.3 | Ω | Resistor in series, for a module |
+| `shunt_resistance` | 300.0 | Ω | Resistor across the diode at the reference, for a module. It grows as the light fades |
+| `current_coefficient` | 0.004 | A/K | How the photocurrent grows with the temperature |
+| `band_gap` | 1.121 | eV | Band gap at the reference, 1.121 for silicon |
+| `band_gap_coefficient` | -0.0002677 | 1/K | How it changes with the temperature, as a part of itself |
+| `reference_light` | 1000.0 | W/m² | Light at which the values above hold |
+| `reference_temperature` | 298.15 | K | Temperature of the cells at which they hold |
+| `modules_in_series` | 1 |  | Modules in a row |
+| `strings` | 1 |  | Equal rows side by side |
+
+*Source:* pvlib python, user guide on single diode models and calcparams_desoto (BSD licence), which name W. De Soto and others, Solar Energy 80 (2006) 78, and A. Jain, A. Kapoor (2004)
+
+### Storage
+
+#### Battery
+
+`Battery`. A battery whose open voltage follows a formula: it falls fast at first, then slowly, and fast again near the end. Temperature, ageing and self-discharge are left out. In a circuit it is a voltage source in series with a resistor, both given by its outputs.
+
+**Inputs:** `current` in A
+
+**Outputs:** `voltage` in V, `resistance` in Ω, `level`, `limit`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `capacity` | 5.0 | A·h | Charge of a full cell |
+| `full_voltage` | 3.7 | V | Open voltage of a full cell without the extra voltage |
+| `fall` | 0.02 | V | How the open voltage falls: by this times (1 − s) / s at the charge level s |
+| `extra_voltage` | 0.4 | V | Extra voltage of a full cell that fades at the beginning of the discharge |
+| `extra_rate` | 5.0 |  | How fast it fades: it falls to 5 % after 3 / rate of the capacity |
+| `resistance` | 0.02 | Ω | Resistance of a cell, handed on to the output "resistance" |
+| `pair_resistances` | 0.01 | Ω | Resistor of each resistor-capacitor pair of a cell, 0 to 3 of them |
+| `pair_capacitances` | 2000.0 | F | Capacitor of each pair |
+| `empty_level` | 0.05 |  | Charge level at which the battery counts as empty. Full is 1 |
+| `at_limit` | stop |  | What happens when the battery is empty or more than full. Stop: the run ends with a message. Go on: the output "limit" says so, the charge is counted on, and the open voltage keeps its last value. One of: stop, go on. |
+| `start_level` | 1.0 |  | Charge level at the start |
+| `cells_in_series` | 1 |  | Cells in a row, their voltages add up |
+| `strings` | 1 |  | Equal rows side by side, their currents add up |
+
+*Source:* O. Tremblay, L.-A. Dessaint, Experimental Validation of a Battery Dynamic Model for EV Applications, World Electric Vehicle Journal 3 (2009): open voltage of equation 1. N. Tian and others, arXiv:2003.06504: resistor-capacitor pairs, equations 1 and 2
+
+#### Battery from tables
+
+`TableBattery`. A battery whose open voltage, resistance and resistor-capacitor pairs are given at some charge levels, with straight lines in between. Temperature, ageing and self-discharge are left out. In a circuit it is a voltage source in series with a resistor, both given by its outputs.
+
+**Inputs:** `current` in A
+
+**Outputs:** `voltage` in V, `resistance` in Ω, `level`, `limit`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `capacity` | 5.0 | A·h | Charge of a full cell |
+| `levels` | 0.0, 0.1, 0.5, 0.9, 1.0 |  | Charge levels of the tables, in rising order |
+| `voltages` | 3.0, 3.4, 3.7, 4.0, 4.2 | V | Open voltage of a cell at each level |
+| `resistances` | 0.04, 0.03, 0.02, 0.02, 0.02 | Ω | Resistance of a cell at each level, handed on to the output "resistance" |
+| `pair_resistances` | table | Ω | Resistor of each resistor-capacitor pair: a row for each level, a column for each pair, 0 to 3 of them |
+| `pair_capacitances` | table | F | Capacitor of each pair, in the same way |
+| `empty_level` | 0.05 |  | Charge level at which the battery counts as empty. Full is 1 |
+| `at_limit` | stop |  | What happens when the battery is empty or more than full. Stop: the run ends with a message. Go on: the output "limit" says so, the charge is counted on, and the open voltage keeps its last value. One of: stop, go on. |
+| `start_level` | 1.0 |  | Charge level at the start |
+| `cells_in_series` | 1 |  | Cells in a row, their voltages add up |
+| `strings` | 1 |  | Equal rows side by side, their currents add up |
+
+*Source:* N. Tian and others, One-Shot Parameter Identification of the Thevenin's Model for Batteries, arXiv:2003.06504, equations 1 and 2
+
+#### Supercapacitor
+
+`Supercapacitor`. A double-layer capacitor whose charge moves on into slow branches, so its voltage changes after the current has ended. In a circuit it is a voltage source in series with a resistor, both given by its outputs. This resistor is that of all branches in parallel.
+
+**Inputs:** `current` in A
+
+**Outputs:** `voltage` in V, `resistance` in Ω, `limit`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `capacitance` | 100.0 | F | Capacitance of an empty cell in the fast branch |
+| `capacitance_slope` | 20.0 | F/V | How much this capacitance grows with its voltage |
+| `resistance` | 0.01 | Ω | Resistor of the fast branch |
+| `slow_resistances` | 1.0, 10.0 | Ω | Resistor of each slow branch, 0 to 2 of them |
+| `slow_capacitances` | 10.0, 20.0 | F | Capacitor of each slow branch |
+| `leakage_resistance` | 0.0 | Ω | Resistor across a cell through which it loses its charge, 0 for none |
+| `start_voltage` | 0.0 | V | Voltage of all capacitors of a cell at the start |
+| `highest_voltage` | 3.0 | V | Voltage that a cell should not exceed. The output "limit" tells when it does |
+| `cells_in_series` | 1 |  | Cells in a row, their voltages add up |
+| `strings` | 1 |  | Equal rows side by side, their currents add up |
+
+*Source:* M. Zucca and others, Extensive Validation of the Three-Branch Model in Simulating the Static and the Dynamic Behavior of EDLC Supercapacitors, Energies 19 (2026) 1221, equations 2 to 9
+
+#### Electrolyser
+
+`Electrolyser`. A stack of cells that make hydrogen from water, at a fixed temperature and pressure, with the losses of activation and resistance, and the charge layer. In a circuit it is a voltage source in series with a resistor, both given by its outputs, and a diode that keeps the current from flowing back.
+
+**Inputs:** `current` in A
+
+**Outputs:** `voltage` in V, `resistance` in Ω, `hydrogen` in mol/s
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `cells` | 20 |  | Cells in a row |
+| `ideal_voltage` | 1.2 | V | Voltage of a cell without any losses. For hydrogen and oxygen at 25 °C and standard pressure it is 1.229 V |
+| `activation_voltage` | 0.06 | V | Slope of the overvoltage over the logarithm of a large current |
+| `exchange_current` | 0.01 | A | Current from which on the overvoltage grows with the logarithm |
+| `resistance` | 0.002 | Ω | Resistance of a cell, handed on to the output "resistance" |
+| `layer_capacitance` | 5.0 | F | Capacitance of the charge layer of a cell |
+
+*Source:* V. Liso and others, Modelling and Experimental Analysis of a Polymer Electrolyte Membrane Water Electrolysis Cell at Different Operating Temperatures, Energies 11 (2018) 3273, equations 27 to 36
+
+### Protection
+
+#### Fuse
+
+`Fuse`. The gate goes off for ever when the fuse has melted. With a breaker behind it the current ends at its next zero, with an ideal switch at once. The voltage of the arc is left out.
+
+**Inputs:** `current` in A
+
+**Outputs:** `gate`, `heat`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `melting_integral` | 100.0 | A²·s | Integral of the squared current that melts the fuse when it is fast |
+| `holding_current` | 10.0 | A | Largest current that the fuse carries for ever, because it cools as fast as it is heated. 0: it never cools |
+
+*Source:* DigiKey, Fuse I²t rating, melting point, and interrupt rating: melting integral. Cooling: heat balance of a body with one temperature
+
+#### Contacts of a relay
+
+`RelayContact`. Two gates for contacts that take turns: the first is closed while the relay is pulled, the second while it rests. They change after the times of the relay, without bouncing. If the coil lets go before the contact has moved, nothing happens. The relay is at rest at the start.
+
+**Inputs:** `current` in A
+
+**Outputs:** `gates` (2)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `pick_up_current` | 0.05 | A | Current of the coil, in either direction, that pulls the contact |
+| `drop_out_current` | 0.01 | A | Current at which the coil lets go |
+| `operate_time` | 0.01 | s | From the pull until the first contact is closed |
+| `release_time` | 0.005 | s | From letting go until the second contact is closed |
+| `travel_time` | 0.001 | s | Part of these times in which both contacts are open |
+
+*Source:* Matsushita Electric Works, Relay Technical Information, Definition of Relay Terminology: pick-up, drop-out, operate and release time
+
+### Loads
+
+#### Load with constant power or current
+
+`ControlledLoad`. The current of a load that takes the power or the current that the input asks for. Below its lowest voltage it becomes the resistor that takes the same there. In a circuit it is a current source beside a capacitor.
+
+**Inputs:** `voltage` in V, `demand` in W
+
+**Outputs:** `current` in A
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `kind` | constant power |  | What the input "demand" sets. One of: constant power, constant current. |
+| `lowest_voltage` | 10.0 | V | Below this voltage the load acts as a resistor |
+| `response_time` | 0.0 | s | Time constant with which the current follows, 0 for none. Without one the current depends at once on the voltage, and a circuit needs a capacitor there |
+
+*Source:* EPRI, OpenDSS documentation, Load Models That Nearly Always Converge: a straight line below the lowest voltage
+
+
+## Three-phase networks and converters
+
+### Sources
+
+#### Three-phase voltage source
+
+`ThreePhaseVoltageSource`. Three voltages against the neutral n, each behind a resistance and an inductance. Any waveform can be given, also an unbalanced one. For a grid with other values for a fault to earth, set both to 0 and put a three-phase impedance in front.
+
+**Terminals:** a, b, c, n
+
+**Inputs:** `voltage` (3) in V
+
+**Measured:** `voltage` (Voltages of the terminals a, b, c against n), `current` (Current into the terminals a, b, c)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `resistance` | 0.1 | Ω | Resistance in each phase, may be 0 |
+| `inductance` | 0.001 | H | Inductance in each phase, may be 0 |
+
+*Source:* J. J. Grainger, W. D. Stevenson, Power System Analysis: a voltage behind an impedance
+
+#### Three-phase current source
+
+`ThreePhaseCurrentSource`. Three currents that flow into the terminals a, b, c and out of n, whatever the voltages. The currents of a machine or a load that is a signal block fit without a change of sign. For currents that feed the network, give them a minus.
+
+**Terminals:** a, b, c, n
+
+**Inputs:** `current` (3) in A
+
+**Measured:** `voltage` (Voltages of the terminals a, b, c against n), `current` (Current into the terminals a, b, c, with those of the resistors)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `resistance` | 0.0 | Ω | Resistor from each phase to n beside the source, 0 for none. It gives the current another path where a coil or a valve could block it |
+
+*Source:* Kirchhoff's current law
+
+### Measurements
+
+#### Three-phase meter
+
+`ThreePhaseMeter`. Put into the wires, it measures the currents from side 1 to side 2, the voltages against n and those between the phases. It takes no power and changes nothing. With the block "Power over a period" or "Power of the instant" it becomes a power meter; the power from side 1 to side 2 is positive.
+
+**Terminals:** a1, b1, c1, a2, b2, c2, n
+
+**Measured:** `current` (Current from a1 to a2, b1 to b2, c1 to c2), `line_voltage` (Voltages between the phases: a to b, b to c, c to a), `voltage` (Voltages of the phases a, b, c against n)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `neutral` | true |  | Gives the meter a terminal n, against which it measures the voltages of the phases. Without it, only the voltages between the phases are measured |
+
+*Source:* Definition: a current meter without voltage and voltage meters without current
+
+### Loads and impedances
+
+#### Three-phase RLC
+
+`ThreePhaseRLC`. Resistor, coil and capacitor of each phase between side 1 and side 2, in series or side by side. The phases do not act on each other and may differ. A phase in which all three are 0 is left open.
+
+**Terminals:** a1, b1, c1, a2, b2, c2
+
+**Measured:** `voltage` (Voltage from a1 to a2, b1 to b2, c1 to c2), `current` (Current from a1 to a2, b1 to b2, c1 to c2)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `arrangement` | in series |  | How resistor, coil and capacitor of a phase are joined. One of: in series, side by side. |
+| `resistance` | 0.1 | Ω | Resistance of a phase. One number for all phases, or three. 0 leaves it out |
+| `inductance` | 0.001 | H | Inductance of a phase. One number for all phases, or three. 0 leaves it out |
+| `capacitance` | 0.0 | F | Capacitance of a phase. One number for all phases, or three. 0 leaves it out |
+
+*Source:* Ohm's law, v = L·di/dt and i = C·dv/dt
+
+#### Three-phase load
+
+`ThreePhaseLoad`. Resistor, coil and capacitor in each branch of a star or a delta, in series or side by side. The branches may differ. A branch in which all three are 0 is left open.
+
+**Terminals:** a, b, c
+
+**Measured:** `current` (Current into the terminals a, b, c), `branch_voltage` (Voltages of the branches from a, b and c to the common point), `branch_current` (Currents of the branches from a, b and c to the common point)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `connection` | star |  | Star with the common point inside, star with it at the terminal n, or delta: branches from a to b, b to c and c to a. One of: star, star with neutral, delta. |
+| `arrangement` | in series |  | How resistor, coil and capacitor of a phase are joined. One of: in series, side by side. |
+| `resistance` | 10.0 | Ω | Resistance of a phase. One number for all phases, or three. 0 leaves it out |
+| `inductance` | 0.01 | H | Inductance of a phase. One number for all phases, or three. 0 leaves it out |
+| `capacitance` | 0.0 | F | Capacitance of a phase. One number for all phases, or three. 0 leaves it out |
+
+*Source:* Ohm's law, v = L·di/dt and i = C·dv/dt
+
+#### Three-phase load by its power
+
+`ThreePhaseRatedLoad`. Resistor, coil and capacitor in each branch of a star or a delta. Their values follow from the powers at rated voltage and frequency and then stay, so at another voltage the power changes with its square. A branch without any power is left open.
+
+**Terminals:** a, b, c
+
+**Measured:** `current` (Current into the terminals a, b, c), `branch_voltage` (Voltages of the branches from a, b and c to the common point), `branch_current` (Currents of the branches from a, b and c to the common point)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `connection` | star |  | Star with the common point inside, star with it at the terminal n, or delta: branches from a to b, b to c and c to a. One of: star, star with neutral, delta. |
+| `arrangement` | in series |  | How resistor, coil and capacitor of a phase are joined. One of: in series, side by side. |
+| `voltage` | 400.0 | V | Rated voltage between two phases, RMS value |
+| `frequency` | 50.0 | Hz | Rated frequency |
+| `active_power` | 10000.0 | W | Active power at rated voltage and frequency. One number for all three branches together, or one for each branch |
+| `inductive_power` | 5000.0 | var | Reactive power that the coils take. One number for all three branches together, or one for each branch |
+| `capacitive_power` | 0.0 | var | Reactive power that the capacitors give. One number for all three branches together, or one for each branch |
+
+*Source:* J. J. Grainger, W. D. Stevenson, Power System Analysis: complex power, Z = |V|²/(P - jQ)
+
+#### Harmonic filter
+
+`HarmonicFilter`. Takes harmonics out of the network and gives reactive power at the grid frequency. Capacitor, coil and resistor follow from the reactive power, the harmonic and the quality.
+
+**Terminals:** a, b, c
+
+**Measured:** `current` (Current into the terminals a, b, c), `branch_voltage` (Voltages of the branches from a, b and c to the common point), `branch_current` (Currents of the branches from a, b and c to the common point)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `kind` | tuned |  | Tuned: capacitor, coil and a small resistor in series. High-pass: a resistor beside the coil, so that higher harmonics pass too. C-type: a second capacitor in series with that coil, which keeps the current of the grid frequency away from the resistor. One of: tuned, high-pass, C-type. |
+| `connection` | star |  | Star with the common point inside, star with it at the terminal n, or delta: branches from a to b, b to c and c to a. One of: star, star with neutral, delta. |
+| `voltage` | 400.0 | V | Rated voltage between two phases, RMS value |
+| `frequency` | 50.0 | Hz | Rated frequency |
+| `reactive_power` | 10000.0 | var | Reactive power that all three phases give at rated voltage and frequency |
+| `order` | 5.0 |  | The harmonic at which the reactance is zero, above 1. It need not be a whole number |
+| `quality` | 30.0 |  | Tuned: reactance of the coil at the tuned harmonic per resistance. Else: resistance per reactance of the main capacitor there, at least 2. Large values filter sharply, small ones damp more |
+
+*Source:* S. H. E. Abdel Aleem, A. F. Zobaa, Optimal C-type Filter for Harmonics Mitigation and Resonance Damping in Industrial Distribution Systems (accepted text in the archive of Brunel University), equations 1 to 4 and 9. The other two kinds follow from the same two demands: the reactive power, and no reactance at the tuned harmonic
+
+### Lines
+
+#### Three-phase impedance
+
+`ThreePhaseImpedance`. Resistance and inductance of three equal phases, given for balanced currents and for a current to earth. It stands for a short line or for the inside of a grid. The mutual resistance is that of the common return, a third of the difference between zero and positive sequence. It is the same at all frequencies.
+
+**Terminals:** a1, b1, c1, a2, b2, c2
+
+**Measured:** `voltage` (Voltage from a1 to a2, b1 to b2, c1 to c2), `current` (Current from a1 to a2, b1 to b2, c1 to c2)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `resistance` | 0.1 | Ω | Resistance of a phase for balanced currents (positive sequence), may be 0 |
+| `inductance` | 0.001 | H | Inductance of a phase for balanced currents (positive sequence) |
+| `zero_resistance` | 0.3 | Ω | Resistance of a phase for a current that is the same in all phases (zero sequence). It holds the resistance of the return three times, so it is at least "resistance" |
+| `zero_inductance` | 0.003 | H | Inductance of a phase for a current that is the same in all phases (zero sequence) |
+
+*Source:* J. J. Grainger, W. D. Stevenson, Power System Analysis: series impedance of a transposed line in symmetrical components
+
+#### Three-phase line or cable
+
+`ThreePhaseLine`. A transposed line from side 1 to side 2, with earth or the screens at the terminal n. It is made of sections and good for frequencies at which a section is much shorter than a wave. The mutual resistance is that of the common return, a third of the difference between zero and positive sequence. It is the same at all frequencies.
+
+**Terminals:** a1, b1, c1, a2, b2, c2, n
+
+**Measured:** `voltage1` (Voltages of a1, b1, c1 against n), `voltage2` (Voltages of a2, b2, c2 against n), `current1` (Current into the terminals a1, b1, c1), `current2` (Current into the terminals a2, b2, c2)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `length` | 10000.0 | m | Length |
+| `sections` | 3 |  | Number of equal sections. Twice as many leave a quarter of the error, but are twice as fast to swing |
+| `ends` | capacitors |  | What stands at both ends. Capacitors: a switch may open there, but a voltage source needs a resistance or a coil in between. Coils: a voltage source may be joined directly, but a switch there cannot interrupt the current. One of: capacitors, coils. |
+| `resistance` | 0.0001 | Ω/m | Resistance per metre for balanced currents (positive sequence), may be 0 |
+| `inductance` | 1.0e-6 | H/m | Inductance per metre for balanced currents (positive sequence) |
+| `zero_resistance` | 0.0003 | Ω/m | Resistance per metre for a current that is the same in all phases (zero sequence). It holds the resistance of the return three times, so it is at least "resistance" |
+| `zero_inductance` | 3.0e-6 | H/m | Inductance per metre for a current that is the same in all phases (zero sequence) |
+| `capacitance` | 1.0e-11 | F/m | Capacitance per metre for balanced voltages (positive sequence) |
+| `zero_capacitance` | 6.0e-12 | F/m | Capacitance per metre for a voltage that is the same in all phases (zero sequence), that is from one phase to earth |
+
+*Source:* J. J. Grainger, W. D. Stevenson, Power System Analysis: series impedance and capacitance of a transposed line in symmetrical components, and the equivalent circuit of a line
+
+### Transformers
+
+#### Three-phase transformer
+
+`ThreePhaseTransformer`. Two windings for each phase, in star, delta or zigzag. The clock number of a vector group such as Dyn11 is a setting: if side 1 has the higher voltage, 11 is the number in that name. The shift comes from the way the windings are joined, so it is also right for unbalanced voltages and for harmonics. The core does not saturate.
+
+**Terminals:** a1, b1, c1, a2, b2, c2, n2
+
+**Measured:** `current1` (Current into the terminals a1, b1, c1), `current2` (Current into the terminals a2, b2, c2), `core_voltage` (Voltages that the flux in the limbs causes in the coils of side 1), `magnetising_current` (Magnetising currents of the limbs, in the coils of side 1)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `connection1` | delta |  | Connection of side 1. With neutral it has a terminal n1. One of: star, star with neutral, delta, zigzag, zigzag with neutral. |
+| `connection2` | star with neutral |  | Connection of side 2. With neutral it has a terminal n2. One of: star, star with neutral, delta, zigzag, zigzag with neutral. |
+| `clock` | 11 |  | Clock number: side 2 lags side 1 by this number times 30°. Even for star and star, delta and delta, or delta and zigzag, odd for the others |
+| `voltage1` | 20000.0 | V | Rated voltage between two phases of side 1 |
+| `voltage2` | 400.0 | V | Voltage between two phases of side 2 without load. Only the ratio of both counts |
+| `resistance1` | 15.0 | Ω | Resistance of one phase of side 1: in delta between two terminals, in zigzag both halves together. May be 0 |
+| `leakage1` | 0.2 | H | Leakage inductance of one phase of side 1: in delta between two terminals, in zigzag both halves together. May be 0 |
+| `resistance2` | 0.002 | Ω | Resistance of one phase of side 2: in delta between two terminals, in zigzag both halves together. May be 0 |
+| `leakage2` | 2.5e-5 | H | Leakage inductance of one phase of side 2: in delta between two terminals, in zigzag both halves together. May be 0 |
+| `magnetising_inductance` | 1000.0 | H | Inductance that one phase of side 1 shows for balanced voltages without load: in delta between two terminals, else from a terminal to the neutral |
+| `zero_magnetising_inductance` | 0.0 | H | The same for a flux that is equal in all three limbs. In a core with three limbs it returns through the air, and the value is much smaller. 0 stands for the same value, as with three separate cores |
+| `core_resistance` | 1.0e6 | Ω | Resistance beside the magnetising inductance for the losses in the core, 0 leaves them out |
+
+*Source:* A. E. Fitzgerald, C. Kingsley, S. D. Umans, Electric Machinery: transformers; article "Vector group" of Wikipedia (CC BY-SA 4.0, version of 30 November 2025) for the clock number
+
+#### Earthing transformer
+
+`EarthingTransformer`. Gives a network without a neutral a point n that can be earthed. Each phase has two halves on two limbs. Equal currents in all phases cancel each other on every limb, so a current to earth passes easily, while balanced voltages drive only the magnetising current.
+
+**Terminals:** a, b, c, n
+
+**Measured:** `current` (Current into the terminals a, b, c), `neutral_current` (Current into the terminal n), `magnetising_current` (Magnetising currents of the limbs, in one half of a phase)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `resistance` | 1.0 | Ω | Resistance of one phase, both halves together. A current to earth meets only this and the leakage. May be 0 |
+| `leakage` | 0.01 | H | Leakage inductance of one phase, both halves together, may be 0 |
+| `magnetising_inductance` | 100.0 | H | Inductance from a terminal to n for balanced voltages |
+| `core_resistance` | 0.0 | Ω | Resistance from a terminal to n for the losses in the core at balanced voltages, 0 leaves them out |
+
+*Source:* A. E. Fitzgerald, C. Kingsley, S. D. Umans, Electric Machinery: transformers; article "Zigzag transformer" of Wikipedia (CC BY-SA 4.0, version of 18 September 2025) for the place of the halves
+
+### Switches
+
+#### Three-phase switch
+
+`ThreePhaseSwitch`. Joins side 1 and side 2 while its gate is on. It opens at once, so the current of a coil needs another path then. To open at the zero of the current, take the three-phase breaker.
+
+**Terminals:** a1, b1, c1, a2, b2, c2
+
+**Inputs:** `gate`
+
+**Measured:** `voltage` (Voltage from a1 to a2, b1 to b2, c1 to c2), `current` (Current from a1 to a2, b1 to b2, c1 to c2)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `poles` | together |  | One gate for all three poles, or one for each. One of: together, one by one. |
+| `resistance` | 0.0 | Ω | Resistance of a closed pole, may be 0 |
+
+*Source:* Kirchhoff's laws: a closed contact is a resistance, an open one carries no current
+
+#### Three-phase breaker
+
+`ThreePhaseBreaker`. Closed while its gate is on. When the gate goes off, each pole opens at the next zero of its own current, as the arc in a breaker ends there. The voltage of the arc is left out, so it cannot interrupt a direct current.
+
+**Terminals:** a1, b1, c1, a2, b2, c2
+
+**Inputs:** `gate`
+
+**Measured:** `voltage` (Voltage from a1 to a2, b1 to b2, c1 to c2), `current` (Current from a1 to a2, b1 to b2, c1 to c2)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `poles` | together |  | One gate for all three poles, or one for each. One of: together, one by one. |
+| `resistance` | 0.0 | Ω | Resistance of a closed pole, may be 0 |
+
+*Source:* A. Greenwood, Electrical Transients in Power Systems: interruption of the current at its zero
+
+#### Three-phase fault
+
+`ThreePhaseFault`. Joins the chosen phases with each other while its gate is on, and with n if the fault reaches earth. All seven choices of phases are possible; one phase alone needs earth.
+
+**Terminals:** a, b, c, n
+
+**Inputs:** `gate`
+
+**Measured:** `current` (Current into the terminals a, b, c), `earth_current` (Current of the fault to earth, out of n)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `phases` | abc |  | The phases that take part. One of: a, b, c, ab, bc, ca, abc. |
+| `earth` | true |  | The fault reaches earth, and the block has a terminal n for it |
+| `resistance` | 0.01 | Ω | Resistance of the fault in each phase. It may be 0 where no capacitor is shorted |
+| `earth_resistance` | 0.0 | Ω | Resistance from the common point of the fault to n, may be 0 |
+| `clears` | at zero |  | When the fault ends after its gate has gone off: in each phase when its current passes zero, as an arc does, or at once. At once needs another path for the current of any coil. One of: at zero, at once. |
+
+*Source:* J. J. Grainger, W. D. Stevenson, Power System Analysis: unsymmetrical faults through impedances

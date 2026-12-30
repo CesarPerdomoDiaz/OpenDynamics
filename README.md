@@ -18,6 +18,10 @@ Today it covers motor drives, electric vehicles, three-phase and DC networks, an
 <td><b>Machines, drives and electric vehicles.</b> Induction, synchronous, permanent-magnet, reluctance and DC machines. Three-phase grids, lines, transformers and loads. Inverters, field-oriented control and field weakening. Battery, gear, car and drive cycles.</td>
 </tr>
 <tr>
+<td><img src="docs/images/pulsed-drive.png" alt="Speed controller, current controller, modulator, inverter and motor, with the rippled currents of the three phases below"></td>
+<td><b>Power electronics, pulse by pulse.</b> The first blocks of the new <a href="docs/guide/electricalLibrary.md">electrical library</a>: modulators, machine control, measurements over a period, phase-locked loops, exciters and governors. The solver stops exactly at every edge of a pulse.</td>
+</tr>
+<tr>
 <td><img src="docs/images/microgrid.png" alt="A solar array, a village, a battery and a generator set on a DC bus, with their power over a day below"></td>
 <td><b>Microgrids and energy management.</b> Solar arrays, generators, loads, batteries and supercapacitors on a DC bus. Supervision by rules or by optimal planning, from bus voltages over seconds to energy over days.</td>
 </tr>
@@ -40,7 +44,7 @@ Today it covers motor drives, electric vehicles, three-phase and DC networks, an
 The yardstick is the block list of Simscape Electrical, a commercial library.
 
 <!-- coverage:summary -->
-**106 of its 435 blocks are covered today.** We have 60 more in a simpler form, and 54 can be put together from existing blocks. Another 105 are finished in the library package and wait for their place in the program.
+**132 of its 435 blocks are covered today.** We have 61 more in a simpler form, and 41 can be put together from existing blocks. Another 82 are finished in the library package and wait for their place in the program.
 <!-- /coverage:summary -->
 
 [![Bars for each area, divided into covered, partly, buildable and missing](docs/images/coverage.svg)](docs/design/003-coverage.md)
@@ -49,10 +53,10 @@ The yardstick is the block list of Simscape Electrical, a commercial library.
 | Stage |  | What it brings | Blocks | In the program | Only in the package |
 |:-:|---|---|--:|--:|--:|
 | 1 | Circuit solver | Circuits with switches, diodes and nonlinear parts | 22 | 0 | 5 |
-| 2 | Signals and control | Pulse generators, transforms, filters and measurements | 60 | 42 | 17 |
+| 2 | Signals and control | Pulse generators, transforms, filters and measurements | 60 | 59 | 0 |
 | 3 | Power electronics | Converters, thyristors, relays, batteries and solar cells in a circuit | 63 | 2 | 43 |
-| 4 | Three-phase networks and converters | Three phases one by one: faults, unbalance, harmonics, rectifiers and inverters | 57 | 0 | 20 |
-| 5 | Machines and drives | Saturation, brushless DC, stepper and switched reluctance machines, and their control | 63 | 15 | 15 |
+| 4 | Three-phase networks and converters | Three phases one by one: faults, unbalance, harmonics, rectifiers and inverters | 57 | 0 | 23 |
+| 5 | Machines and drives | Saturation, brushless DC, stepper and switched reluctance machines, and their control | 63 | 24 | 6 |
 | 6 | Power stations and grids | Exciters, governors, load flow and long lines | 49 | 17 | 5 |
 | 7 | Heat, magnetism and motion | Heat sinks, magnetic circuits, gears and loads | 30 | 0 | 0 |
 | 8 | Electronics | Transistors, amplifiers and logic | 60 | 0 | 0 |
@@ -129,7 +133,7 @@ The [block reference](docs/blocks.md) lists all blocks with their terminals and 
 
 OpenDynamics Studio is at an early stage, and names and settings may still change. Check results yourself before you rely on them.
 
-- Converters are averaged, and three-phase networks are balanced: no switching ripple, harmonics or unbalanced faults. Machines have no saturation, iron loss or temperature. Stages 1 to 5 of the roadmap change this.
+- Converters with terminals are averaged, and three-phase networks are balanced: no switching ripple, harmonics or unbalanced faults. Their machines have no saturation, iron loss or temperature. The blocks of the electrical library know every pulse and every phase, but so far they have signals instead of terminals. Stages 1 to 5 of the roadmap change this.
 - 1,124 automatic checks compare the engine with exact solutions, textbook circuits and separately written models, on Windows, Linux and macOS. Only the solar module is compared with published data, and nothing with our own measurements.
 - The default machine data are plausible values, not those of a product. The control methods have not been tried on hardware.
 - The editor is tested automatically in Chrome, on Windows and Linux. Nobody has used the program by hand on Linux or macOS yet, and there is no download for macOS.
