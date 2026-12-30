@@ -17,4 +17,4 @@ The editor opens in your web browser. Choose **File › Examples…** to begin. 
 
 `julia-…-full.tar.gz` is not needed to use the program. It is the source code of Julia and its libraries, offered because some of them are under the GPL or LGPL. All licences are listed in `THIRD-PARTY.md` inside the packages.
 
-Made by CesarPerdomoDiaz with Claude, Anthropic's AI assistant, as co-author. MIT licence.
+Developed by CesarPerdomoDiaz, released under the MIT licence.
