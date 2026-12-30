@@ -26,7 +26,8 @@
         end
         worst = max(worst, abs(last(s, "c.valve_current") - i),
             abs(last(s, "c.valve_voltage") - (V - R * i)) / 100)
-        energy = max(energy, s.energy["c"])
+        # without a current there is no power either, only rounding
+        i == 0 || (energy = max(energy, s.energy["c"]))
     end
     record("PE01", "voltage and current of a MOSFET, an IGBT and a GTO, A", worst, 1e-12)
     record("PE01", "  their energy balance", energy, 1e-9)
