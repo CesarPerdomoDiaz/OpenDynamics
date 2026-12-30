@@ -207,3 +207,69 @@ function campaign(seeds; thyristors = false, tend = 0.02, kw...)
     return (; seen, failures = sort!(failures), changes = Int(total[1]), moved = total[2],
         violation = total[3], laws = total[4], shifted)
 end
+
+"""
+Any parts between any nodes, also those that make no sense: sources of both kinds, ideal
+transformers and valves of all kinds, without a resistor behind a source.
+"""
+function anyparts(seed)
+    rng = Xoshiro(seed)
+    nn, ps, inputs, gates = rand(rng, 3:6), Part[], 0, 0
+    pair() = (a = rand(rng, 0:nn); (a, rand(rng, setdiff(0:nn, a))))
+    for k in 1:(nn + rand(rng, 3:9))
+        kind = k == 1 ? :V :
+               rand(rng, (:V, :I, :R, :R, :L, :L, :C, :C, :S, :S, :D, :D, :Q, :T))
+        kind in (:S, :D, :Q) && count(Circuits.isvalve, ps) == 6 && continue
+        name, (a, b), r = "$kind$k", pair(), rand(rng, (0.0, 0.02))
+        push!(ps,
+            kind === :V ? source(name, a, b; input = (inputs += 1)) :
+            kind === :I ? currentsource(name, a, b; input = (inputs += 1)) :
+            kind === :R ? resistor(name, a, b, 10.0^rand(rng, -1:2)) :
+            kind === :L ? inductor(name, a, b, 1e-3rand(rng, 1:9)) :
+            kind === :C ? capacitor(name, a, b, 1e-6rand(rng, 1:9)) :
+            kind === :S ? switch(name, a, b; r, gate = (gates += 1)) :
+            kind === :D ? diode(name, a, b; r, vf = rand(rng, (0.0, 0.7))) :
+            kind === :Q ? thyristor(name, a, b; r, gate = (gates += 1)) :
+            transformer(name, a, b, pair()..., rand(rng, (0.5, 1.0, 1.0, 3.0))))
+    end
+    return ps
+end
+
+"""
+Every position of the networks of `seeds`: each has to obey the laws, or to be refused with the
+names of parts, either when the network is made or, if only this position is impossible, there.
+"""
+function everyposition(seeds)
+    seen, failures, laws, lk = Dict{String, Int}(), String[], 0.0, ReentrantLock()
+    count!(what) = (seen[what] = get(seen, what, 0) + 1)
+    Threads.@threads :dynamic for seed in seeds
+        ps = anyparts(seed)
+        outcome, text, worst, usable, blocked = "made", "", 0.0, 0, 0
+        try
+            c = Network(ps)
+            for m in 0:(2 ^ nvalves(c) - 1)
+                q = Position(c, [isodd(m >> (j - 1)) for j in 1:nvalves(c)])
+                if isempty(q.conflict) && isempty(q.moving)
+                    usable, worst = usable + 1, max(worst, lawerror(c, q))
+                else
+                    blocked += 1
+                end
+            end
+            worst < 1e-9 || (text = "laws $worst")
+        catch e
+            e isa InterruptException && rethrow()
+            text = first(sprint(showerror, e), 200)
+            if e isa Refusal && (!isempty(e.parts) || occursin("has no parts", e.reason))
+                outcome, text = "refused: $(e.code)", ""
+            end
+        end
+        lock(lk) do
+            count!(outcome)
+            seen["positions"] = get(seen, "positions", 0) + usable
+            seen["impossible positions"] = get(seen, "impossible positions", 0) + blocked
+            laws = max(laws, worst)
+            isempty(text) || push!(failures, "seed $seed: $text")
+        end
+    end
+    return (; seen, failures = sort!(failures), laws)
+end

@@ -1,7 +1,8 @@
 # A whole circuit as one signal block.
 #
 # Its continuous states are those of the network, then the memory of the network, which changes
-# only at events. Its one discrete state is the time of the start.
+# only at events, then those of the behaviours of its blocks. Its discrete states are the time of
+# the start and those of the behaviours. How behaviours work is in behaviours.jl.
 
 """
     CircuitBlock(circuit; outputs, largest_step)
@@ -19,18 +20,20 @@ top of a sine. A sixtieth of a period is mostly enough, a thousandth finds nearl
 Choose only the outputs that are needed. They decide which inputs act at once, and a needless one
 can make a simulator see an algebraic loop that is not there.
 """
-struct CircuitBlock <: SignalBlock
+struct CircuitBlock{U <: Tuple} <: SignalBlock
     circuit::String                  # as text, so that nothing can change it
     outputs::Vector{String}
     largest_step::Float64
     network::Network
     inputs::Vector{Port}
     measured::Vector{Port}
-    rows::Vector{Vector{Int}}        # rows of each output among voltages and currents
+    rows::Vector{Vector{Int}}        # rows of each output among voltages and currents; below zero: number among the outputs of the behaviours
     sources::Vector{Tuple{Int, Int}}      # input of each source and place in its array
     gates::Vector{Tuple{Int, Int}}
     direct::Vector{Bool}             # does an output depend on the input at once?
     readable::Vector{Tuple{Int, Int}}     # like `sources`, with 0 where outputs must not read
+    units::U                         # the behaviours, in the order of calculation
+    pool::Pool
 end
 function CircuitBlock(c::Circuit; outputs = measures(c), largest_step = Inf)
     outputs isa AbstractString && (outputs = [outputs])
@@ -47,9 +50,9 @@ end
 
 function assemble(c, outputs, step)
     allunique(outputs) || fault("An output is named twice.")
-    net, sources, gates = network(c)
-    known, k = Dict{String, Tuple}(), 0
-    for (name, b) in zip(c.names, c.blocks)
+    net, sources, gates, before = network(c)
+    known = Dict{String, Tuple}()
+    for (name, b, (k, _, n)) in zip(c.names, c.blocks, before)
         for (m, (which, quantity, help...)) in measures(b)
             size_ = which isa Integer ? () : size(which)
             row, unit, what = quantity === :v ? (1, "V", "Voltage") : (0, "A", "Current")
@@ -57,7 +60,12 @@ function assemble(c, outputs, step)
                    "$name: $(help[1])"
             known["$name.$m"] = (vec(collect(2(k .+ which) .- row)), size_, unit, text)
         end
-        k += length(parts(b))
+        w = behaviour(b)
+        for p in (w === nothing ? Port[] : outports(w))
+            known["$name.$(p.name)"] = (-(n .+ (1:prod(p.size))), p.size, p.unit,
+                "$name: $(p.help)")
+            n += prod(p.size)
+        end
     end
     for q in outputs
         haskey(known, q) || fault("The circuit has no output \"$q\".",
@@ -68,8 +76,7 @@ function assemble(c, outputs, step)
         _, size_, unit, help = known[q]
         Port(replace(q, '.' => '_'); size = size_, unit, help)
     end
-    inputs, table = inports(c),
-    Circuits.immediate(net; rows = reduce(vcat, rows; init = Int[]))
+    inputs = inports(c)
     for ports in (inputs, measured)
         names = [p.name for p in ports]
         allunique(names) || fault(
@@ -77,14 +84,12 @@ function assemble(c, outputs, step)
             names[findfirst(q -> count(==(q), names) > 1, names)] * ".",
             "Rename a block.")
     end
-    direct = fill(false, length(inputs))
-    for (j, (i, _)) in enumerate(sources)
-        direct[i] |= any(table[:, j])
-    end
-    readable = [direct[i] ? (i, e) : (0, 0) for (i, e) in sources]
+    units, direct, readable = ordered(
+        c, net, sources, before, reduce(vcat, rows; init = Int[]),
+        length(inputs))
     return CircuitBlock(
         circuittext(c), outputs, step, net, inputs, measured, rows, sources,
-        gates, direct, readable)
+        gates, direct, readable, units, Pool())
 end
 function Base.show(io::IO, b::CircuitBlock)
     print(io, "CircuitBlock(", length(b.network.parts), " parts, ", length(b.inputs),
@@ -98,12 +103,12 @@ load = Resistor
 join supply.n load.p
 ground supply.p load.n
 """
-function about(::Type{CircuitBlock})
+function about(::Type{<:CircuitBlock})
     About("Circuit", "Circuits",
         "A circuit with ideal switches, diodes and thyristors as one block.",
         "Kirchhoff's laws, with one set of equations for each position of the valves", "circuit")
 end
-function settings(::Type{CircuitBlock})
+function settings(::Type{<:CircuitBlock})
     return [
         Setting("circuit", :text, EXAMPLE; help = "The blocks and their joints, as text"),
         Setting("outputs", :names, ["load.voltage"]; help = "The voltages and currents that are needed"),
@@ -116,12 +121,23 @@ end
 inports(b::CircuitBlock) = b.inputs
 outports(b::CircuitBlock) = b.measured
 feedthrough(b::CircuitBlock) = b.direct
-largest_step(b::CircuitBlock) = b.largest_step
-function initial_continuous(b::CircuitBlock)
-    return [Circuits.initialstates(b.network); Circuits.initialmemory(b.network)]
+function largest_step(b::CircuitBlock)
+    return minimum(w -> largest_step(w.block), b.units; init = b.largest_step)
 end
-initial_discrete(::CircuitBlock) = [0.0]
-start!(x, z, ::CircuitBlock, u, t) = (z[1] = t; nothing)
+function initial_continuous(b::CircuitBlock)
+    return reduce(vcat, (initial_continuous(w.block) for w in b.units);
+        init = [Circuits.initialstates(b.network); Circuits.initialmemory(b.network)])
+end
+function initial_discrete(b::CircuitBlock)
+    return reduce(vcat, (initial_discrete(w.block) for w in b.units); init = [0.0])
+end
+function start!(x, z, b::CircuitBlock, u, t)
+    z[1] = t
+    for w in b.units
+        start!(view(x, w.x), view(z, w.z), w.block, Unread(w.name), t)
+    end
+    return nothing
+end
 
 "Some of the inputs as one vector of numbers. One with the number 0 is not read and is zero."
 struct Picked{T, U} <: AbstractVector{T}
@@ -140,9 +156,11 @@ end
 
 function divided(b::CircuitBlock, x)
     n = Circuits.nstates(b.network)
-    return view(x, 1:n), view(x, (n + 1):length(x))
+    return view(x, 1:n), view(x, (n + 1):(n + Circuits.nmemory(b.network)))
 end
-function outputs!(y, b::CircuitBlock, x, z, u, t)
+const Plain = CircuitBlock{Tuple{}}       # without any behaviour, the functions are simple
+
+function outputs!(y, b::Plain, x, z, u, t)
     states, memory = divided(b, x)
     q, v = Circuits.position(b.network, memory), Picked(u, b.readable)
     for (i, rows) in enumerate(b.rows), (e, row) in enumerate(rows)
@@ -151,40 +169,112 @@ function outputs!(y, b::CircuitBlock, x, z, u, t)
     end
     return nothing
 end
-function derivatives!(dx, b::CircuitBlock, x, z, u, t)
+function outputs!(y, b::CircuitBlock, x, z, u, t)
     states, memory = divided(b, x)
-    Circuits.derivatives!(dx, b.network, states, memory, Picked(u, b.sources))
-    for i in (length(states) + 1):length(x)
-        dx[i] = 0
+    s, q = borrow(b, x, u), Circuits.position(b.network, memory)
+    sense!(s, b, q, x, z, u, t, false)
+    for (i, rows) in enumerate(b.rows), (e, row) in enumerate(rows)
+
+        y[i][e] = row < 0 ? s.outs[-row] :
+                  Circuits.rowtimes(q.C, q.D, row, states, s.sources)
     end
-    return nothing
+    return giveback!(b, s)
 end
 
-# One condition for each valve: should it conduct? The last one holds from just after the start.
+function derivatives!(dx, b::CircuitBlock, x, z, u, t)
+    states, memory = divided(b, x)
+    for i in (length(states) + 1):(length(states) + length(memory))
+        dx[i] = 0
+    end
+    if isempty(b.units)
+        Circuits.derivatives!(dx, b.network, states, memory, Picked(u, b.sources))
+        return nothing
+    end
+    s, q = borrow(b, x, u), Circuits.position(b.network, memory)
+    sense!(s, b, q, x, z, u, t, true)
+    Circuits.derivatives!(dx, b.network, states, q, s.sources)
+    each_rates!(dx, b.units, s, x, z, t)
+    return giveback!(b, s)
+end
+
+# One condition for each valve: should it conduct? The next one holds from just after the start.
 # A simulator takes conditions that hold at the start as handled, and a gate may be on by then.
-condition_count(b::CircuitBlock) = Circuits.nvalves(b.network) + 1
+# After these come the conditions of the behaviours.
+function condition_count(b::CircuitBlock)
+    return Circuits.nvalves(b.network) + 1 + sum(w -> length(w.on), b.units; init = 0)
+end
 function conditions!(on, b::CircuitBlock, x, z, u, t)
     states, memory = divided(b, x)
-    Circuits.conducts!(
-        on, b.network, states, memory, Picked(u, b.sources), Picked(u, b.gates))
-    on[condition_count(b)] = t > z[1]
-    return nothing
+    on[Circuits.nvalves(b.network) + 1] = t > z[1]
+    if isempty(b.units)
+        Circuits.conducts!(
+            on, b.network, states, memory, Picked(u, b.sources), Picked(u, b.gates))
+        return nothing
+    end
+    s, q = borrow(b, x, u), Circuits.position(b.network, memory)
+    sense!(s, b, q, x, z, u, t, true)
+    Circuits.conducts!(on, b.network, states, memory, s.sources, s.gates)
+    each_conditions!(on, b.units, s, x, z, t)
+    return giveback!(b, s)
 end
-function event!(x, b::CircuitBlock, k, on, z, u, t)
+
+function event!(x, b::Plain, k, on, z, u, t)
     states, memory = divided(b, x)
     Circuits.commutate!(states, memory, b.network, Picked(u, b.sources), Picked(u, b.gates))
     return nothing
 end
+# A behaviour changes first, then the valves find their position. That can change what the
+# behaviours see, so both take turns until they rest.
+function event!(x, b::CircuitBlock, k, on, z, u, t)
+    states, memory = divided(b, x)
+    s, n = borrow(b, x, u), condition_count(b)
+    was, now = fill(false, n), fill(false, n)
+    look() = sense!(s, b, Circuits.position(b.network, memory), x, z, u, t, true)
+    look()
+    each_event!(x, b.units, s, k:k, on, z, t)
+    look()
+    each_conditions!(was, b.units, s, x, z, t)
+    for _ in 1:10
+        Circuits.commutate!(states, memory, b.network, s.sources, s.gates)
+        look()
+        each_conditions!(now, b.units, s, x, z, t)
+        now == was && return giveback!(b, s)
+        for j in findall(now .!= was)
+            each_event!(x, b.units, s, j:j, now[j], z, t)
+        end
+        look()
+        each_conditions!(was, b.units, s, x, z, t)
+    end
+    throw(Refusal(:undecided,
+        "The valves and what $(join((w.name for w in b.units), ", ")) $(length(b.units) == 1 ? "does" : "do") keep changing each other at t = $t.",
+        "Give the behaviour a difference between on and off, or a delay.", Int[]))
+end
+next_edge(::Plain, x, z, u, t) = Inf
+function next_edge(b::CircuitBlock, x, z, u, t)
+    s = borrow(b, x, u)
+    sense!(s, b, Circuits.position(b.network, divided(b, x)[2]), x, z, u, t, true)
+    edge = each_edge(b.units, s, x, z, t)
+    giveback!(b, s)
+    return edge
+end
 
 """
 The power of the sources, the heat in resistances and forward voltages, and the energy in
-capacitors and inductors.
+capacitors and inductors, and the balances of the behaviours. A source that a behaviour drives
+gives to the circuit what the behaviour counts as given away, so nothing counts twice.
 """
 function balance(b::CircuitBlock, x, z, u, t)
     states, memory = divided(b, x)
-    net, v = b.network, Picked(u, b.sources)
-    q = Circuits.position(net, memory)
-    supplied = lost = stored = zero(eltype(x)) + zero(eltype(v))
+    net, q = b.network, Circuits.position(b.network, memory)
+    isempty(b.units) && return netbalance(net, q, states, Picked(u, b.sources))
+    s = borrow(b, x, u)
+    sense!(s, b, q, x, z, u, t, true)
+    e = each_balance(netbalance(net, q, states, s.sources), b.units, s, x, z, t)
+    giveback!(b, s)
+    return e
+end
+function netbalance(net, q, states, v)
+    supplied = lost = stored = zero(eltype(states)) + zero(eltype(v))
     for (k, p) in enumerate(net.parts)
         p.kind in (:C, :L, :T) && continue
         volts, amps = Circuits.branch(net, k, states, q, v)

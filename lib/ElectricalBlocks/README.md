@@ -81,6 +81,8 @@ The functions are described in the [interface](../../docs/design/005-library-int
 
 A block with terminals is a structure with its settings and a few functions. `parts` lists what is between its terminals, with the numbers of the terminals as nodes and higher numbers for nodes inside. An input may hold several values, such as the two gates of a leg; `parts` counts them one by one. In the same way `measures` can name several parts for one output. A text for the user can follow, such as "Current out of the terminal out". After `publish!`, circuit files can name the block, and `check(b)` tests it in a small circuit. The test file [test_circuit.jl](test/circuits/test_circuit.jl) has a complete example, a leg of two switches, two diodes and an inductor.
 
+A block can also have a `behaviour`: a signal block with states and events of its own that reads what the block measures and sets its sources and gates. The [interface](../../docs/design/005-library-interface.md#blocks-with-a-behaviour-of-their-own) describes it. [test_behaviour.jl](test/circuits/test_behaviour.jl) has a fuse and a battery, [test_machine.jl](test/circuits/test_machine.jl) a machine.
+
 ## The network beneath
 
 The module `ElectricalBlocks.Circuits` does the work. It can be used alone, with numbers as nodes, 0 for the reference:
@@ -117,7 +119,7 @@ Everything is a function of vectors of numbers.
 | `conducts(c, j, x, z, u, gates)` | should it conduct now? If the two differ, an event is due |
 | `margins!(g, c, x, z, u, gates)` | the same as numbers that fall below zero at the event, to find its time |
 | `commutate!(x, z, c, u, gates; rate)` | the new position and the corrected states. `commutate` returns them and changes nothing |
-| `immediate(c; rows)` | which voltages and currents depend at once on which sources, in any position |
+| `immediate(c; rows, effort)` | which voltages and currents depend at once on which sources, in any position. `effort` limits the work, by itself to some ten seconds. What is still in doubt then counts as dependent |
 
 What has to be done, by `CircuitBlock` or by a simulator that uses the network directly:
 
@@ -133,7 +135,7 @@ A circuit is not changed by its use, so several runs can share one, also in para
 
 ## Method
 
-With its valves in given positions a circuit is linear. Nodal analysis turns it into `x' = A x + B u` the first time a position occurs. What an ideal circuit leaves open is read from its structure: a coil without a path keeps its current at zero, and otherwise the limit of equal small leakages counts.
+With its valves in given positions a circuit is linear. Nodal analysis turns it into `x' = A x + B u` the first time a position occurs. What an ideal circuit leaves open is read from its structure: a coil without a path keeps its current at zero, and otherwise the limit of equal small leakages counts. Equal ideal transformers in parallel therefore share the current equally.
 
 Which diodes conduct is found by replacing every coil and capacitor by one implicit step of 10⁻⁹ s and exchanging diodes until each has the right sign. This is a linear complementarity problem, which has one solution for passive parts. If the position found does not hold at the present instant, the circuit settles faster than that, and the step is shortened, down to 10⁻¹⁷ s.
 
@@ -148,12 +150,15 @@ A `Refusal` names the parts and proposes a change.
 | Code | Example |
 |---|---|
 | `:jump` | The current of L1 would have to jump from 5.0 A to 0.0 A when S1 changes. 0.0125 J would have nowhere to go. |
-| `:conflict` | V1, V2 and S1 form a loop without any resistance, and their voltages do not add up to zero. |
-| `:moving` | V1 and C1 fix a stored voltage to a source that changes in time. |
+| `:conflict` | V1 and V2 set the same voltage, and nothing decides between them. Or V1, V2 and S1 form a loop without any resistance, and their voltages do not add up to zero. |
+| `:moving` | V1 fixes the voltage of C1, which may change in time. |
+| `:circle` | The behaviour of echo needs the voltage of echo.inside to calculate its outputs, and that depends at once on echo.source, which it sets. |
 | `:floating` | Nothing joins R2 and T1 to the reference, so their potentials are undetermined. |
 | `:open` | The terminal spare.p is not connected. |
 | `:value` | R1 has the value 0.0, which such a part cannot have. |
 | `:undecided` | No position was found in which every diode is right. This has not happened in the random circuits below. |
+
+What no position of the valves can cure, such as two voltage sources side by side, is refused when the circuit is made. The rest is refused when it happens.
 
 ## Results
 
@@ -168,6 +173,9 @@ A `Refusal` names the parts and proposes a change.
 | Energy balance of these and of a bridge with coils | | 1·10⁻¹⁰ |
 | 107 random circuits and 98 with thyristors as one block, with an implicit solver that is told no slopes | exact propagation | 2·10⁻⁷ |
 | 4,002 random circuits, and 1,000 with thyristors | laws of all parts, diodes right after every step | 4·10⁻⁹ |
+| Every position of 2,000 networks of any parts between any nodes: 1,051 calculated, 949 refused with the names of the parts | laws of all parts | 3·10⁻¹³ |
+| Fuse and battery, blocks with a behaviour of their own | exact solutions | 6·10⁻¹⁰ |
+| Machine with magnets at an inverter in one circuit, in star and delta, with dead time | the signal form of the machine | 1·10⁻⁸ of full scale |
 
 Of the 4,002 circuits, 3,347 ran and 379 were refused because a stored value would have to jump. Each of these jumps also happens in the same circuit with 1 µΩ and 1 GΩ instead of ideal valves. Another 276 have a node or a piece that nothing joins to the reference.
 
@@ -176,7 +184,7 @@ In an inverter with 6 switches and 6 diodes, the derivatives take 0.04 µs and a
 ## Limits
 
 - **Linear parts only.** Smooth laws, saturation and controlled sources come later. For active parts it is not proven that the search ends.
-- **Zero has a width.** A diode counts as wrong when it is beyond 10⁻⁹ of the largest voltage or current *so far*. After an inrush of 30,000 A this is 30 µA, which can shift a small capacitor by millionths of full scale.
+- **Zero has a width.** A diode counts as wrong when it is beyond 10⁻⁹ of the largest voltage or current *so far*. After an inrush of 30,000 A this is 30 µA, which can shift a small capacitor by millionths of full scale. What the voltage could drive through the smallest resistor counts as a current too.
 - **Small jumps are allowed**, up to a millionth of the same values, because a solver drifts by rounding. In 4 of the 4,144 random circuits that ran, one was larger than 3·10⁻⁸.
 - **A source that changes in time** may not fix a capacitor voltage or a coil current directly. Inputs that are constant between events can be declared with `steady`.
 - **`immediate` counts every position of the valves**, also those that diodes never take. In a three-level converter with resistances in the valves, the current of a valve therefore counts as dependent on the supply, because two diodes could short it. Voltages and currents of the load do not.

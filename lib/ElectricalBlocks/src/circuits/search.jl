@@ -243,18 +243,37 @@ function undecided(c, js)
         (isempty(ks) ? "." : ", among them $(listed(c.parts, ks))."),
         "Give a diode or a switch there a small resistance.", ks)
 end
-function moving(c, q)
+function moving(c, q; always = false)
+    ks = q.moving
+    names, sources = listed(c.parts, ks), [k for k in ks if c.parts[k].kind in (:V, :I)]
+    stored = any(k -> c.parts[k].kind === :C, ks) ? "voltage" : "current"
+    how = stored == "voltage" ? "in series with it, for example a small resistor" :
+          "beside it, for example a large resistor"
     return Refusal(:moving,
-        "In this position $(listed(c.parts, q.moving)) fix a stored voltage or current to a source that changes in time.",
-        "Add a small resistance to the source.", q.moving)
+        "$(always ? "" : "In this position ")$(listed(c.parts, sources)) $(length(sources) == 1 ? "fixes" : "fix") the $stored of " *
+        "$(listed(c.parts, setdiff(ks, sources))), which may change in time.",
+        "Put something $how. If the source changes only in steps, declare it as steady.", ks)
 end
-function conflict(c, q)
+function conflict(c, q; always = false)
     ks = q.conflict
     loop = [k for k in ks if c.parts[k].kind !== :I]
-    any(k -> c.parts[k].kind === :V || oneway(c.parts[k]), loop) &&
+    sources = [k for k in loop if c.parts[k].kind === :V]
+    if any(k -> c.parts[k].kind === :V || oneway(c.parts[k]), loop)
+        length(loop) == 1 && return Refusal(:conflict,
+            "Both ends of $(listed(c.parts, loop)) are joined, so its voltage would drive a current without limit.",
+            "Remove the wire between them, or put a resistor in series.", ks)
+        always && length(sources) > 1 &&
+            return Refusal(:conflict,
+                "$(listed(c.parts, sources)) set the same voltage" *
+                (length(loop) > length(sources) ?
+                 ", through $(listed(c.parts, setdiff(loop, sources)))" : "") *
+                ", and nothing decides between them.",
+                "Keep one of them, or put a small resistor in series with each.", ks)
         return Refusal(:conflict,
             "$(listed(c.parts, loop)) form a loop without any resistance, and their voltages do not add up to zero.",
+            always ? "Add a small resistance." :
             "Open a switch, or add a small resistance.", ks)
+    end
     return Refusal(:conflict, "The current of $(listed(c.parts, ks)) has no path.",
         "Give it one, for example a resistor in parallel.", ks)
 end

@@ -25,6 +25,7 @@ export blocks, check, Refusal
 include("parts.jl")
 include("circuit.jl")
 include("circuitfile.jl")
+include("behaviours.jl")
 include("circuitblock.jl")
 export Circuit, place!, join!, ground!, savecircuit, loadcircuit
 publish!(Resistor, Capacitor, Inductor, CoupledInductors, IdealTransformer, VoltageSource,

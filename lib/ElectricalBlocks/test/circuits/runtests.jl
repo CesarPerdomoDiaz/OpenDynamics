@@ -28,6 +28,8 @@ include("test_hosts.jl")
 include("test_random.jl")
 include("test_circuit.jl")
 include("test_circuitblock.jl")
+include("test_behaviour.jl")
+include("test_machine.jl")
 
 @testset "published blocks" begin
     for T in filter(T -> parentmodule(T) === ElectricalBlocks, blocks())

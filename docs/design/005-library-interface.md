@@ -76,6 +76,37 @@ b = CircuitBlock(c; outputs = ("load.voltage", "coil.current"))      # a signal 
 
 The inputs of `b` are the values of its sources and its gates, called `supply_voltage` and `valve_gate`. Names are plain words, so that every simulator can use them. What can be measured is listed by `measures(b)`; several parts under one name, such as the three phases, give one output with several values. A block may take several values through one input, such as the gates of a bridge; its parts count them one by one. In OpenDynamics Studio nobody writes this: the circuit is drawn, and the program collects the parts from the wires. A circuit can be saved as a text file that holds names and numbers, never code, so a circuit drawn in the Studio can be used as one block elsewhere.
 
+### Blocks with a behaviour of their own
+
+A fuse has a resistance, but it also collects heat and melts. A battery loses voltage with its charge. `behaviour(b)` gives what a block with terminals does beyond its parts: `nothing`, or a continuous signal block, written like any other.
+
+```julia
+struct HeatOfFuse <: SignalBlock              # state 1: integral of i², state 2: 1 while it is whole
+    limit::Float64
+end
+inports(::HeatOfFuse) = [Port("current"; unit = "A")]
+outports(::HeatOfFuse) = [Port("whole"), Port("heat"; unit = "A^2*s")]
+# … and its states, rate and event
+
+parts(b::Fuse) = [Circuits.switch("", 1, 2; gate = 1, r = b.resistance)]    # gate 1 is "whole"
+behaviour(b::Fuse) = HeatOfFuse(b.limit)
+```
+
+Names join the two sides, and nothing else has to be said:
+
+- An input of the behaviour with the name of something that the block **measures** reads that value, here `current`.
+- Any other input of the behaviour comes **from outside**, such as the angle of a machine. The block need not list it in `inports` again.
+- `parts` counts the inputs from outside first, then the outputs of the behaviour, element by element. A source or a gate can be driven by either.
+- The outputs of the behaviour can be measured like voltages and currents: `outputs = "fuse.heat"`.
+
+In a `CircuitBlock` the states of the behaviours follow those of the network, and their conditions follow those of the valves. So a simulator sees nothing new. Three more rules hold:
+
+1. **Order.** All behaviours are calculated in an order in which each finds what it needs. If two wait for each other at once, or one for itself, the circuit is refused with `:circle` and the names of the measured part and of the source. A value that comes from a capacitor or a coil waits for nobody. `feedthrough` of a behaviour therefore has to be as exact as that of any block.
+2. **Events.** When something changes, first the behaviour gets its event, then the valves find their position, and this repeats until both rest. The fuse melts and the diode behind it takes over the current at the same instant. `start!` of a behaviour may use the time but no input, because nothing is known in the circuit yet.
+3. **Energy.** In `balance` a behaviour counts what a source that it drives takes out of the circuit as supplied to it. A battery counts that power as supplied and its charge as stored. One that passes the power on to a shaft needs no balance, and the circuit then shows this power as given away.
+
+How machines use this is worked out in [Machines in circuits](006-machines-in-circuits.md).
+
 Machines and converters have both forms: terminals for circuits, and a signal form with voltages as inputs and currents, torque and speed as outputs.
 
 ## Settings and names
