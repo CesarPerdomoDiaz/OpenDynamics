@@ -8,6 +8,7 @@ For people who want to change the program itself. Blocks of your own do not need
 |---|---|
 | `src/` | The engine in Julia. `src/blocks/` has the block library, `src/interface.jl` what a block is made of |
 | `editor/` | The editor in TypeScript. `editor/dist` is its built version, `editor/server` the small Julia server behind it, `editor/test` the browser tests |
+| `lib/` | Packages of their own. The electrical library will be `lib/ElectricalBlocks`; other simulators can use it |
 | `ext/` | Parts that load only when their packages are present: the implicit solver, optimal dispatch, linear control design |
 | `test/` | Tests, with reference recordings in `test/fixtures`, other simulators in `test/reference` and speed measurements in `test/benchmarks` |
 | `examples/` | Models, labs and an example package with blocks |
