@@ -30,7 +30,7 @@ A complete first model, built with one call of edit_model:
 
 Then verify {"model": "loop"}.
 
-In a terminal the same call is `opendynamics call edit_model file.json`, or `-` instead of the file name to read it from standard input. The topic "shell" lists shorter commands. Other topics: "data" for measured data and profiles, "energy" for storage and dispatch over hours or days, "machines" for motors, three-phase networks and vehicles, "checks" for every kind of check.
+In a terminal the same call is `opendynamics call edit_model file.json`, or `-` instead of the file name to read it from standard input. The topic "shell" lists shorter commands. Other topics: "data" for measured data and profiles, "energy" for storage and dispatch over hours or days, "machines" for motors, three-phase networks and vehicles, "library" for pulses, transforms, measurements, phase-locked loops, machine control, exciters and governors, "checks" for every kind of check.
 
 Rules that save time
 - Signals and parameters are written block.port and block.parameter. Inside a subsystem: sub/block.port.
@@ -187,6 +187,33 @@ A motor started on the grid, complete:
   {"op": "settings", "set": {"tStop": 1, "outputInterval": 0.001}}
 ]}
 
+# The electrical library
+
+Blocks whose type begins with library. come from the package ElectricalBlocks: pulse generators for bridges and thyristors, transforms between phases and turning axes, measurements over a period, phase-locked loops, controllers for machines, machines with plain signals, exciters, stabilisers and governors. find_blocks shows them with all others.
+
+- They have signal ports only. A port may carry several values, which describe shows as "values": three phases are one port with 3, the gates of a bridge one port with 2 for each phase, upper valve first. control.mux joins single signals, control.demux takes them apart, control.matrix_gain combines them.
+- An output that is called like an input of the same block has the ending _out: library.voltage_limiter has voltage and voltage_out.
+- Gates are 1 and 0. The voltages of an ideal inverter with two levels are Vdc/2 times the difference of the two gates of each leg: control.matrix_gain with K = [Vdc/2, -Vdc/2, 0, 0, 0, 0; 0, 0, Vdc/2, -Vdc/2, 0, 0; 0, 0, 0, 0, Vdc/2, -Vdc/2].
+- Pulses know their edges, and the solver stops exactly there. A run takes longer the more pulses it has: simulate a few hundred periods, not hours. "outputInterval" does not change the result, only what is recorded.
+- Sampled controllers have the setting sampling_frequency. Between two of different frequency belongs a control.rate_transition with the sample time of the receiver.
+- Three-phase values are the phases themselves, a, b and c, not the rotating coordinates of the ac. and machine. blocks. Amplitudes are peak values. In exciters and governors everything is in per unit, and "reference", "stabiliser" and "speed" are differences from the operating point.
+- library.circuit_block is a circuit with ideal switches and diodes, written as text, as one block.
+- linearize, "stable", phase_margin and gain_margin work with controllers of the library, but not with modulators and measurements over a period: those change at times of their own. Dispatch mode leaves library blocks out, as it does all signal blocks, and says so.
+
+Three phases, their angle and their components in turning axes, complete:
+
+{"model": "pll", "create": true, "edits": [
+  {"op": "add_block", "id": "a", "type": "control.sine", "params": {"amplitude": 325, "frequency": 314.16, "phase": 0}},
+  {"op": "add_block", "id": "b", "type": "control.sine", "params": {"amplitude": 325, "frequency": 314.16, "phase": -2.0944}},
+  {"op": "add_block", "id": "c", "type": "control.sine", "params": {"amplitude": 325, "frequency": 314.16, "phase": 2.0944}},
+  {"op": "add_block", "id": "abc", "type": "control.mux", "params": {"n": 3}},
+  {"op": "add_block", "id": "loop", "type": "library.phase_locked_loop"},
+  {"op": "add_block", "id": "park", "type": "library.park_transform"},
+  {"op": "connect", "from": "a.y", "to": "abc.u1"}, {"op": "connect", "from": "b.y", "to": "abc.u2"}, {"op": "connect", "from": "c.y", "to": "abc.u3"},
+  {"op": "connect", "from": "abc.y", "to": "loop.voltage"}, {"op": "connect", "from": "abc.y", "to": "park.phases"},
+  {"op": "connect", "from": "loop.angle", "to": "park.angle"},
+  {"op": "settings", "set": {"tStop": 0.3, "outputInterval": 0.0005}}]}
+
 # In a terminal
 
 A model is named with or without its ending: `loop` means loop.od.json in the current folder.
@@ -225,7 +252,9 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - area: m²
 - back-EMF constant: V·s/rad
 - capacitance: F, mF, nF, µF
+- capacitance per length: F/m
 - charge: Ah, C
+- conductance per length: S/m
 - current: A, kA, mA
 - density: kg/m³
 - droop: W/V, kW/V
@@ -235,6 +264,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - force: N
 - frequency: Hz, kHz
 - inductance: H, mH, µH
+- inductance per length: H/m
 - inertia: kg·m²
 - irradiance: W/m², kW/m²
 - length: km, m
@@ -242,11 +272,14 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - mass: kg
 - power: MW, W, kW, mW
 - rate: 1/s
+- rate of frequency: Hz/s
 - reactive power: Mvar, kvar, var
 - resistance: MΩ, kΩ, mΩ, Ω
+- resistance per length: Ω/m
 - temperature: °C
 - temperature coefficient: 1/K
 - time: d, h, min, ms, s, us
+- time squared: s²
 - torque: N·m
 - torque constant: N·m/A
 - torsional stiffness: N·m/rad
@@ -256,7 +289,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 
 # What this does not do
 
-- Converters are averaged; there is no switching ripple. Three-phase networks are balanced and described in rotating coordinates, so there are no single-phase faults or harmonics; machines have no saturation or iron loss. No code generation, no import of Simulink files.
+- Inverters and converters with terminals are averaged; there is no switching ripple. Three-phase networks are balanced and described in rotating coordinates, so there are no single-phase faults or harmonics; machines with terminals have no saturation or iron loss. The blocks of the topic "library" know pulses, single phases and saturation, but have signals instead of terminals. No code generation, no import of Simulink files.
 - Checks show that the stated equations meet the stated demands. They do not show that the equations describe a real machine.
 - phase_margin and gain_margin need a continuous model. stable also works for sampled models.
 - The energy-dispatch level has no dynamics: do not judge voltages or currents with it.
@@ -265,6 +298,9 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 
 # Blocks
 
+**Circuits as blocks**
+- library.circuit_block: Circuit. A circuit with ideal switches, diodes and thyristors as one block.
+
 **Continuous**
 - control.delay: Transport Delay. Delays a smooth signal
 - control.derivative: Derivative. The slope of its input, smoothed by a first-order filter
@@ -272,6 +308,13 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - control.integrator: Integrator. Accumulates its input over time
 - control.state_space: State Space. A linear system in state-space form with any number of inputs and outputs
 - control.transfer_function: Transfer Function. A rational transfer function in s, coefficients from the highest power down
+
+**Control pieces**
+- library.exciter_saturation: Exciter saturation. How much more field current an exciter needs because its iron saturates, from the factor at two voltages.
+- library.lead_lag: Lead-lag. Gain times (1 + s lead) / (1 + s lag)
+- library.limited_integrator: Limited integrator. Gain divided by s
+- library.value_gate: Value gate. Passes the highest or the lowest of several values
+- library.washout: Washout. Gain times s T / (1 + s T): passes changes and forgets what stays
 
 **Controllers**
 - control.discrete_pid: Discrete PID. Sampled PID with the same terms as the continuous one
@@ -309,11 +352,46 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - electrical.voltage_source: Voltage Source. Holds the voltage given by its signal input
 - electrical.voltmeter: Voltage Sensor. Measures a voltage without drawing current
 
+**Exciters**
+- library.ac_exciter: Exciter with alternator and diodes. An alternator feeds the field through diodes, often without brushes
+- library.ac_exciter_field_current: Exciter with alternator and regulator of its field current. An alternator with diodes
+- library.ac_exciter_pid: Exciter with alternator and PID regulator. An alternator with diodes
+- library.dc_exciter: Exciter with DC machine. A direct-current machine feeds the field, and a regulator with a lag feeds the field of that machine
+- library.dc_exciter_pid: Exciter with DC machine and PID regulator. A direct-current machine with a newer digital regulator
+- library.source_controlled_exciter: Static exciter with two regulators. A controlled rectifier behind a source made of terminal voltage and stator current
+- library.static_exciter: Static exciter. A thyristor bridge feeds the field from the terminals, so its highest voltage falls with theirs
+- library.static_exciter_feedforward: Static exciter with limiter of the field current. A controlled rectifier
+- library.static_exciter_field_current: Static exciter with regulator of the field current. A controlled rectifier
+- library.static_exciter_paths: Static exciter with three paths. A thyristor bridge at the terminals
+
+**Governors**
+- library.hydro_governor: Governor and water turbine. A gate with limits on its speed and its way, an additional droop for fast changes, and a water turbine for small changes
+- library.load_controller: Load controller. Brings the electrical power back to its set value within minutes
+- library.steam_governor: Governor with droop. The simplest governor: the valve follows the speed with a droop, and a steam turbine with a reheater follows the valve
+- library.steam_turbine_governor: Governor and steam turbine. A valve with limits on its speed and its way, and a steam turbine of up to four stages on one or two shafts
+
 **Logic**
 - control.compare: Compare. 1 while the comparison of input a with input b holds, else 0
 - control.logic: Logic. Combines conditions
 - control.minmax: Minimum or Maximum. The smallest or largest of its inputs.
 - control.switch: Switch. Passes input a while the condition is at or above the threshold, else input b
+
+**Machine control**
+- library.current_controller: Current controller. Two regulators for the currents d and q of a machine, with the voltages that couple them
+- library.current_reference: Current references. Currents d and q for a wanted torque: most torque per ampere at low speed, a weaker field where the voltage runs out, and most torque per volt beyond
+- library.hysteresis_control: Hysteresis current control. Switches each leg of an inverter so that the current of its phase stays near its reference
+- library.induction_control: Control of an induction machine. Field-oriented control along the rotor flux
+- library.rotor_flux_observer: Rotor flux observer. Size, angle and speed of the rotor flux of an induction machine, and its torque, from the measured currents and speed
+- library.scalar_control: Voltage and frequency control. Feeds a machine with a voltage in proportion to its frequency
+- library.six_step_commutation: Six-step commutation. Connects two of the three phases of a brushless machine to the supply, those whose induced voltage is at its flat top
+- library.speed_controller: Speed controller. A sampled regulator with a proportional and an integral part and a limit on the torque.
+- library.synchronous_control: Control of a synchronous machine. Field-oriented control of a permanent-magnet or reluctance machine
+- library.torque_estimator: Torque estimator. The torque of a permanent-magnet or reluctance machine from its measured currents.
+- library.voltage_limiter: Voltage limiter. Shortens a voltage vector d, q that is longer than the inverter can give
+
+**Machine measurements**
+- library.machine_measurement: Machine measurement. Power at the terminals and on the shaft, and voltages and currents in the axes d and q of the rotor
+- library.slip_measurement: Slip measurement. Slip of an induction machine from the speed at which its rotor flux turns, also while voltage and speed change
 
 **Machines**
 - machine.dc: DC Machine. A commutator machine on a shaft with magnets or a field winding
@@ -322,6 +400,13 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - machine.reluctance: Synchronous Reluctance Machine. A synchronous machine without magnets or rotor windings
 - machine.synchronous: Synchronous Machine. A machine with a field winding and dampers, as in power stations and ship generators
 - machine.wound_rotor: Wound-Rotor Machine. An asynchronous machine with slip rings
+
+**Machines with signals**
+- library.brushless_machine: Brushless DC machine. A machine with magnets whose induced voltage is a trapezoid, fed in six steps
+- library.hybrid_excitation_machine: Machine with magnets and field winding. A synchronous machine whose field winding strengthens or weakens the flux of its magnets
+- library.induction_machine: Induction machine. An asynchronous machine with a cage or a wound rotor
+- library.permanent_magnet_machine: Permanent-magnet machine. A synchronous machine with magnets in the rotor and sinusoidal flux
+- library.synchronous_reluctance_machine: Synchronous reluctance machine. A synchronous machine without magnets or a winding in the rotor
 
 **Math**
 - control.convert: Unit Conversion. Converts between units of the same quantity.
@@ -334,6 +419,16 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - control.product: Product. Multiplies (*) or divides (/) its inputs in order.
 - control.selector: Selector. Picks elements of a vector by position, starting at 1.
 - control.sum: Sum. Adds or subtracts its inputs
+
+**Measurements**
+- library.distortion_measurement: Total harmonic distortion. RMS value of all harmonics from the second on, up to any order, relative to the fundamental
+- library.harmonic_measurement: Harmonics. Amplitude and phase of chosen harmonics
+- library.instantaneous_power: Power of the instant. Active and reactive power of three phases at every moment, without a window
+- library.moving_average: Moving average. Mean value over the last period of a frequency
+- library.phase_locked_loop: Phase-locked loop. Angle, frequency and amplitude of a voltage
+- library.power_measurement: Power over a period. Active power with all harmonics, reactive power of the fundamental, positive if the current lags, and apparent power from the RMS values of all phases together
+- library.rms_measurement: RMS value. Root of the mean square over the last period, with the mean value and all harmonics
+- library.sequence_measurement: Sequences of three phases. Splits the fundamental of three phases, or one harmonic, into positive, negative and zero sequence
 
 **Microgrid**
 - microgrid.bus: DC Bus. A named DC bus with finite capacitance
@@ -363,6 +458,14 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - microgrid.pv: PV Generator. Injects an available-power profile
 - microgrid.pv_array: PV Array. A photovoltaic array at its maximum power point, computed from sunlight and air temperature with a single-diode model fitted to the module's data sheet
 
+**Pulses**
+- library.bridge_modulator: Bridge modulator. Turns one reference for each phase, from -1 to 1, into the gates of a bridge
+- library.gate_driver: Gate driver. Passes a command on to one valve or to the two valves of a half bridge, with delays, a dead time, and without pulses that are too short
+- library.modulation_wave: Modulation wave. Adds the common mode to the references of a bridge and gives the share of a period in which each gate is on, without dead time
+- library.module_modulator: Modulator for modules in series. Turns the reference of each chain, from -1 to 1, into the gates of all its modules
+- library.pulse_width_modulator: Pulse-width modulator. Turns a duty cycle into pulses
+- library.thyristor_pulses: Thyristor pulses. Fires the valves of a bridge one after the other, a sixth of a period apart
+
 **Rotation**
 - shaft.flexible: Flexible Shaft. A spring and damper between two shafts, for torsional vibration
 - shaft.gear: Gear. A rigid gear without play
@@ -371,6 +474,9 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - shaft.sensor: Speed Sensor. Reads the speed of a shaft without loading it.
 - shaft.torque: Torque Source. Puts a torque given by a signal on the shaft
 - shaft.wind_turbine: Wind Turbine. A rotor in the wind
+
+**Shafts and loads**
+- library.shaft: Shaft. A stiff turning mass with friction
 
 **Sources**
 - control.clock: Time. The simulation time.
@@ -381,6 +487,11 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - control.ramp: Ramp. Constant until the start time, then rises with the given slope.
 - control.sine: Sine. y = bias + amplitude·sin(ω t + φ).
 - control.step: Step. Switches from the initial to the final value at the step time
+- library.programmed_signal: Programmed signal. Steps, ramps, pulses, or any line through points
+
+**Stabilisers**
+- library.dual_stabiliser: Stabiliser with two inputs. Finds the change of speed from speed and electrical power together
+- library.speed_stabiliser: Stabiliser with one input. Damps the swings of a machine through its exciter: a washout, a filter against twisting of the shaft, two stages of lead and lag, and limits
 
 **Storage**
 - microgrid.battery: Battery. A battery with open-circuit voltage and series resistance behind an averaged bidirectional converter
@@ -396,6 +507,9 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - core.outport: Output Port. A terminal on the right of the enclosing subsystem.
 - core.subsystem: Subsystem. Groups blocks
 
+**Switches**
+- library.position_gates: Gates of a position. Turns on the gate whose number is nearest to the input
+
 **Three-Phase**
 - ac.capacitor: Capacitor Bank. Capacitors that supply reactive power, for example to an induction machine
 - ac.converter: Grid Converter. Joins a DC bus to a three-phase grid
@@ -403,6 +517,13 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - ac.line: Three-Phase Line. Resistance and inductance in series, per phase: a cable, a filter or the impedance of a weak grid
 - ac.load: Three-Phase Load. A balanced load given by the power it takes at rated voltage: a resistance, a resistance with an inductance, or a load that takes the same power whatever the voltage.
 - ac.transformer: Transformer. A three-phase transformer with its short-circuit impedance
+
+**Transforms**
+- library.axes_rotation: Rotation of axes. A vector in standing axes seen from turning ones, or back
+- library.clarke_transform: Clarke transform. Three phases as a vector in standing axes and a zero component, or back
+- library.multiphase_transform: Transform for five and six phases. Splits the phases into a first plane, which carries the fundamental, a second plane for the harmonics that do not mix with it, and zero components; or back
+- library.park_transform: Park transform. Three phases as a vector in turning axes and a zero component, or back
+- library.symmetrical_components: Symmetrical components. Phasors of three phases as positive, negative and zero sequence, all referred to phase a, or back
 
 **Vehicle**
 - ev.battery: Traction Battery. A battery pack connected directly to the DC bus, as in an electric car: the bus follows the battery voltage

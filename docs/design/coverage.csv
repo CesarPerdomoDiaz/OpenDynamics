@@ -19,9 +19,9 @@ Electromechanical,System-Level Modeling,Simplified Generator,partly,machine.sync
 Electromechanical,System-Level Modeling,Magnetic Rotor,missing,,,7,
 Electromechanical,System-Level Modeling,Rotating Air Gap,missing,,,7,
 Electromechanical,Asynchronous,Simplified Induction Motor,covered,machine.induction,ours is the more detailed one,0,
-Electromechanical,Asynchronous,Induction Machine Squirrel Cage,partly,machine.induction,"balanced, no saturation",5,InductionMachine
-Electromechanical,Asynchronous,Induction Machine Wound Rotor,partly,machine.wound_rotor,"balanced, no saturation",5,InductionMachine
-Electromechanical,Asynchronous,Induction Machine Measurement,partly,machine.induction,"the machine shows its own torque, slip, power and losses",5,MachineMeasurement SlipMeasurement
+Electromechanical,Asynchronous,Induction Machine Squirrel Cage,partly,machine.induction library.induction_machine,"two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals",5,InductionMachine
+Electromechanical,Asynchronous,Induction Machine Wound Rotor,partly,machine.wound_rotor library.induction_machine,"two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals",5,InductionMachine
+Electromechanical,Asynchronous,Induction Machine Measurement,covered,library.machine_measurement library.slip_measurement,,5,MachineMeasurement SlipMeasurement
 Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Squirrel Cage),missing,,,5,
 Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Wound Rotor),missing,,,5,
 Electromechanical,Asynchronous,Induction Machine (Single-Phase),missing,,,5,
@@ -41,17 +41,17 @@ Electromechanical,Mechatronic Actuators,Piezo Linear Actuator,missing,,,7,
 Electromechanical,Mechatronic Actuators,Piezo Rotary Actuator,missing,,,7,
 Electromechanical,Mechatronic Actuators,Piezo Stack,missing,,,7,
 Electromechanical,Mechatronic Actuators,Solenoid,missing,,,7,
-Electromechanical,Permanent Magnet,PMSM,partly,machine.pmsm,"sinusoidal flux, balanced, no saturation",5,PermanentMagnetMachine
-Electromechanical,Permanent Magnet,BLDC,missing,,,5,BrushlessMachine
+Electromechanical,Permanent Magnet,PMSM,partly,machine.pmsm library.permanent_magnet_machine,"two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals",5,PermanentMagnetMachine
+Electromechanical,Permanent Magnet,BLDC,partly,library.brushless_machine,"voltages and currents are signals, not terminals",5,BrushlessMachine
 Electromechanical,Permanent Magnet,FEM-Parameterized PMSM,missing,,,5,
-Electromechanical,Permanent Magnet,Hybrid Excitation PMSM,missing,,,5,HybridExcitationMachine
+Electromechanical,Permanent Magnet,Hybrid Excitation PMSM,partly,library.hybrid_excitation_machine,"voltages and currents are signals, not terminals",5,HybridExcitationMachine
 Electromechanical,Permanent Magnet,PMLSM,missing,,,7,
 Electromechanical,Permanent Magnet,PMSM (Single-Phase),missing,,,5,
 Electromechanical,Permanent Magnet,PMSM (Four-Phase),missing,,,5,
 Electromechanical,Permanent Magnet,PMSM (Five-Phase),missing,,,5,
 Electromechanical,Permanent Magnet,"PMSM (Six-Phase, Symmetrical)",missing,,,5,
 Electromechanical,Permanent Magnet,PMSM (Dual-Star),missing,,,5,
-Electromechanical,Reluctance and Stepper,Synchronous Reluctance Machine,partly,machine.reluctance,"balanced, no saturation",5,SynchronousReluctanceMachine
+Electromechanical,Reluctance and Stepper,Synchronous Reluctance Machine,partly,machine.reluctance library.synchronous_reluctance_machine,"two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals",5,SynchronousReluctanceMachine
 Electromechanical,Reluctance and Stepper,Stepper Motor,missing,,,5,
 Electromechanical,Reluctance and Stepper,Stepper Motor Driver,missing,,,5,
 Electromechanical,Reluctance and Stepper,Switched Reluctance Machine,missing,,,5,
@@ -149,9 +149,9 @@ Passive,Transformers,Three-Winding Transformer (Three-Phase),missing,,,4,
 Passive,Transformers,Zigzag-Delta-Wye Transformer,missing,,,4,
 Semiconductors and Converters,Semiconductors,Current Limiter,missing,,,3,
 Semiconductors and Converters,Semiconductors,Diode,missing,,,1,IdealDiode
-Semiconductors and Converters,Semiconductors,Gate Driver,missing,,,3,GateDriver
+Semiconductors and Converters,Semiconductors,Gate Driver,covered,library.gate_driver,,3,GateDriver
 Semiconductors and Converters,Semiconductors,GTO,missing,,,3,GatedValve
-Semiconductors and Converters,Semiconductors,Half-Bridge Driver,missing,,,3,GateDriver
+Semiconductors and Converters,Semiconductors,Half-Bridge Driver,covered,library.gate_driver,,3,GateDriver
 Semiconductors and Converters,Semiconductors,"Half-Bridge (Ideal, Switching)",missing,,,3,HalfBridge
 Semiconductors and Converters,Semiconductors,Ideal Semiconductor Switch,missing,,,1,IdealSwitch
 Semiconductors and Converters,Semiconductors,"IGBT (Ideal, Switching)",missing,,,3,GatedValve
@@ -295,7 +295,7 @@ Additional Components (SPICE),SPICE and cosimulation,SPICE NPN,missing,,,8,
 Additional Components (SPICE),SPICE and cosimulation,SPICE PJFET,missing,,,8,
 Additional Components (SPICE),SPICE and cosimulation,SPICE PMOS,missing,,,8,
 Additional Components (SPICE),SPICE and cosimulation,SPICE PNP,missing,,,8,
-Control,BLDC Control,BLDC Commutation Logic,missing,,,5,SixStepCommutation
+Control,BLDC Control,BLDC Commutation Logic,covered,library.six_step_commutation,,5,SixStepCommutation
 Control,BLDC Control,BLDC Current Controller,missing,,,5,
 Control,BLDC Control,BLDC Current Controller with PWM Generation,missing,,,5,
 Control,Converter Control,DC-DC Voltage Controller,buildable,control.pid,,3,
@@ -317,7 +317,7 @@ Control,General Control,RST Controller,buildable,control.transfer_function contr
 Control,General Control,Smith Predictor Controller,buildable,control.pid control.delay control.transfer_function,,2,
 Control,General Control,"Low-Pass Filter (Variable Time Constant, Discrete or Continuous)",buildable,control.expression control.integrator,,2,
 Control,General Control,Variable-Frequency Second-Order Filter,buildable,control.expression control.integrator,,2,
-Control,General Control,Moving Average,buildable,control.discrete_tf,,2,MovingAverage
+Control,General Control,Moving Average,covered,library.moving_average,,2,MovingAverage
 Control,General Control,Change Detector,buildable,control.logic control.compare control.unit_delay control.sum,,2,
 Control,General Control,Counter,buildable,control.logic control.compare control.unit_delay control.sum,,2,
 Control,General Control,Set-Reset Flip-Flop,buildable,control.logic control.compare control.unit_delay control.sum,,2,
@@ -326,103 +326,103 @@ Control,General Control,Sine Wave Generator (Three-Phase),buildable,control.sine
 Control,General Control,Stair Generator,buildable,control.profile,,2,
 Control,General Control,Model Reference Adaptive Controller,missing,,,2,
 Control,General Control,Sliding Mode Controller,missing,,,2,
-Control,General Control,Fourier Analysis,missing,,,2,HarmonicMeasurement
+Control,General Control,Fourier Analysis,covered,library.harmonic_measurement,,2,HarmonicMeasurement
 Control,General Control,Integrator with Wrapped State (Discrete or Continuous),missing,,,2,
 Control,General Control,Monostable Flip-Flop,missing,,,2,
-Control,General Control,Moving Average (Variable Frequency),missing,,,2,MovingAverage
+Control,General Control,Moving Average (Variable Frequency),covered,library.moving_average,,2,MovingAverage
 Control,General Control,On-Off Delay,missing,,,2,
 Control,General Control,Serial-In Parallel-Out Shift Register,missing,,,2,
-Control,General Machine Control,Velocity Controller,buildable,control.pid control.discrete_pid,,5,SpeedController
+Control,General Machine Control,Velocity Controller,covered,library.speed_controller,,5,SpeedController
 Control,General Machine Control,DC Current Controller,buildable,control.pid control.discrete_pid,,5,
 Control,General Machine Control,DC Voltage Controller,buildable,control.pid control.discrete_pid,,5,
-Control,General Machine Control,Hysteresis Current Controller (Three-Phase),missing,,,5,HysteresisControl
-Control,Induction Machine Control,Induction Machine Field-Oriented Control,partly,drive.induction_foc,"averaged voltage, no switching pulses",5,InductionControl
-Control,Induction Machine Control,Induction Machine Current Controller,partly,drive.induction_foc,"inside it, not a block of its own",5,CurrentController
-Control,Induction Machine Control,Induction Machine Scalar Control,buildable,drive.inverter control.gain control.rate_limiter,,5,ScalarControl
+Control,General Machine Control,Hysteresis Current Controller (Three-Phase),covered,library.hysteresis_control,,5,HysteresisControl
+Control,Induction Machine Control,Induction Machine Field-Oriented Control,covered,library.induction_control,,5,InductionControl
+Control,Induction Machine Control,Induction Machine Current Controller,covered,library.current_controller,,5,CurrentController
+Control,Induction Machine Control,Induction Machine Scalar Control,covered,library.scalar_control,,5,ScalarControl
 Control,Induction Machine Control,Induction Machine Direct Torque Control,missing,,,5,
 Control,Induction Machine Control,Induction Machine Direct Torque Control (Single-Phase),missing,,,5,
 Control,Induction Machine Control,Induction Machine Direct Torque Control with Space Vector Modulator,missing,,,5,
 Control,Induction Machine Control,Induction Machine Field-Oriented Control (Single-Phase),missing,,,5,
-Control,Mathematical Transforms,Clarke Transform,buildable,control.matrix_gain,,2,ClarkeTransform
-Control,Mathematical Transforms,Inverse Clarke Transform,buildable,control.matrix_gain,,2,ClarkeTransform
-Control,Mathematical Transforms,Park Transform,buildable,control.expression,,2,ParkTransform
-Control,Mathematical Transforms,Inverse Park Transform,buildable,control.expression,,2,ParkTransform
-Control,Mathematical Transforms,Clarke to Park Angle Transform,buildable,control.expression,,2,AxesRotation
-Control,Mathematical Transforms,Park to Clarke Angle Transform,buildable,control.expression,,2,AxesRotation
-Control,Mathematical Transforms,Coordinate Transform (Five-Phase),missing,,,2,MultiphaseTransform
-Control,Mathematical Transforms,"Decoupled Transform (Six-Phase, Dual-Star)",missing,,,2,MultiphaseTransform
-Control,Mathematical Transforms,"Decoupled Transform (Six-Phase, Symmetrical)",missing,,,2,MultiphaseTransform
-Control,Mathematical Transforms,Inverse Coordinate Transform (Five-Phase),missing,,,2,MultiphaseTransform
-Control,Mathematical Transforms,"Inverse Decoupled Transform (Six-Phase, Dual-Star)",missing,,,2,MultiphaseTransform
-Control,Mathematical Transforms,"Inverse Decoupled Transform (Six-Phase, Symmetrical)",missing,,,2,MultiphaseTransform
-Control,Mathematical Transforms,Inverse Symmetrical-Components Transform,missing,,,2,SymmetricalComponents
-Control,Mathematical Transforms,Symmetrical-Components Transform,missing,,,2,SymmetricalComponents
-Control,Measurements,Power Measurement (Three-Phase),partly,ac.grid ac.load,"values shown by sources, loads and machines",2,PowerMeasurement
-Control,Measurements,"Power Measurement (Three-Phase, Instantaneous)",buildable,control.expression,,2,InstantaneousPower
+Control,Mathematical Transforms,Clarke Transform,covered,library.clarke_transform,,2,ClarkeTransform
+Control,Mathematical Transforms,Inverse Clarke Transform,covered,library.clarke_transform,,2,ClarkeTransform
+Control,Mathematical Transforms,Park Transform,covered,library.park_transform,,2,ParkTransform
+Control,Mathematical Transforms,Inverse Park Transform,covered,library.park_transform,,2,ParkTransform
+Control,Mathematical Transforms,Clarke to Park Angle Transform,covered,library.axes_rotation,,2,AxesRotation
+Control,Mathematical Transforms,Park to Clarke Angle Transform,covered,library.axes_rotation,,2,AxesRotation
+Control,Mathematical Transforms,Coordinate Transform (Five-Phase),covered,library.multiphase_transform,,2,MultiphaseTransform
+Control,Mathematical Transforms,"Decoupled Transform (Six-Phase, Dual-Star)",covered,library.multiphase_transform,,2,MultiphaseTransform
+Control,Mathematical Transforms,"Decoupled Transform (Six-Phase, Symmetrical)",covered,library.multiphase_transform,,2,MultiphaseTransform
+Control,Mathematical Transforms,Inverse Coordinate Transform (Five-Phase),covered,library.multiphase_transform,,2,MultiphaseTransform
+Control,Mathematical Transforms,"Inverse Decoupled Transform (Six-Phase, Dual-Star)",covered,library.multiphase_transform,,2,MultiphaseTransform
+Control,Mathematical Transforms,"Inverse Decoupled Transform (Six-Phase, Symmetrical)",covered,library.multiphase_transform,,2,MultiphaseTransform
+Control,Mathematical Transforms,Inverse Symmetrical-Components Transform,covered,library.symmetrical_components,,2,SymmetricalComponents
+Control,Mathematical Transforms,Symmetrical-Components Transform,covered,library.symmetrical_components,,2,SymmetricalComponents
+Control,Measurements,Power Measurement (Three-Phase),covered,library.power_measurement,,2,PowerMeasurement
+Control,Measurements,"Power Measurement (Three-Phase, Instantaneous)",covered,library.instantaneous_power,,2,InstantaneousPower
 Control,Measurements,"Phasor Measurement Unit (PMU, Three-Phase)",missing,,,6,
-Control,Measurements,Power Measurement,missing,,,2,PowerMeasurement
-Control,Measurements,RMS Measurement,missing,,,2,RmsMeasurement
-Control,Measurements,Sequence Analyzer,missing,,,2,SequenceMeasurement
-Control,Measurements,Sinusoidal Measurement (PLL),missing,,,2,PhaseLockedLoop
-Control,Measurements,"Sinusoidal Measurement (PLL, Three-Phase)",missing,,,2,PhaseLockedLoop
-Control,Measurements,Total Harmonic Distortion,missing,,,2,DistortionMeasurement
+Control,Measurements,Power Measurement,covered,library.power_measurement,,2,PowerMeasurement
+Control,Measurements,RMS Measurement,covered,library.rms_measurement,,2,RmsMeasurement
+Control,Measurements,Sequence Analyzer,covered,library.sequence_measurement,,2,SequenceMeasurement
+Control,Measurements,Sinusoidal Measurement (PLL),covered,library.phase_locked_loop,,2,PhaseLockedLoop
+Control,Measurements,"Sinusoidal Measurement (PLL, Three-Phase)",covered,library.phase_locked_loop,,2,PhaseLockedLoop
+Control,Measurements,Total Harmonic Distortion,covered,library.distortion_measurement,,2,DistortionMeasurement
 Control,Observers,Luenberger Observer,covered,control.observer,,0,
-Control,Observers,Induction Machine Flux Observer,partly,drive.induction_foc,"inside it, not a block of its own",5,RotorFluxObserver
+Control,Observers,Induction Machine Flux Observer,covered,library.rotor_flux_observer,,5,RotorFluxObserver
 Control,Observers,Resolver-to-Digital Converter,missing,,,5,
 Control,Observers,Quadrature Shaft Decoder,missing,,,5,
-Control,PMSM Control,PMSM Field-Oriented Control,partly,drive.foc,"averaged voltage, no switching pulses",5,SynchronousControl
-Control,PMSM Control,PMSM Current Controller,partly,drive.foc,"inside it, not a block of its own",5,CurrentController
-Control,PMSM Control,PMSM Current Controller with Pre-Control,partly,drive.foc,"inside it, not a block of its own",5,CurrentController
-Control,PMSM Control,PMSM Current Reference Generator,partly,drive.foc,"inside it, not a block of its own",5,CurrentReference
-Control,PMSM Control,PMSM Field-Weakening Controller,partly,drive.foc,"inside it, not a block of its own",5,CurrentReference
-Control,PMSM Control,PMSM Torque Estimator,buildable,control.expression,,5,TorqueEstimator
-Control,Protection,d-q Voltage Limiter,partly,drive.inverter,"inside it, not a block of its own",5,VoltageLimiter
-Control,Pulse Width Modulation,PWM Generator,missing,,,2,PulseWidthModulator
-Control,Pulse Width Modulation,PWM Generator (Multilevel),missing,,,2,ModuleModulator
-Control,Pulse Width Modulation,"PWM Generator (Four-phase, Two-level)",missing,,,2,BridgeModulator
-Control,Pulse Width Modulation,"PWM Generator (Five-phase, Two-level)",missing,,,2,BridgeModulator
-Control,Pulse Width Modulation,"PWM Generator (Three-phase, Three-level)",missing,,,2,BridgeModulator
-Control,Pulse Width Modulation,"PWM Generator (Three-phase, Two-level)",missing,,,2,BridgeModulator
-Control,Pulse Width Modulation,PWM Generator (Vienna Rectifier),missing,,,2,BridgeModulator
-Control,Pulse Width Modulation,"PWM Gate Signal Generator (Three-phase, Three-level)",missing,,,2,BridgeModulator
-Control,Pulse Width Modulation,"PWM Gate Signal Generator (Three-phase, Two-level)",missing,,,2,BridgeModulator
-Control,Pulse Width Modulation,"PWM Gate Signal Generator (Four-phase, Two-level)",missing,,,2,BridgeModulator
-Control,Pulse Width Modulation,"PWM Gate Signal Generator (Five-phase, Two-level)",missing,,,2,BridgeModulator
-Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Three-phase, Three-level)",missing,,,2,ModulationWave
-Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Three-phase, Two-level)",missing,,,2,ModulationWave
-Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Four-phase, Two-level)",missing,,,2,ModulationWave
-Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Five-phase, Two-level)",missing,,,2,ModulationWave
-Control,Pulse Width Modulation,Thyristor 6-Pulse Generator,missing,,,2,ThyristorPulses
-Control,Pulse Width Modulation,Thyristor 12-Pulse Generator,missing,,,2,ThyristorPulses
+Control,PMSM Control,PMSM Field-Oriented Control,covered,library.synchronous_control,,5,SynchronousControl
+Control,PMSM Control,PMSM Current Controller,covered,library.current_controller,,5,CurrentController
+Control,PMSM Control,PMSM Current Controller with Pre-Control,covered,library.current_controller,,5,CurrentController
+Control,PMSM Control,PMSM Current Reference Generator,covered,library.current_reference,,5,CurrentReference
+Control,PMSM Control,PMSM Field-Weakening Controller,covered,library.current_reference,,5,CurrentReference
+Control,PMSM Control,PMSM Torque Estimator,covered,library.torque_estimator,,5,TorqueEstimator
+Control,Protection,d-q Voltage Limiter,covered,library.voltage_limiter,,5,VoltageLimiter
+Control,Pulse Width Modulation,PWM Generator,covered,library.pulse_width_modulator,,2,PulseWidthModulator
+Control,Pulse Width Modulation,PWM Generator (Multilevel),covered,library.module_modulator,,2,ModuleModulator
+Control,Pulse Width Modulation,"PWM Generator (Four-phase, Two-level)",covered,library.bridge_modulator,,2,BridgeModulator
+Control,Pulse Width Modulation,"PWM Generator (Five-phase, Two-level)",covered,library.bridge_modulator,,2,BridgeModulator
+Control,Pulse Width Modulation,"PWM Generator (Three-phase, Three-level)",covered,library.bridge_modulator,,2,BridgeModulator
+Control,Pulse Width Modulation,"PWM Generator (Three-phase, Two-level)",covered,library.bridge_modulator,,2,BridgeModulator
+Control,Pulse Width Modulation,PWM Generator (Vienna Rectifier),covered,library.bridge_modulator,,2,BridgeModulator
+Control,Pulse Width Modulation,"PWM Gate Signal Generator (Three-phase, Three-level)",covered,library.bridge_modulator,,2,BridgeModulator
+Control,Pulse Width Modulation,"PWM Gate Signal Generator (Three-phase, Two-level)",covered,library.bridge_modulator,,2,BridgeModulator
+Control,Pulse Width Modulation,"PWM Gate Signal Generator (Four-phase, Two-level)",covered,library.bridge_modulator,,2,BridgeModulator
+Control,Pulse Width Modulation,"PWM Gate Signal Generator (Five-phase, Two-level)",covered,library.bridge_modulator,,2,BridgeModulator
+Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Three-phase, Three-level)",covered,library.modulation_wave,,2,ModulationWave
+Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Three-phase, Two-level)",covered,library.modulation_wave,,2,ModulationWave
+Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Four-phase, Two-level)",covered,library.modulation_wave,,2,ModulationWave
+Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Five-phase, Two-level)",covered,library.modulation_wave,,2,ModulationWave
+Control,Pulse Width Modulation,Thyristor 6-Pulse Generator,covered,library.thyristor_pulses,,2,ThyristorPulses
+Control,Pulse Width Modulation,Thyristor 12-Pulse Generator,covered,library.thyristor_pulses,,2,ThyristorPulses
 Control,Renewables Control,Impedance Scan (Three-Phase),missing,,,6,
 Control,Renewables Control,Solar PV Controller (Three-Phase),missing,,,6,
-Control,SM Control,SM Governor with Droop,buildable,control.sum control.transfer_function shaft.torque,,6,SteamGovernor
-Control,SM Control,SM AC1C,missing,,,6,ACExciter
+Control,SM Control,SM Governor with Droop,covered,library.steam_governor,,6,SteamGovernor
+Control,SM Control,SM AC1C,covered,library.ac_exciter,,6,ACExciter
 Control,SM Control,SM AC2C,missing,,,6,
 Control,SM Control,SM AC3C,missing,,,6,
 Control,SM Control,SM AC4C,missing,,,6,
 Control,SM Control,SM AC5C,missing,,,6,
 Control,SM Control,SM AC6C,missing,,,6,
-Control,SM Control,SM AC7C,missing,,,6,ACExciterFieldCurrent
-Control,SM Control,SM AC8C,missing,,,6,ACExciterPID
+Control,SM Control,SM AC7C,covered,library.ac_exciter_field_current,,6,ACExciterFieldCurrent
+Control,SM Control,SM AC8C,covered,library.ac_exciter_pid,,6,ACExciterPID
 Control,SM Control,SM AC9C,missing,,,6,
 Control,SM Control,SM AC10C,missing,,,6,
 Control,SM Control,SM AC11C,missing,,,6,
-Control,SM Control,SM DC1C,missing,,,6,DCExciter
-Control,SM Control,SM DC2C,missing,,,6,DCExciter
-Control,SM Control,SM DC4C,missing,,,6,DCExciterPID
-Control,SM Control,SM ST1C,missing,,,6,StaticExciter
+Control,SM Control,SM DC1C,covered,library.dc_exciter,,6,DCExciter
+Control,SM Control,SM DC2C,covered,library.dc_exciter,,6,DCExciter
+Control,SM Control,SM DC4C,covered,library.dc_exciter_pid,,6,DCExciterPID
+Control,SM Control,SM ST1C,covered,library.static_exciter,,6,StaticExciter
 Control,SM Control,SM ST2C,missing,,,6,
 Control,SM Control,SM ST3C,missing,,,6,
-Control,SM Control,SM ST4C,missing,,,6,SourceControlledExciter
-Control,SM Control,SM ST5C,missing,,,6,StaticExciterPaths
-Control,SM Control,SM ST6C,missing,,,6,StaticExciterFeedforward
+Control,SM Control,SM ST4C,covered,library.source_controlled_exciter,,6,SourceControlledExciter
+Control,SM Control,SM ST5C,covered,library.static_exciter_paths,,6,StaticExciterPaths
+Control,SM Control,SM ST6C,covered,library.static_exciter_feedforward,,6,StaticExciterFeedforward
 Control,SM Control,SM ST7C,missing,,,6,
-Control,SM Control,SM ST8C,missing,,,6,StaticExciterFieldCurrent
+Control,SM Control,SM ST8C,covered,library.static_exciter_field_current,,6,StaticExciterFieldCurrent
 Control,SM Control,SM ST9C,missing,,,6,
 Control,SM Control,SM ST10C,missing,,,6,
-Control,SM Control,SM PSS1A,missing,,,6,SpeedStabiliser
-Control,SM Control,SM PSS2C,missing,,,6,DualStabiliser
+Control,SM Control,SM PSS1A,covered,library.speed_stabiliser,,6,SpeedStabiliser
+Control,SM Control,SM PSS2C,covered,library.dual_stabiliser,,6,DualStabiliser
 Control,SM Control,SM PSS7C,missing,,,6,
 Control,SM Control,SM Current Controller,missing,,,5,
 Control,SM Control,SM Current Reference Generator,missing,,,5,
@@ -431,6 +431,6 @@ Control,SRM Control,SRM Commutation Logic,missing,,,5,
 Control,SRM Control,SRM Current Controller,missing,,,5,
 Control,SRM Control,SRM Current Controller with PWM Generation,missing,,,5,
 Control,SRM Control,SRM Hysteresis Current Controller,missing,,,5,
-Control,Turbine-Governors Control,Controller LCFB1,missing,,,6,LoadController
-Control,Turbine-Governors Control,Governor Type 1,missing,,,6,SteamTurbineGovernor
-Control,Turbine-Governors Control,Governor Type 3,missing,,,6,HydroGovernor
+Control,Turbine-Governors Control,Controller LCFB1,covered,library.load_controller,,6,LoadController
+Control,Turbine-Governors Control,Governor Type 1,covered,library.steam_turbine_governor,,6,SteamTurbineGovernor
+Control,Turbine-Governors Control,Governor Type 3,covered,library.hydro_governor,,6,HydroGovernor

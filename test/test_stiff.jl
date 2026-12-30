@@ -19,3 +19,42 @@ using OpenDynamics, Test
     names = [q.name for q in keys(Base.loaded_modules)]
     @test "OrdinaryDiffEqRosenbrock" in names && !("MKL_jll" in names)
 end
+
+@testset "blocks of the electrical library with the implicit solver" begin
+    isdefined(Main, :LibraryRuns) || include("library.jl")
+    EB = LibraryRuns.EB
+    # an exciter that reaches its limits, and a converter whose switch is driven by pulses
+    parts, wires = LibraryRuns.plant(; exciter = (; lower = -3.0, upper = 3.0))
+    exciter = LibraryRuns.studio(parts, wires,
+        ["exciter.reference" => LibraryRuns.Wave(jump = 0.08, at = 0.5),
+            "governor.load_reference" => LibraryRuns.Wave()])
+    experiment!(exciter; tStop = 3.0, outputInterval = 0.05, reltol = 1e-9, abstol = 1e-11)
+    converter = LibraryRuns.studio(
+        ["pulses" => EB.PulseWidthModulator(; frequency = 20e3),
+            "converter" => EB.CircuitBlock(; outputs = ["load.voltage"],
+                circuit = """
+                circuit 1
+                supply = VoltageSource
+                valve = IdealSwitch
+                freewheel = IdealDiode
+                coil = Inductor inductance=0.0005
+                output = Capacitor capacitance=0.0001
+                load = Resistor resistance=4.0
+                join supply.p valve.a
+                join valve.b coil.a freewheel.cathode
+                join coil.b output.p load.p
+                ground supply.n freewheel.anode output.n load.n
+                """)],
+        ["pulses.gate" => "converter.valve_gate"],
+        ["pulses.duty" => LibraryRuns.Wave(bias = 0.5),
+            "converter.supply_voltage" => LibraryRuns.Wave(bias = 24.0)])
+    experiment!(converter; tStop = 2e-3, outputInterval = 1e-4,
+        reltol = 1e-9, abstol = 1e-11, limits = "none")
+    for (what, m, signal) in (("exciter at its limit", exciter, "exciter.field_voltage"),
+        ("converter with pulses", converter, "converter.load_voltage"))
+        a, b = simulate(m), simulate(m; solver = "rodas5p")
+        @test a.status === b.status === :success
+        record("LB11", "$what: Rodas5P against Tsit5",
+            maximum(abs, a[signal] .- b[signal]) / maximum(abs, a[signal]), 1e-6)
+    end
+end

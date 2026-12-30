@@ -1,0 +1,235 @@
+{
+  "blocks": {
+    "currents": {
+      "name": "Currents of the phases",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "gates": {
+      "name": "Gates",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "inner": {
+      "name": "Torque and current control",
+      "params": { "calculation_delay": true, "voltage_limit": 1.15 },
+      "type": "library.synchronous_control",
+      "version": 1
+    },
+    "legs": {
+      "name": "Inverter legs, ±200 V",
+      "params": {
+        "K": [
+          [200, -200, 0, 0, 0, 0],
+          [0, 0, 200, -200, 0, 0],
+          [0, 0, 0, 0, 200, -200]
+        ]
+      },
+      "type": "control.matrix_gain",
+      "version": 1
+    },
+    "load": {
+      "name": "Load",
+      "params": {
+        "final": 10,
+        "time": 0.08,
+        "unit": "N·m"
+      },
+      "type": "control.step",
+      "version": 1
+    },
+    "motor": {
+      "name": "Motor",
+      "type": "library.permanent_magnet_machine",
+      "version": 1
+    },
+    "outer": {
+      "name": "Speed controller",
+      "params": {
+        "integral_time": 0.2,
+        "proportional_gain": 1.5,
+        "torque_limit": 25
+      },
+      "type": "library.speed_controller",
+      "version": 1
+    },
+    "pulses": {
+      "name": "Space-vector modulator",
+      "params": { "common_mode": "space vector" },
+      "type": "library.bridge_modulator",
+      "version": 1
+    },
+    "rate": {
+      "name": "1 kHz to 10 kHz",
+      "params": { "Ts": 0.0001 },
+      "type": "control.rate_transition",
+      "version": 1
+    },
+    "shaft": {
+      "name": "Shaft",
+      "type": "library.shaft",
+      "version": 1
+    },
+    "speeds": {
+      "name": "Speed",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "supply": {
+      "name": "Supply voltage",
+      "params": { "unit": "V", "value": 400 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "wanted": {
+      "name": "Wanted speed",
+      "params": {
+        "final": 100,
+        "time": 0.005,
+        "unit": "rad/s"
+      },
+      "type": "control.step",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "from": 0.005,
+        "id": "speed",
+        "kind": "settling",
+        "limit": 0.055,
+        "signal": "shaft.speed",
+        "target": 100,
+        "to": 0.079,
+        "tolerance": 3
+      },
+      {
+        "from": 0.08,
+        "id": "under load",
+        "kind": "between",
+        "lower": 90,
+        "signal": "shaft.speed",
+        "upper": 103
+      },
+      {
+        "id": "current",
+        "kind": "magnitude",
+        "limit": 65,
+        "signal": "motor.current[1]"
+      },
+      { "id": "balance", "kind": "energy_balance" }
+    ]
+  },
+  "description": "Speed control of a permanent-magnet motor. The space-vector modulator gives 10,000 pulses per second to each leg of the inverter, so the currents show their real ripple.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.0001,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 0.12
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "pulsed-drive",
+  "layout": {
+    "currents": { "x": 1180, "y": 160 },
+    "gates": { "x": 820, "y": 160 },
+    "inner": { "x": 450, "y": 40 },
+    "legs": { "x": 820, "y": 50 },
+    "load": { "x": 1000, "y": 160 },
+    "motor": { "x": 960, "y": 40 },
+    "outer": { "x": 130, "y": 40 },
+    "pulses": { "x": 680, "y": 50 },
+    "rate": { "x": 310, "y": 40 },
+    "shaft": { "x": 1180, "y": 40 },
+    "speeds": { "x": 1420, "y": 40 },
+    "supply": { "x": 310, "y": 150 },
+    "wanted": { "x": 0, "y": 40 }
+  },
+  "name": "A drive with every pulse of its inverter",
+  "wires": {
+    "inner-reference--pulses-reference": {
+      "from": { "block": "inner", "port": "reference" },
+      "to": { "block": "pulses", "port": "reference" }
+    },
+    "legs-y--motor-voltage": {
+      "from": { "block": "legs", "port": "y" },
+      "to": { "block": "motor", "port": "voltage" }
+    },
+    "load-y--shaft-load": {
+      "from": { "block": "load", "port": "y" },
+      "to": { "block": "shaft", "port": "load" }
+    },
+    "motor-current--currents-u1": {
+      "from": { "block": "motor", "port": "current" },
+      "to": { "block": "currents", "port": "u1" }
+    },
+    "motor-current--inner-current": {
+      "from": { "block": "motor", "port": "current" },
+      "to": { "block": "inner", "port": "current" }
+    },
+    "motor-torque--shaft-torque": {
+      "from": { "block": "motor", "port": "torque" },
+      "to": { "block": "shaft", "port": "torque" }
+    },
+    "outer-torque_reference--rate-u": {
+      "from": { "block": "outer", "port": "torque_reference" },
+      "to": { "block": "rate", "port": "u" }
+    },
+    "pulses-gates--gates-u1": {
+      "from": { "block": "pulses", "port": "gates" },
+      "to": { "block": "gates", "port": "u1" }
+    },
+    "pulses-gates--legs-u": {
+      "from": { "block": "pulses", "port": "gates" },
+      "to": { "block": "legs", "port": "u" }
+    },
+    "rate-y--inner-torque_reference": {
+      "from": { "block": "rate", "port": "y" },
+      "to": { "block": "inner", "port": "torque_reference" }
+    },
+    "shaft-angle--inner-angle": {
+      "from": { "block": "shaft", "port": "angle" },
+      "to": { "block": "inner", "port": "angle" }
+    },
+    "shaft-angle--motor-angle": {
+      "from": { "block": "shaft", "port": "angle" },
+      "to": { "block": "motor", "port": "angle" }
+    },
+    "shaft-speed--inner-speed": {
+      "from": { "block": "shaft", "port": "speed" },
+      "to": { "block": "inner", "port": "speed" }
+    },
+    "shaft-speed--motor-speed": {
+      "from": { "block": "shaft", "port": "speed" },
+      "to": { "block": "motor", "port": "speed" }
+    },
+    "shaft-speed--outer-speed": {
+      "from": { "block": "shaft", "port": "speed" },
+      "to": { "block": "outer", "port": "speed" }
+    },
+    "shaft-speed--speeds-u2": {
+      "from": { "block": "shaft", "port": "speed" },
+      "to": { "block": "speeds", "port": "u2" }
+    },
+    "supply-y--inner-supply_voltage": {
+      "from": { "block": "supply", "port": "y" },
+      "to": { "block": "inner", "port": "supply_voltage" }
+    },
+    "wanted-y--outer-speed_reference": {
+      "from": { "block": "wanted", "port": "y" },
+      "to": { "block": "outer", "port": "speed_reference" }
+    },
+    "wanted-y--speeds-u1": {
+      "from": { "block": "wanted", "port": "y" },
+      "to": { "block": "speeds", "port": "u1" }
+    }
+  }
+}

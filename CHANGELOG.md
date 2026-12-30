@@ -4,7 +4,8 @@
 
 - The goal is now an open electrical library: a [roadmap](docs/design/002-roadmap.md) in eight stages, and a [comparison](docs/design/003-coverage.md) of 435 blocks
 - A [study](docs/studies/switching/README.md) of circuits with ideal switches and diodes, the basis of the first stage
-- [ElectricalBlocks](lib/ElectricalBlocks/README.md), a package of its own for this and other simulators: circuits with ideal switches, diodes and thyristors, put together by names, saved as text and used as one block. The program does not use it yet
+- [ElectricalBlocks](lib/ElectricalBlocks/README.md), a package of its own for this and other simulators: circuits with ideal switches, diodes and thyristors, put together by names, saved as text and used as one block
+- The signal blocks of that package are [in the program](docs/guide/electricalLibrary.md): on the canvas, in scripts and for agents, with their settings, exact edges and energy balance. Three examples show a drive with every pulse of its inverter, a phase-locked loop and a generator with exciter and stabiliser
 - The base for all electrical libraries: an [interface](docs/design/005-library-interface.md) that other simulators can use too, settings, shared conventions, a check for any block, and a [list of all blocks](lib/ElectricalBlocks/BLOCKS.md)
 - Signals and control: pulses for bridges with two and three levels, Vienna rectifiers, modules in series and thyristor bridges, with exact edges; transforms for three, five and six phases; mean and RMS values, harmonics, distortion, power and sequences over a period; phase-locked loops
 - Machines and drives: shaft with dry friction, induction, permanent-magnet, reluctance, hybrid and brushless machines; control of current, torque and speed, with the least current and a weaker field at high speed

@@ -9,6 +9,8 @@ Wires have the colour of what they carry: dark for signals, **blue** for three-p
 - **Signs:** a machine counts power into itself, so a generator shows negative power. Driven faster than its field, an induction machine generates.
 - **Motor control:** Inverter, machine and **Field-Oriented Controller** show currents and voltages. For minutes of driving, the **Electric Drive** block is one part with a loss formula and runs much faster. Choose the solver Rodas5P for models with a traction battery.
 
+The blocks under *Electrical library* describe the phases one by one, with every pulse of an inverter. They have a [chapter of their own](electricalLibrary.md).
+
 Start from an example under `machines` or `vehicle`. *Wind turbine with an induction generator*, *Electric car on the urban cycle* and *Full acceleration with a permanent-magnet motor* show most of it.
 
 ## Your own data

@@ -25,18 +25,20 @@ end
 
 "The block reference as text. A test compares it with the file."
 function blockreference()
-    blocks = filter(b -> b["origin"] == "OpenDynamics", OpenDynamics.catalog())
+    library, blocks = splitlibrary(filter(b -> b["origin"] == "OpenDynamics", OpenDynamics.catalog()))
     groups = unique(b["category"] for b in blocks)
     sort(groups) == sort(GROUPS) ||
         error("docs/make_blocks.jl lists other groups than the program: $(symdiff(groups, GROUPS))")
     io = IOBuffer()
     println(io,
-        "<!-- Written by docs/make_blocks.jl. Change the help of the block instead. -->\n# Block reference\n\nThe $(length(blocks)) built-in blocks with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.\n")
+        "<!-- Written by docs/make_blocks.jl. Change the help of the block instead. -->\n# Block reference\n\nThe $(length(blocks) + length(library)) built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the $(length(blocks)) others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.\n")
     println(io, "| Group | Blocks |\n|---|---|")
     for g in GROUPS
         println(io, "| [$g](#$(anchor(g))) | ",
             join((b["title"] for b in blocks if b["category"] == g), ", "), " |")
     end
+    println(io, "| [Electrical library](#electrical-library) | ",
+        join(unique(b["category"] for b in library), ", "), " |")
     for g in GROUPS
         println(io, "\n## $g")
         for b in sort(filter(b -> b["category"] == g, blocks); by = b -> b["title"])
@@ -66,7 +68,24 @@ function blockreference()
             end
         end
     end
+    println(io,
+        "\n## Electrical library\n\nBlocks of the package ElectricalBlocks, which other simulators can use too. Its own [list](../lib/ElectricalBlocks/BLOCKS.md) has their settings, their ports and the sources of their equations, all under the same names. Here, an output that is called like an input of its block has the ending `_out`.")
+    for g in unique(b["category"] for b in library)
+        println(io, "\n### $g\n\n| Block | Type | |\n|---|---|---|")
+        for b in library
+            b["category"] == g || continue
+            link = "[$(b["title"])](../lib/ElectricalBlocks/BLOCKS.md#$(anchor(replace(b["title"], r"[^A-Za-z0-9 -]" => ""))))"
+            println(io, "| ", link, " | `", b["type"], "` | ", cell(b["doc"]), " |")
+        end
+    end
     return String(take!(io))
+end
+"Blocks of the electrical library in the order of its package, and all others."
+function splitlibrary(blocks)
+    order = [OpenDynamics.librarytype(T) for T in OpenDynamics.EB.blocks()]
+    library = filter(b -> b["type"] in order, blocks)
+    return sort!(library; by = b -> findfirst(==(b["type"]), order)),
+    filter(b -> !(b["type"] in order), blocks)
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__

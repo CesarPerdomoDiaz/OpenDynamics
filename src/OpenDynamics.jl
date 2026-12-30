@@ -34,6 +34,7 @@ include("profiles.jl")
 include("interface.jl")
 include("flatten.jl")
 include("physical.jl")
+include("library.jl")
 include("compile.jl")
 include("simulate.jl")
 include("optional.jl")
@@ -67,8 +68,7 @@ include("precompile.jl")
 
 function __init__()
     noop = (a...) -> nothing
-    EMPTY_PROGRAM[] = Program(VecFun(noop), VecFun(noop), VecFun(noop),
-        VecFun(noop), VecFun(noop), ActFun(noop), 0.0)
+    EMPTY_PROGRAM[] = wrap(Dict{Symbol, Any}(k => noop for k in PARTS), time_ns())
 end
 
 end

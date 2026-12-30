@@ -10,6 +10,10 @@ mutable struct RunData
     kernels::Vector{Any}
     ubuf::Vector{Vector{Float64}}
     inj::Vector{Float64}
+    units::Vector{Any}             # blocks of the electrical library
+    stepped::Vector{Bool}          # kernels that have had their turn at this instant
+    refused::Any                   # why a library block refused to go on, or nothing
+    last::Float64                  # the latest time library blocks may see: just before a jump, the time before it
 end
 
 const VecFun = FunctionWrapper{
@@ -23,8 +27,15 @@ struct Program
     tick::VecFun      # due discrete blocks, committed together
     grd::VecFun       # zero-crossing functions
     act::ActFun       # event actions; 0 initialises modes
+    start::VecFun     # only for models with blocks of the electrical library, as are the next four: their first states
+    commit::VecFun    # next discrete states, after the events of the instant
+    con::VecFun       # which of their conditions hold
+    evt::VecFun       # their events
+    edg::VecFun       # the next change that one of them knows
     seconds::Float64
 end
+const PARTS = (:rhs, :sig, :src, :tick, :grd, :act)
+const LIBRARY_PARTS = (:start, :commit, :con, :evt, :edg)
 
 struct SignalInfo
     name::String
@@ -57,6 +68,10 @@ struct Compiled
     meters::Vector{Tuple{String, Meter}}
     stores::Vector{Tuple{String, String}}
     kernels::Vector{Int}
+    units::Vector{Int}             # instances that come from the electrical library
+    woff::Int                      # where the state vector keeps which of their conditions held, and how many there are
+    nwatch::Int
+    edges::Bool                    # does one of them know its next change?
     diags::Vector{Diagnostic}
     key::String
     cachehit::Bool
@@ -79,6 +94,7 @@ const TARGET = Ref{Module}(Generated)       # an extension compiles its warm-up 
 The rational number a user meant by a decimal time such as 0.1. Clock ticks are integer multiples of
 these, so ticks never drift and simultaneous ticks are recognised exactly.
 """
+exacttime(x::Rational{Int64}) = x
 function exacttime(x::Real)
     r = round(x * 1e9)
     if abs(r) < 9e17 && Float64(Int64(r) // 1_000_000_000) == x
@@ -309,9 +325,10 @@ function compile(m::Model; inject::Vector{String} = String[], cut::Bool = false,
     owner = Tuple{Int, Symbol, Int}[]
     nx = nz = np_ = ntab = nidx = 0
     pvec, tabs, idxv = Float64[], Vector{Float64}[], Int[]
-    kernels = Int[]
+    kernels, units = Int[], Int[]
     for (k, b) in enumerate(insts)
         b.idx = k
+        islibrary(b.def) && (push!(units, k); b.unit = length(units))
         for q in b.outs
             q.kind === :signal || continue
             b.sig[q.name] = length(owner)
@@ -392,6 +409,13 @@ function compile(m::Model; inject::Vector{String} = String[], cut::Bool = false,
         end
         b.nd > 0 && (z0[(b.doff + 1):(b.doff + b.nd)] .= b.def.d0(b))
     end
+    runits = [LibraryUnit(insts[k]) for k in units]
+    woff = length(z0)
+    for (k, w) in zip(units, runits)
+        insts[k].woff = length(z0)
+        append!(z0, zeros(length(w.on)))
+    end
+    nwatch = length(z0) - woff
 
     # ---- expressions
     ns = length(owner)
@@ -399,6 +423,7 @@ function compile(m::Model; inject::Vector{String} = String[], cut::Bool = false,
     tickexpr = Vector{Any}(undef, ns)      # value computed at a tick, nothing for continuous signals
     fill!(tickexpr, nothing)
     kernelof = Dict{Int, Int}()
+    provider = zeros(Int, ns)               # library block that has to be asked for the signal, by its instance
     for b in insts
         if b.def.kernel !== nothing
             push!(kernels, b.idx)
@@ -412,6 +437,18 @@ function compile(m::Model; inject::Vector{String} = String[], cut::Bool = false,
                     sigexpr[o + i] = :(z[$(b.hoff[q.name] + i)])
                     tickexpr[o + i] = :kernel
                     kernelof[o + i] = b.idx
+                end
+                continue
+            end
+            if b.unit > 0
+                i = findfirst(r -> r.name === q.name, b.outs)
+                for e in 1:n
+                    provider[o + e] = b.idx
+                    sigexpr[o + e] = :($(unitsym(b)).y[$i][$e])
+                    if b.clock > 0
+                        tickexpr[o + e] = :library
+                        sigexpr[o + e] = :(z[$(b.hoff[q.name] + e)])
+                    end
                 end
                 continue
             end
@@ -434,14 +471,22 @@ function compile(m::Model; inject::Vector{String} = String[], cut::Bool = false,
         unique!(r))
     kernelrefs(b) = Int[k for q in b.ins if haskey(b.src, q.name)
                         for k in b.src[q.name] if k > 0]
+    lib = LibraryCalls(units, runits, insts, woff)
+    # The signals that the present value of signal k needs.
+    function needs(k)
+        local r = refs(sigexpr[k])
+        local j = tickexpr[k] === nothing ? provider[k] : 0
+        return j == 0 ? r : union!(r, inputsof(lib, insts[j], false))
+    end
     adj = [tickexpr[k] === :kernel ? kernelrefs(insts[kernelof[k]]) :
-           refs(tickexpr[k] === nothing ? sigexpr[k] : tickexpr[k]) for k in 1:ns]
+           tickexpr[k] === :library ? inputsof(lib, insts[provider[k]], false) :
+           tickexpr[k] === nothing ? needs(k) : refs(tickexpr[k]) for k in 1:ns]
     injected = Dict{Int, Int}()
     for (j, name) in enumerate(inject)
         k = findfirst(k -> string(insts[owner[k][1]].path, ".", owner[k][2]) == name, 1:ns)
         k === nothing && fail("unknown-signal", "There is no signal \"$name\".")
         sigexpr[k] = cut ? :(R.inj[$j]) : :($(sigexpr[k]) + R.inj[$j])
-        cut && (tickexpr[k] = nothing; adj[k] = Int[])
+        cut && (tickexpr[k] = nothing; provider[k] = 0; adj[k] = Int[])
         injected[k] = j
     end
 
@@ -475,9 +520,11 @@ function compile(m::Model; inject::Vector{String} = String[], cut::Bool = false,
         if tickexpr[k] !== nothing
             push!(rates[k], b.clock)
         else
-            r = refs(sigexpr[k])
+            r = needs(k)
             foreach(j -> union!(rates[k], rates[j]), r)
-            cont[k] = direct(sigexpr[k]) || any(j -> cont[j], r)
+            # a library block without states, conditions or inputs has no way to change between boundaries by itself
+            cont[k] = direct(sigexpr[k]) || any(j -> cont[j], r) ||
+                      provider[k] > 0 && moves(b, runits[b.unit])
         end
     end
     for b in insts
@@ -507,15 +554,30 @@ function compile(m::Model; inject::Vector{String} = String[], cut::Bool = false,
             k = pop!(st)
             need[k] && continue
             need[k] = true
-            append!(st, refs(sigexpr[k]))
+            append!(st, needs(k))
         end
         return need
     end
-    calc(need) = Expr[:($(sigsym(k)) = $(sigexpr[k])) for k in topo if need[k]]
+    function calc(need)
+        local st, asked = Expr[], Set{Int}()
+        for k in topo
+            need[k] || continue
+            tickexpr[k] === nothing && ask!(st, asked, lib, insts, provider[k])      # a sampled signal is held
+            push!(st, :($(sigsym(k)) = $(sigexpr[k])))
+        end
+        return st
+    end
 
     # derivatives and energy meters
     dstm, bulk = Expr[], Expr[]
+    calls = Expr[]                     # calls to library blocks. They come first, because the meters read what they find
+    flowing = [b.idx for b in insts if b.unit > 0 && !isempty(b.def.meters(b))]
     for b in insts
+        if b.unit > 0
+            b.nx > 0 && append!(calls, unitcall(lib, b, :rates))
+            b.idx in flowing && append!(calls, unitcall(lib, b, :flows))
+            continue
+        end
         b.nx == 0 && continue
         if b.def.derivbulk !== nothing && (bk = b.def.derivbulk(b)) !== nothing
             append!(bulk, bk)
@@ -552,16 +614,21 @@ function compile(m::Model; inject::Vector{String} = String[], cut::Bool = false,
     sort!(guards; by = g -> g[2].priority, alg = MergeSort)
 
     fn(args, stms) = Expr(:function, Expr(:tuple, args...),
-        Expr(:block, :(p = R.p), :(z = R.z), stms..., :(return nothing)))
+        Expr(:block, :(p = R.p), :(z = R.z),
+            fetches(lib, stms)..., stms..., :(return nothing)))
     reffed(es) = (r = Int[]; foreach(e -> append!(r, refs(e)), es); unique!(r))
     source = Dict{Symbol, Expr}()
-    source[:rhs] = fn((:dx, :x, :R, :t), [calc(closure(reffed([dstm; bulk]))); dstm; bulk])
+    source[:rhs] = fn(
+        (:dx, :x, :R, :t), [calc(closure(reffed([calls; dstm; bulk]))); calls;
+                            dstm; bulk])
     source[:sig] = fn((:y, :x, :R, :t),
         [calc(trues(ns)); [:(y[$k] = $(sigsym(k))) for k in 1:ns];
+         [q for k in flowing for q in unitcall(lib, insts[k], :flows)];
          [:(y[$(ns + k)] = $e) for (k, e) in enumerate(storeex)]])
     source[:src] = fn((:y, :x, :R, :t), srcstm)
-    source[:tick] = fn((:y, :x, :R, :t),
-        tickstatements(insts, topo, owner, sigexpr, tickexpr, kernelof, refs, kernelrefs))
+    ticks, commits = tickstatements(
+        insts, topo, owner, sigexpr, tickexpr, provider, kernelof, refs, kernelrefs, needs, lib)
+    source[:tick] = fn((:y, :x, :R, :t), ticks)
     gex = [:(y[$k] = $(g[2].expr)) for (k, g) in enumerate(guards)]
     source[:grd] = fn((:y, :x, :R, :t), [calc(closure(reffed(gex))); gex])
     acts = Expr[]
@@ -577,7 +644,27 @@ function compile(m::Model; inject::Vector{String} = String[], cut::Bool = false,
     end
     source[:act] = fn((:k, :x, :R, :t), acts)
 
-    key = digest(join([string(source[k]) for k in (:rhs, :sig, :src, :tick, :grd, :act)], "\n"))
+    if !isempty(units)
+        some(f, more...) = [b for b in insts if b.unit > 0 && f(runits[b.unit], more...)]
+        asking(bs, what) = [calc(closure(reduce(
+                                vcat, (inputsof(lib, b, true)
+                                for b in bs); init = Int[])));
+                            [q for b in bs for q in unitcall(lib, b, what)]]
+        source[:commit] = fn((:y, :x, :R, :t), commits)
+        source[:start] = fn((:y, :x, :R, :t),
+            startstatements(
+                insts, topo, owner, sigexpr, tickexpr, provider, kernelof, kernelrefs, lib))
+        source[:con] = fn((:y, :x, :R, :t), asking(some(w -> !isempty(w.on)), :conditions))
+        source[:evt] = fn((:y, :x, :R, :t),
+            [q for b in some(w -> !isempty(w.on))
+             for q in unitcall(lib, b, :events; fill = false)])
+        source[:edg] = fn((:y, :x, :R, :t),
+            [:(y[1] = $Inf); asking(some(w -> knowsedges(w.block)), :edge)])
+    end
+
+    key = digest(join(
+        [string(source[k])
+         for k in (PARTS..., LIBRARY_PARTS...) if haskey(source, k)], "\n"))
     tgen = (time_ns() - tstart) / 1e9
     prog, hit = native ? program(key, source) : (get(PROGRAMS, key, nothing), true)
     prog === nothing && (prog = EMPTY_PROGRAM[])
@@ -629,7 +716,8 @@ function compile(m::Model; inject::Vector{String} = String[], cut::Bool = false,
     timing = Dict("assemble" => tgen, "native" => hit ? 0.0 : prog.seconds)
     return Compiled(
         m, flat, insts, signals, index, prog, source, pvec, x0, xnom, xnames, z0, idxv,
-        tabs, clocks, guards, meters, stores, kernels, diags, key, hit, timing, Ref(""))
+        tabs, clocks, guards, meters, stores, kernels, units, woff, nwatch,
+        any(w -> knowsedges(w.block), runits), diags, key, hit, timing, Ref(""))
 end
 """
 Let the output of a subsystem, and its input block seen from inside, name the signal they carry: `span1.T` is the
@@ -700,71 +788,194 @@ function toposort(adj)
     return out
 end
 
-# One pass over all signals: due blocks refresh their held outputs from the current snapshot, then all
-# next states are computed into locals and committed together.
-function tickstatements(insts, topo, owner, sigexpr, tickexpr, kernelof, refs, kernelrefs)
-    any(b -> b.clock > 0, insts) || return Expr[]
-    need = falses(length(topo))
-    st = Int[]
-    updates = Dict{Int, Vector{Any}}()
-    for b in insts
-        b.clock > 0 || continue
-        if b.nd > 0
-            updates[b.idx] = b.def.update(b)
-            length(updates[b.idx]) == b.nd ||
-                error("$(b.def.type): expected $(b.nd) state updates")
-            foreach(e -> append!(st, refs(e)), updates[b.idx])
+# ---------------------------------------------------------------- calls to library blocks
+
+"How generated code speaks to the blocks of the electrical library."
+struct LibraryCalls
+    fetch::Dict{Symbol, Expr}      # the statement that looks a block up, by the name it then has
+    direct::Dict{Int, Vector{Bool}}      # by instance: which inputs its outputs depend on at once
+    woff::Int
+end
+function LibraryCalls(units, runits, insts, woff)
+    return LibraryCalls(
+        Dict(unitsym(insts[k]) => :(R.units[$j]::$(typeof(w)))
+        for (j, (k, w)) in enumerate(zip(units, runits))),
+        Dict(k => EB.feedthrough(w.block) for (k, w) in zip(units, runits)), woff)
+end
+"The signals at the inputs of a library block: all, or only those its outputs depend on at once."
+function inputsof(lib::LibraryCalls, b::Inst, all::Bool)
+    direct = lib.direct[b.idx]
+    return unique!(Int[k for (i, q) in enumerate(b.ins) if all || direct[i]
+                       for k in b.src[q.name] if k > 0])
+end
+"Can its outputs change between two boundaries while its inputs stay?"
+moves(b::Inst, w) = b.nx > 0 || !isempty(w.on) || isempty(b.ins)
+function fills(lib::LibraryCalls, b::Inst, all::Bool)
+    direct = lib.direct[b.idx]
+    return Expr[:($(unitsym(b)).u[$i][$e] = $(u(b, q.name, e)))
+                for (i, q) in enumerate(b.ins)
+                if all || direct[i] for e in 1:b.inw[q.name]]
+end
+"A call to one of the functions in library.jl. All of the inputs are handed over before, unless `fill` is false."
+function unitcall(lib::LibraryCalls, b::Inst, what::Symbol; fill = true)
+    w, xo, zo, now = unitsym(b), b.xoff, b.doff, :(min(t, R.last))
+    call = what === :outputs ? :($(unitoutputs!)($w, x, z, $xo, $zo, $now)) :
+           what === :rates ? :($(unitrates!)($w, dx, x, z, $xo, $zo, $now)) :
+           what === :flows ? :($(unitflows!)($w, x, z, $xo, $zo, $now)) :
+           what === :start ? :($(unitstart!)($w, x, z, $xo, $zo, $now)) :
+           what === :next ? :($(unitnext!)($w, x, z, $xo, $zo, $now)) :
+           what === :commit ? :($(unitcommit!)($w, z, $zo)) :
+           what === :conditions ?
+           :($(unitconditions!)($w, y, x, z, $xo, $zo, $(b.woff - lib.woff), $now)) :
+           what === :events ?
+           :($(unitevents!)($w, y, $(b.unit), x, z, $xo, $zo, $(b.woff), $now)) :
+           :(y[1] = min(y[1], $(unitedge)($w, x, z, $xo, $zo, $now)))
+    return fill ? [fills(lib, b, what !== :outputs); call] : Expr[call]
+end
+"Ask the library block of instance `j` for its outputs, unless that has been done or there is none."
+function ask!(st, asked, lib, insts, j)
+    (j == 0 || j in asked) && return nothing
+    push!(asked, j)
+    append!(st, unitcall(lib, insts[j], :outputs))
+    return nothing
+end
+"Statements that look up the library blocks which `stms` use."
+function fetches(lib::LibraryCalls, stms)
+    isempty(lib.fetch) && return Expr[]
+    used = Symbol[]
+    foreach(e -> walk(a -> a isa Symbol && haskey(lib.fetch, a) && push!(used, a), e), stms)
+    return Expr[:($w = $(lib.fetch[w])) for w in unique!(used)]
+end
+
+# ---------------------------------------------------------------- sampled blocks
+
+"The statements with which a sampled signal gets its new value. `done` lists blocks that have had their turn."
+function refresh!(out, done, k, insts, owner, sigexpr, tickexpr, provider, kernelof, lib)
+    v = sigsym(k)
+    if tickexpr[k] === :library
+        b = insts[provider[k]]
+        if !(b.idx in done)
+            push!(done, b.idx)
+            held = [:(z[$(b.hoff[q.name] + e)] = $(unitsym(b)).y[$i][$e])
+                    for (i, q) in enumerate(b.outs) for e in 1:b.outw[q.name]]
+            push!(out, Expr(:if, :(R.due[$(b.clock)]),
+                Expr(:block, unitcall(lib, b, :outputs)..., held...)))
         end
+    elseif tickexpr[k] === :kernel
+        b = insts[kernelof[k]]
+        if !(b.idx in done)
+            push!(done, b.idx)
+            els = [q === 0 ? 0.0 : sigsym(q) for r in b.ins if haskey(b.src, r.name)
+                   for q in b.src[r.name]]
+            fillbuf = [:(ub[$i] = $e) for (i, e) in enumerate(els)]
+            h = minimum(values(b.hoff))
+            n = sum(values(b.outw))
+            once = isempty(lib.fetch) ? Expr[] : [:(R.stepped[$(b.kernel)] = true)]
+            push!(out,
+                Expr(:if,
+                    isempty(once) ? :(R.due[$(b.clock)]) :
+                    :(R.due[$(b.clock)] & !R.stepped[$(b.kernel)]),
+                    Expr(:block, :(ub = R.ubuf[$(b.kernel)]), fillbuf...,
+                        :($(kernelcall!)(R.kernels[$(b.kernel)], z, $h, $n, ub, t)), once...)))
+        end
+    else
+        b = insts[owner[k][1]]
+        push!(out, Expr(:if, :(R.due[$(b.clock)]), Expr(:block, :($(sigexpr[k]) = $(tickexpr[k])))))
     end
-    for k in topo
-        tickexpr[k] !== nothing && push!(st, k)
+    push!(out, :($v = $(sigexpr[k])))
+    return nothing
+end
+
+"""
+One pass over all signals: due blocks refresh their held outputs from the current snapshot, then all next states are
+computed into locals and committed together. With library blocks these are two functions. Between them the events of the
+instant take place, and the outputs are refreshed again if an event has changed what they depend on.
+"""
+function tickstatements(insts, topo, owner, sigexpr, tickexpr, provider,
+        kernelof, refs, kernelrefs, needs, lib)
+    any(b -> b.clock > 0, insts) || return Expr[], Expr[]
+    apart = !isempty(lib.fetch)
+    updates, wanted = Dict{Int, Vector{Any}}(), Int[]
+    for b in insts
+        (b.clock > 0 && b.nd > 0) || continue
+        if b.unit > 0
+            append!(wanted, inputsof(lib, b, true))
+            continue
+        end
+        updates[b.idx] = b.def.update(b)
+        length(updates[b.idx]) == b.nd ||
+            error("$(b.def.type): expected $(b.nd) state updates")
+        foreach(e -> append!(wanted, refs(e)), updates[b.idx])
     end
-    while !isempty(st)
-        k = pop!(st)
-        need[k] && continue
-        need[k] = true
-        append!(st,
-            tickexpr[k] === nothing ? refs(sigexpr[k]) :
-            tickexpr[k] === :kernel ? kernelrefs(insts[kernelof[k]]) : refs(tickexpr[k]))
-    end
-    out, done = Expr[], Set{Int}()
-    for k in topo
-        need[k] || continue
-        v = sigsym(k)
-        if tickexpr[k] === nothing
-            push!(out, :($v = $(sigexpr[k])))
-        elseif tickexpr[k] === :kernel
-            b = insts[kernelof[k]]
-            if !(b.idx in done)
-                push!(done, b.idx)
-                els = [q === 0 ? 0.0 : sigsym(q) for r in b.ins if haskey(b.src, r.name)
-                       for q in b.src[r.name]]
-                fillbuf = [:(ub[$i] = $e) for (i, e) in enumerate(els)]
-                h = minimum(values(b.hoff))
-                n = sum(values(b.outw))
-                push!(out,
-                    Expr(:if,
-                        :(R.due[$(b.clock)]),
-                        Expr(:block, :(ub = R.ubuf[$(b.kernel)]), fillbuf...,
-                            :($(kernelcall!)(R.kernels[$(b.kernel)], z, $h, $n, ub, t)))))
+    function pass(seeds, refreshing)
+        need, st = falses(length(topo)), copy(seeds)
+        while !isempty(st)
+            k = pop!(st)
+            need[k] && continue
+            need[k] = true
+            append!(st,
+                tickexpr[k] === nothing ? needs(k) :
+                !refreshing ? Int[] :
+                tickexpr[k] === :kernel ? kernelrefs(insts[kernelof[k]]) :
+                tickexpr[k] === :library ? inputsof(lib, insts[provider[k]], false) :
+                refs(tickexpr[k]))
+        end
+        out, done, asked = Expr[], Set{Int}(), Set{Int}()
+        for k in topo
+            need[k] || continue
+            if tickexpr[k] !== nothing && refreshing
+                refresh!(
+                    out, done, k, insts, owner, sigexpr, tickexpr, provider, kernelof, lib)
+            else
+                tickexpr[k] === nothing && ask!(out, asked, lib, insts, provider[k])
+                push!(out, :($(sigsym(k)) = $(sigexpr[k])))
             end
-            push!(out, :($v = $(sigexpr[k])))
-        else
-            b = insts[owner[k][1]]
-            push!(out, Expr(:if, :(R.due[$(b.clock)]), Expr(:block, :($(sigexpr[k]) = $(tickexpr[k])))))
-            push!(out, :($v = $(sigexpr[k])))
         end
+        return out
     end
-    commits = Expr[]
+    sampled = [k for k in topo if tickexpr[k] !== nothing]
+    next, commits = Expr[], Expr[]
     for b in insts
+        if b.unit > 0 && b.clock > 0 && b.nd > 0
+            push!(next, Expr(:if, :(R.due[$(b.clock)]), Expr(:block, unitcall(lib, b, :next)...)))
+            append!(commits,
+                [Expr(:if, :(R.due[$(b.clock)]), Expr(:block, unitcall(lib, b, :commit; fill = false)...))])
+        end
         haskey(updates, b.idx) || continue
         tmp = [Symbol("n", b.idx, "_", i) for i in 1:b.nd]
-        append!(out,
+        append!(next,
             [:($(tmp[i]) = R.due[$(b.clock)] ? $(e) : $(d(b, i)))
              for (i, e) in enumerate(updates[b.idx])])
         append!(commits, [:($(d(b, i)) = $(tmp[i])) for i in 1:b.nd])
     end
-    return [out; commits]
+    apart || return [pass([wanted; sampled], true); next; commits], Expr[]
+    return pass(sampled, true), [pass(wanted, false); next; commits]
+end
+
+"""
+The first values in the order in which signals depend on each other. A library block may set its states from its first
+inputs, also from those that a sampled block delivers at the same instant.
+"""
+function startstatements(
+        insts, topo, owner, sigexpr, tickexpr, provider, kernelof, kernelrefs, lib)
+    out, done, started = Expr[], Set{Int}(), Set{Int}()
+    function start!(b)
+        b.idx in started && return
+        push!(started, b.idx)
+        append!(out, fills(lib, b, false))
+        append!(out, unitcall(lib, b, :start; fill = false))
+        b.clock > 0 || append!(out, unitcall(lib, b, :outputs; fill = false))
+    end
+    for k in topo
+        provider[k] > 0 && start!(insts[provider[k]])
+        if tickexpr[k] === nothing
+            push!(out, :($(sigsym(k)) = $(sigexpr[k])))
+        else
+            refresh!(out, done, k, insts, owner, sigexpr, tickexpr, provider, kernelof, lib)
+        end
+    end
+    foreach(b -> b.unit > 0 && start!(b), insts)          # one without outputs
+    return out
 end
 
 """
@@ -799,7 +1010,9 @@ function program(key, source)
 end
 function wrap(f, t0)
     Program(VecFun(f[:rhs]), VecFun(f[:sig]), VecFun(f[:src]), VecFun(f[:tick]),
-        VecFun(f[:grd]), ActFun(f[:act]), (time_ns() - t0) / 1e9)
+        VecFun(f[:grd]), ActFun(f[:act]),
+        (VecFun(get(f, k, Returns(nothing))) for k in LIBRARY_PARTS)..., (time_ns() - t0) /
+                                                                         1e9)
 end
 
 # Only Base arithmetic is visible to generated code, and it is resolved here rather than by name so

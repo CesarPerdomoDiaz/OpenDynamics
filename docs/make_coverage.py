@@ -60,11 +60,14 @@ def stages():
     for k, name in STAGES.items():
         q = stage(k); c = sum(r["status"] == "covered" for r in q); done += len(q)
         body.append([k, f"[{name}](#stage-{k}-{name.lower().replace(',', '').replace(' ', '-')})", len(q), c, ready(q), NEEDS[k], f"{done} of {total}"])
-    return table(["Stage", "", "Blocks", "Covered", "In the package", "Needs stage", "Covered when finished"], ["--:", "---", "--:", "--:", "--:", "---", "--:"], body)
-def progress(): return table(["Stage", "", "What it brings", "Blocks", "In the package"], [":-:", "---", "---", "--:", "--:"], [[k, name, BRINGS[k], len(stage(k)), ready(stage(k))] for k, name in STAGES.items()])
+    return table(["Stage", "", "Blocks", "Covered", "Only in the package", "Needs stage", "Covered when finished"], ["--:", "---", "--:", "--:", "--:", "---", "--:"], body)
+def progress(): return table(["Stage", "", "What it brings", "Blocks", "In the program", "Only in the package"], [":-:", "---", "---", "--:", "--:", "--:"], [[k, name, BRINGS[k], len(stage(k)), sum(r["status"] == "covered" for r in stage(k)), ready(stage(k))] for k, name in STAGES.items()])
 def done(k):
     names = dict.fromkeys(b for r in stage(k) for b in r["library_block"].split())
-    return "**In the package so far:** " + (f"{ready(stage(k))} of {len(stage(k))}, with " + ", ".join(f"`{b}`" for b in names) + "." if names else "nothing yet.")
+    if not names: return "**Done so far:** nothing yet."
+    c, p = sum(r["status"] == "covered" for r in stage(k)), ready(stage(k))
+    where = f"{c} of {len(stage(k))} blocks work in the program" + (f", and {p} more are finished in the package" if p else "") if c else f"{p} of {len(stage(k))} blocks are finished in the package"
+    return f"**Done so far:** {where}. Types: " + ", ".join(f"`{b}`" for b in names) + "."
 def assignment():
     out = []
     for k, name in STAGES.items():

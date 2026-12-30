@@ -3,7 +3,7 @@
 The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Electrical R2026b, read on 30 December 2026, against the blocks of OpenDynamics Studio. The numbers and tables come from one list, [coverage.csv](coverage.csv).
 
 <!-- coverage:result -->
-**Of 435 blocks, 30 are covered, 69 partly, 66 can be put together from blocks we have, and 270 are missing.**
+**Of 435 blocks, 106 are covered, 60 partly, 54 can be put together from blocks we have, and 215 are missing.**
 <!-- /coverage:result -->
 
 ![Bars for each area, divided into covered, partly, buildable and missing](../images/coverage.svg)
@@ -12,18 +12,18 @@ The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Elec
 | Area | Blocks | Covered | Partly | Buildable | Missing |
 |---|--:|--:|--:|--:|--:|
 | Connectors and References | 14 | 2 | 1 | 0 | 11 |
-| Electromechanical | 59 | 6 | 15 | 2 | 36 |
+| Electromechanical | 59 | 7 | 16 | 2 | 34 |
 | Integrated Circuits | 21 | 0 | 9 | 4 | 8 |
 | Passive | 54 | 3 | 14 | 6 | 31 |
-| Semiconductors and Converters | 52 | 2 | 7 | 0 | 43 |
+| Semiconductors and Converters | 52 | 4 | 7 | 0 | 41 |
 | Sensors and Transducers | 24 | 2 | 3 | 2 | 17 |
 | Sources | 20 | 2 | 7 | 7 | 4 |
 | Switches and Breakers | 13 | 0 | 0 | 0 | 13 |
 | Utilities | 3 | 0 | 0 | 0 | 3 |
 | DQ0 Components | 4 | 2 | 1 | 0 | 1 |
 | Additional Components (SPICE) | 32 | 0 | 1 | 20 | 11 |
-| Control | 139 | 11 | 11 | 25 | 92 |
-| **Total** | **435** | **30** | **69** | **66** | **270** |
+| Control | 139 | 84 | 1 | 13 | 41 |
+| **Total** | **435** | **106** | **60** | **54** | **215** |
 <!-- /coverage:areas -->
 
 - **Covered:** one of our blocks does the same job in ordinary use. Options such as thermal terminals may be absent.
@@ -85,9 +85,9 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
 | Simplified Induction Motor | covered | `machine.induction` | ours is the more detailed one |  |
-| Induction Machine Squirrel Cage | partly | `machine.induction` | balanced, no saturation | 5 |
-| Induction Machine Wound Rotor | partly | `machine.wound_rotor` | balanced, no saturation | 5 |
-| Induction Machine Measurement | partly | `machine.induction` | the machine shows its own torque, slip, power and losses | 5 |
+| Induction Machine Squirrel Cage | partly | `machine.induction`, `library.induction_machine` | two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals | 5 |
+| Induction Machine Wound Rotor | partly | `machine.wound_rotor`, `library.induction_machine` | two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals | 5 |
+| Induction Machine Measurement | covered | `library.machine_measurement`, `library.slip_measurement` |  | 5 |
 | FEM-Parameterized Induction Machine (Squirrel Cage), FEM-Parameterized Induction Machine (Wound Rotor), Induction Machine (Single-Phase) | missing |  |  | 5 |
 
 **Brushed Motors**
@@ -116,8 +116,10 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| PMSM | partly | `machine.pmsm` | sinusoidal flux, balanced, no saturation | 5 |
-| BLDC, FEM-Parameterized PMSM, Hybrid Excitation PMSM | missing |  |  | 5 |
+| PMSM | partly | `machine.pmsm`, `library.permanent_magnet_machine` | two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals | 5 |
+| BLDC | partly | `library.brushless_machine` | voltages and currents are signals, not terminals | 5 |
+| FEM-Parameterized PMSM | missing |  |  | 5 |
+| Hybrid Excitation PMSM | partly | `library.hybrid_excitation_machine` | voltages and currents are signals, not terminals | 5 |
 | PMLSM | missing |  |  | 7 |
 | PMSM (Single-Phase), PMSM (Four-Phase), PMSM (Five-Phase), PMSM (Six-Phase, Symmetrical), PMSM (Dual-Star) | missing |  |  | 5 |
 
@@ -125,7 +127,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| Synchronous Reluctance Machine | partly | `machine.reluctance` | balanced, no saturation | 5 |
+| Synchronous Reluctance Machine | partly | `machine.reluctance`, `library.synchronous_reluctance_machine` | two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals | 5 |
 | Stepper Motor, Stepper Motor Driver, Switched Reluctance Machine, Switched Reluctance Machine (Multi-Phase), Unipolar Stepper Motor, Unipolar Stepper Motor Driver | missing |  |  | 5 |
 
 **Synchronous**
@@ -239,7 +241,10 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 |---|---|---|---|--:|
 | Current Limiter | missing |  |  | 3 |
 | Diode | missing |  |  | 1 |
-| Gate Driver, GTO, Half-Bridge Driver, Half-Bridge (Ideal, Switching) | missing |  |  | 3 |
+| Gate Driver | covered | `library.gate_driver` |  | 3 |
+| GTO | missing |  |  | 3 |
+| Half-Bridge Driver | covered | `library.gate_driver` |  | 3 |
+| Half-Bridge (Ideal, Switching) | missing |  |  | 3 |
 | Ideal Semiconductor Switch | missing |  |  | 1 |
 | IGBT (Ideal, Switching), MOSFET (Ideal, Switching) | missing |  |  | 3 |
 | N-Channel IGBT, N-Channel JFET, N-Channel LDMOS FET, N-Channel MOSFET, NMOS Capacitor, NPN Bipolar Transistor, Optocoupler, P-Channel JFET, P-Channel LDMOS FET, P-Channel MOSFET, PMOS Capacitor, PNP Bipolar Transistor | missing |  |  | 8 |
@@ -363,7 +368,8 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| BLDC Commutation Logic, BLDC Current Controller, BLDC Current Controller with PWM Generation | missing |  |  | 5 |
+| BLDC Commutation Logic | covered | `library.six_step_commutation` |  | 5 |
+| BLDC Current Controller, BLDC Current Controller with PWM Generation | missing |  |  | 5 |
 
 **Converter Control**
 
@@ -386,72 +392,88 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | RST Controller | buildable | `control.transfer_function`, `control.sum` |  | 2 |
 | Smith Predictor Controller | buildable | `control.pid`, `control.delay`, `control.transfer_function` |  | 2 |
 | Low-Pass Filter (Variable Time Constant, Discrete or Continuous), Variable-Frequency Second-Order Filter | buildable | `control.expression`, `control.integrator` |  | 2 |
-| Moving Average | buildable | `control.discrete_tf` |  | 2 |
+| Moving Average | covered | `library.moving_average` |  | 2 |
 | Change Detector, Counter, Set-Reset Flip-Flop | buildable | `control.logic`, `control.compare`, `control.unit_delay`, `control.sum` |  | 2 |
 | Programmable Signal Generator (Three-Phase), Sine Wave Generator (Three-Phase) | buildable | `control.sine`, `control.mux` |  | 2 |
 | Stair Generator | buildable | `control.profile` |  | 2 |
-| Model Reference Adaptive Controller, Sliding Mode Controller, Fourier Analysis, Integrator with Wrapped State (Discrete or Continuous), Monostable Flip-Flop, Moving Average (Variable Frequency), On-Off Delay, Serial-In Parallel-Out Shift Register | missing |  |  | 2 |
+| Model Reference Adaptive Controller, Sliding Mode Controller | missing |  |  | 2 |
+| Fourier Analysis | covered | `library.harmonic_measurement` |  | 2 |
+| Integrator with Wrapped State (Discrete or Continuous), Monostable Flip-Flop | missing |  |  | 2 |
+| Moving Average (Variable Frequency) | covered | `library.moving_average` |  | 2 |
+| On-Off Delay, Serial-In Parallel-Out Shift Register | missing |  |  | 2 |
 
 **General Machine Control**
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| Velocity Controller, DC Current Controller, DC Voltage Controller | buildable | `control.pid`, `control.discrete_pid` |  | 5 |
-| Hysteresis Current Controller (Three-Phase) | missing |  |  | 5 |
+| Velocity Controller | covered | `library.speed_controller` |  | 5 |
+| DC Current Controller, DC Voltage Controller | buildable | `control.pid`, `control.discrete_pid` |  | 5 |
+| Hysteresis Current Controller (Three-Phase) | covered | `library.hysteresis_control` |  | 5 |
 
 **Induction Machine Control**
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| Induction Machine Field-Oriented Control | partly | `drive.induction_foc` | averaged voltage, no switching pulses | 5 |
-| Induction Machine Current Controller | partly | `drive.induction_foc` | inside it, not a block of its own | 5 |
-| Induction Machine Scalar Control | buildable | `drive.inverter`, `control.gain`, `control.rate_limiter` |  | 5 |
+| Induction Machine Field-Oriented Control | covered | `library.induction_control` |  | 5 |
+| Induction Machine Current Controller | covered | `library.current_controller` |  | 5 |
+| Induction Machine Scalar Control | covered | `library.scalar_control` |  | 5 |
 | Induction Machine Direct Torque Control, Induction Machine Direct Torque Control (Single-Phase), Induction Machine Direct Torque Control with Space Vector Modulator, Induction Machine Field-Oriented Control (Single-Phase) | missing |  |  | 5 |
 
 **Mathematical Transforms**
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| Clarke Transform, Inverse Clarke Transform | buildable | `control.matrix_gain` |  | 2 |
-| Park Transform, Inverse Park Transform, Clarke to Park Angle Transform, Park to Clarke Angle Transform | buildable | `control.expression` |  | 2 |
-| Coordinate Transform (Five-Phase), Decoupled Transform (Six-Phase, Dual-Star), Decoupled Transform (Six-Phase, Symmetrical), Inverse Coordinate Transform (Five-Phase), Inverse Decoupled Transform (Six-Phase, Dual-Star), Inverse Decoupled Transform (Six-Phase, Symmetrical), Inverse Symmetrical-Components Transform, Symmetrical-Components Transform | missing |  |  | 2 |
+| Clarke Transform, Inverse Clarke Transform | covered | `library.clarke_transform` |  | 2 |
+| Park Transform, Inverse Park Transform | covered | `library.park_transform` |  | 2 |
+| Clarke to Park Angle Transform, Park to Clarke Angle Transform | covered | `library.axes_rotation` |  | 2 |
+| Coordinate Transform (Five-Phase), Decoupled Transform (Six-Phase, Dual-Star), Decoupled Transform (Six-Phase, Symmetrical), Inverse Coordinate Transform (Five-Phase), Inverse Decoupled Transform (Six-Phase, Dual-Star), Inverse Decoupled Transform (Six-Phase, Symmetrical) | covered | `library.multiphase_transform` |  | 2 |
+| Inverse Symmetrical-Components Transform, Symmetrical-Components Transform | covered | `library.symmetrical_components` |  | 2 |
 
 **Measurements**
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| Power Measurement (Three-Phase) | partly | `ac.grid`, `ac.load` | values shown by sources, loads and machines | 2 |
-| Power Measurement (Three-Phase, Instantaneous) | buildable | `control.expression` |  | 2 |
+| Power Measurement (Three-Phase) | covered | `library.power_measurement` |  | 2 |
+| Power Measurement (Three-Phase, Instantaneous) | covered | `library.instantaneous_power` |  | 2 |
 | Phasor Measurement Unit (PMU, Three-Phase) | missing |  |  | 6 |
-| Power Measurement, RMS Measurement, Sequence Analyzer, Sinusoidal Measurement (PLL), Sinusoidal Measurement (PLL, Three-Phase), Total Harmonic Distortion | missing |  |  | 2 |
+| Power Measurement | covered | `library.power_measurement` |  | 2 |
+| RMS Measurement | covered | `library.rms_measurement` |  | 2 |
+| Sequence Analyzer | covered | `library.sequence_measurement` |  | 2 |
+| Sinusoidal Measurement (PLL), Sinusoidal Measurement (PLL, Three-Phase) | covered | `library.phase_locked_loop` |  | 2 |
+| Total Harmonic Distortion | covered | `library.distortion_measurement` |  | 2 |
 
 **Observers**
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
 | Luenberger Observer | covered | `control.observer` |  |  |
-| Induction Machine Flux Observer | partly | `drive.induction_foc` | inside it, not a block of its own | 5 |
+| Induction Machine Flux Observer | covered | `library.rotor_flux_observer` |  | 5 |
 | Resolver-to-Digital Converter, Quadrature Shaft Decoder | missing |  |  | 5 |
 
 **PMSM Control**
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| PMSM Field-Oriented Control | partly | `drive.foc` | averaged voltage, no switching pulses | 5 |
-| PMSM Current Controller, PMSM Current Controller with Pre-Control, PMSM Current Reference Generator, PMSM Field-Weakening Controller | partly | `drive.foc` | inside it, not a block of its own | 5 |
-| PMSM Torque Estimator | buildable | `control.expression` |  | 5 |
+| PMSM Field-Oriented Control | covered | `library.synchronous_control` |  | 5 |
+| PMSM Current Controller, PMSM Current Controller with Pre-Control | covered | `library.current_controller` |  | 5 |
+| PMSM Current Reference Generator, PMSM Field-Weakening Controller | covered | `library.current_reference` |  | 5 |
+| PMSM Torque Estimator | covered | `library.torque_estimator` |  | 5 |
 
 **Protection**
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| d-q Voltage Limiter | partly | `drive.inverter` | inside it, not a block of its own | 5 |
+| d-q Voltage Limiter | covered | `library.voltage_limiter` |  | 5 |
 
 **Pulse Width Modulation**
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| PWM Generator, PWM Generator (Multilevel), PWM Generator (Four-phase, Two-level), PWM Generator (Five-phase, Two-level), PWM Generator (Three-phase, Three-level), PWM Generator (Three-phase, Two-level), PWM Generator (Vienna Rectifier), PWM Gate Signal Generator (Three-phase, Three-level), PWM Gate Signal Generator (Three-phase, Two-level), PWM Gate Signal Generator (Four-phase, Two-level), PWM Gate Signal Generator (Five-phase, Two-level), PWM Timing and Waveform Generator (Three-phase, Three-level), PWM Timing and Waveform Generator (Three-phase, Two-level), PWM Timing and Waveform Generator (Four-phase, Two-level), PWM Timing and Waveform Generator (Five-phase, Two-level), Thyristor 6-Pulse Generator, Thyristor 12-Pulse Generator | missing |  |  | 2 |
+| PWM Generator | covered | `library.pulse_width_modulator` |  | 2 |
+| PWM Generator (Multilevel) | covered | `library.module_modulator` |  | 2 |
+| PWM Generator (Four-phase, Two-level), PWM Generator (Five-phase, Two-level), PWM Generator (Three-phase, Three-level), PWM Generator (Three-phase, Two-level), PWM Generator (Vienna Rectifier), PWM Gate Signal Generator (Three-phase, Three-level), PWM Gate Signal Generator (Three-phase, Two-level), PWM Gate Signal Generator (Four-phase, Two-level), PWM Gate Signal Generator (Five-phase, Two-level) | covered | `library.bridge_modulator` |  | 2 |
+| PWM Timing and Waveform Generator (Three-phase, Three-level), PWM Timing and Waveform Generator (Three-phase, Two-level), PWM Timing and Waveform Generator (Four-phase, Two-level), PWM Timing and Waveform Generator (Five-phase, Two-level) | covered | `library.modulation_wave` |  | 2 |
+| Thyristor 6-Pulse Generator, Thyristor 12-Pulse Generator | covered | `library.thyristor_pulses` |  | 2 |
 
 **Renewables Control**
 
@@ -463,8 +485,25 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| SM Governor with Droop | buildable | `control.sum`, `control.transfer_function`, `shaft.torque` |  | 6 |
-| SM AC1C, SM AC2C, SM AC3C, SM AC4C, SM AC5C, SM AC6C, SM AC7C, SM AC8C, SM AC9C, SM AC10C, SM AC11C, SM DC1C, SM DC2C, SM DC4C, SM ST1C, SM ST2C, SM ST3C, SM ST4C, SM ST5C, SM ST6C, SM ST7C, SM ST8C, SM ST9C, SM ST10C, SM PSS1A, SM PSS2C, SM PSS7C | missing |  |  | 6 |
+| SM Governor with Droop | covered | `library.steam_governor` |  | 6 |
+| SM AC1C | covered | `library.ac_exciter` |  | 6 |
+| SM AC2C, SM AC3C, SM AC4C, SM AC5C, SM AC6C | missing |  |  | 6 |
+| SM AC7C | covered | `library.ac_exciter_field_current` |  | 6 |
+| SM AC8C | covered | `library.ac_exciter_pid` |  | 6 |
+| SM AC9C, SM AC10C, SM AC11C | missing |  |  | 6 |
+| SM DC1C, SM DC2C | covered | `library.dc_exciter` |  | 6 |
+| SM DC4C | covered | `library.dc_exciter_pid` |  | 6 |
+| SM ST1C | covered | `library.static_exciter` |  | 6 |
+| SM ST2C, SM ST3C | missing |  |  | 6 |
+| SM ST4C | covered | `library.source_controlled_exciter` |  | 6 |
+| SM ST5C | covered | `library.static_exciter_paths` |  | 6 |
+| SM ST6C | covered | `library.static_exciter_feedforward` |  | 6 |
+| SM ST7C | missing |  |  | 6 |
+| SM ST8C | covered | `library.static_exciter_field_current` |  | 6 |
+| SM ST9C, SM ST10C | missing |  |  | 6 |
+| SM PSS1A | covered | `library.speed_stabiliser` |  | 6 |
+| SM PSS2C | covered | `library.dual_stabiliser` |  | 6 |
+| SM PSS7C | missing |  |  | 6 |
 | SM Current Controller, SM Current Reference Generator, SM Field-Oriented Control | missing |  |  | 5 |
 
 **SRM Control**
@@ -477,7 +516,9 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| Controller LCFB1, Governor Type 1, Governor Type 3 | missing |  |  | 6 |
+| Controller LCFB1 | covered | `library.load_controller` |  | 6 |
+| Governor Type 1 | covered | `library.steam_turbine_governor` |  | 6 |
+| Governor Type 3 | covered | `library.hydro_governor` |  | 6 |
 <!-- /coverage:blocks -->
 
 ## Sources

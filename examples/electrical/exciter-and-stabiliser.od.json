@@ -1,0 +1,228 @@
+{
+  "blocks": {
+    "exciter": {
+      "name": "Exciter",
+      "params": {
+        "exciter_time": 0.3,
+        "feedback_gain": 0.02,
+        "feedback_time": 0.6,
+        "filter_time": 0.02,
+        "gain": 60,
+        "lower": -3,
+        "time": 0.03,
+        "upper": 3
+      },
+      "type": "library.dc_exciter",
+      "version": 1
+    },
+    "field": {
+      "name": "Field voltage",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "governor": {
+      "name": "Governor",
+      "type": "library.steam_governor",
+      "version": 1
+    },
+    "inputs": {
+      "name": "Inputs",
+      "params": { "n": 3 },
+      "type": "control.mux",
+      "version": 1
+    },
+    "machine": {
+      "name": "Generator on a stiff grid",
+      "params": {
+        "A": [
+          [0, 314.1592653589793, 0],
+          [-0.1142857142857143, -0.14285714285714285, -0.1285714285714286],
+          [-0.19999999999999998, 0, -0.4081632653061225]
+        ],
+        "B": [
+          [0, 0, 0],
+          [0, 0.14285714285714285, -0.1142857142857143],
+          [0.14285714285714285, 0, -0.2857142857142857]
+        ],
+        "C": [
+          [0, 1, 0],
+          [-0.1, 0, 0.4],
+          [1, 0, 0]
+        ],
+        "D": [
+          [0, 0, 0],
+          [0, 0, 1],
+          [0, 0, 0]
+        ]
+      },
+      "type": "control.state_space",
+      "version": 1
+    },
+    "one": {
+      "name": "One",
+      "type": "control.constant",
+      "version": 1
+    },
+    "outputs": {
+      "name": "Outputs",
+      "params": {
+        "sizes": [1, 1, 1]
+      },
+      "type": "control.demux",
+      "version": 1
+    },
+    "power": {
+      "name": "Load reference",
+      "params": { "final": 0.05, "time": 6 },
+      "type": "control.step",
+      "version": 1
+    },
+    "stabiliser": {
+      "name": "Stabiliser",
+      "params": {
+        "gain": 8,
+        "lag_1": 0.03,
+        "lag_2": 0.03,
+        "lead_1": 0.25,
+        "lead_2": 0.25,
+        "lower": -0.01,
+        "upper": 0.01
+      },
+      "type": "library.speed_stabiliser",
+      "version": 1
+    },
+    "swing": {
+      "name": "Speed deviation",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "terminal": {
+      "name": "Terminal voltage",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "voltage": {
+      "name": "Voltage reference",
+      "params": { "final": 0.08, "time": 1 },
+      "type": "control.step",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "id": "field",
+        "kind": "maximum",
+        "limit": 3.5,
+        "signal": "exciter.field_voltage"
+      },
+      {
+        "id": "swing",
+        "kind": "magnitude",
+        "limit": 0.01,
+        "signal": "outputs.y1"
+      },
+      {
+        "from": 13,
+        "id": "quiet",
+        "kind": "magnitude",
+        "limit": 0.0005,
+        "signal": "outputs.y1"
+      }
+    ]
+  },
+  "description": "A generator on a stiff grid, described for small swings, with exciter, stabiliser and governor. The voltage reference rises at 1 s and the load at 6 s. The exciter reaches its limit on the way. Without the stabiliser the swings last much longer: set its gain to 0.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.02,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 15
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "exciter-and-stabiliser",
+  "layout": {
+    "exciter": { "x": 150, "y": 40 },
+    "field": { "x": 400, "y": 30 },
+    "governor": { "x": 150, "y": 310 },
+    "inputs": { "x": 400, "y": 150 },
+    "machine": { "x": 490, "y": 160 },
+    "one": { "x": 270, "y": 430 },
+    "outputs": { "x": 630, "y": 150 },
+    "power": { "x": 0, "y": 320 },
+    "stabiliser": {
+      "flip": true,
+      "x": 170,
+      "y": 170
+    },
+    "swing": { "x": 740, "y": 60 },
+    "terminal": { "x": 740, "y": 160 },
+    "voltage": { "x": 0, "y": 60 }
+  },
+  "name": "A generator that stops swinging",
+  "wires": {
+    "exciter-field_voltage--field-u1": {
+      "from": { "block": "exciter", "port": "field_voltage" },
+      "to": { "block": "field", "port": "u1" }
+    },
+    "exciter-field_voltage--inputs-u1": {
+      "from": { "block": "exciter", "port": "field_voltage" },
+      "to": { "block": "inputs", "port": "u1" }
+    },
+    "governor-power--inputs-u2": {
+      "from": { "block": "governor", "port": "power" },
+      "to": { "block": "inputs", "port": "u2" }
+    },
+    "inputs-y--machine-u": {
+      "from": { "block": "inputs", "port": "y" },
+      "to": { "block": "machine", "port": "u" }
+    },
+    "machine-y--outputs-u": {
+      "from": { "block": "machine", "port": "y" },
+      "to": { "block": "outputs", "port": "u" }
+    },
+    "one-y--inputs-u3": {
+      "from": { "block": "one", "port": "y" },
+      "to": { "block": "inputs", "port": "u3" }
+    },
+    "outputs-y1--governor-speed": {
+      "from": { "block": "outputs", "port": "y1" },
+      "to": { "block": "governor", "port": "speed" }
+    },
+    "outputs-y1--stabiliser-in": {
+      "from": { "block": "outputs", "port": "y1" },
+      "to": { "block": "stabiliser", "port": "in" }
+    },
+    "outputs-y1--swing-u1": {
+      "from": { "block": "outputs", "port": "y1" },
+      "to": { "block": "swing", "port": "u1" }
+    },
+    "outputs-y2--exciter-terminal_voltage": {
+      "from": { "block": "outputs", "port": "y2" },
+      "to": { "block": "exciter", "port": "terminal_voltage" }
+    },
+    "outputs-y2--terminal-u1": {
+      "from": { "block": "outputs", "port": "y2" },
+      "to": { "block": "terminal", "port": "u1" }
+    },
+    "power-y--governor-load_reference": {
+      "from": { "block": "power", "port": "y" },
+      "to": { "block": "governor", "port": "load_reference" }
+    },
+    "stabiliser-signal--exciter-stabiliser": {
+      "from": { "block": "stabiliser", "port": "signal" },
+      "to": { "block": "exciter", "port": "stabiliser" }
+    },
+    "voltage-y--exciter-reference": {
+      "from": { "block": "voltage", "port": "y" },
+      "to": { "block": "exciter", "port": "reference" }
+    }
+  }
+}

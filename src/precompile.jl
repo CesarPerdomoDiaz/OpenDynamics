@@ -25,8 +25,46 @@ function warmupmodel(ts = 0.0)
     return m
 end
 
+"""
+Every block of the electrical library once, without a model around it: its texts, its ports and the calls that generated
+code makes. A diagram then compiles only its own connections.
+"""
+function warmlibrary()
+    for dd in values(REGISTRY)
+        islibrary(dd) || continue
+        b = Inst("b", dd.title, dd, defaultparams(dd))
+        dd.validate(b.prm)
+        dd.clock(b.prm)
+        b.nx, b.nd = dd.nx(b), dd.nd(b)
+        dd.maxstep(b), dd.meters(b), dd.stores(b)
+        w = LibraryUnit(b)
+        x, z, dx = [w.x0; 0.0], [w.z0; zeros(length(w.on)); 0.0], zeros(b.nx + 1)
+        knowsedges(w.block)
+        EB.feedthrough(w.block)
+        try
+            warmunit(w, x, z, dx, length(w.z0))
+        catch            # these inputs need not make sense for every block
+        end
+    end
+end
+function warmunit(w, x, z, dx, wo)
+    foreach(v -> fill!(v, 0.5), w.u)
+    unitstart!(w, x, z, 0, 0, 0.0)
+    unitoutputs!(w, x, z, 0, 0, 0.0)
+    unitrates!(w, dx, x, z, 0, 0, 0.0)
+    on = zeros(length(w.on))
+    unitconditions!(w, on, x, z, 0, 0, 0, 0.0)
+    unitevents!(w, [0.0], 1, x, z, 0, 0, wo, 0.0)
+    knowsedges(w.block) && unitedge(w, x, z, 0, 0, 0.0)
+    EB.sample_time(w.block) === nothing ||
+        (unitnext!(w, x, z, 0, 0, 0.0); unitcommit!(w, z, 0))
+    handlespower(w.block) && unitflows!(w, x, z, 0, 0, 0.0)
+    return nothing
+end
+
 @setup_workload begin
     @compile_workload begin
+        warmlibrary()
         for ts in (0.0, 0.1)
             m = parsemodel(canonical(todict(warmupmodel(ts))))
             simulate(m)
@@ -40,10 +78,10 @@ end
         catch e
             sprint(showerror, e)
         end
-        # a circuit, a microgrid with two stores, and a motor with a sampled controller
-        for f in ("control/rc-circuit", "labs/lab2-solution", "control/motor-speed")
+        # a circuit, a microgrid with two stores, a motor with a sampled controller, and one with pulses
+        for f in ("control/rc-circuit", "labs/lab2-solution", "control/motor-speed", "electrical/pulsed-drive")
             m = loadmodel(joinpath(@__DIR__, "..", "examples", f * ".od.json"))
-            m.experiment["tStop"] = 0.2
+            m.experiment["tStop"] = f == "electrical/pulsed-drive" ? 1e-3 : 0.2
             Worker.summary("w", 1, simulate(m))
             comparemodels(m, arrange!(deepcopy(m)))
             microgridreport(simulate(m))

@@ -1,0 +1,224 @@
+{
+  "blocks": {
+    "a": {
+      "name": "Phase a",
+      "params": {
+        "amplitude": 325,
+        "frequency": 311.01767270538954,
+        "phase": 0,
+        "unit": "V"
+      },
+      "type": "control.sine",
+      "version": 1
+    },
+    "abc": {
+      "name": "Three phases",
+      "params": { "n": 3 },
+      "type": "control.mux",
+      "version": 1
+    },
+    "b": {
+      "name": "Phase b",
+      "params": {
+        "amplitude": 325,
+        "frequency": 311.01767270538954,
+        "phase": -2.0943951023931953,
+        "unit": "V"
+      },
+      "type": "control.sine",
+      "version": 1
+    },
+    "c": {
+      "name": "Phase c",
+      "params": {
+        "amplitude": 325,
+        "frequency": 311.01767270538954,
+        "phase": -4.1887902047863905,
+        "unit": "V"
+      },
+      "type": "control.sine",
+      "version": 1
+    },
+    "dip": {
+      "name": "Dip of phase b",
+      "params": {
+        "final": 0.4,
+        "initial": 1,
+        "time": 0.2
+      },
+      "type": "control.step",
+      "version": 1
+    },
+    "dq": {
+      "name": "Voltages d, q and zero",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "frequency": {
+      "name": "Frequency",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "left": {
+      "name": "What is left",
+      "type": "control.product",
+      "version": 1
+    },
+    "park": {
+      "name": "Park transform",
+      "type": "library.park_transform",
+      "version": 1
+    },
+    "parts": {
+      "name": "Sequences",
+      "type": "library.sequence_measurement",
+      "version": 1
+    },
+    "pll": {
+      "name": "Phase-locked loop",
+      "type": "library.phase_locked_loop",
+      "version": 1
+    },
+    "rms": {
+      "name": "RMS values",
+      "params": { "channels": 3, "frequency_input": true },
+      "type": "library.rms_measurement",
+      "version": 1
+    },
+    "sequences": {
+      "name": "Amplitudes of the sequences",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "values": {
+      "name": "RMS value of each phase",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "from": 0.15,
+        "id": "locked",
+        "kind": "between",
+        "lower": 49.4,
+        "signal": "pll.frequency",
+        "to": 0.199,
+        "upper": 49.6
+      },
+      {
+        "from": 0.4,
+        "id": "still locked",
+        "kind": "between",
+        "lower": 49.2,
+        "signal": "pll.frequency",
+        "upper": 49.8
+      },
+      {
+        "id": "phase b",
+        "kind": "final",
+        "signal": "rms.rms[2]",
+        "target": 91.92388155425117,
+        "tolerance": 0.5
+      }
+    ]
+  },
+  "description": "A phase-locked loop finds angle, frequency and amplitude of three voltages at 49.5 Hz. At 0.2 s phase b loses 60 % of its voltage. The loop keeps the angle of the positive sequence, and the measurements show how unequal the phases are.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.0005,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 0.5
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "phase-locked-loop",
+  "layout": {
+    "a": { "x": 180, "y": 0 },
+    "abc": { "x": 320, "y": 90 },
+    "b": { "x": 0, "y": 90 },
+    "c": { "x": 180, "y": 190 },
+    "dip": { "x": 0, "y": 190 },
+    "dq": { "x": 860, "y": 80 },
+    "frequency": { "x": 860, "y": 0 },
+    "left": { "x": 130, "y": 100 },
+    "park": { "x": 620, "y": 80 },
+    "parts": { "x": 620, "y": 280 },
+    "pll": { "x": 400, "y": 0 },
+    "rms": { "x": 620, "y": 180 },
+    "sequences": { "x": 860, "y": 280 },
+    "values": { "x": 860, "y": 180 }
+  },
+  "name": "Following a weak grid",
+  "wires": {
+    "a-y--abc-u1": {
+      "from": { "block": "a", "port": "y" },
+      "to": { "block": "abc", "port": "u1" }
+    },
+    "abc-y--park-phases": {
+      "from": { "block": "abc", "port": "y" },
+      "to": { "block": "park", "port": "phases" }
+    },
+    "abc-y--parts-phases": {
+      "from": { "block": "abc", "port": "y" },
+      "to": { "block": "parts", "port": "phases" }
+    },
+    "abc-y--pll-voltage": {
+      "from": { "block": "abc", "port": "y" },
+      "to": { "block": "pll", "port": "voltage" }
+    },
+    "abc-y--rms-signal": {
+      "from": { "block": "abc", "port": "y" },
+      "to": { "block": "rms", "port": "signal" }
+    },
+    "b-y--left-u1": {
+      "from": { "block": "b", "port": "y" },
+      "to": { "block": "left", "port": "u1" }
+    },
+    "c-y--abc-u3": {
+      "from": { "block": "c", "port": "y" },
+      "to": { "block": "abc", "port": "u3" }
+    },
+    "dip-y--left-u2": {
+      "from": { "block": "dip", "port": "y" },
+      "to": { "block": "left", "port": "u2" }
+    },
+    "left-y--abc-u2": {
+      "from": { "block": "left", "port": "y" },
+      "to": { "block": "abc", "port": "u2" }
+    },
+    "park-vector--dq-u1": {
+      "from": { "block": "park", "port": "vector" },
+      "to": { "block": "dq", "port": "u1" }
+    },
+    "parts-amplitude--sequences-u1": {
+      "from": { "block": "parts", "port": "amplitude" },
+      "to": { "block": "sequences", "port": "u1" }
+    },
+    "pll-angle--park-angle": {
+      "from": { "block": "pll", "port": "angle" },
+      "to": { "block": "park", "port": "angle" }
+    },
+    "pll-frequency--frequency-u1": {
+      "from": { "block": "pll", "port": "frequency" },
+      "to": { "block": "frequency", "port": "u1" }
+    },
+    "pll-frequency--rms-frequency": {
+      "from": { "block": "pll", "port": "frequency" },
+      "to": { "block": "rms", "port": "frequency" }
+    },
+    "rms-rms--values-u1": {
+      "from": { "block": "rms", "port": "rms" },
+      "to": { "block": "values", "port": "u1" }
+    }
+  }
+}

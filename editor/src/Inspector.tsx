@@ -90,11 +90,48 @@ export const number =
     const v = Number(s.trim().replace('−', '-'))
     if (!s.trim() || !Number.isFinite(v)) return { bad: 'Enter a number.' }
     if (int && !Number.isInteger(v)) return { bad: 'Enter a whole number.' }
-    if (min != null && v < min) return { bad: `Must be at least ${min}.` }
+    if (min != null && v < min)
+      return { bad: min > 0 && min < 1e-300 ? 'Must be above 0.' : `Must be at least ${min}.` }
     if (max != null && v > max) return { bad: `Must be at most ${max}.` }
     return { ok: v }
   }
 const text = (s: string) => ({ ok: s })
+const names = (s: string) => ({
+  ok: s
+    .split(/[\s,;]+/)
+    .map((q) => q.trim())
+    .filter(Boolean),
+})
+
+/** A setting that is a text of several lines. */
+function LongText({
+  id,
+  def,
+  value,
+  onChange,
+}: {
+  id: string
+  def: ParamDef
+  value: string
+  onChange: (v: string) => void
+}) {
+  const [now, setNow] = useState(value)
+  useEffect(() => setNow(value), [value])
+  return (
+    <div className="field wide" title={def.doc}>
+      <label htmlFor={id}>{def.label}</label>
+      <textarea
+        id={id}
+        data-testid={id}
+        rows={Math.min(16, Math.max(4, now.split('\n').length))}
+        value={now}
+        spellCheck={false}
+        onChange={(e) => setNow(e.target.value)}
+        onBlur={() => now !== value && onChange(now)}
+      />
+    </div>
+  )
+}
 
 function Param({ path, def, value }: { path: string; def: ParamDef; value: Json }) {
   const set = (v: Json) => useStore.getState().setParam(path, def.name, v)
@@ -128,10 +165,13 @@ function Param({ path, def, value }: { path: string; def: ParamDef; value: Json 
     )
   if (def.kind === 'profile') return <ProfileParam path={path} def={def} value={value} />
   if (def.kind === 'json') return <JsonParam def={def} value={value} onChange={set} path={path} />
+  if (def.kind === 'string' && String(def.default).includes('\n'))
+    return <LongText id={id} def={def} value={String(raw)} onChange={set} />
   const parse =
     def.kind === 'vector'
       ? (s: string) => {
-          const v = parseVector(s)
+          // some lists may be empty, such as a curve that is not used; their default is
+          const v = !s.trim() && Array.isArray(def.default) && !def.default.length ? [] : parseVector(s)
           return v ? { ok: v } : { bad: 'Enter numbers separated by spaces.' }
         }
       : def.kind === 'matrix'
@@ -141,8 +181,15 @@ function Param({ path, def, value }: { path: string; def: ParamDef; value: Json 
           }
         : def.kind === 'string'
           ? text
-          : number(def.min, def.max, def.kind === 'int')
-  const shown = def.kind === 'matrix' ? matrixText(raw) : Array.isArray(raw) ? raw.join(' ') : String(raw)
+          : def.kind === 'names'
+            ? names
+            : number(def.min, def.max, def.kind === 'int')
+  const shown =
+    def.kind === 'matrix'
+      ? matrixText(raw)
+      : Array.isArray(raw)
+        ? raw.join(def.kind === 'names' ? ', ' : ' ')
+        : String(raw)
   return (
     <div title={def.doc}>
       <Field
@@ -152,7 +199,7 @@ function Param({ path, def, value }: { path: string; def: ParamDef; value: Json 
         parse={parse as never}
         onCommit={put}
         testId={id}
-        wide={def.kind === 'matrix' || def.kind === 'string'}
+        wide={['matrix', 'string', 'names'].includes(def.kind) || (Array.isArray(raw) && raw.length > 3)}
       />
       {(def.kind === 'real' || (def.kind === 'vector' && (!Array.isArray(raw) || raw.length === 1))) && (
         <Tuner
@@ -220,20 +267,18 @@ function ProfileParam({ path, def, value }: { path: string; def: ParamDef; value
   const [txt, setTxt] = useState(table)
   useEffect(() => setTxt(table), [table])
   const set = (p: Record<string, Json>) =>
-    useStore
-      .getState()
-      .setParam(path, def.name, {
-        ...(v.t
-          ? {
-              t: v.t,
-              v: v.v,
-              unit: v.unit ?? def.unit,
-              ...(v.interp ? { interp: v.interp } : {}),
-              ...(v.period ? { period: v.period } : {}),
-            }
-          : v),
-        ...p,
-      })
+    useStore.getState().setParam(path, def.name, {
+      ...(v.t
+        ? {
+            t: v.t,
+            v: v.v,
+            unit: v.unit ?? def.unit,
+            ...(v.interp ? { interp: v.interp } : {}),
+            ...(v.period ? { period: v.period } : {}),
+          }
+        : v),
+      ...p,
+    })
   const commit = () => {
     const rows = txt
       .trim()
@@ -776,7 +821,7 @@ export function Inspector() {
                 {[...(terminals[full]?.inputs ?? []), ...(terminals[full]?.outputs ?? [])].map((p) => (
                   <tr key={p.name}>
                     <td>{p.label || p.name}</td>
-                    <td>{kindName(p.kind)}</td>
+                    <td>{p.width > 1 ? `${p.width} values` : kindName(p.kind)}</td>
                     <td>{p.unit}</td>
                   </tr>
                 ))}

@@ -25,7 +25,22 @@ const order = [
   'Nonlinear',
   'Electrical',
   'Structure',
+  // the electrical library, whose blocks come from a package of its own
+  'Pulses',
+  'Transforms',
+  'Measurements',
+  'Switches',
+  'Circuits as blocks',
+  'Machines with signals',
+  'Shafts and loads',
+  'Machine measurements',
+  'Machine control',
+  'Exciters',
+  'Stabilisers',
+  'Governors',
+  'Control pieces',
 ]
+export const fromLibrary = (b: BlockType) => b.type.startsWith('library.')
 export function search(catalog: BlockType[], q: string): BlockType[] {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean)
   const score = (b: BlockType) => {
@@ -79,20 +94,20 @@ export function Palette() {
   const catalog = useStore((s) => s.catalog),
     state = useStore((s) => s.engine)
   const [q, setQ] = useState('')
-  const [closed, setClosed] = useState<Record<string, boolean>>({
-    Discrete: true,
-    Nonlinear: true,
-    Electrical: true,
-    Structure: true,
-  })
+  const [toggled, setToggled] = useState<Record<string, boolean>>({})
   const flow = useReactFlow()
   const groups = useMemo(() => {
     const m = new Map<string, BlockType[]>()
     for (const b of q ? search(catalog, q) : catalog)
       m.set(q ? 'Results' : b.category, [...(m.get(q ? 'Results' : b.category) ?? []), b])
-    const rank = (c: string) => order.indexOf(c) + 1 || 99
-    return [...m].sort((a, b) => rank(a[0]) - rank(b[0]))
+    // the library comes last and in one piece, also with groups that this list does not know yet
+    const rank = ([c, list]: [string, BlockType[]]) =>
+      (order.indexOf(c) + 1 || 99) + (list.every(fromLibrary) ? 100 : 0)
+    return [...m].sort((a, b) => rank(a) - rank(b))
   }, [catalog, q])
+  const library = (list: BlockType[]) => !q && list.every(fromLibrary)
+  const isClosed = (name: string, list: BlockType[]) =>
+    toggled[name] ?? (library(list) || ['Discrete', 'Nonlinear', 'Electrical', 'Structure'].includes(name))
   const place = (t: string) => {
     const r = document.querySelector('.canvas')!.getBoundingClientRect()
     const p = flow.screenToFlowPosition({ x: r.left + r.width / 2, y: r.top + r.height / 2 })
@@ -133,17 +148,20 @@ export function Palette() {
           <p className="quiet">{state === 'ready' ? 'Loading blocks…' : 'Starting the engine…'}</p>
         )}
         {catalog.length > 0 && !groups.length && <p className="quiet">No block matches “{q}”.</p>}
-        {groups.map(([name, list]) => (
+        {groups.map(([name, list], i) => (
           <section key={name}>
+            {library(list) && !(i > 0 && library(groups[i - 1][1])) && (
+              <h3 className="library">Electrical library</h3>
+            )}
             <button
               className="group"
-              aria-expanded={!closed[name]}
-              onClick={() => setClosed({ ...closed, [name]: !closed[name] })}
+              aria-expanded={!isClosed(name, list)}
+              onClick={() => setToggled({ ...toggled, [name]: !isClosed(name, list) })}
             >
               <span className="chev" />
               {name}
             </button>
-            {!closed[name] && (
+            {!isClosed(name, list) && (
               <div className="items">
                 {list.map((b) => (
                   <button

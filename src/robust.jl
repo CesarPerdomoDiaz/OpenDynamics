@@ -52,6 +52,22 @@ function mutants(m::Model)
                         prm[:initial])
             elseif b.type in ("control.state_feedback", "control.matrix_gain")
                 add(path, "sign of $(b.name) reversed", "K" => -prm[:K])
+            elseif islibrary(dd)
+                if has(:lower) && has(:upper) && prm[:upper] < 1e5 &&
+                   get(prm, :limit, "") != "none" &&
+                   get(prm, :limited, true)
+                    add(path, "limits of $(b.name) left out", "lower" => -1e12, "upper" =>
+                        1e12)
+                end
+                if has(:gain) && prm[:gain] != 0
+                    add(path, "$(b.name) with ten times the gain", "gain" => 10prm[:gain])
+                    add(path, "$(b.name) with a tenth of the gain", "gain" =>
+                        prm[:gain] / 10)
+                end
+                has(:sampling_frequency) &&
+                    add(path, "$(b.name) sampled five times slower",
+                        "sampling_frequency" =>
+                            prm[:sampling_frequency] / 5)
             end
             has(:Ts) && add(path, "$(b.name) sampled five times slower", "Ts" => 5prm[:Ts])
             has(:etad) && has(:etac) && min(prm[:etad], prm[:etac]) < 1 &&
@@ -65,7 +81,10 @@ function mutants(m::Model)
                 haskey(b.params, String(q.name)) && prm[q.name] != 0 || continue
                 for (f, w) in ((1e3, "1000 times too large"), (
                     1e-3, "1000 times too small"))
-                    f < 1 && q.name in (:Ts, :Tf, :tau) && continue        # only makes the run longer, hardly changes it
+                    f < 1 &&
+                        (q.name in (:Ts, :Tf, :tau) || islibrary(dd) && q.unit == "s") &&
+                        continue        # only makes the run longer, hardly changes it
+                    f > 1 && islibrary(dd) && q.unit == "Hz" && continue        # so do a thousand times as many pulses
                     v = prm[q.name] * f
                     q.min <= v <= q.max &&
                         add(path, "$(b.name): $(plainlabel(q.label)) $w (a unit slip)", String(q.name) =>

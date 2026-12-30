@@ -2,7 +2,7 @@
 
 julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "18297277f76ac6e9078aa9b6db68a00511b90a6d"
+project_hash = "b924f494c76572f763a511c6f944aa7da390eb12"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -325,6 +325,12 @@ registries = "General"
 uuid = "ffbed154-4ef7-542d-bbb7-c09d3a79fcae"
 version = "0.10.2"
 
+[[deps.ElectricalBlocks]]
+deps = ["LinearAlgebra"]
+path = "lib/ElectricalBlocks"
+uuid = "35bdc1e1-2452-4ba0-8c73-77ad4a861772"
+version = "0.1.0"
+
 [[deps.EnumX]]
 git-tree-sha1 = "c49898e8438c828577f04b92fc9368c388ac783c"
 registries = "General"
@@ -635,7 +641,7 @@ uuid = "4536629a-c528-5b80-bd46-f80d51c5b363"
 version = "0.3.30+1"
 
 [[deps.OpenDynamics]]
-deps = ["ADTypes", "Base64", "Dates", "DiffEqBase", "FunctionWrappers", "JSON", "LinearAlgebra", "OrdinaryDiffEqLowOrderRK", "OrdinaryDiffEqTsit5", "PrecompileTools", "Random", "SHA", "SciMLBase", "SciMLLogging", "Sockets"]
+deps = ["ADTypes", "Base64", "Dates", "DiffEqBase", "ElectricalBlocks", "FunctionWrappers", "JSON", "LinearAlgebra", "OrdinaryDiffEqLowOrderRK", "OrdinaryDiffEqTsit5", "PrecompileTools", "Random", "SHA", "SciMLBase", "SciMLLogging", "Sockets"]
 path = "."
 uuid = "6f1d2c0a-5b7e-4b57-9a53-0d1f0c5e7a11"
 version = "0.2.0"

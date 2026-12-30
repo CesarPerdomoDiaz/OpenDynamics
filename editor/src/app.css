@@ -154,10 +154,9 @@ p {
 .app {
   height: 100%;
   display: grid;
-  grid-template: 'top top top' 36px 'rib rib rib' 66px 'pal work ins' minmax(
-      0,
-      1fr
-    ) 'dock dock dock' auto 'stat stat stat' 23px / 236px minmax(0, 1fr) 288px;
+  grid-template:
+    'top top top' 36px 'rib rib rib' 66px 'pal work ins' minmax(0, 1fr)
+    'dock dock dock' auto 'stat stat stat' 23px / 236px minmax(0, 1fr) 288px;
   background: var(--bg);
 }
 .topbar {
@@ -358,6 +357,14 @@ kbd {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+.palette-list .library {
+  margin: 14px 4px 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
 }
 .chev {
   width: 6px;
@@ -882,6 +889,9 @@ kbd {
 .junction {
   fill: var(--wire);
 }
+.wire.several .wire-line {
+  stroke-width: 2.5;
+}
 .wire.power .wire-line {
   stroke: var(--power);
   stroke-width: 4;
@@ -909,6 +919,9 @@ kbd {
 }
 .wire:hover .wire-line {
   stroke-width: 2.5;
+}
+.wire.several:hover .wire-line {
+  stroke-width: 3.5;
 }
 .wire:is(.ac, .shaft):hover .wire-line {
   stroke-width: 3.5;
@@ -1075,6 +1088,12 @@ summary {
 }
 .inspector .equations > div {
   padding: 2px 0;
+}
+.field.wide > textarea {
+  width: 100%;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  resize: vertical;
 }
 .profile textarea {
   width: 100%;
