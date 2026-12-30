@@ -21,12 +21,12 @@ struct DCConverter <: TerminalBlock
     snubber_resistance::Float64
     function DCConverter(kind, given...)
         b = new(kind, given...)
-        checkvalve(DCConverter, b.valve, b.forward_voltage)
+        check_valve(DCConverter, b.valve, b.forward_voltage)
         return b
     end
 end
 function settings(::Type{<:DCConverter})
-    [Setting("kind", :choice, "buck"; options = ["buck", "boost", "buck_boost"],
+    [Setting("kind", :choice, "buck"; options = ["buck", "boost", "buck-boost"],
          help = "Buck: lowers the voltage. Boost: raises it. Buck-boost: both, and the output is negative");
      Setting("second", :choice, "diode"; options = ["diode", "valve"],
          help = "What carries the current of the coil while the first valve is off. A diode: power flows from in to out. A valve: power flows in both directions");

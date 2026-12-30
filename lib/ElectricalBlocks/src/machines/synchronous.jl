@@ -153,7 +153,7 @@ function about(::Type{<:HybridExcitationMachine})
     About("Machine with magnets and field winding"; group = "Machines",
         help = "A synchronous machine whose field winding strengthens or weakens the flux of its magnets. All quantities of the field winding are its own, not referred to the stator. Saturation and iron loss are left out.",
         source = "$KRAUSE, chapter on synchronous machines, with a field winding and a constant flux of the magnets added in d",
-        symbol = "hybridexcitation")
+        symbol = "hybrid_excitation")
 end
 
 inports(::Synchronous) = [TERMINAL_VOLTAGE, SHAFT_ANGLE, SHAFT_SPEED]

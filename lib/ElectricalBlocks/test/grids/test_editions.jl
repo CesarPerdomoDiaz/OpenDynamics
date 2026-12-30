@@ -146,7 +146,7 @@ end
     for (limiter, q, level) in (("underexcitation", times.under_times, 0.025),
         ("overexcitation", times.over_times, 0.015))
         b = StaticExciterPaths(; times..., gain = 100.0, time = 0.01, (Symbol(limiter) => "gate",)...)
-        r = play(["b" => b], [], 2.0; inputs = [still; "b.$limiter" => t -> level],
+        r = simulate(["b" => b], [], 2.0; inputs = [still; "b.$limiter" => t -> level],
             reltol = 1e-11, abstol = 1e-13)
         keep = 2:7:length(r.t)
         wanted = answers(Exact(path(q), chain(100.0), [[(3, 1.0)]], 1), [0.0],
@@ -242,7 +242,7 @@ end
         demagnetisation = kd, commutation = 0.0, STRAIGHT..., feedback_gain = 0.0,
         lower = -20.0, upper = 20.0, highest_drive = 6.0, highest_field_current = 5.0)
     load(t) = t < 1.5 ? 2.0 : 1.0
-    r = play(["b" => b], [], 3.0;
+    r = simulate(["b" => b], [], 3.0;
         inputs = ["b.terminal_voltage" => t -> 1.0, "b.stabiliser" => t -> 0.0,
             "b.reference" => t -> t < 2 ? 0.1 : 0.0, "b.field_current" => load], stops = [
             1.5, 2.0])
@@ -264,7 +264,7 @@ end
     # The limiter of the field current: above 1.5 it takes 4 times the excess from the voltage.
     b = StaticExciter(; gain = 100.0, time = 0.1, current_limit = 1.5, current_gain = 4.0,
         start_field_current = 1.0, commutation = 0.0)
-    r = play(["b" => b], [], 3.0;
+    r = simulate(["b" => b], [], 3.0;
         inputs = ["b.terminal_voltage" => t -> 1.0, "b.stabiliser" => t -> 0.0,
             "b.reference" => t -> 0.0, "b.field_current" => t -> 1.0 + t / 4])
     record("GR23", "limiter of the field current, static exciter",
@@ -272,7 +272,7 @@ end
     # and the one at a gate: it leaves 10 (3 - I)
     b = StaticExciterFeedforward(; time = 0.0, feedback_time = 0.0, inner_feedback = 0.0,
         source = "independent", commutation = 0.0, current_limit = 3.0, current_gain = 10.0)
-    r = play(["b" => b], [], 3.0;
+    r = simulate(["b" => b], [], 3.0;
         inputs = ["b.terminal_voltage" => t -> 1.0, "b.stabiliser" => t -> 0.0,
             "b.reference" => t -> 0.0, "b.field_current" => t -> 2.0 + t / 2])
     # the voltage regulator gives 1, limited to the same value, and passes with a gain of 2,
@@ -312,7 +312,7 @@ end
     function ended(f, x, b)
         x = march((x, t) -> f(x, 0.0), x, 0.5, 4000)
         x = march(f, x, 2.0, 12000; from = 0.5)
-        r = play(["b" => b], [], 2.0; inputs = given(b), stops = [0.5])
+        r = simulate(["b" => b], [], 2.0; inputs = given(b), stops = [0.5])
         return x, last(r, "b.field_voltage")
     end
     root(e) = max(0.0, sqrt(0.1) + (sqrt(0.5) - sqrt(0.1)) * (e - 2.0) / 2.0)
@@ -401,7 +401,7 @@ end
     # rises steadily and the speed stays, the signal dies away, although nothing washes it out.
     b = DualStabiliser(; open_..., washouts_1 = [0.0, 0.0], washouts_2 = [0.0, 0.0],
         transducer_2 = 2.0)
-    r = play(
+    r = simulate(
         ["b" => b], [], 40.0; inputs = ["b.first" => t -> 0.0, "b.second" => t -> 0.1t],
         reltol = 1e-11)
     @test maximum(abs, r["b.signal"]) > 1e-3
@@ -411,7 +411,7 @@ end
     b = DualStabiliser(;
         open_..., switched = true, washouts_1 = [1.0, 0.0], ramp_stages = 0,
         gain = 1.0, gain_3 = 0.0, gain_2 = 0.0, leads = zeros(4), lags = zeros(4))
-    r = play(["b" => b], [], 6.0;
+    r = simulate(["b" => b], [], 6.0;
         inputs = ["b.first" => t -> t, "b.second" => t -> 0.0,
             "b.power" => t -> 0.1 + 0.1abs(t - 3)])
     # the washout makes 1 - exp(-t) of the ramp
@@ -434,7 +434,7 @@ end
     # to its limit of 0.05, at t = 2.5. At t = 4 the set value falls by 0.05 below the power; with
     # a dead band of 0.01 the reference falls by 0.008 per second.
     b = LoadController(integral_gain = 0.2, limit = 0.05, deadband = 0.01)
-    r = play(["b" => b], [], 6.0;
+    r = simulate(["b" => b], [], 6.0;
         inputs = ["b.power" => t -> 0.8, "b.speed" => t -> 0.0,
             "b.load_setting" => t -> t < 4 ? 0.3 : -0.05], stops = [4.0])
     record("GR26", "load controller at its limits",
@@ -446,7 +446,7 @@ end
         "load" => LoadController(transducer_time = 0.5, integral_gain = 0.1,
             frequency_bias = 20.0, highest_error = 1.0),
         "governor" => SteamGovernor(droop = 0.05, lead_time = 0.0, lag_time = 0.5)]
-    r = play(parts,
+    r = simulate(parts,
         ["load.load_reference" => "governor.load_reference",
             "governor.power" => "load.power"],
         4.0;

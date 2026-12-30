@@ -97,7 +97,7 @@ const MORIMOTO = "S. Morimoto, Y. Takeda, T. Hirasa, K. Taniguchi, Expansion of 
 The currents d and q that give a wanted torque with the least current, within the limits of
 current and voltage.
 """
-struct CurrentReference <: Controller
+struct CurrentReference <: SampledBlock
     resistance::Float64
     inductance_d::Float64
     inductance_q::Float64
@@ -123,7 +123,7 @@ end
 function about(::Type{<:CurrentReference})
     About("Current references"; group = "Control",
         help = "Currents d and q for a wanted torque: most torque per ampere at low speed, a weaker field where the voltage runs out, and most torque per volt beyond. It relies on the data of the machine and does not correct them.",
-        source = "$MORIMOTO. The points are calculated exactly at each sample", symbol = "currentreference")
+        source = "$MORIMOTO. The points are calculated exactly at each sample", symbol = "current_reference")
 end
 inports(::CurrentReference) = [WANTED_TORQUE, SHAFT_SPEED, SUPPLY]
 function outports(::CurrentReference)
@@ -153,7 +153,7 @@ settings(::Type{<:TorqueEstimator}) = [MACHINE_DQ[2:4]; pole_pairs(4)]
 function about(::Type{<:TorqueEstimator})
     About("Torque estimator"; group = "Control",
         help = "The torque of a permanent-magnet or reluctance machine from its measured currents.",
-        source = "$KRAUSE, chapter on permanent-magnet AC machines", symbol = "torqueestimator")
+        source = "$KRAUSE, chapter on permanent-magnet AC machines", symbol = "torque_estimator")
 end
 inports(::TorqueEstimator) = [TERMINAL_CURRENT, SHAFT_ANGLE]
 outports(::TorqueEstimator) = [Port("torque"; unit = "N*m", help = "Torque on the rotor")]

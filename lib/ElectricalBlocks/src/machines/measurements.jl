@@ -12,7 +12,7 @@ function about(::Type{<:MachineMeasurement})
     About("Machine measurement"; group = "Machine measurements",
         help = "Power at the terminals and on the shaft, and voltages and currents in the axes d and q of the rotor. All values are those of the instant. For windings in delta, d and q belong to the terminals, not to the windings.",
         source = "$KRAUSE, chapter on reference-frame theory. Reactive power of the instant: H. Akagi, Y. Kanazawa, A. Nabae, Instantaneous Reactive Power Compensators Comprising Switching Devices without Energy Storage Components, IEEE Transactions on Industry Applications IA-20 (1984), pages 625-630",
-        symbol = "machinemeasurement")
+        symbol = "machine_measurement")
 end
 function inports(::MachineMeasurement)
     [TERMINAL_VOLTAGE, TERMINAL_CURRENT, ROTOR_TORQUE, SHAFT_ANGLE, SHAFT_SPEED]

@@ -24,7 +24,7 @@ triangular(p) = 1 - 4abs(part(p) - 0.5)
         inputs = Any["$(first(b)).signal" => wave for b in blocks]
         frequency_input &&
             append!(inputs, ["$(first(b)).frequency" => t -> f for b in blocks])
-        local r = run_model(
+        local r = simulate(
             blocks, [], 2.6 / f; inputs, stops = [(k / 4 + late) / f for k in 0:10])
         # The harmonics are the root of a difference, so rounding shows with its root.
         found = max(abs(last(r, "thd.distortion") - thd),
@@ -38,7 +38,7 @@ triangular(p) = 1 - 4abs(part(p) - 0.5)
     record("SC17", "  RMS values", rms_, 1e-8)
     record("SC17", "  distortion of square and triangle", distortion, 1e-7)
     record("SC17", "  distortion of a pure sine", sine, 1e-4)
-    r = run_model(["thd" => DistortionMeasurement()], [], 0.05;
+    r = simulate(["thd" => DistortionMeasurement()], [], 0.05;
         inputs = ["thd.signal" => t -> 5sinpi(100t) + 0.05sinpi(700t + 0.3)])
     record("SC17", "  distortion of 1 %", abs(last(r, "thd.distortion") - 0.01), 1e-6)
 end
@@ -49,7 +49,7 @@ end
     f, parts, start, worst = 40.0, 5, 0.013, 0.0
     b = MovingAverage(; frequency = f, parts, initial = -7.0, channels = 2)
     for edges in (false, true)
-        r = run_model(
+        r = simulate(
             ["m" => b], [], 0.1; start, edges, inputs = ["m.signal" => t -> [t^2, 1 - t]])
         m, ready = r["m.mean"], r["m.ready"]
         for (k, t) in enumerate(r.t)
@@ -68,7 +68,7 @@ end
     turns(t) = 40t + 50t^2
     when(n) = (-40 + sqrt(1600 + 200n)) / 100
     b = MovingAverage(; frequency = 50.0, parts = 3, frequency_input = true)
-    r = run_model(["m" => b], [], 0.2; inputs = [
+    r = simulate(["m" => b], [], 0.2; inputs = [
         "m.signal" => identity, "m.frequency" => t -> 40 + 100t])
     n = floor(3turns(0.2)) / 3
     record("SC18", "  the same with a frequency that changes",
@@ -86,7 +86,7 @@ end
         wave(t) = sum(A * cos(2pi * h * f * (t - since) + p) for (h, (A, p)) in content)
         inputs = Any["h.signal" => wave]
         frequency_input && push!(inputs, "h.frequency" => t -> f)
-        r = run_model(["h" => b], [], 0.05; start, inputs)
+        r = simulate(["h" => b], [], 0.05; start, inputs)
         worst = max(
             worst, maximum(abs, last(r, "h.amplitude") - [q[2][1] for q in content]),
             maximum(abs, last(r, "h.phase") - [q[2][2] for q in content]))
@@ -107,7 +107,7 @@ end
                   for (k, (A, p)) in enumerate(I)]
     for n in (1, 3)
         pick(q) = n == 1 ? t -> q(t)[1] : q
-        r = run_model(["p" => PowerMeasurement(phases = n)], [], 0.047;
+        r = simulate(["p" => PowerMeasurement(phases = n)], [], 0.047;
             inputs = ["p.voltage" => pick(voltage), "p.current" => pick(current)])
         P = sum(V[k][1] * I[k][1] / 2 * cos(V[k][2] - I[k][2]) + v3 * i3 / 2 * cos(0.8)
         for k in 1:n)
@@ -121,7 +121,7 @@ end
     record("SC20", "active, reactive, apparent power of unequal phases", worst, 1e-8)
     # The power of the instant, from the voltages between the phases. Its mean value is the
     # active power of the other block.
-    r = run_model(
+    r = simulate(
         [
             "now" => InstantaneousPower(), "mean" => MovingAverage(), "p" =>
                 PowerMeasurement()],
@@ -139,7 +139,7 @@ end
     record("SC21", "  its mean value against the active power",
         abs(last(r, "mean.mean") - last(r, "p.active")) / last(r, "p.active"), 1e-9)
     # a coil takes reactive power
-    coil = run_model(
+    coil = simulate(
         ["p" => PowerMeasurement(phases = 1), "now" => InstantaneousPower()], [], 0.041;
         inputs = ["p.voltage" => t -> cos(w * t), "p.current" => t -> sin(w * t),
             "now.voltage" => t -> cos.(w * t .- [0, 2pi / 3, 4pi / 3]),
@@ -156,7 +156,7 @@ end
         # with a mean value and another harmonic, which must not matter
         wave(t) = [real(p * cis(order * w * t)) + 5 + 9cos(3w * t + k)
                    for (k, p) in enumerate(phasors)]
-        r = run_model(["s" => SequenceMeasurement(; order)], [], 0.047; inputs = ["s.phases" =>
+        r = simulate(["s" => SequenceMeasurement(; order)], [], 0.047; inputs = ["s.phases" =>
             wave])
         found = last(r, "s.amplitude") .* cis.(last(r, "s.phase"))
         worst = max(worst, maximum(abs, found - [positive, negative, zero_]) / 230)
@@ -179,7 +179,7 @@ end
     f0, p, M = 50.0, 21, 0.8
     orders = [1, 2, 3, 19, 21, 23, 40, 41, 43]
     for sampling in ("natural", "once")
-        r = run_model(
+        r = simulate(
             ["pulses" => BridgeModulator(; phases = 2, frequency = p * f0, sampling),
                 "legs" => TwoLegs(),
                 "leg" => DistortionMeasurement(), "line" => RmsMeasurement(),
@@ -219,7 +219,7 @@ end
     @test check(MovingAverage(channels = 3)) && check(PowerMeasurement(phases = 1)) &&
           check(HarmonicMeasurement(orders = [0, 1, 5]))
     # nothing measured is not a number that looks like a result
-    r = run_model(
+    r = simulate(
         ["d" => DistortionMeasurement(), "p" => PowerMeasurement(phases = 1)], [], 0.05;
         inputs = ["d.signal" => t -> 0.0, "p.voltage" => t -> 0.0, "p.current" => t -> 0.0])
     @test last(r, "d.distortion") == 0 && last(r, "p.power_factor") == 0

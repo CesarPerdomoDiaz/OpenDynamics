@@ -1,5 +1,18 @@
-# What the blocks of this library share: lists of parts that grow, meters, and valves with their
-# diodes.
+"""
+Help for blocks that are made of several parts: lists of parts that grow, meters, valves with their
+diodes, and contacts that open when their current passes zero. A library that needs it says
+`using ..Assemblies`.
+"""
+module Assemblies
+
+using ..ElectricalBlocks: Circuits, TerminalBlock, Port, Setting, POSITIVE, NONNEGATIVE,
+                          refuse,
+                          terminals, parts
+
+export Assembly, node!, add!, at, voltmeter!, ammeter!, ammeter_to!, impedance!, valve!,
+       diode!,
+       until_zero!, check_valve, gates, GATE, VALVE_SOURCE, VALVE_SETTINGS, DIODE_SETTINGS,
+       SNUBBER_SETTINGS, BRIDGE_SETTINGS
 
 "The parts of a block while they are listed, how many nodes they use, and which coils are coupled."
 mutable struct Assembly
@@ -77,7 +90,7 @@ const SNUBBER_SETTINGS = [
         help = "Resistor in series with the capacitor beside a valve", POSITIVE...)]
 const BRIDGE_SETTINGS = [VALVE_SETTINGS; DIODE_SETTINGS; SNUBBER_SETTINGS]
 
-function checkvalve(T, valve, forward_voltage)
+function check_valve(T, valve, forward_voltage)
     valve == "MOSFET" && forward_voltage > 0 &&
         refuse(T, "a MOSFET has no forward voltage, so \"forward_voltage\" has to be 0.",
             "Choose an IGBT, or give the MOSFET a resistance.")
@@ -107,3 +120,14 @@ end
 
 const GATE = Port("gate"; help = "On above one half")
 gates(n, help) = Port("gates"; size = (n,), help)
+
+"""
+Contacts from a to b, made of two thyristors back to back whose gates are on while the contacts are
+closed. When the gates go off, the one that carries the current goes on until the current ends.
+"""
+function until_zero!(q, a, b, r; gate = 1, name = "")
+    add!(q, Circuits.thyristor(name * "forward", a, b; gate, r))
+    add!(q, Circuits.thyristor(name * "back", b, a; gate, r))
+end
+
+end

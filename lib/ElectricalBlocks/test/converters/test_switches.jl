@@ -117,7 +117,7 @@ end
     w, V, R, L, load, Rf = 2pi * 50, 325.0, 0.4, 3e-3, 20.0, 0.1
     t1, t2 = 0.0312, 0.0671
     worst = late = energy = 0.0
-    for clears in ("at_zero", "at_once")
+    for clears in ("at zero", "at once")
         c = circuit(
             ["supply" => VoltageSource(), "wire" => Resistor(R), "coil" => Inductor(L),
                 "load" => Resistor(load), "fault" => Fault(Rf, clears)],
@@ -132,7 +132,7 @@ end
         faulty = Lagging(V, w, R + load * Rf / (load + Rf), L)
         i1 = sound(t1)
         during(t) = faulty(t, t1, i1)
-        end_ = clears == "at_once" ? t2 : nextzero(during, t2)
+        end_ = clears == "at once" ? t2 : nextzero(during, t2)
         i = sound(0.1, end_, during(end_))
         worst = max(worst, abs(last(s, "c.coil_current") - i) /
                            maximum(abs, s["c.coil_current"]))

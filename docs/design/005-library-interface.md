@@ -45,6 +45,8 @@ Rules:
 
 `check(b)` tests these rules for any block.
 
+A digital controller is shorter to write. A `SampledBlock` says what one sample does: `sample(b, z, u)` returns the next states and the outputs. The functions above follow from that, also the setting for the time a controller needs to calculate. The regulators of the [machine library](../../lib/ElectricalBlocks/src/machines/control.jl) are written this way.
+
 ## Conventions
 
 - SI units and radians. A setting may ask for a frequency in hertz; its unit says so.
@@ -54,7 +56,9 @@ Rules:
 
 ## Circuits
 
-A block with terminals is described by parts: `terminals(b)` names its terminals, and `parts(b)` lists the circuit parts between them.
+A block with terminals is described by parts: `terminals(b)` names its terminals, and `parts(b)` lists the circuit parts between them. Three phases are the terminals a, b and c, or a1, b1 and c1 where there are several sides. `join!(c, "grid.abc", "line.abc1")` joins them in one go, and `"line.acb1"` changes the order of two phases.
+
+Blocks that are made of many parts, such as converters, find help in [`src/assembly.jl`](../../lib/ElectricalBlocks/src/assembly.jl): lists of parts that grow, meters, valves with their diodes, and contacts that open at the next zero of their current.
 
 ```julia
 c = Circuit()
@@ -78,6 +82,8 @@ Machines and converters have both forms: terminals for circuits, and a signal fo
 
 - Every block lists its settings with name, kind, default, unit, help, and smallest and largest value. It can be built from their values, `PulseWidthModulator(frequency = 20e3)`, and gives them back. A wrong name or value is refused with a sentence that says what is allowed. Editors and file formats need nothing else.
 - Every block has a title, a group, one or two sentences of help, the source of its equations and a symbol.
+- The choices of a setting are words as they stand in a menu, such as "space vector" or "at zero". The names of settings, ports, measured values and symbols are plain words, joined by `_`.
+- What a measured value counts, and in which direction, is said in its text, wherever the part it belongs to is not simply the one between the terminals.
 - `blocks()` lists all blocks, library by library.
 - No block uses a name that a simulator already gives to a block of its own, such as `Switch`, `Relay`, `PID` or `Compare`.
 - SI units and radians inside. The unit stands in the help of a setting and in the description of a signal.

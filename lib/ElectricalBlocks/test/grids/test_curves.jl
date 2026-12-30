@@ -19,7 +19,7 @@
     for form in ("quadratic", "scaled quadratic", "exponential")
         s = ExciterSaturation(; points..., saturation = form)
         for (e, factor) in ((2.8, 0.04), (3.73, 0.33))
-            r = play(["s" => s], [], 1.0; inputs = ["s.voltage" => t -> e])
+            r = simulate(["s" => s], [], 1.0; inputs = ["s.voltage" => t -> e])
             worst = max(worst, abs(last(r, "s.factor") - factor),
                 abs(last(r, "s.added") - e * factor))
         end
@@ -70,7 +70,7 @@ end
     wanted = x[2] * (i <= 0.433012 ? 1 - i / sqrt(3) :
               i <= 0.75 ? sqrt(0.75 - i^2) :
               sqrt(3) * (1 - i))
-    r = play(
+    r = simulate(
         ["b" => b], [], 2.0; inputs = given("field_current" => current), stops = [0.5])
     record("GR17", "alternator with saturation and loaded rectifier",
         abs(last(r, "b.field_voltage") - wanted), 1e-8)
@@ -88,7 +88,7 @@ end
     end
     x = [2.0, b.start[5], b.start[2], 0.0, 2.0]
     x = march(direct, march((x, t) -> direct(x, 0.0), x, 0.5, 5000), 2.0, 15000; from = 0.5)
-    r = play(["b" => b], [], 2.0; inputs = given(), stops = [0.5])
+    r = simulate(["b" => b], [], 2.0; inputs = given(), stops = [0.5])
     record("GR17", "DC machine with saturation, fed from the terminals",
         abs(last(r, "b.field_voltage") - x[1]), 1e-8)
 
@@ -115,7 +115,7 @@ end
     end
     x = [b.start[4], b.start[6]]
     x = march(static, march((x, t) -> static(x, 0.0), x, 0.5, 5000), 2.0, 15000; from = 0.5)
-    r = play(["b" => b], [], 2.0;
+    r = simulate(["b" => b], [], 2.0;
         inputs = given("field_current" => current, "active_current" => active,
             "reactive_current" => reactive), stops = [0.5])
     record("GR17", "source of voltage and current with an inner loop",
@@ -150,7 +150,7 @@ end
             "reactive_current" => 0.3, "in" => 7.0, "first" => 1.0, "second" => 0.8,
             "power" => 0.8)
         inputs = ["b.$(p.name)" => (t -> get(values, p.name, 0.0)) for p in EB.inports(b)]
-        r = play(["b" => b], [], 5.0; inputs, reltol = 1e-10)
+        r = simulate(["b" => b], [], 5.0; inputs, reltol = 1e-10)
         for p in EB.outports(b)
             y = r["b.$(p.name)"]
             worst = max(worst, maximum(abs, y .- y[1]))

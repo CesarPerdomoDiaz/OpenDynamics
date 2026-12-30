@@ -9,17 +9,6 @@ using ElectricalBlocks: SignalBlock, Port, Setting, About, Refusal
 include("../record.jl")
 include("../host.jl")
 
-"""
-`simulate`, always with the same types of arguments. Without this Julia would compile the whole
-simulator again for each list of blocks and each input, which takes longer than the runs.
-"""
-function run_model(
-        blocks, wires, stop; inputs = [], stops = [], start = 0.0, maxstep = Inf,
-        edges = false)
-    return simulate(Pair{String, Any}[blocks...], Pair{String, String}[wires...],
-        Float64(stop); inputs = Pair{String, Any}[inputs...], stops = Float64[stops...],
-        start = Float64(start), maxstep = Float64(maxstep), edges)
-end
 "The outputs of a block without states."
 function evaluate(b, u...)
     y = Tuple(zeros(p.size) for p in outports(b))

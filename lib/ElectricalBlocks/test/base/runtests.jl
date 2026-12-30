@@ -3,9 +3,10 @@
 using ElectricalBlocks, Test
 import ElectricalBlocks: inports, outports, feedthrough, sample_time, initial_continuous,
                          initial_discrete, start!, outputs!, derivatives!, update!,
-                         condition_count, conditions!, event!, balance, settings, about
-using ElectricalBlocks: SignalBlock, Port, Setting, About, Refusal, clarke, unclarke, park,
-                        unpark, wrap
+                         condition_count, conditions!, event!, balance, settings, about,
+                         sample, memory
+using ElectricalBlocks: SignalBlock, SampledBlock, Port, Setting, About, Refusal, sampling,
+                        DELAY, clarke, unclarke, park, unpark, wrap
 
 include("../record.jl")
 include("../host.jl")
@@ -154,6 +155,86 @@ end
     @test_throws "depend on each other at once" simulate(
         ["a" => Scale(1.0), "b" => Scale(1.0)],
         ["a.out" => "b.in", "b.out" => "a.in"], 1.0)
+end
+
+"A sampled block with states: the sum of its input and the number of samples."
+struct Summing <: SampledBlock
+    sampling_frequency::Float64
+    calculation_delay::Bool
+end
+about(::Type{<:Summing}) = TEXTS
+settings(::Type{<:Summing}) = [sampling(10.0), DELAY]
+inports(::Summing) = [Port("in")]
+outports(::Summing) = [Port("sums"; size = (2,)), Port("count")]
+memory(::Summing) = [0.0, 0.0]
+function sample(::Summing, z, u)
+    total, n = z[1] + u[1][], z[2] + 1
+    return (total, n), (total, -total, n)
+end
+
+@testset "blocks that say what one sample does" begin
+    # The input is the time, so the sum after sample n = 0, 1, ... is (0 + 1 + ... + n)/f. A run
+    # of 0.3 s at 10 Hz ends with a sample, although 0.3/0.1 is a little less than 3.
+    worst = 0.0
+    for (f, stop, samples) in ((10.0, 0.3, 3), (10.0, 0.35, 3), (30e3, 0.01, 300)),
+        delay in (false, true), start in (0.0, 0.1)
+        first_ = round(Int, start * f)
+        r = simulate(["s" => Summing(f, delay)], [], start + stop; start,
+            inputs = ["s.in" => identity])
+        n = first_ .+ (0:(samples - delay))            # with a delay the last sum is not out yet
+        worst = max(worst, abs(last(r, "s.sums")[1] - sum(n) / f) / (stop * samples),
+            abs(sum(last(r, "s.sums"))), abs(last(r, "s.count") - length(n)))
+    end
+    record("BA05", "sums of a sampled block, with and without delay", worst, 1e-12)
+    @test check(Summing(10.0, false)) && check(Summing(3.3e4, true))
+    @test feedthrough(Summing(10.0, true)) == [false] &&
+          sample_time(Summing(3e4, false)) == 1 // 30000
+end
+
+@testset "several wires at once" begin
+    three(positions) = PositionSwitch(; poles = 3, positions)
+    function joined(f)
+        c = Circuit()
+        foreach(q -> place!(c, q, three(2)), ("one", "two"))
+        f(c)
+        place!(c, "end", OpenEnd())
+        return sort(sort.([c.nets; [["ground"; c.ground]]]))
+    end
+    short = joined(c -> (join!(c, "one.abc1", "two.acb"); join!(c, "one.abc", "two.abc2");
+        join!(c, "one.abc2", "two.a1"); ground!(c, "two.bc1")))
+    long = joined() do c
+        foreach(((p, q),) -> join!(c, p, q),
+            ("one.a1" => "two.a", "one.b1" => "two.c",
+                "one.c1" => "two.b", "one.a" => "two.a2", "one.b" => "two.b2", "one.c" => "two.c2"))
+        join!(c, "one.a2", "one.b2", "one.c2", "two.a1")
+        ground!(c, "two.b1", "two.c1")
+    end
+    @test short == long
+    for (joint, words) in (("two.abd", "no terminal \"abd\""), ("two.aab", "no terminal"),
+        ("two.bc", "One of them stands for 3 terminals, another for 2"))
+        @test_throws words joined(c -> join!(c, "one.abc", joint))
+    end
+end
+
+"A leg whose output has a text for the user."
+struct TestSide <: ElectricalBlocks.TerminalBlock end
+about(::Type{<:TestSide}) = TEXTS
+ElectricalBlocks.terminals(::TestSide) = ["a", "b"]
+ElectricalBlocks.parts(::TestSide) = [ElectricalBlocks.Circuits.resistor("", 1, 2, 5.0)]
+function ElectricalBlocks.measures(::TestSide)
+    return ["voltage" => (1, :v), "current" => (1, :i, "Current out of the terminal b")]
+end
+
+@testset "a text for a measured value" begin
+    ElectricalBlocks.publish!(TestSide)
+    c = place!(place!(Circuit(), "side", TestSide()), "supply", VoltageSource())
+    join!(c, "side.a", "supply.p")
+    ground!(c, "side.b", "supply.n")
+    @test [p.help
+           for p in outports(CircuitBlock(c; outputs = ("side.voltage", "side.current")))] ==
+          ["Voltage of side, from the first node to the second",
+        "side: Current out of the terminal b"]
+    @test check(TestSide())
 end
 
 @testset "transforms" begin

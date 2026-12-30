@@ -116,7 +116,7 @@ end
     worst = worst_of(cases) do phases, stars, sampling, bridge, common_mode
         v = balanced(0.77, 0.4, phases)
         d = evaluate(ModulationWave(; phases, stars, bridge, common_mode), v)[2]
-        r = run_model(
+        r = simulate(
             ["m" => BridgeModulator(;
                 phases, stars, bridge, common_mode, sampling, frequency = f)],
             [], 5 / f; inputs = ["m.reference" => t -> v])

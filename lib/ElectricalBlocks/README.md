@@ -79,7 +79,7 @@ The functions are described in the [interface](../../docs/design/005-library-int
 
 ## A block of your own
 
-A block with terminals is a structure with its settings and a few functions. `parts` lists what is between its terminals, with the numbers of the terminals as nodes and higher numbers for nodes inside. An input may hold several values, such as the two gates of a leg; `parts` counts them one by one. In the same way `measures` can name several parts for one output. After `publish!`, circuit files can name the block, and `check(b)` tests it in a small circuit. The test file [test_circuit.jl](test/circuits/test_circuit.jl) has a complete example, a leg of two switches, two diodes and an inductor.
+A block with terminals is a structure with its settings and a few functions. `parts` lists what is between its terminals, with the numbers of the terminals as nodes and higher numbers for nodes inside. An input may hold several values, such as the two gates of a leg; `parts` counts them one by one. In the same way `measures` can name several parts for one output. A text for the user can follow, such as "Current out of the terminal out". After `publish!`, circuit files can name the block, and `check(b)` tests it in a small circuit. The test file [test_circuit.jl](test/circuits/test_circuit.jl) has a complete example, a leg of two switches, two diodes and an inductor.
 
 ## The network beneath
 

@@ -72,7 +72,7 @@ end
             # the references change in the middle of each half period, where it must not matter
             given(t) = (
                 h = floor(Int, 2(t * f - phase) + 0.5); [reference(h, i) for i in 1:phases])
-            r = run_model(
+            r = simulate(
                 ["m" => b], [], (N + phase)T; inputs = ["m.reference" => given], edges,
                 stops = [(h / 2 + 0.25 + phase)T for h in -2:2N], start = phase * T)
             wanted = reduce(vcat,
@@ -96,7 +96,7 @@ end
             phases = 2, modules, module_type = type, frequency = f, sampling,
             dead_time = 0.02T)
         m(t) = [0.9sin(700t), -0.7cos(500t)]
-        r = run_model(["m" => b], [], N * T; inputs = ["m.reference" => m], edges)
+        r = simulate(["m" => b], [], N * T; inputs = ["m.reference" => m], edges)
         wanted = Any[]
         for i in 1:2, k in 1:modules, sign in (type == "full bridge" ? (1, -1) : (1,))
             shift = (k - 1) / modules / (type == "full bridge" ? 2 : 1)
@@ -131,7 +131,7 @@ triangle(p) = 4abs(p - floor(p) - 0.5) - 1       # 1 where a period begins, -1 i
     for (m, limit) in ((slow, 0.0), (fast, 2e-6)), edges in (false, true)
 
         b = BridgeModulator(; frequency = f, sampling = "natural", largest_step = limit)
-        r = run_model(["m" => b], [], 20 / f; edges,
+        r = simulate(["m" => b], [], 20 / f; edges,
             inputs = ["m.reference" => t -> [m(t, i) for i in 1:3]])
         for i in 1:3
             wanted = crossings(t -> m(t, i) - triangle(t * f), 1e-9, 20 / f - 1e-9, 200_000)

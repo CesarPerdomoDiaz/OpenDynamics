@@ -12,7 +12,7 @@ struct GatedValve <: TerminalBlock
     snubber_capacitance::Float64
     snubber_resistance::Float64
     function GatedValve(valve, r, v, more...)
-        (checkvalve(GatedValve, valve, v); new(valve, r, v, more...))
+        (check_valve(GatedValve, valve, v); new(valve, r, v, more...))
     end
 end
 settings(::Type{<:GatedValve}) = BRIDGE_SETTINGS
@@ -44,7 +44,7 @@ struct HalfBridge <: TerminalBlock
     snubber_capacitance::Float64
     snubber_resistance::Float64
     function HalfBridge(valve, r, v, more...)
-        (checkvalve(HalfBridge, valve, v); new(valve, r, v, more...))
+        (check_valve(HalfBridge, valve, v); new(valve, r, v, more...))
     end
 end
 settings(::Type{<:HalfBridge}) = BRIDGE_SETTINGS
@@ -79,7 +79,7 @@ struct FullBridge <: TerminalBlock
     snubber_capacitance::Float64
     snubber_resistance::Float64
     function FullBridge(valve, r, v, more...)
-        (checkvalve(FullBridge, valve, v); new(valve, r, v, more...))
+        (check_valve(FullBridge, valve, v); new(valve, r, v, more...))
     end
 end
 settings(::Type{<:FullBridge}) = BRIDGE_SETTINGS
@@ -118,7 +118,7 @@ struct AsymmetricBridge <: TerminalBlock
     snubber_capacitance::Float64
     snubber_resistance::Float64
     function AsymmetricBridge(valve, r, v, more...)
-        checkvalve(AsymmetricBridge, valve, v)
+        check_valve(AsymmetricBridge, valve, v)
         return new(valve, r, v, more...)
     end
 end
@@ -159,7 +159,7 @@ struct OneQuadrantChopper <: TerminalBlock
     snubber_capacitance::Float64
     snubber_resistance::Float64
     function OneQuadrantChopper(quadrant, valve, r, v, more...)
-        checkvalve(OneQuadrantChopper, valve, v)
+        check_valve(OneQuadrantChopper, valve, v)
         return new(quadrant, valve, r, v, more...)
     end
 end

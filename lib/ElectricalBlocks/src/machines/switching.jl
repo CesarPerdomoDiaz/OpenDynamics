@@ -26,7 +26,7 @@ function about(::Type{<:SixStepCommutation})
     About("Six-step commutation"; group = "Control",
         help = "Connects two of the three phases of a brushless machine to the supply, those whose induced voltage is at its flat top. The third is off. A pulse input sets how much of the supply is used.",
         source = "R. Krishnan, Permanent Magnet Synchronous and Brushless DC Motor Drives, chapter on brushless DC machines",
-        symbol = "sixstep")
+        symbol = "six_step")
 end
 function inports(::SixStepCommutation)
     [SHAFT_ANGLE,

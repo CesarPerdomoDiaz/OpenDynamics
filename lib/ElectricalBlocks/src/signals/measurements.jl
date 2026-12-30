@@ -236,7 +236,7 @@ end
 function about(::Type{<:DistortionMeasurement})
     About("Total harmonic distortion"; group = "Measurements",
         help = "RMS value of all harmonics from the second on, up to any order, relative to the fundamental. The mean value does not count. 0.05 means 5 %. Without a fundamental the ratio has no limit, and the output stays at 10⁹. $RENEWED",
-        source = "IEEE Std 1459-2010, Definitions for the Measurement of Electric Power Quantities; the harmonics follow from the RMS value less mean value and fundamental",
+        source = "A. Arranz-Gimon and others, A Review of Total Harmonic Distortion Factors for the Measurement of Harmonic and Interharmonic Pollution in Modern Power Systems, Energies 14 (2021) 6467, equation 1; the harmonics follow from the RMS value less mean value and fundamental",
         symbol = "distortion")
 end
 function inports(b::DistortionMeasurement)

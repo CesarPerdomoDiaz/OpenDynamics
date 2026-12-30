@@ -30,6 +30,11 @@ function describe(io, T)
         println(io, "**Terminals:** ", join(EB.terminals(b), ", "), "\n")
     ports(io, "Inputs", EB.inports(b))
     b isa EB.SignalBlock && ports(io, "Outputs", EB.outports(b))
+    b isa EB.TerminalBlock && !isempty(EB.measures(b)) &&
+        println(io, "**Measured:** ",
+            join(
+                ("`$name`" * (length(q) > 2 ? " ($(q[3]))" : "")
+                for (name, q) in EB.measures(b)), ", "), "\n")
     list = EB.settings(T)
     if !isempty(list)
         println(io, "| Setting | Default | Unit | |\n|---|---|---|---|")

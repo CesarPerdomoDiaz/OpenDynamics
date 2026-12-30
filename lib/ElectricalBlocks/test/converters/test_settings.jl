@@ -7,7 +7,7 @@
     end
     push!(forms, OneQuadrantChopper(quadrant = "second"),
         PositionSwitch(poles = 3, positions = 1),
-        Fault(clears = "at_once"), SectionedLine(ends = "coils", conductance = 1e-9),
+        Fault(clears = "at once"), SectionedLine(ends = "coils", conductance = 1e-9),
         SectionedLine(resistance = 0.0, sections = 1), CoupledLinePair(ends = "coils"),
         CoupledLinePair(mutual_inductance = 0.0, mutual_capacitance = 0.0),
         SinglePhaseTransformer(center_tap = true, core_resistance = 1e3),

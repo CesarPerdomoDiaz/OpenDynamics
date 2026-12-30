@@ -32,7 +32,7 @@ end
 function about(::Type{<:LeadLag})
     About("Lead-lag"; group = "Control pieces",
         help = "Gain times (1 + s lead) / (1 + s lag). A limit on the state is left as soon as the input allows it, a limit on the output only when the state has come back.",
-        source = PIECES_SOURCE, symbol = "leadlag")
+        source = PIECES_SOURCE, symbol = "lead_lag")
 end
 function make(T::Type{<:LeadLag}, given...)
     p = named(T, given)

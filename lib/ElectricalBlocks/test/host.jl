@@ -164,16 +164,30 @@ end
 into `stops`; a step ends there. With `edges` the simulator uses [`next_edge`](@ref), without
 it has to find every change by itself. A result has to be the same both ways.
 """
-function simulate(blocks, wires, stop; inputs = [], stops = Float64[], start = 0.0,
-        reltol = 1e-9, abstol = 1e-12, maxstep = Inf, edges = false, most = 1_000_000)
+function simulate(
+        @nospecialize(blocks), @nospecialize(wires), stop; inputs = [], stops = [],
+        start = 0.0, reltol = 1e-9, abstol = 1e-12, maxstep = Inf, edges = false,
+        most = 1_000_000)
+    # Always the same types. Otherwise Julia would compile the whole simulator again for each
+    # list of blocks and each input, which takes longer than the runs.
+    return simulate(Pair{String, Any}[first(q) => last(q) for q in blocks],
+        Pair{String, String}[first(q) => last(q) for q in wires],
+        Pair{String, Any}[first(q) => last(q) for q in inputs], Float64(start),
+        Float64(stop), Float64[stops...], Float64(reltol), Float64(abstol),
+        Float64(maxstep), edges, most)
+end
+function simulate(
+        blocks, wires, inputs, start, stop, stops, reltol, abstol, maxstep, edges, most)
     h = assemble(blocks, wires, inputs)
-    x, t, events, steps = zeros(h.states), Float64(start), 0, 0
+    x, t, events, steps = zeros(h.states), start, 0, 0
     maxstep = minimum(q -> EB.largest_step(q.block), h.units; init = maxstep)
+    # A sample at the very start or end counts, although a division may miss it by rounding.
     ticks = sort!(unique!(Rational{Int}[n * q.period
                                         for q in h.units if q.period !== nothing
-                                        for n in ceil(Int, start / q.period):floor(Int, stop / q.period)]))
-    tickat = Dict(Float64(q) => q for q in ticks)
-    moments = filter(>(start), sort!(unique!([Float64.(ticks); stops; Float64(stop)])))
+                                        for n in ceil(Int, start / q.period - 1e-9):floor(
+        Int, stop / q.period + 1e-9)]))
+    tickat = Dict(clamp(Float64(q), start, stop) => q for q in ticks)
+    moments = filter(>(start), sort!(unique!([collect(keys(tickat)); stops; stop])))
     filter!(<=(stop), moments)
     times, signals = Float64[],
     Dict("$(q.name).$(p.name)" => Any[] for q in h.units for p in EB.outports(q.block))
@@ -213,12 +227,12 @@ function simulate(blocks, wires, stop; inputs = [], stops = Float64[], start = 0
         h.last = prevfloat(m)
         while t < m
             (steps += 1) > most && error("more than $most steps at t = $t")
-            limit = m
+            limit = edge = m
             if edges
                 evaluate!(h, x, t)
                 for q in h.units
                     e = EB.next_edge(q.block, view(x, q.x), q.z, q.u, t)
-                    t < e < limit && (limit = e)
+                    t < e < limit && (limit = edge = e)
                 end
             end
             d = min(d, maxstep)
@@ -237,6 +251,11 @@ function simulate(blocks, wires, stop; inputs = [], stops = Float64[], start = 0
                 record!(x, t)
             else
                 lo, hi = t, t1
+                near = prevfloat(t1)
+                if edges && t1 == edge && near > t &&
+                   conditions(h, advance(h, x, t, near - t)[1], near) == h.was
+                    lo = near            # nothing to look for: the change is the known edge
+                end
                 while true
                     mid = lo + (hi - lo) / 2
                     lo < mid < hi || break

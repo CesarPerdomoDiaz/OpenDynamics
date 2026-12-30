@@ -20,7 +20,7 @@ jumping(t0, phase, speed) = t -> GRID * t + (t >= t0 ? phase + speed * (t - t0) 
     worst = worst_of(cases) do wn, d, phase, speed, A
         b = PhaseLockedLoop(filter = false, natural_frequency = wn, damping = d, smallest_amplitude = 0.1)
         grid = jumping(t0, phase, speed)
-        r = run_model(["pll" => b], [], t0 + 8 / (d * wn); stops = [t0],
+        r = simulate(["pll" => b], [], t0 + 8 / (d * wn); stops = [t0],
             inputs = ["pll.voltage" => t -> three(grid(t), A)])
         s, w = d * wn, wn * sqrt(1 - d^2)
         exact(t) = exp(-s * t) *
@@ -69,7 +69,7 @@ end
     worst = worst_of(cases) do phase, speed, wn, gain
         grid = jumping(t0, phase, speed)
         b = PhaseLockedLoop(natural_frequency = wn, filter_gain = gain)
-        r = run_model(["pll" => b], [], t0 + 0.15; stops = [t0],
+        r = simulate(["pll" => b], [], t0 + 0.15; stops = [t0],
             inputs = ["pll.voltage" => t -> three(grid(t), 325.0)])
         found = angle_errors(r, "pll.angle", grid, t0 + 1e-9)[1:5:end]
         exact = linear_answer([t - t0 for (t, _) in found], phase, speed, wn, 0.7, gain)
@@ -116,7 +116,7 @@ end
         grid = jumping(t0, phase, speed)
         b = PhaseLockedLoop(phases = "one", natural_frequency = wn, filter_gain = gain)
         times = t0 .+ (0.002:0.002:0.1)
-        r = run_model(["pll" => b], [], t0 + 0.6; stops = [t0; times],
+        r = simulate(["pll" => b], [], t0 + 0.6; stops = [t0; times],
             inputs = ["pll.voltage" => t -> 325cos(grid(t))])
         found = angle_errors(r, "pll.angle", grid, t0 + 1e-9)
         settled[k] = max(
@@ -148,7 +148,7 @@ end
 
 @testset "a disturbed grid" begin
     grid(t) = GRID * t
-    lock(b, voltage; maxstep = Inf) = run_model(
+    lock(b, voltage; maxstep = Inf) = simulate(
         ["pll" => b], [], 0.5; maxstep, inputs = ["pll.voltage" => voltage])
     # Without phase b the positive sequence is 2/3 and keeps the angle of phase a.
     r = lock(PhaseLockedLoop(), t -> three(grid(t), 325.0) .* (1, 0, 1))
@@ -185,7 +185,7 @@ end
     grid(t) = 2pi * 47t
     wave(t) = 325cos(grid(t)) + 20cos(3grid(t))
     kw = (; frequency_input = true)
-    r = run_model(
+    r = simulate(
         ["pll" => PhaseLockedLoop(), "rms" => RmsMeasurement(; kw...),
             "thd" => DistortionMeasurement(; kw...),
             "pulses" => ThyristorPulses()],

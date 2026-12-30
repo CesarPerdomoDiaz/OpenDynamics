@@ -41,13 +41,23 @@ function place!(c::Circuit, name::AbstractString, b::TerminalBlock)
     return c
 end
 
-function checkterminal(c, t)
+"""
+The terminals that a text names: one, or several with one letter each. "line.abc1" stands for
+line.a1, line.b1 and line.c1, in this order.
+"""
+function named(c, t)
     name, terminal = splitname(t)
     i = findfirst(==(name), c.names)
     i === nothing && fault("There is no block called \"$name\" in the circuit.",
         "It has " * (isempty(c.names) ? "none" : join(c.names, ", ")) * ".")
-    terminal in terminals(c.blocks[i]) || fault("$name has no terminal \"$terminal\".",
-        "It has " * join(terminals(c.blocks[i]), ", ") * ".")
+    ends = terminals(c.blocks[i])
+    terminal in ends && return [String(t)]
+    m = match(r"^([A-Za-z]{2,})(\d*)$", terminal)
+    if m !== nothing
+        each = [q * m[2] for q in m[1]]
+        allunique(each) && issubset(each, ends) && return ["$name.$q" for q in each]
+    end
+    fault("$name has no terminal \"$terminal\".", "It has " * join(ends, ", ") * ".")
 end
 "\"coil.a\" as (\"coil\", \"a\")"
 function splitname(t)
@@ -60,27 +70,40 @@ end
     join!(circuit, terminals...)
 
 Join terminals with a wire, each written as `"name.terminal"`. Later joints extend earlier ones.
+
+Several wires at once: `join!(c, "grid.abc", "line.abc1")` joins a to a1, b to b1 and c to c1.
+With `"line.acb1"` two phases change places. A single terminal among them is joined to all, so
+`join!(c, "load.abc", "earthing.p")` makes a star.
 """
 function join!(c::Circuit, ts::AbstractString...)
     length(ts) >= 2 || fault("A joint needs at least two terminals.")
-    foreach(t -> checkterminal(c, t), ts)
-    net = unique(String[ts...])
+    lists = [named(c, t) for t in ts]
+    n = maximum(length, lists)
+    k = findfirst(q -> length(q) != n && length(q) != 1, lists)
+    k === nothing || fault("$(join(ts, " and ")) cannot be joined.",
+        "One of them stands for $n terminals, another for $(length(lists[k])).")
+    foreach(k -> wire!(c, [length(q) == 1 ? q[1] : q[k] for q in lists]), 1:n)
+    return c
+end
+function wire!(c, ts)
+    net = unique(ts)
     touched = [any(in(net), old) for old in c.nets]
     for old in c.nets[touched]
         union!(net, old)
     end
     deleteat!(c.nets, touched)
     push!(c.nets, net)
-    return c
+    return nothing
 end
 """
     ground!(circuit, terminals...)
 
-Connect terminals to the reference, whose potential is zero.
+Connect terminals to the reference, whose potential is zero. As in [`join!`](@ref), `"load.abc"`
+stands for all three.
 """
 function ground!(c::Circuit, ts::AbstractString...)
-    foreach(t -> checkterminal(c, t), ts)
-    union!(c.ground, ts)
+    lists = [named(c, t) for t in ts]
+    foreach(q -> union!(c.ground, q), lists)
     return c
 end
 

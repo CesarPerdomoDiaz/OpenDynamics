@@ -1,57 +1,5 @@
-# Sampled controllers: what they share, the current controller, the speed controller and the
-# limiter for a voltage vector.
-#
-# A controller says what one sample does: `sample(b, z, u)` gives its next states and its
-# outputs, both as plain tuples. The interface functions follow from that. If the controller needs
-# a period to calculate, its outputs wait in the discrete state until the next sample. This
-# delay is a setting that everyone can see, and it is off unless asked for.
+# The current controller, the speed controller and the limiter for a voltage vector.
 
-"A controller that reads its inputs at exact, regular instants and holds its outputs in between."
-abstract type Controller <: SignalBlock end
-function sample end
-"The states at the start, without the outputs that wait."
-memory(::Controller) = Float64[]
-"Does the controller need a period to calculate?"
-late(::Controller) = false
-
-period(b) = 1 / b.sampling_frequency
-sample_time(b::Controller) = inv(rationalize(Int, b.sampling_frequency))
-function initial_discrete(b::Controller)
-    late(b) ?
-    [memory(b); zeros(sum(p -> prod(p.size), outports(b)))] :
-    memory(b)
-end
-feedthrough(b::Controller) = fill(!late(b), length(inports(b)))
-spread!(::Tuple{}, values, k) = nothing
-function spread!(y::Tuple, values, k)
-    for i in eachindex(y[1])
-        y[1][i] = values[k + i]
-    end
-    return spread!(Base.tail(y), values, k + length(y[1]))
-end
-function outputs!(y, b::Controller, x, z, u, t)
-    late(b) ? spread!(y, z, length(z) - sum(length, y)) : spread!(y, sample(b, z, u)[2], 0)
-    return nothing
-end
-function update!(znext, b::Controller, x, z, u, t)
-    states, values = sample(b, z, u)
-    for i in eachindex(states)
-        znext[i] = states[i]
-    end
-    if late(b)
-        for i in eachindex(values)
-            znext[length(states) + i] = values[i]
-        end
-    end
-    return nothing
-end
-
-function sampling(default)
-    Setting("sampling_frequency", :number, default; unit = "Hz", smallest = 1e-3,
-        largest = 1e9, help = "How often per second the controller reads its inputs")
-end
-const DELAY = Setting("calculation_delay", :flag, false;
-    help = "The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate")
 const BANDWIDTH = Setting("bandwidth", :number, 1000.0; unit = "rad/s", POSITIVE...,
     help = "How fast the currents follow: the error falls by the factor e in the time 1/bandwidth. With calculation delay, more than a quarter of the sampling frequency makes them overshoot")
 const VOLTAGE_LIMIT = Setting("voltage_limit", :number, 1.0; smallest = 0.0,
@@ -105,7 +53,7 @@ function about(::Type{<:VoltageLimiter})
     About("Voltage limiter"; group = "Control",
         help = "Shortens a voltage vector d, q that is longer than the inverter can give. Either its direction is kept, or one of its two parts.",
         source = "Geometry of a circle. Its radius for each kind of modulation: D. G. Holmes, T. A. Lipo, Pulse Width Modulation for Power Converters, 2003, chapters 5 and 6",
-        symbol = "voltagelimiter")
+        symbol = "voltage_limiter")
 end
 function inports(::VoltageLimiter)
     [Port("voltage"; size = (2,), unit = "V", help = "Voltages d and q"), SUPPLY]
@@ -180,7 +128,7 @@ turned(i, angle) = park(clarke(i[1], i[2], i[3])[1:2]..., angle)
 Makes the currents d and q of a machine follow their references, with voltages that an inverter
 can give.
 """
-struct CurrentController <: Controller
+struct CurrentController <: SampledBlock
     resistance::Float64
     inductance_d::Float64
     inductance_q::Float64
@@ -194,7 +142,6 @@ struct CurrentController <: Controller
     sampling_frequency::Float64
     calculation_delay::Bool
 end
-late(b::CurrentController) = b.calculation_delay
 function settings(::Type{<:CurrentController})
     [resistance(0.05), inductance("inductance_d", "d", 0.5e-3),
         inductance("inductance_q", "q", 1e-3),
@@ -210,7 +157,7 @@ const HANUS = "Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Techn
 function about(::Type{<:CurrentController})
     About("Current controller"; group = "Control",
         help = "Two regulators for the currents d and q of a machine, with the voltages that couple them. For an induction machine use the leakage inductance seen from the stator, a flux input of rotor flux times mutual by rotor inductance, and the angle and speed of the flux.",
-        source = "$HARNEFORS. $HANUS", symbol = "currentcontroller")
+        source = "$HARNEFORS. $HANUS", symbol = "current_controller")
 end
 function inports(b::CurrentController)
     ports = [WANTED_CURRENTS, TERMINAL_CURRENT, SHAFT_ANGLE, SHAFT_SPEED, SUPPLY]
@@ -233,7 +180,7 @@ end
 # ---------------------------------------------------------------- speed
 
 "Asks for the torque that brings a shaft to a wanted speed and keeps it there."
-struct SpeedController <: Controller
+struct SpeedController <: SampledBlock
     proportional_gain::Float64
     integral_time::Float64
     torque_limit::Float64
@@ -253,7 +200,7 @@ function about(::Type{<:SpeedController})
     About("Speed controller"; group = "Control",
         help = "A sampled regulator with a proportional and an integral part and a limit on the torque.",
         source = "K. J. Åström, B. Wittenmark, Computer-Controlled Systems, on digital PID controllers. $HANUS",
-        symbol = "speedcontroller")
+        symbol = "speed_controller")
 end
 function inports(::SpeedController)
     [Port("speed_reference"; unit = "rad/s", help = "Wanted speed"), SHAFT_SPEED]

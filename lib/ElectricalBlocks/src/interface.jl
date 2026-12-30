@@ -91,7 +91,9 @@ steady(::TerminalBlock) = Int[]
 """
 What can be measured: `name => (part, quantity)`, with the number of a part and `:v` or `:i`.
 Current counts from the first to the second node of the part, through it. Several parts give one
-output with several values: `"voltage" => ([1, 2, 3], :v)`.
+output with several values: `"voltage" => ([1, 2, 3], :v)`. A third entry is a text for the
+user, such as `"Current out of the terminal out"`. It is needed where the nodes of the part are
+not the terminals of the block.
 """
 measures(::TerminalBlock) = ["voltage" => (1, :v), "current" => (1, :i)]
 

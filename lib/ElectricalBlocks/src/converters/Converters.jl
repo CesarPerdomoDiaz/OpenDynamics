@@ -4,7 +4,7 @@ Power electronics: valves, converters, breakers, batteries and other sources.
 module Converters
 
 include("../names.jl")
-include("pieces.jl")
+using ..Assemblies
 include("bridges.jl")
 include("dcconverters.jl")
 include("switches.jl")

@@ -60,7 +60,7 @@ end
     for gain in (0.0, 8.0)
         m = plant(gain)
         push!(slowest, maximum(real, filter(q -> abs(imag(q)) > 3, eigvals(m.A))))
-        r = play(parts(gain), wires, 5.0;
+        r = simulate(parts(gain), wires, 5.0;
             inputs = ["exciter.reference" => t -> t < 0.5 ? 0.0 : 0.02,
                 "governor.load_reference" => t -> t < 1.5 ? 0.0 : 0.05],
             stops = [0.5, 1.5], reltol = 1e-11, abstol = 1e-13)

@@ -7,7 +7,7 @@ worst_of(f, r, name) = maximum(abs(v - f(t)) for (t, v) in zip(r.t, r[name]))
     # The integral of cos t is sin t. It reaches 1/2 at π/6 and leaves when the cosine turns
     # negative, at π/2. It reaches -1 where sin t - 1/2 = -1, at 7π/6, and leaves at 3π/2.
     b = LimitedIntegrator(lower = -1.0, upper = 0.5)
-    r = play(["b" => b], [], 6.0; inputs = ["b.in" => cos])
+    r = simulate(["b" => b], [], 6.0; inputs = ["b.in" => cos])
     exact(t) = t < pi / 6 ? sin(t) :
                t < pi / 2 ? 0.5 : t < 7pi / 6 ? sin(t) - 0.5 :
                                   t < 3pi / 2 ? -1.0 : sin(t)
@@ -25,13 +25,13 @@ worst_of(f, r, name) = maximum(abs(v - f(t)) for (t, v) in zip(r.t, r[name]))
     state(t) = t < lo ? free(t) : t < 2 ? 0.5 : 2 - t / 2 - exp(2 - t) / 2
     given = ["b.in" => t -> 1.5 - t / 2]
     lag(kind) = LeadLag(lag_time = 1.0, limit = kind, lower = -1.0, upper = 0.5)
-    r = play(["b" => lag("state")], [], 5.0; inputs = given)
+    r = simulate(["b" => lag("state")], [], 5.0; inputs = given)
     record("GR11", "lag with a limited state", worst_of(state, r, "b.out"), 1e-9)
-    r = play(["b" => lag("output")], [], 5.0; inputs = given)
+    r = simulate(["b" => lag("output")], [], 5.0; inputs = given)
     record("GR11", "lag with a limited output, which comes back later",
         worst_of(t -> clamp(free(t), -1, 0.5), r, "b.out"), 1e-9)
 
-    r = play(
+    r = simulate(
         ["b" => Washout(time = 2.0, limited = true, lower = -0.1, upper = 0.3)], [],
         6.0; inputs = ["b.in" => t -> t >= 1 ? 1.0 : 0.0], stops = [1.0])
     after = r.t .> 1
@@ -39,7 +39,7 @@ worst_of(f, r, name) = maximum(abs(v - f(t)) for (t, v) in zip(r.t, r[name]))
         maximum(abs.(r["b.out"][after] - min.(0.3, exp.(-(r.t[after] .- 1) / 2)))), 1e-9)
 
     # a gate changes over where its inputs meet
-    r = play(["b" => ValueGate(inputs = 3, takes = "lowest")], [], 6.0;
+    r = simulate(["b" => ValueGate(inputs = 3, takes = "lowest")], [], 6.0;
         inputs = ["b.in1" => sin, "b.in2" => cos, "b.in3" => t -> 0.2])
     record("GR11", "gate with three inputs",
         worst_of(t -> min(sin(t), cos(t), 0.2), r, "b.out"), 1e-12)
@@ -69,7 +69,7 @@ end
     # The error of 1 takes the sum over the limit of 1/2 at once, so the integral waits. When the
     # error falls to 1/5 at t = 1, the regulator is free at that instant: 1/5 + (t - 1)/5.
     b = Regulator(1.0, 1.0, 0.5, [0.0, 0.0])
-    r = play(["b" => b], [], 2.0; inputs = ["b.error" => t -> t < 1 ? 1.0 : 0.2],
+    r = simulate(["b" => b], [], 2.0; inputs = ["b.error" => t -> t < 1 ? 1.0 : 0.2],
         stops = [1.0])
     exact(t) = t < 1 ? 0.5 : 0.2 + (t - 1) / 5
     late = [k for k in eachindex(r.t) if r.t[k] != 1]
@@ -81,7 +81,7 @@ end
     # faster than the integral grows, 4 (1 - t/2) = 1/2, at t = 7/4. There the integral is 3/8.
     # Two rules that contradict each other would switch for ever here.
     b = Regulator(1.0, 4.0, 0.5, [0.0, 0.0])
-    r = play(["b" => b], [], 2.5; inputs = ["b.error" => t -> 1 - t / 2])
+    r = simulate(["b" => b], [], 2.5; inputs = ["b.error" => t -> 1 - t / 2])
     grown(t) = 4 * (t - t^2 / 4)
     glide(t) = t < 7 / 4 ? 0.5 : min(0.5, 1 - t / 2 + 3 / 8 + grown(t) - grown(7 / 4))
     record("GR12", "regulator that glides along its limit", worst_of(glide, r, "b.out"), 1e-5)
@@ -89,7 +89,7 @@ end
 
     # without a proportional part the integral itself is limited, as in the first case
     b = Regulator(0.0, 1.0, 0.5, [0.0, 0.0])
-    r = play(["b" => b], [], 3.0; inputs = ["b.error" => cos])
+    r = simulate(["b" => b], [], 3.0; inputs = ["b.error" => cos])
     only(t) = t < pi / 6 ? sin(t) : t < pi / 2 ? 0.5 : sin(t) - 0.5
     record("GR12", "integral alone", worst_of(only, r, "b.out"), 1e-9)
 end
@@ -112,7 +112,7 @@ end
             start_field_voltage = 1.5)
         # with the terminals as supply, their voltage falls to 0.9 at t = 0.5
         dip = supply == "terminals" ? 0.9 : 1.0
-        r = play(["b" => b], [], 2.0;
+        r = simulate(["b" => b], [], 2.0;
             inputs = ["b.terminal_voltage" => t -> 0.5 <= t ? dip : 1.0,
                 "b.reference" => t -> t < 1 ? 0.2 : dip - 1.0, "b.stabiliser" => t -> 0.0],
             stops = [0.5, 1.0])
@@ -135,7 +135,7 @@ end
         gain = 100.0, time = 0.0, lower = -4.0, upper = 5.0, commutation = 0.1,
         start_field_current = 1.5, lowest_error = -1.0, highest_error = 1.0)
     v(t) = t < 1 ? 0.6 : 1.0
-    r = play(["b" => b], [], 2.0;
+    r = simulate(["b" => b], [], 2.0;
         inputs = ["b.terminal_voltage" => v, "b.reference" => t -> 0.0,
             "b.stabiliser" => t -> 0.0, "b.field_current" => t -> 1.5], stops = [1.0])
     # 100 times the error is far above 0.6 · 5 - 0.1 · 1.5
@@ -150,7 +150,7 @@ end
     b = DCExciter(; gain = 10.0, time = 0.1, exciter_time = 0.8, exciter_constant = 1.0,
         feedback_gain = 0.0, STRAIGHT..., underexcitation = "gate", overexcitation = "gate",
         start_field_voltage = 2.0)
-    run(under, over) = play(["b" => b], [], 2.0;
+    run(under, over) = simulate(["b" => b], [], 2.0;
         inputs = ["b.terminal_voltage" => t -> 1.0, "b.reference" => t -> 0.0,
             "b.stabiliser" => t -> 0.0, "b.underexcitation" => t -> under,
             "b.overexcitation" => t -> over])
@@ -165,7 +165,7 @@ end
     b = SourceControlledExciter(;
         form = "2005", overexcitation = "output gate", inner_proportional_gain = 2.0,
         inner_feedback = 0.1, commutation = 0.0)
-    r = play(["b" => b], [], 1.0;
+    r = simulate(["b" => b], [], 1.0;
         inputs = ["b.terminal_voltage" => t -> 1.0, "b.reference" => t -> 0.0,
             "b.stabiliser" => t -> 0.0, "b.field_current" => t -> 2.0,
             "b.overexcitation" => t -> 0.5 - t])
@@ -182,14 +182,14 @@ end
     b = SteamTurbineGovernor(; turbine..., servo_time = 0.2, opening_rate = 0.2,
         closing_rate = 0.3, start_power = 0.8)
     still = "b.speed" => t -> 0.0
-    r = play(["b" => b], [], 2.0; inputs = [still, "b.load_reference" => t -> 0.15])
+    r = simulate(["b" => b], [], 2.0; inputs = [still, "b.load_reference" => t -> 0.15])
     slow(t) = t < 0.55 ? 0.8 + 0.2t : 0.95 - 0.04exp(-(t - 0.55) / 0.2)
     record("GR15", "valve with a limited speed", worst_of(slow, r, "b.first_power"), 1e-9)
     # The same with the valve open at 0.9, from 0.5 s on. The reference goes back at t = 2. The
     # valve leaves at once, closes at 0.3 per second to a distance of 0.06, and closes in.
     b = SteamTurbineGovernor(; turbine..., servo_time = 0.2, opening_rate = 0.2,
         closing_rate = 0.3, start_power = 0.8, upper = 0.9)
-    r = play(["b" => b], [], 4.0;
+    r = simulate(["b" => b], [], 4.0;
         inputs = [still, "b.load_reference" => t -> t < 2 ? 0.15 : 0.0], stops = [2.0])
     t3 = 2 + 0.04 / 0.3
     full(t) = t < 0.5 ? 0.8 + 0.2t :
@@ -202,7 +202,7 @@ end
         b = SteamTurbineGovernor(; turbine..., gain = 20.0, deadband = 0.001,
             deadband_form = form, opening_rate = 9.0, closing_rate = 9.0)
         for (speed, change) in ((0.004, -20counted), (0.0009, 0.0), (-0.004, 20counted))
-            r = play(["b" => b], [], 1.0;
+            r = simulate(["b" => b], [], 1.0;
                 inputs = ["b.speed" => t -> speed, "b.load_reference" => t -> 0.0])
             worst = max(worst, worst_of(t -> 0.8 + change * (1 - exp(-t / 0.2)), r, "b.first_power"))
         end
@@ -211,12 +211,12 @@ end
     # a bent curve of the valve: 0.8 of the steam at 0.6 of the way
     b = SteamTurbineGovernor(; turbine..., valve_curve = [0.0 0.0; 0.6 0.8; 1.0 1.0],
         start_power = 0.4, opening_rate = 0.5, servo_time = 0.01)
-    r = play(["b" => b], [], 1.0; inputs = [still, "b.load_reference" => t -> 0.6])
+    r = simulate(["b" => b], [], 1.0; inputs = [still, "b.load_reference" => t -> 0.6])
     bent(t) = (p = 0.3 + 0.5t; p < 0.6 ? p * 4 / 3 : 0.8 + (p - 0.6) / 2)
     record("GR15", "valve with a bent curve", worst_of(bent, r, "b.first_power"), 1e-9)
 
     b = SteamGovernor(valve_time = 0.5, upper = 0.9, lead_time = 0.0, lag_time = 0.0)
-    r = play(["b" => b], [], 4.0;
+    r = simulate(["b" => b], [], 4.0;
         inputs = [still, "b.load_reference" => t -> t < 2 ? 0.2 : 0.0], stops = [2.0])
     t1 = 0.5log(2)
     simple(t) = t < t1 ? 1 - 0.2exp(-2t) : t < 2 ? 0.9 : 0.8 + 0.1exp(-2 * (t - 2))
@@ -228,7 +228,7 @@ end
         droop = 0.0, transient_droop = 0.0, pilot_time = 1.0, servo_time = 1.0,
         opening_rate = 0.1, closing_rate = 0.1, upper = 0.7, start_power = 0.5,
         torque_head = 0.0)
-    r = play(["b" => b], [], 5.0;
+    r = simulate(["b" => b], [], 5.0;
         inputs = ["b.speed" => t -> t < 3 ? -0.2 : 0.2, "b.load_reference" => t -> 0.0],
         stops = [3.0])
     # speed of the gate 0.2 (1 - exp(-t)) up to 0.1, at ln 2; fully open at 0.7; after t = 3 the

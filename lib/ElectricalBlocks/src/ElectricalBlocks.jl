@@ -18,6 +18,7 @@ import .Circuits: derivatives!
 include("interface.jl")
 include("settings.jl")
 include("conventions.jl")
+include("sampled.jl")
 include("check.jl")
 export blocks, check, Refusal
 
@@ -29,6 +30,7 @@ export Circuit, place!, join!, ground!, savecircuit, loadcircuit
 publish!(Resistor, Capacitor, Inductor, CoupledInductors, IdealTransformer, VoltageSource,
     CurrentSource, IdealSwitch, IdealDiode, IdealThyristor, OpenEnd, CircuitBlock)
 
+include("assembly.jl")
 include("signals/Signals.jl")
 include("machines/Machines.jl")
 include("grids/Grids.jl")

@@ -72,7 +72,7 @@ function plant(kind, R; lossless = false)
     Plant(kind, 48.0, 1e-4, 0.0, 2e-2, 0.0, R, (0.0, 0.0), (0.0, 0.0)) :
     Plant(kind, 48.0, 1e-4, 0.03, 5e-5, 0.02, R, (1.1, 0.02), (0.7, 0.015))
 end
-const KINDS = ("buck", "boost", "buck_boost")
+const KINDS = ("buck", "boost", "buck-boost")
 # A boost converter begins with a full capacitor. From an empty one its diode would conduct
 # together with the first valve, which the equations by hand leave out.
 first_voltage(kind) = kind == "boost" ? 48.0 : 0.0
@@ -94,7 +94,7 @@ first_voltage(kind) = kind == "boost" ? 48.0 : 0.0
                 [], N * T; stops = ends,
                 inputs = ["b.supply_voltage" => t -> p.V,
                     "b.converter_gate" => stairs(ends, repeat([1.0, 0.0], N))])
-            j = kind == "buck_boost" ? -x[1] : x[1]
+            j = kind == "buck-boost" ? -x[1] : x[1]
             v = last(s, "b.converter_output_voltage")
             return max(off(state(s), x), abs(v / output(p, x[2], j) - 1)), rest,
             s.energy["b"]
@@ -111,7 +111,7 @@ end
     # has to stay there. The capacitor moves little even with a wrong ratio, so its drift counts
     # as what it is: the mean current that is missing, as a part of the load current.
     T, D, N = 2e-5, 0.4, 20
-    ratio = Dict("buck" => D, "boost" => 1 / (1 - D), "buck_boost" => -D / (1 - D))
+    ratio = Dict("buck" => D, "boost" => 1 / (1 - D), "buck-boost" => -D / (1 - D))
     for (load, R) in (("continuous current", 5.0), ("interrupted current", 100.0))
         worst = ripple = 0.0
         for kind in KINDS
@@ -222,7 +222,7 @@ end
         p = plant(kind, 6.0)
         second == "valve" &&
             (p = Plant(p.kind, p.V, p.L, p.RL, p.C, p.RC, p.R, (0.0, 0.02), (0.0, 0.02)))
-        s_ = kind == "buck_boost" ? -1.0 : 1.0
+        s_ = kind == "buck-boost" ? -1.0 : 1.0
         aim = s_ * (kind == "buck" ? 20.0 : kind == "boost" ? 70.0 : 30.0)
         c = Regulator(1 // f, s_ * 0.001,
             s_ * (kind == "buck" ? 4e-4 : 1.2e-4), 0.05, 0.75, 0.3, 0)

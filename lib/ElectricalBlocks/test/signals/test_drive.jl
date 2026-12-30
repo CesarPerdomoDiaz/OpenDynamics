@@ -98,7 +98,7 @@ end
                 "star.current" => "park.phases", "park.vector" => "regulator.current"])
             push!(angles, "park.angle")
         end
-        r = run_model(
+        r = simulate(
             blocks, wires, N / f; edges, inputs = [a => t -> w * t for a in angles])
         return maximum(abs, last(r, "star.current") - exact) / abs(i), r.energy["star"]
     end

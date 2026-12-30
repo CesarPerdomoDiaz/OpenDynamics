@@ -50,11 +50,12 @@ function assemble(c, outputs, step)
     net, sources, gates = network(c)
     known, k = Dict{String, Tuple}(), 0
     for (name, b) in zip(c.names, c.blocks)
-        for (m, (which, quantity)) in measures(b)
+        for (m, (which, quantity, help...)) in measures(b)
             size_ = which isa Integer ? () : size(which)
-            known["$name.$m"] = quantity === :v ?
-                                (vec(collect(2(k .+ which) .- 1)), size_, "V", "Voltage") :
-                                (vec(collect(2(k .+ which))), size_, "A", "Current")
+            row, unit, what = quantity === :v ? (1, "V", "Voltage") : (0, "A", "Current")
+            text = isempty(help) ? "$what of $name, from the first node to the second" :
+                   "$name: $(help[1])"
+            known["$name.$m"] = (vec(collect(2(k .+ which) .- row)), size_, unit, text)
         end
         k += length(parts(b))
     end
@@ -64,9 +65,8 @@ function assemble(c, outputs, step)
     end
     rows = Vector{Int}[known[q][1] for q in outputs]
     measured = map(outputs) do q
-        _, size_, unit, what = known[q]
-        Port(replace(q, '.' => '_'); size = size_, unit,
-            help = "$what of $(splitname(q)[1]), from the first node to the second")
+        _, size_, unit, help = known[q]
+        Port(replace(q, '.' => '_'); size = size_, unit, help)
     end
     inputs, table = inports(c),
     Circuits.immediate(net; rows = reduce(vcat, rows; init = Int[]))

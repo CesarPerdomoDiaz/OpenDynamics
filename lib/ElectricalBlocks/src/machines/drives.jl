@@ -7,7 +7,7 @@
 Makes a permanent-magnet or reluctance machine follow a torque: current references, current
 controller and voltage limit in one block.
 """
-struct SynchronousControl <: Controller
+struct SynchronousControl <: SampledBlock
     resistance::Float64
     inductance_d::Float64
     inductance_q::Float64
@@ -34,13 +34,12 @@ end
 function about(::Type{<:SynchronousControl})
     About("Control of a synchronous machine"; group = "Control",
         help = "Field-oriented control of a permanent-magnet or reluctance machine. It follows a torque with the least current and weakens the field where the voltage runs out.",
-        source = "$MORIMOTO. $HARNEFORS. $HANUS", symbol = "fieldorientedcontrol")
+        source = "$MORIMOTO. $HARNEFORS. $HANUS", symbol = "field_oriented_control")
 end
 function inports(::SynchronousControl)
     [WANTED_TORQUE, TERMINAL_CURRENT, SHAFT_ANGLE, SHAFT_SPEED, SUPPLY]
 end
 outports(::SynchronousControl) = [REFERENCE, WANTED_CURRENTS]
-late(b::SynchronousControl) = b.calculation_delay
 memory(::SynchronousControl) = zeros(2)
 function sample(b::SynchronousControl, z, u)
     angle, speed, supply = b.pole_pairs * u[3][], b.pole_pairs * u[4][], u[5][]
@@ -59,14 +58,19 @@ to `i1`: the exact solution of d(flux)/dt = (-1/time + j speed) flux + mutual/ti
 """
 function rotor_flux_after(flux, i0, i1, mutual, time, speed, period)
     s = complex(-1 / time, speed) * period
-    # (exp(s) - 1)/s and (exp(s) - 1 - s)/s^2 as series, because s can be small
+    first_, second = averages(s)
+    return exp(s) * flux + mutual * period / time * (first_ * i0 + second * (i1 - i0))
+end
+"(exp(s) - 1)/s and (exp(s) - 1 - s)/s^2. For a small s these are differences of nearly equal numbers."
+function averages(s)
+    abs(s) > 1 && return (exp(s) - 1) / s, (exp(s) - 1 - s) / s^2
     first_, second, term = complex(0.0), complex(0.0), complex(1.0)
-    for n in 1:40
+    for n in 1:20
         first_ += term / n
         second += term / (n * (n + 1))
         term *= s / n
     end
-    return exp(s) * flux + mutual * period / time * (first_ * i0 + second * (i1 - i0))
+    return first_, second
 end
 "What the observer finds at a sample: the flux, its size, angle and speed, and the torque."
 function observe(b, z, k, i, speed)
@@ -96,7 +100,7 @@ const LEAST_FLUX = Setting("least_flux", :number, 0.05; unit = "V*s", POSITIVE..
     help = "Without a flux the slip has no meaning. Below this value it is calculated as if there were this much")
 
 "The rotor flux of an induction machine from its currents and its speed."
-struct RotorFluxObserver <: Controller
+struct RotorFluxObserver <: SampledBlock
     rotor_resistance::Float64
     rotor_leakage_inductance::Float64
     magnetising_inductance::Float64
@@ -112,7 +116,7 @@ function about(::Type{<:RotorFluxObserver})
     About("Rotor flux observer"; group = "Control",
         help = "Size, angle and speed of the rotor flux of an induction machine, and its torque, from the measured currents and speed. It needs no voltage and works from standstill on. A wrong rotor resistance, as in a warm rotor, turns the angle.",
         source = "$NOVOTNY. The rotor equation is solved exactly for a current that changes evenly between two samples",
-        symbol = "fluxobserver")
+        symbol = "flux_observer")
 end
 inports(::RotorFluxObserver) = [TERMINAL_CURRENT, SHAFT_SPEED]
 function outports(::RotorFluxObserver)
@@ -134,7 +138,7 @@ end
 Makes an induction machine follow a torque: flux observer, current references, current controller
 and voltage limit in one block.
 """
-struct InductionControl <: Controller
+struct InductionControl <: SampledBlock
     resistance::Float64
     rotor_resistance::Float64
     leakage_inductance::Float64
@@ -172,14 +176,13 @@ end
 function about(::Type{<:InductionControl})
     About("Control of an induction machine"; group = "Control",
         help = "Field-oriented control along the rotor flux. It follows a torque and weakens the field where the voltage runs out. It relies on the data of the machine and leaves saturation out.",
-        source = "$NOVOTNY. $HARNEFORS. $HANUS", symbol = "fieldorientedcontrol")
+        source = "$NOVOTNY. $HARNEFORS. $HANUS", symbol = "field_oriented_control")
 end
 inports(::InductionControl) = [WANTED_TORQUE, TERMINAL_CURRENT, SHAFT_SPEED, SUPPLY]
 function outports(::InductionControl)
     [REFERENCE, WANTED_CURRENTS,
         Port("flux"; unit = "V*s", help = "Size of the rotor flux that the observer finds")]
 end
-late(b::InductionControl) = b.calculation_delay
 memory(::InductionControl) = zeros(8)
 "Leakage inductance of an induction machine seen from the stator."
 function seen_leakage(b)
@@ -217,7 +220,7 @@ end
 Feeds a machine with a voltage that grows with its frequency, so that the flux stays about the
 same. It measures nothing at the machine.
 """
-struct ScalarControl <: Controller
+struct ScalarControl <: SampledBlock
     rated_voltage::Float64
     rated_frequency::Float64
     boost_voltage::Float64
@@ -248,7 +251,7 @@ function about(::Type{<:ScalarControl})
     About("Voltage and frequency control"; group = "Control",
         help = "Feeds a machine with a voltage in proportion to its frequency. The shaft of an induction machine stays behind the wanted speed by the slip. A negative speed turns the field backwards.",
         source = "D. W. Novotny, T. A. Lipo, Vector Control and Dynamics of AC Drives, introduction to AC drives",
-        symbol = "scalarcontrol")
+        symbol = "scalar_control")
 end
 function inports(::ScalarControl)
     [

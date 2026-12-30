@@ -68,13 +68,6 @@ function outputs!(y, b::PositionGates, x, z, u, t)
     return nothing
 end
 
-# Two thyristors back to back whose gates are on while the contacts are closed. When the gates go
-# off, the one that carries the current goes on until the current ends.
-function untilzero!(q, a, b, r)
-    add!(q, Circuits.thyristor("forward", a, b; gate = 1, r))
-    add!(q, Circuits.thyristor("back", b, a; gate = 1, r))
-end
-
 """
 A breaker that is told to open and does so when its current passes zero.
 """
@@ -96,7 +89,7 @@ inports(::Breaker) = [Port("gate"; help = "Closed above one half")]
 function parts(b::Breaker)
     q = Assembly(b)
     m = ammeter!(q, "current", 1)
-    untilzero!(q, m, 2, b.resistance)
+    until_zero!(q, m, 2, b.resistance)
     return q.list
 end
 measures(::Breaker) = ["voltage" => (2, :v), "current" => (1, :i)]
@@ -112,7 +105,7 @@ function settings(::Type{<:Fault})
     [
         Setting("resistance", :number, 0.01; unit = "Ω",
             help = "Resistance of the fault, may be 0", NONNEGATIVE...),
-        Setting("clears", :choice, "at_zero"; options = ["at_zero", "at_once"],
+        Setting("clears", :choice, "at zero"; options = ["at zero", "at once"],
             help = "When the fault ends after its gate has gone off: when its current passes zero, as an arc does, or at once. At once needs another path for the current of any coil")]
 end
 function about(::Type{<:Fault})
@@ -126,7 +119,7 @@ inports(::Fault) = [Port("gate"; help = "The fault begins when it rises above on
 function parts(b::Fault)
     q = Assembly(b)
     m = ammeter!(q, "current", 1)
-    b.clears == "at_zero" ? untilzero!(q, m, 2, b.resistance) :
+    b.clears == "at zero" ? until_zero!(q, m, 2, b.resistance) :
     add!(q, Circuits.switch("contact", m, 2; gate = 1, r = b.resistance))
     return q.list
 end
