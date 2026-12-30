@@ -8,7 +8,7 @@ For people who want to change the program itself. Blocks of your own do not need
 |---|---|
 | `src/` | The engine in Julia. `src/blocks/` has the block library, `src/interface.jl` what a block is made of |
 | `editor/` | The editor in TypeScript. `editor/dist` is its built version, `editor/server` the small Julia server behind it, `editor/test` the browser tests |
-| `lib/` | Packages of their own. The electrical library will be `lib/ElectricalBlocks`; other simulators can use it |
+| `lib/` | Packages of their own. The electrical library is `lib/ElectricalBlocks`; other simulators can use it |
 | `ext/` | Parts that load only when their packages are present: the implicit solver, optimal dispatch, linear control design |
 | `test/` | Tests, with reference recordings in `test/fixtures`, other simulators in `test/reference` and speed measurements in `test/benchmarks` |
 | `examples/` | Models, labs and an example package with blocks |
@@ -35,6 +35,16 @@ julia --project=editor/server test/runtests.jl predictive stiff
 
 ```powershell
 julia --project=. test/runtests.jl extended
+```
+
+The electrical package, and its comparison with ngspice. Set `JULIA_NUM_THREADS` to run its random circuits side by side, and `EVIDENCE` to the folder `build/evidence` for the [test results](../validation.md):
+
+```powershell
+julia --project=lib/ElectricalBlocks -e "using Pkg; Pkg.test()"
+```
+
+```powershell
+julia --project=test/reference/ngspice test/reference/ngspice/runtests.jl
 ```
 
 The editor, in the folder `editor`:

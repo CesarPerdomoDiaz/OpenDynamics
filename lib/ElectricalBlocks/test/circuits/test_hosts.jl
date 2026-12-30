@@ -1,0 +1,167 @@
+# What a simulator relies on that uses the circuits: plain functions of vectors, a position that
+# can be read and written, no side effects, several threads, and the table of dependences.
+
+"""
+A simulator that knows only states, derivatives and events, with the memory of the circuit as
+states that do not change between events. Classical Runge-Kutta steps; the first valve that
+should change is found by halving the step.
+"""
+function minisimulator(c, u, gates, instants, tend, h)
+    nx, nz = nstates(c), nmemory(c)
+    s, t = [initialstates(c); initialmemory(c)], 0.0
+    slope(s) = [derivatives!(zeros(nx), c, s[1:nx], s[(nx + 1):end], u); zeros(nz)]
+    function step(s, h)
+        a = slope(s)
+        b = slope(s + h / 2 * a)
+        d = slope(s + h / 2 * b)
+        return s + h / 6 * (a + 2b + 2d + slope(s + h * d))
+    end
+    function due(s, g)
+        x, z = s[1:nx], s[(nx + 1):end]
+        return any(j -> conducts(c, j, x, z, u, g) != isclosed(c, j, z), 1:nvalves(c))
+    end
+    event(s, g) = (q = commutate(c, s[1:nx], s[(nx + 1):end], u, g); [q[1]; q[2]])
+    for stop in [filter(q -> 0 < q < tend, instants); tend]
+        g = gates((t + stop) / 2)
+        s = event(s, g)
+        while t < stop
+            d = min(h, stop - t)
+            next = step(s, d)
+            if due(next, g)
+                lo, hi = 0.0, d
+                while hi - lo > 1e-15
+                    m = (lo + hi) / 2
+                    due(step(s, m), g) ? (hi = m) : (lo = m)
+                end
+                d, next = hi, event(step(s, hi), g)
+            end
+            s = next
+            t = stop - t <= d ? stop : t + d
+        end
+    end
+    return s[1:nx]
+end
+
+"A number with a derivative, the least that automatic differentiation needs."
+struct Dual <: Real
+    v::Float64
+    d::Float64
+end
+Dual(v::Real) = Dual(v, 0.0)
+Base.convert(::Type{Dual}, v::Real) = Dual(v)
+Base.convert(::Type{Dual}, v::Dual) = v
+Base.promote_rule(::Type{Dual}, ::Type{<:Real}) = Dual
+Base.:+(a::Dual, b::Dual) = Dual(a.v + b.v, a.d + b.d)
+Base.:*(a::Dual, b::Dual) = Dual(a.v * b.v, a.v * b.d + a.d * b.v)
+Base.zero(::Type{Dual}) = Dual(0.0)
+
+function work(n, y, g, dx, c, x, z, u, gates)
+    for _ in 1:n
+        derivatives!(dx, c, x, z, u)
+        branches!(y, c, x, z, u)
+        margins!(g, c, x, z, u, gates)
+    end
+end
+
+@testset "plain functions of vectors" begin
+    c, s, gate, ts, tend, x = buck(; N = 20)
+    @test (nstates(c), ninputs(c), ngates(c), nvalves(c), nmemory(c)) == (2, 1, 1, 2, 3)
+    record("E13", "buck converter in a simulator with states and events only",
+        maximum(abs, minisimulator(c, [48.0], gate, ts, tend, 2e-7) - x) / maximum(x), 1e-9)
+
+    # a run may start with a gate already on, and its first position comes from the start values
+    for (gate, on) in ((true, 1), (false, 2)), one_ in (true, 1.0)
+
+        x, z = [5.0, 20.0], initialmemory(c)
+        @test commutate!(x, z, c, [48.0], [gate * one_]) && z[1] == on && x == [5.0, 20.0]
+    end
+    # the position can be read, kept and written, by hand as well
+    x, u, dx = [5.0, 20.0], [48.0], zeros(2)
+    slope(z) = derivatives!(dx, c, x, z, u)[1] * 100e-6
+    @test slope([1, 0, 0]) ≈ 48 - 20 - 5 * 0.01 && slope([2, 0, 0]) ≈ -20.7 - 5 * 0.02
+    # the arguments stay as they are
+    z = [1.0, 48.0, 12.0]
+    y, m, changed = commutate(c, x, z, u, [false])
+    @test changed && m[1] == 2 && x == [5, 20] && z == [1, 48, 12] && y == x
+    @test conducts(c, 1, x, z, u, [false]) == false && conducts(c, 1, x, z, u, [true])
+    @test margins!(zeros(2), c, x, z, u, [false])[1] < 0 <
+          margins!(zeros(2), c, x, z, u, [true])[1]
+    # other kinds of number
+    big_ = derivatives!(zeros(BigFloat, 2), c, big.(x), z, big.(u))
+    @test eltype(big_) == BigFloat && big_ ≈ derivatives!(dx, c, x, z, u)
+    dual = derivatives!(Vector{Dual}(undef, 2), c, [Dual(5.0, 1.0), Dual(20.0)], z, u)
+    @test [q.d for q in dual] == Position(c, [true, false]).A[:, 1]
+    # nothing is allocated between events
+    y, g = zeros(12), zeros(2)
+    work(1, y, g, dx, c, x, z, u, (true,))
+    @test (@allocated work(1000, y, g, dx, c, x, z, u, (true,))) < 1000
+end
+
+@testset "more valves than fit into one number" begin
+    # 120 switches in a row, each beside a resistor of 1 Ω: the current tells how many are open.
+    n = 120
+    ps = [source("V1", 1, 0; input = 1), resistor("R0", n + 1, 0, 1.0)]
+    for k in 1:n
+        push!(ps, switch("S$k", k, k + 1; gate = k), resistor("R$k", k, k + 1, 1.0))
+    end
+    c = Circuit(ps)
+    x, z = initialstates(c), initialmemory(c)
+    @test nmemory(c) == 5
+    for seed in 1:5
+        gates = rand(Xoshiro(seed), Bool, n)
+        commutate!(x, z, c, [100.0], gates)
+        @test [isclosed(c, j, z) for j in 1:n] == gates
+        @test branch(c, 2, x, z, [100.0])[2] ≈ 100 / (1 + n - count(gates))
+    end
+    @test length(Circuits.kept(c.positions)) == 6
+end
+
+@testset "one circuit in several threads" begin
+    for seed in (1047, 1473, 1676, 3454)
+        q = STUBBORN[seed]
+        x = run(q).x
+        q = Case(Circuit(q.circuit.parts), q.sources, q.phase, q.duty)      # with an empty store
+        tasks = [Threads.@spawn run(q).x for _ in 1:12]
+        @test all(t -> fetch(t) == x, tasks)
+        positions = [p.closed for p in Circuits.kept(q.circuit.positions)]
+        @test allunique(positions) && length(positions) > 2
+    end
+end
+
+@testset "which outputs depend at once on which inputs" begin
+    row(c, name) = 2findfirst(p -> p.name == name, c.parts) .- (1, 0)
+    c = buck()[1]
+    t = immediate(c)
+    @test t[row(c, "V1")[1], 1] && t[row(c, "L1")[1], 1] && t[row(c, "S1")[1], 1]
+    @test !any(t[[row(c, "R1")...; row(c, "C1")...; row(c, "L1")[2]], 1])
+    # Beside an open coil, a node voltage depends on a source it does not depend on otherwise.
+    c = Circuit([source("V1", 1, 0; input = 1), inductor("L1", 1, 2, 1e-3),
+        switch("S1", 2, 0; gate = 1), diode("D1", 2, 3), capacitor("C1", 3, 0, 1e-3),
+        resistor("R1", 3, 0, 1.0)])
+    @test immediate(c)[row(c, "S1")[1], 1] && !immediate(c)[row(c, "D1")[2], 1]
+    missed = loose = needless = entries = 0
+    for seed in 1:60
+        c = try
+            randomcase(seed; thyristors = true).circuit
+        catch e
+            e isa Refusal ? continue : rethrow()
+        end
+        exact, coarse = immediate(c), immediate(c; most = 0)
+        nvalves(c) > 12 && continue
+        missed += count(exact .& .!coarse)
+        loose += count(coarse .& .!exact)
+        entries += length(exact)
+        nvalves(c) > 7 && continue
+        # with the real values: what depends in any position must be in the table
+        for n in 0:(2 ^ nvalves(c) - 1)
+            q = Position(c, Bool[isodd(n >> (j - 1)) for j in 1:nvalves(c)])
+            isempty(q.conflict) && isempty(q.moving) || continue
+            for j in axes(exact, 2), i in axes(exact, 1)
+
+                missed += !exact[i, j] && abs(q.D[i, j]) > 1e-9 * max(1, maximum(abs, q.D))
+            end
+        end
+    end
+    println("      the coarse table has $loose needless entries among $entries")
+    record("E14", "dependences missing in the tables of 60 random circuits", missed, 0)
+end

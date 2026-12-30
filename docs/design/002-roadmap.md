@@ -57,13 +57,13 @@ The order follows what depends on what. Stages 2 and 6 need nothing from the cir
 
 ## Stage 1: Circuit solver
 
-Switches, diodes and nonlinear parts become parts of a circuit.
+Switches, diodes and nonlinear parts become parts of a circuit. **Done so far:** the package [ElectricalBlocks](../../lib/ElectricalBlocks/README.md) with the circuit core and the thyristor, and its comparison with ngspice in the automatic tests.
 
 | Work | |
 |---|---|
 | Library package | `lib/ElectricalBlocks` with the circuit core: the method of the study, with the thyristor added. Tested alone, on Julia 1.10 and the current version |
 | Interface | Signal blocks, circuits as one block, settings, and a minimal simulator for the tests |
-| Link to the engine | The adapter for OpenDynamics Studio. Equations that change during a run, separately for runs in parallel. All gates of a circuit are read at the same instant. Stored currents and voltages may be put back on their constraint. Thousands of switchings are counted, not listed one by one |
+| Link to the engine | The adapter for OpenDynamics Studio. Equations that change during a run, separately for runs in parallel. All gates of a circuit are read at the same instant. Stored currents and voltages may be put back on their constraint. Thousands of switchings are counted, not listed one by one. Short conduction between two looks at a diode is not missed |
 | More parts | Diode, switch, coupled windings, ideal transformer, controlled sources, resistors, coils and capacitors with a value set by a signal, a formula or a table |
 | Smooth laws | The network is solved by Newton's method in each evaluation, so a nonlinear part no longer needs a capacitor beside it |
 | Blocks made of parts | For the library and for add-on packages, with a guide. Circuits as text files |
