@@ -30,7 +30,7 @@ Today it covers motor drives, electric vehicles, three-phase and DC networks, an
 - **Checks.** 20 kinds of demand, from overshoot to energy balance, judged with their numerical uncertainty and over variations of the parameters.
 - **Exploration.** Sweeps, the permitted range of a value, a search for values that pass every check, and fitting to measured data.
 - **Exact events.** Sample times, limits and switches are located exactly. Direct loops are refused instead of being broken by a hidden delay.
-- **Energy balance.** Every flow is integrated with the model, so losses and storage always add up.
+- **Energy balance.** Flows, losses and storage of machines, drives and microgrids are integrated with the model and must add up. Circuits are not part of it yet.
 - **Agents.** A program that speaks MCP can read the open diagram and propose changes. The person sees each proposal on the diagram, with the checks before and after, and decides.
 
 ![A proposed change. The new blocks are outlined, and the person accepts or rejects it.](docs/images/review.png)

@@ -40,5 +40,6 @@ The first public version, meant for testing. The interface may still change.
 - Converters are averaged, and three-phase networks are balanced. Machines have no saturation, iron loss or temperature.
 - Results are compared with exact solutions and other solvers. Only the solar module is compared with published data, nothing with our own measurements.
 - The engine is tested automatically on Windows, Linux and macOS, the editor in Chrome only. There is no download for macOS.
+- Circuits are not part of the energy balance.
 - Large circuits compile slowly, and dynamic microgrid models need about 250 solver steps per simulated second.
 - Fitting has been tested with synthetic data only.

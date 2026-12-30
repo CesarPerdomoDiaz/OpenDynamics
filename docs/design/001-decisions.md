@@ -12,7 +12,7 @@ Each entry says what was decided, why, and what would change it.
 
 **5. Anti-windup has a thin transition band.** Freezing the integral with a hard switch makes a continuous controller chatter at its limit. Integration now fades over 0.1 % of the limit range outside the limits. The sampled controller keeps the exact switch. The equation panel states this.
 
-**6. Energy is accounted for by integration.** Every flow is an extra state solved with the model, so the energy balance is as accurate as the solution and independent of the plot.
+**6. Energy is accounted for by integration.** Every flow is an extra state solved with the model, so the energy balance is as accurate as the solution and independent of the plot. *Limit:* circuits have no such accounts yet; stage 1 of the [roadmap](002-roadmap.md) adds them.
 
 **7. Policies see only what they may.** Rule, hybrid and periodic or persistent forecasts are tested to be unaffected by a future change. The perfect forecast is labelled as a bound.
 

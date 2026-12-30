@@ -20,7 +20,7 @@ Problems appear on the block concerned and in the **Problems** tab before you ru
 
 - Tick **Keep** on a run to leave it on the plot. Tick **Live** to run again while you drag a slider.
 - Changing a parameter or moving a block never rebuilds the model. Adding a block or a wire does, which takes a fraction of a second.
-- **Signals** plots any signal in the model. **Equations** shows the equations that were solved. **Energy** balances every flow and store.
+- **Signals** plots any signal in the model. **Equations** shows the equations that were solved. **Energy** balances the flows and stores of machines, drives and microgrids; circuits are not part of it yet.
 
 ## Files
 
