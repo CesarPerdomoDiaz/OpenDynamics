@@ -26,7 +26,7 @@ Everything is a function of vectors of numbers.
 | | |
 |---|---|
 | `x` | states: capacitor voltages and coil currents, in the order of the parts |
-| `z` | memory: 1 or 0 for each valve, then the largest voltage and current so far. It changes only at events. A simulator that keeps numbers only in states can hold it as states with derivative zero |
+| `z` | memory: the position of the valves, then the largest voltage and current so far. One number holds up to 53 valves; valve `j` adds 2^(j−1) if it conducts. It changes only at events, so a simulator can hold it as states with derivative zero |
 | `u` | values of the sources |
 | `gates` | signals of switches and thyristors, on above one half |
 
@@ -36,7 +36,8 @@ Everything is a function of vectors of numbers.
 | `initialstates(c)`, `initialmemory(c)` | their first values |
 | `derivatives!(dx, c, x, z, u)` | change of the states |
 | `branch(c, k, x, z, u)`, `branches!(y, c, x, z, u)` | voltage and current of one part, or of all |
-| `conducts(c, j, x, z, u, gates)` | should valve `j` conduct now? If not equal to `z[j]`, an event is due |
+| `isclosed(c, j, z)` | does valve `j` conduct? |
+| `conducts(c, j, x, z, u, gates)` | should it conduct now? If the two differ, an event is due |
 | `margins!(g, c, x, z, u, gates)` | the same as numbers that fall below zero at the event, to find its time |
 | `commutate!(x, z, c, u, gates; rate)` | the new position and the corrected states. `commutate` returns them and changes nothing |
 | `immediate(c)` | which voltages and currents depend at once on which sources, in any position |
@@ -45,8 +46,11 @@ What the simulator has to do:
 
 1. Call `commutate!` at the start, when an input jumps and when an event is due. Find the time of the event inside the solver step.
 2. Hand over all gates at once. If one switch of a pair is handled before the other, there is a short circuit that never existed.
-3. Pass `rate`, the slope of the sources, if they change between events. A diode whose voltage is just zero opens or closes depending on it. Without it, 7 of 1,300 random circuits got stuck.
-4. Do not step over short conduction. A diode can conduct for some microseconds near the top of a sine and be off again at the next look.
+3. Do not step over short conduction. A diode can conduct for some microseconds near the top of a sine and be off again at the next look.
+
+`rate`, the slope of the sources, is optional. With it a close case, such as a diode whose voltage is just zero, is decided for the next instant. Without it the valve that raised the event turns if the new position holds now, and now and then a second event follows. In 5,002 random circuits this took about 1 to 2 % more changes of position. The outcome was the same, and no state differed by more than 3·10⁻⁸ of full scale.
+
+An implicit solver that varies all states to find their influence should leave `z` out: half a position means nothing.
 
 A circuit is not changed by its use, so several runs can share one, also in parallel threads. It only collects the equations of the positions that occurred. States and inputs may be of any number type.
 
@@ -56,7 +60,7 @@ With its valves in given positions a circuit is linear. Nodal analysis turns it 
 
 Which diodes conduct is found by replacing every coil and capacitor by one implicit step of 10⁻⁹ s and exchanging diodes until each has the right sign. This is a linear complementarity problem, which has one solution for passive parts. If the position found does not hold at the present instant, the circuit settles faster than that, and the step is shortened, down to 10⁻¹⁷ s.
 
-A thyristor takes part in the search like a diode if its gate is on or if it conducts already. Otherwise it stays open.
+A thyristor takes part in the search like a diode if its gate is on or if it conducts already. Otherwise it stays open. Without a gate pulse it goes off when its current has ended, also when that only fades away: below 10⁻⁹ of the largest current so far.
 
 Sources: M. K. Çamlıbel, W. P. M. H. Heemels, J. M. Schumacher, *On linear passive complementarity systems*, European Journal of Control 8 (2002). C.-W. Ho, A. E. Ruehli, P. A. Brennan, *The modified nodal approach to network analysis*, IEEE Transactions on Circuits and Systems 22 (1975).
 
@@ -86,7 +90,7 @@ A `Refusal` names the parts and proposes a change.
 
 Of the 4,002 circuits, 3,347 ran and 379 were refused because a stored value would have to jump. Each of these jumps also happens in the same circuit with 1 µΩ and 1 GΩ instead of ideal valves. Another 276 have a node or a piece that nothing joins to the reference.
 
-In an inverter with 6 switches and 6 diodes, the derivatives take 0.04 µs and a change of position 7 µs. The equations of a new position take 0.1 to 0.2 ms, once.
+In an inverter with 6 switches and 6 diodes, the derivatives take 0.04 µs and a change of position about 7 µs. The equations of a new position take 0.1 to 0.2 ms, once.
 
 ## Limits
 

@@ -86,9 +86,9 @@ The states may move in any case, by less than a millionth of the largest voltage
 far. A [`Refusal`](@ref) is thrown if there is no position, for example when a switch interrupts
 a coil that has no other path.
 
-`rate` = du/dt decides close cases, such as a diode whose voltage is just zero while its source
-rises. Leave it out if all inputs are constant between events. If it is not known, the answer
-can come one event later.
+`rate` = du/dt is optional. It decides close cases, such as a diode whose voltage is just zero
+while its source rises. Without it, the valve that asked for the call turns if the new position
+holds at this instant. Whether it still holds an instant later may then need another event.
 """
 function commutate!(x, z, c::Circuit, u, gates; rate = nothing)
     y, m, changed = commutate(c, x, z, u, gates; rate)
@@ -99,8 +99,8 @@ end
 
 "The same as [`commutate!`](@ref), but returns new states, new memory and whether the position changed."
 function commutate(c::Circuit, x0, z, u, gates; rate = nothing)
-    nv, x = length(c.valves), Float64[q for q in x0]
-    old, sizes, fresh = position(c, z), largest(c, x, z, u), iszero(z[nv + 1])
+    x = Float64[q for q in x0]
+    old, sizes, fresh = position(c, z), largest(c, x, z, u), iszero(z[end])
     guess, raised = copy(old.closed), false
     y = old.P * x + old.Q * [u; 1]       # what the solver drifted off the constraints ...
     fresh || !small(c, y - x, JUMP, sizes) || (x = y)       # ... unless an input jumped
@@ -110,37 +110,79 @@ function commutate(c::Circuit, x0, z, u, gates; rate = nothing)
         if p.kind === :S
             guess[j] = ison(gates[p.k])
         elseif !fresh
-            v, s = margin(c, old, j, x, u, gates)
+            v, s = margin(c, old, j, x, u, gates, sizes)
             v < -WRONG / 2 * sizes[s] || continue
             raised = true
             guess[j] = !guess[j]         # the search begins with the diode that raised the event
-            touch!(c, old, j, exact, margin(c, old, j, exact, u, gates)[1], sizes)
+            latched(c, old, j, gates) ||
+                touch!(
+                    c, old, j, exact, margin(c, old, j, exact, u, gates, sizes)[1], sizes)
         end
     end
     may = map(enumerate(c.valves)) do (j, k)
         p = c.parts[k]
-        p.kind === :D || p.kind === :H && (ison(gates[p.k]) || old.closed[j])
+        p.kind === :D || p.kind === :H && (ison(gates[p.k]) || old.closed[j] && guess[j])
+    end
+    if raised && rate === nothing
+        for from in (exact, x)
+            q, y = turn(c, old, from, u, gates, guess, may, sizes)
+            q === nothing || return keep(c, q, y, u, sizes, true)
+        end
     end
     q, y = place(
         c, old, exact, u, gates, rate, guess, may, eachindex(INSTANTS), sizes, fresh)
     if raised && q isa Position && q.closed == old.closed
-        # Nothing would change, although a diode has left its range: a source may move it whose
-        # `rate` is not given. So ask again with the values as they are, a little beyond zero,
-        # and as near to the present as possible. If the answer stays, the circuit comes back by
-        # itself.
+        # Nothing would change, although a diode has left its range. So ask again with the values
+        # as they are, a little beyond zero, and as near to the present as possible. If the
+        # answer stays, the circuit comes back by itself.
         p, w = place(c, old, x, u, gates, rate, guess, may, reverse(eachindex(INSTANTS)),
             sizes, fresh)
         p isa Position && p.closed != q.closed && ((q, y) = (p, w))
     end
     q isa Refusal && throw(q)
-    m = Float64[q.closed; sizes[1]; sizes[2]]
-    observe!(m, c, y, u)
-    return y, m, fresh || q.closed != old.closed
+    return keep(c, q, y, u, sizes, fresh || q.closed != old.closed)
+end
+function keep(c, q, y, u, sizes, changed)
+    z = [packed(q.closed); sizes[1]; sizes[2]]
+    return y, observe!(z, c, y, u), changed
+end
+
+# Which valves are wrong at this instant in position q, after moving to zero the states y of
+# those that are wrong by less than anyone can tell?
+function wrongnow!(c, q, y, u, gates, sizes)
+    wrong = fill(false, length(c.valves))
+    for pass in 1:20                     # moving one to zero may move another a little
+        for (j, k) in enumerate(c.valves)
+            c.parts[k].kind === :S && continue
+            v, s = margin(c, q, j, y, u, gates, sizes)
+            wrong[j] = v < -WRONG / 2 * sizes[s]
+            wrong[j] && !latched(c, q, j, gates) && touch!(c, q, j, y, v, sizes)
+        end
+        any(wrong) || break
+    end
+    return wrong
+end
+
+# Another position than the old one that holds at this instant, beginning with `closed`. Nothing
+# is asked about the next instant.
+function turn(c, old, x, u, gates, closed, may, sizes)
+    for _ in 1:(10 + length(closed))
+        closed == old.closed && break
+        q = position(c, closed)
+        isempty(q.conflict) && isempty(q.moving) || break
+        y = q.P * x + q.Q * [u; 1]
+        small(c, y - x, 20WRONG, sizes) || break
+        wrong = wrongnow!(c, q, y, u, gates, sizes)
+        any(wrong) || return q, y
+        all(j -> may[j] || !wrong[j], eachindex(may)) || break
+        closed = closed .⊻ wrong
+    end
+    return nothing, x
 end
 
 # The position for the states x, and x on its constraints; or a refusal.
 function place(c, old, x, u, gates, rate, guess, may, instants, sizes, fresh)
-    nv, input = length(guess), [u; 1]
+    input = [u; 1]
     refusal, second = nothing, nothing
     for i in instants
         from, start = x, guess
@@ -156,16 +198,7 @@ function place(c, old, x, u, gates, rate, guess, may, instants, sizes, fresh)
             y = q.P * from + q.Q * input
             small(c, y - x, JUMP, sizes) ||
                 (refusal = jump(c, old, q, x, y, sizes, fresh); break)
-            wrong = fill(false, nv)
-            for pass in 1:20                     # moving one to zero may move another a little
-                for j in 1:nv
-                    c.parts[c.valves[j]].kind === :S && continue
-                    v, s = margin(c, q, j, y, u, gates)
-                    wrong[j] = v < -WRONG / 2 * sizes[s]
-                    wrong[j] && touch!(c, q, j, y, v, sizes)
-                end
-                any(wrong) || break
-            end
+            wrong = wrongnow!(c, q, y, u, gates, sizes)
             if !any(wrong)
                 small(c, y - x, 20WRONG, sizes) && return q, y
                 # It moves the states noticeably: perhaps the look ahead skipped something fast.
@@ -173,6 +206,8 @@ function place(c, old, x, u, gates, rate, guess, may, instants, sizes, fresh)
                 break
             end
             refusal = something(refusal, undecided(c, wrong))
+            # a thyristor whose current has ended stays open
+            may = [may[j] && !(wrong[j] && latched(c, q, j, gates)) for j in eachindex(may)]
             from, start = y, closed .⊻ wrong     # what the constraints moved, however little, may have decided it
         end
     end

@@ -1,17 +1,12 @@
 # Circuits against ngspice.   julia --project=test/reference/ngspice test/reference/ngspice/runtests.jl
 # This environment holds ngspice and nothing of the program. ngspice is used for these tests only.
 using Test, LinearAlgebra, Random
-function record(id, what, value, limit)
-    (
-        println(rpad(id, 5), rpad(what, 60), " ",
-            round(Float64(value); sigdigits = 3), " ≤ ", limit);
-        @test value <= limit)
-end
 include("ngspice.jl")
 const PACKAGE = joinpath(@__DIR__, "../../../lib/ElectricalBlocks")
 include(joinpath(PACKAGE, "src/ElectricalBlocks.jl"))
 using .ElectricalBlocks
 using .ElectricalBlocks: Circuits
+include(joinpath(PACKAGE, "test/record.jl"))
 include(joinpath(PACKAGE, "test/circuits/run.jl"))
 
 # ---------------------------------------------------------------- switches and diodes with a straight characteristic: the same circuit in both programs

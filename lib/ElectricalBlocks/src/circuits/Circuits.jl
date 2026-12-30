@@ -24,7 +24,8 @@ export Part, Circuit, Position, Refusal
 export resistor, capacitor, inductor, source, currentsource, switch, diode, thyristor,
        transformer
 export nstates, ninputs, ngates, nvalves, nmemory, initialstates, initialmemory
-export derivatives!, branches!, branch, margins!, conducts, commutate!, commutate, observe!
+export derivatives!, branches!, branch, margins!, conducts, isclosed, commutate!, commutate,
+       observe!
 export immediate
 
 include("parts.jl")

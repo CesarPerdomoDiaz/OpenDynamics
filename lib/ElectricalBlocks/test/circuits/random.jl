@@ -67,6 +67,12 @@ function randomcase(seed; thyristors = false)
     return Case(c, waves, phase, duty)
 end
 
+"Which states are capacitors, which are coils"
+function kinds(seed)
+    c = randomcase(seed; thyristors = true).circuit
+    return [c.parts[k].kind for k in c.stores]
+end
+
 """
 The laws of diode, thyristor and switch at one instant, whatever the search decided. The largest
 violation, relative to the largest voltage and current so far.
@@ -75,7 +81,7 @@ function violation(c, x, z, u, gate)
     worst, nv = 0.0, nvalves(c)
     volts, amps = Circuits.largest(c, x, z, u)
     for (j, k) in enumerate(c.valves)
-        p, (v, i), closed = c.parts[k], branch(c, k, x, z, u), z[j] == 1
+        p, (v, i), closed = c.parts[k], branch(c, k, x, z, u), isclosed(c, j, z)
         p.kind === :S && closed != gate[p.k] && return Inf
         p.kind === :S && continue
         fires = p.kind === :D || gate[p.k]
@@ -154,7 +160,7 @@ function jumps(c, x, z, u, gate)
     end
     s = Circuit(ps)
     y = travel(s, constant(u...), t -> gate, Float64[], 1e-7; x0 = copy(x),
-        z0 = [z[1:nvalves(c)]; 0; 0]).x
+        z0 = [z[1:(end - 2)]; 0; 0]).x
     full = Circuits.largest(c, x, z, u)
     return maximum(abs(y[j] - x[j]) / full[c.parts[k].kind === :C ? 1 : 2]
     for (j, k) in enumerate(c.stores))

@@ -3,11 +3,8 @@
 using ElectricalBlocks, LinearAlgebra, Random, Test
 using ElectricalBlocks: Circuits
 
-function record(id, what, value, limit)
-    println(rpad(id, 5), rpad(what, 66), " ", round(Float64(value); sigdigits = 3), " ≤ ",
-        limit)
-    @test value <= limit
-end
+include("record.jl")
+
 "The refusal that a call ends with, or nothing."
 function refusal(f)
     try

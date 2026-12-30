@@ -30,7 +30,8 @@ function Trip(q::Position, s::Waves)
         G[nx + k, nx + ns + k] = s.w[k]
         G[nx + ns + k, nx + k] = -s.w[k]
     end
-    return Trip(G, filter(v -> imag(v) > 0, complex(eigvals(q.A))),
+    modes = nx == 0 ? ComplexF64[] : complex(eigvals(q.A))
+    return Trip(G, filter(v -> imag(v) > 0, modes),
         maximum(s.w; init = 0.0), opnorm(G, 1), Dict{Int, Matrix{Float64}}())
 end
 "Steps may be as long as SPAN / 2^this, at `age` seconds after the last event."
@@ -105,7 +106,7 @@ function travel(c::Circuit, s::Waves, @nospecialize(gates), instants, tend;
         end
         q = Circuits.position(c, z)
         for (j, k) in enumerate(c.stores)
-            full = z[nv + (c.parts[k].kind === :C ? 1 : 2)]
+            full = z[end - (c.parts[k].kind === :C ? 1 : 0)]
             moved = max(moved, abs(x[j] - before[j]) / full)
         end
     end
