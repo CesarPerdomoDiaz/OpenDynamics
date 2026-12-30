@@ -4,7 +4,7 @@
 
 **Yardstick.** The blocks of Simscape Electrical R2026b, [compared one by one](003-coverage.md) with ours.
 <!-- coverage:summary -->
-**132 of its 435 blocks are covered today.** We have 61 more in a simpler form, and 41 can be put together from existing blocks. Another 82 are finished in the library package and wait for their place in the program.
+**132 of its 435 blocks are covered today.** We have 61 more in a simpler form, and 41 can be put together from existing blocks. Another 90 are finished in the library package and wait for their place in the program.
 <!-- /coverage:summary -->
 
 Written on 30 December 2026. It replaces the limits of the [first development plan](004-first-plan.md), which left out switching converters and three-phase transients.
@@ -17,7 +17,7 @@ Written on 30 December 2026. It replaces the limits of the [first development pl
 | 1 | [Circuit solver](#stage-1-circuit-solver) | 22 | 0 | 5 | – | 52 of 435 |
 | 2 | [Signals and control](#stage-2-signals-and-control) | 60 | 59 | 0 | – | 112 of 435 |
 | 3 | [Power electronics](#stage-3-power-electronics) | 63 | 2 | 43 | 1, 2 | 175 of 435 |
-| 4 | [Three-phase networks and converters](#stage-4-three-phase-networks-and-converters) | 57 | 0 | 23 | 3 | 232 of 435 |
+| 4 | [Three-phase networks and converters](#stage-4-three-phase-networks-and-converters) | 57 | 0 | 31 | 3 | 232 of 435 |
 | 5 | [Machines and drives](#stage-5-machines-and-drives) | 63 | 24 | 6 | 4 | 295 of 435 |
 | 6 | [Power stations and grids](#stage-6-power-stations-and-grids) | 49 | 17 | 5 | 2; 4 for single-phase faults | 344 of 435 |
 | 7 | [Heat, magnetism and motion](#stage-7-heat-magnetism-and-motion) | 30 | 0 | 0 | 1 | 374 of 435 |
@@ -113,7 +113,7 @@ Switches, breakers with and without arc, relays and fuses; thyristor, GTO, IGBT 
 A three-phase wire with a conductor per phase, neutral points, coupled lines, transformers with their vector groups, breakers, all kinds of faults, sensors, two-level, three-level and modular multilevel converters, diode and thyristor rectifiers.
 
 <!-- coverage:done-4 -->
-**Done so far:** 23 of 57 blocks are finished in the package. Types: `HarmonicFilter`, `ThreePhaseLine`, `ThreePhaseImpedance`, `ThreePhaseLoad`, `ThreePhaseRatedLoad`, `ThreePhaseRLC`, `ThreePhaseTransformer`, `EarthingTransformer`, `ThreePhaseMeter`, `PowerMeasurement`, `InstantaneousPower`, `ThreePhaseSine`, `ThreePhaseVoltageSource`, `ProgrammedThreePhase`, `ThreePhaseCurrentSource`, `ThreePhaseBreaker`, `PositionSwitch`, `ThreePhaseSwitch`, `ThreePhaseFault`.
+**Done so far:** 31 of 57 blocks are finished in the package. Types: `HarmonicFilter`, `ThreePhaseLine`, `ThreePhaseImpedance`, `ThreePhaseLoad`, `ThreePhaseRatedLoad`, `ThreePhaseRLC`, `ThreePhaseTransformer`, `EarthingTransformer`, `AveragedConverter`, `AveragedRectifier`, `ThreePhaseBridge`, `ModularArm`, `ModularLeg`, `ModularConverter`, `DiodeRectifier`, `ThyristorBridge`, `ThreeLevelBridge`, `ViennaRectifier`, `ThreePhaseMeter`, `PowerMeasurement`, `InstantaneousPower`, `ThreePhaseSine`, `ThreePhaseVoltageSource`, `ProgrammedThreePhase`, `ThreePhaseCurrentSource`, `ThreePhaseBreaker`, `PositionSwitch`, `ThreePhaseSwitch`, `ThreePhaseFault`.
 <!-- /coverage:done-4 -->
 
 **Checks:** single-phase, two-phase and three-phase faults against symmetrical components. Phase shift of every vector group. Harmonics of 6-pulse and 12-pulse rectifiers and of two-level and three-level inverters against their formulas. A balanced system must agree with the present network within 10⁻⁶.

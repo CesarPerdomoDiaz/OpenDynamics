@@ -11,10 +11,15 @@ include("loads.jl")
 include("lines.jl")
 include("transformers.jl")
 include("switches.jl")
+include("bridges.jl")
+include("modules.jl")
+include("averages.jl")
 
 publish!(ThreePhaseVoltageSource, ThreePhaseCurrentSource, ThreePhaseMeter, ThreePhaseRLC,
     ThreePhaseLoad, ThreePhaseRatedLoad, HarmonicFilter, ThreePhaseImpedance, ThreePhaseLine,
     ThreePhaseTransformer, EarthingTransformer, ThreePhaseSwitch, ThreePhaseBreaker,
-    ThreePhaseFault)
+    ThreePhaseFault, ThreePhaseBridge, ThreeLevelBridge, ViennaRectifier, DiodeRectifier,
+    ThyristorBridge, ModularArm, ModularLeg, ModularConverter, AveragedConverter,
+    AveragedRectifier)
 
 end
