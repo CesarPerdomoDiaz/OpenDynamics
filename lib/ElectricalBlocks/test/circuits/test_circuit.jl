@@ -37,7 +37,10 @@ function EB.parts(b::TestLeg)
         Circuits.diode("back1", 4, 1), Circuits.diode("back2", 2, 4),
         Circuits.inductor("coil", 4, 3, b.inductance)]
 end
-EB.measures(::TestLeg) = ["current" => (5, :i), "voltage" => (2, :v)]
+function EB.measures(::TestLeg)
+    return ["current" => (5, :i), "voltage" => (2, :v), "gated" => ([1, 2], :i),
+        "square" => ([1 2; 3 4], :v)]
+end
 
 "Blocks with terminals that have a mistake each."
 struct Wrong{N} <: TerminalBlock end
@@ -102,14 +105,21 @@ end
     @test length(net.parts) == 12 && net.nodes == 5
     @test sources == [(1, 1)] && gates == [(2, 1), (2, 2), (3, 1), (3, 2)]
     @test net.parts[3].name == "leg1.lower"
-    b = CircuitBlock(c; outputs = ("leg1.current", "load.current"))
-    @test [p.size for p in EB.inports(b)] == [(), (2,), (2,)] && !any(EB.feedthrough(b))
+    b = CircuitBlock(c; outputs = (
+        "leg1.current", "load.current", "leg2.gated", "leg1.square"))
+    @test [p.size for p in EB.inports(b)] == [(), (2,), (2,)] &&
+          EB.feedthrough(b) == [true, false, false]       # voltages follow the supply at once, but no gate
     r = simulate(["b" => b], [], 2e-3;
         inputs = ["b.supply_voltage" => t -> 100.0, "b.leg1_gates" => t -> [1.0, 0.0],
             "b.leg2_gates" => t -> [0.0, 1.0]])
     i = 100 / 5 * (1 - exp(-5 * 2e-3 / 5e-3))           # both coils and the load in a row
     record("E19", "bridge made of blocks with several parts",
         max(abs(last(r, "b.leg1_current") / i - 1), abs(last(r, "b.load_current") / i - 1)), 1e-8)
+    # several values at one output, in the shape in which the parts are listed
+    @test [p.size for p in EB.outports(b)] == [(), (), (2,), (2, 2)]
+    @test last(r, "b.leg2_gated") ≈ [0, i] rtol = 1e-7      # out of the load, through the lower valve
+    @test last(r, "b.leg1_square") ≈ [0 100; 0 -100]
+    @test size(r["b.leg2_gated"]) == (2, length(r.t))
     record("E19", "  its energy balance", r.energy["b"], 1e-9)
     # vectors and single numbers side by side cost no memory either
     @test occursin("publish!(TestLeg)", explained(() -> check(TestLeg(1e-3))))
@@ -204,13 +214,16 @@ end
 
 struct TestList <: TerminalBlock
     kind::String
+    label::String
+    names::Vector{String}
     list::Vector{Float64}
     table::Matrix{Float64}
     count::Int
 end
 EB.about(::Type{TestList}) = EB.about(TestLeg)
 function EB.settings(::Type{TestList})
-    return [EB.Setting("kind", :choice, "one"; options = ["one", "two"]),
+    return [EB.Setting("kind", :choice, "one"; options = ["one", "the other"]),
+        EB.Setting("label", :text, ""), EB.Setting("names", :names, String[]),
         EB.Setting("list", :numbers, Float64[]), EB.Setting("table", :table, zeros(1, 1)),
         EB.Setting("count", :whole, 0)]
 end
@@ -245,11 +258,24 @@ end
     @test last(simulate(["b" => b], [], 1.0; inputs = ["b.supply_voltage" => t -> 1010.0]),
         "b.lower_voltage") ≈ 10
     # words, lists and tables, which blocks of other libraries need
-    d = place!(Circuit(), "x", TestList("two", [1.5, -2e-9], [1.0 2.0 3.0; 4.0 5.0 6.0], 3))
-    @test occursin("kind=two list=[1.5,-2.0e-9] table=[1.0,2.0,3.0;4.0,5.0,6.0] count=3",
+    d = place!(Circuit(),
+        "x",
+        TestList("the other", "Motor 1", ["a", "b c"],
+            [1.5, -2e-9], [1.0 2.0 3.0; 4.0 5.0 6.0], 3))
+    @test occursin(
+        "kind=\"the other\" label=\"Motor 1\" names=[\"a\",\"b c\"] " *
+        "list=[1.5,-2.0e-9] table=[1.0,2.0,3.0;4.0,5.0,6.0] count=3",
         EB.circuittext(d))
     e = EB.readcircuit(EB.circuittext(d); types = [TestList]).blocks[1]
     @test isequal(EB.setting_values(e), EB.setting_values(d.blocks[1]))
+    # Any text comes back, whatever is in it.
+    for label in ("", "true", "12", "a # b", "say \"no\"", "back\\", "\\\"", "two\nlines", "ß Ω \$x",
+        "a=b", "[\"x\",\"y\"]", " ")
+        d = place!(Circuit(), "x", TestList(
+            "one", label, [label, "z"], Float64[], zeros(1, 1), 0))
+        e = EB.readcircuit(EB.circuittext(d) * "# a remark"; types = [TestList]).blocks[1]
+        @test e.label == label && e.names == [label, "z"]
+    end
     for (bad, words) in ("resistor" => ("Line 1", "not a circuit file"), "" =>
         ("not a circuit",),
         "circuit 2" => ("version 2", "newer"), "circuit 1\nx = Foo" =>
@@ -258,6 +284,7 @@ end
         "circuit 1\nx = Resistor resistance=exit()" => ("exit()", "neither a number"),
         "circuit 1\nx = Resistor resistance" => ("setting=value",),
         "circuit 1\nx = Resistor\njoin x.p y.n" => ("Line 3", "\"y\""),
+        "circuit 1\nx = Resistor name=\"a" => ("Line 2", "quote is not closed"),
         "circuit 1\nsolder x.p y.n" => ("Line 2", "not understood"))
         e = refusal(() -> EB.readcircuit(bad))
         @test says(e, words...)

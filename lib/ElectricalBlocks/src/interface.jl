@@ -89,8 +89,9 @@ couplings(::TerminalBlock) = Pair{Tuple{Int, Int}, Float64}[]
 "The numbers of the inputs that change only in steps."
 steady(::TerminalBlock) = Int[]
 """
-What can be measured: `name => (part, quantity, unit)`, with the number of a part and `:v` or
-`:i`. Current counts from the first to the second node of the part, through it.
+What can be measured: `name => (part, quantity)`, with the number of a part and `:v` or `:i`.
+Current counts from the first to the second node of the part, through it. Several parts give one
+output with several values: `"voltage" => ([1, 2, 3], :v)`.
 """
 measures(::TerminalBlock) = ["voltage" => (1, :v), "current" => (1, :i)]
 
