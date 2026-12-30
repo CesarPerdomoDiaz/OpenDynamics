@@ -70,7 +70,7 @@ join!(c, "coil.b", "output.p", "load.p"); ground!(c, "supply.n", "freewheel.anod
 b = CircuitBlock(c; outputs = ("load.voltage", "coil.current"))      # a signal block like any other
 ```
 
-The inputs of `b` are the values of its sources and its gates, called `supply_voltage` and `valve_gate`. Names are plain words, so that every simulator can use them. A block may take several values through one input, such as the gates of a bridge; its parts count them one by one. In OpenDynamics Studio nobody writes this: the circuit is drawn, and the program collects the parts from the wires. A circuit can be saved as a text file that holds names and numbers, never code, so a circuit drawn in the Studio can be used as one block elsewhere.
+The inputs of `b` are the values of its sources and its gates, called `supply_voltage` and `valve_gate`. Names are plain words, so that every simulator can use them. What can be measured is listed by `measures(b)`; several parts under one name, such as the three phases, give one output with several values. A block may take several values through one input, such as the gates of a bridge; its parts count them one by one. In OpenDynamics Studio nobody writes this: the circuit is drawn, and the program collects the parts from the wires. A circuit can be saved as a text file that holds names and numbers, never code, so a circuit drawn in the Studio can be used as one block elsewhere.
 
 Machines and converters have both forms: terminals for circuits, and a signal form with voltages as inputs and currents, torque and speed as outputs.
 

@@ -7,7 +7,8 @@
 #     join supply.p valve.a
 #     ground supply.n
 #
-# The number in the first line is the version of the format. Text after # is a remark.
+# The number in the first line is the version of the format. Text after # is a remark. A setting
+# that is a text stands in quotes, if it is more than one word: label="Motor 1".
 
 "The text of a circuit, with every setting, so that later defaults do not change it."
 function circuittext(c::Circuit)
@@ -36,9 +37,28 @@ end
 written(v::Union{Bool, Int, Float64}, _) = string(v)
 written(v::Vector{Float64}, _) = "[" * join(v, ",") * "]"
 written(v::Matrix{Float64}, _) = "[" * join((join(r, ",") for r in eachrow(v)), ";") * "]"
-function written(v, name)
-    v isa String && occursin(r"^\w+$", v) && return v
-    fault("$name cannot be written to a circuit file.")
+written(v::String, _) = occursin(r"^\w+$", v) ? v : quoted(v)
+written(v::Vector{String}, _) = "[" * join(quoted.(v), ",") * "]"
+written(_, name) = fault("$name cannot be written to a circuit file.")
+quoted(v) = "\"" * escape_string(v) * "\""
+
+"The words of a line. A blank or # in quotes belongs to the word, and # elsewhere ends the line."
+function wordsof(line)
+    list, word, inside, escaped = String[], IOBuffer(), false, false
+    finish() = position(word) > 0 && push!(list, String(take!(word)))
+    for q in line
+        q == '#' && !inside && break
+        if isspace(q) && !inside
+            finish()
+            continue
+        end
+        print(word, q)
+        q == '"' && !escaped && (inside = !inside)
+        escaped = q == '\\' && !escaped
+    end
+    inside && fault("a quote is not closed.")
+    finish()
+    return list
 end
 
 """
@@ -49,9 +69,9 @@ The circuit of a text. `types` are the blocks that it may name, by default all p
 function readcircuit(text::AbstractString; types = filter(T -> T <: TerminalBlock, CATALOGUE))
     c, begun = Circuit(), false
     for (number, line) in enumerate(eachline(IOBuffer(text)))
-        words = split(first(split(line, '#'; limit = 2)))
-        isempty(words) && continue
         try
+            words = wordsof(line)
+            isempty(words) && continue
             if !begun
                 words[1] == "circuit" && length(words) == 2 ||
                     fault("this is not a circuit file. It should begin with \"circuit 1\".")
@@ -86,7 +106,13 @@ function readsetting(T, word)
     name, v = String(pair[1]), String(pair[2])
     i = findfirst(s -> s.name == name, settings(T))
     kind = i === nothing ? :number : settings(T)[i].kind
-    kind === :choice && return name => v
+    kind in (:choice, :text) && return name => unquoted(v)
+    if kind === :names
+        occursin(r"^\[(\"([^\"\\]|\\.)*\",?)*\]$", v) ||
+            fault("\"$name\" should be a list of texts such as [\"a\",\"b\"].")
+        return name =>
+            String[unquoted(q.match) for q in eachmatch(r"\"([^\"\\]|\\.)*\"", v)]
+    end
     v in ("true", "false") && return name => v == "true"
     if kind in (:numbers, :table)
         startswith(v, "[") && endswith(v, "]") ||
@@ -98,6 +124,15 @@ function readsetting(T, word)
         return name => Float64[r[k] for r in rows, k in eachindex(rows[1])]
     end
     return name => readnumber(v)
+end
+function unquoted(v)
+    startswith(v, '"') || return String(v)
+    try
+        return unescape_string(chop(v; head = 1, tail = 1))
+    catch e
+        e isa ArgumentError || rethrow()
+        fault("$v is not a text.")
+    end
 end
 function readnumber(word)
     v = tryparse(Float64, word)

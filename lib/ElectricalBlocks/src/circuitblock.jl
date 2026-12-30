@@ -26,7 +26,7 @@ struct CircuitBlock <: SignalBlock
     network::Network
     inputs::Vector{Port}
     measured::Vector{Port}
-    rows::Vector{Int}                # row of each output among voltages and currents
+    rows::Vector{Vector{Int}}        # rows of each output among voltages and currents
     sources::Vector{Tuple{Int, Int}}      # input of each source and place in its array
     gates::Vector{Tuple{Int, Int}}
     direct::Vector{Bool}             # does an output depend on the input at once?
@@ -48,12 +48,13 @@ end
 function assemble(c, outputs, step)
     allunique(outputs) || fault("An output is named twice.")
     net, sources, gates = network(c)
-    known = Dict{String, Tuple{Int, String, String}}()
-    k = 0
+    known, k = Dict{String, Tuple}(), 0
     for (name, b) in zip(c.names, c.blocks)
-        for (m, (part, quantity)) in measures(b)
-            known["$name.$m"] = quantity === :v ? (2(k + part) - 1, "V", "Voltage") :
-                                (2(k + part), "A", "Current")
+        for (m, (which, quantity)) in measures(b)
+            size_ = which isa Integer ? () : size(which)
+            known["$name.$m"] = quantity === :v ?
+                                (vec(collect(2(k .+ which) .- 1)), size_, "V", "Voltage") :
+                                (vec(collect(2(k .+ which))), size_, "A", "Current")
         end
         k += length(parts(b))
     end
@@ -61,11 +62,14 @@ function assemble(c, outputs, step)
         haskey(known, q) || fault("The circuit has no output \"$q\".",
             "It has " * join(measures(c), ", ") * ".")
     end
-    rows = Int[known[q][1] for q in outputs]
-    measured = [Port(replace(q, '.' => '_'); unit = known[q][2],
-                    help = "$(known[q][3]) of $(splitname(q)[1]), from its first terminal to the second")
-                for q in outputs]
-    inputs, table = inports(c), Circuits.immediate(net)
+    rows = Vector{Int}[known[q][1] for q in outputs]
+    measured = map(outputs) do q
+        _, size_, unit, what = known[q]
+        Port(replace(q, '.' => '_'); size = size_, unit,
+            help = "$what of $(splitname(q)[1]), from the first node to the second")
+    end
+    inputs, table = inports(c),
+    Circuits.immediate(net; rows = reduce(vcat, rows; init = Int[]))
     for ports in (inputs, measured)
         names = [p.name for p in ports]
         allunique(names) || fault(
@@ -75,7 +79,7 @@ function assemble(c, outputs, step)
     end
     direct = fill(false, length(inputs))
     for (j, (i, _)) in enumerate(sources)
-        direct[i] |= any(table[rows, j])
+        direct[i] |= any(table[:, j])
     end
     readable = [direct[i] ? (i, e) : (0, 0) for (i, e) in sources]
     return CircuitBlock(
@@ -141,8 +145,9 @@ end
 function outputs!(y, b::CircuitBlock, x, z, u, t)
     states, memory = divided(b, x)
     q, v = Circuits.position(b.network, memory), Picked(u, b.readable)
-    for (i, row) in enumerate(b.rows)
-        y[i][] = Circuits.rowtimes(q.C, q.D, row, states, v)
+    for (i, rows) in enumerate(b.rows), (e, row) in enumerate(rows)
+
+        y[i][e] = Circuits.rowtimes(q.C, q.D, row, states, v)
     end
     return nothing
 end

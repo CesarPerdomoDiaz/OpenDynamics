@@ -143,8 +143,8 @@ function check(b::TerminalBlock; inputs = nothing)
         fail("`steady` names an input that does not exist")
     all(q -> all(in(eachindex(own)), q[1]), couplings(b)) ||
         fail("`couplings` names a part that does not exist")
-    for (name, (k, quantity, _...)) in measures(b)
-        k in eachindex(own) && quantity in (:v, :i) ||
+    for (name, (which, quantity)) in measures(b)
+        !isempty(which) && all(in(eachindex(own)), which) && quantity in (:v, :i) ||
             fail("\"$name\" measures a part that does not exist")
     end
     c = place!(Circuit(), "block", b)

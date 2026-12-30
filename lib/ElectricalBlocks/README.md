@@ -79,7 +79,7 @@ The functions are described in the [interface](../../docs/design/005-library-int
 
 ## A block of your own
 
-A block with terminals is a structure with its settings and a few functions. `parts` lists what is between its terminals, with the numbers of the terminals as nodes and higher numbers for nodes inside. An input may hold several values, such as the two gates of a leg; `parts` counts them one by one. After `publish!`, circuit files can name the block, and `check(b)` tests it in a small circuit. The test file [test_circuit.jl](test/circuits/test_circuit.jl) has a complete example, a leg of two switches, two diodes and an inductor.
+A block with terminals is a structure with its settings and a few functions. `parts` lists what is between its terminals, with the numbers of the terminals as nodes and higher numbers for nodes inside. An input may hold several values, such as the two gates of a leg; `parts` counts them one by one. In the same way `measures` can name several parts for one output. After `publish!`, circuit files can name the block, and `check(b)` tests it in a small circuit. The test file [test_circuit.jl](test/circuits/test_circuit.jl) has a complete example, a leg of two switches, two diodes and an inductor.
 
 ## The network beneath
 
@@ -117,7 +117,7 @@ Everything is a function of vectors of numbers.
 | `conducts(c, j, x, z, u, gates)` | should it conduct now? If the two differ, an event is due |
 | `margins!(g, c, x, z, u, gates)` | the same as numbers that fall below zero at the event, to find its time |
 | `commutate!(x, z, c, u, gates; rate)` | the new position and the corrected states. `commutate` returns them and changes nothing |
-| `immediate(c)` | which voltages and currents depend at once on which sources, in any position |
+| `immediate(c; rows)` | which voltages and currents depend at once on which sources, in any position |
 
 What has to be done, by `CircuitBlock` or by a simulator that uses the network directly:
 
@@ -179,7 +179,7 @@ In an inverter with 6 switches and 6 diodes, the derivatives take 0.04 µs and a
 - **Zero has a width.** A diode counts as wrong when it is beyond 10⁻⁹ of the largest voltage or current *so far*. After an inrush of 30,000 A this is 30 µA, which can shift a small capacitor by millionths of full scale.
 - **Small jumps are allowed**, up to a millionth of the same values, because a solver drifts by rounding. In 4 of the 4,144 random circuits that ran, one was larger than 3·10⁻⁸.
 - **A source that changes in time** may not fix a capacitor voltage or a coil current directly. Inputs that are constant between events can be declared with `steady`.
-- **`immediate` is exact for up to 12 valves**, counting a switch and its diode as one. Beyond that it can name dependences that never occur, which a simulator may take for an algebraic loop.
+- **`immediate` counts every position of the valves**, also those that diodes never take. In a three-level converter with resistances in the valves, the current of a valve therefore counts as dependent on the supply, because two diodes could short it. Voltages and currents of the load do not.
 
 ## Test it
 

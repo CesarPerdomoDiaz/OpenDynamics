@@ -210,29 +210,70 @@ end
         switch("S1", 2, 0; gate = 1), diode("D1", 2, 3), capacitor("C1", 3, 0, 1e-3),
         resistor("R1", 3, 0, 1.0)])
     @test immediate(c)[row(c, "S1")[1], 1] && !immediate(c)[row(c, "D1")[2], 1]
-    missed = loose = needless = entries = 0
-    for seed in 1:60
+    # Against all positions, one by one: nothing is missing and nothing is needless.
+    missed = needless = 0
+    for seed in 1:60, thyristors in (false, true)
+
         c = try
-            randomcase(seed; thyristors = true).circuit
+            randomcase(seed; thyristors).circuit
         catch e
             e isa Refusal ? continue : rethrow()
         end
-        exact, coarse = immediate(c), immediate(c; most = 0)
-        nvalves(c) > 12 && continue
-        missed += count(exact .& .!coarse)
-        loose += count(coarse .& .!exact)
-        entries += length(exact)
-        nvalves(c) > 7 && continue
-        # with the real values: what depends in any position must be in the table
-        for n in 0:(2 ^ nvalves(c) - 1)
-            q = Position(c, Bool[isodd(n >> (j - 1)) for j in 1:nvalves(c)])
+        n = nvalves(c)
+        n > 8 && continue
+        table, g, all_ = immediate(c), Circuits.generic(c),
+        falses(2length(c.parts), c.inputs)
+        for m in 0:(2 ^ n - 1)
+            closed = Bool[isodd(m >> (j - 1)) for j in 1:n]
+            q = Position(g, closed)
             isempty(q.conflict) && isempty(q.moving) || continue
-            for j in axes(exact, 2), i in axes(exact, 1)
-
-                missed += !exact[i, j] && abs(q.D[i, j]) > 1e-9 * max(1, maximum(abs, q.D))
-            end
+            all_ .|= abs.(q.D[:, 1:(c.inputs)]) .> 1e-9
+            # the same with the real values, whatever they are
+            q = Position(c, closed)
+            missed += count(abs.(q.D[:, 1:(c.inputs)]) .>
+                            1e-9 * max(1, maximum(abs, q.D)) .&&
+                .!table)
         end
+        missed += count(all_ .& .!table)
+        needless += count(table .& .!all_)
     end
-    println("      the coarse table has $loose needless entries among $entries")
-    record("E14", "dependences missing in the tables of 60 random circuits", missed, 0)
+    record("E14", "dependences missing in the tables of random circuits", missed, 0)
+    record("E14", "  needless ones", needless, 0)
+end
+
+"""
+A three-level converter with 12 switches, 12 diodes beside them and 6 to the middle of the
+supply, each phase with a coil, a resistor and a voltage of the grid.
+"""
+function threelevel(; r = 0.0, capacitors = false)
+    ps = capacitors ?
+         [source("V", 19, 0; input = 1), resistor("Rdc", 19, 1, 0.1),
+        capacitor("Cp", 1, 2, 1e-3), capacitor("Cn", 2, 0, 1e-3)] :
+         [
+        source("V", 1, 2; input = 1), source("Vn", 2, 0; input = 2), resistor("R19", 19, 0, 1.0)]
+    k = 0
+    for j in 0:2
+        a, out, b = 3 .+ 5j .+ (0, 1, 2)
+        for (p, q) in ((1, a), (a, out), (out, b), (b, 0))
+            k += 1
+            push!(ps, switch("S$k", p, q; gate = k, r), diode("D$k", q, p; r))
+        end
+        push!(ps, diode("DC$(2j + 1)", 2, a; r), diode("DC$(2j + 2)", b, 2; r),
+            inductor("L$j", out, 6 + 5j, 1e-3), resistor("R$j", 6 + 5j, 7 + 5j, 1.0),
+            source("G$j", 7 + 5j, 18; input = 3 + j))
+    end
+    return Network([ps; resistor("Rstar", 18, 2, 1e6)])
+end
+
+@testset "a converter with more positions than anyone can look at" begin
+    for r in (0.0, 0.01), capacitors in (false, true)
+
+        c = threelevel(; r, capacitors)
+        at(name, i) = 2findfirst(p -> p.name == name, c.parts) - (i == :v)
+        rows = [at("L0", :i), at("R1", :v), at("G2", :i), at("Rstar", :v), at("L0", :v)]
+        table = immediate(c; rows, effort = 300)       # if anything stayed in doubt, it would be true
+        @test nvalves(c) == 30 && !any(table[rows[1:4], :])
+        # The voltage of a coil follows from the leg and the grid of its own phase only.
+        @test table[at("L0", :v), :] == [!capacitors, !capacitors, true, false, false]
+    end
 end
