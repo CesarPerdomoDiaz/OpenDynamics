@@ -1,0 +1,7 @@
+# To format the code: using JuliaFormatter; format(".")
+style = "sciml"
+margin = 92
+always_for_in = true
+whitespace_in_kwargs = true
+# recordings and finished studies stay as they were
+ignore = ["test/fixtures", "docs/studies", "build", "editor/node_modules", ".claude"]

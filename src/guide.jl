@@ -1,7 +1,8 @@
 # The guide for agents and scripts. The reference parts are written from the same tables that the program uses.
 
-const GUIDE = Dict{String,Function}(
-"start" => () -> """
+const GUIDE = Dict{String, Function}(
+    "start" =>
+        () -> """
 # OpenDynamics for agents
 
 You build and judge dynamic models as block diagrams. Work in this order.
@@ -43,8 +44,16 @@ Rules that save time
 - "inconclusive" is not "passed". "invalid" means nothing was shown.
 - Results belong to one revision of the model. Verify again after every change.
 """,
-"edits" => () -> "# Edits\n\nEach edit is an object with \"op\". A list is applied in order, all or none.\n\n" * join(("- **$(q.op)**" * (isempty(q.needs) ? "" : " " * join(q.needs, ", ")) * (isempty(q.optional) ? "" : " (optional: " * join(q.optional, ", ") * ")") * ". " * q.doc for q in EDITS), "\n") * "\n",
-"checks" => () -> """
+    "edits" =>
+        () -> "# Edits\n\nEach edit is an object with \"op\". A list is applied in order, all or none.\n\n" *
+              join(
+                  ("- **$(q.op)**" * (isempty(q.needs) ? "" : " " * join(q.needs, ", ")) *
+                   (isempty(q.optional) ? "" :
+                    " (optional: " * join(q.optional, ", ") * ")") * ". " * q.doc
+                  for q in EDITS),
+                  "\n") * "\n",
+    "checks" =>
+        () -> """
 # Checks and experiments
 
 An experiment is an object with "checks" and, if wanted, scenarios. Store it in the model with the edit
@@ -56,7 +65,14 @@ Each check has "id", "kind" and the fields of its kind. Optional in all: "from" 
 subsystem/block.port, and for what a subsystem puts out subsystem.output: "drive2/to_v.y - line.y", "abs(span1.T - 150)".
 With spaces around it a slash always divides: "span1.T / span2.T".
 
-""" * join(("- **$(q.kind)**: $(q.doc)" * (isempty(q.needs) ? "" : " Fields: $(join(q.needs, ", "))" * (isempty(q.optional) ? "." : "; optional $(join(q.optional, ", ")).")) for q in CHECKKINDS), "\n") * """
+""" *
+              join(
+                  ("- **$(q.kind)**: $(q.doc)" * (isempty(q.needs) ? "" :
+                    " Fields: $(join(q.needs, ", "))" *
+                    (isempty(q.optional) ? "." : "; optional $(join(q.optional, ", "))."))
+                  for q in CHECKKINDS),
+                  "\n") *
+              """
 
 
 Other parts of an experiment
@@ -76,7 +92,8 @@ Choosing checks that mean something
 - Check the effort (current, voltage, power), not only the output.
 - For models with energy flows add energy_balance, and compare designs at equal final stored energy.
 """,
-"search" => () -> """
+    "search" =>
+        () -> """
 # Searching for values
 
 All of these use the checks and scenarios of an experiment, except fit. None of them changes the model: apply the values with edit_model and verify again.
@@ -99,8 +116,17 @@ Fitting a model to data
 - "uncertainty" is half of a 95 % interval. It holds if the model is right and the noise is random from reading to reading. State "noise" where you know it: without it, only a pattern in what remains can betray a wrong model.
 - A good fit is no proof. Compare the fitted model with a recording it has not seen: a "reference" check does that.
 """,
-"blocks" => () -> "# Blocks\n\n" * join(("**$c**\n" * join(("- $(dd.type): $(dd.title). $(first(split(dd.doc, ". ")))" for dd in sort!([dd for dd in values(REGISTRY) if dd.category == c]; by=dd -> dd.type)), "\n") for c in sort!(unique(dd.category for dd in values(REGISTRY)))), "\n\n") * "\n",
-"data" => () -> """
+    "blocks" =>
+        () -> "# Blocks\n\n" *
+              join(
+                  ("**$c**\n" * join(
+                       ("- $(dd.type): $(dd.title). $(first(split(dd.doc, ". ")))"
+                       for dd in sort!([dd for dd in values(REGISTRY) if dd.category == c]; by = dd -> dd.type)),
+                       "\n")
+                  for c in sort!(unique(dd.category for dd in values(REGISTRY)))),
+                  "\n\n") * "\n",
+    "data" =>
+        () -> """
 # Data and profiles
 
 Blocks that play back data (control.profile, and the power, price and weather inputs of microgrid blocks) take an object:
@@ -118,7 +144,8 @@ A meter reading that falls, a repeated time or a missing value is reported, neve
 Example, a load metered in kWh:
 {"op": "add_block", "id": "load", "type": "microgrid.load", "params": {"profile": {"path": "meters.csv", "column": "load_meter_kWh", "unit": "kWh", "kind": "cumulative"}}}
 """,
-"machines" => () -> """
+    "machines" =>
+        () -> """
 # Machines, three-phase networks and vehicles
 
 Terminals of the kind shaft or ac have no direction: connect any two of the same kind, and as many as you like.
@@ -140,7 +167,8 @@ A motor started on the grid, complete:
   {"op": "settings", "set": {"tStop": 1, "outputInterval": 0.001}}
 ]}
 """,
-"energy" => () -> """
+    "energy" =>
+        () -> """
 # Energy over hours and days
 
 For storage, tariffs and self-consumption use the energy level: set the run setting "mode" to "dispatch" and "dispatchInterval" to the length of an interval in seconds. Each interval balances energy exactly and there are no voltages or controllers to tune. For bus voltages and currents over seconds use the default mode "dynamic".
@@ -163,7 +191,8 @@ A house with PV, battery and grid, complete:
 - Generators and loads give power in W at the bus. Storage keeps to its capacity, its lowest and highest state of charge, its efficiencies and its power rating. Only the response time and the taper near a limit are left out.
 - Compare designs at equal stored energy at the end, or state the difference.
 """,
-"shell" => () -> """
+    "shell" =>
+        () -> """
 # In a terminal
 
 A model is named with or without its ending: `loop` means loop.od.json in the current folder.
@@ -180,9 +209,14 @@ A model is named with or without its ending: `loop` means loop.od.json in the cu
 Add --json for one JSON document on standard output. Exit status: 0 done or passed, 1 the request or the model failed, 2 wrong usage, 3 a check failed, 4 undecided or invalid.
 Each start takes a few seconds. For many calls connect to the MCP server (opendynamics mcp), which answers in milliseconds.
 """,
-"units" => () -> "# Units\n\nA plain number is in the unit the block declares. {\"value\": 20, \"unit\": \"ms\"} is converted. Wires between different units of the same quantity need a control.convert block; different quantities are refused.\n\n" *
-    join(("- $(isempty(d) ? "plain numbers" : d): $(join(sort!([k for (k, v) in UNIT_TABLE if v[1] == d && !isempty(k)]), ", "))" for d in sort!(unique(first.(values(UNIT_TABLE))))), "\n") * "\n",
-"studio" => () -> """
+    "units" =>
+        () -> "# Units\n\nA plain number is in the unit the block declares. {\"value\": 20, \"unit\": \"ms\"} is converted. Wires between different units of the same quantity need a control.convert block; different quantities are refused.\n\n" *
+              join(
+                  ("- $(isempty(d) ? "plain numbers" : d): $(join(sort!([k for (k, v) in UNIT_TABLE if v[1] == d && !isempty(k)]), ", "))"
+                  for d in sort!(unique(first.(values(UNIT_TABLE))))),
+                  "\n") * "\n",
+    "studio" =>
+        () -> """
 # Working with a person in the editor
 
 Someone using OpenDynamics Studio can invite you with Agent › Invite an agent. Then "studio" is a model name: read_model, simulate, verify, sweep, find_limits, tune and fit work on the diagram as it is on their screen.
@@ -193,7 +227,8 @@ You cannot change it directly. propose_change offers edits with a reason. The pe
 - Propose one thing at a time, with the measured improvement in the intent.
 - Changes to the checks themselves are always pointed out to the person.
 """,
-"limits" => () -> """
+    "limits" =>
+        () -> """
 # What this does not do
 
 - Converters are averaged; there is no switching ripple. Three-phase networks are balanced and described in rotating coordinates, so there are no single-phase faults or harmonics; machines have no saturation or iron loss. No code generation, no import of Simulink files.
@@ -203,6 +238,16 @@ You cannot change it directly. propose_change offers edits with a reason. The pe
 - Files outside the workspace cannot be read. Nothing here uses the network.
 - An equilibrium that exists need not be stable. Ask for stability with a "stable" check instead of deriving it by hand; a sweep over the parameter shows where it is lost.
 """)
-guidetext(topic) = haskey(GUIDE, topic) ? Base.invokelatest(GUIDE[topic]) : fail("unknown-topic", "There is no topic \"$topic\"."; hint="Topics: $(join(sort!(collect(keys(GUIDE))), ", ")).")
+function guidetext(topic)
+    haskey(GUIDE, topic) ? Base.invokelatest(GUIDE[topic]) :
+    fail("unknown-topic", "There is no topic \"$topic\".";
+        hint = "Topics: $(join(sort!(collect(keys(GUIDE))), ", ")).")
+end
 "All topics as one document, checked in as docs/agents.md."
-guidedocument() = "<!-- Written by `opendynamics guide --all`. Change src/guide.jl instead. -->\n" * join((guidetext(t) for t in ("start", "edits", "checks", "search", "data", "energy", "machines", "shell", "studio", "units", "limits", "blocks")), "\n")
+function guidedocument()
+    "<!-- Written by `opendynamics guide --all`. Change src/guide.jl instead. -->\n" * join(
+        (guidetext(t)
+        for t in ("start", "edits", "checks", "search", "data", "energy",
+            "machines", "shell", "studio", "units", "limits", "blocks")),
+        "\n")
+end

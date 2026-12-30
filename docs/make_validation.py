@@ -30,7 +30,7 @@ for f in EV.glob("*.json"):
     d = json.loads(f.read_text(encoding="utf8"))
     if isinstance(d, dict) and "suites" in d and f.stem != "e2e": walk(d, f.stem)
 rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-L = ["# Test results", "", f"Written by `docs/make_validation.py` from the last test runs on one computer, at revision {rev}. GitHub repeats the tests [after every change](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/CI.yml). The requirements began as section 8 of the [first plan](design/004-first-plan.md). Raw values are in [validation/evidence.json](validation/evidence.json).", "",
+L = ["# Test results", "", f"Written by `docs/make_validation.py` from the last test runs on one computer, at revision {rev}. GitHub repeats the tests [after every change](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml). The requirements began as section 8 of the [first plan](design/004-first-plan.md). Raw values are in [validation/evidence.json](validation/evidence.json).", "",
      "Except for the PV module (B06), all cases are synthetic. They show that the software solves the stated equations, not that a model matches a real machine.", "", "## Suites", "", "| Suite | Command | Result |", "|---|---|---|"]
 for n, (logs, cmd) in SUITES.items():
     got = total = 0; ok = found = True

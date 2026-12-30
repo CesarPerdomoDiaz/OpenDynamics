@@ -12,12 +12,21 @@ struct Managed
     etad::Float64
     etac::Float64
     pmax::Float64
-    prm::Dict{Symbol,Any}
+    prm::Dict{Symbol, Any}
 end
 
-usableenergy(type, prm) = type == "microgrid.battery" ? (c = running(prm[:ocv]); charge(prm) .* (ocvarea(prm[:ocv], c, prm[:socmax]) - ocvarea(prm[:ocv], c, prm[:socmin]), ocvarea(prm[:ocv], c, prm[:soc0]) - ocvarea(prm[:ocv], c, prm[:socmin]))) :
-                          type == "microgrid.supercapacitor" ? 0.5 * prm[:C] .* (prm[:Vmax]^2 - prm[:Vmin]^2, prm[:V0]^2 - prm[:Vmin]^2) :
-                          type == "microgrid.store" ? prm[:energy] * KWH .* (prm[:socmax] - prm[:socmin], prm[:soc0] - prm[:socmin]) : (NaN, NaN)
+function usableenergy(type, prm)
+    type == "microgrid.battery" ?
+    (c = running(prm[:ocv]);
+        charge(prm) .*
+        (ocvarea(prm[:ocv], c, prm[:socmax]) - ocvarea(prm[:ocv], c, prm[:socmin]),
+            ocvarea(prm[:ocv], c, prm[:soc0]) - ocvarea(prm[:ocv], c, prm[:socmin]))) :
+    type == "microgrid.supercapacitor" ?
+    0.5 * prm[:C] .* (prm[:Vmax]^2 - prm[:Vmin]^2, prm[:V0]^2 - prm[:Vmin]^2) :
+    type == "microgrid.store" ?
+    prm[:energy] * KWH .* (prm[:socmax] - prm[:socmin], prm[:soc0] - prm[:socmin]) :
+    (NaN, NaN)
+end
 
 function managed(info, assignments, id)
     path, name, def, prm = info
@@ -26,13 +35,14 @@ function managed(info, assignments, id)
     sp = get(def.traits, :speed, :slow)
     speed = role == "auto" ? (sp === :param ? Symbol(prm[:speed]) : sp) : Symbol(role)
     usable, start = kind === :storage ? usableenergy(def.type, prm) : (0.0, 0.0)
-    return Managed(path, name, kind, speed, get(prm, :priority, 1), usable, start, get(prm, :etad, 1.0), get(prm, :etac, 1.0), get(prm, :Pmax, Inf), prm)
+    return Managed(path, name, kind, speed, get(prm, :priority, 1), usable, start,
+        get(prm, :etad, 1.0), get(prm, :etac, 1.0), get(prm, :Pmax, Inf), prm)
 end
 
 mutable struct Supervisor
     devs::Vector{Managed}
     policy::Symbol
-    prm::Dict{Symbol,Any}
+    prm::Dict{Symbol, Any}
     events::Vector{EventRecord}
     path::String
     Vref::Float64
@@ -42,16 +52,21 @@ mutable struct Supervisor
     plan::Vector{Float64}            # planned power per device
     nextplan::Float64
     fallback::Bool
-    history::Vector{NTuple{2,Float64}}   # interval averages of (demand, generation) so far
-    acc::NTuple{3,Float64}
+    history::Vector{NTuple{2, Float64}}   # interval averages of (demand, generation) so far
+    acc::NTuple{3, Float64}
     tstop::Float64
-    solves::Vector{Dict{String,Any}}
+    solves::Vector{Dict{String, Any}}
     dis::Vector{Float64}
     ch::Vector{Float64}
 end
 const NAMELESS = EventRecord[]
-Supervisor(prm::Dict{Symbol,Any}, env) = Supervisor(prm[:managed], Symbol(prm[:policy]), prm, env.events, env.path, prm[:Vref] > 0 ? prm[:Vref] : prm[:businfo][:Vnom], prm[:businfo][:C], prm[:Ts],
-    NaN, zeros(length(prm[:managed])), -Inf, false, NTuple{2,Float64}[], (0.0, 0.0, 0.0), Inf, Dict{String,Any}[], zeros(length(prm[:managed])), zeros(length(prm[:managed])))
+function Supervisor(prm::Dict{Symbol, Any}, env)
+    Supervisor(prm[:managed], Symbol(prm[:policy]), prm, env.events, env.path,
+        prm[:Vref] > 0 ? prm[:Vref] : prm[:businfo][:Vnom], prm[:businfo][:C], prm[:Ts],
+        NaN, zeros(length(prm[:managed])), -Inf, false,
+        NTuple{2, Float64}[], (0.0, 0.0, 0.0), Inf, Dict{String, Any}[],
+        zeros(length(prm[:managed])), zeros(length(prm[:managed])))
+end
 
 struct Decision
     need::Float64
@@ -90,7 +105,7 @@ function decide!(out::Vector{Float64}, sup::Supervisor, meas, t::Float64, dt::Fl
     demand = generation = Dslow = Cslow = Dfast = Cfast = Efast = Ecap = 0.0
     @inbounds for k in 1:n
         q, o = devs[k], 4k - 2
-        pw, dis[k], ch[k] = meas[o], max(0.0, meas[o+1]), max(0.0, meas[o+2])
+        pw, dis[k], ch[k] = meas[o], max(0.0, meas[o + 1]), max(0.0, meas[o + 2])
         if q.kind === :load
             demand -= pw
         elseif q.kind === :generator
@@ -100,7 +115,7 @@ function decide!(out::Vector{Float64}, sup::Supervisor, meas, t::Float64, dt::Fl
         elseif q.kind === :storage && q.speed === :fast
             Dfast += dis[k]
             Cfast += ch[k]
-            Efast += meas[o+3]
+            Efast += meas[o + 3]
             Ecap += isnan(q.usable) ? 0.0 : q.usable
         elseif q.kind === :storage
             Dslow += dis[k]
@@ -117,7 +132,8 @@ function decide!(out::Vector{Float64}, sup::Supervisor, meas, t::Float64, dt::Fl
         if sup.policy === :predictive
             planned!(sup, meas, demand, generation, t, dt)
         end
-        total = sup.policy === :predictive && !sup.fallback ? sum((sup.plan[k] for k in 1:n if storage(devs[k])); init=0.0) : need
+        total = sup.policy === :predictive && !sup.fallback ?
+                sum((sup.plan[k] for k in 1:n if storage(devs[k])); init = 0.0) : need
         if sup.policy === :predictive && !sup.fallback
             # Follow the plan; the grid covers the difference, then storage covers what the grid cannot.
             G, X = gridlimits(devs, dis, ch)
@@ -135,10 +151,13 @@ function decide!(out::Vector{Float64}, sup::Supervisor, meas, t::Float64, dt::Fl
             planned!(sup, meas, demand, generation, t, dt)
         end
         if sup.policy === :predictive && !sup.fallback
-            target = sum((sup.plan[k] for k in 1:n if storage(devs[k]) && devs[k].speed === :slow); init=0.0)
+            target = sum(
+                (sup.plan[k]
+                for k in 1:n if storage(devs[k]) && devs[k].speed === :slow); init = 0.0)
         else
             Tf = sup.prm[:Tf]
-            sup.lp = isnan(sup.lp) ? need : sup.lp + (Tf > 0 ? 1 - exp(-dt / Tf) : 1.0) * (need - sup.lp)
+            sup.lp = isnan(sup.lp) ? need :
+                     sup.lp + (Tf > 0 ? 1 - exp(-dt / Tf) : 1.0) * (need - sup.lp)
             sup.lp = clamp(sup.lp, -Cslow, Dslow)            # anti-windup
             target = sup.lp + (sup.prm[:target] * Ecap - Efast) / sup.prm[:Trec]
         end
@@ -185,8 +204,14 @@ function decide!(out::Vector{Float64}, sup::Supervisor, meas, t::Float64, dt::Fl
     return Decision(need, slow, fast, rest, status)
 end
 storage(q::Managed) = q.kind === :storage && q.speed !== :manual
-shedorder(devs) = sort!([k for k in eachindex(devs) if devs[k].kind === :load]; by=k -> (-devs[k].priority, k))
-gridlimits(devs, dis, ch) = (sum((dis[k] for k in eachindex(devs) if devs[k].kind === :grid); init=0.0), sum((ch[k] for k in eachindex(devs) if devs[k].kind === :grid); init=0.0))
+function shedorder(devs)
+    sort!([k for k in eachindex(devs) if devs[k].kind === :load]; by = k -> (
+        -devs[k].priority, k))
+end
+function gridlimits(devs, dis, ch)
+    (sum((dis[k] for k in eachindex(devs) if devs[k].kind === :grid); init = 0.0),
+        sum((ch[k] for k in eachindex(devs) if devs[k].kind === :grid); init = 0.0))
+end
 
 # One supervisor sample in the dynamic model: set-points, regulator shares and regulator headroom.
 function kernelstep!(sup::Supervisor, y, meas, t)
@@ -197,23 +222,30 @@ function kernelstep!(sup::Supervisor, y, meas, t)
     dis, ch, devs = sup.dis, sup.ch, sup.devs
     room(k) = min(dis[k] - base[k], ch[k] + base[k])
     # Fast storage regulates while it has room in both directions; otherwise the others join in.
-    usefast = sup.policy !== :rule && sum((max(0.0, room(k)) for k in 1:n if storage(devs[k]) && devs[k].speed === :fast); init=0.0) > 0.1 * sum((devs[k].pmax for k in 1:n if storage(devs[k]) && devs[k].speed === :fast); init=0.0) > 0
+    usefast = sup.policy !== :rule &&
+              sum(
+                  (max(0.0, room(k))
+                  for k in 1:n if storage(devs[k]) && devs[k].speed === :fast); init = 0.0) >
+              0.1 * sum(
+                  (devs[k].pmax
+                  for k in 1:n if storage(devs[k]) && devs[k].speed === :fast); init = 0.0) >
+              0
     member(k) = storage(devs[k]) && (!usefast || devs[k].speed === :fast)
-    total = sum((dis[k] + ch[k] for k in 1:n if member(k)); init=0.0)
+    total = sum((dis[k] + ch[k] for k in 1:n if member(k)); init = 0.0)
     if total < 1.0          # no storage: the grid regulates, if there is one
         member = k -> devs[k].kind === :grid
-        total = sum((dis[k] + ch[k] for k in 1:n if member(k)); init=0.0)
+        total = sum((dis[k] + ch[k] for k in 1:n if member(k)); init = 0.0)
     end
     lo, hi = -Inf, Inf
     for k in 1:n
         w = member(k) && total > 0 ? (dis[k] + ch[k]) / total : 0.0
-        y[5+k], y[5+n+k] = base[k], w
+        y[5 + k], y[5 + n + k] = base[k], w
         if w > 1e-9
             hi = min(hi, max(0.0, (dis[k] - base[k]) / w))
             lo = max(lo, min(0.0, -(ch[k] + base[k]) / w))
         end
     end
-    y[6+2n], y[7+2n] = isfinite(lo) ? lo : 0.0, isfinite(hi) ? hi : 0.0
+    y[6 + 2n], y[7 + 2n] = isfinite(lo) ? lo : 0.0, isfinite(hi) ? hi : 0.0
     return nothing
 end
 
@@ -290,30 +322,49 @@ function planned!(sup, meas, demand, generation, t, dt)
             end
             i >= 1 && ((d, g) = sup.history[i])
         end
-        fs = sum((q.prm[:sheddable] for q in devs if q.kind === :load); init=0.0) / max(1, count(q -> q.kind === :load, devs))
+        fs = sum((q.prm[:sheddable] for q in devs if q.kind === :load); init = 0.0) /
+             max(1, count(q -> q.kind === :load, devs))
         must[h], shed[h] = (1 - fs) * d, fs * d
-        all(q -> q.kind !== :generator || q.prm[:curtailable], devs) ? (freegen[h] = g) : (fixedgen[h] = g)
+        all(q -> q.kind !== :generator || q.prm[:curtailable], devs) ? (freegen[h] = g) :
+        (fixedgen[h] = g)
     end
     ks = [k for k in eachindex(devs) if storage(devs[k])]
     gs = [k for k in eachindex(devs) if devs[k].kind === :grid]
     val(q, name, h) = average(q.prm[name], t + (h - 1) * step, t + h * step)
-    cap(name) = [sum((devs[k].prm[name] * val(devs[k], :available, h) for k in gs); init=0.0) for h in 1:H]
+    cap(name) = [sum((devs[k].prm[name] * val(devs[k], :available, h) for k in gs); init = 0.0)
+                 for h in 1:H]
     price(name) = [isempty(gs) ? 0.0 : val(devs[gs[1]], name, h) for h in 1:H]
-    e0 = [clamp(meas[4k+1], 0.0, usable(devs[k], meas[4k+1])) for k in ks]
-    start = sum((isnan(devs[k].start) ? e0[j] : devs[k].start for (j, k) in enumerate(ks)); init=0.0)
-    pb = PlanProblem(; dt=step, must, shed, fixedgen, freegen, e0, cap=[usable(devs[k], meas[4k+1]) for k in ks], pdis=[devs[k].pmax for k in ks], pch=[devs[k].pmax for k in ks],
-        etad=[devs[k].etad for k in ks], etac=[devs[k].etac for k in ks], slow=[devs[k].speed === :slow for k in ks], efinal=min(prm[:terminal] * start, sum(usable(devs[k], meas[4k+1]) for k in ks; init=0.0)),
-        hardfinal=false, finalprice=prm[:terminalprice], imp=cap(:importmax), exp=cap(:exportmax), price=price(:price), feedin=price(:feedin), cycling=prm[:cycling], peak=prm[:peak], shedprice=prm[:shedprice], timelimit=prm[:timelimit])
+    e0 = [clamp(meas[4k + 1], 0.0, usable(devs[k], meas[4k + 1])) for k in ks]
+    start = sum((isnan(devs[k].start) ? e0[j] : devs[k].start for (j, k) in enumerate(ks)); init = 0.0)
+    pb = PlanProblem(; dt = step, must, shed, fixedgen, freegen, e0,
+        cap = [usable(devs[k], meas[4k + 1]) for k in ks],
+        pdis = [devs[k].pmax for k in ks], pch = [devs[k].pmax for k in ks],
+        etad = [devs[k].etad for k in ks], etac = [devs[k].etac for k in ks],
+        slow = [devs[k].speed === :slow for k in ks],
+        efinal = min(prm[:terminal] * start, sum(
+            usable(devs[k], meas[4k + 1])
+            for k in ks; init = 0.0)),
+        hardfinal = false, finalprice = prm[:terminalprice], imp = cap(:importmax), exp = cap(:exportmax),
+        price = price(:price), feedin = price(:feedin), cycling = prm[:cycling],
+        peak = prm[:peak], shedprice = prm[:shedprice], timelimit = prm[:timelimit])
     r = try
         solveplan(pb)
     catch e
         e isa InterruptException && rethrow()
-        Dict{String,Any}("status" => "error: " * first(sprint(showerror, e), 200), "ok" => false, "seconds" => 0.0)
+        Dict{String, Any}("status" => "error: " * first(sprint(showerror, e), 200),
+            "ok" => false, "seconds" => 0.0)
     end
-    push!(sup.solves, merge(Dict{String,Any}("t" => t), Dict{String,Any}(k => r[k] for k in ("status", "seconds", "ok", "objective", "exclusive") if haskey(r, k))))
+    push!(sup.solves,
+        merge(Dict{String, Any}("t" => t),
+            Dict{String, Any}(k => r[k]
+            for k in ("status", "seconds", "ok", "objective", "exclusive") if haskey(r, k))))
     sup.fallback = !r["ok"]
     if sup.fallback
-        push!(sup.events, EventRecord(t, "fallback", sup.path, "no usable plan ($(r["status"])); the $(any(q -> storage(q) && q.speed === :fast, devs) ? "hybrid" : "rule-based") policy decides until the next plan"))
+        push!(sup.events,
+            EventRecord(t,
+                "fallback",
+                sup.path,
+                "no usable plan ($(r["status"])); the $(any(q -> storage(q) && q.speed === :fast, devs) ? "hybrid" : "rule-based") policy decides until the next plan"))
     else
         for (j, k) in enumerate(ks)
             sup.plan[k] = r["p"][j]

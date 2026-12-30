@@ -1,6 +1,6 @@
 ![OpenDynamics Studio: draw machines, drives, microgrids and control systems, run them, check them](docs/images/banner.png)
 
-[![Tests](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/CI.yml)
+[![Tests](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml)
 [![Julia 1.13](https://img.shields.io/badge/Julia-1.13-9558B2.svg)](https://julialang.org/downloads/)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-green.svg)](LICENSE)
 

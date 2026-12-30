@@ -20,10 +20,12 @@ import SciMLLogging
 using PrecompileTools: @setup_workload, @compile_workload
 
 export Model, Block, BlockDef, Diagnostic, ModelError, Profile, RunResult
-export add_block!, connect!, setparam!, removeblock!, experiment!, loadmodel, savemodel, simulate, compile, check, samples, register_block!, param, port
+export add_block!, connect!, setparam!, removeblock!, experiment!, loadmodel, savemodel,
+       simulate, compile, check, samples, register_block!, param, port
 export linearize, lqr, observergain
 export applyedits, comparemodels, outline, arrange!
-export verify, strength, explaincheck, sweep, findlimits, tune, fitdata, loadexperiment, parseexperiment
+export verify, strength, explaincheck, sweep, findlimits, tune, fitdata, loadexperiment,
+       parseexperiment
 
 include("diagnostics.jl")
 include("units.jl")
@@ -65,7 +67,8 @@ include("precompile.jl")
 
 function __init__()
     noop = (a...) -> nothing
-    EMPTY_PROGRAM[] = Program(VecFun(noop), VecFun(noop), VecFun(noop), VecFun(noop), VecFun(noop), ActFun(noop), 0.0)
+    EMPTY_PROGRAM[] = Program(VecFun(noop), VecFun(noop), VecFun(noop),
+        VecFun(noop), VecFun(noop), ActFun(noop), 0.0)
 end
 
 end

@@ -72,4 +72,5 @@ The download contains software under other licences; its `THIRD-PARTY.md` lists 
 - A new block or solver feature needs a test against a result obtained another way: an exact solution, a textbook formula, an open simulator or a separately written model.
 - Never loosen a limit to make a test pass. If the limit is wrong, say why.
 - Take equations from textbooks, standards and papers, and name the source in the help of the block. Do not copy code, texts, symbols or default values from proprietary software, and do not use such software to develop or check a block.
+- Julia code is formatted with JuliaFormatter: `using JuliaFormatter; format(".")`. The editor's code is formatted with `npm run format`.
 - Files hold one subject each and carry a comment at the top that says which. Block types are written `group.name` in lower case, such as `machine.pmsm`.
