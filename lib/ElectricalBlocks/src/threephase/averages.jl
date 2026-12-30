@@ -1,4 +1,7 @@
 # Converters without pulses: what their voltages and currents are on average over a pulse.
+#
+# Their behaviours have no states. They still say so in `derivatives!` and are written into the
+# circuit that calls them (`@inline`), because Julia 1.10 needs memory for such a call otherwise.
 
 """
 What a bridge does on average: voltages of its legs from the references, and the current that it
@@ -26,7 +29,8 @@ function outports(::AveragedLegs)
 end
 "The part of a period in which a leg is at the upper rail."
 share(r) = (1 + clamp(r, -one(r), one(r))) / 2
-function outputs!(y, ::AveragedLegs, x, z, u, t)
+derivatives!(dx, ::AveragedLegs, x, z, u, t) = nothing
+@inline function outputs!(y, ::AveragedLegs, x, z, u, t)
     total = zero(eltype(u[3]))
     for k in 1:3
         y[1][k] = share(u[1][k]) * u[2][]
@@ -37,8 +41,10 @@ function outputs!(y, ::AveragedLegs, x, z, u, t)
 end
 # The solver stops where a leg reaches its rail, because there the curve has a corner.
 condition_count(::AveragedLegs) = 3
-function conditions!(on, ::AveragedLegs, x, z, u, t)
-    foreach(k -> on[k] = abs(u[1][k]) > 1, 1:3)
+@inline function conditions!(on, ::AveragedLegs, x, z, u, t)
+    for k in 1:3
+        on[k] = abs(u[1][k]) > 1
+    end
     return nothing
 end
 
@@ -136,7 +142,7 @@ function outports(::RectifierAverages)
         Port("power_factor"; help = "Cosine of the angle by which the current lags the voltage")]
 end
 "Largest direct voltage, cosine of the lag, and the vector of the voltage."
-function rectified(b::RectifierAverages, u)
+@inline function rectified(b::RectifierAverages, u)
     thyristors = b.valves == "thyristors"
     v, i = u[1 + thyristors], u[2 + thyristors][]
     # phases against their mean value, from the voltages between them
@@ -149,7 +155,8 @@ function rectified(b::RectifierAverages, u)
     lag = top > 0 ? max(limit - overlap / top, -one(size_)) : zero(size_)
     return top, lag, alpha, beta, size_, i
 end
-function outputs!(y, b::RectifierAverages, x, z, u, t)
+derivatives!(dx, ::RectifierAverages, x, z, u, t) = nothing
+@inline function outputs!(y, b::RectifierAverages, x, z, u, t)
     top, c, alpha, beta, size_, i = rectified(b, u)
     y[1][] = top * c
     y[3][] = c
