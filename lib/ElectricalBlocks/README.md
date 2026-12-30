@@ -1,19 +1,26 @@
 # ElectricalBlocks
 
-Electrical circuits as blocks for simulators that are written in Julia. A circuit with ideal switches, diodes and thyristors becomes one block with inputs, outputs, states and events, given by plain functions. The package needs only LinearAlgebra and Julia 1.10 or later. It is the base of the [electrical library](../../docs/design/002-roadmap.md) of OpenDynamics Studio, which will use it in the next step.
+Electrical blocks as plain Julia functions, for any simulator. The package needs only LinearAlgebra and Julia 1.10 or later. It is the [electrical library](../../docs/design/002-roadmap.md) of OpenDynamics Studio, which will use it in one of the next steps.
 
-## A circuit
+- **Blocks** have settings, inputs, outputs, states and events. `blocks()` lists them, `PulseWidthModulator(frequency = 20e3)` makes one, and `check(b)` tests what every simulator relies on. The [interface](../../docs/design/005-library-interface.md) says how they are written.
+- **Circuits** with ideal switches, diodes and thyristors are put together from such blocks and become one block themselves. They are described on this page.
+
+Each library has its own folder: `signals`, `machines`, `grids`, `converters`, `threephase`, `heat` and `electronics`. The libraries grow side by side.
+
+## Circuits
+
+An open switch is truly open, a closed one may have no resistance, and the circuit is still an ordinary differential equation: one for each position of the switches.
 
 ```julia
 using ElectricalBlocks
 
 c = Circuit()
-add!(c, "supply", VoltageSource())
-add!(c, "valve", IdealSwitch())
-add!(c, "freewheel", IdealDiode(0.7))
-add!(c, "coil", Inductor(100e-6))
-add!(c, "output", Capacitor(100e-6))
-add!(c, "load", Resistor(4.0))
+place!(c, "supply", VoltageSource())
+place!(c, "valve", IdealSwitch())
+place!(c, "freewheel", IdealDiode(0.7))
+place!(c, "coil", Inductor(100e-6))
+place!(c, "output", Capacitor(100e-6))
+place!(c, "load", Resistor(4.0))
 join!(c, "supply.p", "valve.a")
 join!(c, "valve.b", "coil.a", "freewheel.cathode")
 join!(c, "coil.b", "output.p", "load.p")
@@ -23,7 +30,7 @@ b = CircuitBlock(c; outputs = ("load.voltage", "coil.current"))
 savecircuit("converter.circuit", c)
 ```
 
-The inputs of `b` are `supply.voltage` and `valve.gate`, in the order in which the blocks were added. An open switch is truly open and a closed one may have no resistance. All units are SI.
+The inputs of `b` are `supply_voltage` and `valve_gate`, in the order in which the blocks were placed, and its outputs `load_voltage` and `coil_current`. All units are SI.
 
 | Block | Terminals | Settings | Input |
 |---|---|---|---|
@@ -38,7 +45,7 @@ The inputs of `b` are `supply.voltage` and `valve.gate`, in the order in which t
 | `IdealThyristor` | anode, cathode | forward_voltage, resistance | gate |
 | `OpenEnd` | a | | |
 
-Voltage counts from the first terminal to the second, and current flows that way through the block. Settings are given in this order or by name, as in `IdealDiode(resistance = 0.01)`.
+`OpenEnd` marks a terminal that is left open on purpose; one that is merely forgotten is refused. Voltage counts from the first terminal to the second, and current flows that way through the block. Settings are given in this order or by name, as in `IdealDiode(resistance = 0.01)`.
 
 A circuit file is text. It holds names and numbers, never code, so opening one is harmless:
 
@@ -65,13 +72,14 @@ The functions are described in the [interface](../../docs/design/005-library-int
 | `condition_count(b)`, `conditions!(on, b, x, z, u, t)` | one condition for each valve, and one that holds from just after the start |
 | `event!(x, b, k, on, z, u, t)` | the new position of all valves. A repeated call changes nothing |
 | `largest_step(b)` | the longest step |
-| `settings(b)`, `settingvalues(b)`, `build(CircuitBlock, values)`, `about(b)` | settings there and back, and what an editor shows |
+| `balance(b, x, z, u, t)` | power of the sources, heat, and energy in capacitors and inductors |
+| `settings(b)`, `setting_values(b)`, `build(CircuitBlock, values)`, `about(b)` | settings there and back, and what an editor shows |
 
 `u` and `y` hold one array for each port, and the array of a single number has no dimension: `u[1][]`. The states are the capacitor voltages and coil currents in the order of the blocks, then the memory of the valves. Between events nothing is allocated.
 
 ## A block of your own
 
-A block with terminals is a structure with its settings and a few functions. `parts` lists what is between its terminals, with the numbers of the terminals as nodes and higher numbers for nodes inside. The test file [test_circuit.jl](test/test_circuit.jl) has a complete example, a leg of two switches, two diodes and an inductor.
+A block with terminals is a structure with its settings and a few functions. `parts` lists what is between its terminals, with the numbers of the terminals as nodes and higher numbers for nodes inside. An input may hold several values, such as the two gates of a leg; `parts` counts them one by one. After `publish!`, circuit files can name the block, and `check(b)` tests it in a small circuit. The test file [test_circuit.jl](test/circuits/test_circuit.jl) has a complete example, a leg of two switches, two diodes and an inductor.
 
 ## The network beneath
 
@@ -156,7 +164,9 @@ A `Refusal` names the parts and proposes a change.
 | Thyristor with a coil after one short pulse | exact solution | 2·10⁻¹⁵ |
 | Buck converter in a small simulator that knows only states and events | exact solution | 2·10⁻¹³ |
 | Buck converter, three-phase rectifier, and 40 random circuits with 478 changes of position | ngspice | 7·10⁻⁷ |
-| 107 random circuits and 98 with thyristors as one block, in a small simulator that is told no slopes | exact propagation | 2·10⁻⁷ |
+| Converter and three-phase inverter as one block, also with a modulator and in a closed loop | exact solutions | 5·10⁻¹¹ |
+| Energy balance of these and of a bridge with coils | | 1·10⁻¹⁰ |
+| 107 random circuits and 98 with thyristors as one block, with an implicit solver that is told no slopes | exact propagation | 2·10⁻⁷ |
 | 4,002 random circuits, and 1,000 with thyristors | laws of all parts, diodes right after every step | 4·10⁻⁹ |
 
 Of the 4,002 circuits, 3,347 ran and 379 were refused because a stored value would have to jump. Each of these jumps also happens in the same circuit with 1 µΩ and 1 GΩ instead of ideal valves. Another 276 have a node or a piece that nothing joins to the reference.

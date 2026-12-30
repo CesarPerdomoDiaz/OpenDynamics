@@ -1,436 +1,436 @@
-area,group,simscape_electrical_block,status,our_blocks,difference,stage
-Connectors and References,Connections,Electrical Reference,covered,electrical.ground,,0
-Connectors and References,Connections,PS Three-Element Demux,covered,control.demux,,0
-Connectors and References,Connections,Busbar (DC),partly,microgrid.bus,"a DC bus with capacitance, no load flow",3
-Connectors and References,Connections,Cable and Connectors,missing,,,4
-Connectors and References,Connections,Busbar,missing,,,4
-Connectors and References,Connections,Delta Reference (Three-Phase),missing,,,4
-Connectors and References,Connections,Floating Neutral (Three-Phase),missing,,,4
-Connectors and References,Connections,Floating Reference,missing,,,1
-Connectors and References,Connections,Grounded Neutral (Three-Phase),missing,,,4
-Connectors and References,Connections,Neutral Port (Three-Phase),missing,,,4
-Connectors and References,Connections,Open Circuit,missing,,,1
-Connectors and References,Connections,Open Circuit (Three-Phase),missing,,,4
-Connectors and References,Connections,Phase Permute,missing,,,4
-Connectors and References,Connections,Phase Splitter,missing,,,4
-Electromechanical,System-Level Modeling,Motor & Drive (System Level),covered,drive.motor,"losses by a formula, no efficiency map",0
-Electromechanical,System-Level Modeling,Wind Turbine (Mechanical),covered,shaft.wind_turbine,,0
-Electromechanical,System-Level Modeling,Simplified Generator,partly,machine.synchronous,no built-in droop,6
-Electromechanical,System-Level Modeling,Magnetic Rotor,missing,,,7
-Electromechanical,System-Level Modeling,Rotating Air Gap,missing,,,7
-Electromechanical,Asynchronous,Simplified Induction Motor,covered,machine.induction,ours is the more detailed one,0
-Electromechanical,Asynchronous,Induction Machine Squirrel Cage,partly,machine.induction,"balanced, no saturation",5
-Electromechanical,Asynchronous,Induction Machine Wound Rotor,partly,machine.wound_rotor,"balanced, no saturation",5
-Electromechanical,Asynchronous,Induction Machine Measurement,partly,machine.induction,"the machine shows its own torque, slip, power and losses",5
-Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Squirrel Cage),missing,,,5
-Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Wound Rotor),missing,,,5
-Electromechanical,Asynchronous,Induction Machine (Single-Phase),missing,,,5
-Electromechanical,Brushed Motors,DC Motor,partly,machine.dc control.dc_motor,"voltage is a signal, not a circuit terminal",3
-Electromechanical,Brushed Motors,Shunt Motor,partly,machine.dc,"voltage is a signal, not a circuit terminal",3
-Electromechanical,Brushed Motors,RC Servo,buildable,control.dc_motor control.pid,,5
-Electromechanical,Brushed Motors,Compound Motor,missing,,,5
-Electromechanical,Brushed Motors,Universal Motor,missing,,,5
-Electromechanical,Mechanical,Machine Inertia,covered,shaft.inertia,,0
-Electromechanical,Mechanical,Machine Mechanical Power,buildable,shaft.torque control.expression,,6
-Electromechanical,Mechatronic Actuators,FEM-Parameterized Linear Actuator,missing,,,7
-Electromechanical,Mechatronic Actuators,FEM-Parameterized Rotary Actuator,missing,,,7
-Electromechanical,Mechatronic Actuators,Generic Linear Actuator,missing,,,7
-Electromechanical,Mechatronic Actuators,Generic Rotary Actuator,missing,,,7
-Electromechanical,Mechatronic Actuators,Piezo Bender,missing,,,7
-Electromechanical,Mechatronic Actuators,Piezo Linear Actuator,missing,,,7
-Electromechanical,Mechatronic Actuators,Piezo Rotary Actuator,missing,,,7
-Electromechanical,Mechatronic Actuators,Piezo Stack,missing,,,7
-Electromechanical,Mechatronic Actuators,Solenoid,missing,,,7
-Electromechanical,Permanent Magnet,PMSM,partly,machine.pmsm,"sinusoidal flux, balanced, no saturation",5
-Electromechanical,Permanent Magnet,BLDC,missing,,,5
-Electromechanical,Permanent Magnet,FEM-Parameterized PMSM,missing,,,5
-Electromechanical,Permanent Magnet,Hybrid Excitation PMSM,missing,,,5
-Electromechanical,Permanent Magnet,PMLSM,missing,,,7
-Electromechanical,Permanent Magnet,PMSM (Single-Phase),missing,,,5
-Electromechanical,Permanent Magnet,PMSM (Four-Phase),missing,,,5
-Electromechanical,Permanent Magnet,PMSM (Five-Phase),missing,,,5
-Electromechanical,Permanent Magnet,"PMSM (Six-Phase, Symmetrical)",missing,,,5
-Electromechanical,Permanent Magnet,PMSM (Dual-Star),missing,,,5
-Electromechanical,Reluctance and Stepper,Synchronous Reluctance Machine,partly,machine.reluctance,"balanced, no saturation",5
-Electromechanical,Reluctance and Stepper,Stepper Motor,missing,,,5
-Electromechanical,Reluctance and Stepper,Stepper Motor Driver,missing,,,5
-Electromechanical,Reluctance and Stepper,Switched Reluctance Machine,missing,,,5
-Electromechanical,Reluctance and Stepper,Switched Reluctance Machine (Multi-Phase),missing,,,5
-Electromechanical,Reluctance and Stepper,Unipolar Stepper Motor,missing,,,5
-Electromechanical,Reluctance and Stepper,Unipolar Stepper Motor Driver,missing,,,5
-Electromechanical,Synchronous,Simplified Synchronous Machine,covered,machine.synchronous,ours is the more detailed one,0
-Electromechanical,Synchronous,Synchronous Machine Model 2.1,covered,machine.synchronous,"same windings, balanced in both; field voltage is a signal",0
-Electromechanical,Synchronous,Synchronous Machine Salient Pole,partly,machine.synchronous,"balanced, no saturation",6
-Electromechanical,Synchronous,Synchronous Machine Model 1.0,partly,machine.synchronous,other number of dampers; no saturation,6
-Electromechanical,Synchronous,Synchronous Machine Round Rotor,partly,machine.synchronous,other number of dampers; no saturation,6
-Electromechanical,Synchronous,Synchronous Machine GENROU,partly,machine.synchronous,other number of dampers; no saturation,6
-Electromechanical,Synchronous,Synchronous Machine Measurement,partly,machine.synchronous,the machine shows its own values,6
-Electromechanical,Synchronous,Simplified Synchronous Machine Measurement,partly,machine.synchronous,the machine shows its own values,6
-Electromechanical,Synchronous,Synchronous Machine Field Circuit,partly,machine.synchronous,field voltage is a signal,6
-Electromechanical,Synchronous,FEM-Parameterized Synchronous Machine,missing,,,5
-Electromechanical,Synchronous,Synchronous Machine GENTPJ,missing,,,6
-Electromechanical,Synchronous,Synchronous Machine GENQEC,missing,,,6
-Electromechanical,Synchronous,Vectorized Synchronous Machine GENROU,missing,,,6
-Electromechanical,Synchronous,Synchronous Machine (Six-Phase),missing,,,5
-Integrated Circuits,General Circuits,Comparator,partly,control.compare,"signals only, no circuit terminals",8
-Integrated Circuits,General Circuits,Multiplier,partly,control.product,"signals only, no circuit terminals",8
-Integrated Circuits,General Circuits,Voltage-Controlled Oscillator,buildable,control.integrator control.expression electrical.voltage_source,,8
-Integrated Circuits,General Circuits,Band-Limited Op-Amp,missing,,,8
-Integrated Circuits,General Circuits,Controlled PWM Voltage,missing,,,3
-Integrated Circuits,General Circuits,Finite-Gain Op-Amp,missing,,,8
-Integrated Circuits,General Circuits,Fully Differential Op-Amp,missing,,,8
-Integrated Circuits,General Circuits,Operational Transconductance Amplifier,missing,,,8
-Integrated Circuits,General Circuits,Push-Pull Output,missing,,,8
-Integrated Circuits,General Circuits,Timer,missing,,,8
-Integrated Circuits,Logic,CMOS AND,partly,control.logic,"signals only, no circuit terminals",8
-Integrated Circuits,Logic,CMOS NAND,partly,control.logic,"signals only, no circuit terminals",8
-Integrated Circuits,Logic,CMOS NOR,partly,control.logic,"signals only, no circuit terminals",8
-Integrated Circuits,Logic,CMOS NOT,partly,control.logic,"signals only, no circuit terminals",8
-Integrated Circuits,Logic,CMOS OR,partly,control.logic,"signals only, no circuit terminals",8
-Integrated Circuits,Logic,CMOS XOR,partly,control.logic,"signals only, no circuit terminals",8
-Integrated Circuits,Logic,Schmitt Trigger,partly,control.relay,"signals only, no circuit terminals",8
-Integrated Circuits,Logic,S-R Latch,buildable,control.logic control.switch control.unit_delay,"sampled, signals only",8
-Integrated Circuits,Logic,D Latch,buildable,control.logic control.switch control.unit_delay,"sampled, signals only",8
-Integrated Circuits,Logic,D Flip-Flop,buildable,control.logic control.switch control.unit_delay,"sampled, signals only",8
-Integrated Circuits,Logic,CMOS Buffer,missing,,,8
-Passive,Basic,Resistor,covered,electrical.resistor,,0
-Passive,Basic,Capacitor,covered,electrical.capacitor,,0
-Passive,Basic,Inductor,covered,electrical.inductor,,0
-Passive,Basic,Constant Power Load (Three-Phase),partly,ac.load,does not turn into an impedance at low voltage,4
-Passive,Basic,Constant Power Load,partly,microgrid.load,on a DC bus only,3
-Passive,Basic,Dynamic Load,partly,microgrid.load,on a DC bus only,3
-Passive,Basic,Dynamic Load (Three-Phase),partly,ac.load,active and reactive power scale together,4
-Passive,Basic,Supercapacitor,partly,microgrid.supercapacitor_cell microgrid.supercapacitor,"connected by signals, not by terminals",3
-Passive,Basic,Constant Current Load,buildable,electrical.current_source control.constant,,3
-Passive,Basic,Crystal,buildable,electrical.resistor electrical.inductor electrical.capacitor,,8
-Passive,Basic,Constant Current Load (Three-Phase),missing,,,4
-Passive,Basic,Diffusion Resistor,missing,,,8
-Passive,Basic,Eddy Current,missing,,,7
-Passive,Basic,Incandescent Lamp,missing,,,3
-Passive,Basic,Magnetic Core,missing,,,7
-Passive,Basic,Nonlinear Inductor,missing,,,1
-Passive,Basic,Nonlinear Reluctance,missing,,,7
-Passive,Basic,Passive Harmonic Filter (Three-Phase),missing,,,4
-Passive,Basic,Potentiometer,missing,,,1
-Passive,Basic,S-Parameter Rational Fit,missing,,,8
-Passive,Basic,Variable Capacitor,missing,,,1
-Passive,Basic,Variable Inductor,missing,,,1
-Passive,Basic,Varistor,missing,,,1
-Passive,Basic,Winding,missing,,,7
-Passive,Lines,AC Cable (Three-Phase),partly,ac.line ac.capacitor,resistance and inductance only; add banks for the capacitance,4
-Passive,Lines,Transmission Line (Three-Phase),partly,ac.line ac.capacitor,resistance and inductance only; add banks for the capacitance,4
-Passive,Lines,DC Cable,buildable,electrical.resistor electrical.inductor electrical.capacitor,as lumped sections,3
-Passive,Lines,Transmission Line,buildable,electrical.resistor electrical.inductor electrical.capacitor,as lumped sections,3
-Passive,Lines,Coupled Lines (Pair),missing,,,3
-Passive,Lines,Coupled Lines (Three-Phase),missing,,,4
-Passive,Lines,Multiphase Coupled Lines,missing,,,4
-Passive,Lines,Frequency-Dependent Overhead Line (Three-Phase),missing,,,6
-Passive,Lines,Multiphase Distributed Parameter Line,missing,,,6
-Passive,RLC Assemblies,Delta-Connected Load,partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4
-Passive,RLC Assemblies,Wye-Connected Load,partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4
-Passive,RLC Assemblies,Delta-Connected Variable Load,partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4
-Passive,RLC Assemblies,Wye-Connected Variable Load,partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4
-Passive,RLC Assemblies,Wye-Connected Variable Load (lagging),partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4
-Passive,RLC Assemblies,RLC (Three-Phase),partly,ac.line ac.capacitor ac.load,balanced only,4
-Passive,Thermal,Cauer Thermal Model,buildable,control.first_order electrical.capacitor,by the analogy of heat and current,7
-Passive,Thermal,Foster Thermal Model,buildable,control.first_order electrical.capacitor,by the analogy of heat and current,7
-Passive,Thermal,Heatsink,missing,,,7
-Passive,Thermal,Thermal Resistor,missing,,,7
-Passive,Transformers,Two-Winding Transformer (Three-Phase),partly,ac.transformer,"no magnetising current, no phase shift",4
-Passive,Transformers,Center-Tapped Transformer,missing,,,3
-Passive,Transformers,Earthing Transformer,missing,,,4
-Passive,Transformers,Mutual Inductor,missing,,,1
-Passive,Transformers,Nonlinear Transformer,missing,,,3
-Passive,Transformers,Phase-Shifting Transformer,missing,,,4
-Passive,Transformers,Tap-Changing Transformer,missing,,,3
-Passive,Transformers,Three-Winding Mutual Inductor,missing,,,1
-Passive,Transformers,Three-Winding Nonlinear Transformer,missing,,,3
-Passive,Transformers,Three-Winding Transformer (Three-Phase),missing,,,4
-Passive,Transformers,Zigzag-Delta-Wye Transformer,missing,,,4
-Semiconductors and Converters,Semiconductors,Current Limiter,missing,,,3
-Semiconductors and Converters,Semiconductors,Diode,missing,,,1
-Semiconductors and Converters,Semiconductors,Gate Driver,missing,,,3
-Semiconductors and Converters,Semiconductors,GTO,missing,,,3
-Semiconductors and Converters,Semiconductors,Half-Bridge Driver,missing,,,3
-Semiconductors and Converters,Semiconductors,"Half-Bridge (Ideal, Switching)",missing,,,3
-Semiconductors and Converters,Semiconductors,Ideal Semiconductor Switch,missing,,,1
-Semiconductors and Converters,Semiconductors,"IGBT (Ideal, Switching)",missing,,,3
-Semiconductors and Converters,Semiconductors,"MOSFET (Ideal, Switching)",missing,,,3
-Semiconductors and Converters,Semiconductors,N-Channel IGBT,missing,,,8
-Semiconductors and Converters,Semiconductors,N-Channel JFET,missing,,,8
-Semiconductors and Converters,Semiconductors,N-Channel LDMOS FET,missing,,,8
-Semiconductors and Converters,Semiconductors,N-Channel MOSFET,missing,,,8
-Semiconductors and Converters,Semiconductors,NMOS Capacitor,missing,,,8
-Semiconductors and Converters,Semiconductors,NPN Bipolar Transistor,missing,,,8
-Semiconductors and Converters,Semiconductors,Optocoupler,missing,,,8
-Semiconductors and Converters,Semiconductors,P-Channel JFET,missing,,,8
-Semiconductors and Converters,Semiconductors,P-Channel LDMOS FET,missing,,,8
-Semiconductors and Converters,Semiconductors,P-Channel MOSFET,missing,,,8
-Semiconductors and Converters,Semiconductors,PMOS Capacitor,missing,,,8
-Semiconductors and Converters,Semiconductors,PNP Bipolar Transistor,missing,,,8
-Semiconductors and Converters,Semiconductors,Semiconductor Switch Selector,missing,,,3
-Semiconductors and Converters,Semiconductors,SPICE-Imported MOSFET,missing,,,8
-Semiconductors and Converters,Semiconductors,Thyristor,missing,,,8
-Semiconductors and Converters,Semiconductors,Thyristor (Piecewise Linear),missing,,,3
-Semiconductors and Converters,Converters,Average-Value Inverter (Three-Phase),covered,drive.inverter,,0
-Semiconductors and Converters,Converters,Average-Value Voltage Source Converter (Three-Phase),covered,drive.inverter ac.converter,no diode mode when blocked,0
-Semiconductors and Converters,Converters,AC-DC Converter (Three-Phase),partly,ac.converter,controlled and averaged; no diode rectifier,4
-Semiconductors and Converters,Converters,Average-Value Rectifier (Three-Phase),partly,ac.converter,controlled and averaged; no diode rectifier,4
-Semiconductors and Converters,Converters,Average-Value DC-DC Converter,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3
-Semiconductors and Converters,Converters,Average-Value Chopper,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3
-Semiconductors and Converters,Converters,Bidirectional DC-DC Converter,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3
-Semiconductors and Converters,Converters,DC-DC Converter,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3
-Semiconductors and Converters,Converters,Four-Quadrant Chopper,partly,microgrid.drive,"averaged, built into one drive",3
-Semiconductors and Converters,Converters,Average-Value Voltage Source Converter,missing,,,3
-Semiconductors and Converters,Converters,Boost Converter,missing,,,3
-Semiconductors and Converters,Converters,Buck Converter,missing,,,3
-Semiconductors and Converters,Converters,Buck-Boost Converter,missing,,,3
-Semiconductors and Converters,Converters,Converter (Three-Phase),missing,,,4
-Semiconductors and Converters,Converters,H-Bridge,missing,,,3
-Semiconductors and Converters,Converters,Modular Multilevel Converter Arm,missing,,,4
-Semiconductors and Converters,Converters,Modular Multilevel Converter Leg,missing,,,4
-Semiconductors and Converters,Converters,Modular Multilevel Converter (Three-Phase),missing,,,4
-Semiconductors and Converters,Converters,One-Quadrant Chopper,missing,,,3
-Semiconductors and Converters,Converters,Rectifier (Three-Phase),missing,,,4
-Semiconductors and Converters,Converters,Three-Level Converter (Three-Phase),missing,,,4
-Semiconductors and Converters,Converters,Two-Quadrant Chopper,missing,,,3
-Semiconductors and Converters,Converters,Four-Pulse Gate Multiplexer,missing,,,3
-Semiconductors and Converters,Converters,Six-Pulse Gate Multiplexer,missing,,,4
-Semiconductors and Converters,Converters,Eight-Pulse Gate Multiplexer,missing,,,4
-Semiconductors and Converters,Converters,Twelve-Pulse Gate Multiplexer,missing,,,4
-Semiconductors and Converters,Converters,Two-Pulse Gate Multiplexer,missing,,,3
-Sensors and Transducers,Sensors,Current Sensor,covered,electrical.ammeter,,0
-Sensors and Transducers,Sensors,Voltage Sensor,covered,electrical.voltmeter,,0
-Sensors and Transducers,Sensors,Current Sensor (Three-Phase),partly,ac.line,"RMS values shown by lines, loads and machines; no sensor to wire in",4
-Sensors and Transducers,Sensors,Power Sensor (Three-Phase),partly,ac.grid ac.load,"values shown by sources, loads and machines; no sensor to wire in",4
-Sensors and Transducers,Sensors,Power Sensor,buildable,electrical.voltmeter electrical.ammeter control.product,,3
-Sensors and Transducers,Sensors,PS Sensor,buildable,control.gain control.lookup,,2
-Sensors and Transducers,Sensors,Accelerometer,missing,,,7
-Sensors and Transducers,Sensors,Current and Voltage Sensor (Three-Phase),missing,,,4
-Sensors and Transducers,Sensors,Gyro,missing,,,7
-Sensors and Transducers,Sensors,Line Voltage Sensor (Three-Phase),missing,,,4
-Sensors and Transducers,Sensors,Phase Voltage Sensor (Three-Phase),missing,,,4
-Sensors and Transducers,Sensors,Proximity Sensor,missing,,,7
-Sensors and Transducers,Encoders and Transducers,Incremental Shaft Encoder,partly,control.quantizer,"rounding only, no pulses",5
-Sensors and Transducers,Encoders and Transducers,Hall-Effect Rotary Encoder,missing,,,5
-Sensors and Transducers,Encoders and Transducers,Inductive Rotor Position Sensor,missing,,,5
-Sensors and Transducers,Encoders and Transducers,Light-Emitting Diode,missing,,,8
-Sensors and Transducers,Encoders and Transducers,Peltier Device,missing,,,7
-Sensors and Transducers,Encoders and Transducers,Photodiode,missing,,,8
-Sensors and Transducers,Encoders and Transducers,Pressure Transducer,missing,,,7
-Sensors and Transducers,Encoders and Transducers,PTC Thermistor,missing,,,7
-Sensors and Transducers,Encoders and Transducers,Resolver,missing,,,5
-Sensors and Transducers,Encoders and Transducers,Strain Gauge,missing,,,7
-Sensors and Transducers,Encoders and Transducers,Thermistor,missing,,,7
-Sensors and Transducers,Encoders and Transducers,Thermocouple,missing,,,7
-Sources,Sources,Voltage Source,covered,electrical.voltage_source,with any signal block,0
-Sources,Sources,Programmable Voltage Source,buildable,electrical.voltage_source control.sine control.expression,,3
-Sources,Sources,Current Source,covered,electrical.current_source,with any signal block,0
-Sources,Sources,Voltage Source (Three-Phase),partly,ac.grid,balanced; only its size can change during a run,4
-Sources,Sources,Programmable Voltage Source (Three-Phase),partly,ac.grid,balanced; only its size can change during a run,4
-Sources,Sources,Controlled Voltage Source (Three-Phase),partly,ac.grid,balanced; only its size can change during a run,4
-Sources,Sources,Battery,partly,microgrid.battery_cell microgrid.battery ev.battery,on a DC bus or by signals; no temperature or ageing,3
-Sources,Sources,Battery (Table-Based),partly,microgrid.battery_cell microgrid.battery ev.battery,on a DC bus or by signals; no temperature or ageing,3
-Sources,Sources,Solar Cell,partly,microgrid.pv_array,always at its best operating point,3
-Sources,Sources,Fuel Cell,partly,microgrid.genset,delivers a power; no cell voltage,3
-Sources,Sources,Positive Supply Rail,buildable,electrical.voltage_source control.constant,,3
-Sources,Sources,Negative Supply Rail,buildable,electrical.voltage_source control.constant,,3
-Sources,Sources,Piecewise Linear Voltage Source,buildable,electrical.voltage_source electrical.current_source control.profile,,3
-Sources,Sources,Piecewise Linear Current Source,buildable,electrical.voltage_source electrical.current_source control.profile,,3
-Sources,Sources,Pulse Voltage Source,buildable,electrical.voltage_source electrical.current_source control.pulse,,3
-Sources,Sources,Pulse Current Source,buildable,electrical.voltage_source electrical.current_source control.pulse,,3
-Sources,Sources,Controlled Current Source (Three-Phase),missing,,,4
-Sources,Sources,Current Source (Three-Phase),missing,,,4
-Sources,Sources,Electrolyzer,missing,,,3
-Sources,Sources,Load Flow Source,missing,,,6
-Switches and Breakers,"Switches, breakers and relays",Circuit Breaker,missing,,,3
-Switches and Breakers,"Switches, breakers and relays",Circuit Breaker (Three Phase),missing,,,4
-Switches and Breakers,"Switches, breakers and relays",Circuit Breaker (with arc),missing,,,3
-Switches and Breakers,"Switches, breakers and relays",DPDT Switch,missing,,,3
-Switches and Breakers,"Switches, breakers and relays",DPST Switch,missing,,,3
-Switches and Breakers,"Switches, breakers and relays",Fuse,missing,,,3
-Switches and Breakers,"Switches, breakers and relays",SPDT Switch,missing,,,3
-Switches and Breakers,"Switches, breakers and relays",SPDT Switch (Three-Phase),missing,,,4
-Switches and Breakers,"Switches, breakers and relays",SPMT Switch,missing,,,3
-Switches and Breakers,"Switches, breakers and relays",SPST Switch,missing,,,1
-Switches and Breakers,"Switches, breakers and relays",SPST Switch (Three-Phase),missing,,,4
-Switches and Breakers,"Switches, breakers and relays",SPDT Relay,missing,,,3
-Switches and Breakers,"Switches, breakers and relays",SPST Relay,missing,,,3
-Utilities,Utilities,Environment Parameters,missing,,,7
-Utilities,Utilities,Fault,missing,,,3
-Utilities,Utilities,Fault (Three-Phase),missing,,,4
-DQ0 Components,DQ0 Components,"Converter (Three-Phase, DQ0)",covered,drive.inverter,,0
-DQ0 Components,DQ0 Components,PMSM (DQ0),covered,control.pmsm,"constant inductances, no iron loss",0
-DQ0 Components,DQ0 Components,"Dynamic Load (Three-Phase, DQ0)",partly,ac.load,active and reactive power scale together,4
-DQ0 Components,DQ0 Components,Hybrid Excitation PMSM (DQ0),missing,,,5
-Additional Components (SPICE),SPICE and cosimulation,SPICE Resistor,partly,electrical.resistor,no temperature,8
-Additional Components (SPICE),SPICE and cosimulation,DC Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8
-Additional Components (SPICE),SPICE and cosimulation,Exponential Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8
-Additional Components (SPICE),SPICE and cosimulation,Piecewise Linear Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8
-Additional Components (SPICE),SPICE and cosimulation,Pulse Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8
-Additional Components (SPICE),SPICE and cosimulation,SFFM Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8
-Additional Components (SPICE),SPICE and cosimulation,Sinusoidal Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8
-Additional Components (SPICE),SPICE and cosimulation,DC Current Source,buildable,electrical.current_source control.expression,with a signal block,8
-Additional Components (SPICE),SPICE and cosimulation,Exponential Current Source,buildable,electrical.current_source control.expression,with a signal block,8
-Additional Components (SPICE),SPICE and cosimulation,Piecewise Linear Current Source,buildable,electrical.current_source control.expression,with a signal block,8
-Additional Components (SPICE),SPICE and cosimulation,Pulse Current Source,buildable,electrical.current_source control.expression,with a signal block,8
-Additional Components (SPICE),SPICE and cosimulation,SFFM Current Source,buildable,electrical.current_source control.expression,with a signal block,8
-Additional Components (SPICE),SPICE and cosimulation,Sinusoidal Current Source,buildable,electrical.current_source control.expression,with a signal block,8
-Additional Components (SPICE),SPICE and cosimulation,PCCCS,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1
-Additional Components (SPICE),SPICE and cosimulation,PCCCS2,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1
-Additional Components (SPICE),SPICE and cosimulation,PCCVS,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1
-Additional Components (SPICE),SPICE and cosimulation,PCCVS2,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1
-Additional Components (SPICE),SPICE and cosimulation,PVCCS,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1
-Additional Components (SPICE),SPICE and cosimulation,PVCCS2,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1
-Additional Components (SPICE),SPICE and cosimulation,PVCVS,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1
-Additional Components (SPICE),SPICE and cosimulation,PVCVS2,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1
-Additional Components (SPICE),SPICE and cosimulation,SIMetrix Cosimulation Interface,missing,,,-
-Additional Components (SPICE),SPICE and cosimulation,Current-Controlled Switch,missing,,,1
-Additional Components (SPICE),SPICE and cosimulation,Voltage-Controlled Switch,missing,,,1
-Additional Components (SPICE),SPICE and cosimulation,SPICE Diode,missing,,,8
-Additional Components (SPICE),SPICE and cosimulation,SPICE NIGBT,missing,,,8
-Additional Components (SPICE),SPICE and cosimulation,SPICE NJFET,missing,,,8
-Additional Components (SPICE),SPICE and cosimulation,SPICE NMOS,missing,,,8
-Additional Components (SPICE),SPICE and cosimulation,SPICE NPN,missing,,,8
-Additional Components (SPICE),SPICE and cosimulation,SPICE PJFET,missing,,,8
-Additional Components (SPICE),SPICE and cosimulation,SPICE PMOS,missing,,,8
-Additional Components (SPICE),SPICE and cosimulation,SPICE PNP,missing,,,8
-Control,BLDC Control,BLDC Commutation Logic,missing,,,5
-Control,BLDC Control,BLDC Current Controller,missing,,,5
-Control,BLDC Control,BLDC Current Controller with PWM Generation,missing,,,5
-Control,Converter Control,DC-DC Voltage Controller,buildable,control.pid,,3
-Control,Converter Control,Bridge Cycloconverter Voltage Controller (Three-Phase),missing,,,4
-Control,Converter Control,PFC Rectifier Controller (Three-Phase),missing,,,4
-Control,Converter Control,Thyristor Rectifier Voltage Controller (Three-Phase),missing,,,4
-Control,General Control,PI Controller (Discrete or Continuous),covered,control.pid control.discrete_pid,,0
-Control,General Control,PI Controller with Integral Anti-Windup (Discrete or Continuous),covered,control.pid control.discrete_pid,,0
-Control,General Control,State-Feedback Controller,covered,control.state_feedback,,0
-Control,General Control,Low-Pass Filter (Discrete or Continuous),covered,control.first_order control.discrete_tf,no limits inside the filter,0
-Control,General Control,Second-Order Filter,covered,control.transfer_function control.discrete_tf,,0
-Control,General Control,Second-Order Low-Pass Filter (Discrete or Continuous),covered,control.transfer_function control.discrete_tf,,0
-Control,General Control,Washout (Discrete or Continuous),covered,control.transfer_function control.discrete_tf,,0
-Control,General Control,Lead-Lag (Discrete or Continuous),covered,control.transfer_function control.discrete_tf,,0
-Control,General Control,Filtered Derivative (Discrete or Continuous),covered,control.derivative,,0
-Control,General Control,Integrator (Discrete or Continuous),covered,control.integrator control.discrete_integrator,,0
-Control,General Control,Signal Sample and Hold,partly,control.zoh,"samples at fixed times, not on a trigger",2
-Control,General Control,RST Controller,buildable,control.transfer_function control.sum,,2
-Control,General Control,Smith Predictor Controller,buildable,control.pid control.delay control.transfer_function,,2
-Control,General Control,"Low-Pass Filter (Variable Time Constant, Discrete or Continuous)",buildable,control.expression control.integrator,,2
-Control,General Control,Variable-Frequency Second-Order Filter,buildable,control.expression control.integrator,,2
-Control,General Control,Moving Average,buildable,control.discrete_tf,,2
-Control,General Control,Change Detector,buildable,control.logic control.compare control.unit_delay control.sum,,2
-Control,General Control,Counter,buildable,control.logic control.compare control.unit_delay control.sum,,2
-Control,General Control,Set-Reset Flip-Flop,buildable,control.logic control.compare control.unit_delay control.sum,,2
-Control,General Control,Programmable Signal Generator (Three-Phase),buildable,control.sine control.mux,,2
-Control,General Control,Sine Wave Generator (Three-Phase),buildable,control.sine control.mux,,2
-Control,General Control,Stair Generator,buildable,control.profile,,2
-Control,General Control,Model Reference Adaptive Controller,missing,,,2
-Control,General Control,Sliding Mode Controller,missing,,,2
-Control,General Control,Fourier Analysis,missing,,,2
-Control,General Control,Integrator with Wrapped State (Discrete or Continuous),missing,,,2
-Control,General Control,Monostable Flip-Flop,missing,,,2
-Control,General Control,Moving Average (Variable Frequency),missing,,,2
-Control,General Control,On-Off Delay,missing,,,2
-Control,General Control,Serial-In Parallel-Out Shift Register,missing,,,2
-Control,General Machine Control,Velocity Controller,buildable,control.pid control.discrete_pid,,5
-Control,General Machine Control,DC Current Controller,buildable,control.pid control.discrete_pid,,5
-Control,General Machine Control,DC Voltage Controller,buildable,control.pid control.discrete_pid,,5
-Control,General Machine Control,Hysteresis Current Controller (Three-Phase),missing,,,5
-Control,Induction Machine Control,Induction Machine Field-Oriented Control,partly,drive.induction_foc,"averaged voltage, no switching pulses",5
-Control,Induction Machine Control,Induction Machine Current Controller,partly,drive.induction_foc,"inside it, not a block of its own",5
-Control,Induction Machine Control,Induction Machine Scalar Control,buildable,drive.inverter control.gain control.rate_limiter,,5
-Control,Induction Machine Control,Induction Machine Direct Torque Control,missing,,,5
-Control,Induction Machine Control,Induction Machine Direct Torque Control (Single-Phase),missing,,,5
-Control,Induction Machine Control,Induction Machine Direct Torque Control with Space Vector Modulator,missing,,,5
-Control,Induction Machine Control,Induction Machine Field-Oriented Control (Single-Phase),missing,,,5
-Control,Mathematical Transforms,Clarke Transform,buildable,control.matrix_gain,,2
-Control,Mathematical Transforms,Inverse Clarke Transform,buildable,control.matrix_gain,,2
-Control,Mathematical Transforms,Park Transform,buildable,control.expression,,2
-Control,Mathematical Transforms,Inverse Park Transform,buildable,control.expression,,2
-Control,Mathematical Transforms,Clarke to Park Angle Transform,buildable,control.expression,,2
-Control,Mathematical Transforms,Park to Clarke Angle Transform,buildable,control.expression,,2
-Control,Mathematical Transforms,Coordinate Transform (Five-Phase),missing,,,2
-Control,Mathematical Transforms,"Decoupled Transform (Six-Phase, Dual-Star)",missing,,,2
-Control,Mathematical Transforms,"Decoupled Transform (Six-Phase, Symmetrical)",missing,,,2
-Control,Mathematical Transforms,Inverse Coordinate Transform (Five-Phase),missing,,,2
-Control,Mathematical Transforms,"Inverse Decoupled Transform (Six-Phase, Dual-Star)",missing,,,2
-Control,Mathematical Transforms,"Inverse Decoupled Transform (Six-Phase, Symmetrical)",missing,,,2
-Control,Mathematical Transforms,Inverse Symmetrical-Components Transform,missing,,,2
-Control,Mathematical Transforms,Symmetrical-Components Transform,missing,,,2
-Control,Measurements,Power Measurement (Three-Phase),partly,ac.grid ac.load,"values shown by sources, loads and machines",2
-Control,Measurements,"Power Measurement (Three-Phase, Instantaneous)",buildable,control.expression,,2
-Control,Measurements,"Phasor Measurement Unit (PMU, Three-Phase)",missing,,,6
-Control,Measurements,Power Measurement,missing,,,2
-Control,Measurements,RMS Measurement,missing,,,2
-Control,Measurements,Sequence Analyzer,missing,,,2
-Control,Measurements,Sinusoidal Measurement (PLL),missing,,,2
-Control,Measurements,"Sinusoidal Measurement (PLL, Three-Phase)",missing,,,2
-Control,Measurements,Total Harmonic Distortion,missing,,,2
-Control,Observers,Luenberger Observer,covered,control.observer,,0
-Control,Observers,Induction Machine Flux Observer,partly,drive.induction_foc,"inside it, not a block of its own",5
-Control,Observers,Resolver-to-Digital Converter,missing,,,5
-Control,Observers,Quadrature Shaft Decoder,missing,,,5
-Control,PMSM Control,PMSM Field-Oriented Control,partly,drive.foc,"averaged voltage, no switching pulses",5
-Control,PMSM Control,PMSM Current Controller,partly,drive.foc,"inside it, not a block of its own",5
-Control,PMSM Control,PMSM Current Controller with Pre-Control,partly,drive.foc,"inside it, not a block of its own",5
-Control,PMSM Control,PMSM Current Reference Generator,partly,drive.foc,"inside it, not a block of its own",5
-Control,PMSM Control,PMSM Field-Weakening Controller,partly,drive.foc,"inside it, not a block of its own",5
-Control,PMSM Control,PMSM Torque Estimator,buildable,control.expression,,5
-Control,Protection,d-q Voltage Limiter,partly,drive.inverter,"inside it, not a block of its own",5
-Control,Pulse Width Modulation,PWM Generator,missing,,,2
-Control,Pulse Width Modulation,PWM Generator (Multilevel),missing,,,2
-Control,Pulse Width Modulation,"PWM Generator (Four-phase, Two-level)",missing,,,2
-Control,Pulse Width Modulation,"PWM Generator (Five-phase, Two-level)",missing,,,2
-Control,Pulse Width Modulation,"PWM Generator (Three-phase, Three-level)",missing,,,2
-Control,Pulse Width Modulation,"PWM Generator (Three-phase, Two-level)",missing,,,2
-Control,Pulse Width Modulation,PWM Generator (Vienna Rectifier),missing,,,2
-Control,Pulse Width Modulation,"PWM Gate Signal Generator (Three-phase, Three-level)",missing,,,2
-Control,Pulse Width Modulation,"PWM Gate Signal Generator (Three-phase, Two-level)",missing,,,2
-Control,Pulse Width Modulation,"PWM Gate Signal Generator (Four-phase, Two-level)",missing,,,2
-Control,Pulse Width Modulation,"PWM Gate Signal Generator (Five-phase, Two-level)",missing,,,2
-Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Three-phase, Three-level)",missing,,,2
-Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Three-phase, Two-level)",missing,,,2
-Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Four-phase, Two-level)",missing,,,2
-Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Five-phase, Two-level)",missing,,,2
-Control,Pulse Width Modulation,Thyristor 6-Pulse Generator,missing,,,2
-Control,Pulse Width Modulation,Thyristor 12-Pulse Generator,missing,,,2
-Control,Renewables Control,Impedance Scan (Three-Phase),missing,,,6
-Control,Renewables Control,Solar PV Controller (Three-Phase),missing,,,6
-Control,SM Control,SM Governor with Droop,buildable,control.sum control.transfer_function shaft.torque,,6
-Control,SM Control,SM AC1C,missing,,,6
-Control,SM Control,SM AC2C,missing,,,6
-Control,SM Control,SM AC3C,missing,,,6
-Control,SM Control,SM AC4C,missing,,,6
-Control,SM Control,SM AC5C,missing,,,6
-Control,SM Control,SM AC6C,missing,,,6
-Control,SM Control,SM AC7C,missing,,,6
-Control,SM Control,SM AC8C,missing,,,6
-Control,SM Control,SM AC9C,missing,,,6
-Control,SM Control,SM AC10C,missing,,,6
-Control,SM Control,SM AC11C,missing,,,6
-Control,SM Control,SM DC1C,missing,,,6
-Control,SM Control,SM DC2C,missing,,,6
-Control,SM Control,SM DC4C,missing,,,6
-Control,SM Control,SM ST1C,missing,,,6
-Control,SM Control,SM ST2C,missing,,,6
-Control,SM Control,SM ST3C,missing,,,6
-Control,SM Control,SM ST4C,missing,,,6
-Control,SM Control,SM ST5C,missing,,,6
-Control,SM Control,SM ST6C,missing,,,6
-Control,SM Control,SM ST7C,missing,,,6
-Control,SM Control,SM ST8C,missing,,,6
-Control,SM Control,SM ST9C,missing,,,6
-Control,SM Control,SM ST10C,missing,,,6
-Control,SM Control,SM PSS1A,missing,,,6
-Control,SM Control,SM PSS2C,missing,,,6
-Control,SM Control,SM PSS7C,missing,,,6
-Control,SM Control,SM Current Controller,missing,,,5
-Control,SM Control,SM Current Reference Generator,missing,,,5
-Control,SM Control,SM Field-Oriented Control,missing,,,5
-Control,SRM Control,SRM Commutation Logic,missing,,,5
-Control,SRM Control,SRM Current Controller,missing,,,5
-Control,SRM Control,SRM Current Controller with PWM Generation,missing,,,5
-Control,SRM Control,SRM Hysteresis Current Controller,missing,,,5
-Control,Turbine-Governors Control,Controller LCFB1,missing,,,6
-Control,Turbine-Governors Control,Governor Type 1,missing,,,6
-Control,Turbine-Governors Control,Governor Type 3,missing,,,6
+area,group,simscape_electrical_block,status,our_blocks,difference,stage,library_block
+Connectors and References,Connections,Electrical Reference,covered,electrical.ground,,0,
+Connectors and References,Connections,PS Three-Element Demux,covered,control.demux,,0,
+Connectors and References,Connections,Busbar (DC),partly,microgrid.bus,"a DC bus with capacitance, no load flow",3,
+Connectors and References,Connections,Cable and Connectors,missing,,,4,
+Connectors and References,Connections,Busbar,missing,,,4,
+Connectors and References,Connections,Delta Reference (Three-Phase),missing,,,4,
+Connectors and References,Connections,Floating Neutral (Three-Phase),missing,,,4,
+Connectors and References,Connections,Floating Reference,missing,,,1,
+Connectors and References,Connections,Grounded Neutral (Three-Phase),missing,,,4,
+Connectors and References,Connections,Neutral Port (Three-Phase),missing,,,4,
+Connectors and References,Connections,Open Circuit,missing,,,1,OpenEnd
+Connectors and References,Connections,Open Circuit (Three-Phase),missing,,,4,
+Connectors and References,Connections,Phase Permute,missing,,,4,
+Connectors and References,Connections,Phase Splitter,missing,,,4,
+Electromechanical,System-Level Modeling,Motor & Drive (System Level),covered,drive.motor,"losses by a formula, no efficiency map",0,
+Electromechanical,System-Level Modeling,Wind Turbine (Mechanical),covered,shaft.wind_turbine,,0,
+Electromechanical,System-Level Modeling,Simplified Generator,partly,machine.synchronous,no built-in droop,6,
+Electromechanical,System-Level Modeling,Magnetic Rotor,missing,,,7,
+Electromechanical,System-Level Modeling,Rotating Air Gap,missing,,,7,
+Electromechanical,Asynchronous,Simplified Induction Motor,covered,machine.induction,ours is the more detailed one,0,
+Electromechanical,Asynchronous,Induction Machine Squirrel Cage,partly,machine.induction,"balanced, no saturation",5,
+Electromechanical,Asynchronous,Induction Machine Wound Rotor,partly,machine.wound_rotor,"balanced, no saturation",5,
+Electromechanical,Asynchronous,Induction Machine Measurement,partly,machine.induction,"the machine shows its own torque, slip, power and losses",5,
+Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Squirrel Cage),missing,,,5,
+Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Wound Rotor),missing,,,5,
+Electromechanical,Asynchronous,Induction Machine (Single-Phase),missing,,,5,
+Electromechanical,Brushed Motors,DC Motor,partly,machine.dc control.dc_motor,"voltage is a signal, not a circuit terminal",3,
+Electromechanical,Brushed Motors,Shunt Motor,partly,machine.dc,"voltage is a signal, not a circuit terminal",3,
+Electromechanical,Brushed Motors,RC Servo,buildable,control.dc_motor control.pid,,5,
+Electromechanical,Brushed Motors,Compound Motor,missing,,,5,
+Electromechanical,Brushed Motors,Universal Motor,missing,,,5,
+Electromechanical,Mechanical,Machine Inertia,covered,shaft.inertia,,0,
+Electromechanical,Mechanical,Machine Mechanical Power,buildable,shaft.torque control.expression,,6,
+Electromechanical,Mechatronic Actuators,FEM-Parameterized Linear Actuator,missing,,,7,
+Electromechanical,Mechatronic Actuators,FEM-Parameterized Rotary Actuator,missing,,,7,
+Electromechanical,Mechatronic Actuators,Generic Linear Actuator,missing,,,7,
+Electromechanical,Mechatronic Actuators,Generic Rotary Actuator,missing,,,7,
+Electromechanical,Mechatronic Actuators,Piezo Bender,missing,,,7,
+Electromechanical,Mechatronic Actuators,Piezo Linear Actuator,missing,,,7,
+Electromechanical,Mechatronic Actuators,Piezo Rotary Actuator,missing,,,7,
+Electromechanical,Mechatronic Actuators,Piezo Stack,missing,,,7,
+Electromechanical,Mechatronic Actuators,Solenoid,missing,,,7,
+Electromechanical,Permanent Magnet,PMSM,partly,machine.pmsm,"sinusoidal flux, balanced, no saturation",5,
+Electromechanical,Permanent Magnet,BLDC,missing,,,5,
+Electromechanical,Permanent Magnet,FEM-Parameterized PMSM,missing,,,5,
+Electromechanical,Permanent Magnet,Hybrid Excitation PMSM,missing,,,5,
+Electromechanical,Permanent Magnet,PMLSM,missing,,,7,
+Electromechanical,Permanent Magnet,PMSM (Single-Phase),missing,,,5,
+Electromechanical,Permanent Magnet,PMSM (Four-Phase),missing,,,5,
+Electromechanical,Permanent Magnet,PMSM (Five-Phase),missing,,,5,
+Electromechanical,Permanent Magnet,"PMSM (Six-Phase, Symmetrical)",missing,,,5,
+Electromechanical,Permanent Magnet,PMSM (Dual-Star),missing,,,5,
+Electromechanical,Reluctance and Stepper,Synchronous Reluctance Machine,partly,machine.reluctance,"balanced, no saturation",5,
+Electromechanical,Reluctance and Stepper,Stepper Motor,missing,,,5,
+Electromechanical,Reluctance and Stepper,Stepper Motor Driver,missing,,,5,
+Electromechanical,Reluctance and Stepper,Switched Reluctance Machine,missing,,,5,
+Electromechanical,Reluctance and Stepper,Switched Reluctance Machine (Multi-Phase),missing,,,5,
+Electromechanical,Reluctance and Stepper,Unipolar Stepper Motor,missing,,,5,
+Electromechanical,Reluctance and Stepper,Unipolar Stepper Motor Driver,missing,,,5,
+Electromechanical,Synchronous,Simplified Synchronous Machine,covered,machine.synchronous,ours is the more detailed one,0,
+Electromechanical,Synchronous,Synchronous Machine Model 2.1,covered,machine.synchronous,"same windings, balanced in both; field voltage is a signal",0,
+Electromechanical,Synchronous,Synchronous Machine Salient Pole,partly,machine.synchronous,"balanced, no saturation",6,
+Electromechanical,Synchronous,Synchronous Machine Model 1.0,partly,machine.synchronous,other number of dampers; no saturation,6,
+Electromechanical,Synchronous,Synchronous Machine Round Rotor,partly,machine.synchronous,other number of dampers; no saturation,6,
+Electromechanical,Synchronous,Synchronous Machine GENROU,partly,machine.synchronous,other number of dampers; no saturation,6,
+Electromechanical,Synchronous,Synchronous Machine Measurement,partly,machine.synchronous,the machine shows its own values,6,
+Electromechanical,Synchronous,Simplified Synchronous Machine Measurement,partly,machine.synchronous,the machine shows its own values,6,
+Electromechanical,Synchronous,Synchronous Machine Field Circuit,partly,machine.synchronous,field voltage is a signal,6,
+Electromechanical,Synchronous,FEM-Parameterized Synchronous Machine,missing,,,5,
+Electromechanical,Synchronous,Synchronous Machine GENTPJ,missing,,,6,
+Electromechanical,Synchronous,Synchronous Machine GENQEC,missing,,,6,
+Electromechanical,Synchronous,Vectorized Synchronous Machine GENROU,missing,,,6,
+Electromechanical,Synchronous,Synchronous Machine (Six-Phase),missing,,,5,
+Integrated Circuits,General Circuits,Comparator,partly,control.compare,"signals only, no circuit terminals",8,
+Integrated Circuits,General Circuits,Multiplier,partly,control.product,"signals only, no circuit terminals",8,
+Integrated Circuits,General Circuits,Voltage-Controlled Oscillator,buildable,control.integrator control.expression electrical.voltage_source,,8,
+Integrated Circuits,General Circuits,Band-Limited Op-Amp,missing,,,8,
+Integrated Circuits,General Circuits,Controlled PWM Voltage,missing,,,3,
+Integrated Circuits,General Circuits,Finite-Gain Op-Amp,missing,,,8,
+Integrated Circuits,General Circuits,Fully Differential Op-Amp,missing,,,8,
+Integrated Circuits,General Circuits,Operational Transconductance Amplifier,missing,,,8,
+Integrated Circuits,General Circuits,Push-Pull Output,missing,,,8,
+Integrated Circuits,General Circuits,Timer,missing,,,8,
+Integrated Circuits,Logic,CMOS AND,partly,control.logic,"signals only, no circuit terminals",8,
+Integrated Circuits,Logic,CMOS NAND,partly,control.logic,"signals only, no circuit terminals",8,
+Integrated Circuits,Logic,CMOS NOR,partly,control.logic,"signals only, no circuit terminals",8,
+Integrated Circuits,Logic,CMOS NOT,partly,control.logic,"signals only, no circuit terminals",8,
+Integrated Circuits,Logic,CMOS OR,partly,control.logic,"signals only, no circuit terminals",8,
+Integrated Circuits,Logic,CMOS XOR,partly,control.logic,"signals only, no circuit terminals",8,
+Integrated Circuits,Logic,Schmitt Trigger,partly,control.relay,"signals only, no circuit terminals",8,
+Integrated Circuits,Logic,S-R Latch,buildable,control.logic control.switch control.unit_delay,"sampled, signals only",8,
+Integrated Circuits,Logic,D Latch,buildable,control.logic control.switch control.unit_delay,"sampled, signals only",8,
+Integrated Circuits,Logic,D Flip-Flop,buildable,control.logic control.switch control.unit_delay,"sampled, signals only",8,
+Integrated Circuits,Logic,CMOS Buffer,missing,,,8,
+Passive,Basic,Resistor,covered,electrical.resistor,,0,Resistor
+Passive,Basic,Capacitor,covered,electrical.capacitor,,0,Capacitor
+Passive,Basic,Inductor,covered,electrical.inductor,,0,Inductor
+Passive,Basic,Constant Power Load (Three-Phase),partly,ac.load,does not turn into an impedance at low voltage,4,
+Passive,Basic,Constant Power Load,partly,microgrid.load,on a DC bus only,3,
+Passive,Basic,Dynamic Load,partly,microgrid.load,on a DC bus only,3,
+Passive,Basic,Dynamic Load (Three-Phase),partly,ac.load,active and reactive power scale together,4,
+Passive,Basic,Supercapacitor,partly,microgrid.supercapacitor_cell microgrid.supercapacitor,"connected by signals, not by terminals",3,
+Passive,Basic,Constant Current Load,buildable,electrical.current_source control.constant,,3,
+Passive,Basic,Crystal,buildable,electrical.resistor electrical.inductor electrical.capacitor,,8,
+Passive,Basic,Constant Current Load (Three-Phase),missing,,,4,
+Passive,Basic,Diffusion Resistor,missing,,,8,
+Passive,Basic,Eddy Current,missing,,,7,
+Passive,Basic,Incandescent Lamp,missing,,,3,
+Passive,Basic,Magnetic Core,missing,,,7,
+Passive,Basic,Nonlinear Inductor,missing,,,1,
+Passive,Basic,Nonlinear Reluctance,missing,,,7,
+Passive,Basic,Passive Harmonic Filter (Three-Phase),missing,,,4,
+Passive,Basic,Potentiometer,missing,,,1,
+Passive,Basic,S-Parameter Rational Fit,missing,,,8,
+Passive,Basic,Variable Capacitor,missing,,,1,
+Passive,Basic,Variable Inductor,missing,,,1,
+Passive,Basic,Varistor,missing,,,1,
+Passive,Basic,Winding,missing,,,7,
+Passive,Lines,AC Cable (Three-Phase),partly,ac.line ac.capacitor,resistance and inductance only; add banks for the capacitance,4,
+Passive,Lines,Transmission Line (Three-Phase),partly,ac.line ac.capacitor,resistance and inductance only; add banks for the capacitance,4,
+Passive,Lines,DC Cable,buildable,electrical.resistor electrical.inductor electrical.capacitor,as lumped sections,3,
+Passive,Lines,Transmission Line,buildable,electrical.resistor electrical.inductor electrical.capacitor,as lumped sections,3,
+Passive,Lines,Coupled Lines (Pair),missing,,,3,
+Passive,Lines,Coupled Lines (Three-Phase),missing,,,4,
+Passive,Lines,Multiphase Coupled Lines,missing,,,4,
+Passive,Lines,Frequency-Dependent Overhead Line (Three-Phase),missing,,,6,
+Passive,Lines,Multiphase Distributed Parameter Line,missing,,,6,
+Passive,RLC Assemblies,Delta-Connected Load,partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,
+Passive,RLC Assemblies,Wye-Connected Load,partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,
+Passive,RLC Assemblies,Delta-Connected Variable Load,partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,
+Passive,RLC Assemblies,Wye-Connected Variable Load,partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,
+Passive,RLC Assemblies,Wye-Connected Variable Load (lagging),partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,
+Passive,RLC Assemblies,RLC (Three-Phase),partly,ac.line ac.capacitor ac.load,balanced only,4,
+Passive,Thermal,Cauer Thermal Model,buildable,control.first_order electrical.capacitor,by the analogy of heat and current,7,
+Passive,Thermal,Foster Thermal Model,buildable,control.first_order electrical.capacitor,by the analogy of heat and current,7,
+Passive,Thermal,Heatsink,missing,,,7,
+Passive,Thermal,Thermal Resistor,missing,,,7,
+Passive,Transformers,Two-Winding Transformer (Three-Phase),partly,ac.transformer,"no magnetising current, no phase shift",4,
+Passive,Transformers,Center-Tapped Transformer,missing,,,3,
+Passive,Transformers,Earthing Transformer,missing,,,4,
+Passive,Transformers,Mutual Inductor,missing,,,1,CoupledInductors
+Passive,Transformers,Nonlinear Transformer,missing,,,3,
+Passive,Transformers,Phase-Shifting Transformer,missing,,,4,
+Passive,Transformers,Tap-Changing Transformer,missing,,,3,
+Passive,Transformers,Three-Winding Mutual Inductor,missing,,,1,
+Passive,Transformers,Three-Winding Nonlinear Transformer,missing,,,3,
+Passive,Transformers,Three-Winding Transformer (Three-Phase),missing,,,4,
+Passive,Transformers,Zigzag-Delta-Wye Transformer,missing,,,4,
+Semiconductors and Converters,Semiconductors,Current Limiter,missing,,,3,
+Semiconductors and Converters,Semiconductors,Diode,missing,,,1,IdealDiode
+Semiconductors and Converters,Semiconductors,Gate Driver,missing,,,3,
+Semiconductors and Converters,Semiconductors,GTO,missing,,,3,
+Semiconductors and Converters,Semiconductors,Half-Bridge Driver,missing,,,3,
+Semiconductors and Converters,Semiconductors,"Half-Bridge (Ideal, Switching)",missing,,,3,
+Semiconductors and Converters,Semiconductors,Ideal Semiconductor Switch,missing,,,1,IdealSwitch
+Semiconductors and Converters,Semiconductors,"IGBT (Ideal, Switching)",missing,,,3,
+Semiconductors and Converters,Semiconductors,"MOSFET (Ideal, Switching)",missing,,,3,
+Semiconductors and Converters,Semiconductors,N-Channel IGBT,missing,,,8,
+Semiconductors and Converters,Semiconductors,N-Channel JFET,missing,,,8,
+Semiconductors and Converters,Semiconductors,N-Channel LDMOS FET,missing,,,8,
+Semiconductors and Converters,Semiconductors,N-Channel MOSFET,missing,,,8,
+Semiconductors and Converters,Semiconductors,NMOS Capacitor,missing,,,8,
+Semiconductors and Converters,Semiconductors,NPN Bipolar Transistor,missing,,,8,
+Semiconductors and Converters,Semiconductors,Optocoupler,missing,,,8,
+Semiconductors and Converters,Semiconductors,P-Channel JFET,missing,,,8,
+Semiconductors and Converters,Semiconductors,P-Channel LDMOS FET,missing,,,8,
+Semiconductors and Converters,Semiconductors,P-Channel MOSFET,missing,,,8,
+Semiconductors and Converters,Semiconductors,PMOS Capacitor,missing,,,8,
+Semiconductors and Converters,Semiconductors,PNP Bipolar Transistor,missing,,,8,
+Semiconductors and Converters,Semiconductors,Semiconductor Switch Selector,missing,,,3,
+Semiconductors and Converters,Semiconductors,SPICE-Imported MOSFET,missing,,,8,
+Semiconductors and Converters,Semiconductors,Thyristor,missing,,,8,
+Semiconductors and Converters,Semiconductors,Thyristor (Piecewise Linear),missing,,,3,IdealThyristor
+Semiconductors and Converters,Converters,Average-Value Inverter (Three-Phase),covered,drive.inverter,,0,
+Semiconductors and Converters,Converters,Average-Value Voltage Source Converter (Three-Phase),covered,drive.inverter ac.converter,no diode mode when blocked,0,
+Semiconductors and Converters,Converters,AC-DC Converter (Three-Phase),partly,ac.converter,controlled and averaged; no diode rectifier,4,
+Semiconductors and Converters,Converters,Average-Value Rectifier (Three-Phase),partly,ac.converter,controlled and averaged; no diode rectifier,4,
+Semiconductors and Converters,Converters,Average-Value DC-DC Converter,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,
+Semiconductors and Converters,Converters,Average-Value Chopper,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,
+Semiconductors and Converters,Converters,Bidirectional DC-DC Converter,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,
+Semiconductors and Converters,Converters,DC-DC Converter,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,
+Semiconductors and Converters,Converters,Four-Quadrant Chopper,partly,microgrid.drive,"averaged, built into one drive",3,
+Semiconductors and Converters,Converters,Average-Value Voltage Source Converter,missing,,,3,
+Semiconductors and Converters,Converters,Boost Converter,missing,,,3,
+Semiconductors and Converters,Converters,Buck Converter,missing,,,3,
+Semiconductors and Converters,Converters,Buck-Boost Converter,missing,,,3,
+Semiconductors and Converters,Converters,Converter (Three-Phase),missing,,,4,
+Semiconductors and Converters,Converters,H-Bridge,missing,,,3,
+Semiconductors and Converters,Converters,Modular Multilevel Converter Arm,missing,,,4,
+Semiconductors and Converters,Converters,Modular Multilevel Converter Leg,missing,,,4,
+Semiconductors and Converters,Converters,Modular Multilevel Converter (Three-Phase),missing,,,4,
+Semiconductors and Converters,Converters,One-Quadrant Chopper,missing,,,3,
+Semiconductors and Converters,Converters,Rectifier (Three-Phase),missing,,,4,
+Semiconductors and Converters,Converters,Three-Level Converter (Three-Phase),missing,,,4,
+Semiconductors and Converters,Converters,Two-Quadrant Chopper,missing,,,3,
+Semiconductors and Converters,Converters,Four-Pulse Gate Multiplexer,missing,,,3,
+Semiconductors and Converters,Converters,Six-Pulse Gate Multiplexer,missing,,,4,
+Semiconductors and Converters,Converters,Eight-Pulse Gate Multiplexer,missing,,,4,
+Semiconductors and Converters,Converters,Twelve-Pulse Gate Multiplexer,missing,,,4,
+Semiconductors and Converters,Converters,Two-Pulse Gate Multiplexer,missing,,,3,
+Sensors and Transducers,Sensors,Current Sensor,covered,electrical.ammeter,,0,
+Sensors and Transducers,Sensors,Voltage Sensor,covered,electrical.voltmeter,,0,
+Sensors and Transducers,Sensors,Current Sensor (Three-Phase),partly,ac.line,"RMS values shown by lines, loads and machines; no sensor to wire in",4,
+Sensors and Transducers,Sensors,Power Sensor (Three-Phase),partly,ac.grid ac.load,"values shown by sources, loads and machines; no sensor to wire in",4,
+Sensors and Transducers,Sensors,Power Sensor,buildable,electrical.voltmeter electrical.ammeter control.product,,3,
+Sensors and Transducers,Sensors,PS Sensor,buildable,control.gain control.lookup,,2,
+Sensors and Transducers,Sensors,Accelerometer,missing,,,7,
+Sensors and Transducers,Sensors,Current and Voltage Sensor (Three-Phase),missing,,,4,
+Sensors and Transducers,Sensors,Gyro,missing,,,7,
+Sensors and Transducers,Sensors,Line Voltage Sensor (Three-Phase),missing,,,4,
+Sensors and Transducers,Sensors,Phase Voltage Sensor (Three-Phase),missing,,,4,
+Sensors and Transducers,Sensors,Proximity Sensor,missing,,,7,
+Sensors and Transducers,Encoders and Transducers,Incremental Shaft Encoder,partly,control.quantizer,"rounding only, no pulses",5,
+Sensors and Transducers,Encoders and Transducers,Hall-Effect Rotary Encoder,missing,,,5,
+Sensors and Transducers,Encoders and Transducers,Inductive Rotor Position Sensor,missing,,,5,
+Sensors and Transducers,Encoders and Transducers,Light-Emitting Diode,missing,,,8,
+Sensors and Transducers,Encoders and Transducers,Peltier Device,missing,,,7,
+Sensors and Transducers,Encoders and Transducers,Photodiode,missing,,,8,
+Sensors and Transducers,Encoders and Transducers,Pressure Transducer,missing,,,7,
+Sensors and Transducers,Encoders and Transducers,PTC Thermistor,missing,,,7,
+Sensors and Transducers,Encoders and Transducers,Resolver,missing,,,5,
+Sensors and Transducers,Encoders and Transducers,Strain Gauge,missing,,,7,
+Sensors and Transducers,Encoders and Transducers,Thermistor,missing,,,7,
+Sensors and Transducers,Encoders and Transducers,Thermocouple,missing,,,7,
+Sources,Sources,Voltage Source,covered,electrical.voltage_source,with any signal block,0,VoltageSource
+Sources,Sources,Programmable Voltage Source,buildable,electrical.voltage_source control.sine control.expression,,3,
+Sources,Sources,Current Source,covered,electrical.current_source,with any signal block,0,CurrentSource
+Sources,Sources,Voltage Source (Three-Phase),partly,ac.grid,balanced; only its size can change during a run,4,
+Sources,Sources,Programmable Voltage Source (Three-Phase),partly,ac.grid,balanced; only its size can change during a run,4,
+Sources,Sources,Controlled Voltage Source (Three-Phase),partly,ac.grid,balanced; only its size can change during a run,4,
+Sources,Sources,Battery,partly,microgrid.battery_cell microgrid.battery ev.battery,on a DC bus or by signals; no temperature or ageing,3,
+Sources,Sources,Battery (Table-Based),partly,microgrid.battery_cell microgrid.battery ev.battery,on a DC bus or by signals; no temperature or ageing,3,
+Sources,Sources,Solar Cell,partly,microgrid.pv_array,always at its best operating point,3,
+Sources,Sources,Fuel Cell,partly,microgrid.genset,delivers a power; no cell voltage,3,
+Sources,Sources,Positive Supply Rail,buildable,electrical.voltage_source control.constant,,3,
+Sources,Sources,Negative Supply Rail,buildable,electrical.voltage_source control.constant,,3,
+Sources,Sources,Piecewise Linear Voltage Source,buildable,electrical.voltage_source electrical.current_source control.profile,,3,
+Sources,Sources,Piecewise Linear Current Source,buildable,electrical.voltage_source electrical.current_source control.profile,,3,
+Sources,Sources,Pulse Voltage Source,buildable,electrical.voltage_source electrical.current_source control.pulse,,3,
+Sources,Sources,Pulse Current Source,buildable,electrical.voltage_source electrical.current_source control.pulse,,3,
+Sources,Sources,Controlled Current Source (Three-Phase),missing,,,4,
+Sources,Sources,Current Source (Three-Phase),missing,,,4,
+Sources,Sources,Electrolyzer,missing,,,3,
+Sources,Sources,Load Flow Source,missing,,,6,
+Switches and Breakers,"Switches, breakers and relays",Circuit Breaker,missing,,,3,
+Switches and Breakers,"Switches, breakers and relays",Circuit Breaker (Three Phase),missing,,,4,
+Switches and Breakers,"Switches, breakers and relays",Circuit Breaker (with arc),missing,,,3,
+Switches and Breakers,"Switches, breakers and relays",DPDT Switch,missing,,,3,
+Switches and Breakers,"Switches, breakers and relays",DPST Switch,missing,,,3,
+Switches and Breakers,"Switches, breakers and relays",Fuse,missing,,,3,
+Switches and Breakers,"Switches, breakers and relays",SPDT Switch,missing,,,3,
+Switches and Breakers,"Switches, breakers and relays",SPDT Switch (Three-Phase),missing,,,4,
+Switches and Breakers,"Switches, breakers and relays",SPMT Switch,missing,,,3,
+Switches and Breakers,"Switches, breakers and relays",SPST Switch,missing,,,1,IdealSwitch
+Switches and Breakers,"Switches, breakers and relays",SPST Switch (Three-Phase),missing,,,4,
+Switches and Breakers,"Switches, breakers and relays",SPDT Relay,missing,,,3,
+Switches and Breakers,"Switches, breakers and relays",SPST Relay,missing,,,3,
+Utilities,Utilities,Environment Parameters,missing,,,7,
+Utilities,Utilities,Fault,missing,,,3,
+Utilities,Utilities,Fault (Three-Phase),missing,,,4,
+DQ0 Components,DQ0 Components,"Converter (Three-Phase, DQ0)",covered,drive.inverter,,0,
+DQ0 Components,DQ0 Components,PMSM (DQ0),covered,control.pmsm,"constant inductances, no iron loss",0,
+DQ0 Components,DQ0 Components,"Dynamic Load (Three-Phase, DQ0)",partly,ac.load,active and reactive power scale together,4,
+DQ0 Components,DQ0 Components,Hybrid Excitation PMSM (DQ0),missing,,,5,
+Additional Components (SPICE),SPICE and cosimulation,SPICE Resistor,partly,electrical.resistor,no temperature,8,
+Additional Components (SPICE),SPICE and cosimulation,DC Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8,
+Additional Components (SPICE),SPICE and cosimulation,Exponential Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8,
+Additional Components (SPICE),SPICE and cosimulation,Piecewise Linear Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8,
+Additional Components (SPICE),SPICE and cosimulation,Pulse Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8,
+Additional Components (SPICE),SPICE and cosimulation,SFFM Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8,
+Additional Components (SPICE),SPICE and cosimulation,Sinusoidal Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8,
+Additional Components (SPICE),SPICE and cosimulation,DC Current Source,buildable,electrical.current_source control.expression,with a signal block,8,
+Additional Components (SPICE),SPICE and cosimulation,Exponential Current Source,buildable,electrical.current_source control.expression,with a signal block,8,
+Additional Components (SPICE),SPICE and cosimulation,Piecewise Linear Current Source,buildable,electrical.current_source control.expression,with a signal block,8,
+Additional Components (SPICE),SPICE and cosimulation,Pulse Current Source,buildable,electrical.current_source control.expression,with a signal block,8,
+Additional Components (SPICE),SPICE and cosimulation,SFFM Current Source,buildable,electrical.current_source control.expression,with a signal block,8,
+Additional Components (SPICE),SPICE and cosimulation,Sinusoidal Current Source,buildable,electrical.current_source control.expression,with a signal block,8,
+Additional Components (SPICE),SPICE and cosimulation,PCCCS,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1,
+Additional Components (SPICE),SPICE and cosimulation,PCCCS2,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1,
+Additional Components (SPICE),SPICE and cosimulation,PCCVS,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1,
+Additional Components (SPICE),SPICE and cosimulation,PCCVS2,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1,
+Additional Components (SPICE),SPICE and cosimulation,PVCCS,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1,
+Additional Components (SPICE),SPICE and cosimulation,PVCCS2,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1,
+Additional Components (SPICE),SPICE and cosimulation,PVCVS,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1,
+Additional Components (SPICE),SPICE and cosimulation,PVCVS2,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1,
+Additional Components (SPICE),SPICE and cosimulation,SIMetrix Cosimulation Interface,missing,,,-,
+Additional Components (SPICE),SPICE and cosimulation,Current-Controlled Switch,missing,,,1,
+Additional Components (SPICE),SPICE and cosimulation,Voltage-Controlled Switch,missing,,,1,
+Additional Components (SPICE),SPICE and cosimulation,SPICE Diode,missing,,,8,
+Additional Components (SPICE),SPICE and cosimulation,SPICE NIGBT,missing,,,8,
+Additional Components (SPICE),SPICE and cosimulation,SPICE NJFET,missing,,,8,
+Additional Components (SPICE),SPICE and cosimulation,SPICE NMOS,missing,,,8,
+Additional Components (SPICE),SPICE and cosimulation,SPICE NPN,missing,,,8,
+Additional Components (SPICE),SPICE and cosimulation,SPICE PJFET,missing,,,8,
+Additional Components (SPICE),SPICE and cosimulation,SPICE PMOS,missing,,,8,
+Additional Components (SPICE),SPICE and cosimulation,SPICE PNP,missing,,,8,
+Control,BLDC Control,BLDC Commutation Logic,missing,,,5,
+Control,BLDC Control,BLDC Current Controller,missing,,,5,
+Control,BLDC Control,BLDC Current Controller with PWM Generation,missing,,,5,
+Control,Converter Control,DC-DC Voltage Controller,buildable,control.pid,,3,
+Control,Converter Control,Bridge Cycloconverter Voltage Controller (Three-Phase),missing,,,4,
+Control,Converter Control,PFC Rectifier Controller (Three-Phase),missing,,,4,
+Control,Converter Control,Thyristor Rectifier Voltage Controller (Three-Phase),missing,,,4,
+Control,General Control,PI Controller (Discrete or Continuous),covered,control.pid control.discrete_pid,,0,
+Control,General Control,PI Controller with Integral Anti-Windup (Discrete or Continuous),covered,control.pid control.discrete_pid,,0,
+Control,General Control,State-Feedback Controller,covered,control.state_feedback,,0,
+Control,General Control,Low-Pass Filter (Discrete or Continuous),covered,control.first_order control.discrete_tf,no limits inside the filter,0,
+Control,General Control,Second-Order Filter,covered,control.transfer_function control.discrete_tf,,0,
+Control,General Control,Second-Order Low-Pass Filter (Discrete or Continuous),covered,control.transfer_function control.discrete_tf,,0,
+Control,General Control,Washout (Discrete or Continuous),covered,control.transfer_function control.discrete_tf,,0,
+Control,General Control,Lead-Lag (Discrete or Continuous),covered,control.transfer_function control.discrete_tf,,0,
+Control,General Control,Filtered Derivative (Discrete or Continuous),covered,control.derivative,,0,
+Control,General Control,Integrator (Discrete or Continuous),covered,control.integrator control.discrete_integrator,,0,
+Control,General Control,Signal Sample and Hold,partly,control.zoh,"samples at fixed times, not on a trigger",2,
+Control,General Control,RST Controller,buildable,control.transfer_function control.sum,,2,
+Control,General Control,Smith Predictor Controller,buildable,control.pid control.delay control.transfer_function,,2,
+Control,General Control,"Low-Pass Filter (Variable Time Constant, Discrete or Continuous)",buildable,control.expression control.integrator,,2,
+Control,General Control,Variable-Frequency Second-Order Filter,buildable,control.expression control.integrator,,2,
+Control,General Control,Moving Average,buildable,control.discrete_tf,,2,
+Control,General Control,Change Detector,buildable,control.logic control.compare control.unit_delay control.sum,,2,
+Control,General Control,Counter,buildable,control.logic control.compare control.unit_delay control.sum,,2,
+Control,General Control,Set-Reset Flip-Flop,buildable,control.logic control.compare control.unit_delay control.sum,,2,
+Control,General Control,Programmable Signal Generator (Three-Phase),buildable,control.sine control.mux,,2,
+Control,General Control,Sine Wave Generator (Three-Phase),buildable,control.sine control.mux,,2,
+Control,General Control,Stair Generator,buildable,control.profile,,2,
+Control,General Control,Model Reference Adaptive Controller,missing,,,2,
+Control,General Control,Sliding Mode Controller,missing,,,2,
+Control,General Control,Fourier Analysis,missing,,,2,
+Control,General Control,Integrator with Wrapped State (Discrete or Continuous),missing,,,2,
+Control,General Control,Monostable Flip-Flop,missing,,,2,
+Control,General Control,Moving Average (Variable Frequency),missing,,,2,
+Control,General Control,On-Off Delay,missing,,,2,
+Control,General Control,Serial-In Parallel-Out Shift Register,missing,,,2,
+Control,General Machine Control,Velocity Controller,buildable,control.pid control.discrete_pid,,5,
+Control,General Machine Control,DC Current Controller,buildable,control.pid control.discrete_pid,,5,
+Control,General Machine Control,DC Voltage Controller,buildable,control.pid control.discrete_pid,,5,
+Control,General Machine Control,Hysteresis Current Controller (Three-Phase),missing,,,5,
+Control,Induction Machine Control,Induction Machine Field-Oriented Control,partly,drive.induction_foc,"averaged voltage, no switching pulses",5,
+Control,Induction Machine Control,Induction Machine Current Controller,partly,drive.induction_foc,"inside it, not a block of its own",5,
+Control,Induction Machine Control,Induction Machine Scalar Control,buildable,drive.inverter control.gain control.rate_limiter,,5,
+Control,Induction Machine Control,Induction Machine Direct Torque Control,missing,,,5,
+Control,Induction Machine Control,Induction Machine Direct Torque Control (Single-Phase),missing,,,5,
+Control,Induction Machine Control,Induction Machine Direct Torque Control with Space Vector Modulator,missing,,,5,
+Control,Induction Machine Control,Induction Machine Field-Oriented Control (Single-Phase),missing,,,5,
+Control,Mathematical Transforms,Clarke Transform,buildable,control.matrix_gain,,2,
+Control,Mathematical Transforms,Inverse Clarke Transform,buildable,control.matrix_gain,,2,
+Control,Mathematical Transforms,Park Transform,buildable,control.expression,,2,
+Control,Mathematical Transforms,Inverse Park Transform,buildable,control.expression,,2,
+Control,Mathematical Transforms,Clarke to Park Angle Transform,buildable,control.expression,,2,
+Control,Mathematical Transforms,Park to Clarke Angle Transform,buildable,control.expression,,2,
+Control,Mathematical Transforms,Coordinate Transform (Five-Phase),missing,,,2,
+Control,Mathematical Transforms,"Decoupled Transform (Six-Phase, Dual-Star)",missing,,,2,
+Control,Mathematical Transforms,"Decoupled Transform (Six-Phase, Symmetrical)",missing,,,2,
+Control,Mathematical Transforms,Inverse Coordinate Transform (Five-Phase),missing,,,2,
+Control,Mathematical Transforms,"Inverse Decoupled Transform (Six-Phase, Dual-Star)",missing,,,2,
+Control,Mathematical Transforms,"Inverse Decoupled Transform (Six-Phase, Symmetrical)",missing,,,2,
+Control,Mathematical Transforms,Inverse Symmetrical-Components Transform,missing,,,2,
+Control,Mathematical Transforms,Symmetrical-Components Transform,missing,,,2,
+Control,Measurements,Power Measurement (Three-Phase),partly,ac.grid ac.load,"values shown by sources, loads and machines",2,
+Control,Measurements,"Power Measurement (Three-Phase, Instantaneous)",buildable,control.expression,,2,
+Control,Measurements,"Phasor Measurement Unit (PMU, Three-Phase)",missing,,,6,
+Control,Measurements,Power Measurement,missing,,,2,
+Control,Measurements,RMS Measurement,missing,,,2,
+Control,Measurements,Sequence Analyzer,missing,,,2,
+Control,Measurements,Sinusoidal Measurement (PLL),missing,,,2,
+Control,Measurements,"Sinusoidal Measurement (PLL, Three-Phase)",missing,,,2,
+Control,Measurements,Total Harmonic Distortion,missing,,,2,
+Control,Observers,Luenberger Observer,covered,control.observer,,0,
+Control,Observers,Induction Machine Flux Observer,partly,drive.induction_foc,"inside it, not a block of its own",5,
+Control,Observers,Resolver-to-Digital Converter,missing,,,5,
+Control,Observers,Quadrature Shaft Decoder,missing,,,5,
+Control,PMSM Control,PMSM Field-Oriented Control,partly,drive.foc,"averaged voltage, no switching pulses",5,
+Control,PMSM Control,PMSM Current Controller,partly,drive.foc,"inside it, not a block of its own",5,
+Control,PMSM Control,PMSM Current Controller with Pre-Control,partly,drive.foc,"inside it, not a block of its own",5,
+Control,PMSM Control,PMSM Current Reference Generator,partly,drive.foc,"inside it, not a block of its own",5,
+Control,PMSM Control,PMSM Field-Weakening Controller,partly,drive.foc,"inside it, not a block of its own",5,
+Control,PMSM Control,PMSM Torque Estimator,buildable,control.expression,,5,
+Control,Protection,d-q Voltage Limiter,partly,drive.inverter,"inside it, not a block of its own",5,
+Control,Pulse Width Modulation,PWM Generator,missing,,,2,
+Control,Pulse Width Modulation,PWM Generator (Multilevel),missing,,,2,
+Control,Pulse Width Modulation,"PWM Generator (Four-phase, Two-level)",missing,,,2,
+Control,Pulse Width Modulation,"PWM Generator (Five-phase, Two-level)",missing,,,2,
+Control,Pulse Width Modulation,"PWM Generator (Three-phase, Three-level)",missing,,,2,
+Control,Pulse Width Modulation,"PWM Generator (Three-phase, Two-level)",missing,,,2,
+Control,Pulse Width Modulation,PWM Generator (Vienna Rectifier),missing,,,2,
+Control,Pulse Width Modulation,"PWM Gate Signal Generator (Three-phase, Three-level)",missing,,,2,
+Control,Pulse Width Modulation,"PWM Gate Signal Generator (Three-phase, Two-level)",missing,,,2,
+Control,Pulse Width Modulation,"PWM Gate Signal Generator (Four-phase, Two-level)",missing,,,2,
+Control,Pulse Width Modulation,"PWM Gate Signal Generator (Five-phase, Two-level)",missing,,,2,
+Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Three-phase, Three-level)",missing,,,2,
+Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Three-phase, Two-level)",missing,,,2,
+Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Four-phase, Two-level)",missing,,,2,
+Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Five-phase, Two-level)",missing,,,2,
+Control,Pulse Width Modulation,Thyristor 6-Pulse Generator,missing,,,2,
+Control,Pulse Width Modulation,Thyristor 12-Pulse Generator,missing,,,2,
+Control,Renewables Control,Impedance Scan (Three-Phase),missing,,,6,
+Control,Renewables Control,Solar PV Controller (Three-Phase),missing,,,6,
+Control,SM Control,SM Governor with Droop,buildable,control.sum control.transfer_function shaft.torque,,6,
+Control,SM Control,SM AC1C,missing,,,6,
+Control,SM Control,SM AC2C,missing,,,6,
+Control,SM Control,SM AC3C,missing,,,6,
+Control,SM Control,SM AC4C,missing,,,6,
+Control,SM Control,SM AC5C,missing,,,6,
+Control,SM Control,SM AC6C,missing,,,6,
+Control,SM Control,SM AC7C,missing,,,6,
+Control,SM Control,SM AC8C,missing,,,6,
+Control,SM Control,SM AC9C,missing,,,6,
+Control,SM Control,SM AC10C,missing,,,6,
+Control,SM Control,SM AC11C,missing,,,6,
+Control,SM Control,SM DC1C,missing,,,6,
+Control,SM Control,SM DC2C,missing,,,6,
+Control,SM Control,SM DC4C,missing,,,6,
+Control,SM Control,SM ST1C,missing,,,6,
+Control,SM Control,SM ST2C,missing,,,6,
+Control,SM Control,SM ST3C,missing,,,6,
+Control,SM Control,SM ST4C,missing,,,6,
+Control,SM Control,SM ST5C,missing,,,6,
+Control,SM Control,SM ST6C,missing,,,6,
+Control,SM Control,SM ST7C,missing,,,6,
+Control,SM Control,SM ST8C,missing,,,6,
+Control,SM Control,SM ST9C,missing,,,6,
+Control,SM Control,SM ST10C,missing,,,6,
+Control,SM Control,SM PSS1A,missing,,,6,
+Control,SM Control,SM PSS2C,missing,,,6,
+Control,SM Control,SM PSS7C,missing,,,6,
+Control,SM Control,SM Current Controller,missing,,,5,
+Control,SM Control,SM Current Reference Generator,missing,,,5,
+Control,SM Control,SM Field-Oriented Control,missing,,,5,
+Control,SRM Control,SRM Commutation Logic,missing,,,5,
+Control,SRM Control,SRM Current Controller,missing,,,5,
+Control,SRM Control,SRM Current Controller with PWM Generation,missing,,,5,
+Control,SRM Control,SRM Hysteresis Current Controller,missing,,,5,
+Control,Turbine-Governors Control,Controller LCFB1,missing,,,6,
+Control,Turbine-Governors Control,Governor Type 1,missing,,,6,
+Control,Turbine-Governors Control,Governor Type 3,missing,,,6,

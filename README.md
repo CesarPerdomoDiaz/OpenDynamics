@@ -40,7 +40,7 @@ Today it covers motor drives, electric vehicles, three-phase and DC networks, an
 The yardstick is the block list of Simscape Electrical, a commercial library.
 
 <!-- coverage:summary -->
-**30 of its 435 blocks are covered today.** We have 69 more in a simpler form, and 66 can be put together from existing blocks.
+**30 of its 435 blocks are covered today.** We have 69 more in a simpler form, and 66 can be put together from existing blocks. Another 6 are finished in the library package and wait for their place in the program.
 <!-- /coverage:summary -->
 
 [![Bars for each area, divided into covered, partly, buildable and missing](docs/images/coverage.svg)](docs/design/003-coverage.md)
@@ -137,7 +137,7 @@ OpenDynamics Studio is at an early stage, and names and settings may still chang
 
 Bug reports, questions and ideas are welcome as [issues](https://github.com/CesarPerdomoDiaz/OpenDynamics/issues). For a wrong result, attach the model file (`.od.json`) and say what you expected and why.
 
-To take on blocks of the [roadmap](docs/design/002-roadmap.md), say in an issue which ones. Stages 2 and 6 can begin as soon as the interface of the library stands. Please open an issue before a large change to the program itself.
+To take on blocks of the [roadmap](docs/design/002-roadmap.md), say in an issue which ones. Stages 2, 5 and 6 are worked on beside stage 1, because their first blocks need no circuit. Please open an issue before a large change to the program itself.
 
 ```
 julia --project=. -e "using Pkg; Pkg.instantiate()"

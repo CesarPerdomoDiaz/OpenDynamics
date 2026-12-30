@@ -1,19 +1,24 @@
 # The circuit parts as blocks with terminals. Their equations are in Circuits.
 
+"Marks the constructor that takes values as they are, after they were checked."
+struct Checked end
+
 """
-Blocks with terminals take their settings in order or by name: `IdealDiode(0.7)` or
-`IdealDiode(forward_voltage = 0.7)`.
+A block for circuits from this file. Its settings are given in order or by name:
+`IdealDiode(0.7)` or `IdealDiode(forward_voltage = 0.7)`.
 """
-function (::Type{T})(ordered...; named...) where {T <: TerminalBlock}
-    list = settings(T)
-    length(ordered) <= length(list) || throw(Refusal(:value,
-        "$(about(T).title) has $(length(list)) settings, not $(length(ordered)).", "", Int[]))
+abstract type CircuitPart <: TerminalBlock end
+make(T::Type{<:CircuitPart}, given...) = T(Checked(), given...)
+function (::Type{T})(first_, others...; named...) where {T <: CircuitPart}
+    list, ordered = settings(T), (first_, others...)
+    length(ordered) <= length(list) ||
+        refuse(T, "it has $(length(list)) settings, not $(length(ordered)).")
     return build(
         T, [[list[i].name => v for (i, v) in enumerate(ordered)];
             [String(k) => v for (k, v) in named]])
 end
 
-struct Resistor <: TerminalBlock
+struct Resistor <: CircuitPart
     resistance::Float64
     Resistor(::Checked, v...) = new(v...)
 end
@@ -28,7 +33,7 @@ end
 terminals(::Resistor) = ["p", "n"]
 parts(b::Resistor) = [Circuits.resistor("", 1, 2, b.resistance)]
 
-struct Capacitor <: TerminalBlock
+struct Capacitor <: CircuitPart
     capacitance::Float64
     start_voltage::Float64
     Capacitor(::Checked, v...) = new(v...)
@@ -46,7 +51,7 @@ end
 terminals(::Capacitor) = ["p", "n"]
 parts(b::Capacitor) = [Circuits.capacitor("", 1, 2, b.capacitance; x0 = b.start_voltage)]
 
-struct Inductor <: TerminalBlock
+struct Inductor <: CircuitPart
     inductance::Float64
     start_current::Float64
     Inductor(::Checked, v...) = new(v...)
@@ -66,7 +71,7 @@ end
 terminals(::Inductor) = ["a", "b"]
 parts(b::Inductor) = [Circuits.inductor("", 1, 2, b.inductance; x0 = b.start_current)]
 
-struct CoupledInductors <: TerminalBlock
+struct CoupledInductors <: CircuitPart
     inductance1::Float64
     inductance2::Float64
     coupling::Float64
@@ -110,7 +115,7 @@ function measures(::CoupledInductors)
         "current2" => (2, :i)]
 end
 
-struct IdealTransformer <: TerminalBlock
+struct IdealTransformer <: CircuitPart
     ratio::Float64
     IdealTransformer(::Checked, v...) = new(v...)
 end
@@ -132,7 +137,7 @@ const STEADY = Setting("steady", :flag, false;
     help = "The input changes only in steps. Only then may the source be joined directly to a " *
            "capacitor (voltage) or an inductor (current)")
 
-struct VoltageSource <: TerminalBlock
+struct VoltageSource <: CircuitPart
     steady::Bool
     VoltageSource(::Checked, v...) = new(v...)
 end
@@ -146,7 +151,7 @@ inports(::VoltageSource) = [Port("voltage"; unit = "V", help = "Voltage from p t
 parts(::VoltageSource) = [Circuits.source("", 1, 2; input = 1)]
 steady(b::VoltageSource) = b.steady ? [1] : Int[]
 
-struct CurrentSource <: TerminalBlock
+struct CurrentSource <: CircuitPart
     steady::Bool
     CurrentSource(::Checked, v...) = new(v...)
 end
@@ -170,7 +175,7 @@ const FORWARD_VOLTAGE = Setting("forward_voltage", :number, 0.0; unit = "V",
 const GATE = Port("gate"; help = "On above one half")
 const VALVE_SOURCE = "Mohan, Undeland, Robbins, Power Electronics, chapter 2: idealized valves"
 
-struct IdealSwitch <: TerminalBlock
+struct IdealSwitch <: CircuitPart
     resistance::Float64
     IdealSwitch(::Checked, v...) = new(v...)
 end
@@ -184,7 +189,7 @@ terminals(::IdealSwitch) = ["a", "b"]
 inports(::IdealSwitch) = [GATE]
 parts(b::IdealSwitch) = [Circuits.switch("", 1, 2; gate = 1, r = b.resistance)]
 
-struct IdealDiode <: TerminalBlock
+struct IdealDiode <: CircuitPart
     forward_voltage::Float64
     resistance::Float64
     IdealDiode(::Checked, v...) = new(v...)
@@ -199,7 +204,7 @@ function parts(b::IdealDiode)
     return [Circuits.diode("", 1, 2; r = b.resistance, vf = b.forward_voltage)]
 end
 
-struct IdealThyristor <: TerminalBlock
+struct IdealThyristor <: CircuitPart
     forward_voltage::Float64
     resistance::Float64
     IdealThyristor(::Checked, v...) = new(v...)
@@ -217,7 +222,7 @@ function parts(b::IdealThyristor)
         "", 1, 2; gate = 1, r = b.resistance, vf = b.forward_voltage)]
 end
 
-struct OpenEnd <: TerminalBlock
+struct OpenEnd <: CircuitPart
     OpenEnd(::Checked) = new()
 end
 function about(::Type{OpenEnd})
@@ -226,7 +231,3 @@ function about(::Type{OpenEnd})
 end
 terminals(::OpenEnd) = ["a"]
 measures(::OpenEnd) = Pair{String, Tuple{Int, Symbol}}[]
-
-"The types of block that a circuit file may name. A package adds its own when it loads one."
-const TERMINALBLOCKS = [Resistor, Capacitor, Inductor, CoupledInductors, IdealTransformer,
-    VoltageSource, CurrentSource, IdealSwitch, IdealDiode, IdealThyristor, OpenEnd]

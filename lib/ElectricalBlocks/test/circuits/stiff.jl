@@ -1,36 +1,24 @@
-# A minimal block-diagram simulator for the tests. It knows nothing but the functions of
-# src/interface.jl and works like common simulators do:
+# An implicit solver for one block, for the random circuits: they have time constants down to
+# nanoseconds, for which the explicit one of ../host.jl would need millions of steps. Events are
+# treated as there: conditions are looked at only at the end of a step and compared with their
+# values after the last event, `event!` is called once for each that changed, and nothing is told
+# about how fast the inputs change. Slopes come from differences over all states, the memory of a
+# block too, as many solvers take them.
 #
-# - it looks at the conditions at the end of each step and compares them with their values after
-#   the last event; those at the start count as handled,
-# - it finds the moment of the first change by halving the step, calls `event!` once for each
-#   condition that changed, and repeats that until nothing changes, ten times at most,
-# - it varies every state to find slopes, the memory of a block too,
-# - it never tells a block how fast its inputs change, and it lets only those inputs be read at
-#   the outputs that are declared.
-#
-# The solver is the Radau method with three stages (order 5; Hairer and Wanner, Solving Ordinary
-# Differential Equations II, section IV.8), because random circuits can be stiff. Each step is
-# done once as a whole and once in halves, and the difference decides its length.
-using ElectricalBlocks: inports, outports, feedthrough, initial_continuous,
-                        initial_discrete,
-                        start!, outputs!, condition_count, conditions!, event!,
-                        largest_step,
-                        settingvalues, settings, build, about
-const EB = ElectricalBlocks
-
-"An input that must not be read."
-struct Forbidden <: AbstractArray{Float64, 0} end
-Base.size(::Forbidden) = ()
-Base.getindex(::Forbidden) = error("an input without feedthrough was read")
-Base.getindex(::Forbidden, ::Int...) = error("an input without feedthrough was read")
+# The method is the one of Radau with three stages (order 5; Hairer and Wanner, Solving Ordinary
+# Differential Equations II, section IV.8). Each step is done once as a whole and once in halves,
+# and the difference decides its length.
+module Stiff
+using ElectricalBlocks, LinearAlgebra
+using ElectricalBlocks: inports, initial_continuous, initial_discrete, start!, derivatives!,
+                        condition_count, conditions!, event!, largest_step
 
 const RADAU = let r = sqrt(6)
     [(88 - 7r)/360 (296 - 169r)/1800 (-2 + 3r)/225
      (296 + 169r)/1800 (88 + 7r)/360 (-2 - 3r)/225
      (16 - r)/36 (16 + r)/36 1/9]
 end
-const STAGES = [(4 - sqrt(6)) / 10, (4 + sqrt(6)) / 10, 1.0]
+const PARTS = [(4 - sqrt(6)) / 10, (4 + sqrt(6)) / 10, 1.0]
 
 mutable struct Simulation{B}
     b::B
@@ -48,8 +36,8 @@ function Simulation(b, input, t)
     u = [fill(0.0) for _ in inports(b)]
     n, m = length(x), condition_count(b)
     s = Simulation(b, input, x, z, u, fill(false, m), fill(false, m), zeros(n, n), 0)
-    start!(x, z, b, allowed(s, t), t)
-    conditions!(s.handled, b, x, z, inputs!(s, t), t)
+    start!(x, z, b, inputs!(s, t), t)
+    conditions!(s.handled, b, x, z, s.u, t)
     return s
 end
 function inputs!(s, t)
@@ -58,18 +46,7 @@ function inputs!(s, t)
     end
     return s.u
 end
-"The inputs that outputs may read; the others say so if they are."
-function allowed(s, t)
-    inputs!(s, t)
-    return AbstractArray{Float64, 0}[ok ? v : Forbidden()
-                                     for (ok, v) in zip(feedthrough(s.b), s.u)]
-end
-function outputs(s, t)
-    y = [fill(NaN) for _ in outports(s.b)]
-    outputs!(y, s.b, s.x, s.z, allowed(s, t), t)
-    return [q[] for q in y]
-end
-rates(s, x, t) = (dx = similar(x); EB.derivatives!(dx, s.b, x, s.z, inputs!(s, t), t); dx)
+rates(s, x, t) = (dx = similar(x); derivatives!(dx, s.b, x, s.z, inputs!(s, t), t); dx)
 
 "Slopes from differences on both sides, as many solvers do that know nothing about a block."
 function measure!(s, t)
@@ -89,7 +66,7 @@ function radau(s, x, t, h)
     for round in 1:6                    # Newton's method
         for i in 1:3
             stage = x + h * sum(RADAU[i, j] * k[((j - 1) * n + 1):(j * n)] for j in 1:3)
-            f[((i - 1) * n + 1):(i * n)] = rates(s, stage, t + STAGES[i] * h)
+            f[((i - 1) * n + 1):(i * n)] = rates(s, stage, t + PARTS[i] * h)
         end
         d = F \ (f - k)
         k += d
@@ -161,4 +138,5 @@ function simulate(b, input, edges, tend; most = Inf, tolerance = 1e-9, scale = 1
         end
     end
     return s
+end
 end

@@ -15,10 +15,8 @@ function circuittext(c::Circuit)
     println(io, "circuit 1")
     for (name, b) in zip(c.names, c.blocks)
         print(io, name, " = ", nameof(typeof(b)))
-        for (setting, v) in settingvalues(b)
-            v isa Union{Bool, Float64} ||
-                fault("$name.$setting cannot be written to a file.")
-            print(io, " ", setting, "=", v)
+        for (setting, v) in setting_values(b)
+            print(io, " ", setting, "=", written(v, "$name.$setting"))
         end
         println(io)
     end
@@ -35,13 +33,20 @@ function circuittext(c::Circuit)
     return String(take!(io))
 end
 
+written(v::Union{Bool, Int, Float64}, _) = string(v)
+written(v::Vector{Float64}, _) = "[" * join(v, ",") * "]"
+written(v::Matrix{Float64}, _) = "[" * join((join(r, ",") for r in eachrow(v)), ";") * "]"
+function written(v, name)
+    v isa String && occursin(r"^\w+$", v) && return v
+    fault("$name cannot be written to a circuit file.")
+end
+
 """
     readcircuit(text; types)
 
-The circuit of a text. `types` are the blocks that it may name; a package that has its own adds
-them to `ElectricalBlocks.TERMINALBLOCKS`.
+The circuit of a text. `types` are the blocks that it may name, by default all published ones.
 """
-function readcircuit(text::AbstractString; types = TERMINALBLOCKS)
+function readcircuit(text::AbstractString; types = filter(T -> T <: TerminalBlock, CATALOGUE))
     c, begun = Circuit(), false
     for (number, line) in enumerate(eachline(IOBuffer(text)))
         words = split(first(split(line, '#'; limit = 2)))
@@ -57,8 +62,8 @@ function readcircuit(text::AbstractString; types = TERMINALBLOCKS)
             elseif length(words) >= 3 && words[2] == "="
                 i = findfirst(T -> String(nameof(T)) == words[3], types)
                 i === nothing && fault("there is no block of the type \"$(words[3])\".",
-                    "Load the package that provides it.")
-                add!(c, words[1], build(types[i], readsetting.(words[4:end])))
+                    "Load the package that provides it, or add your own type with `publish!`.")
+                place!(c, words[1], build(types[i], readsetting.(types[i], words[4:end])))
             elseif words[1] == "join"
                 join!(c, words[2:end]...)
             elseif words[1] == "ground"
@@ -75,13 +80,29 @@ function readcircuit(text::AbstractString; types = TERMINALBLOCKS)
     begun || fault("This is not a circuit file. It should begin with \"circuit 1\".")
     return c
 end
-function readsetting(word)
+function readsetting(T, word)
     pair = split(word, '='; limit = 2)
     length(pair) == 2 || fault("\"$word\" should have the form setting=value.")
-    pair[2] in ("true", "false") && return pair[1] => pair[2] == "true"
-    v = tryparse(Float64, pair[2])
-    v === nothing && fault("\"$(pair[2])\" is neither a number nor true or false.")
-    return pair[1] => v
+    name, v = String(pair[1]), String(pair[2])
+    i = findfirst(s -> s.name == name, settings(T))
+    kind = i === nothing ? :number : settings(T)[i].kind
+    kind === :choice && return name => v
+    v in ("true", "false") && return name => v == "true"
+    if kind in (:numbers, :table)
+        startswith(v, "[") && endswith(v, "]") ||
+            fault("\"$v\" should be a list of numbers such as [1,2,3].")
+        rows = [readnumber.(split(r, ','; keepempty = false))
+                for r in split(v[2:(end - 1)], ';')]
+        kind === :numbers && length(rows) == 1 && return name => Float64[q for q in rows[1]]
+        allequal(length.(rows)) || fault("The rows of \"$name\" have different lengths.")
+        return name => Float64[r[k] for r in rows, k in eachindex(rows[1])]
+    end
+    return name => readnumber(v)
+end
+function readnumber(word)
+    v = tryparse(Float64, word)
+    v === nothing && fault("\"$word\" is neither a number nor true or false.")
+    return v
 end
 
 "    savecircuit(path, circuit)\n\nWrite a circuit to a text file."

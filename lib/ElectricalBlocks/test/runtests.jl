@@ -1,34 +1,31 @@
 # The tests of the package. They need nothing else of the repository.
-# The files in circuits/ test the network beneath, the others the blocks made of it.
+#   julia --project=lib/ElectricalBlocks -e "using Pkg; Pkg.test()"
+#   julia --project=lib/ElectricalBlocks -e "using Pkg; Pkg.test(test_args = [\"signals\"])"      one library
 # With several threads (JULIA_NUM_THREADS) the random circuits run side by side.
-using ElectricalBlocks, LinearAlgebra, Random, Test
-using ElectricalBlocks.Circuits
-using ElectricalBlocks: Circuits
+using ElectricalBlocks, Test
 
-include("record.jl")
-
-"The refusal that a call ends with, or nothing."
-function refusal(f)
-    try
-        f()
-        return nothing
-    catch e
-        return e isa Refusal ? e : rethrow()
-    end
+"Every library has its own module, so that the names in their tests cannot meet."
+function run_tests(name)
+    m = Module(Symbol(name))
+    Core.eval(m, :(include(path) = Base.include($m, path)))
+    Base.include(m, joinpath(@__DIR__, name, "runtests.jl"))
 end
-says(e, words...) = e !== nothing && all(w -> occursin(w, sprint(showerror, e)), words)
-
-include("circuits/run.jl")
-include("circuits/random.jl")
-include("circuits/stubborn.jl")
-include("simulator.jl")
-include("checkblock.jl")
+const FOLDERS = [
+    "base", "circuits", "signals", "machines", "grids", "converters", "threephase",
+    "heat", "electronics"]
+const CHOSEN = isempty(ARGS) ? FOLDERS : ARGS
+@assert issubset(CHOSEN, FOLDERS) "libraries: $(join(FOLDERS, ", "))"
 
 @testset "ElectricalBlocks" verbose = true begin
-    include("circuits/test_known.jl")
-    include("circuits/test_refusals.jl")
-    include("circuits/test_hosts.jl")
-    include("circuits/test_random.jl")
-    include("test_circuit.jl")
-    include("test_circuitblock.jl")
+    for name in filter(q -> isfile(joinpath(@__DIR__, q, "runtests.jl")), CHOSEN)
+        @testset "$name" begin
+            run_tests(name)
+            for T in filter(T -> lowercase(String(ElectricalBlocks.library(T))) == name, blocks())
+                @test check(T())
+                @test !isdefined(Base, nameof(T))
+            end
+        end
+    end
+    names_ = nameof.(blocks())
+    @test allunique(names_)
 end

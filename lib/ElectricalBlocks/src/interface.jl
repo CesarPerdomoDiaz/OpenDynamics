@@ -10,7 +10,7 @@ those of the functions below that it needs.
 """
 abstract type SignalBlock end
 
-"One input or output: its name, the size of its array, its unit and one sentence of help."
+"One input or output: its name, the size of its array, its unit and a few words of help."
 struct Port
     name::String
     size::Tuple{Vararg{Int}}
@@ -32,13 +32,13 @@ feedthrough(b::SignalBlock) = fill(true, length(inports(b)))
 sample_time(::SignalBlock) = nothing
 "Continuous states before `start!`."
 initial_continuous(::SignalBlock) = Float64[]
-"Discrete states before `start!`."
+"Discrete states before `start!`. Those of a continuous block change in `start!` only."
 initial_discrete(::SignalBlock) = Float64[]
 "Set states that depend on the first inputs or on the time of the start."
 start!(x, z, ::SignalBlock, u, t) = nothing
 "The outputs."
 outputs!(y, ::SignalBlock, x, z, u, t) = nothing
-"The rates of the continuous states."
+"The rates of the continuous states. A state that only events change has the rate zero."
 derivatives!(dx, ::SignalBlock, x, z, u, t) = (fill!(dx, 0); nothing)
 "The next discrete state of a sampled block."
 update!(znext, ::SignalBlock, x, z, u, t) = (copyto!(znext, z); nothing)
@@ -46,7 +46,8 @@ update!(znext, ::SignalBlock, x, z, u, t) = (copyto!(znext, z); nothing)
 condition_count(::SignalBlock) = 0
 """
 Which conditions hold. When one of them changes within a step, the solver finds the moment and
-calls [`event!`](@ref).
+calls [`event!`](@ref). What holds at the start counts as handled, so something that is due
+there needs a condition that begins to hold just after it: `t > z[1]`, with the start in `z[1]`.
 """
 conditions!(on, ::SignalBlock, x, z, u, t) = nothing
 """
@@ -56,8 +57,14 @@ each may be reported, in any order; a call for which nothing is left to do chang
 event!(x, ::SignalBlock, k, on, z, u, t) = nothing
 "The longest step in seconds that a solver may take."
 largest_step(::SignalBlock) = Inf
-"The time of the next change, where a block knows it."
+"The time of the next change, where a block knows it. A solver may stop there at once."
 next_edge(::SignalBlock, x, z, u, t) = Inf
+"""
+What becomes of the energy: the power `supplied` through all ports and the power `lost` as heat,
+in watt, and the energy `stored`, in joule: `(; supplied, lost, stored)`. `nothing` if the block
+handles no power. The change of what is stored is what is supplied less what is lost.
+"""
+balance(::SignalBlock, x, z, u, t) = nothing
 
 # ---------------------------------------------------------------- blocks with terminals
 
@@ -73,8 +80,8 @@ terminals(::TerminalBlock) = String[]
 inports(::TerminalBlock) = Port[]
 """
 The circuit parts of the block, made with the functions of [`Circuits`](@ref). Node k is terminal
-k, and higher numbers are nodes inside. Numbers of inputs and gates count along `inports`. A
-single part has no name; several need one each.
+k, and higher numbers are nodes inside. Numbers of inputs and gates count along `inports`,
+element by element. A single part has no name; several need one each.
 """
 parts(::TerminalBlock) = Part[]
 "Mutual inductances between two of its parts, by their numbers: `(1, 2) => M`."
@@ -86,3 +93,5 @@ What can be measured: `name => (part, quantity, unit)`, with the number of a par
 `:i`. Current counts from the first to the second node of the part, through it.
 """
 measures(::TerminalBlock) = ["voltage" => (1, :v), "current" => (1, :i)]
+
+const Block = Union{SignalBlock, TerminalBlock}

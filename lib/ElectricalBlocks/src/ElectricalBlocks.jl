@@ -1,36 +1,44 @@
 """
-Electrical blocks as plain functions, for any block-diagram simulator that is written in Julia.
+Electrical blocks as plain functions, for any simulator that is written in Julia.
 
-A circuit is put together by names and becomes one signal block with inputs and outputs:
-
-    c = Circuit()
-    add!(c, "supply", VoltageSource())
-    add!(c, "valve", IdealSwitch())
-    add!(c, "load", Resistor(4.0))
-    join!(c, "supply.p", "valve.a")
-    join!(c, "valve.b", "load.p")
-    ground!(c, "supply.n", "load.n")
-    b = CircuitBlock(c; outputs = ["load.voltage"])
-
-The functions a simulator calls, such as `ElectricalBlocks.derivatives!`, are listed in
-`interface.jl`. They are not exported, because a simulator may have functions of the same name.
-What happens inside a circuit is in the module [`Circuits`](@ref).
+- [`Circuit`](@ref) puts resistors, switches and other blocks with terminals together by names,
+  and [`CircuitBlock`](@ref) makes one block of it. What happens inside is in the module
+  [`Circuits`](@ref).
+- `blocks()` lists the blocks, library by library. `T(name = value, ...)` makes one, and
+  [`check`](@ref) tests it.
+- The functions a simulator calls, such as `ElectricalBlocks.derivatives!`, are in
+  `interface.jl`. They are not exported, because a simulator may have functions of the same name.
 """
 module ElectricalBlocks
 
 include("circuits/Circuits.jl")
-using .Circuits: Circuits, Network, Part, Refusal
-
-export Circuit, add!, join!, ground!, CircuitBlock, savecircuit, loadcircuit, Refusal
-export Resistor, Capacitor, Inductor, CoupledInductors, IdealTransformer, VoltageSource,
-       CurrentSource, IdealSwitch, IdealDiode, IdealThyristor,
-       OpenEnd
+using .Circuits
+import .Circuits: derivatives!
 
 include("interface.jl")
 include("settings.jl")
+include("conventions.jl")
+include("check.jl")
+export blocks, check, Refusal
+
 include("parts.jl")
 include("circuit.jl")
 include("circuitfile.jl")
 include("circuitblock.jl")
+export Circuit, place!, join!, ground!, savecircuit, loadcircuit
+publish!(Resistor, Capacitor, Inductor, CoupledInductors, IdealTransformer, VoltageSource,
+    CurrentSource, IdealSwitch, IdealDiode, IdealThyristor, OpenEnd, CircuitBlock)
+
+include("signals/Signals.jl")
+include("machines/Machines.jl")
+include("grids/Grids.jl")
+include("converters/Converters.jl")
+include("threephase/ThreePhase.jl")
+include("heat/Heat.jl")
+include("electronics/Electronics.jl")
+for T in CATALOGUE
+    parentmodule(T) === ElectricalBlocks || @eval using .$(library(T)): $(nameof(T))
+    @eval export $(nameof(T))
+end
 
 end
