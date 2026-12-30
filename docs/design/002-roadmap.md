@@ -24,7 +24,7 @@ Written on 30 December 2026. It replaces the limits of the [first development pl
 | 8 | [Electronics](#stage-8-electronics) | 60 | 0 | 0 | 1 | 434 of 435 |
 <!-- /coverage:stages -->
 
-The order follows what depends on what. Stages 2, 5 and 6 begin with blocks that need no circuit: signals, control, and machines whose inputs are voltages. Stages 3 and 4 begin when a circuit can be one block, stages 7 and 8 when a circuit may have nonlinear parts. A stage is finished when its blocks are covered and its checks pass. [Every block and its stage](#every-block-and-its-stage) is listed at the end.
+The order follows what depends on what. Stages 2, 5 and 6 begin with blocks that need no circuit: signals, control, and machines whose inputs are voltages. Stages 3 and 4 begin when a circuit can be one block. Heat and motion in stage 7 need only the parts that circuits have already; magnetism and stage 8 wait for nonlinear ones. A stage is finished when its blocks are covered and its checks pass. [Every block and its stage](#every-block-and-its-stage) is listed at the end.
 
 ## Design
 
