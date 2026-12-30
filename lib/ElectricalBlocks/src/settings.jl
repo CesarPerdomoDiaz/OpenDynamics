@@ -78,6 +78,8 @@ function stored(s::Setting, v)
     s.kind in (:choice, :text) && return String(v)
     s.kind === :names && return String[q for q in v]
     s.kind === :numbers && return Float64[q for q in v]
+    # A file cannot say how many columns a table without rows has. The default can.
+    size(v, 1) == 0 && return zeros(0, size(s.default, 2))
     return Matrix{Float64}(v)
 end
 function limits(s::Setting)

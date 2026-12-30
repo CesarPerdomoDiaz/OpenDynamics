@@ -134,7 +134,7 @@ The [block reference](docs/blocks.md) lists all blocks with their terminals and 
 OpenDynamics Studio is at an early stage, and names and settings may still change. Check results yourself before you rely on them.
 
 - Converters with terminals are averaged, and three-phase networks are balanced: no switching ripple, harmonics or unbalanced faults. Their machines have no saturation, iron loss or temperature. The blocks of the electrical library know every pulse and every phase, but so far they have signals instead of terminals. Stages 1 to 5 of the roadmap change this.
-- 1,124 automatic checks compare the engine with exact solutions, textbook circuits and separately written models, on Windows, Linux and macOS. Only the solar module is compared with published data, and nothing with our own measurements.
+- About 1,200 automatic checks of the program and 1,600 of the electrical library compare both with exact solutions, textbook circuits, separately written models and other open simulators, on Windows, Linux and macOS. Only the solar cells and the load flow are compared with published data, and nothing with our own measurements.
 - The default machine data are plausible values, not those of a product. The control methods have not been tried on hardware.
 - The editor is tested automatically in Chrome, on Windows and Linux. Nobody has used the program by hand on Linux or macOS yet, and there is no download for macOS.
 - In two small [studies](docs/studies/README.md), agents did not solve modelling tasks better with this program than with plain Python.
