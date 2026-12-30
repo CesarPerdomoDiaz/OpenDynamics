@@ -131,9 +131,9 @@ This is version 0.2, a young project.
 
 [User guide](docs/GUIDE.md) · [Roadmap](docs/ROADMAP.md) · [For agents and scripts](docs/AGENTS.md) · [Adding blocks](docs/EXTENDING.md) · [Design decisions](docs/DECISIONS.md) · [Benchmarks](benchmarks/README.md) · [Wind study](studies/awe/README.md) · Agent studies [1](studies/agents/README.md) and [2](studies/agents2/README.md)
 
-## Authors
+## Author
 
-Made by [CesarPerdomoDiaz](https://github.com/CesarPerdomoDiaz) with **Claude**, Anthropic's AI assistant, as co-author. Claude wrote much of the code, tests and documents under a person's direction, so check results yourself before you rely on them.
+OpenDynamics Studio is developed by [CesarPerdomoDiaz](https://github.com/CesarPerdomoDiaz).
 
 Ideas, bug reports and contributions are welcome: see [Contributing](CONTRIBUTING.md).
 
