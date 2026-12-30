@@ -5,10 +5,12 @@ const BUNDLE_FORMAT = "opendynamics-bundle"
 const MAX_MEMBER = 64 * 2^20
 
 "Write model, referenced profiles, replay script, licence text and run metadata to `path`."
-function writebundle(path::AbstractString, m::Model, run=nothing)
+function writebundle(path::AbstractString, m::Model, run = nothing)
     endswith(path, ".od-bundle") || (path *= ".od-bundle")
-    files = Dict{String,Any}("model.od.json" => base64encode(canonical(todict(m))), "replay.jl" => base64encode(exportjulia(m)),
-        "ATTRIBUTION.txt" => base64encode("Exported from OpenDynamics Studio. Model text: $(isempty(m.description) ? "no description" : m.description)\nData files keep the licence stated by their authors.\n"))
+    files = Dict{String, Any}("model.od.json" => base64encode(canonical(todict(m))),
+        "replay.jl" => base64encode(exportjulia(m)),
+        "ATTRIBUTION.txt" =>
+            base64encode("Exported from OpenDynamics Studio. Model text: $(isempty(m.description) ? "no description" : m.description)\nData files keep the licence stated by their authors.\n"))
     function go(g)
         for b in values(g.blocks)
             for v in values(b.params)
@@ -21,8 +23,10 @@ function writebundle(path::AbstractString, m::Model, run=nothing)
         end
     end
     go(m.graph)
-    doc = Dict{String,Any}("format" => BUNDLE_FORMAT, "formatVersion" => 1, "files" => files, "digest" => mathdigest(m))
-    run === nothing || (doc["run"] = Dict{String,Any}("status" => String(run.status), "meta" => run.meta))
+    doc = Dict{String, Any}("format" => BUNDLE_FORMAT, "formatVersion" => 1,
+        "files" => files, "digest" => mathdigest(m))
+    run === nothing ||
+        (doc["run"] = Dict{String, Any}("status" => String(run.status), "meta" => run.meta))
     atomicwrite(path, JSON.json(doc))
     return Dict("path" => path, "files" => sort!(collect(keys(files))))
 end
@@ -31,18 +35,27 @@ end
 function extractbundle(path::AbstractString, dir::AbstractString)
     filesize(path) <= 4MAX_MEMBER || fail("bundle", "The bundle is too large.")
     doc = parsejson(read(path, String))
-    (doc isa AbstractDict && get(doc, "format", "") == BUNDLE_FORMAT && get(doc, "formatVersion", 0) == 1) || fail("bundle", "This is not an OpenDynamics bundle.")
+    (doc isa AbstractDict && get(doc, "format", "") == BUNDLE_FORMAT &&
+     get(doc, "formatVersion", 0) == 1) ||
+        fail("bundle", "This is not an OpenDynamics bundle.")
     files = get(doc, "files", nothing)
     files isa AbstractDict || fail("bundle", "The bundle lists no files.")
     length(files) <= 1000 || fail("bundle", "The bundle has too many files.")
-    ispath(dir) && !isempty(readdir(dir)) && fail("bundle", "The target folder is not empty.")
-    out = Pair{String,Vector{UInt8}}[]
+    ispath(dir) && !isempty(readdir(dir)) &&
+        fail("bundle", "The target folder is not empty.")
+    out = Pair{String, Vector{UInt8}}[]
     for (rel, b64) in files
         parts = split(rel, '/')
-        safe = !isempty(rel) && length(rel) < 200 && !occursin(r"[\\:\x00-\x1f<>|?*\"]", rel) && !startswith(rel, "/") &&
-               all(q -> !(q in ("", ".", "..")) && !endswith(q, ".") && !occursin(r"^(con|prn|aux|nul|com\d|lpt\d)(\.|$)"i, q), parts)
-        safe || fail("bundle", "The bundle contains the unsafe path $(repr(first(rel, 80))).")
-        (b64 isa AbstractString && sizeof(b64) <= 4 * MAX_MEMBER ÷ 3 + 4) || fail("bundle", "$rel is too large.")
+        safe = !isempty(rel) && length(rel) < 200 &&
+               !occursin(r"[\\:\x00-\x1f<>|?*\"]", rel) && !startswith(rel, "/") &&
+               all(
+                   q -> !(q in ("", ".", "..")) && !endswith(q, ".") &&
+                        !occursin(r"^(con|prn|aux|nul|com\d|lpt\d)(\.|$)"i, q),
+                   parts)
+        safe ||
+            fail("bundle", "The bundle contains the unsafe path $(repr(first(rel, 80))).")
+        (b64 isa AbstractString && sizeof(b64) <= 4 * MAX_MEMBER ÷ 3 + 4) ||
+            fail("bundle", "$rel is too large.")
         push!(out, String(rel) => base64decode(b64))
     end
     any(q -> q.first == "model.od.json", out) || fail("bundle", "The bundle has no model.")

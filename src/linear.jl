@@ -26,8 +26,9 @@ function operatingpoint(cm::Compiled, at)
     t = at isa Real ? Float64(at) : runoptions(cm.model.experiment).t0
     xv = copy(cm.x0)
     if at isa Real && at > runoptions(cm.model.experiment).t0
-        r = simulate(cm, merge(cm.model.experiment, Dict{String,Any}("tStop" => t)); record=false)
-        r.status === :success || fail("operating-point", "The run to t = $t s did not finish: $(r.message)")
+        r = simulate(cm, merge(cm.model.experiment, Dict{String, Any}("tStop" => t)); record = false)
+        r.status === :success ||
+            fail("operating-point", "The run to t = $t s did not finish: $(r.message)")
         xv = r.xend
     end
     cm.prog.src(zeros(1), xv, R, t)
@@ -87,17 +88,21 @@ end
 Linear model from an input added to the signal `input` ("block.port") to the signal `output`. With
 `openloop=true` the signal is cut and replaced by the input, which gives the loop transfer function.
 """
-function linearize(m::Model, input::AbstractString, output::AbstractString; at=:initial, openloop::Bool=false)
+function linearize(m::Model, input::AbstractString, output::AbstractString;
+        at = :initial, openloop::Bool = false)
     base = compile(m)
     warnings = String[]
-    isempty(base.clocks) || fail("not-smooth", "This diagram contains sampled blocks, so it has no single continuous linear model.";
-        hint="Linearise the continuous plant alone, or replace the sampled controller by its continuous counterpart.")
+    isempty(base.clocks) || fail("not-smooth",
+        "This diagram contains sampled blocks, so it has no single continuous linear model.";
+        hint = "Linearise the continuous plant alone, or replace the sampled controller by its continuous counterpart.")
     xop, _, _ = Base.invokelatest(operatingpoint, base, at)
     for q in (input, output)
-        haskey(base.index, q) || fail("unknown-signal", "There is no signal \"$q\"."; hint=didyoumean(q, keys(base.index)))
+        haskey(base.index, q) ||
+            fail("unknown-signal", "There is no signal \"$q\"."; hint = didyoumean(q, keys(base.index)))
     end
-    cm = compile(m; inject=[base.signals[base.index[input]].name], cut=openloop)
-    return Base.invokelatest(linearize_at, base, cm, xop, input, output, at, openloop, warnings)
+    cm = compile(m; inject = [base.signals[base.index[input]].name], cut = openloop)
+    return Base.invokelatest(
+        linearize_at, base, cm, xop, input, output, at, openloop, warnings)
 end
 
 function linearize_at(base, cm, xop, input, output, at, openloop, warnings)
@@ -118,18 +123,21 @@ function linearize_at(base, cm, xop, input, output, at, openloop, warnings)
         g = zeros(length(cm.guards))
         cm.prog.grd(g, xop, R, t)
         for (k, (path, gd)) in enumerate(cm.guards)
-            abs(g[k]) < 1e-7 && push!(warnings, "$(cm.flat.names[path]) is exactly at a switching point ($(gd.label)); the linear model holds on one side only.")
+            abs(g[k]) < 1e-7 && push!(warnings,
+                "$(cm.flat.names[path]) is exactly at a switching point ($(gd.label)); the linear model holds on one side only.")
         end
     end
     for b in cm.insts
         b.def.type in ("control.saturation", "control.pid") || continue
         a, c = b.def.type == "control.pid" ? ("v", "u") : ("", "")
         if b.def.type == "control.pid"
-            v = yb[base.index[b.path*".v"]]
-            (v > b.prm[:upper] || v < b.prm[:lower]) && push!(warnings, "$(b.name) is saturated at the operating point, so it has zero small-signal gain.")
+            v = yb[base.index[b.path * ".v"]]
+            (v > b.prm[:upper] || v < b.prm[:lower]) && push!(warnings,
+                "$(b.name) is saturated at the operating point, so it has zero small-signal gain.")
         elseif haskey(base.index, b.path * ".y")
-            v = yb[base.index[b.path*".y"]]
-            (v >= b.prm[:upper] || v <= b.prm[:lower]) && push!(warnings, "$(b.name) is saturated at the operating point, so it has zero small-signal gain.")
+            v = yb[base.index[b.path * ".y"]]
+            (v >= b.prm[:upper] || v <= b.prm[:lower]) && push!(warnings,
+                "$(b.name) is saturated at the operating point, so it has zero small-signal gain.")
         end
     end
     f!(dx, z) = (cm.prog.rhs(dx, z, R, t); dx)
@@ -139,7 +147,8 @@ function linearize_at(base, cm, xop, input, output, at, openloop, warnings)
     dx = similar(xop)
     f!(dx, xop)
     resid = nx == 0 ? 0.0 : norm(dx[1:nx], Inf)
-    resid > 1e-6 * (1 + norm(xop[1:nx], Inf)) && push!(warnings, "The operating point is not an equilibrium: the largest state derivative is $(round(resid; sigdigits=3)).")
+    resid > 1e-6 * (1 + norm(xop[1:nx], Inf)) && push!(warnings,
+        "The operating point is not an equilibrium: the largest state derivative is $(round(resid; sigdigits=3)).")
     A = jacobian(f!, xop, nx)
     C = zeros(1, nx)
     for j in 1:nx
@@ -152,20 +161,29 @@ function linearize_at(base, cm, xop, input, output, at, openloop, warnings)
     h = cbrt(eps()) * max(1.0, abs(u0))
     d1, d2 = similar(xop), similar(xop)
     R.inj[1] = u0 + h
-    f!(d1, xop); y1 = outv(xop)
+    f!(d1, xop)
+    y1 = outv(xop)
     R.inj[1] = u0 - h
-    f!(d2, xop); y2 = outv(xop)
+    f!(d2, xop)
+    y2 = outv(xop)
     R.inj[1] = u0
     B = reshape((d1[1:nx] .- d2[1:nx]) ./ (2h), nx, 1)
     D = fill((y1 - y2) / (2h), 1, 1)
-    tidy(M) = (s = maximum(abs, M; init=0.0); map(v -> abs(v) < 1e-9 * max(s, 1e-3) ? 0.0 : v, M))
-    return Linearization(tidy(A), tidy(B), tidy(C), tidy(D), cm.xnames[1:nx], String(input), String(output), t, xop[1:nx], resid, warnings)
+    tidy(M) = (s = maximum(abs, M; init = 0.0);
+        map(v -> abs(v) < 1e-9 * max(s, 1e-3) ? 0.0 : v, M))
+    return Linearization(tidy(A), tidy(B), tidy(C), tidy(D), cm.xnames[1:nx],
+        String(input), String(output), t, xop[1:nx], resid, warnings)
 end
 
 "Keep only states that the input reaches or the output sees, by structure."
 function reduced(l::Linearization)
     n = size(l.A, 1)
-    reach(M, seed) = (r = copy(seed); while true; q = r .| [any(M[i, j] != 0 && r[j] for j in 1:n) for i in 1:n]; q == r && return r; r = q; end)
+    reach(M, seed) = (
+        r = copy(seed); while true
+            q = r .| [any(M[i, j] != 0 && r[j] for j in 1:n) for i in 1:n]
+            q == r && return r
+            r = q
+        end)
     ctr = reach(l.A, [any(!=(0), l.B[i, :]) for i in 1:n])
     obs = reach(permutedims(l.A), [any(!=(0), l.C[:, i]) for i in 1:n])
     k = findall(ctr .& obs)
@@ -188,29 +206,36 @@ Returns the gain, the Riccati solution and its residual.
 """
 function lqr(A, B, Q, R)
     n, m = size(B)
-    size(A) == (n, n) && size(Q) == (n, n) && size(R) == (m, m) || fail("lqr", "The matrix sizes do not agree.")
+    size(A) == (n, n) && size(Q) == (n, n) && size(R) == (m, m) ||
+        fail("lqr", "The matrix sizes do not agree.")
     (issymmetric(Q) && issymmetric(R)) || fail("lqr", "Q and R must be symmetric.")
-    minimum(eigvals(Symmetric(Q))) >= -1e-12 * max(1, opnorm(Q)) || fail("lqr", "Q must be positive semidefinite.")
+    minimum(eigvals(Symmetric(Q))) >= -1e-12 * max(1, opnorm(Q)) ||
+        fail("lqr", "Q must be positive semidefinite.")
     minimum(eigvals(Symmetric(R))) > 0 || fail("lqr", "R must be positive definite.")
     bad = [λ for λ in unreachablemodes(A, B) if real(λ) >= -1e-9]
-    isempty(bad) || fail("lqr-uncontrollable", "No stabilising gain exists: the mode at $(join([modetext(λ) for λ in bad], ", ")) is unstable and the input cannot influence it.";
-        hint="Check the actuator connection and the state order.")
+    isempty(bad) || fail("lqr-uncontrollable",
+        "No stabilising gain exists: the mode at $(join([modetext(λ) for λ in bad], ", ")) is unstable and the input cannot influence it.";
+        hint = "Check the actuator connection and the state order.")
     H = [A -B*(R \ B'); -Q -A']
     F = schur(complex(H))
     sel = real.(F.values) .< 0
-    count(sel) == n || fail("lqr", "The Riccati equation has no stabilising solution; Q may leave an undamped mode unobserved.")
+    count(sel) == n || fail("lqr",
+        "The Riccati equation has no stabilising solution; Q may leave an undamped mode unobserved.")
     F = ordschur(F, sel)
     U = F.Z[:, 1:n]
-    X = real(U[n+1:2n, :] / U[1:n, :])
+    X = real(U[(n + 1):2n, :] / U[1:n, :])
     X = (X + X') / 2
     K = R \ (B' * X)
     res = norm(A' * X + X * A - X * B * K + Q) / max(1.0, norm(X))
-    return (; K, X, residual=res, poles=eigvals(A - B * K))
+    return (; K, X, residual = res, poles = eigvals(A - B * K))
 end
-modetext(λ) = abs(imag(λ)) < 1e-12 * max(1, abs(λ)) ? string(round(real(λ); sigdigits=4)) : string(round(real(λ); sigdigits=4), " ± ", round(abs(imag(λ)); sigdigits=4), "i")
+function modetext(λ)
+    abs(imag(λ)) < 1e-12 * max(1, abs(λ)) ? string(round(real(λ); sigdigits = 4)) :
+    string(round(real(λ); sigdigits = 4), " ± ", round(abs(imag(λ)); sigdigits = 4), "i")
+end
 
 "Observer gain placing the error dynamics by duality with LQR."
 function observergain(A, C, Qn, Rn)
     r = lqr(permutedims(A), permutedims(C), Qn, Rn)
-    return (; L=permutedims(r.K), r.X, r.residual, r.poles)
+    return (; L = permutedims(r.K), r.X, r.residual, r.poles)
 end

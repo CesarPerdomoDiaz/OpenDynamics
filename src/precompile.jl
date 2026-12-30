@@ -1,18 +1,18 @@
 # Compile the solver and the run loop once, at install time, so that a first run only has to build the
 # small function generated for its own diagram.
 
-function warmupmodel(ts=0.0)
+function warmupmodel(ts = 0.0)
     m = Model("Warm-up")
     add_block!(m, "ref", "control.step")
     add_block!(m, "err", "control.sum")
-    add_block!(m, "gain", "control.gain"; K=2)
-    add_block!(m, "sat", "control.saturation"; lower=-0.8, upper=0.8)
+    add_block!(m, "gain", "control.gain"; K = 2)
+    add_block!(m, "sat", "control.saturation"; lower = -0.8, upper = 0.8)
     add_block!(m, "plant", "control.first_order")
     add_block!(m, "scope", "control.scope")
     connect!(m, "ref.y" => "err.u1")
     connect!(m, "plant.y" => "err.u2")
     if ts > 0
-        add_block!(m, "hold", "control.zoh"; Ts=ts)
+        add_block!(m, "hold", "control.zoh"; Ts = ts)
         connect!(m, "err.y" => "hold.u")
         connect!(m, "hold.y" => "gain.u")
     else
@@ -21,7 +21,7 @@ function warmupmodel(ts=0.0)
     connect!(m, "gain.y" => "sat.u")
     connect!(m, "sat.y" => "plant.u")
     connect!(m, "plant.y" => "scope.u1")
-    experiment!(m; tStop=1)
+    experiment!(m; tStop = 1)
     return m
 end
 
@@ -30,7 +30,7 @@ end
         for ts in (0.0, 0.1)
             m = parsemodel(canonical(todict(warmupmodel(ts))))
             simulate(m)
-            simulate(m; solver="rk4", dt=0.01)
+            simulate(m; solver = "rk4", dt = 0.01)
             check(m)
         end
         try
@@ -48,29 +48,110 @@ end
             comparemodels(m, arrange!(deepcopy(m)))
             microgridreport(simulate(m))
         end
-        linearize(warmupmodel(), "gain.y", "plant.y"; openloop=true)
+        linearize(warmupmodel(), "gain.y", "plant.y"; openloop = true)
         lqr([0.0 1.0; 0.0 0.0], [0.0; 1.0;;], Matrix(1.0I, 2, 2), fill(1.0, 1, 1))
         canonical(catalog())
         mktempdir() do dir                      # the command line; without this a small run spends seconds compiling
-            withenv("OPENDYNAMICS_PLUGINS" => joinpath(dir, "none.json"), "OPENDYNAMICS_HOME" => dir) do
+            withenv("OPENDYNAMICS_PLUGINS" => joinpath(dir, "none.json"), "OPENDYNAMICS_HOME" =>
+                dir) do
                 Worker.warmup(todict(warmupmodel()))
                 f, sv = joinpath(dir, "warm.od.json"), Service(dir)
                 savemodel(f, warmupmodel())
                 savemodel(joinpath(dir, "w.od.json"), warmupmodel())
-                ask(k, name, args) = JSON.json(Dict("jsonrpc" => "2.0", "id" => k, "method" => "tools/call", "params" => Dict("name" => name, "arguments" => args)))
-                exp_ = Dict("checks" => [Dict("kind" => "final", "signal" => "plant.y", "target" => 0.6, "tolerance" => 0.5), Dict("kind" => "overshoot", "signal" => "plant.y", "target" => 0.6, "limit" => 90), Dict("kind" => "stable")])
-                lines = [JSON.json(Dict("jsonrpc" => "2.0", "id" => 0, "method" => "initialize", "params" => Dict("protocolVersion" => "2025-11-25"))), JSON.json(Dict("jsonrpc" => "2.0", "id" => 1, "method" => "tools/list")), ask(2, "guide", Dict()), ask(3, "find_blocks", Dict("query" => "pid")), ask(4, "find_blocks", Dict("type" => "control.pid")),
-                    ask(5, "edit_model", Dict("model" => "w", "edits" => [Dict("op" => "set", "param" => "gain.K", "value" => 3), Dict("op" => "add_block", "id" => "g", "type" => "control.gain"), Dict("op" => "connect", "from" => "plant.y", "to" => "g.u")])),
-                    ask(6, "read_model", Dict("model" => "w")), ask(7, "simulate", Dict("model" => "w")), ask(8, "verify", Dict("model" => "w", "experiment" => exp_)), ask(9, "check_strength", Dict("model" => "w", "experiment" => exp_)), ask(10, "read_model", Dict("model" => "nope")), ask(11, "read_signal", Dict("run" => "run-1", "signals" => ["plant.y"])), ask(12, "explain_check", Dict("model" => "w", "experiment" => exp_, "check" => "final_1"))]
+                ask(k, name, args) = JSON.json(Dict(
+                    "jsonrpc" => "2.0", "id" => k, "method" => "tools/call",
+                    "params" => Dict("name" => name, "arguments" => args)))
+                exp_ = Dict("checks" => [
+                    Dict("kind" => "final", "signal" => "plant.y", "target" => 0.6, "tolerance" =>
+                        0.5),
+                    Dict("kind" => "overshoot", "signal" => "plant.y", "target" => 0.6, "limit" =>
+                        90),
+                    Dict("kind" => "stable")])
+                lines = [
+                    JSON.json(Dict("jsonrpc" => "2.0", "id" => 0, "method" => "initialize",
+                        "params" => Dict("protocolVersion" => "2025-11-25"))),
+                    JSON.json(Dict("jsonrpc" => "2.0", "id" => 1, "method" => "tools/list")),
+                    ask(2, "guide", Dict()),
+                    ask(3, "find_blocks", Dict("query" => "pid")),
+                    ask(4, "find_blocks", Dict("type" => "control.pid")),
+                    ask(5,
+                        "edit_model",
+                        Dict("model" => "w",
+                            "edits" =>
+                                [Dict("op" => "set", "param" => "gain.K", "value" => 3),
+                                    Dict("op" => "add_block", "id" => "g", "type" => "control.gain"),
+                                    Dict("op" => "connect", "from" => "plant.y", "to" => "g.u")])),
+                    ask(6, "read_model", Dict("model" => "w")), ask(7, "simulate", Dict("model" => "w")),
+                    ask(8, "verify", Dict("model" => "w", "experiment" => exp_)),
+                    ask(9, "check_strength", Dict("model" => "w", "experiment" => exp_)),
+                    ask(10, "read_model", Dict("model" => "nope")),
+                    ask(11, "read_signal", Dict("run" => "run-1", "signals" =>
+                        ["plant.y"])),
+                    ask(12, "explain_check", Dict("model" => "w", "experiment" => exp_, "check" => "final_1"))]
                 g = guidetext("start")          # what an agent does first: the worked example, then verify and check_strength
-                append!(lines, [ask(20, "edit_model", parsejson(g[findfirst("{\"model\"", g)[1]:findfirst("}]}}]}", g)[end]])), ask(21, "verify", Dict("model" => "loop")), ask(22, "check_strength", Dict("model" => "loop")),
-                    ask(23, "edit_model", Dict("model" => "loop", "edits" => [Dict("op" => "disconnect", "to" => "err.u2"), Dict("op" => "remove_block", "id" => "err"), Dict("op" => "set", "param" => "plant.tau", "value" => Dict("value" => 20, "unit" => "ms"))])),
-                    ask(24, "sweep", Dict("model" => "w", "experiment" => exp_, "over" => Dict("gain.K" => [1, 2]))), ask(25, "tune", Dict("model" => "w", "experiment" => exp_, "tunable" => Dict("gain.K" => [1, 5]), "evaluations" => 20)), ask(27, "find_limits", Dict("model" => "w", "experiment" => Dict("checks" => [Dict("kind" => "maximum", "signal" => "plant.y", "limit" => 0.5), Dict("kind" => "variation", "signal" => "plant.y / 2", "limit" => 1)]), "over" => Dict("gain.K" => [0, 3]))),
-                    ask(28, "fit", Dict("model" => "w", "data" => Dict("t" => collect(0:0.1:1), "columns" => Dict("y" => [0.6 * (1 - exp(-3t)) for t in 0:0.1:1])), "signals" => Dict("y" => "plant.y"), "parameters" => ["gain.K", "plant.tau"])),
-                    ask(29, "fit", Dict("model" => "w", "data" => Dict("t" => collect(0:0.1:1), "columns" => Dict("y" => [0.6 * (1 - exp(-3t)) for t in 0:0.1:1])), "signals" => Dict("y" => "plant.y"), "parameters" => ["gain.K", "plant.tau"], "noise" => Dict("y" => 0.1), "each" => true)), ask(26, "compare", Dict("models" => ["w", "loop"]))])
-                for l in lines; mcpserve(sv; input=IOBuffer(l * "\n"), output=IOBuffer()); end
-                for a in (["run", f, "--csv", joinpath(dir, "out.csv"), "--set", "gain.K=3", "--stop", "2"], ["check", f], ["export", f, joinpath(dir, "out.jl")], ["equations", f], ["version"], ["help"])
-                    main(a; out=IOBuffer(), err=IOBuffer())
+                append!(lines,
+                    [
+                        ask(20,
+                            "edit_model",
+                            parsejson(g[findfirst("{\"model\"", g)[1]:findfirst("}]}}]}", g)[end]])),
+                        ask(21, "verify", Dict("model" => "loop")),
+                        ask(22, "check_strength", Dict("model" => "loop")),
+                        ask(23,
+                            "edit_model",
+                            Dict("model" => "loop",
+                                "edits" => [Dict("op" => "disconnect", "to" => "err.u2"),
+                                    Dict("op" => "remove_block", "id" => "err"),
+                                    Dict("op" => "set",
+                                        "param" => "plant.tau",
+                                        "value" => Dict("value" => 20, "unit" => "ms"))])),
+                        ask(24,
+                            "sweep",
+                            Dict("model" => "w", "experiment" => exp_, "over" =>
+                                Dict("gain.K" => [1, 2]))), ask(25,
+                            "tune",
+                            Dict("model" => "w", "experiment" => exp_,
+                                "tunable" => Dict("gain.K" => [1, 5]),
+                                "evaluations" => 20)),
+                        ask(27,
+                            "find_limits",
+                            Dict("model" => "w",
+                                "experiment" => Dict("checks" => [
+                                    Dict("kind" => "maximum", "signal" => "plant.y", "limit" =>
+                                        0.5),
+                                    Dict("kind" => "variation",
+                                        "signal" => "plant.y / 2", "limit" => 1)]),
+                                "over" => Dict("gain.K" => [0, 3]))),
+                        ask(28,
+                            "fit",
+                            Dict("model" => "w",
+                                "data" => Dict("t" => collect(0:0.1:1),
+                                    "columns" => Dict("y" =>
+                                        [0.6 * (1 - exp(-3t)) for t in 0:0.1:1])),
+                                "signals" => Dict("y" => "plant.y"),
+                                "parameters" => ["gain.K", "plant.tau"])),
+                        ask(29,
+                            "fit",
+                            Dict("model" => "w",
+                                "data" => Dict("t" => collect(0:0.1:1),
+                                    "columns" => Dict("y" =>
+                                        [0.6 * (1 - exp(-3t)) for t in 0:0.1:1])),
+                                "signals" => Dict("y" => "plant.y"),
+                                "parameters" => ["gain.K", "plant.tau"],
+                                "noise" => Dict("y" => 0.1),
+                                "each" => true)), ask(26, "compare", Dict("models" =>
+                            ["w", "loop"]))])
+                for l in lines
+                    mcpserve(sv; input = IOBuffer(l * "\n"), output = IOBuffer())
+                end
+                for a in (
+                    ["run", f, "--csv", joinpath(dir, "out.csv"),
+                    "--set", "gain.K=3", "--stop", "2"],
+                    ["check", f],
+                    ["export", f, joinpath(dir, "out.jl")],
+                    ["equations", f],
+                    ["version"],
+                    ["help"])
+                    main(a; out = IOBuffer(), err = IOBuffer())
                 end
             end
         end

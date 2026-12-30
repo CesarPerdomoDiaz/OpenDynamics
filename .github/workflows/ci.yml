@@ -16,12 +16,12 @@ jobs:
         with: { version: '1.13' }
       - uses: julia-actions/cache@v2
       - run: julia --project=. -e 'using Pkg; Pkg.instantiate()'
-      - run: julia --project=bridge -e 'using Pkg; Pkg.instantiate()'
+      - run: julia --project=editor/server -e 'using Pkg; Pkg.instantiate()'
       - name: The launcher installs what is missing and runs a model
-        run: ./opendynamics${{ runner.os == 'Windows' && '.cmd' || '' }} verify examples/vehicle/electric-car.od.json
+        run: ./bin/opendynamics${{ runner.os == 'Windows' && '.cmd' || '' }} verify examples/vehicle/electric-car.od.json
         shell: bash
       - run: julia --project=. test/runtests.jl
-      - run: julia --project=bridge test/runtests.jl predictive stiff
+      - run: julia --project=editor/server test/runtests.jl predictive stiff
       - if: github.event_name != 'pull_request'
         run: julia --project=. test/runtests.jl extended
   editor:
@@ -34,14 +34,14 @@ jobs:
       - uses: julia-actions/cache@v2
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - run: python3 packaging/coverage.py --check       # the numbers in the README and the roadmap agree with the list
-      - run: julia --project=bridge -e 'using Pkg; Pkg.instantiate()'
+      - run: python3 docs/make_coverage.py --check       # the numbers in the README and the roadmap agree with the list
+      - run: julia --project=editor/server -e 'using Pkg; Pkg.instantiate()'
       - run: npm ci && npx tsc --noEmit && npx vitest run && npm run build
-        working-directory: studio
-      - run: npx playwright install --with-deps chrome && node e2e/all.mjs
-        working-directory: studio
-      - run: node e2e/mcp.mjs
-        working-directory: studio
+        working-directory: editor
+      - run: npx playwright install --with-deps chrome && node test/all.mjs
+        working-directory: editor
+      - run: node test/mcp.mjs
+        working-directory: editor
   package:
     if: github.event_name != 'pull_request'
     needs: [engine, editor]
@@ -55,9 +55,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - run: npm ci
-        working-directory: studio
-      - run: julia packaging/build.jl
+        working-directory: editor
+      - run: julia bin/package/build.jl
       - name: Test the package with an empty user folder, no Julia on the path and no network
-        run: node e2e/package.mjs "$(ls -d ../build/package/OpenDynamicsStudio-*/)"
-        working-directory: studio
+        run: node test/package.mjs "$(ls -d ../build/package/OpenDynamicsStudio-*/)"
+        working-directory: editor
         shell: bash

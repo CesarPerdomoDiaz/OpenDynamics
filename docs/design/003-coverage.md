@@ -1,0 +1,488 @@
+# What Simscape Electrical covers and what we have
+
+The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Electrical R2026b, read on 30 December 2026, against the blocks of OpenDynamics Studio. The numbers and tables come from one list, [coverage.csv](coverage.csv).
+
+<!-- coverage:result -->
+**Of 435 blocks, 30 are covered, 69 partly, 66 can be put together from blocks we have, and 270 are missing.**
+<!-- /coverage:result -->
+
+![Bars for each area, divided into covered, partly, buildable and missing](../images/coverage.svg)
+
+<!-- coverage:areas -->
+| Area | Blocks | Covered | Partly | Buildable | Missing |
+|---|--:|--:|--:|--:|--:|
+| Connectors and References | 14 | 2 | 1 | 0 | 11 |
+| Electromechanical | 59 | 6 | 15 | 2 | 36 |
+| Integrated Circuits | 21 | 0 | 9 | 4 | 8 |
+| Passive | 54 | 3 | 14 | 6 | 31 |
+| Semiconductors and Converters | 52 | 2 | 7 | 0 | 43 |
+| Sensors and Transducers | 24 | 2 | 3 | 2 | 17 |
+| Sources | 20 | 2 | 7 | 7 | 4 |
+| Switches and Breakers | 13 | 0 | 0 | 0 | 13 |
+| Utilities | 3 | 0 | 0 | 0 | 3 |
+| DQ0 Components | 4 | 2 | 1 | 0 | 1 |
+| Additional Components (SPICE) | 32 | 0 | 1 | 20 | 11 |
+| Control | 139 | 11 | 11 | 25 | 92 |
+| **Total** | **435** | **30** | **69** | **66** | **270** |
+<!-- /coverage:areas -->
+
+- **Covered:** one of our blocks does the same job in ordinary use. Options such as thermal terminals may be absent.
+- **Partly:** we have the device or function, but simpler or narrower. The tables below say in what way.
+- **Buildable:** no block of its own, but it can be put together from existing ones.
+- **Missing:** we have no such block and no reasonable way to put it together.
+
+The number of blocks is not a measure of usefulness. Among the 435 are 17 variants of a pulse generator and 24 standard exciter models that share most of their parts.
+
+## What stood in the way at the start
+
+1. **Circuits were linear.** The solver turned resistors, capacitors, inductors, sources and sensors into one fixed linear system. A switch, a diode or a saturating coil could not be a part of it.
+2. **The kinds of circuit part were fixed inside the engine.** An add-on package could bring signal blocks, but no circuit part.
+3. **Three-phase networks were balanced.** That is fast and right for drives and symmetrical grids, but it knows no single phase, so no single-phase fault, no unbalance and no harmonics.
+4. **The domains did not meet in a circuit.** The DC machine and the battery cell exchange signals and have no terminals.
+5. **Heat, magnetism and linear motion** did not exist as connected domains.
+
+## What this comparison does not show
+
+- It was made from documentation. No model was run in both programs, so it says nothing about accuracy or speed.
+- The names come from MathWorks' category pages, and the number on every page was checked. The full pages of 18 blocks were read, those where the rating mattered most. The other ratings rest on the name and on general knowledge of such a block.
+- Of the *buildable* kinds, seven were built and run: a controlled source, a line in sections, a thermal branch, the Clarke and Park transforms, a moving average, and a memory that is set and holds (its reset was not tried).
+- Many of their blocks offer more than a first look shows: thermal terminals, faults, loss tables and a start from a load-flow solution. We had none of these four.
+- The older *Specialized Power Systems* library is not counted. MathWorks removed it in R2026a.
+- Names that appear on two of their pages are counted on both, as they are there.
+- Our energy management, vehicle, drive cycle and general signal blocks have no counterpart in this list. MathWorks may offer such blocks in other products; that was not looked at.
+
+## Block by block
+
+*Stage* is the part of the roadmap in which the block is completed.
+
+<!-- coverage:blocks -->
+### Connectors and References
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Electrical Reference | covered | `electrical.ground` |  |  |
+| PS Three-Element Demux | covered | `control.demux` |  |  |
+| Busbar (DC) | partly | `microgrid.bus` | a DC bus with capacitance, no load flow | 3 |
+| Cable and Connectors, Busbar, Delta Reference (Three-Phase), Floating Neutral (Three-Phase) | missing |  |  | 4 |
+| Floating Reference | missing |  |  | 1 |
+| Grounded Neutral (Three-Phase), Neutral Port (Three-Phase) | missing |  |  | 4 |
+| Open Circuit | missing |  |  | 1 |
+| Open Circuit (Three-Phase), Phase Permute, Phase Splitter | missing |  |  | 4 |
+
+### Electromechanical
+
+**System-Level Modeling**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Motor & Drive (System Level) | covered | `drive.motor` | losses by a formula, no efficiency map |  |
+| Wind Turbine (Mechanical) | covered | `shaft.wind_turbine` |  |  |
+| Simplified Generator | partly | `machine.synchronous` | no built-in droop | 6 |
+| Magnetic Rotor, Rotating Air Gap | missing |  |  | 7 |
+
+**Asynchronous**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Simplified Induction Motor | covered | `machine.induction` | ours is the more detailed one |  |
+| Induction Machine Squirrel Cage | partly | `machine.induction` | balanced, no saturation | 5 |
+| Induction Machine Wound Rotor | partly | `machine.wound_rotor` | balanced, no saturation | 5 |
+| Induction Machine Measurement | partly | `machine.induction` | the machine shows its own torque, slip, power and losses | 5 |
+| FEM-Parameterized Induction Machine (Squirrel Cage), FEM-Parameterized Induction Machine (Wound Rotor), Induction Machine (Single-Phase) | missing |  |  | 5 |
+
+**Brushed Motors**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| DC Motor | partly | `machine.dc`, `control.dc_motor` | voltage is a signal, not a circuit terminal | 3 |
+| Shunt Motor | partly | `machine.dc` | voltage is a signal, not a circuit terminal | 3 |
+| RC Servo | buildable | `control.dc_motor`, `control.pid` |  | 5 |
+| Compound Motor, Universal Motor | missing |  |  | 5 |
+
+**Mechanical**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Machine Inertia | covered | `shaft.inertia` |  |  |
+| Machine Mechanical Power | buildable | `shaft.torque`, `control.expression` |  | 6 |
+
+**Mechatronic Actuators**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| FEM-Parameterized Linear Actuator, FEM-Parameterized Rotary Actuator, Generic Linear Actuator, Generic Rotary Actuator, Piezo Bender, Piezo Linear Actuator, Piezo Rotary Actuator, Piezo Stack, Solenoid | missing |  |  | 7 |
+
+**Permanent Magnet**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| PMSM | partly | `machine.pmsm` | sinusoidal flux, balanced, no saturation | 5 |
+| BLDC, FEM-Parameterized PMSM, Hybrid Excitation PMSM | missing |  |  | 5 |
+| PMLSM | missing |  |  | 7 |
+| PMSM (Single-Phase), PMSM (Four-Phase), PMSM (Five-Phase), PMSM (Six-Phase, Symmetrical), PMSM (Dual-Star) | missing |  |  | 5 |
+
+**Reluctance and Stepper**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Synchronous Reluctance Machine | partly | `machine.reluctance` | balanced, no saturation | 5 |
+| Stepper Motor, Stepper Motor Driver, Switched Reluctance Machine, Switched Reluctance Machine (Multi-Phase), Unipolar Stepper Motor, Unipolar Stepper Motor Driver | missing |  |  | 5 |
+
+**Synchronous**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Simplified Synchronous Machine | covered | `machine.synchronous` | ours is the more detailed one |  |
+| Synchronous Machine Model 2.1 | covered | `machine.synchronous` | same windings, balanced in both; field voltage is a signal |  |
+| Synchronous Machine Salient Pole | partly | `machine.synchronous` | balanced, no saturation | 6 |
+| Synchronous Machine Model 1.0, Synchronous Machine Round Rotor, Synchronous Machine GENROU | partly | `machine.synchronous` | other number of dampers; no saturation | 6 |
+| Synchronous Machine Measurement, Simplified Synchronous Machine Measurement | partly | `machine.synchronous` | the machine shows its own values | 6 |
+| Synchronous Machine Field Circuit | partly | `machine.synchronous` | field voltage is a signal | 6 |
+| FEM-Parameterized Synchronous Machine | missing |  |  | 5 |
+| Synchronous Machine GENTPJ, Synchronous Machine GENQEC, Vectorized Synchronous Machine GENROU | missing |  |  | 6 |
+| Synchronous Machine (Six-Phase) | missing |  |  | 5 |
+
+### Integrated Circuits
+
+**General Circuits**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Comparator | partly | `control.compare` | signals only, no circuit terminals | 8 |
+| Multiplier | partly | `control.product` | signals only, no circuit terminals | 8 |
+| Voltage-Controlled Oscillator | buildable | `control.integrator`, `control.expression`, `electrical.voltage_source` |  | 8 |
+| Band-Limited Op-Amp | missing |  |  | 8 |
+| Controlled PWM Voltage | missing |  |  | 3 |
+| Finite-Gain Op-Amp, Fully Differential Op-Amp, Operational Transconductance Amplifier, Push-Pull Output, Timer | missing |  |  | 8 |
+
+**Logic**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| CMOS AND, CMOS NAND, CMOS NOR, CMOS NOT, CMOS OR, CMOS XOR | partly | `control.logic` | signals only, no circuit terminals | 8 |
+| Schmitt Trigger | partly | `control.relay` | signals only, no circuit terminals | 8 |
+| S-R Latch, D Latch, D Flip-Flop | buildable | `control.logic`, `control.switch`, `control.unit_delay` | sampled, signals only | 8 |
+| CMOS Buffer | missing |  |  | 8 |
+
+### Passive
+
+**Basic**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Resistor | covered | `electrical.resistor` |  |  |
+| Capacitor | covered | `electrical.capacitor` |  |  |
+| Inductor | covered | `electrical.inductor` |  |  |
+| Constant Power Load (Three-Phase) | partly | `ac.load` | does not turn into an impedance at low voltage | 4 |
+| Constant Power Load, Dynamic Load | partly | `microgrid.load` | on a DC bus only | 3 |
+| Dynamic Load (Three-Phase) | partly | `ac.load` | active and reactive power scale together | 4 |
+| Supercapacitor | partly | `microgrid.supercapacitor_cell`, `microgrid.supercapacitor` | connected by signals, not by terminals | 3 |
+| Constant Current Load | buildable | `electrical.current_source`, `control.constant` |  | 3 |
+| Crystal | buildable | `electrical.resistor`, `electrical.inductor`, `electrical.capacitor` |  | 8 |
+| Constant Current Load (Three-Phase) | missing |  |  | 4 |
+| Diffusion Resistor | missing |  |  | 8 |
+| Eddy Current | missing |  |  | 7 |
+| Incandescent Lamp | missing |  |  | 3 |
+| Magnetic Core | missing |  |  | 7 |
+| Nonlinear Inductor | missing |  |  | 1 |
+| Nonlinear Reluctance | missing |  |  | 7 |
+| Passive Harmonic Filter (Three-Phase) | missing |  |  | 4 |
+| Potentiometer | missing |  |  | 1 |
+| S-Parameter Rational Fit | missing |  |  | 8 |
+| Variable Capacitor, Variable Inductor, Varistor | missing |  |  | 1 |
+| Winding | missing |  |  | 7 |
+
+**Lines**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| AC Cable (Three-Phase), Transmission Line (Three-Phase) | partly | `ac.line`, `ac.capacitor` | resistance and inductance only; add banks for the capacitance | 4 |
+| DC Cable, Transmission Line | buildable | `electrical.resistor`, `electrical.inductor`, `electrical.capacitor` | as lumped sections | 3 |
+| Coupled Lines (Pair) | missing |  |  | 3 |
+| Coupled Lines (Three-Phase), Multiphase Coupled Lines | missing |  |  | 4 |
+| Frequency-Dependent Overhead Line (Three-Phase), Multiphase Distributed Parameter Line | missing |  |  | 6 |
+
+**RLC Assemblies**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Delta-Connected Load, Wye-Connected Load, Delta-Connected Variable Load, Wye-Connected Variable Load, Wye-Connected Variable Load (lagging) | partly | `ac.load` | balanced, so star and delta are the same; only a power load varies | 4 |
+| RLC (Three-Phase) | partly | `ac.line`, `ac.capacitor`, `ac.load` | balanced only | 4 |
+
+**Thermal**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Cauer Thermal Model, Foster Thermal Model | buildable | `control.first_order`, `electrical.capacitor` | by the analogy of heat and current | 7 |
+| Heatsink, Thermal Resistor | missing |  |  | 7 |
+
+**Transformers**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Two-Winding Transformer (Three-Phase) | partly | `ac.transformer` | no magnetising current, no phase shift | 4 |
+| Center-Tapped Transformer | missing |  |  | 3 |
+| Earthing Transformer | missing |  |  | 4 |
+| Mutual Inductor | missing |  |  | 1 |
+| Nonlinear Transformer | missing |  |  | 3 |
+| Phase-Shifting Transformer | missing |  |  | 4 |
+| Tap-Changing Transformer | missing |  |  | 3 |
+| Three-Winding Mutual Inductor | missing |  |  | 1 |
+| Three-Winding Nonlinear Transformer | missing |  |  | 3 |
+| Three-Winding Transformer (Three-Phase), Zigzag-Delta-Wye Transformer | missing |  |  | 4 |
+
+### Semiconductors and Converters
+
+**Semiconductors**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Current Limiter | missing |  |  | 3 |
+| Diode | missing |  |  | 1 |
+| Gate Driver, GTO, Half-Bridge Driver, Half-Bridge (Ideal, Switching) | missing |  |  | 3 |
+| Ideal Semiconductor Switch | missing |  |  | 1 |
+| IGBT (Ideal, Switching), MOSFET (Ideal, Switching) | missing |  |  | 3 |
+| N-Channel IGBT, N-Channel JFET, N-Channel LDMOS FET, N-Channel MOSFET, NMOS Capacitor, NPN Bipolar Transistor, Optocoupler, P-Channel JFET, P-Channel LDMOS FET, P-Channel MOSFET, PMOS Capacitor, PNP Bipolar Transistor | missing |  |  | 8 |
+| Semiconductor Switch Selector | missing |  |  | 3 |
+| SPICE-Imported MOSFET, Thyristor | missing |  |  | 8 |
+| Thyristor (Piecewise Linear) | missing |  |  | 3 |
+
+**Converters**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Average-Value Inverter (Three-Phase) | covered | `drive.inverter` |  |  |
+| Average-Value Voltage Source Converter (Three-Phase) | covered | `drive.inverter`, `ac.converter` | no diode mode when blocked |  |
+| AC-DC Converter (Three-Phase), Average-Value Rectifier (Three-Phase) | partly | `ac.converter` | controlled and averaged; no diode rectifier | 4 |
+| Average-Value DC-DC Converter, Average-Value Chopper, Bidirectional DC-DC Converter, DC-DC Converter | partly | `microgrid.converter` | averaged, only between a bus and a storage cell | 3 |
+| Four-Quadrant Chopper | partly | `microgrid.drive` | averaged, built into one drive | 3 |
+| Average-Value Voltage Source Converter, Boost Converter, Buck Converter, Buck-Boost Converter | missing |  |  | 3 |
+| Converter (Three-Phase) | missing |  |  | 4 |
+| H-Bridge | missing |  |  | 3 |
+| Modular Multilevel Converter Arm, Modular Multilevel Converter Leg, Modular Multilevel Converter (Three-Phase) | missing |  |  | 4 |
+| One-Quadrant Chopper | missing |  |  | 3 |
+| Rectifier (Three-Phase), Three-Level Converter (Three-Phase) | missing |  |  | 4 |
+| Two-Quadrant Chopper, Four-Pulse Gate Multiplexer | missing |  |  | 3 |
+| Six-Pulse Gate Multiplexer, Eight-Pulse Gate Multiplexer, Twelve-Pulse Gate Multiplexer | missing |  |  | 4 |
+| Two-Pulse Gate Multiplexer | missing |  |  | 3 |
+
+### Sensors and Transducers
+
+**Sensors**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Current Sensor | covered | `electrical.ammeter` |  |  |
+| Voltage Sensor | covered | `electrical.voltmeter` |  |  |
+| Current Sensor (Three-Phase) | partly | `ac.line` | RMS values shown by lines, loads and machines; no sensor to wire in | 4 |
+| Power Sensor (Three-Phase) | partly | `ac.grid`, `ac.load` | values shown by sources, loads and machines; no sensor to wire in | 4 |
+| Power Sensor | buildable | `electrical.voltmeter`, `electrical.ammeter`, `control.product` |  | 3 |
+| PS Sensor | buildable | `control.gain`, `control.lookup` |  | 2 |
+| Accelerometer | missing |  |  | 7 |
+| Current and Voltage Sensor (Three-Phase) | missing |  |  | 4 |
+| Gyro | missing |  |  | 7 |
+| Line Voltage Sensor (Three-Phase), Phase Voltage Sensor (Three-Phase) | missing |  |  | 4 |
+| Proximity Sensor | missing |  |  | 7 |
+
+**Encoders and Transducers**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Incremental Shaft Encoder | partly | `control.quantizer` | rounding only, no pulses | 5 |
+| Hall-Effect Rotary Encoder, Inductive Rotor Position Sensor | missing |  |  | 5 |
+| Light-Emitting Diode | missing |  |  | 8 |
+| Peltier Device | missing |  |  | 7 |
+| Photodiode | missing |  |  | 8 |
+| Pressure Transducer, PTC Thermistor | missing |  |  | 7 |
+| Resolver | missing |  |  | 5 |
+| Strain Gauge, Thermistor, Thermocouple | missing |  |  | 7 |
+
+### Sources
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Voltage Source | covered | `electrical.voltage_source` | with any signal block |  |
+| Programmable Voltage Source | buildable | `electrical.voltage_source`, `control.sine`, `control.expression` |  | 3 |
+| Current Source | covered | `electrical.current_source` | with any signal block |  |
+| Voltage Source (Three-Phase), Programmable Voltage Source (Three-Phase), Controlled Voltage Source (Three-Phase) | partly | `ac.grid` | balanced; only its size can change during a run | 4 |
+| Battery, Battery (Table-Based) | partly | `microgrid.battery_cell`, `microgrid.battery`, `ev.battery` | on a DC bus or by signals; no temperature or ageing | 3 |
+| Solar Cell | partly | `microgrid.pv_array` | always at its best operating point | 3 |
+| Fuel Cell | partly | `microgrid.genset` | delivers a power; no cell voltage | 3 |
+| Positive Supply Rail, Negative Supply Rail | buildable | `electrical.voltage_source`, `control.constant` |  | 3 |
+| Piecewise Linear Voltage Source, Piecewise Linear Current Source | buildable | `electrical.voltage_source`, `electrical.current_source`, `control.profile` |  | 3 |
+| Pulse Voltage Source, Pulse Current Source | buildable | `electrical.voltage_source`, `electrical.current_source`, `control.pulse` |  | 3 |
+| Controlled Current Source (Three-Phase), Current Source (Three-Phase) | missing |  |  | 4 |
+| Electrolyzer | missing |  |  | 3 |
+| Load Flow Source | missing |  |  | 6 |
+
+### Switches and Breakers
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Circuit Breaker | missing |  |  | 3 |
+| Circuit Breaker (Three Phase) | missing |  |  | 4 |
+| Circuit Breaker (with arc), DPDT Switch, DPST Switch, Fuse, SPDT Switch | missing |  |  | 3 |
+| SPDT Switch (Three-Phase) | missing |  |  | 4 |
+| SPMT Switch | missing |  |  | 3 |
+| SPST Switch | missing |  |  | 1 |
+| SPST Switch (Three-Phase) | missing |  |  | 4 |
+| SPDT Relay, SPST Relay | missing |  |  | 3 |
+
+### Utilities
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Environment Parameters | missing |  |  | 7 |
+| Fault | missing |  |  | 3 |
+| Fault (Three-Phase) | missing |  |  | 4 |
+
+### DQ0 Components
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Converter (Three-Phase, DQ0) | covered | `drive.inverter` |  |  |
+| PMSM (DQ0) | covered | `control.pmsm` | constant inductances, no iron loss |  |
+| Dynamic Load (Three-Phase, DQ0) | partly | `ac.load` | active and reactive power scale together | 4 |
+| Hybrid Excitation PMSM (DQ0) | missing |  |  | 5 |
+
+### Additional Components (SPICE)
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| SPICE Resistor | partly | `electrical.resistor` | no temperature | 8 |
+| DC Voltage Source, Exponential Voltage Source, Piecewise Linear Voltage Source, Pulse Voltage Source, SFFM Voltage Source, Sinusoidal Voltage Source | buildable | `electrical.voltage_source`, `control.expression` | with a signal block | 8 |
+| DC Current Source, Exponential Current Source, Piecewise Linear Current Source, Pulse Current Source, SFFM Current Source, Sinusoidal Current Source | buildable | `electrical.current_source`, `control.expression` | with a signal block | 8 |
+| PCCCS, PCCCS2, PCCVS, PCCVS2, PVCCS, PVCCS2, PVCVS, PVCVS2 | buildable | `electrical.voltmeter`, `electrical.ammeter`, `control.expression`, `electrical.voltage_source`, `electrical.current_source` | refused if the source acts back on what it reads without a delay between | 1 |
+| SIMetrix Cosimulation Interface | missing |  |  | - |
+| Current-Controlled Switch, Voltage-Controlled Switch | missing |  |  | 1 |
+| SPICE Diode, SPICE NIGBT, SPICE NJFET, SPICE NMOS, SPICE NPN, SPICE PJFET, SPICE PMOS, SPICE PNP | missing |  |  | 8 |
+
+### Control
+
+**BLDC Control**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| BLDC Commutation Logic, BLDC Current Controller, BLDC Current Controller with PWM Generation | missing |  |  | 5 |
+
+**Converter Control**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| DC-DC Voltage Controller | buildable | `control.pid` |  | 3 |
+| Bridge Cycloconverter Voltage Controller (Three-Phase), PFC Rectifier Controller (Three-Phase), Thyristor Rectifier Voltage Controller (Three-Phase) | missing |  |  | 4 |
+
+**General Control**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| PI Controller (Discrete or Continuous), PI Controller with Integral Anti-Windup (Discrete or Continuous) | covered | `control.pid`, `control.discrete_pid` |  |  |
+| State-Feedback Controller | covered | `control.state_feedback` |  |  |
+| Low-Pass Filter (Discrete or Continuous) | covered | `control.first_order`, `control.discrete_tf` | no limits inside the filter |  |
+| Second-Order Filter, Second-Order Low-Pass Filter (Discrete or Continuous), Washout (Discrete or Continuous), Lead-Lag (Discrete or Continuous) | covered | `control.transfer_function`, `control.discrete_tf` |  |  |
+| Filtered Derivative (Discrete or Continuous) | covered | `control.derivative` |  |  |
+| Integrator (Discrete or Continuous) | covered | `control.integrator`, `control.discrete_integrator` |  |  |
+| Signal Sample and Hold | partly | `control.zoh` | samples at fixed times, not on a trigger | 2 |
+| RST Controller | buildable | `control.transfer_function`, `control.sum` |  | 2 |
+| Smith Predictor Controller | buildable | `control.pid`, `control.delay`, `control.transfer_function` |  | 2 |
+| Low-Pass Filter (Variable Time Constant, Discrete or Continuous), Variable-Frequency Second-Order Filter | buildable | `control.expression`, `control.integrator` |  | 2 |
+| Moving Average | buildable | `control.discrete_tf` |  | 2 |
+| Change Detector, Counter, Set-Reset Flip-Flop | buildable | `control.logic`, `control.compare`, `control.unit_delay`, `control.sum` |  | 2 |
+| Programmable Signal Generator (Three-Phase), Sine Wave Generator (Three-Phase) | buildable | `control.sine`, `control.mux` |  | 2 |
+| Stair Generator | buildable | `control.profile` |  | 2 |
+| Model Reference Adaptive Controller, Sliding Mode Controller, Fourier Analysis, Integrator with Wrapped State (Discrete or Continuous), Monostable Flip-Flop, Moving Average (Variable Frequency), On-Off Delay, Serial-In Parallel-Out Shift Register | missing |  |  | 2 |
+
+**General Machine Control**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Velocity Controller, DC Current Controller, DC Voltage Controller | buildable | `control.pid`, `control.discrete_pid` |  | 5 |
+| Hysteresis Current Controller (Three-Phase) | missing |  |  | 5 |
+
+**Induction Machine Control**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Induction Machine Field-Oriented Control | partly | `drive.induction_foc` | averaged voltage, no switching pulses | 5 |
+| Induction Machine Current Controller | partly | `drive.induction_foc` | inside it, not a block of its own | 5 |
+| Induction Machine Scalar Control | buildable | `drive.inverter`, `control.gain`, `control.rate_limiter` |  | 5 |
+| Induction Machine Direct Torque Control, Induction Machine Direct Torque Control (Single-Phase), Induction Machine Direct Torque Control with Space Vector Modulator, Induction Machine Field-Oriented Control (Single-Phase) | missing |  |  | 5 |
+
+**Mathematical Transforms**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Clarke Transform, Inverse Clarke Transform | buildable | `control.matrix_gain` |  | 2 |
+| Park Transform, Inverse Park Transform, Clarke to Park Angle Transform, Park to Clarke Angle Transform | buildable | `control.expression` |  | 2 |
+| Coordinate Transform (Five-Phase), Decoupled Transform (Six-Phase, Dual-Star), Decoupled Transform (Six-Phase, Symmetrical), Inverse Coordinate Transform (Five-Phase), Inverse Decoupled Transform (Six-Phase, Dual-Star), Inverse Decoupled Transform (Six-Phase, Symmetrical), Inverse Symmetrical-Components Transform, Symmetrical-Components Transform | missing |  |  | 2 |
+
+**Measurements**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Power Measurement (Three-Phase) | partly | `ac.grid`, `ac.load` | values shown by sources, loads and machines | 2 |
+| Power Measurement (Three-Phase, Instantaneous) | buildable | `control.expression` |  | 2 |
+| Phasor Measurement Unit (PMU, Three-Phase) | missing |  |  | 6 |
+| Power Measurement, RMS Measurement, Sequence Analyzer, Sinusoidal Measurement (PLL), Sinusoidal Measurement (PLL, Three-Phase), Total Harmonic Distortion | missing |  |  | 2 |
+
+**Observers**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Luenberger Observer | covered | `control.observer` |  |  |
+| Induction Machine Flux Observer | partly | `drive.induction_foc` | inside it, not a block of its own | 5 |
+| Resolver-to-Digital Converter, Quadrature Shaft Decoder | missing |  |  | 5 |
+
+**PMSM Control**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| PMSM Field-Oriented Control | partly | `drive.foc` | averaged voltage, no switching pulses | 5 |
+| PMSM Current Controller, PMSM Current Controller with Pre-Control, PMSM Current Reference Generator, PMSM Field-Weakening Controller | partly | `drive.foc` | inside it, not a block of its own | 5 |
+| PMSM Torque Estimator | buildable | `control.expression` |  | 5 |
+
+**Protection**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| d-q Voltage Limiter | partly | `drive.inverter` | inside it, not a block of its own | 5 |
+
+**Pulse Width Modulation**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| PWM Generator, PWM Generator (Multilevel), PWM Generator (Four-phase, Two-level), PWM Generator (Five-phase, Two-level), PWM Generator (Three-phase, Three-level), PWM Generator (Three-phase, Two-level), PWM Generator (Vienna Rectifier), PWM Gate Signal Generator (Three-phase, Three-level), PWM Gate Signal Generator (Three-phase, Two-level), PWM Gate Signal Generator (Four-phase, Two-level), PWM Gate Signal Generator (Five-phase, Two-level), PWM Timing and Waveform Generator (Three-phase, Three-level), PWM Timing and Waveform Generator (Three-phase, Two-level), PWM Timing and Waveform Generator (Four-phase, Two-level), PWM Timing and Waveform Generator (Five-phase, Two-level), Thyristor 6-Pulse Generator, Thyristor 12-Pulse Generator | missing |  |  | 2 |
+
+**Renewables Control**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Impedance Scan (Three-Phase), Solar PV Controller (Three-Phase) | missing |  |  | 6 |
+
+**SM Control**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| SM Governor with Droop | buildable | `control.sum`, `control.transfer_function`, `shaft.torque` |  | 6 |
+| SM AC1C, SM AC2C, SM AC3C, SM AC4C, SM AC5C, SM AC6C, SM AC7C, SM AC8C, SM AC9C, SM AC10C, SM AC11C, SM DC1C, SM DC2C, SM DC4C, SM ST1C, SM ST2C, SM ST3C, SM ST4C, SM ST5C, SM ST6C, SM ST7C, SM ST8C, SM ST9C, SM ST10C, SM PSS1A, SM PSS2C, SM PSS7C | missing |  |  | 6 |
+| SM Current Controller, SM Current Reference Generator, SM Field-Oriented Control | missing |  |  | 5 |
+
+**SRM Control**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| SRM Commutation Logic, SRM Current Controller, SRM Current Controller with PWM Generation, SRM Hysteresis Current Controller | missing |  |  | 5 |
+
+**Turbine-Governors Control**
+
+| Simscape Electrical | Status | Ours | Difference | Stage |
+|---|---|---|---|--:|
+| Controller LCFB1, Governor Type 1, Governor Type 3 | missing |  |  | 6 |
+<!-- /coverage:blocks -->
+
+## Sources
+
+- [Block categories of Simscape Electrical](https://www.mathworks.com/help/sps/simscape-based-blocks.html), R2026b, with all their pages
+- [Moving models away from Specialized Power Systems](https://www.mathworks.com/help/sps/ug/upgrade-sps-models-to-use-simscape-blocks.html)
+
+Simscape, Simscape Electrical and Simulink are trademarks of The MathWorks, Inc. This project is not connected with MathWorks.

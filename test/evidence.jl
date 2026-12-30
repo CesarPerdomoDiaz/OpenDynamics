@@ -1,10 +1,14 @@
 # Measured values of every acceptance case, written to build/evidence for the validation report.
 using JSON
-const EVIDENCE = Dict{String,Any}[]
+const EVIDENCE = Dict{String, Any}[]
 function record(id, what, value, limit)
     pass = value <= limit
-    push!(EVIDENCE, Dict("id" => id, "check" => what, "value" => Float64(value), "limit" => Float64(limit), "pass" => pass))
-    println(rpad(id, 5), rpad(what, 52), " ", rpad(string(round(Float64(value); sigdigits=4)), 12), " ≤ ", limit, pass ? "" : "   FAIL")
+    push!(EVIDENCE,
+        Dict("id" => id, "check" => what, "value" => Float64(value),
+            "limit" => Float64(limit), "pass" => pass))
+    println(rpad(id, 5), rpad(what, 52), " ",
+        rpad(string(round(Float64(value); sigdigits = 4)), 12),
+        " ≤ ", limit, pass ? "" : "   FAIL")
     @test value <= limit
 end
 atexit() do

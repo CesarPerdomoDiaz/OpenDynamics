@@ -1,18 +1,28 @@
 # Regenerates every example and lab file, checks it and runs it once.
-#   julia --project=bridge examples/build.jl
+#   julia --project=editor/server examples/build.jl
 # The files are ordinary models: this script only spares drawing them by hand after a format change.
 using OpenDynamics
 const HERE = @__DIR__
-prof(t, v; kw...) = Dict{String,Any}("t" => collect(Float64, t), "v" => collect(Float64, v), (String(k) => x for (k, x) in kw)...)
+function prof(t, v; kw...)
+    Dict{String, Any}("t" => collect(Float64, t), "v" => collect(Float64, v),
+        (String(k) => x for (k, x) in kw)...)
+end
 wire!(m, ps...) = foreach(p -> connect!(m, p), ps)
-note!(m, id, text, x, y; w=320) = (add_block!(m, id, "core.note"; name="Note", text, at=(x, y)); m.layout[id]["w"] = w)
+function note!(m, id, text, x, y; w = 320)
+    (add_block!(m, id, "core.note"; name = "Note", text, at = (x, y));
+        m.layout[id]["w"] = w)
+end
 wide!(m, id, w) = (m.layout[id]["w"] = w)
 show!(m, id, probes...) = (m.layout[id]["shown"] = collect(probes))
 flip!(m, id) = (m.layout[id]["flip"] = true)
 "State what the example must do. `put` refuses to write it if it does not."
-demand!(m, cs...; kw...) = (m.extra["checks"] = Dict{String,Any}("checks" => [Dict{String,Any}(String(k) => v for (k, v) in pairs(c)) for c in cs], (String(k) => v for (k, v) in kw)...))
+function demand!(m, cs...; kw...)
+    (m.extra["checks"] = Dict{String, Any}(
+        "checks" => [Dict{String, Any}(String(k) => v for (k, v) in pairs(c)) for c in cs],
+        (String(k) => v for (k, v) in kw)...))
+end
 const DONE = String[]
-function put(rel, m; run=true, want=:success)
+function put(rel, m; run = true, want = :success)
     file = joinpath(HERE, split(rel, '/')...) * ".od.json"
     mkpath(dirname(file))
     m.id = replace(basename(rel), r"[^A-Za-z0-9]+" => "-")
@@ -21,300 +31,718 @@ function put(rel, m; run=true, want=:success)
     if run
         r = simulate(m)
         r.status === want || error("$rel: $(r.status) $(r.message)")
-        println(rpad(rel, 44), r.status, "  ", length(r.t), " samples  residual ", get(r.ledger, "relativeResidual", "–"))
+        println(rpad(rel, 44), r.status, "  ", length(r.t),
+            " samples  residual ", get(r.ledger, "relativeResidual", "–"))
         if haskey(m.extra, "checks")
             v = verify(m, m.extra["checks"])
-            v["status"] == "passed" || error("$rel does not do what it states: $(join((c["message"] for c in v["checks"] if c["status"] != "passed"), " ")) $(join((p["message"] for p in v["problems"]), " "))")
+            v["status"] == "passed" ||
+                error("$rel does not do what it states: $(join((c["message"] for c in v["checks"] if c["status"] != "passed"), " ")) $(join((p["message"] for p in v["problems"]), " "))")
             println(" "^44, v["summary"])
         end
     else
         println(rpad(rel, 44), "left unfinished on purpose")
     end
-    savemodel(file, m); rm(file * ".bak"; force=true)
+    savemodel(file, m)
+    rm(file * ".bak"; force = true)
     push!(DONE, rel)
     return m
 end
 
 # ---------------------------------------------------------------- Lab 1: a first feedback loop
-function loop(name, desc; K=2.0, feedback=true, scope=true)
-    m = Model(name); m.description = desc
-    add_block!(m, "ref", "control.step"; name="Reference", at=(0, 70))
-    add_block!(m, "err", "control.sum"; name="Error", signs="+-", at=(170, 80))
-    add_block!(m, "gain", "control.gain"; name="Controller", K, at=(280, 70))
-    add_block!(m, "plant", "control.first_order"; name="Plant", at=(430, 70))
-    scope && add_block!(m, "scope", "control.scope"; name="Scope", at=(640, 70))
+function loop(name, desc; K = 2.0, feedback = true, scope = true)
+    m = Model(name)
+    m.description = desc
+    add_block!(m, "ref", "control.step"; name = "Reference", at = (0, 70))
+    add_block!(m, "err", "control.sum"; name = "Error", signs = "+-", at = (170, 80))
+    add_block!(m, "gain", "control.gain"; name = "Controller", K, at = (280, 70))
+    add_block!(m, "plant", "control.first_order"; name = "Plant", at = (430, 70))
+    scope && add_block!(m, "scope", "control.scope"; name = "Scope", at = (640, 70))
     wire!(m, "ref.y" => "err.u1", "err.y" => "gain.u", "gain.y" => "plant.u")
     feedback && connect!(m, "plant.y" => "err.u2")
     scope && connect!(m, "plant.y" => "scope.u1")
-    experiment!(m; tStop=5, outputInterval=0.01)
+    experiment!(m; tStop = 5, outputInterval = 0.01)
     return m
 end
-put("labs/lab1-starter", let m = loop("Lab 1 starter", "Close the loop: connect the plant output to the negative input of Error, then run."; feedback=false)
-        note!(m, "todo", "1. Predict the final value for K = 2.\n2. Connect Plant to the − input of Error.\n3. Run, tick Keep, set K = 4, run again.", 0, 200)
+put("labs/lab1-starter",
+    let m = loop("Lab 1 starter",
+            "Close the loop: connect the plant output to the negative input of Error, then run.";
+            feedback = false)
+        note!(m,
+            "todo",
+            "1. Predict the final value for K = 2.\n2. Connect Plant to the − input of Error.\n3. Run, tick Keep, set K = 4, run again.",
+            0,
+            200)
         m
-    end; run=false)
-put("labs/lab1-solution", let m = loop("Lab 1 solution: proportional control", "A proportional controller around a first-order plant. The exact response is K/(1+K)·(1 − exp(−(1+K)t)), so an error of 1/(1+K) always remains.")
-        demand!(m, (id="end", kind="final", signal="plant.y", target=0.6667, tolerance=0.005), (id="settle", kind="settling", signal="plant.y", target=0.6667, tolerance=0.0133, limit=1.4), (id="stable", kind="stable"))
+    end;
+    run = false)
+put("labs/lab1-solution",
+    let m = loop("Lab 1 solution: proportional control",
+            "A proportional controller around a first-order plant. The exact response is K/(1+K)·(1 − exp(−(1+K)t)), so an error of 1/(1+K) always remains.")
+        demand!(m,
+            (id = "end", kind = "final", signal = "plant.y",
+                target = 0.6667, tolerance = 0.005),
+            (id = "settle", kind = "settling", signal = "plant.y",
+                target = 0.6667, tolerance = 0.0133, limit = 1.4),
+            (id = "stable", kind = "stable"))
         m
     end)
-put("labs/lab1-pi", let m = Model("Lab 1 solution: PI with a limited actuator")
+put("labs/lab1-pi",
+    let m = Model("Lab 1 solution: PI with a limited actuator")
         m.description = "Integral action removes the steady error. The actuator limit slows the rise; anti-windup prevents the overshoot that the limit would otherwise cause."
-        add_block!(m, "ref", "control.step"; name="Reference", at=(0, 50))
+        add_block!(m, "ref", "control.step"; name = "Reference", at = (0, 50))
         for (k, aw, y0) in (("a", "conditional", 40), ("b", "none", 190))
             nm = k == "a" ? "with anti-windup" : "without"
-            add_block!(m, "pi$k", "control.pid"; name="PI $nm", Kp=2.0, Ki=6.0, Kd=0.0, lower=-1.2, upper=1.2, antiwindup=aw, at=(190, y0))
-            add_block!(m, "plant$k", "control.first_order"; name="Plant " * uppercase(k), at=(380, y0 + 10))
+            add_block!(m, "pi$k", "control.pid"; name = "PI $nm", Kp = 2.0, Ki = 6.0,
+                Kd = 0.0, lower = -1.2, upper = 1.2, antiwindup = aw, at = (190, y0))
+            add_block!(m, "plant$k", "control.first_order";
+                name = "Plant " * uppercase(k), at = (380, y0 + 10))
             wire!(m, "ref.y" => "pi$k.r", "pi$k.u" => "plant$k.u", "plant$k.y" => "pi$k.y")
         end
-        add_block!(m, "out", "control.scope"; name="Outputs", n=2, at=(610, 60)); add_block!(m, "act", "control.scope"; name="Actuator", n=2, at=(610, 220))
-        wire!(m, "planta.y" => "out.u1", "plantb.y" => "out.u2", "pia.u" => "act.u1", "pib.u" => "act.u2")
-        experiment!(m; tStop=8, outputInterval=0.01)
+        add_block!(m, "out", "control.scope"; name = "Outputs", n = 2, at = (610, 60))
+        add_block!(m, "act", "control.scope"; name = "Actuator", n = 2, at = (610, 220))
+        wire!(m, "planta.y" => "out.u1", "plantb.y" => "out.u2",
+            "pia.u" => "act.u1", "pib.u" => "act.u2")
+        experiment!(m; tStop = 8, outputInterval = 0.01)
         m
     end)
 
 # ---------------------------------------------------------------- Control examples
-put("control/sampled-loop", let m = Model("Sampled controller")
+put("control/sampled-loop",
+    let m = Model("Sampled controller")
         m.description = "A continuous integrator controlled through a 0.1 s sample and hold. Between samples the controller output is constant; at the samples x[k] = 1 − 0.9ᵏ."
-        add_block!(m, "one", "control.constant"; name="Reference", value=1, at=(0, 70)); add_block!(m, "err", "control.sum"; name="Error", at=(170, 80))
-        add_block!(m, "hold", "control.zoh"; name="Sample and hold", Ts=0.1, at=(280, 70)); add_block!(m, "int", "control.integrator"; name="Integrator", at=(430, 70)); add_block!(m, "scope", "control.scope"; name="Scope", n=2, at=(640, 70))
-        wire!(m, "one.y" => "err.u1", "err.y" => "hold.u", "hold.y" => "int.u", "int.y" => "err.u2", "int.y" => "scope.u1", "hold.y" => "scope.u2")
-        experiment!(m; tStop=5, outputInterval=0.01)
+        add_block!(
+            m, "one", "control.constant"; name = "Reference", value = 1, at = (0, 70))
+        add_block!(m, "err", "control.sum"; name = "Error", at = (170, 80))
+        add_block!(
+            m, "hold", "control.zoh"; name = "Sample and hold", Ts = 0.1, at = (280, 70))
+        add_block!(m, "int", "control.integrator"; name = "Integrator", at = (430, 70))
+        add_block!(m, "scope", "control.scope"; name = "Scope", n = 2, at = (640, 70))
+        wire!(m, "one.y" => "err.u1", "err.y" => "hold.u", "hold.y" => "int.u",
+            "int.y" => "err.u2", "int.y" => "scope.u1", "hold.y" => "scope.u2")
+        experiment!(m; tStop = 5, outputInterval = 0.01)
         m
     end)
-put("control/motor-speed", let m = Model("Motor speed control")
+put("control/motor-speed",
+    let m = Model("Motor speed control")
         m.description = "A sampled PI controller with a 24 V limit drives a DC motor. A load torque arrives at 6 s. Try Ki = 0, or a longer sample time."
-        add_block!(m, "ref", "control.step"; name="Speed reference", final=60.0, time=0.5, unit="rad/s", at=(0, 40))
-        add_block!(m, "pi", "control.discrete_pid"; name="Speed controller", Kp=0.3, Ki=0.8, Kd=0.0, Ts=0.01, lower=-24.0, upper=24.0, antiwindup="conditional", at=(170, 40))
-        add_block!(m, "load", "control.step"; name="Load torque", time=6.0, final=0.05, unit="N·m", at=(340, 180))
-        add_block!(m, "motor", "control.dc_motor"; name="Motor", at=(520, 50))
-        add_block!(m, "speed", "control.scope"; name="Speed", n=2, at=(760, 20)); add_block!(m, "elec", "control.scope"; name="Current", at=(760, 130))
-        wire!(m, "ref.y" => "pi.r", "pi.u" => "motor.v", "load.y" => "motor.tau", "motor.w" => "pi.y", "motor.w" => "speed.u1", "ref.y" => "speed.u2", "motor.i" => "elec.u1")
-        experiment!(m; tStop=10, outputInterval=0.01)
-        demand!(m, (id="settle", kind="settling", signal="motor.w", target=60, tolerance=1.2, from=0.5, to=5.9, limit=3), (id="dip", kind="minimum", signal="motor.w", limit=58, from=6), (id="end", kind="final", signal="motor.w", target=60, tolerance=0.3), (id="current", kind="maximum", signal="motor.i", limit=12), (id="voltage", kind="magnitude", signal="pi.u", limit=24), (id="stable", kind="stable"))
+        add_block!(m, "ref", "control.step"; name = "Speed reference",
+            final = 60.0, time = 0.5, unit = "rad/s", at = (0, 40))
+        add_block!(m, "pi", "control.discrete_pid"; name = "Speed controller",
+            Kp = 0.3, Ki = 0.8, Kd = 0.0, Ts = 0.01, lower = -24.0,
+            upper = 24.0, antiwindup = "conditional", at = (170, 40))
+        add_block!(m, "load", "control.step"; name = "Load torque",
+            time = 6.0, final = 0.05, unit = "N·m", at = (340, 180))
+        add_block!(m, "motor", "control.dc_motor"; name = "Motor", at = (520, 50))
+        add_block!(m, "speed", "control.scope"; name = "Speed", n = 2, at = (760, 20))
+        add_block!(m, "elec", "control.scope"; name = "Current", at = (760, 130))
+        wire!(m, "ref.y" => "pi.r", "pi.u" => "motor.v", "load.y" => "motor.tau",
+            "motor.w" => "pi.y", "motor.w" => "speed.u1",
+            "ref.y" => "speed.u2", "motor.i" => "elec.u1")
+        experiment!(m; tStop = 10, outputInterval = 0.01)
+        demand!(m,
+            (id = "settle", kind = "settling", signal = "motor.w",
+                target = 60, tolerance = 1.2, from = 0.5, to = 5.9, limit = 3),
+            (id = "dip", kind = "minimum", signal = "motor.w", limit = 58, from = 6),
+            (id = "end", kind = "final", signal = "motor.w", target = 60, tolerance = 0.3),
+            (id = "current", kind = "maximum", signal = "motor.i", limit = 12),
+            (id = "voltage", kind = "magnitude", signal = "pi.u", limit = 24),
+            (id = "stable", kind = "stable"))
         m
     end)
-put("control/pendulum", let m = Model("Balancing a pendulum")
+put("control/pendulum",
+    let m = Model("Balancing a pendulum")
         m.description = "State feedback designed by LQR on the linearised pendulum. The motor can give 0.4 N·m at most. Set the initial angle to 0.6 rad: gravity then needs 0.55 N·m, and no gain can save it. The linear design says nothing about that limit."
-        A = [0.0 1.0; 9.81/0.5 -0.01/(0.2*0.25)]; B = [0.0; 1/(0.2*0.25);;]
-        K = round.(lqr(A, B, [10.0 0; 0 1.0], fill(1.0, 1, 1)).K; digits=4)
-        add_block!(m, "fb", "control.state_feedback"; name="LQR feedback", K, states="angle, speed", at=(0, 60)); add_block!(m, "lim", "control.saturation"; name="Torque limit", lower=-0.4, upper=0.4, at=(170, 60))
-        add_block!(m, "pend", "control.pendulum"; name="Pendulum", theta0=0.3, at=(330, 50)); add_block!(m, "scope", "control.scope"; name="Angle", at=(560, 20)); add_block!(m, "torque", "control.scope"; name="Torque", at=(560, 160))
-        wire!(m, "fb.u" => "lim.u", "lim.y" => "pend.tau", "pend.x" => "fb.x", "pend.theta" => "scope.u1", "lim.y" => "torque.u1")
-        experiment!(m; tStop=4, outputInterval=0.005)
-        demand!(m, (id="upright", kind="final", signal="pend.theta", target=0, tolerance=0.01), (id="falls", kind="magnitude", signal="pend.theta", limit=0.4), (id="torque", kind="magnitude", signal="lim.y", limit=0.4))
+        A = [0.0 1.0; 9.81/0.5 -0.01/(0.2*0.25)]
+        B = [0.0; 1/(0.2*0.25);;]
+        K = round.(lqr(A, B, [10.0 0; 0 1.0], fill(1.0, 1, 1)).K; digits = 4)
+        add_block!(m, "fb", "control.state_feedback"; name = "LQR feedback",
+            K, states = "angle, speed", at = (0, 60))
+        add_block!(m, "lim", "control.saturation"; name = "Torque limit",
+            lower = -0.4, upper = 0.4, at = (170, 60))
+        add_block!(
+            m, "pend", "control.pendulum"; name = "Pendulum", theta0 = 0.3, at = (330, 50))
+        add_block!(m, "scope", "control.scope"; name = "Angle", at = (560, 20))
+        add_block!(m, "torque", "control.scope"; name = "Torque", at = (560, 160))
+        wire!(m, "fb.u" => "lim.u", "lim.y" => "pend.tau", "pend.x" => "fb.x",
+            "pend.theta" => "scope.u1", "lim.y" => "torque.u1")
+        experiment!(m; tStop = 4, outputInterval = 0.005)
+        demand!(m,
+            (id = "upright", kind = "final",
+                signal = "pend.theta", target = 0, tolerance = 0.01),
+            (id = "falls", kind = "magnitude", signal = "pend.theta", limit = 0.4),
+            (id = "torque", kind = "magnitude", signal = "lim.y", limit = 0.4))
         m
     end)
-put("control/cart-pole", let m = Model("Cart and pole")
+put("control/cart-pole",
+    let m = Model("Cart and pole")
         m.description = "The cart has to move under the falling pole and still come back to where it started. LQR state feedback with a 15 N limit. Try a shorter pole, or an initial angle of 0.6 rad."
         M, mp, l, g = 1.0, 0.1, 0.5, 9.81
-        A = [0 1 0 0; 0 0 -mp*g/M 0; 0 0 0 1; 0 0 (M+mp)*g/(M*l) 0.0]; B = [0; 1/M; 0; -1/(M*l);;]
-        K = round.(lqr(A, B, [4.0 0 0 0; 0 1 0 0; 0 0 20 0; 0 0 0 1], fill(0.2, 1, 1)).K; digits=3)
-        add_block!(m, "fb", "control.state_feedback"; name="LQR feedback", K, states="position, speed, angle, angular speed"); add_block!(m, "lim", "control.saturation"; name="Force limit", lower=-15.0, upper=15.0)
-        add_block!(m, "cart", "control.cart_pole"; name="Cart and pole", theta0=0.25); add_block!(m, "angle", "control.scope"; name="Angle"); add_block!(m, "place", "control.scope"; name="Position")
-        wire!(m, "fb.u" => "lim.u", "lim.y" => "cart.F", "cart.state" => "fb.x", "cart.theta" => "angle.u1", "cart.x" => "place.u1")
-        experiment!(m; tStop=8, outputInterval=0.01)
-        demand!(m, (id="upright", kind="settling", signal="cart.theta", target=0, tolerance=0.01, limit=4), (id="home", kind="final", signal="cart.x", target=0, tolerance=0.02), (id="rail", kind="magnitude", signal="cart.x", limit=1.0), (id="force", kind="magnitude", signal="lim.y", limit=15), (id="stable", kind="stable"), (id="energy", kind="energy_balance"))
+        A = [0 1 0 0; 0 0 -mp*g/M 0; 0 0 0 1; 0 0 (M+mp)*g/(M*l) 0.0]
+        B = [0; 1/M; 0; -1/(M*l);;]
+        K = round.(lqr(A, B, [4.0 0 0 0; 0 1 0 0; 0 0 20 0; 0 0 0 1], fill(0.2, 1, 1)).K; digits = 3)
+        add_block!(m, "fb", "control.state_feedback"; name = "LQR feedback",
+            K, states = "position, speed, angle, angular speed")
+        add_block!(m, "lim", "control.saturation";
+            name = "Force limit", lower = -15.0, upper = 15.0)
+        add_block!(m, "cart", "control.cart_pole"; name = "Cart and pole", theta0 = 0.25)
+        add_block!(m, "angle", "control.scope"; name = "Angle")
+        add_block!(m, "place", "control.scope"; name = "Position")
+        wire!(m, "fb.u" => "lim.u", "lim.y" => "cart.F", "cart.state" => "fb.x",
+            "cart.theta" => "angle.u1", "cart.x" => "place.u1")
+        experiment!(m; tStop = 8, outputInterval = 0.01)
+        demand!(m,
+            (id = "upright", kind = "settling", signal = "cart.theta",
+                target = 0, tolerance = 0.01, limit = 4),
+            (id = "home", kind = "final", signal = "cart.x", target = 0, tolerance = 0.02),
+            (id = "rail", kind = "magnitude", signal = "cart.x", limit = 1.0),
+            (id = "force", kind = "magnitude", signal = "lim.y", limit = 15),
+            (id = "stable", kind = "stable"),
+            (id = "energy", kind = "energy_balance"))
         arrange!(m)
     end)
-put("control/servo-drive", let m = Model("Servo drive with a PM machine")
+put("control/servo-drive",
+    let m = Model("Servo drive with a PM machine")
         m.description = "Field-oriented control of a permanent-magnet synchronous machine. Two current controllers sample at 0.1 ms, the speed controller at 1 ms. The d current is held at zero, so all current makes torque. A load of 3 N·m arrives at 0.1 s."
         R, Ld, Lq, wc = 0.5, 4e-3, 6e-3, 2000.0            # current loops: 2000 rad/s, the controller zero cancels the winding
         # speed controller: found by `tune` as the fastest settling that keeps every check below
-        add_block!(m, "ref", "control.step"; at=(0, 0), name="Speed reference", time=0.02, final=80.0, unit="rad/s"); add_block!(m, "zero", "control.constant"; at=(360, 150), name="No d current", value=0.0, unit="A")
-        add_block!(m, "speed", "control.discrete_pid"; at=(150, 0), name="Speed controller", Kp=0.465, Ki=43.6, b=0.0, Kd=0.0, Ts=(1, "ms"), lower=-15.0, upper=15.0, unit="A"); add_block!(m, "rate", "control.rate_transition"; at=(360, 0), name="1 ms to 0.1 ms", Ts=(0.1, "ms"))
+        add_block!(m, "ref", "control.step"; at = (0, 0), name = "Speed reference",
+            time = 0.02, final = 80.0, unit = "rad/s")
+        add_block!(m, "zero", "control.constant"; at = (360, 150),
+            name = "No d current", value = 0.0, unit = "A")
+        add_block!(m, "speed", "control.discrete_pid"; at = (150, 0),
+            name = "Speed controller", Kp = 0.465, Ki = 43.6, b = 0.0,
+            Kd = 0.0, Ts = (1, "ms"), lower = -15.0, upper = 15.0, unit = "A")
+        add_block!(m, "rate", "control.rate_transition"; at = (360, 0),
+            name = "1 ms to 0.1 ms", Ts = (0.1, "ms"))
         for (k, L, y) in (("d", Ld, 150), ("q", Lq, 0))
-            add_block!(m, "i$k", "control.discrete_pid"; at=(510, y), name="Current controller $k", Kp=round(L * wc; digits=3), Ki=round(R * wc; digits=1), Kd=0.0, Ts=(0.1, "ms"), lower=-57.7, upper=57.7, unit="V")
-            add_block!(m, "sum$k", "control.expression"; at=(720, y - 10), name="Decoupling $k", n=3, expr=k == "d" ? "u1 - 4*u2*0.006*u3" : "u1 + 4*u2*(0.004*u3 + 0.12)")
-            add_block!(m, "lim$k", "control.saturation"; at=(940, y), name="Inverter limit $k", lower=-57.7, upper=57.7)
+            add_block!(m, "i$k", "control.discrete_pid"; at = (510, y),
+                name = "Current controller $k", Kp = round(L * wc; digits = 3),
+                Ki = round(R * wc; digits = 1), Kd = 0.0,
+                Ts = (0.1, "ms"), lower = -57.7, upper = 57.7, unit = "V")
+            add_block!(m, "sum$k", "control.expression";
+                at = (720, y - 10), name = "Decoupling $k", n = 3,
+                expr = k == "d" ? "u1 - 4*u2*0.006*u3" : "u1 + 4*u2*(0.004*u3 + 0.12)")
+            add_block!(m, "lim$k", "control.saturation"; at = (940, y),
+                name = "Inverter limit $k", lower = -57.7, upper = 57.7)
         end
-        add_block!(m, "machine", "control.pmsm"; at=(1120, 40), name="Machine"); add_block!(m, "load", "control.step"; at=(960, 250), name="Load torque", time=0.1, final=3.0, unit="N·m")
-        add_block!(m, "s1", "control.scope"; at=(1390, 0), name="Speed", n=2); add_block!(m, "s2", "control.scope"; at=(1390, 130), name="Currents", n=2)
-        wire!(m, "ref.y" => "speed.r", "machine.w" => "speed.y", "speed.u" => "rate.u", "rate.y" => "iq.r", "machine.iq" => "iq.y", "zero.y" => "id.r", "machine.id" => "id.y", "id.u" => "sumd.u1", "machine.w" => "sumd.u2", "machine.iq" => "sumd.u3", "iq.u" => "sumq.u1", "machine.w" => "sumq.u2", "machine.id" => "sumq.u3",
-            "sumd.y" => "limd.u", "sumq.y" => "limq.u", "limd.y" => "machine.vd", "limq.y" => "machine.vq", "load.y" => "machine.tau", "machine.w" => "s1.u1", "ref.y" => "s1.u2", "machine.id" => "s2.u1", "machine.iq" => "s2.u2")
-        experiment!(m; tStop=0.2, outputInterval=1e-4)
-        demand!(m, (id="settle", kind="settling", signal="machine.w", target=80, tolerance=1.6, from=0.02, to=0.099, limit=0.06), (id="dip", kind="minimum", signal="machine.w", limit=70, from=0.1), (id="end", kind="final", signal="machine.w", target=80, tolerance=0.8), (id="current", kind="magnitude", signal="machine.iq", limit=16),
-            (id="field", kind="magnitude", signal="machine.id", limit=0.5), (id="voltage", kind="magnitude", signal="limq.y", limit=57.7), (id="stable", kind="stable"), (id="energy", kind="energy_balance"))
+        add_block!(m, "machine", "control.pmsm"; at = (1120, 40), name = "Machine")
+        add_block!(m, "load", "control.step"; at = (960, 250),
+            name = "Load torque", time = 0.1, final = 3.0, unit = "N·m")
+        add_block!(m, "s1", "control.scope"; at = (1390, 0), name = "Speed", n = 2)
+        add_block!(m, "s2", "control.scope"; at = (1390, 130), name = "Currents", n = 2)
+        wire!(m, "ref.y" => "speed.r", "machine.w" => "speed.y",
+            "speed.u" => "rate.u", "rate.y" => "iq.r", "machine.iq" => "iq.y",
+            "zero.y" => "id.r", "machine.id" => "id.y", "id.u" => "sumd.u1",
+            "machine.w" => "sumd.u2", "machine.iq" => "sumd.u3",
+            "iq.u" => "sumq.u1", "machine.w" => "sumq.u2", "machine.id" => "sumq.u3",
+            "sumd.y" => "limd.u", "sumq.y" => "limq.u", "limd.y" => "machine.vd", "limq.y" => "machine.vq",
+            "load.y" => "machine.tau", "machine.w" => "s1.u1",
+            "ref.y" => "s1.u2", "machine.id" => "s2.u1", "machine.iq" => "s2.u2")
+        experiment!(m; tStop = 0.2, outputInterval = 1e-4)
+        demand!(m,
+            (id = "settle", kind = "settling", signal = "machine.w", target = 80,
+                tolerance = 1.6, from = 0.02, to = 0.099, limit = 0.06),
+            (id = "dip", kind = "minimum", signal = "machine.w", limit = 70, from = 0.1),
+            (id = "end", kind = "final", signal = "machine.w",
+                target = 80, tolerance = 0.8),
+            (id = "current", kind = "magnitude", signal = "machine.iq", limit = 16),
+            (id = "field", kind = "magnitude", signal = "machine.id", limit = 0.5), (
+                id = "voltage", kind = "magnitude", signal = "limq.y", limit = 57.7),
+            (id = "stable", kind = "stable"), (id = "energy", kind = "energy_balance"))
         m
     end)
-put("control/rc-circuit", let m = Model("RC circuit")
+put("control/rc-circuit",
+    let m = Model("RC circuit")
         m.description = "A physical network. Pins carry voltage and current together, unlike signal wires, so the source, resistor and capacitor equations are solved at once."
-        add_block!(m, "step", "control.step"; name="1 V step", unit="V", at=(0, 0)); add_block!(m, "gnd1", "electrical.ground"; name="Ground", at=(130, 140)); add_block!(m, "src", "electrical.voltage_source"; name="Source", at=(190, 80)); flip!(m, "src")
-        add_block!(m, "r", "electrical.resistor"; name="R", R=(1, "kΩ"), at=(330, 80)); add_block!(m, "c", "electrical.capacitor"; name="C", C=(1, "mF"), at=(480, 80)); add_block!(m, "gnd2", "electrical.ground"; name="Ground", at=(600, 140))
-        add_block!(m, "vm", "electrical.voltmeter"; name="Capacitor voltage", at=(480, 180)); add_block!(m, "scope", "control.scope"; name="Scope", at=(640, 220))
+        add_block!(m, "step", "control.step"; name = "1 V step", unit = "V", at = (0, 0))
+        add_block!(m, "gnd1", "electrical.ground"; name = "Ground", at = (130, 140))
+        add_block!(m, "src", "electrical.voltage_source"; name = "Source", at = (190, 80))
         flip!(m, "src")
-        wire!(m, "step.y" => "src.u", "src.n" => "gnd1.p", "src.p" => "r.p", "r.n" => "c.p", "c.n" => "gnd2.p", "vm.p" => "c.p", "vm.n" => "c.n", "vm.v" => "scope.u1")
-        experiment!(m; tStop=6, outputInterval=0.01)
+        add_block!(
+            m, "r", "electrical.resistor"; name = "R", R = (1, "kΩ"), at = (330, 80))
+        add_block!(
+            m, "c", "electrical.capacitor"; name = "C", C = (1, "mF"), at = (480, 80))
+        add_block!(m, "gnd2", "electrical.ground"; name = "Ground", at = (600, 140))
+        add_block!(
+            m, "vm", "electrical.voltmeter"; name = "Capacitor voltage", at = (480, 180))
+        add_block!(m, "scope", "control.scope"; name = "Scope", at = (640, 220))
+        flip!(m, "src")
+        wire!(
+            m, "step.y" => "src.u", "src.n" => "gnd1.p", "src.p" => "r.p", "r.n" => "c.p",
+            "c.n" => "gnd2.p", "vm.p" => "c.p", "vm.n" => "c.n", "vm.v" => "scope.u1")
+        experiment!(m; tStop = 6, outputInterval = 0.01)
         m
     end)
 
 # ---------------------------------------------------------------- Lab 2 and the microgrid examples
-const AWE = prof([0, 15, 45, 65, 85], [0, 6000, 0, -2000, 0]; period=100.0)
-function microgrid(name, desc; busw=720, y=140)
-    m = Model(name); m.description = desc
-    add_block!(m, "bus", "microgrid.bus"; name="DC bus", at=(60, y)); wide!(m, "bus", round(Int, busw * 11 / 180) * 20)
+const AWE = prof([0, 15, 45, 65, 85], [0, 6000, 0, -2000, 0]; period = 100.0)
+function microgrid(name, desc; busw = 720, y = 140)
+    m = Model(name)
+    m.description = desc
+    add_block!(m, "bus", "microgrid.bus"; name = "DC bus", at = (60, y))
+    wide!(m, "bus", round(Int, busw * 11 / 180) * 20)
     return m
 end
 across(x) = round(Int, (80 + (x - 80) * 11 / 9) / 10) * 10          # columns, 220 units apart
 function device!(m, id, type, x, y; kw...)
-    add_block!(m, id, "microgrid." * type; at=(across(x), y), kw...)
+    add_block!(m, id, "microgrid." * type; at = (across(x), y), kw...)
     y < 100 && flip!(m, id)
     connect!(m, "$id.bus" => "bus.bus")
 end
-scopeof!(m, id, name, x, y, sigs...) = (add_block!(m, id, "control.scope"; name, n=length(sigs), at=(across(x), y)); foreach(((k, s),) -> connect!(m, s => "$id.u$k"), enumerate(sigs)))
+function scopeof!(m, id, name, x, y, sigs...)
+    (add_block!(m, id, "control.scope"; name, n = length(sigs), at = (across(x), y));
+        foreach(((k, s),) -> connect!(m, s => "$id.u$k"), enumerate(sigs)))
+end
 
 function lab2(name, desc; sc)
-    m = microgrid(name, desc; busw=sc ? 720 : 560)
-    device!(m, "load", "load", 80, 230; name="Load step", profile=prof([0, 20, 40], [1000, 4500, 1000]))
-    device!(m, "bat", "battery", 260, 230; name="Battery")
-    sc && device!(m, "sc", "supercapacitor", 440, 230; name="Supercapacitor")
-    device!(m, "ems", "ems", sc ? 620 : 440, 230; name="Energy management", policy=sc ? "hybrid" : "rule")
+    m = microgrid(name, desc; busw = sc ? 720 : 560)
+    device!(m, "load", "load", 80, 230; name = "Load step",
+        profile = prof([0, 20, 40], [1000, 4500, 1000]))
+    device!(m, "bat", "battery", 260, 230; name = "Battery")
+    sc && device!(m, "sc", "supercapacitor", 440, 230; name = "Supercapacitor")
+    device!(m, "ems", "ems", sc ? 620 : 440, 230;
+        name = "Energy management", policy = sc ? "hybrid" : "rule")
     x = sc ? 860 : 700
     scopeof!(m, "volt", "Bus voltage", x, 110, "bus.v")
-    scopeof!(m, "power", "Branch power", x, 340, (sc ? ("load.p", "bat.p", "sc.p") : ("load.p", "bat.p"))...)
-    experiment!(m; tStop=100, outputInterval=0.02, reltol=1e-7, abstol=1e-9)
-    demand!(m, (id="bus", kind="between", signal="bus.v", lower=sc ? 399 : 395, upper=sc ? 401 : 405), (id="battery", kind="maximum", signal="bat.i", limit=sc ? 21 : 26), (id="served", kind="energy", quantity="unserved", limit=0.001, unit="Wh"), (id="balance", kind="energy_balance"))
+    scopeof!(m, "power", "Branch power", x, 340,
+        (sc ? ("load.p", "bat.p", "sc.p") : ("load.p", "bat.p"))...)
+    experiment!(m; tStop = 100, outputInterval = 0.02, reltol = 1e-7, abstol = 1e-9)
+    demand!(m,
+        (id = "bus", kind = "between", signal = "bus.v",
+            lower = sc ? 399 : 395, upper = sc ? 401 : 405),
+        (id = "battery", kind = "maximum", signal = "bat.i", limit = sc ? 21 : 26),
+        (id = "served", kind = "energy", quantity = "unserved", limit = 0.001, unit = "Wh"),
+        (id = "balance", kind = "energy_balance"))
     return m
 end
-put("labs/lab2-starter", lab2("Lab 2 starter: battery-only DC bus", "The battery alone carries a 3.5 kW load step. Add a supercapacitor branch and compare."; sc=false))
-put("labs/lab2-solution", lab2("Lab 2 solution: hybrid storage", "The supercapacitor takes the fast part of the step and the battery follows slowly. Compare the final stored energies before calling it better."; sc=true))
+put("labs/lab2-starter",
+    lab2("Lab 2 starter: battery-only DC bus",
+        "The battery alone carries a 3.5 kW load step. Add a supercapacitor branch and compare.";
+        sc = false))
+put("labs/lab2-solution",
+    lab2("Lab 2 solution: hybrid storage",
+        "The supercapacitor takes the fast part of the step and the battery follows slowly. Compare the final stored energies before calling it better.";
+        sc = true))
 
-function awe(name, desc; sc=true, V0=100.0, extra=nothing, ems...)
-    m = microgrid(name, desc; busw=sc ? 900 : 720)
-    device!(m, "wind", "generator", 80, 230; name="Wind system", profile=AWE)
-    device!(m, "load", "load", 260, 230; name="Constant load", profile=extra === nothing ? prof([0], [1400]) : prof([0, 148, 168], [1400, 1400 + extra, 1400]))
-    device!(m, "bat", "battery", 440, 230; name="Battery")
-    sc && device!(m, "sc", "supercapacitor", 620, 230; name="Supercapacitor", V0)
-    device!(m, "ems", "ems", sc ? 800 : 620, 230; name="Energy management", ems...)
+function awe(name, desc; sc = true, V0 = 100.0, extra = nothing, ems...)
+    m = microgrid(name, desc; busw = sc ? 900 : 720)
+    device!(m, "wind", "generator", 80, 230; name = "Wind system", profile = AWE)
+    device!(m,
+        "load",
+        "load",
+        260,
+        230;
+        name = "Constant load",
+        profile = extra === nothing ? prof([0], [1400]) :
+                  prof([0, 148, 168], [1400, 1400 + extra, 1400]))
+    device!(m, "bat", "battery", 440, 230; name = "Battery")
+    sc && device!(m, "sc", "supercapacitor", 620, 230; name = "Supercapacitor", V0)
+    device!(m, "ems", "ems", sc ? 800 : 620, 230; name = "Energy management", ems...)
     x = sc ? 1040 : 860
     scopeof!(m, "volt", "Bus voltage", x, 110, "bus.v")
-    scopeof!(m, "power", "Branch power", x, 340, (sc ? ("wind.p", "bat.p", "sc.p") : ("wind.p", "bat.p"))...)
-    experiment!(m; tStop=1000, outputInterval=0.1, reltol=1e-7, abstol=1e-9)
+    scopeof!(m, "power", "Branch power", x, 340,
+        (sc ? ("wind.p", "bat.p", "sc.p") : ("wind.p", "bat.p"))...)
+    experiment!(m; tStop = 1000, outputInterval = 0.1, reltol = 1e-7, abstol = 1e-9)
     return m
 end
 const SYN = " Synthetic profile: 30 s at +6 kW, 20 s at −2 kW in every 100 s cycle."
-put("microgrid/awe-battery-only", awe("Wind cycle, battery only", "One battery absorbs a cyclic wind generator." * SYN; sc=false, policy="rule"))
-put("microgrid/awe-hybrid", awe("Wind cycle, hybrid storage", "Slow demand goes to the battery, the rest to the supercapacitor." * SYN; policy="hybrid"))
-put("microgrid/awe-predictive", awe("Wind cycle, predictive supervision", "A rolling plan every 5 s, forecasting that the last cycle repeats. It uses past measurements only." * SYN; policy="predictive", step=5.0, horizon=20, forecast="periodic", period=100.0, peak=0.05))
-put("microgrid/awe-constrained", awe("Wind cycle, constrained", "The supercapacitor starts almost empty and 5 kW of extra load arrives at 148 s for 20 s, while the wind system is reeling in and consumes power itself. All demand is still served, with the supercapacitor near 78 A and the battery close to its 25 A limit. Delete the supercapacitor and set the policy to rule to see about 11 Wh go unserved." * SYN; V0=62.0, extra=5000.0, policy="hybrid"))
-put("microgrid/one-day-dispatch", let m = microgrid("One day of energy dispatch", "A house with PV, a battery and a time-of-use tariff at 15-minute intervals. Switch the policy to rule: the cost falls from 1.13 to 0.96, but only because the day then ends with an empty battery instead of the 30 % it began with. The forecast is perfect, so the plan is a bound, not a promise."; busw=900)
+put("microgrid/awe-battery-only",
+    awe("Wind cycle, battery only", "One battery absorbs a cyclic wind generator." * SYN;
+        sc = false, policy = "rule"))
+put("microgrid/awe-hybrid",
+    awe("Wind cycle, hybrid storage",
+        "Slow demand goes to the battery, the rest to the supercapacitor." * SYN;
+        policy = "hybrid"))
+put("microgrid/awe-predictive",
+    awe("Wind cycle, predictive supervision",
+        "A rolling plan every 5 s, forecasting that the last cycle repeats. It uses past measurements only." *
+        SYN;
+        policy = "predictive",
+        step = 5.0,
+        horizon = 20,
+        forecast = "periodic",
+        period = 100.0,
+        peak = 0.05))
+put("microgrid/awe-constrained",
+    awe("Wind cycle, constrained",
+        "The supercapacitor starts almost empty and 5 kW of extra load arrives at 148 s for 20 s, while the wind system is reeling in and consumes power itself. All demand is still served, with the supercapacitor near 78 A and the battery close to its 25 A limit. Delete the supercapacitor and set the policy to rule to see about 11 Wh go unserved." *
+        SYN;
+        V0 = 62.0,
+        extra = 5000.0,
+        policy = "hybrid"))
+put("microgrid/one-day-dispatch",
+    let m = microgrid("One day of energy dispatch",
+            "A house with PV, a battery and a time-of-use tariff at 15-minute intervals. Switch the policy to rule: the cost falls from 1.13 to 0.96, but only because the day then ends with an empty battery instead of the 30 % it began with. The forecast is perfect, so the plan is a bound, not a promise.";
+            busw = 900)
         h(v) = v .* 3600
-        device!(m, "pv", "pv", 80, 230; name="PV", profile=prof(h(6:0.5:18.5), [round(4000 * sin(pi * (k - 6) / 12.5)^2) for k in 6:0.5:18.5]))
-        device!(m, "load", "load", 260, 230; name="House", sheddable=0.0, profile=prof(h([0, 6, 8, 12, 14, 18, 22]), [300, 1500, 500, 1200, 500, 2500, 600]))
-        device!(m, "bat", "store", 440, 230; name="Battery", energy=8.0, soc0=0.3, Pmax=3000.0)
-        device!(m, "grid", "grid", 620, 230; name="Grid", importmax=4000.0, exportmax=4000.0, price=prof(h([0, 7, 18, 22]), [0.12, 0.22, 0.38, 0.12]), feedin=prof([0], [0.05]))
-        device!(m, "ems", "ems", 800, 230; name="Energy management", policy="predictive", step=900.0, horizon=96, forecast="perfect", terminal=1.0, terminalprice=0.5)
-        scopeof!(m, "power", "Power", 1040, 230, "pv.p", "load.p", "bat.p", "grid.p"); scopeof!(m, "level", "Battery level", 1040, 390, "bat.soc")
-        experiment!(m; mode="dispatch", dispatchInterval=900, tStop=86400)
+        device!(m,
+            "pv",
+            "pv",
+            80,
+            230;
+            name = "PV",
+            profile = prof(h(6:0.5:18.5), [round(4000 * sin(pi * (k - 6) / 12.5)^2)
+                                           for k in 6:0.5:18.5]))
+        device!(m,
+            "load",
+            "load",
+            260,
+            230;
+            name = "House",
+            sheddable = 0.0,
+            profile = prof(h([0, 6, 8, 12, 14, 18, 22]), [
+                300, 1500, 500, 1200, 500, 2500, 600]))
+        device!(m, "bat", "store", 440, 230; name = "Battery",
+            energy = 8.0, soc0 = 0.3, Pmax = 3000.0)
+        device!(m, "grid", "grid", 620, 230; name = "Grid",
+            importmax = 4000.0, exportmax = 4000.0,
+            price = prof(h([0, 7, 18, 22]), [0.12, 0.22, 0.38, 0.12]),
+            feedin = prof([0], [0.05]))
+        device!(m, "ems", "ems", 800, 230; name = "Energy management",
+            policy = "predictive", step = 900.0, horizon = 96,
+            forecast = "perfect", terminal = 1.0, terminalprice = 0.5)
+        scopeof!(m, "power", "Power", 1040, 230, "pv.p", "load.p", "bat.p", "grid.p")
+        scopeof!(m, "level", "Battery level", 1040, 390, "bat.soc")
+        experiment!(m; mode = "dispatch", dispatchInterval = 900, tStop = 86400)
         m
     end)
-put("microgrid/passing-cloud", let m = microgrid("A cloud passes", "Sunlight falls from 1000 to 250 W/m² within 5 s and returns. The array loses three quarters of its power while the load stays. The supercapacitor bridges the ramp and the battery follows. The module data are those of a real 200 W panel."; busw=900)
-        device!(m, "pv", "pv_array", 80, 230; name="PV array", strings=2, irradiance=prof([0, 30, 35, 70, 75], [1000, 1000, 250, 250, 1000]; interp="linear", unit="W/m²"), ambient=prof([0], [22]; unit="°C")); device!(m, "load", "load", 260, 230; name="Load", profile=prof([0], [2500]))
-        device!(m, "bat", "battery", 440, 230; name="Battery"); device!(m, "sc", "supercapacitor", 620, 230; name="Supercapacitor"); device!(m, "ems", "ems", 800, 230; name="Energy management", policy="hybrid")
-        scopeof!(m, "volt", "Bus voltage", 1040, 110, "bus.v"); scopeof!(m, "power", "Power", 1040, 340, "pv.p", "bat.p", "sc.p")
-        experiment!(m; tStop=120, outputInterval=0.05, reltol=1e-7, abstol=1e-9)
-        demand!(m, (id="bus", kind="between", signal="bus.v", lower=399, upper=401), (id="battery", kind="magnitude", signal="bat.i", limit=20), (id="served", kind="energy", quantity="unserved", limit=0.001, unit="Wh"), (id="balance", kind="energy_balance"))
+put("microgrid/passing-cloud",
+    let m = microgrid("A cloud passes",
+            "Sunlight falls from 1000 to 250 W/m² within 5 s and returns. The array loses three quarters of its power while the load stays. The supercapacitor bridges the ramp and the battery follows. The module data are those of a real 200 W panel.";
+            busw = 900)
+        device!(m,
+            "pv",
+            "pv_array",
+            80,
+            230;
+            name = "PV array",
+            strings = 2,
+            irradiance = prof([0, 30, 35, 70, 75], [1000, 1000, 250, 250, 1000];
+                interp = "linear", unit = "W/m²"),
+            ambient = prof([0], [22]; unit = "°C"))
+        device!(m, "load", "load", 260, 230; name = "Load", profile = prof([0], [2500]))
+        device!(m, "bat", "battery", 440, 230; name = "Battery")
+        device!(m, "sc", "supercapacitor", 620, 230; name = "Supercapacitor")
+        device!(m, "ems", "ems", 800, 230; name = "Energy management", policy = "hybrid")
+        scopeof!(m, "volt", "Bus voltage", 1040, 110, "bus.v")
+        scopeof!(m, "power", "Power", 1040, 340, "pv.p", "bat.p", "sc.p")
+        experiment!(m; tStop = 120, outputInterval = 0.05, reltol = 1e-7, abstol = 1e-9)
+        demand!(m,
+            (id = "bus", kind = "between", signal = "bus.v", lower = 399, upper = 401),
+            (id = "battery", kind = "magnitude", signal = "bat.i", limit = 20),
+            (id = "served", kind = "energy",
+                quantity = "unserved", limit = 0.001, unit = "Wh"),
+            (id = "balance", kind = "energy_balance"))
         m
     end)
-put("microgrid/island-day", let m = microgrid("A day on an island", "A PV array, a battery and a generator set supply a village load without a grid. The plan runs the generator only for what sun and battery cannot cover. Forecasts are perfect, so this is a bound."; busw=900)
+put("microgrid/island-day",
+    let m = microgrid("A day on an island",
+            "A PV array, a battery and a generator set supply a village load without a grid. The plan runs the generator only for what sun and battery cannot cover. Forecasts are perfect, so this is a bound.";
+            busw = 900)
         h(v) = v .* 3600
-        device!(m, "pv", "pv_array", 80, 230; name="PV array", strings=3, irradiance=prof(h(5:0.5:19.5), [round(max(0, 950 * sin(pi * (k - 5.5) / 13.5))^1.2 / 950^0.2) * (5.5 < k < 19) for k in 5:0.5:19.5]; unit="W/m²"), ambient=prof(h([0, 6, 10, 14, 18, 22]), [17, 16, 21, 26, 23, 19]; unit="°C"))
-        device!(m, "load", "load", 260, 230; name="Village", sheddable=0.0, profile=prof(h([0, 6, 9, 17, 22]), [500, 1300, 900, 2300, 800])); device!(m, "bat", "store", 440, 230; name="Battery", energy=12.0, soc0=0.4, Pmax=4000.0)
-        device!(m, "gen", "genset", 620, 230; name="Generator set"); device!(m, "ems", "ems", 800, 230; name="Energy management", policy="predictive", step=900.0, horizon=96, forecast="perfect", terminal=1.0, terminalprice=0.5)
-        scopeof!(m, "power", "Power", 1040, 230, "pv.p", "load.p", "bat.p", "gen.p"); scopeof!(m, "level", "Battery level", 1040, 390, "bat.soc")
-        experiment!(m; mode="dispatch", dispatchInterval=900, tStop=86400)
-        demand!(m, (id="served", kind="energy", quantity="unserved", limit=0.001, unit="kWh"), (id="level", kind="energy", quantity="bat.stored", lower=-0.01, unit="kWh"), (id="generator", kind="maximum", signal="gen.p", limit=3000), (id="balance", kind="energy_balance"))
+        device!(m,
+            "pv",
+            "pv_array",
+            80,
+            230;
+            name = "PV array",
+            strings = 3,
+            irradiance = prof(h(5:0.5:19.5),
+                [round(max(0, 950 * sin(pi * (k - 5.5) / 13.5))^1.2 / 950^0.2) *
+                 (5.5 < k < 19) for k in 5:0.5:19.5];
+                unit = "W/m²"),
+            ambient = prof(h([0, 6, 10, 14, 18, 22]), [17, 16, 21, 26, 23, 19]; unit = "°C"))
+        device!(m, "load", "load", 260, 230; name = "Village", sheddable = 0.0,
+            profile = prof(h([0, 6, 9, 17, 22]), [500, 1300, 900, 2300, 800]))
+        device!(m, "bat", "store", 440, 230; name = "Battery",
+            energy = 12.0, soc0 = 0.4, Pmax = 4000.0)
+        device!(m, "gen", "genset", 620, 230; name = "Generator set")
+        device!(m, "ems", "ems", 800, 230; name = "Energy management",
+            policy = "predictive", step = 900.0, horizon = 96,
+            forecast = "perfect", terminal = 1.0, terminalprice = 0.5)
+        scopeof!(m, "power", "Power", 1040, 230, "pv.p", "load.p", "bat.p", "gen.p")
+        scopeof!(m, "level", "Battery level", 1040, 390, "bat.soc")
+        experiment!(m; mode = "dispatch", dispatchInterval = 900, tStop = 86400)
+        demand!(m,
+            (id = "served", kind = "energy",
+                quantity = "unserved", limit = 0.001, unit = "kWh"),
+            (id = "level", kind = "energy",
+                quantity = "bat.stored", lower = -0.01, unit = "kWh"),
+            (id = "generator", kind = "maximum", signal = "gen.p", limit = 3000),
+            (id = "balance", kind = "energy_balance"))
         m
     end)
-put("microgrid/branch-taken-apart", let m = microgrid("A storage branch taken apart", "The Battery block on the left and the converter with its cell on the right contain the same equations. Open the subsystem to see inside."; busw=720)
-        device!(m, "load", "load", 80, 230; name="Load", profile=prof([0, 5], [1000, 3000])); device!(m, "bat", "battery", 260, 230; name="Battery")
-        add_block!(m, "branch", "core.subsystem"; name="Battery branch", at=(across(440), 220))
-        add_block!(m, "branch/dc", "core.inport"; name="DC", kind="power", label="DC", at=(0, 60)); add_block!(m, "branch/conv", "microgrid.converter"; name="Converter", at=(160, 100)); add_block!(m, "branch/cell", "microgrid.battery_cell"; name="Cell", at=(400, 110))
-        wire!(m, "branch/dc.t" => "branch/conv.bus", "branch/conv.i" => "branch/cell.i", "branch/cell.v" => "branch/conv.v", "branch/cell.status" => "branch/conv.status", "branch.dc" => "bus.bus")
-        device!(m, "ems", "ems", 640, 230; name="Energy management", policy="rule")
+put("microgrid/branch-taken-apart",
+    let m = microgrid("A storage branch taken apart",
+            "The Battery block on the left and the converter with its cell on the right contain the same equations. Open the subsystem to see inside.";
+            busw = 720)
+        device!(m, "load", "load", 80, 230; name = "Load",
+            profile = prof([0, 5], [1000, 3000]))
+        device!(m, "bat", "battery", 260, 230; name = "Battery")
+        add_block!(m, "branch", "core.subsystem";
+            name = "Battery branch", at = (across(440), 220))
+        add_block!(m, "branch/dc", "core.inport"; name = "DC",
+            kind = "power", label = "DC", at = (0, 60))
+        add_block!(
+            m, "branch/conv", "microgrid.converter"; name = "Converter", at = (160, 100))
+        add_block!(
+            m, "branch/cell", "microgrid.battery_cell"; name = "Cell", at = (400, 110))
+        wire!(m, "branch/dc.t" => "branch/conv.bus",
+            "branch/conv.i" => "branch/cell.i", "branch/cell.v" => "branch/conv.v",
+            "branch/cell.status" => "branch/conv.status", "branch.dc" => "bus.bus")
+        device!(m, "ems", "ems", 640, 230; name = "Energy management", policy = "rule")
         scopeof!(m, "volt", "Bus voltage", 860, 110, "bus.v")
-        experiment!(m; tStop=20, outputInterval=0.01)
+        experiment!(m; tStop = 20, outputInterval = 0.01)
         m
     end)
-put("microgrid/reversible-drive", let m = microgrid("Reversible drive", "The shaft torque reverses at 3 s: the machine changes from motor to generator and the current in the bus changes sign. A battery holds the bus."; busw=560)
-        device!(m, "drive", "drive", 80, 230; name="Drive", w0=100.0, J=2.0)
-        add_block!(m, "iref", "control.step"; name="Current reference", time=3.0, initial=10.0, final=-10.0, unit="A", at=(-120, 230)); add_block!(m, "shaft", "control.step"; name="Shaft torque", time=3.0, initial=-14.0, final=14.0, unit="N·m", at=(-120, 330))
+put("microgrid/reversible-drive",
+    let m = microgrid("Reversible drive",
+            "The shaft torque reverses at 3 s: the machine changes from motor to generator and the current in the bus changes sign. A battery holds the bus.";
+            busw = 560)
+        device!(m, "drive", "drive", 80, 230; name = "Drive", w0 = 100.0, J = 2.0)
+        add_block!(m, "iref", "control.step"; name = "Current reference", time = 3.0,
+            initial = 10.0, final = -10.0, unit = "A", at = (-120, 230))
+        add_block!(m, "shaft", "control.step"; name = "Shaft torque", time = 3.0,
+            initial = -14.0, final = 14.0, unit = "N·m", at = (-120, 330))
         wire!(m, "iref.y" => "drive.iref", "shaft.y" => "drive.shaft")
-        device!(m, "bat", "battery", 300, 230; name="Battery"); device!(m, "ems", "ems", 480, 230; name="Energy management", policy="rule")
-        scopeof!(m, "volt", "Bus voltage", 700, 110, "bus.v"); scopeof!(m, "mech", "Speed", 700, 230, "drive.w"); scopeof!(m, "power", "Bus power", 700, 340, "drive.p", "bat.p")
-        experiment!(m; tStop=6, outputInterval=0.005)
+        device!(m, "bat", "battery", 300, 230; name = "Battery")
+        device!(m, "ems", "ems", 480, 230; name = "Energy management", policy = "rule")
+        scopeof!(m, "volt", "Bus voltage", 700, 110, "bus.v")
+        scopeof!(m, "mech", "Speed", 700, 230, "drive.w")
+        scopeof!(m, "power", "Bus power", 700, 340, "drive.p", "bat.p")
+        experiment!(m; tStop = 6, outputInterval = 0.005)
         m
     end)
 # ---------------------------------------------------------------- machines, drives and vehicles
-scope!(m, id, name, x, y, sigs...) = (add_block!(m, id, "control.scope"; name, n=length(sigs), at=(x, y)); foreach(((k, s),) -> connect!(m, s => "$id.u$k"), enumerate(sigs)))
-put("machines/wind-generator", let m = Model("Wind turbine with an induction generator")
+function scope!(m, id, name, x, y, sigs...)
+    (add_block!(m, id, "control.scope"; name, n = length(sigs), at = (x, y));
+        foreach(((k, s),) -> connect!(m, s => "$id.u$k"), enumerate(sigs)))
+end
+put("machines/wind-generator",
+    let m = Model("Wind turbine with an induction generator")
         m.description = "A small wind turbine drives an induction machine that is connected straight to the grid. The wind swings between 8 and 12 m/s. The machine turns slightly faster than the grid frequency and generates; capacitors supply part of the reactive power it needs."
-        add_block!(m, "wind", "control.sine"; name="Wind speed", amplitude=2.0, frequency=0.6, bias=10.0, unit="m/s", at=(0, 130)); add_block!(m, "rotor", "shaft.wind_turbine"; name="Wind turbine", R=1.9, J=6.0, w0=50.5, at=(140, 120)); show!(m, "rotor", "p")
-        add_block!(m, "gear", "shaft.gear"; name="Gear 1 : 3.12", ratio=1 / 3.12, b=0.05, at=(300, 120)); add_block!(m, "gen", "machine.induction"; name="Induction machine", J=0.03, b=0.002, at=(460, 120)); flip!(m, "gen"); show!(m, "gen", "p", "q")
-        add_block!(m, "caps", "ac.capacitor"; name="Capacitor bank", Q=2500.0, at=(600, 260)); add_block!(m, "load", "ac.load"; name="Local load", P=2000.0, at=(720, 260)); add_block!(m, "grid", "ac.grid"; name="Grid", at=(840, 120)); flip!(m, "grid")
-        add_block!(m, "sign", "control.gain"; name="Generator sign", K=-1.0, at=(620, 380)); add_block!(m, "signq", "control.gain"; name="Generator sign Q", K=-1.0, at=(620, 470)); scope!(m, "power", "Generated P and Q", 780, 420, "sign.y", "signq.y"); scope!(m, "mech", "Speed", 300, 420, "gen.w")
-        wire!(m, "wind.y" => "rotor.wind", "rotor.shaft" => "gear.a", "gear.b" => "gen.shaft", "gen.ac" => "grid.ac", "gen.ac" => "caps.ac", "gen.ac" => "load.ac", "gen.p" => "sign.u", "gen.q" => "signq.u")
-        experiment!(m; tStop=20, outputInterval=0.01, reltol=1e-7, abstol=1e-7)
-        demand!(m, (id="generates", kind="maximum", signal="gen.p", limit=0, from=1), (id="current", kind="magnitude", signal="gen.i", limit=12, from=1), (id="speed", kind="between", signal="gen.w", lower=157, upper=163), (id="balance", kind="energy_balance"))
+        add_block!(m, "wind", "control.sine"; name = "Wind speed", amplitude = 2.0,
+            frequency = 0.6, bias = 10.0, unit = "m/s", at = (0, 130))
+        add_block!(m, "rotor", "shaft.wind_turbine"; name = "Wind turbine",
+            R = 1.9, J = 6.0, w0 = 50.5, at = (140, 120))
+        show!(m, "rotor", "p")
+        add_block!(m, "gear", "shaft.gear"; name = "Gear 1 : 3.12",
+            ratio = 1 / 3.12, b = 0.05, at = (300, 120))
+        add_block!(m, "gen", "machine.induction"; name = "Induction machine",
+            J = 0.03, b = 0.002, at = (460, 120))
+        flip!(m, "gen")
+        show!(m, "gen", "p", "q")
+        add_block!(m, "caps", "ac.capacitor"; name = "Capacitor bank",
+            Q = 2500.0, at = (600, 260))
+        add_block!(m, "load", "ac.load"; name = "Local load", P = 2000.0, at = (720, 260))
+        add_block!(m, "grid", "ac.grid"; name = "Grid", at = (840, 120))
+        flip!(m, "grid")
+        add_block!(
+            m, "sign", "control.gain"; name = "Generator sign", K = -1.0, at = (620, 380))
+        add_block!(m, "signq", "control.gain"; name = "Generator sign Q",
+            K = -1.0, at = (620, 470))
+        scope!(m, "power", "Generated P and Q", 780, 420, "sign.y", "signq.y")
+        scope!(m, "mech", "Speed", 300, 420, "gen.w")
+        wire!(m, "wind.y" => "rotor.wind", "rotor.shaft" => "gear.a",
+            "gear.b" => "gen.shaft", "gen.ac" => "grid.ac", "gen.ac" => "caps.ac",
+            "gen.ac" => "load.ac", "gen.p" => "sign.u", "gen.q" => "signq.u")
+        experiment!(m; tStop = 20, outputInterval = 0.01, reltol = 1e-7, abstol = 1e-7)
+        demand!(
+            m, (id = "generates", kind = "maximum", signal = "gen.p", limit = 0, from = 1),
+            (id = "current", kind = "magnitude", signal = "gen.i", limit = 12, from = 1),
+            (id = "speed", kind = "between", signal = "gen.w", lower = 157, upper = 163),
+            (id = "balance", kind = "energy_balance"))
         m
     end)
-put("machines/direct-start", let m = Model("Starting an induction motor on the grid")
+put("machines/direct-start",
+    let m = Model("Starting an induction motor on the grid")
         m.description = "A 5.5 kW motor is switched straight onto the grid and accelerates a fan. The start takes several times the rated current, and the torque swings at 50 Hz while the flux builds up. Then compare a wound rotor with extra resistance."
-        add_block!(m, "grid", "ac.grid"; name="Grid", at=(0, 100)); add_block!(m, "motor", "machine.induction"; name="Induction motor", J=0.05, start="switched on", at=(200, 100)); show!(m, "motor", "torque", "i"); add_block!(m, "fan", "shaft.load"; name="Fan", T=30.0, wn=150.0, at=(400, 100))
-        scope!(m, "speed", "Speed", 160, 260, "motor.w"); scope!(m, "torque", "Torque", 270, 260, "motor.torque"); scope!(m, "current", "Current", 380, 260, "motor.i")
-        wire!(m, "grid.ac" => "motor.ac", "motor.shaft" => "fan.shaft"); experiment!(m; tStop=1, outputInterval=0.001)
-        demand!(m, (id="runs", kind="minimum", signal="motor.w", limit=145, from=0.6), (id="inrush", kind="maximum", signal="motor.i", limit=100), (id="steady", kind="maximum", signal="motor.i", limit=13, from=0.8), (id="balance", kind="energy_balance"))
+        add_block!(m, "grid", "ac.grid"; name = "Grid", at = (0, 100))
+        add_block!(m, "motor", "machine.induction"; name = "Induction motor",
+            J = 0.05, start = "switched on", at = (200, 100))
+        show!(m, "motor", "torque", "i")
+        add_block!(
+            m, "fan", "shaft.load"; name = "Fan", T = 30.0, wn = 150.0, at = (400, 100))
+        scope!(m, "speed", "Speed", 160, 260, "motor.w")
+        scope!(m, "torque", "Torque", 270, 260, "motor.torque")
+        scope!(m, "current", "Current", 380, 260, "motor.i")
+        wire!(m, "grid.ac" => "motor.ac", "motor.shaft" => "fan.shaft")
+        experiment!(m; tStop = 1, outputInterval = 0.001)
+        demand!(
+            m, (id = "runs", kind = "minimum", signal = "motor.w", limit = 145, from = 0.6),
+            (id = "inrush", kind = "maximum", signal = "motor.i", limit = 100),
+            (id = "steady", kind = "maximum", signal = "motor.i", limit = 13, from = 0.8),
+            (id = "balance", kind = "energy_balance"))
         m
     end)
-put("machines/voltage-dip", let m = Model("A synchronous generator rides through a voltage dip")
+put("machines/voltage-dip",
+    let m = Model("A synchronous generator rides through a voltage dip")
         m.description = "The grid voltage falls to 30 % for 150 ms. The sudden currents heat the windings of this small machine and brake it, so its load angle first falls back, then swings forward when the voltage returns. It stays in step. Try a longer dip, or a heavier rotor."
-        add_block!(m, "volt", "control.pulse"; name="Voltage", amplitude=-0.7, period=100.0, duty=0.0015, delay=1.0, at=(0, 30)); add_block!(m, "one", "control.constant"; name="Rated", value=1.0, at=(0, 120)); add_block!(m, "level", "control.sum"; name="Level", signs="++", at=(140, 70)); add_block!(m, "grid", "ac.grid"; name="Grid", at=(240, 50))
-        add_block!(m, "gen", "machine.synchronous"; name="Synchronous generator", J=1.2, delta0=22.0, at=(440, 50)); show!(m, "gen", "delta", "p"); add_block!(m, "engine", "shaft.torque"; name="Engine", at=(640, 50)); flip!(m, "engine"); add_block!(m, "torque", "control.constant"; name="Engine torque", value=50.0, unit="N·m", at=(800, 60)); flip!(m, "torque")
-        add_block!(m, "e", "control.constant"; name="Excitation", value=1.3, unit="pu", at=(340, -60))
-        scope!(m, "angle", "Load angle", 440, 230, "gen.delta"); scope!(m, "power", "Power", 550, 230, "gen.p"); scope!(m, "speed", "Speed", 660, 230, "gen.w")
-        wire!(m, "volt.y" => "level.u1", "one.y" => "level.u2", "level.y" => "grid.level", "grid.ac" => "gen.ac", "gen.shaft" => "engine.shaft", "torque.y" => "engine.tau", "e.y" => "gen.e"); experiment!(m; tStop=6, outputInterval=0.002)
-        demand!(m, (id="in step", kind="magnitude", signal="gen.delta", limit=2.5), (id="settles", kind="variation", signal="gen.delta", limit=0.05, from=5), (id="balance", kind="energy_balance"))
+        add_block!(m, "volt", "control.pulse"; name = "Voltage", amplitude = -0.7,
+            period = 100.0, duty = 0.0015, delay = 1.0, at = (0, 30))
+        add_block!(
+            m, "one", "control.constant"; name = "Rated", value = 1.0, at = (0, 120))
+        add_block!(m, "level", "control.sum"; name = "Level", signs = "++", at = (140, 70))
+        add_block!(m, "grid", "ac.grid"; name = "Grid", at = (240, 50))
+        add_block!(m, "gen", "machine.synchronous"; name = "Synchronous generator",
+            J = 1.2, delta0 = 22.0, at = (440, 50))
+        show!(m, "gen", "delta", "p")
+        add_block!(m, "engine", "shaft.torque"; name = "Engine", at = (640, 50))
+        flip!(m, "engine")
+        add_block!(m, "torque", "control.constant"; name = "Engine torque",
+            value = 50.0, unit = "N·m", at = (800, 60))
+        flip!(m, "torque")
+        add_block!(m, "e", "control.constant"; name = "Excitation",
+            value = 1.3, unit = "pu", at = (340, -60))
+        scope!(m, "angle", "Load angle", 440, 230, "gen.delta")
+        scope!(m, "power", "Power", 550, 230, "gen.p")
+        scope!(m, "speed", "Speed", 660, 230, "gen.w")
+        wire!(m, "volt.y" => "level.u1", "one.y" => "level.u2",
+            "level.y" => "grid.level", "grid.ac" => "gen.ac",
+            "gen.shaft" => "engine.shaft", "torque.y" => "engine.tau", "e.y" => "gen.e")
+        experiment!(m; tStop = 6, outputInterval = 0.002)
+        demand!(m,
+            (id = "in step", kind = "magnitude", signal = "gen.delta", limit = 2.5),
+            (id = "settles", kind = "variation",
+                signal = "gen.delta", limit = 0.05, from = 5),
+            (id = "balance", kind = "energy_balance"))
         m
     end)
-put("machines/speed-control", let m = Model("Speed control of an induction motor")
+put("machines/speed-control",
+    let m = Model("Speed control of an induction motor")
         m.description = "An inverter with field-oriented control turns an induction motor into a servo: a PI controller asks for torque, and the current loops deliver it within milliseconds. A load comes on at 1 s."
-        add_block!(m, "bus", "microgrid.bus"; name="DC bus", C=0.005, V0=600.0, Vnom=600.0, Vmin=400.0, Vmax=750.0, at=(420, 0)); wide!(m, "bus", 480); add_block!(m, "supply", "ev.battery"; name="DC supply", ocv=[600.0, 601.0], energy=20.0, R=0.1, at=(740, 100))
-        add_block!(m, "ref", "control.step"; name="Speed wanted", time=0.2, initial=0.0, final=140.0, unit="rad/s", at=(-80, 150)); add_block!(m, "pi", "control.pid"; name="Speed controller", Kp=3.0, Ki=30.0, lower=-60.0, upper=60.0, at=(60, 140)); add_block!(m, "foc", "drive.induction_foc"; name="Induction motor controller", Imax=30.0, at=(240, 120))
-        add_block!(m, "inv", "drive.inverter"; name="Inverter", at=(440, 100)); add_block!(m, "motor", "machine.induction"; name="Induction motor", J=0.05, start="switched on", at=(680, 230)); show!(m, "motor", "torque"); add_block!(m, "load", "shaft.torque"; name="Load", at=(860, 230)); flip!(m, "load"); add_block!(m, "tau", "control.step"; name="Load torque", time=1.0, final=-30.0, unit="N·m", at=(1020, 240)); flip!(m, "tau")
-        scope!(m, "speed", "Speed", 700, 400, "motor.w", "ref.y"); scope!(m, "torque", "Torque", 820, 400, "motor.torque", "pi.u")
-        wire!(m, "ref.y" => "pi.r", "pi.u" => "foc.torque", "foc.v" => "inv.v", "foc.wf" => "inv.wf", "inv.i" => "foc.i", "bus.v" => "foc.vbus", "motor.w" => "pi.y", "motor.w" => "foc.w", "inv.bus" => "bus.bus", "supply.bus" => "bus.bus", "inv.ac" => "motor.ac", "motor.shaft" => "load.shaft", "tau.y" => "load.tau")
-        experiment!(m; tStop=2, outputInterval=0.001)
-        demand!(m, (id="settles", kind="settling", signal="motor.w", target=140, tolerance=2, limit=0.95, to=1), (id="load", kind="minimum", signal="motor.w", limit=130, from=1), (id="balance", kind="energy_balance"))
+        add_block!(m, "bus", "microgrid.bus"; name = "DC bus", C = 0.005, V0 = 600.0,
+            Vnom = 600.0, Vmin = 400.0, Vmax = 750.0, at = (420, 0))
+        wide!(m, "bus", 480)
+        add_block!(m, "supply", "ev.battery"; name = "DC supply",
+            ocv = [600.0, 601.0], energy = 20.0, R = 0.1, at = (740, 100))
+        add_block!(m, "ref", "control.step"; name = "Speed wanted", time = 0.2,
+            initial = 0.0, final = 140.0, unit = "rad/s", at = (-80, 150))
+        add_block!(m, "pi", "control.pid"; name = "Speed controller", Kp = 3.0,
+            Ki = 30.0, lower = -60.0, upper = 60.0, at = (60, 140))
+        add_block!(m, "foc", "drive.induction_foc";
+            name = "Induction motor controller", Imax = 30.0, at = (240, 120))
+        add_block!(m, "inv", "drive.inverter"; name = "Inverter", at = (440, 100))
+        add_block!(m, "motor", "machine.induction"; name = "Induction motor",
+            J = 0.05, start = "switched on", at = (680, 230))
+        show!(m, "motor", "torque")
+        add_block!(m, "load", "shaft.torque"; name = "Load", at = (860, 230))
+        flip!(m, "load")
+        add_block!(m, "tau", "control.step"; name = "Load torque", time = 1.0,
+            final = -30.0, unit = "N·m", at = (1020, 240))
+        flip!(m, "tau")
+        scope!(m, "speed", "Speed", 700, 400, "motor.w", "ref.y")
+        scope!(m, "torque", "Torque", 820, 400, "motor.torque", "pi.u")
+        wire!(m, "ref.y" => "pi.r", "pi.u" => "foc.torque", "foc.v" => "inv.v",
+            "foc.wf" => "inv.wf", "inv.i" => "foc.i", "bus.v" => "foc.vbus",
+            "motor.w" => "pi.y", "motor.w" => "foc.w", "inv.bus" => "bus.bus",
+            "supply.bus" => "bus.bus", "inv.ac" => "motor.ac",
+            "motor.shaft" => "load.shaft", "tau.y" => "load.tau")
+        experiment!(m; tStop = 2, outputInterval = 0.001)
+        demand!(m,
+            (id = "settles", kind = "settling", signal = "motor.w",
+                target = 140, tolerance = 2, limit = 0.95, to = 1),
+            (id = "load", kind = "minimum", signal = "motor.w", limit = 130, from = 1),
+            (id = "balance", kind = "energy_balance"))
         m
     end)
-put("vehicle/electric-car", let m = Model("Electric car on the urban cycle")
+put("vehicle/electric-car",
+    let m = Model("Electric car on the urban cycle")
         m.description = "A 1600 kg car follows the European urban cycle. Braking energy goes back to the battery as far as the motor allows; the friction brakes do the rest. Set the driver's largest braking torque of the motor to 0 to see what recovery is worth."
-        add_block!(m, "bus", "microgrid.bus"; name="High-voltage bus", C=0.005, V0=378.0, Vnom=370.0, low=0.8, high=1.1, at=(280, 0)); wide!(m, "bus", 560)
-        add_block!(m, "cycle", "ev.cycle"; name="Drive cycle", at=(-60, 110)); add_block!(m, "driver", "ev.driver"; name="Driver", at=(80, 110)); add_block!(m, "motor", "drive.motor"; name="Motor and inverter", at=(300, 100)); add_block!(m, "gear", "shaft.gear"; name="Gear 9 : 1", b=0.002, at=(520, 90)); add_block!(m, "car", "ev.vehicle"; name="Car", at=(700, 90))
-        add_block!(m, "battery", "ev.battery"; name="Battery", at=(520, -180)); flip!(m, "battery"); add_block!(m, "aux", "microgrid.load"; name="Lights and electronics", profile=prof([0], [300]), Vlow=200.0, at=(300, -180)); flip!(m, "aux")
-        scope!(m, "speed", "Speed", 900, 80, "cycle.v", "car.v"); scope!(m, "power", "Battery level", 340, -300, "battery.soc")
-        wire!(m, "cycle.v" => "driver.vref", "driver.torque" => "motor.torque", "driver.brake" => "car.brake", "motor.bus" => "bus.bus", "battery.bus" => "bus.bus", "aux.bus" => "bus.bus", "motor.shaft" => "gear.a", "gear.b" => "car.shaft", "car.v" => "driver.v")
-        experiment!(m; tStop=195, outputInterval=0.1, solver="rodas5p", reltol=1e-6, abstol=1e-6)
-        demand!(m, (id="follows", kind="magnitude", signal="cycle.v - car.v", limit=0.5), (id="energy", kind="maximum", signal="battery.used", limit=500000), (id="bus", kind="between", signal="bus.v", lower=340, upper=400), (id="balance", kind="energy_balance"))
+        add_block!(m, "bus", "microgrid.bus"; name = "High-voltage bus", C = 0.005,
+            V0 = 378.0, Vnom = 370.0, low = 0.8, high = 1.1, at = (280, 0))
+        wide!(m, "bus", 560)
+        add_block!(m, "cycle", "ev.cycle"; name = "Drive cycle", at = (-60, 110))
+        add_block!(m, "driver", "ev.driver"; name = "Driver", at = (80, 110))
+        add_block!(m, "motor", "drive.motor"; name = "Motor and inverter", at = (300, 100))
+        add_block!(m, "gear", "shaft.gear"; name = "Gear 9 : 1", b = 0.002, at = (520, 90))
+        add_block!(m, "car", "ev.vehicle"; name = "Car", at = (700, 90))
+        add_block!(m, "battery", "ev.battery"; name = "Battery", at = (520, -180))
+        flip!(m, "battery")
+        add_block!(m, "aux", "microgrid.load"; name = "Lights and electronics",
+            profile = prof([0], [300]), Vlow = 200.0, at = (300, -180))
+        flip!(m, "aux")
+        scope!(m, "speed", "Speed", 900, 80, "cycle.v", "car.v")
+        scope!(m, "power", "Battery level", 340, -300, "battery.soc")
+        wire!(m, "cycle.v" => "driver.vref", "driver.torque" => "motor.torque",
+            "driver.brake" => "car.brake", "motor.bus" => "bus.bus",
+            "battery.bus" => "bus.bus", "aux.bus" => "bus.bus",
+            "motor.shaft" => "gear.a", "gear.b" => "car.shaft", "car.v" => "driver.v")
+        experiment!(m; tStop = 195, outputInterval = 0.1,
+            solver = "rodas5p", reltol = 1e-6, abstol = 1e-6)
+        demand!(m,
+            (id = "follows", kind = "magnitude", signal = "cycle.v - car.v", limit = 0.5),
+            (id = "energy", kind = "maximum", signal = "battery.used", limit = 500000),
+            (id = "bus", kind = "between", signal = "bus.v", lower = 340, upper = 400),
+            (id = "balance", kind = "energy_balance"))
         m
     end)
-put("vehicle/traction-motor", let m = Model("Full acceleration with a permanent-magnet motor")
+put("vehicle/traction-motor",
+    let m = Model("Full acceleration with a permanent-magnet motor")
         m.description = "The drivetrain in detail: battery, inverter, buried-magnet motor and field-oriented control. At about 10 m/s the voltage runs out; the controller then weakens the field with a negative d current, and torque falls while power stays."
-        add_block!(m, "bus", "microgrid.bus"; name="High-voltage bus", C=0.002, V0=378.0, Vnom=370.0, low=0.8, high=1.1, at=(340, 0)); wide!(m, "bus", 480); add_block!(m, "battery", "ev.battery"; name="Battery", at=(660, 80))
-        add_block!(m, "pedal", "control.ramp"; name="Pedal", slope=1000.0, time=0.1, unit="N·m", at=(-60, 120)); add_block!(m, "top", "control.saturation"; name="Torque limit", lower=0.0, upper=220.0, at=(60, 120)); add_block!(m, "foc", "drive.foc"; name="Field-oriented controller", at=(190, 100)); add_block!(m, "inv", "drive.inverter"; name="Inverter", at=(400, 80)); show!(m, "inv", "use")
-        add_block!(m, "motor", "machine.pmsm"; name="Permanent-magnet motor", J=0.05, at=(620, 230)); show!(m, "motor", "torque", "id", "iq"); add_block!(m, "gear", "shaft.gear"; name="Gear 9 : 1", b=0.002, at=(800, 230)); add_block!(m, "car", "ev.vehicle"; name="Car", at=(960, 230))
-        scope!(m, "torque", "Torque", 560, 400, "motor.torque"); scope!(m, "currents", "Currents d and q", 700, 400, "motor.id", "motor.iq"); scope!(m, "speed", "Speed of the car", 1130, 240, "car.v"); scope!(m, "use", "Voltage used", 900, 90, "inv.use")
-        wire!(m, "pedal.y" => "top.u", "top.y" => "foc.torque", "foc.v" => "inv.v", "foc.wf" => "inv.wf", "inv.i" => "foc.i", "bus.v" => "foc.vbus", "motor.w" => "foc.w", "inv.bus" => "bus.bus", "battery.bus" => "bus.bus", "inv.ac" => "motor.ac", "motor.shaft" => "gear.a", "gear.b" => "car.shaft")
-        experiment!(m; tStop=12, outputInterval=0.005, solver="rodas5p", reltol=1e-6, abstol=1e-6)
-        demand!(m, (id="100 km/h", kind="reach", signal="car.v", limit=27.8), (id="voltage", kind="maximum", signal="inv.use", limit=1.02), (id="current", kind="maximum", signal="inv.i[2]", limit=400), (id="balance", kind="energy_balance"))
+        add_block!(m, "bus", "microgrid.bus"; name = "High-voltage bus", C = 0.002,
+            V0 = 378.0, Vnom = 370.0, low = 0.8, high = 1.1, at = (340, 0))
+        wide!(m, "bus", 480)
+        add_block!(m, "battery", "ev.battery"; name = "Battery", at = (660, 80))
+        add_block!(m, "pedal", "control.ramp"; name = "Pedal", slope = 1000.0,
+            time = 0.1, unit = "N·m", at = (-60, 120))
+        add_block!(m, "top", "control.saturation"; name = "Torque limit",
+            lower = 0.0, upper = 220.0, at = (60, 120))
+        add_block!(
+            m, "foc", "drive.foc"; name = "Field-oriented controller", at = (190, 100))
+        add_block!(m, "inv", "drive.inverter"; name = "Inverter", at = (400, 80))
+        show!(m, "inv", "use")
+        add_block!(m, "motor", "machine.pmsm"; name = "Permanent-magnet motor",
+            J = 0.05, at = (620, 230))
+        show!(m, "motor", "torque", "id", "iq")
+        add_block!(
+            m, "gear", "shaft.gear"; name = "Gear 9 : 1", b = 0.002, at = (800, 230))
+        add_block!(m, "car", "ev.vehicle"; name = "Car", at = (960, 230))
+        scope!(m, "torque", "Torque", 560, 400, "motor.torque")
+        scope!(m, "currents", "Currents d and q", 700, 400, "motor.id", "motor.iq")
+        scope!(m, "speed", "Speed of the car", 1130, 240, "car.v")
+        scope!(m, "use", "Voltage used", 900, 90, "inv.use")
+        wire!(m, "pedal.y" => "top.u", "top.y" => "foc.torque", "foc.v" => "inv.v",
+            "foc.wf" => "inv.wf", "inv.i" => "foc.i", "bus.v" => "foc.vbus",
+            "motor.w" => "foc.w", "inv.bus" => "bus.bus", "battery.bus" => "bus.bus",
+            "inv.ac" => "motor.ac", "motor.shaft" => "gear.a", "gear.b" => "car.shaft")
+        experiment!(m; tStop = 12, outputInterval = 0.005,
+            solver = "rodas5p", reltol = 1e-6, abstol = 1e-6)
+        demand!(m, (id = "100 km/h", kind = "reach", signal = "car.v", limit = 27.8),
+            (id = "voltage", kind = "maximum", signal = "inv.use", limit = 1.02),
+            (id = "current", kind = "maximum", signal = "inv.i[2]", limit = 400),
+            (id = "balance", kind = "energy_balance"))
         m
     end)
-put("vehicle/charge-and-return", let m = Model("Charging a car and feeding back")
+put("vehicle/charge-and-return",
+    let m = Model("Charging a car and feeding back")
         m.description = "A bidirectional charger takes 11 kW from the three-phase grid. At 60 s it turns round and supplies the house with 5 kW from the car's battery."
-        add_block!(m, "grid", "ac.grid"; name="Grid", at=(0, 160)); add_block!(m, "house", "ac.load"; name="House", P=5000.0, at=(150, 290)); add_block!(m, "charger", "ac.converter"; name="Charger", S=11e3 / 0.95, at=(280, 160)); flip!(m, "charger"); add_block!(m, "bus", "microgrid.bus"; name="Car", C=0.005, V0=363.0, Vnom=370.0, low=0.8, high=1.1, at=(260, 300)); wide!(m, "bus", 480)
-        add_block!(m, "battery", "ev.battery"; name="Battery", soc0=0.5, at=(560, 160)); flip!(m, "battery"); add_block!(m, "plan", "control.step"; name="Power into the car", time=60.0, initial=10500.0, final=-5000.0, unit="W", at=(300, 40)); scope!(m, "power", "Grid power", 0, 0, "grid.p"); scope!(m, "level", "Battery level", 480, 40, "battery.soc")
+        add_block!(m, "grid", "ac.grid"; name = "Grid", at = (0, 160))
+        add_block!(m, "house", "ac.load"; name = "House", P = 5000.0, at = (150, 290))
+        add_block!(m, "charger", "ac.converter"; name = "Charger",
+            S = 11e3 / 0.95, at = (280, 160))
+        flip!(m, "charger")
+        add_block!(m, "bus", "microgrid.bus"; name = "Car", C = 0.005, V0 = 363.0,
+            Vnom = 370.0, low = 0.8, high = 1.1, at = (260, 300))
+        wide!(m, "bus", 480)
+        add_block!(
+            m, "battery", "ev.battery"; name = "Battery", soc0 = 0.5, at = (560, 160))
+        flip!(m, "battery")
+        add_block!(m, "plan", "control.step"; name = "Power into the car", time = 60.0,
+            initial = 10500.0, final = -5000.0, unit = "W", at = (300, 40))
+        scope!(m, "power", "Grid power", 0, 0, "grid.p")
+        scope!(m, "level", "Battery level", 480, 40, "battery.soc")
         show!(m, "grid", "p")
-        wire!(m, "grid.ac" => "charger.ac", "grid.ac" => "house.ac", "charger.bus" => "bus.bus", "battery.bus" => "bus.bus", "plan.y" => "charger.pref"); experiment!(m; tStop=120, outputInterval=0.05, solver="rodas5p", reltol=1e-6, abstol=1e-6)
-        demand!(m, (id="connection", kind="magnitude", signal="grid.p", limit=17000), (id="supplies itself", kind="magnitude", signal="grid.p", limit=300, from=61), (id="balance", kind="energy_balance"))
+        wire!(m, "grid.ac" => "charger.ac", "grid.ac" => "house.ac",
+            "charger.bus" => "bus.bus", "battery.bus" => "bus.bus",
+            "plan.y" => "charger.pref")
+        experiment!(m; tStop = 120, outputInterval = 0.05,
+            solver = "rodas5p", reltol = 1e-6, abstol = 1e-6)
+        demand!(m,
+            (id = "connection", kind = "magnitude", signal = "grid.p", limit = 17000),
+            (id = "supplies itself", kind = "magnitude",
+                signal = "grid.p", limit = 300, from = 61),
+            (id = "balance", kind = "energy_balance"))
         m
     end)
 println(length(DONE), " example files written")

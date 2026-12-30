@@ -1,0 +1,1588 @@
+<!-- Written by docs/make_blocks.jl. Change the help of the block instead. -->
+# Block reference
+
+The 107 built-in blocks with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
+
+| Group | Blocks |
+|---|---|
+| [Sources](#sources) | Time, Constant, Random Noise, Data Profile, Pulse Train, Ramp, Sine, Step |
+| [Math](#math) | Unit Conversion, Demux, Expression, Gain, Math Function, Matrix Gain, Mux, Product, Selector, Sum |
+| [Logic](#logic) | Compare, Logic, Minimum or Maximum, Switch |
+| [Nonlinear](#nonlinear) | Dead Zone, Lookup Table, Lookup Table 2-D, Quantizer, Rate Limiter, Relay, Saturation |
+| [Continuous](#continuous) | Transport Delay, Derivative, First-Order Plant, Integrator, State Space, Transfer Function |
+| [Discrete](#discrete) | Discrete Delay, Discrete Integrator, Discrete Rate Limiter, Discrete State Space, Discrete Transfer Function, Rate Transition, Unit Delay, Sample and Hold |
+| [Controllers](#controllers) | Discrete PID, Luenberger Observer, PID Controller, State Feedback |
+| [Plants](#plants) | Cart and Pole, DC Motor, Inverted Pendulum, PM Synchronous Machine |
+| [Displays](#displays) | Scope, Terminator |
+| [Structure](#structure) | Input Port, Note, Output Port, Subsystem |
+| [Electrical](#electrical) | Current Sensor, Capacitor, Current Source, Ground, Inductor, Resistor, Voltage Source, Voltage Sensor |
+| [Three-Phase](#three-phase) | Capacitor Bank, Grid Converter, Three-Phase Grid, Three-Phase Line, Three-Phase Load, Transformer |
+| [Machines](#machines) | DC Machine, Induction Machine, Permanent-Magnet Machine, Synchronous Reluctance Machine, Synchronous Machine, Wound-Rotor Machine |
+| [Drives](#drives) | Field-Oriented Controller, Induction Motor Controller, Inverter, Electric Drive (system level) |
+| [Rotation](#rotation) | Flexible Shaft, Gear, Inertia, Mechanical Load, Speed Sensor, Torque Source, Wind Turbine |
+| [Vehicle](#vehicle) | Traction Battery, Drive Cycle, Driver, Vehicle Body |
+| [Microgrid](#microgrid) | DC Bus, Energy Management |
+| [Power devices](#power-devices) | Reversible Drive, Signed Generator, Dispatchable Generator, Grid Connection, Load, PV Generator, PV Array |
+| [Storage](#storage) | Battery, Battery Cell, Bidirectional Converter, Energy Store, Supercapacitor, Supercapacitor Cell |
+
+## Sources
+
+### Constant
+
+`control.constant` · A constant value or vector.
+
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Value | `value` | [1] |  |  |
+| Unit | `unit` | – |  | Unit of the output. Leave empty for a plain number. |
+
+### Data Profile
+
+`control.profile` · Plays back recorded or synthetic data. Interval data are held (zero-order hold) unless linear interpolation is chosen.
+
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Data | `data` | data |  | Timestamps in seconds with values, typed in or read from a CSV file next to the model. |
+| Unit | `unit` | – |  | Unit of the output. Leave empty for a plain number. |
+
+### Pulse Train
+
+`control.pulse` · Periodic rectangular pulses.
+
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Amplitude | `amplitude` | 1 |  |  |
+| Period | `period` | 1 | s |  |
+| Duty cycle | `duty` | 0.5 |  |  |
+| Delay | `delay` | 0 | s |  |
+| Unit | `unit` | – |  | Unit of the output. Leave empty for a plain number. |
+
+### Ramp
+
+`control.ramp` · Constant until the start time, then rises with the given slope.
+
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Slope | `slope` | 1 | 1/s |  |
+| Start time | `time` | 0 | s |  |
+| Initial value | `initial` | 0 |  |  |
+| Unit | `unit` | – |  | Unit of the output. Leave empty for a plain number. |
+
+### Random Noise
+
+`control.noise` · Gaussian samples, held between ticks. The sequence depends only on the run seed, the block path and the stream, so runs are repeatable.
+
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Mean | `mean` | 0 |  |  |
+| Standard deviation | `std` | 1 |  |  |
+| Sample time | `Ts` | 0.1 | s | Period between samples. |
+| Sample offset | `offset` | 0 | s | Time of the first sample. |
+| Stream | `stream` | 0 |  | Different streams give independent sequences for the same run seed. |
+| Unit | `unit` | – |  | Unit of the output. Leave empty for a plain number. |
+
+### Sine
+
+`control.sine` · y = bias + amplitude·sin(ω t + φ).
+
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Amplitude | `amplitude` | 1 |  |  |
+| Angular frequency | `frequency` | 1 | rad/s |  |
+| Phase | `phase` | 0 | rad |  |
+| Bias | `bias` | 0 |  |  |
+| Unit | `unit` | – |  | Unit of the output. Leave empty for a plain number. |
+
+### Step
+
+`control.step` · Switches from the initial to the final value at the step time. At exactly the step time the output already has its final value.
+
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Step time | `time` | 0 | s |  |
+| Initial value | `initial` | 0 |  |  |
+| Final value | `final` | 1 |  |  |
+| Unit | `unit` | – |  | Unit of the output. Leave empty for a plain number. |
+
+### Time
+
+`control.clock` · The simulation time.
+
+Outputs: `y` [s]
+
+## Math
+
+### Demux
+
+`control.demux` · Splits a vector into parts of the given sizes.
+
+Inputs: `u`  
+Outputs: `y1`, `y2`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Sizes | `sizes` | [1, 1] |  |  |
+
+### Expression
+
+`control.expression` · Evaluates a formula in the inputs u1, u2, … and time t. Only arithmetic, comparisons and elementary functions are understood; the text is parsed, never run as a program.
+
+Inputs: `u1`, `u2`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Formula | `expr` | u1^2 + sin(u2) |  |  |
+| Inputs | `n` | 2 |  |  |
+
+### Gain
+
+`control.gain` · Multiplies its input by K. For a vector input, K may be a scalar or one gain per element.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Gain K | `K` | [1] |  |  |
+| Output unit | `unit` | – |  | Unit of the output; the gain carries the ratio. |
+
+### Math Function
+
+`control.math` · An elementary function applied to each element.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Function | `fn` | sin |  | one of: abs, cos, exp, log, sign, sin, sqrt, square, tan, tanh. |
+
+### Matrix Gain
+
+`control.matrix_gain` · Multiplies a vector by a matrix.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Matrix K | `K` | [[1, 0]] |  |  |
+
+### Mux
+
+`control.mux` · Stacks its inputs into one vector.
+
+Inputs: `u1`, `u2`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Inputs | `n` | 2 |  |  |
+
+### Product
+
+`control.product` · Multiplies (*) or divides (/) its inputs in order.
+
+Inputs: `u1`, `u2`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Operations | `ops` | ** |  |  |
+
+### Selector
+
+`control.selector` · Picks elements of a vector by position, starting at 1.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Elements | `index` | [1] |  |  |
+| Input width | `width` | 2 |  |  |
+
+### Sum
+
+`control.sum` · Adds or subtracts its inputs. Write one sign per input, for example +- for a feedback comparison. All inputs must share a unit.
+
+Inputs: `u1`, `u2`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Signs | `signs` | +- |  |  |
+
+### Unit Conversion
+
+`control.convert` · Converts between units of the same quantity.
+
+Inputs: `u` [rpm]  
+Outputs: `y` [rad/s]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| From | `from` | rpm |  |  |
+| To | `to` | rad/s |  |  |
+
+## Logic
+
+### Compare
+
+`control.compare` · 1 while the comparison of input a with input b holds, else 0. An open input b counts as the threshold given here.
+
+Inputs: `a`, `b`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Comparison | `op` | > |  | one of: >, >=, <, <=. |
+| Threshold | `threshold` | 0 |  | Used while input b is not connected. |
+
+### Logic
+
+`control.logic` · Combines conditions. Any value other than 0 counts as true; the output is 1 or 0.
+
+Inputs: `u1`, `u2`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Operation | `op` | and |  | one of: and, or, xor, not. |
+| Inputs | `n` | 2 |  |  |
+
+### Minimum or Maximum
+
+`control.minmax` · The smallest or largest of its inputs.
+
+Inputs: `u1`, `u2`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Take the | `op` | min |  | one of: min, max. |
+| Inputs | `n` | 2 |  |  |
+
+### Switch
+
+`control.switch` · Passes input a while the condition is at or above the threshold, else input b. The instant of change is located exactly.
+
+Inputs: `a`, `c`, `b`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Threshold | `threshold` | 0.5 |  |  |
+
+## Nonlinear
+
+### Dead Zone
+
+`control.deadzone` · Zero inside the band, offset outside it.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Lower limit | `lower` | -1 |  |  |
+| Upper limit | `upper` | 1 |  |  |
+
+### Lookup Table
+
+`control.lookup` · Straight lines between the given points. Passing a point is located exactly.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Input points | `x` | [0, 1, 2] |  | Increasing. |
+| Output values | `y` | [0, 1, 1.5] |  |  |
+| Beyond the ends | `outside` | hold |  | one of: hold, extend. hold keeps the end value, extend continues the last line. |
+
+### Lookup Table 2-D
+
+`control.lookup2` · A table in two inputs, bilinear between points and held at its edges.
+
+Inputs: `u`, `v`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Points of input u | `x` | [0, 1] |  |  |
+| Points of input v | `y` | [0, 1] |  |  |
+| Values | `z` | [[0, 0], [0, 1]] |  | One row for each point of u, one column for each point of v. |
+
+### Quantizer
+
+`control.quantizer` · Rounds to the nearest multiple of a step, as an encoder or converter does.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Step | `q` | 0.1 |  |  |
+
+### Rate Limiter
+
+`control.rate_limiter` · Follows its input no faster than the given rates. Within them it follows with the short time constant Tf, which a continuous model needs.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Fastest rise | `up` | 1 | 1/s |  |
+| Fastest fall | `down` | 1 | 1/s | Given as a positive number. |
+| Following time Tf | `Tf` | 0.001 | s |  |
+| Initial output | `y0` | 0 |  |  |
+
+### Relay
+
+`control.relay` · Switches on above one threshold and off below a lower one. The gap prevents endless switching.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Switch-on point | `on` | 0.5 |  |  |
+| Switch-off point | `off` | -0.5 |  |  |
+| Output when on | `yon` | 1 |  |  |
+| Output when off | `yoff` | 0 |  |  |
+
+### Saturation
+
+`control.saturation` · Limits its input to a range. Reaching or leaving a limit is located exactly.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Lower limit | `lower` | -1 |  |  |
+| Upper limit | `upper` | 1 |  |  |
+
+## Continuous
+
+### Derivative
+
+`control.derivative` · The slope of its input, smoothed by a first-order filter. An exact derivative of a jump would be infinite.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Filter time Tf | `Tf` | 0.01 | s |  |
+| Initial input | `x0` | 0 |  |  |
+
+### First-Order Plant
+
+`control.first_order` · A plant with one time constant.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Static gain K | `K` | 1 |  |  |
+| Time constant τ | `tau` | 1 | s |  |
+| Initial output | `x0` | 0 |  |  |
+
+### Integrator
+
+`control.integrator` · Accumulates its input over time. Optional limits stop the state at a boundary, and an optional reset input restores the initial value.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Initial value | `x0` | [0] |  |  |
+| Limit output | `limited` | false |  |  |
+| Lower limit | `lower` | -1.0e6 |  |  |
+| Upper limit | `upper` | 1.0e6 |  |  |
+| Reset | `reset` | none |  | one of: none, rising, falling. Reset when the reset input crosses zero in this direction. |
+| Reset value from input | `external` | false |  |  |
+
+### State Space
+
+`control.state_space` · A linear system in state-space form with any number of inputs and outputs. Large sparse A matrices are stored sparsely.
+
+Inputs: `u`  
+Outputs: `y`, `x`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| A | `A` | [[0, 1], [-1, -1]] |  |  |
+| B | `B` | [[0], [1]] |  |  |
+| C | `C` | [[1, 0]] |  |  |
+| D | `D` | [[0]] |  |  |
+| Initial state | `x0` | [0] |  |  |
+
+### Transfer Function
+
+`control.transfer_function` · A rational transfer function in s, coefficients from the highest power down. Realised in controllable canonical form, starting at rest.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Numerator | `num` | [1] |  |  |
+| Denominator | `den` | [1, 1] |  |  |
+
+### Transport Delay
+
+`control.delay` · Delays a smooth signal. A continuous model cannot hold a history, so this is a Padé approximation: right in phase up to about n/Td rad/s, with ripple after a jump. For a sampled signal use Discrete Delay, which is exact.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Delay | `Td` | 0.1 | s |  |
+| Order n | `n` | 4 |  |  |
+
+## Discrete
+
+### Discrete Delay
+
+`control.discrete_delay` · Outputs the input from n samples ago. Exact.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Samples n | `n` | 3 |  |  |
+| Initial output | `x0` | 0 |  |  |
+| Sample time | `Ts` | 0.1 | s | Period between samples. |
+| Sample offset | `offset` | 0 | s | Time of the first sample. |
+
+### Discrete Integrator
+
+`control.discrete_integrator` · Accumulates samples with the chosen rule.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Gain | `K` | 1 |  |  |
+| Initial value | `x0` | 0 |  |  |
+| Rule | `method` | forward |  | one of: forward, backward, trapezoidal. |
+| Sample time | `Ts` | 0.1 | s | Period between samples. |
+| Sample offset | `offset` | 0 | s | Time of the first sample. |
+
+### Discrete Rate Limiter
+
+`control.discrete_rate_limiter` · Changes by at most rate times sample time in each sample.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Fastest rise | `up` | 1 | 1/s |  |
+| Fastest fall | `down` | 1 | 1/s | Given as a positive number. |
+| Initial output | `y0` | 0 |  |  |
+| Sample time | `Ts` | 0.1 | s | Period between samples. |
+| Sample offset | `offset` | 0 | s | Time of the first sample. |
+
+### Discrete State Space
+
+`control.discrete_state_space` · A sampled linear system.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| A | `A` | [[0.9]] |  |  |
+| B | `B` | [[0.1]] |  |  |
+| C | `C` | [[1]] |  |  |
+| D | `D` | [[0]] |  |  |
+| Initial state | `x0` | [0] |  |  |
+| Sample time | `Ts` | 0.1 | s | Period between samples. |
+| Sample offset | `offset` | 0 | s | Time of the first sample. |
+
+### Discrete Transfer Function
+
+`control.discrete_tf` · A rational transfer function in z, coefficients from the highest power down.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Numerator | `num` | [0.1] |  |  |
+| Denominator | `den` | [1, -0.9] |  |  |
+| Sample time | `Ts` | 0.1 | s | Period between samples. |
+| Sample offset | `offset` | 0 | s | Time of the first sample. |
+
+### Rate Transition
+
+`control.rate_transition` · Carries data from one sample rate to another. At a shared instant the receiver sees the value the sender has just computed, unless the one-sample delay is on.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Sample time | `Ts` | 0.1 | s | Period between samples. |
+| Sample offset | `offset` | 0 | s | Time of the first sample. |
+| Add one-sample delay | `delay` | false |  | Output the value from the previous receiving sample. Use it when the slow side must not depend on the fast side within the same instant. |
+| Initial output | `y0` | 0 |  |  |
+
+### Sample and Hold
+
+`control.zoh` · Samples its input at every tick and holds it until the next.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Sample time | `Ts` | 0.1 | s | Period between samples. |
+| Sample offset | `offset` | 0 | s | Time of the first sample. |
+| Output before the first sample | `y0` | 0 |  |  |
+
+### Unit Delay
+
+`control.unit_delay` · Outputs the input from the previous sample.
+
+Inputs: `u`  
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Initial output | `x0` | [0] |  |  |
+| Sample time | `Ts` | 0.1 | s | Period between samples. |
+| Sample offset | `offset` | 0 | s | Time of the first sample. |
+
+## Controllers
+
+### Discrete PID
+
+`control.discrete_pid` · Sampled PID with the same terms as the continuous one. The output is computed first, limited, and only then is the integral updated.
+
+Inputs: `r`, `y`  
+Outputs: `u`, `v`, `I`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Proportional gain Kp | `Kp` | 1 |  |  |
+| Integral gain Ki | `Ki` | 1 | 1/s | Integral action is Ki ∫ e dt, so Ki = Kp/Ti. |
+| Derivative gain Kd | `Kd` | 0 | s |  |
+| Derivative filter Tf | `Tf` | 0.01 | s | Time constant of the first-order filter on the derivative. |
+| Setpoint weight b | `b` | 1 |  | Fraction of the reference seen by the proportional term. |
+| Derivative setpoint weight c | `c` | 0 |  | 0 differentiates only the measurement, 1 differentiates the error. |
+| Lower limit | `lower` | -1.0e6 |  |  |
+| Upper limit | `upper` | 1.0e6 |  |  |
+| Anti-windup | `antiwindup` | conditional |  | one of: none, conditional, back-calculation. |
+| Tracking time Tt | `Tt` | 1 | s | Back-calculation only. |
+| Initial integral | `I0` | 0 |  |  |
+| Output unit | `unit` | – |  |  |
+| Integration rule | `method` | forward |  | one of: forward, backward. forward: the output uses the integral accumulated up to the previous sample. backward: the present error is included. |
+| Sample time | `Ts` | 0.1 | s | Period between samples. |
+| Sample offset | `offset` | 0 | s | Time of the first sample. |
+
+### Luenberger Observer
+
+`control.observer` · Estimates the state of a linear plant from its input and measured output.
+
+Inputs: `u`, `y`  
+Outputs: `xhat`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| A | `A` | [[0, 1], [0, 0]] |  |  |
+| B | `B` | [[0], [1]] |  |  |
+| C | `C` | [[1, 0]] |  |  |
+| Observer gain L | `L` | [[2], [1]] |  |  |
+| Initial estimate | `x0` | [0] |  |  |
+
+### PID Controller
+
+`control.pid` · Continuous PID in parallel form with a filtered derivative, output limits and anti-windup. The output is limited after all three terms are added.
+
+Inputs: `r`, `y`  
+Outputs: `u`, `v`, `I`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Proportional gain Kp | `Kp` | 1 |  |  |
+| Integral gain Ki | `Ki` | 1 | 1/s | Integral action is Ki ∫ e dt, so Ki = Kp/Ti. |
+| Derivative gain Kd | `Kd` | 0 | s |  |
+| Derivative filter Tf | `Tf` | 0.01 | s | Time constant of the first-order filter on the derivative. |
+| Setpoint weight b | `b` | 1 |  | Fraction of the reference seen by the proportional term. |
+| Derivative setpoint weight c | `c` | 0 |  | 0 differentiates only the measurement, 1 differentiates the error. |
+| Lower limit | `lower` | -1.0e6 |  |  |
+| Upper limit | `upper` | 1.0e6 |  |  |
+| Anti-windup | `antiwindup` | conditional |  | one of: none, conditional, back-calculation. |
+| Tracking time Tt | `Tt` | 1 | s | Back-calculation only. |
+| Initial integral | `I0` | 0 |  |  |
+| Output unit | `unit` | – |  |  |
+
+### State Feedback
+
+`control.state_feedback` · u = Kr·r − K x. The order of K must match the order of the state vector.
+
+Inputs: `x`, `r`  
+Outputs: `u`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Gain K | `K` | [[1, 1]] |  |  |
+| Reference gain Kr | `Kr` | 1 |  |  |
+| State order | `states` | x1, x2 |  | For documentation: the names of the states in the order K expects them. |
+
+## Plants
+
+### Cart and Pole
+
+`control.cart_pole` · A pole with a point mass at its tip, hinged on a cart that a force pushes. The angle is measured from upright, where the equilibrium is unstable.
+
+Inputs: `F` [N]  
+Outputs: `x` [m], `theta` [rad], `state`, `v` [m/s], `w` [rad/s], `a` [m/s²]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Cart mass | `M` | 1 | kg |  |
+| Pole mass | `m` | 0.1 | kg |  |
+| Pole length | `l` | 0.5 | m |  |
+| Cart friction | `b` | 0 | N·s/m |  |
+| Gravity | `g` | 9.81 | m/s² |  |
+| Initial position | `x0` | 0 | m |  |
+| Initial speed | `v0` | 0 | m/s |  |
+| Initial angle | `theta0` | 0.1 | rad |  |
+| Initial angular speed | `w0` | 0 | rad/s |  |
+
+### DC Motor
+
+`control.dc_motor` · Permanent-magnet DC machine. Positive load torque opposes positive rotation; with it negative, the shaft drives the machine and it generates.
+
+Inputs: `v` [V], `tau` [N·m]  
+Outputs: `w` [rad/s], `i` [A], `torque` [N·m], `loss` [W], `p` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Armature resistance | `R` | 2 | Ω |  |
+| Armature inductance | `L` | 0.1 | H |  |
+| Inertia | `J` | 0.01 | kg·m² |  |
+| Viscous friction | `b` | 0.01 | N·m·s/rad |  |
+| Machine constant ke = kt | `k` | 0.1 | V·s/rad | In SI units the back-EMF and torque constants are the same number. |
+| Initial current | `i0` | 0 | A |  |
+| Initial speed | `w0` | 0 | rad/s |  |
+
+### Inverted Pendulum
+
+`control.pendulum` · A torque-driven pendulum. The angle is measured from upright, where the equilibrium is unstable.
+
+Inputs: `tau` [N·m]  
+Outputs: `theta` [rad], `w` [rad/s], `x`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Mass | `m` | 0.2 | kg |  |
+| Length | `l` | 0.5 | m |  |
+| Friction | `b` | 0.01 | N·m·s/rad |  |
+| Gravity | `g` | 9.81 | m/s² |  |
+| Initial angle | `theta0` | 0.1 | rad |  |
+| Initial speed | `w0` | 0 | rad/s |  |
+
+### PM Synchronous Machine
+
+`control.pmsm` · A permanent-magnet synchronous machine in rotor coordinates with sinusoidal flux. Voltages and currents are peak phase values (amplitude-invariant transformation). Positive load torque opposes positive rotation.
+
+Inputs: `vd` [V], `vq` [V], `tau` [N·m]  
+Outputs: `w` [rad/s], `id` [A], `iq` [A], `torque` [N·m], `p` [W], `loss` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Phase resistance | `R` | 0.5 | Ω |  |
+| Inductance Ld | `Ld` | 0.004 | H |  |
+| Inductance Lq | `Lq` | 0.006 | H |  |
+| Magnet flux linkage | `psi` | 0.12 | V·s/rad |  |
+| Pole pairs | `pp` | 4 |  |  |
+| Inertia | `J` | 0.002 | kg·m² |  |
+| Viscous friction | `b` | 0.0005 | N·m·s/rad |  |
+| Initial speed | `w0` | 0 | rad/s |  |
+
+## Displays
+
+### Scope
+
+`control.scope` · Plots its inputs in the scope panel. Traces are recorded at the run's output interval.
+
+Inputs: `u1`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Inputs | `n` | 1 |  |  |
+
+### Terminator
+
+`control.terminator` · Marks an output as deliberately unused.
+
+Inputs: `u`
+
+## Structure
+
+### Input Port
+
+`core.inport` · A terminal on the left of the enclosing subsystem.
+
+Outputs: `y`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Label | `label` | port |  |  |
+| Kind | `kind` | signal |  | one of: signal, power, electrical, shaft, ac. |
+
+### Note
+
+`core.note` · Text on the diagram.
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Text | `text` | Note |  |  |
+
+### Output Port
+
+`core.outport` · A terminal on the right of the enclosing subsystem.
+
+Inputs: `u`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Label | `label` | port |  |  |
+| Kind | `kind` | signal |  | one of: signal, power, electrical, shaft, ac. |
+
+### Subsystem
+
+`core.subsystem` · Groups blocks. Add Input Port and Output Port blocks inside to create terminals.
+
+## Electrical
+
+### Capacitor
+
+`electrical.capacitor` · Linear capacitor. Voltage is v₊ − v₋ and positive current enters the + pin.
+
+Inputs: `p`  
+Outputs: `n`, `v` [V], `i` [A]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Capacitance | `C` | 0.001 | F |  |
+| Initial voltage | `x0` | 0 | V |  |
+
+### Current Sensor
+
+`electrical.ammeter` · Measures the current through it without a voltage drop. Voltage is v₊ − v₋ and positive current enters the + pin.
+
+Inputs: `p`  
+Outputs: `n`, `v` [V], `i` [A]
+
+### Current Source
+
+`electrical.current_source` · Drives the current given by its signal input out of the + pin. Voltage is v₊ − v₋ and positive current enters the + pin.
+
+Inputs: `p`, `u` [A]  
+Outputs: `n`, `v` [V], `i` [A]
+
+### Ground
+
+`electrical.ground` · The reference potential. Each separate circuit needs one.
+
+Inputs: `p`
+
+### Inductor
+
+`electrical.inductor` · Linear inductor. Voltage is v₊ − v₋ and positive current enters the + pin.
+
+Inputs: `p`  
+Outputs: `n`, `v` [V], `i` [A]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Inductance | `L` | 0.001 | H |  |
+| Initial current | `x0` | 0 | A |  |
+
+### Resistor
+
+`electrical.resistor` · Linear resistor. Voltage is v₊ − v₋ and positive current enters the + pin.
+
+Inputs: `p`  
+Outputs: `n`, `v` [V], `i` [A]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Resistance | `R` | 1000 | Ω |  |
+
+### Voltage Sensor
+
+`electrical.voltmeter` · Measures a voltage without drawing current. Voltage is v₊ − v₋ and positive current enters the + pin.
+
+Inputs: `p`  
+Outputs: `n`, `v` [V], `i` [A]
+
+### Voltage Source
+
+`electrical.voltage_source` · Holds the voltage given by its signal input. Voltage is v₊ − v₋ and positive current enters the + pin.
+
+Inputs: `p`, `u` [V]  
+Outputs: `n`, `v` [V], `i` [A]
+
+## Three-Phase
+
+### Capacitor Bank
+
+`ac.capacitor` · Capacitors that supply reactive power, for example to an induction machine. At the end of a line they hold the voltage. Directly on a stiff grid their charging current after a voltage step is left out.
+
+Inputs: `ac`  
+Outputs: `q` [var], `i` [A]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Reactive power supplied | `Q` | 5000 | var | At rated voltage and frequency |
+| Line voltage | `V` | 400 | V | Between two phases, RMS |
+| Frequency | `f` | 50 | Hz |  |
+
+### Grid Converter
+
+`ac.converter` · Joins a DC bus to a three-phase grid. It follows an active and a reactive power reference with a current controller, in both directions, so it can be a rectifier, a solar inverter or a charger that feeds back.
+
+Inputs: `bus`, `pref` [W], `qref` [var]  
+Outputs: `ac`, `p` [W], `pac` [W], `q` [var], `i` [A], `loss` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Rated power | `S` | 20000 | VA |  |
+| Rated line voltage | `V` | 400 | V | Sets the current limit together with the rated power. |
+| Efficiency | `eta` | 0.97 |  |  |
+| Current response time | `tau` | 0.002 | s |  |
+
+### Three-Phase Grid
+
+`ac.grid` · A stiff public grid: balanced voltages of fixed size and frequency. Join a Three-Phase Line to it for a weak grid. The optional input scales the voltage, for example to 0.5 during a sag.
+
+Inputs: `level`  
+Outputs: `ac`, `p` [W], `q` [var], `i` [A]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Line voltage | `V` | 400 | V | Between two phases, RMS |
+| Frequency | `f` | 50 | Hz |  |
+| Phase angle | `angle` | 0 | deg |  |
+
+### Three-Phase Line
+
+`ac.line` · Resistance and inductance in series, per phase: a cable, a filter or the impedance of a weak grid. A capacitor bank or a resistive load has to hold the voltage at its far end.
+
+Inputs: `a`  
+Outputs: `b`, `i` [A], `loss` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Resistance | `R` | 0.1 | Ω |  |
+| Inductance | `L` | 0.001 | H |  |
+
+### Three-Phase Load
+
+`ac.load` · A balanced load given by the power it takes at rated voltage: a resistance, a resistance with an inductance, or a load that takes the same power whatever the voltage.
+
+Inputs: `ac`  
+Outputs: `p` [W], `q` [var], `i` [A]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Behaviour | `kind` | resistive |  | one of: resistive, inductive, power. |
+| Active power | `P` | 10000 | W |  |
+| Reactive power | `Q` | 3000 | var | Not used by a resistive load. |
+| Line voltage | `V` | 400 | V | Between two phases, RMS |
+| Frequency | `f` | 50 | Hz |  |
+
+### Transformer
+
+`ac.transformer` · A three-phase transformer with its short-circuit impedance. The magnetising current and the phase shift of a delta winding are left out. The voltage at the far side needs a capacitor bank or a resistive load.
+
+Inputs: `a`  
+Outputs: `b`, `i` [A], `loss` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Rated power | `S` | 100000 | VA |  |
+| Line voltage at a | `V1` | 20000 | V |  |
+| Line voltage at b | `V2` | 400 | V |  |
+| Short-circuit voltage | `uk` | 0.04 | pu |  |
+| Resistive part of it | `ur` | 0.01 | pu |  |
+| Frequency | `f` | 50 | Hz |  |
+
+## Machines
+
+### DC Machine
+
+`machine.dc` · A commutator machine on a shaft with magnets or a field winding. A series winding gives a high starting torque and runs away without load; a shunt winding holds the speed. The flux is proportional to the field current.
+
+Inputs: `v` [V]  
+Outputs: `shaft`, `w` [rad/s], `i` [A], `ifield` [A], `torque` [N·m], `p` [W], `loss` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Field | `field` | magnets |  | one of: magnets, series, shunt. |
+| Armature resistance | `Ra` | 0.5 | Ω |  |
+| Armature inductance | `La` | 0.005 | H |  |
+| Machine constant | `k` | 1 | V·s/rad | With magnets |
+| Mutual inductance to the field | `Laf` | 0.05 | H | With a winding: back-EMF = Laf·i_field·ω |
+| Field resistance | `Rf` | 0.3 | Ω | A shunt winding needs far more than a series winding |
+| Field inductance | `Lf` | 0.01 | H |  |
+| Rotor inertia | `J` | 0.1 | kg·m² |  |
+| Viscous friction | `b` | 0 | N·m·s/rad |  |
+| Initial speed | `w0` | 0 | rad/s |  |
+
+### Induction Machine
+
+`machine.induction` · A squirrel-cage asynchronous machine, the most common industrial motor and the generator of simple wind turbines. The fluxes are states, so start-up currents and voltage sags are included. Saturation and iron loss are not.
+
+Inputs: `ac`  
+Outputs: `shaft`, `w` [rad/s], `torque` [N·m], `p` [W], `q` [var], `i` [A], `loss` [W], `slip` [1]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Stator resistance | `Rs` | 0.8 | Ω |  |
+| Rotor resistance | `Rr` | 0.6 | Ω |  |
+| Stator leakage inductance | `Lls` | 0.004 | H |  |
+| Rotor leakage inductance | `Llr` | 0.004 | H |  |
+| Magnetising inductance | `Lm` | 0.12 | H |  |
+| Pole pairs | `pp` | 2 |  |  |
+| At the start | `start` | running |  | one of: running, switched on. running: the fluxes begin at their steady state for the initial speed. switched on: they begin at zero. |
+| Rotor inertia | `J` | 0.1 | kg·m² |  |
+| Viscous friction | `b` | 0 | N·m·s/rad |  |
+| Initial speed | `w0` | 0 | rad/s |  |
+
+### Permanent-Magnet Machine
+
+`machine.pmsm` · A synchronous machine with magnets in the rotor, as in most electric cars. Different inductances in d and q describe buried magnets, which add reluctance torque. Feed it from an Inverter with a Field-Oriented Controller. Saturation and iron loss are not included.
+
+Inputs: `ac`  
+Outputs: `shaft`, `w` [rad/s], `torque` [N·m], `p` [W], `q` [var], `i` [A], `loss` [W], `id` [A], `iq` [A]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Stator resistance | `Rs` | 0.02 | Ω |  |
+| Inductance Ld | `Ld` | 0.00025 | H |  |
+| Inductance Lq | `Lq` | 0.0006 | H |  |
+| Magnet flux linkage | `psi` | 0.07 | Wb |  |
+| Pole pairs | `pp` | 4 |  |  |
+| Initial rotor angle | `delta0` | 0 | deg | Electrical, relative to the network coordinates |
+| Rotor inertia | `J` | 0.1 | kg·m² |  |
+| Viscous friction | `b` | 0 | N·m·s/rad |  |
+| Initial speed | `w0` | 0 | rad/s |  |
+
+### Synchronous Machine
+
+`machine.synchronous` · A machine with a field winding and dampers, as in power stations and ship generators. It must turn at the speed of the network; its load angle grows with the power, and it falls out of step beyond the limit. `excitation` 1 gives rated voltage at no load.
+
+Inputs: `ac`, `e` [pu]  
+Outputs: `shaft`, `w` [rad/s], `torque` [N·m], `p` [W], `q` [var], `i` [A], `loss` [W], `delta` [rad], `ifield` [A]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Stator resistance | `Rs` | 0.2 | Ω |  |
+| Stator leakage inductance | `Ll` | 0.0015 | H |  |
+| Magnetising inductance d | `Lmd` | 0.024 | H |  |
+| Magnetising inductance q | `Lmq` | 0.014 | H |  |
+| Field resistance | `Rf` | 0.02 | Ω |  |
+| Field leakage inductance | `Llf` | 0.0025 | H |  |
+| Damper resistance d | `Rkd` | 0.25 | Ω |  |
+| Damper leakage d | `Llkd` | 0.0012 | H |  |
+| Damper resistance q | `Rkq` | 0.3 | Ω |  |
+| Damper leakage q | `Llkq` | 0.0015 | H |  |
+| Pole pairs | `pp` | 2 |  |  |
+| Line voltage | `V` | 400 | V | Between two phases, RMS |
+| Frequency | `f` | 50 | Hz |  |
+| Initial load angle | `delta0` | 0 | deg |  |
+| At the start | `start` | running |  | one of: running, switched on. running: the fluxes begin at their steady state for the initial speed. switched on: they begin at zero. |
+| Rotor inertia | `J` | 0.1 | kg·m² |  |
+| Viscous friction | `b` | 0 | N·m·s/rad |  |
+| Initial speed | `w0` | 157.08 | rad/s |  |
+
+### Synchronous Reluctance Machine
+
+`machine.reluctance` · A synchronous machine without magnets or rotor windings. Its torque comes only from the difference between the inductances in d and q. Saturation, which matters in real ones, is not included.
+
+Inputs: `ac`  
+Outputs: `shaft`, `w` [rad/s], `torque` [N·m], `p` [W], `q` [var], `i` [A], `loss` [W], `id` [A], `iq` [A]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Stator resistance | `Rs` | 0.5 | Ω |  |
+| Inductance Ld | `Ld` | 0.12 | H |  |
+| Inductance Lq | `Lq` | 0.03 | H |  |
+| Pole pairs | `pp` | 2 |  |  |
+| Initial rotor angle | `delta0` | 0 | deg | Electrical, relative to the network coordinates |
+| Rotor inertia | `J` | 0.1 | kg·m² |  |
+| Viscous friction | `b` | 0 | N·m·s/rad |  |
+| Initial speed | `w0` | 0 | rad/s |  |
+
+### Wound-Rotor Machine
+
+`machine.wound_rotor` · An asynchronous machine with slip rings. Add resistance to the rotor for a gentle start, or feed the rotor with a voltage as in a doubly fed wind generator. Rotor quantities are referred to the stator and given in the rotating coordinates of the network.
+
+Inputs: `ac`, `vrd` [V], `vrq` [V]  
+Outputs: `shaft`, `w` [rad/s], `torque` [N·m], `p` [W], `q` [var], `i` [A], `loss` [W], `slip` [1], `pr` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Stator resistance | `Rs` | 0.8 | Ω |  |
+| Rotor resistance | `Rr` | 0.6 | Ω |  |
+| Stator leakage inductance | `Lls` | 0.004 | H |  |
+| Rotor leakage inductance | `Llr` | 0.004 | H |  |
+| Magnetising inductance | `Lm` | 0.12 | H |  |
+| Pole pairs | `pp` | 2 |  |  |
+| External rotor resistance | `Rext` | 0 | Ω |  |
+| At the start | `start` | running |  | one of: running, switched on. running: the fluxes begin at their steady state for the initial speed. switched on: they begin at zero. |
+| Rotor inertia | `J` | 0.1 | kg·m² |  |
+| Viscous friction | `b` | 0 | N·m·s/rad |  |
+| Initial speed | `w0` | 0 | rad/s |  |
+
+## Drives
+
+### Electric Drive (system level)
+
+`drive.motor` · Motor, inverter and torque control as one block, for studies over minutes and hours. It delivers the torque asked for within its torque and power ratings, after a short delay, and its losses follow a formula. Use an Inverter with a machine and a controller to see currents and voltages.
+
+Inputs: `bus`, `torque` [N·m]  
+Outputs: `shaft`, `w` [rad/s], `p` [W], `t` [N·m], `limit` [N·m], `eff` [1], `loss` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Largest torque | `Tmax` | 250 | N·m |  |
+| Largest power | `Pmax` | 100000 | W |  |
+| Torque response time | `tau` | 0.05 | s |  |
+| Rotor inertia | `J` | 0.05 | kg·m² |  |
+| Initial speed | `w0` | 0 | rad/s |  |
+| Constant loss | `P0` | 150 | W |  |
+| Copper loss | `kc` | 0.08 |  | W/(N·m)², times the square of the torque |
+| Iron and friction loss | `ki` | 0.6 |  | W·s/rad, times the speed |
+| Windage and eddy loss | `kw` | 0.0008 |  | W·s²/rad², times the square of the speed |
+
+### Field-Oriented Controller
+
+`drive.foc` · Makes a permanent-magnet or reluctance machine follow a torque with the least current. Above the speed where the voltage runs out it weakens the field. The machine data are the controller's estimates and may differ from the machine.
+
+Inputs: `torque` [N·m], `w` [rad/s], `i` [A], `vbus` [V]  
+Outputs: `v` [V], `wf` [rad/s], `idref` [A], `iqref` [A]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Stator resistance | `Rs` | 0.02 | Ω |  |
+| Inductance Ld | `Ld` | 0.00025 | H |  |
+| Inductance Lq | `Lq` | 0.0006 | H |  |
+| Magnet flux linkage | `psi` | 0.07 | Wb |  |
+| Pole pairs | `pp` | 4 |  |  |
+| Current loop bandwidth | `bandwidth` | 2000 | rad/s |  |
+| Current limit | `Imax` | 400 | A | Length of the current vector: the peak phase value |
+| Voltage kept in reserve | `reserve` | 0.05 | 1 | Field weakening begins this far below the voltage limit |
+| Field-weakening speed | `weaken` | 200 | 1/s |  |
+
+### Induction Motor Controller
+
+`drive.induction_foc` · Indirect field-oriented control: makes an induction machine follow a torque through an inverter. The slip frequency is computed from the machine data, so wrong data, such as a warm rotor, spoil the torque. The flux is reduced above base speed.
+
+Inputs: `torque` [N·m], `w` [rad/s], `i` [A], `vbus` [V]  
+Outputs: `v` [V], `wf` [rad/s], `idref` [A], `iqref` [A], `psi` [Wb]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Stator resistance | `Rs` | 0.8 | Ω |  |
+| Rotor resistance | `Rr` | 0.6 | Ω |  |
+| Stator leakage inductance | `Lls` | 0.004 | H |  |
+| Rotor leakage inductance | `Llr` | 0.004 | H |  |
+| Magnetising inductance | `Lm` | 0.12 | H |  |
+| Pole pairs | `pp` | 2 |  |  |
+| Current loop bandwidth | `bandwidth` | 2000 | rad/s |  |
+| Current limit | `Imax` | 25 | A | Length of the current vector: the peak phase value |
+| Voltage kept in reserve | `reserve` | 0.05 | 1 | Field weakening begins this far below the voltage limit |
+| Rotor flux | `flux` | 0.95 | Wb |  |
+
+### Inverter
+
+`drive.inverter` · A three-phase inverter between a DC bus and one machine or load, averaged over the switching period. It gives the voltage its controller asks for, up to what the DC bus allows with space-vector modulation, and takes the power and its losses from the bus.
+
+Inputs: `bus`, `v` [V], `wf` [rad/s]  
+Outputs: `ac`, `i` [A], `p` [W], `use` [1], `loss` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Standby loss | `P0` | 50 | W |  |
+| Loss per ampere | `Vce` | 1 | V | Times the length of the current vector: conduction and switching |
+| Loss resistance | `Ron` | 0.002 | Ω | Times the square of the length of the current vector |
+
+## Rotation
+
+### Flexible Shaft
+
+`shaft.flexible` · A spring and damper between two shafts, for torsional vibration. Each side needs its own inertia.
+
+Inputs: `a`  
+Outputs: `b`, `torque` [N·m], `twist` [rad]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Stiffness | `k` | 1000 | N·m/rad |  |
+| Damping | `d` | 1 | N·m·s/rad |  |
+
+### Gear
+
+`shaft.gear` · A rigid gear without play. Side b turns `ratio` times slower than side a and carries `ratio` times the torque, less friction. Friction is given at side a.
+
+Inputs: `a`  
+Outputs: `b`, `loss` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Ratio a : b | `ratio` | 9 |  |  |
+| Viscous friction at a | `b` | 0 | N·m·s/rad |  |
+| Constant drag at a | `drag` | 0 | N·m |  |
+| Inertia at a | `J` | 0 | kg·m² |  |
+
+### Inertia
+
+`shaft.inertia` · A rotating mass such as a flywheel or a rotor. Parts wired to the same shaft turn together, and their inertias add up.
+
+Inputs: `shaft`  
+Outputs: `w` [rad/s]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Inertia | `J` | 0.1 | kg·m² |  |
+| Viscous friction | `b` | 0 | N·m·s/rad |  |
+| Initial speed | `w0` | 0 | rad/s |  |
+
+### Mechanical Load
+
+`shaft.load` · A torque that opposes rotation: constant like a hoist, proportional to speed, or growing with its square like a fan or pump.
+
+Inputs: `shaft`, `scale`  
+Outputs: `p` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Behaviour | `kind` | fan |  | one of: fan, constant, viscous. |
+| Torque at rated speed | `T` | 10 | N·m |  |
+| Rated speed | `wn` | 150 | rad/s |  |
+
+### Speed Sensor
+
+`shaft.sensor` · Reads the speed of a shaft without loading it.
+
+Inputs: `shaft`  
+Outputs: `w` [rad/s]
+
+### Torque Source
+
+`shaft.torque` · Puts a torque given by a signal on the shaft. A negative value brakes positive rotation.
+
+Inputs: `tau` [N·m]  
+Outputs: `shaft`, `p` [W]
+
+### Wind Turbine
+
+`shaft.wind_turbine` · A rotor in the wind. Its efficiency depends on the ratio of blade-tip speed to wind speed and on the blade angle, and peaks at 0.48 for a ratio of 8.1. Connect a gear to reach the speed of a generator.
+
+Inputs: `wind` [m/s], `pitch` [deg]  
+Outputs: `shaft`, `p` [W], `cp` [1], `tip` [1]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Blade length | `R` | 10 | m |  |
+| Air density | `rho` | 1.225 | kg/m³ |  |
+| Inertia | `J` | 5000 | kg·m² |  |
+| Initial speed | `w0` | 0 | rad/s |  |
+
+## Vehicle
+
+### Drive Cycle
+
+`ev.cycle` · A speed to follow: the European urban cycle (195 s), the extra-urban one (400 s), or four urban and one extra-urban (1180 s). Pauses for changing gear are left out, so it is not for certification. Use a Data Profile for your own.
+
+Outputs: `v` [m/s]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Cycle | `cycle` | urban |  | one of: urban, extra-urban, combined. |
+| Speed scale | `scale` | 1 |  |  |
+| Repeat | `repeat` | false |  |  |
+
+### Driver
+
+`ev.driver` · Follows a speed with the motor and the brakes. Slowing down is left to the motor as far as its torque allows, which returns energy to the battery; the friction brakes do the rest, and take over completely near standstill.
+
+Inputs: `vref` [m/s], `v` [m/s]  
+Outputs: `torque` [N·m], `brake` [N], `force` [N]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Vehicle mass | `m` | 1600 | kg | An estimate, used to anticipate the force |
+| Reaction | `Kp` | 4 | 1/s | Acceleration asked for per speed error |
+| Correction | `Ki` | 1 |  | 1/s²: removes a lasting error |
+| Wheel radius | `r` | 0.32 | m |  |
+| Gear ratio | `ratio` | 9 |  |  |
+| Largest motor torque | `Tmax` | 250 | N·m |  |
+| Largest braking torque of the motor | `Tregen` | 120 | N·m | 0 turns energy recovery off |
+| Recovery fades out below | `vfade` | 2 | m/s |  |
+| Largest brake force | `Fbrake` | 12000 | N |  |
+
+### Traction Battery
+
+`ev.battery` · A battery pack connected directly to the DC bus, as in an electric car: the bus follows the battery voltage. Give the bus a capacitance of a few millifarads and a matching initial voltage. Ageing, temperature and the limits of a battery manager are not included.
+
+Inputs: `bus`  
+Outputs: `soc` [1], `i` [A], `p` [W], `used` [J], `loss` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Capacity | `energy` | 50 | kWh | Energy between empty and full at open circuit |
+| Initial state of charge | `soc0` | 0.8 |  |  |
+| Open-circuit voltage | `ocv` | [300, 340, 352, 362, 378, 400] | V | At equally spaced states of charge from empty to full |
+| Resistance | `R` | 0.06 | Ω |  |
+
+### Vehicle Body
+
+`ev.vehicle` · A road vehicle moving straight ahead on its driven axle: air drag, rolling resistance, slope and friction brakes. Wheels do not slip, and weight shift between axles is not included.
+
+Inputs: `shaft`, `brake` [N], `slope` [1], `wind` [m/s]  
+Outputs: `v` [m/s], `x` [m], `height` [m], `air` [N], `roll` [N], `resist` [N], `friction` [N]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Mass | `m` | 1600 | kg |  |
+| Wheel radius | `r` | 0.32 | m |  |
+| Drag area Cd·A | `CdA` | 0.62 | m² |  |
+| Rolling resistance | `Crr` | 0.01 | 1 |  |
+| Inertia of all wheels | `Jw` | 4 | kg·m² |  |
+| Air density | `rho` | 1.2 | kg/m³ |  |
+| Gravity | `g` | 9.81 | m/s² |  |
+| Initial speed | `v0` | 0 | m/s |  |
+
+## Microgrid
+
+### DC Bus
+
+`microgrid.bus` · A named DC bus with finite capacitance. Draw a wire from any device's power terminal to the bar. The run stops, with an explanation, if the voltage leaves the protection limits.
+
+Inputs: `bus`  
+Outputs: `v` [V], `net` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Capacitance | `C` | 0.02 | F |  |
+| Initial voltage | `V0` | 400 | V |  |
+| Nominal voltage | `Vnom` | 400 | V |  |
+| Undervoltage trip | `Vmin` | 200 | V | The run stops here, before a constant-power load makes the equations singular. |
+| Overvoltage trip | `Vmax` | 500 | V |  |
+| Reporting band, low | `low` | 0.97 | 1 | Per unit of nominal. Used only to report the time spent outside. |
+| Reporting band, high | `high` | 1.04 | 1 |  |
+
+### Energy Management
+
+`microgrid.ems` · Reads every device on its bus at each sample and shares out power. A faster continuous regulator holds the bus voltage between samples using the same devices.
+
+Inputs: `bus`  
+Outputs: `need` [W], `slow` [W], `fast` [W], `unmet` [W], `status`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Policy | `policy` | hybrid |  | one of: rule, hybrid, predictive. |
+| Sample time | `Ts` | 0.1 | s | Period between samples. |
+| Sample offset | `offset` | 0 | s | Time of the first sample. |
+| Storage roles | `assignments` | data |  | slow: follows filtered demand; fast: takes the rest; manual: left to its own command input. |
+| Filter time constant | `Tf` | 20 | s | Demand slower than this goes to slow storage. |
+| Recovery time | `Trec` | 60 | s | How quickly slow storage restores the fast store. |
+| Fast store target | `target` | 0.6 |  | Fraction of usable energy to return to. |
+| Voltage reference | `Vref` | 0 | V | 0 uses the bus nominal voltage. |
+| Proportional gain | `Kp` | 400 | W/V |  |
+| Integral gain | `Ki` | 4000 | W/(V·s) |  |
+| Planning interval | `step` | 10 | s |  |
+| Intervals ahead | `horizon` | 12 |  |  |
+| Forecast | `forecast` | periodic |  | one of: perfect, periodic, persistence. perfect reads future profile values and is only an offline bound; periodic repeats what was measured one period ago; persistence holds the last measurement. |
+| Forecast period | `period` | 100 | s |  |
+| Final energy target | `terminal` | 1 |  | Energy at the end of the plan relative to the start of the run. |
+| Price of missing final energy per kWh | `terminalprice` | 0.5 |  |  |
+| Cycling cost per kWh | `cycling` | 0.02 |  |  |
+| Peak power cost per kW | `peak` | 0 |  | Penalises the highest slow-storage power in the plan. |
+| Cost of shed demand per kWh | `shedprice` | 10 |  |  |
+| Solver time limit | `timelimit` | 1 | s |  |
+
+## Power devices
+
+### Dispatchable Generator
+
+`microgrid.genset` · A generator set or fuel cell that delivers the commanded power up to its rating. It cannot absorb power. Start-up, minimum load and wear are not modelled.
+
+Inputs: `bus`, `u` [W]  
+Outputs: `p` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Rated power | `importmax` | 3000 | W | Largest power it can deliver to the bus. |
+| Availability | `available` | data |  | 1 available, 0 out of service. |
+| Response time | `tau` | 0.5 | s |  |
+| Fuel cost per kWh delivered | `price` | data |  |  |
+| Efficiency | `eta` | 0.35 |  | Electrical energy delivered per unit of fuel energy. Used to report the fuel. |
+
+### Grid Connection
+
+`microgrid.grid` · Imports or exports the commanded power within its limits, with a first-order response. Set the availability profile to 0 to island the microgrid.
+
+Inputs: `bus`, `u` [W]  
+Outputs: `p` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Import limit | `importmax` | 5000 | W |  |
+| Export limit | `exportmax` | 5000 | W |  |
+| Availability | `available` | data |  | 1 connected, 0 islanded. |
+| Response time | `tau` | 0.02 | s |  |
+| Import price per kWh | `price` | data |  |  |
+| Export price per kWh | `feedin` | data |  |  |
+
+### Load
+
+`microgrid.load` · Consumes a power profile, a signal, or the power of a resistance. Below the current-limit voltage a power load draws constant current instead, and the difference is reported as unserved.
+
+Inputs: `bus`  
+Outputs: `p` [W], `demand` [W], `unserved` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Behaviour | `behaviour` | power |  | one of: power, resistance. |
+| Power from | `source` | profile |  | one of: profile, signal. |
+| Power | `profile` | data | W | Interval data are held between timestamps. |
+| Scale | `scale` | 1 |  | Multiplies the power. Two copies at 0.5 equal one at 1. |
+| Resistance | `R` | 160 | Ω |  |
+| Sheddable fraction | `sheddable` | 1 |  | The share of demand a supervisor may refuse to serve. |
+| Shedding order | `priority` | 1 |  | Loads with a higher number are shed first. |
+| Current-limit voltage | `Vlow` | 300 | V |  |
+
+### PV Array
+
+`microgrid.pv_array` · A photovoltaic array at its maximum power point, computed from sunlight and air temperature with a single-diode model fitted to the module's data sheet. The defaults describe a 200 W module of 54 cells.
+
+Inputs: `bus`  
+Outputs: `p` [W], `available` [W], `curtailed` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Irradiance | `irradiance` | data | W/m² | On the plane of the modules. |
+| Air temperature | `ambient` | data | °C |  |
+| Modules in series | `series` | 10 |  |  |
+| Parallel strings | `strings` | 1 |  |  |
+| Tracking and converter efficiency | `efficiency` | 0.96 |  |  |
+| Open-circuit voltage | `Voc` | 32.9 | V |  |
+| Short-circuit current | `Isc` | 8.21 | A |  |
+| Voltage at maximum power | `Vmp` | 26.3 | V |  |
+| Current at maximum power | `Imp` | 7.61 | A |  |
+| Temperature coefficient of Isc | `alpha` | 0.000387 | 1/K |  |
+| Temperature coefficient of Voc | `beta` | -0.00374 | 1/K |  |
+| Nominal operating cell temperature | `NOCT` | 47 | °C |  |
+| Scale | `scale` | 1 |  | Multiplies the power. Two copies at 0.5 equal one at 1. |
+| Can be curtailed | `curtailable` | true |  |  |
+| Current-limit voltage | `Vlow` | 300 | V |  |
+
+### PV Generator
+
+`microgrid.pv` · Injects an available-power profile. A supervisor may curtail it when the surplus has nowhere to go.
+
+Inputs: `bus`  
+Outputs: `p` [W], `available` [W], `curtailed` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Power from | `source` | profile |  | one of: profile, signal. |
+| Power | `profile` | data | W |  |
+| Scale | `scale` | 1 |  | Multiplies the power. Two copies at 0.5 equal one at 1. |
+| Can be curtailed | `curtailable` | true |  |  |
+| Current-limit voltage | `Vlow` | 300 | V |  |
+
+### Reversible Drive
+
+`microgrid.drive` · A permanent-magnet machine and averaged four-quadrant converter on the bus. The current loop follows its reference until the armature voltage reaches the bus voltage. Positive external torque accelerates the shaft; the shaft boundary is either that torque or a prescribed speed.
+
+Inputs: `bus`, `iref` [A], `shaft` [N·m]  
+Outputs: `w` [rad/s], `i` [A], `p` [W], `va` [V], `torque` [N·m], `loss` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Shaft input | `boundary` | torque |  | one of: torque, speed. |
+| Armature resistance | `R` | 0.5 | Ω |  |
+| Armature inductance | `L` | 0.01 | H |  |
+| Inertia | `J` | 0.5 | kg·m² |  |
+| Viscous friction | `b` | 0.01 | N·m·s/rad |  |
+| Machine constant | `k` | 1.5 | V·s/rad |  |
+| Converter efficiency, motoring | `etam` | 0.95 |  |  |
+| Converter efficiency, generating | `etag` | 0.95 |  |  |
+| Current loop time constant | `tau` | 0.005 | s |  |
+| Current limit | `Imax` | 50 | A |  |
+| Initial speed | `w0` | 0 | rad/s |  |
+| Initial current | `i0` | 0 | A |  |
+
+### Signed Generator
+
+`microgrid.generator` · A generator whose profile may turn negative, for example a wind system that motors during part of its cycle. Generation may be curtailed; motoring power is drawn from the bus.
+
+Inputs: `bus`  
+Outputs: `p` [W], `available` [W], `curtailed` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Power from | `source` | profile |  | one of: profile, signal. |
+| Power | `profile` | data | W |  |
+| Scale | `scale` | 1 |  | Multiplies the power. Two copies at 0.5 equal one at 1. |
+| Can be curtailed | `curtailable` | true |  |  |
+| Current-limit voltage | `Vlow` | 300 | V |  |
+
+## Storage
+
+### Battery
+
+`microgrid.battery` · A battery with open-circuit voltage and series resistance behind an averaged bidirectional converter. Commands beyond a rating or an energy limit are refused, never silently served.
+
+Inputs: `bus`, `u` [W]  
+Outputs: `p` [W], `soc` [1], `i` [A], `v` [V], `loss` [W], `refused` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Capacity | `energy` | 5 | kWh | Energy between empty and full at open circuit. |
+| Initial state of charge | `soc0` | 0.6 |  |  |
+| Lowest state of charge | `socmin` | 0.1 |  |  |
+| Highest state of charge | `socmax` | 0.95 |  |  |
+| Open-circuit voltage | `ocv` | [180, 195, 200, 205, 220] | V | At equally spaced states of charge from empty to full. |
+| Series resistance | `R` | 0.1 | Ω |  |
+| Add a polarisation (RC) pair | `rc` | false |  |  |
+| Polarisation resistance | `R1` | 0.05 | Ω |  |
+| Polarisation capacitance | `C1` | 600 | F |  |
+| Taper near limits | `taper` | 0.01 |  | Fraction of the operating range over which permitted power falls to zero, so that a limit is approached and never crossed. |
+| Power rating | `Pmax` | 5000 | W | On the bus side, both directions. |
+| Device current limit | `Imax` | 25 | A |  |
+| Bus current limit | `Ibus` | 25 | A |  |
+| Efficiency, discharging | `etad` | 0.96 |  |  |
+| Efficiency, charging | `etac` | 0.96 |  |  |
+| Current response time | `tau` | 0.005 | s |  |
+
+### Battery Cell
+
+`microgrid.battery_cell` · Open-circuit voltage and series resistance, driven by a current. Positive current discharges.
+
+Inputs: `i` [A]  
+Outputs: `v` [V], `status`, `soc` [1]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Capacity | `energy` | 5 | kWh | Energy between empty and full at open circuit. |
+| Initial state of charge | `soc0` | 0.6 |  |  |
+| Lowest state of charge | `socmin` | 0.1 |  |  |
+| Highest state of charge | `socmax` | 0.95 |  |  |
+| Open-circuit voltage | `ocv` | [180, 195, 200, 205, 220] | V | At equally spaced states of charge from empty to full. |
+| Series resistance | `R` | 0.1 | Ω |  |
+| Add a polarisation (RC) pair | `rc` | false |  |  |
+| Polarisation resistance | `R1` | 0.05 | Ω |  |
+| Polarisation capacitance | `C1` | 600 | F |  |
+| Taper near limits | `taper` | 0.01 |  | Fraction of the operating range over which permitted power falls to zero, so that a limit is approached and never crossed. |
+
+### Bidirectional Converter
+
+`microgrid.converter` · An averaged converter between the bus and a storage cell. Wire the cell's outputs to the inputs and the current output to the cell. A Battery or Supercapacitor block is exactly this pair in one block.
+
+Inputs: `bus`, `v` [V], `status`, `u` [W]  
+Outputs: `i` [A], `p` [W], `loss` [W], `refused` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Power rating | `Pmax` | 5000 | W | On the bus side, both directions. |
+| Device current limit | `Imax` | 25 | A |  |
+| Bus current limit | `Ibus` | 25 | A |  |
+| Efficiency, discharging | `etad` | 0.96 |  |  |
+| Efficiency, charging | `etac` | 0.96 |  |  |
+| Current response time | `tau` | 0.005 | s |  |
+| Acts as | `speed` | slow |  | one of: slow, fast. How a supervisor treats this branch unless told otherwise. |
+
+### Energy Store
+
+`microgrid.store` · A store described only by its energy, power rating and one efficiency per direction. It has the same meaning in both fidelity levels.
+
+Inputs: `bus`, `u` [W]  
+Outputs: `p` [W], `soc` [1], `loss` [W], `refused` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Capacity | `energy` | 10 | kWh |  |
+| Initial level | `soc0` | 0.5 |  |  |
+| Lowest level | `socmin` | 0 |  |  |
+| Highest level | `socmax` | 1 |  |  |
+| Power rating | `Pmax` | 5000 | W |  |
+| Efficiency, discharging | `etad` | 0.95 |  |  |
+| Efficiency, charging | `etac` | 0.95 |  |  |
+| Response time | `tau` | 0.01 | s |  |
+| Taper near limits | `taper` | 0.01 |  | Fraction of the operating range over which permitted power falls to zero, so that a limit is approached and never crossed. |
+
+### Supercapacitor
+
+`microgrid.supercapacitor` · A supercapacitor with series resistance and optional leakage behind an averaged bidirectional converter. Stored energy follows from the internal voltage.
+
+Inputs: `bus`, `u` [W]  
+Outputs: `p` [W], `vint` [V], `i` [A], `v` [V], `loss` [W], `refused` [W]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Capacitance | `C` | 50 | F |  |
+| Initial voltage | `V0` | 100 | V |  |
+| Lowest voltage | `Vmin` | 60 | V |  |
+| Highest voltage | `Vmax` | 120 | V |  |
+| Series resistance | `R` | 0.02 | Ω |  |
+| Leakage conductance | `leak` | 0 | S |  |
+| Taper near limits | `taper` | 0.01 |  | Fraction of the operating range over which permitted power falls to zero, so that a limit is approached and never crossed. |
+| Power rating | `Pmax` | 6000 | W | On the bus side, both directions. |
+| Device current limit | `Imax` | 100 | A |  |
+| Bus current limit | `Ibus` | 25 | A |  |
+| Efficiency, discharging | `etad` | 0.96 |  |  |
+| Efficiency, charging | `etac` | 0.96 |  |  |
+| Current response time | `tau` | 0.002 | s |  |
+
+### Supercapacitor Cell
+
+`microgrid.supercapacitor_cell` · Capacitance, series resistance and optional leakage, driven by a current. Positive current discharges.
+
+Inputs: `i` [A]  
+Outputs: `v` [V], `status`, `vint` [V]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Capacitance | `C` | 50 | F |  |
+| Initial voltage | `V0` | 100 | V |  |
+| Lowest voltage | `Vmin` | 60 | V |  |
+| Highest voltage | `Vmax` | 120 | V |  |
+| Series resistance | `R` | 0.02 | Ω |  |
+| Leakage conductance | `leak` | 0 | S |  |
+| Taper near limits | `taper` | 0.01 |  | Fraction of the operating range over which permitted power falls to zero, so that a limit is approached and never crossed. |

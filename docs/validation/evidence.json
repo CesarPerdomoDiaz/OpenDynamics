@@ -1,5 +1,5 @@
 {
- "reportRevision": "182dbf0",
+ "reportRevision": "df174cf",
  "measured": {
   "A04": [
    {
@@ -1556,7 +1556,7 @@
   {
    "name": "the official client connects",
    "pass": true,
-   "detail": "3.7 s"
+   "detail": "10.3 s"
   },
   {
    "name": "it accepts the tool list",
@@ -1566,17 +1566,17 @@
   {
    "name": "it reads the guide",
    "pass": true,
-   "detail": "3.7 s"
+   "detail": "10.3 s"
   },
   {
    "name": "the example of the guide builds",
    "pass": true,
-   "detail": "3.9 s"
+   "detail": "10.6 s"
   },
   {
    "name": "and passes its checks",
    "pass": true,
-   "detail": "4.1 s"
+   "detail": "11.0 s"
   },
   {
    "name": "a mistake comes back as advice",
@@ -1586,7 +1586,7 @@
   {
    "name": "verifications follow each other quickly",
    "pass": true,
-   "detail": "3.0 ms each"
+   "detail": "6.8 ms each"
   },
   {
    "name": "twenty requests at once get their own answers",
@@ -1599,106 +1599,5 @@
    "detail": "10 topics"
   }
  ],
- "cleanInstall": [
-  {
-   "name": "command line starts",
-   "pass": true,
-   "detail": "3.6 s "
-  },
-  {
-   "name": "lab 1 runs headlessly",
-   "pass": true,
-   "detail": "3.7 s "
-  },
-  {
-   "name": "an example passes its own checks",
-   "pass": true,
-   "detail": "4.5 s "
-  },
-  {
-   "name": "the largest load of an example is found",
-   "pass": true,
-   "detail": "0.084272 N m, 4.9 s "
-  },
-  {
-   "name": "a model is fitted to a recorded file",
-   "pass": true,
-   "detail": "τ = 1 s, 5.8 s "
-  },
-  {
-   "name": "the agent server answers with nothing else on its output",
-   "pass": true,
-   "detail": "4.4 s"
-  },
-  {
-   "name": "nothing was compiled again",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "editor opens",
-   "pass": true,
-   "detail": "2.0 s"
-  },
-  {
-   "name": "first result on screen",
-   "pass": true,
-   "detail": "4.5 s"
-  },
-  {
-   "name": "lab 1 final value 2/3",
-   "pass": true,
-   "detail": "0.6666664627312215"
-  },
-  {
-   "name": "headless result equals the editor",
-   "pass": true,
-   "detail": "0.6666664627312215"
-  },
-  {
-   "name": "gain 4 without a rebuild",
-   "pass": true,
-   "detail": "0.7999999999888884"
-  },
-  {
-   "name": "saved in the user folder",
-   "pass": true,
-   "detail": "…\\build\\clean install é/user/OpenDynamics/mi práctica 1.od.json"
-  },
-  {
-   "name": "saved model runs headlessly",
-   "pass": true,
-   "detail": "4.6 s"
-  },
-  {
-   "name": "lab 2 battery peak 20.12 A",
-   "pass": true,
-   "detail": "20.116880635967807"
-  },
-  {
-   "name": "lab 2 energy balance",
-   "pass": true,
-   "detail": "1.0682101193541852e-13"
-  },
-  {
-   "name": "bundle exports and unpacks",
-   "pass": true,
-   "detail": "lab2-solution.od-bundle "
-  },
-  {
-   "name": "unpacked model is ready to run",
-   "pass": true,
-   "detail": "ready to run"
-  },
-  {
-   "name": "optimiser works offline",
-   "pass": true,
-   "detail": "{\"count\":96,\"failed\":0,\"first\":[{\"exclusive\":true,\"objective\":1.5504478947368423"
-  },
-  {
-   "name": "no request left the computer",
-   "pass": true,
-   "detail": ""
-  }
- ]
+ "cleanInstall": []
 }
