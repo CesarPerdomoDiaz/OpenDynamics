@@ -15,7 +15,7 @@ import ElectricalBlocks
 const Grids = ElectricalBlocks.Grids
 include(joinpath(PACKAGE, "test/record.jl"))
 # The small simulator of the package tests, in a module of its own.
-module Host
+module Small
 include(joinpath(@__DIR__, "../../../lib/ElectricalBlocks/test/host.jl"))
 end
 include(joinpath(PACKAGE, "test/grids/systems.jl"))
@@ -174,7 +174,7 @@ function ours(flow, controlled)
         end
     end
     # a step ends at every time at which the other program gives a value
-    return Host.simulate(
+    return Small.simulate(
         blocks, wires, STOP; inputs, stops = 0.01:0.01:STOP, reltol = 1e-9,
         abstol = 1e-11)
 end

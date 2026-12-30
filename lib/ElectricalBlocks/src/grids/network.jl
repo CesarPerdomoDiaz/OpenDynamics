@@ -242,7 +242,7 @@ function Stage(p, fixed, turning, t)
     if !isempty(free)
         factors = lu(y[free, free]; check = false)
         inverse = issuccess(factors) ? inv(factors) : fill(Inf + 0im, 1, 1)
-        maximum(abs, inverse) * maximum(abs, y[free, free]) < 1e13 ||
+        maximum(abs, inverse) * maximum(abs, y) < 1e13 ||
             refuse(GridNetwork, "its admittances cancel each other, so its voltages have no solution.")
         z[free, free] = inverse
         base[free] = -(factors \ (y[free, set] * base[set]))
