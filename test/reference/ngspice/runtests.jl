@@ -42,6 +42,20 @@ function netlist(ps, s::Waves, edges, tend)
             push!(lines, "Vg$k g$k 0 PWL($(join(points, " ")) $(number(2tend)) $v)",
                 "S$k $ends g$k 0 M$k",
                 ".model M$k SW(RON=$(number(p.val)) ROFF=$(number(OFF)) VT=0.5 VH=0)")
+        elseif p.kind === :VV
+            push!(lines, "E$k $ends $(p.c) $(p.d) $(number(p.val))")
+        elseif p.kind === :VI
+            push!(lines, "G$k $ends $(p.c) $(p.d) $(number(p.val))")
+        elseif p.kind in (:IV, :II)              # the current that controls flows through a source of 0 V
+            push!(lines, "Vc$k $(p.c) $(p.d) 0",
+                "$(p.kind === :IV ? "H" : "F")$k $ends Vc$k $(number(p.val))")
+        elseif p.kind === :T
+            push!(lines, "Et$k $(p.a) m$k $(p.c) $(p.d) $(number(p.val))",
+                "Vt$k m$k $(p.b) 0",
+                "Ft$k $(p.c) $(p.d) Vt$k $(number(-p.val))")
+        elseif p.kind === :G
+            push!(lines, "Ga$k $ends $(p.c) $(p.d) $(number(-1 / p.val))",
+                "Gb$k $(p.c) $(p.d) $ends $(number(1 / p.val))")
         end
     end
     return replace(join(lines, "\n"), "V(0)" => "0"), probes
@@ -149,6 +163,78 @@ end
     println("      $ran circuits, $changes changes of position")
     record("N03", "random circuits, largest difference", worst, 1e-5)
     @test ran == 40
+end
+
+@testset "controlled sources, transformers and gyrators" begin
+    # An amplifier with a strong feedback, a filter and a diode at its output
+    ps = [
+        source("V1", 1, 0; input = 1), resistor("R1", 1, 2, 1e3), resistor("R2", 2, 3, 1e4),
+        capacitor("C2", 2, 3, 1e-9), voltage_to_voltage("A", 3, 0, 0, 2, 1e4),
+        diode("D1", 3, 4; r = 1.0, vf = 0.7), capacitor("C1", 4, 0, 1e-7),
+        resistor("R3", 4, 0, 5e3)]
+    e, n = difference(
+        ps, Waves([0.0], [1.0], [2pi * 3e3], [0.0]), Vector{Float64}[], 1e-3; step = "0.05u")
+    record("N06", "rectifier behind an amplifier, $n changes", e, 1e-5)
+    worst, ran, kinds, changes = 0.0, 0, Dict{Symbol, Int}(), 0
+    for seed in 1:25
+        rng = Xoshiro(seed)
+        nn, tend = rand(rng, 4:6), 2e-3
+        between(lo, hi) = 10.0^(lo + (hi - lo) * rand(rng))
+        ps = [
+            source("V1", nn + 1, 0; input = 1), resistor("Rs", nn + 1, 1, between(-0.5, 1))]
+        for n in 1:nn
+            push!(ps, resistor("R$n", n, 0, between(1, 3)))
+        end
+        pair() = (a = rand(rng, 0:nn); (a, rand(rng, setdiff(0:nn, a))))
+        for k in 1:rand(rng, 6:9)
+            q, name, ends = rand(rng), "P$k", pair()
+            if q < 0.2
+                push!(ps, inductor(name, ends..., between(-3.5, -2)))
+            elseif q < 0.4
+                push!(ps, capacitor(name, ends..., between(-6, -4.5)))
+            elseif q < 0.55 || count(Circuits.twosided, ps) == 3      # with more, ngspice may not come to an end
+                push!(ps, diode(name, ends...; r = between(-2, 0), vf = 0.7))
+            else
+                make, g = rand(rng,
+                    ((voltage_to_voltage, 1.0), (voltage_to_current, 0.01),
+                        (current_to_voltage, 10.0), (current_to_current, 0.5),
+                        (transformer, 1.0), (gyrator, 30.0)))
+                push!(ps, make(name, ends..., pair()..., g * between(-1, 0.5)))
+            end
+        end
+        c = try
+            Network(ps)
+        catch err
+            err isa Refusal ? continue : rethrow()
+        end
+        # Some of these oscillate and grow without end. Those that stay small are compared.
+        s = Waves([0.0], [10 + 90rand(rng)], [2pi * rand(rng, (400.0, 1000.0))], [0.0])
+        y = try
+            travel(c, s, t -> Bool[], Float64[], tend)
+        catch err
+            println("      $seed: ", first(sprint(showerror, err), 200))
+            continue
+        end
+        maximum(abs, y.x; init = 0.0) < 1e4 || continue
+        e, n = try
+            difference(ps, s, Vector{Float64}[], tend; step = "0.05u")
+        catch err
+            # Loops of capacitors with sources or transformers stop ngspice, not the core.
+            message = replace(first(sprint(showerror, err), 160), '\n' => ' ')
+            println("      $seed: no comparison, $message")
+            continue
+        end
+        e > 1e-5 && println("      $seed: $e after $n changes")
+        ran += 1
+        changes += n
+        foreach(p -> kinds[p.kind] = get(kinds, p.kind, 0) + 1, ps)
+        worst = max(worst, e)
+    end
+    println("      $ran circuits, $changes changes of position, ",
+        join(
+            ["$(get(kinds, k, 0)) $k" for k in (:VV, :VI, :IV, :II, :T, :G)], ", "))
+    record("N07", "random circuits with them, largest difference", worst, 1e-5)
+    @test ran >= 20
 end
 
 # ---------------------------------------------------------------- diodes with the exponential law

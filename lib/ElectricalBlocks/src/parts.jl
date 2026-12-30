@@ -133,6 +133,106 @@ terminals(::IdealTransformer) = ["p1", "n1", "p2", "n2"]
 parts(b::IdealTransformer) = [Circuits.transformer("", 1, 2, 3, 4, b.ratio)]
 measures(::IdealTransformer) = ["voltage1" => (1, :v), "current1" => (1, :i)]
 
+struct Gyrator <: CircuitPart
+    resistance::Float64
+    Gyrator(::Checked, v...) = new(v...)
+end
+function about(::Type{Gyrator})
+    About("Gyrator", "Passive parts",
+        "The voltage of each side is proportional to the current of the other. It loses nothing. " *
+        "A capacitor behind it acts as an inductor.",
+        "B. D. H. Tellegen, The gyrator, a new electric network element, Philips Research Reports 3 (1948): v1 = r·i2 and v2 = −r·i1",
+        "gyrator")
+end
+function settings(::Type{Gyrator})
+    [Setting("resistance", :number, 1.0; unit = "Ω",
+        help = "Voltage from p1 to n1 per current from p2 to n2", POSITIVE...)]
+end
+terminals(::Gyrator) = ["p1", "n1", "p2", "n2"]
+parts(b::Gyrator) = [Circuits.gyrator("", 1, 2, 3, 4, b.resistance)]
+measures(::Gyrator) = ["voltage1" => (1, :v), "current1" => (1, :i)]
+
+# Sources that follow a voltage or a current in the circuit. They act inside the equations of the
+# network, so they may stand in a loop, such as an amplifier with feedback.
+const CONTROLLED = ["p", "n", "control_p", "control_n"]
+const LINEAR_SOURCES = "L. W. Nagel, SPICE2: A Computer Program to Simulate Semiconductor Circuits, 1975: linear dependent sources"
+struct VoltageControlledVoltageSource <: CircuitPart
+    gain::Float64
+    VoltageControlledVoltageSource(::Checked, v...) = new(v...)
+end
+function about(::Type{VoltageControlledVoltageSource})
+    About("Voltage-controlled voltage source", "Controlled sources",
+        "The voltage from p to n follows the voltage between the control terminals, which carry no current.", LINEAR_SOURCES, "voltage_controlled_voltage")
+end
+function settings(::Type{VoltageControlledVoltageSource})
+    [Setting("gain", :number, 1.0;
+        help = "Voltage from p to n per voltage from control_p to control_n")]
+end
+terminals(::VoltageControlledVoltageSource) = CONTROLLED
+function parts(b::VoltageControlledVoltageSource)
+    [Circuits.voltage_to_voltage("", 1, 2, 3, 4, b.gain)]
+end
+
+struct VoltageControlledCurrentSource <: CircuitPart
+    gain::Float64
+    VoltageControlledCurrentSource(::Checked, v...) = new(v...)
+end
+function about(::Type{VoltageControlledCurrentSource})
+    About("Voltage-controlled current source", "Controlled sources",
+        "The current from p through the source to n follows the voltage between the control terminals, which carry no current.", LINEAR_SOURCES, "voltage_controlled_current")
+end
+function settings(::Type{VoltageControlledCurrentSource})
+    [Setting("gain", :number, 1.0; unit = "S",
+        help = "Current from p to n per voltage from control_p to control_n")]
+end
+terminals(::VoltageControlledCurrentSource) = CONTROLLED
+function parts(b::VoltageControlledCurrentSource)
+    [Circuits.voltage_to_current("", 1, 2, 3, 4, b.gain)]
+end
+
+struct CurrentControlledVoltageSource <: CircuitPart
+    gain::Float64
+    CurrentControlledVoltageSource(::Checked, v...) = new(v...)
+end
+function about(::Type{CurrentControlledVoltageSource})
+    About("Current-controlled voltage source", "Controlled sources",
+        "The voltage from p to n follows the current through the control terminals, which are joined like by a wire.", LINEAR_SOURCES, "current_controlled_voltage")
+end
+function settings(::Type{CurrentControlledVoltageSource})
+    [Setting("gain", :number, 1.0; unit = "Ω",
+        help = "Voltage from p to n per current from control_p to control_n")]
+end
+terminals(::CurrentControlledVoltageSource) = CONTROLLED
+function parts(b::CurrentControlledVoltageSource)
+    [Circuits.current_to_voltage("", 1, 2, 3, 4, b.gain)]
+end
+
+struct CurrentControlledCurrentSource <: CircuitPart
+    gain::Float64
+    CurrentControlledCurrentSource(::Checked, v...) = new(v...)
+end
+function about(::Type{CurrentControlledCurrentSource})
+    About("Current-controlled current source", "Controlled sources",
+        "The current from p through the source to n follows the current through the control terminals, which are joined like by a wire.", LINEAR_SOURCES, "current_controlled_current")
+end
+function settings(::Type{CurrentControlledCurrentSource})
+    [Setting("gain", :number, 1.0;
+        help = "Current from p to n per current from control_p to control_n")]
+end
+terminals(::CurrentControlledCurrentSource) = CONTROLLED
+function parts(b::CurrentControlledCurrentSource)
+    [Circuits.current_to_current("", 1, 2, 3, 4, b.gain)]
+end
+
+const ControlledSource = Union{
+    VoltageControlledVoltageSource, VoltageControlledCurrentSource,
+    CurrentControlledVoltageSource, CurrentControlledCurrentSource}
+function make(T::Type{<:ControlledSource}, gain)
+    gain == 0 && refuse(T, "a gain of 0 leaves nothing to control.",
+        "Leave the source out: a wire stands for no voltage, an open end for no current.")
+    return T(Checked(), gain)
+end
+
 const STEADY = Setting("steady", :flag, false;
     help = "The input changes only in steps. Only then may the source be joined directly to a " *
            "capacitor (voltage) or an inductor (current)")

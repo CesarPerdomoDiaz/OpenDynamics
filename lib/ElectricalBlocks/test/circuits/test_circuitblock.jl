@@ -181,8 +181,7 @@ function asblock(seed; thyristors, perperiod)
     end
     s = outcome(() -> Stiff.simulate(b, input, instants(q), 0.02))
     (a isa Symbol || s isa Symbol) && return a === s ? -1.0 : Inf
-    full = [k === :C ? a.z[end - 1] : a.z[end]
-            for k in (q.circuit.parts[k].kind for k in q.circuit.stores)]
+    full = [scaleof(q.circuit, a.z, j) for j in eachindex(a.x)]
     return maximum(abs(a.x[j] - s.x[j]) / full[j] for j in eachindex(full); init = 0.0)
 end
 

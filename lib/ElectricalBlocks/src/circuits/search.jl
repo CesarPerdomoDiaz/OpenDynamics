@@ -4,7 +4,7 @@ const JUMP = 1e-6        # a stored value may move this much, of the same sizes,
 
 quantity(c, j) = c.parts[c.stores[j]].kind === :C ? 1 : 2
 function small(c, d, limit, sizes)
-    all(j -> abs(d[j]) <= limit * sizes[quantity(c, j)], eachindex(d))
+    all(j -> abs(d[j]) <= limit * ofstate(c, sizes, j)[quantity(c, j)], eachindex(d))
 end
 
 # row i of Z times [x; u; 1], and the size of its terms
@@ -41,15 +41,16 @@ function search(c, x, u, rate, closed, may, i, sizes)
         q, wrong = outlook(c, closed, i), Int[]
         for j in eachindex(c.valves)
             may[j] || continue
-            s = closed[j] ? 2 : 1
+            s, own = closed[j] ? 2 : 1, ofvalve(c, sizes, j)
             v = rowvalue(q.infinite, j, x, u)
             # An infinite value stands for a jump. One too small to matter is left to the
             # constraints, or the diode would bring back the same event for ever.
-            bad = if abs(v) > 2WRONG * sizes[3 - s]
+            bad = if abs(v) > 2WRONG * own[3 - s]
                 v < 0
             else
                 rowvalue(q.soon, j, x, u) <
-                -WRONG / 100 * sizes[s] - 1e-15 * rowsize(q.noise, s, x, u)
+                -WRONG / 100 * own[s] -
+                1e-15 * rowsize(q.noise, 2c.valvepiece[j] - 2 + s, x, u)
             end
             bad && push!(wrong, j)
         end
@@ -103,7 +104,8 @@ end
 "The same as [`commutate!`](@ref), but returns new states, new memory and whether the position changed."
 function commutate(c::Network, x0, z, u, gates; rate = nothing)
     x = Float64[q for q in x0]
-    old, sizes, fresh = position(c, z), largest(c, x, z, u), iszero(z[end])
+    old, sizes, fresh = position(c, z), largest(c, x, z, u),
+    all(iszero, view(z, (words(length(c.valves)) + 1):length(z)))
     guess, raised = copy(old.closed), false
     y = old.P * x + old.Q * [u; 1]       # what the solver drifted off the constraints ...
     drifted = !fresh && small(c, y - x, JUMP, sizes)         # ... unless an input jumped
@@ -115,13 +117,14 @@ function commutate(c::Network, x0, z, u, gates; rate = nothing)
             guess[j] = ison(gates[p.k])
         elseif !fresh
             on = ready(c, j, gates)
-            v, s = margin(c, old, j, x, u, on, sizes)
-            v < -WRONG / 2 * sizes[s] || continue
+            own = ofvalve(c, sizes, j)
+            v, s = margin(c, old, j, x, u, on, own)
+            v < -WRONG / 2 * own[s] || continue
             raised = true
             guess[j] = !guess[j]         # the search begins with the diode that raised the event
             latched(c, old, j, on) ||
                 touch!(
-                    c, old, j, exact, margin(c, old, j, exact, u, on, sizes)[1], sizes)
+                    c, old, j, exact, margin(c, old, j, exact, u, on, own)[1], sizes)
         end
     end
     if drifted && !raised && guess == old.closed
@@ -158,12 +161,18 @@ end
 function wrongly(c, q, x, u, gates, sizes)
     return Iterators.map(eachindex(c.valves)) do j
         c.parts[c.valves[j]].kind === :S && return false
-        v, s = margin(c, q, j, x, u, ready(c, j, gates), sizes)
-        return v < -WRONG / 2 * sizes[s]
+        own = ofvalve(c, sizes, j)
+        v, s = margin(c, q, j, x, u, ready(c, j, gates), own)
+        return v < -WRONG / 2 * own[s]
     end
 end
 function keep(c, q, y, u, sizes, changed)
-    z = [packed(q.closed); sizes[1]; sizes[2]]
+    z = initialmemory(c)
+    closed = packed(q.closed)
+    z[eachindex(closed)] = closed
+    for (p, own) in zip(c.pieces, sizes)
+        p.slot > 0 && (z[p.slot:(p.slot + 1)] .= own)
+    end
     return y, observe!(z, c, y, u), changed
 end
 
@@ -174,8 +183,9 @@ function wrongnow!(c, q, y, u, on, sizes)
     for pass in 1:20                     # moving one to zero may move another a little
         for (j, k) in enumerate(c.valves)
             c.parts[k].kind === :S && continue
-            v, s = margin(c, q, j, y, u, on[j], sizes)
-            wrong[j] = v < -WRONG / 2 * sizes[s]
+            own = ofvalve(c, sizes, j)
+            v, s = margin(c, q, j, y, u, on[j], own)
+            wrong[j] = v < -WRONG / 2 * own[s]
             wrong[j] && !latched(c, q, j, on[j]) && touch!(c, q, j, y, v, sizes)
         end
         any(wrong) || break
@@ -256,9 +266,9 @@ function moving(c, q; always = false)
 end
 function conflict(c, q; always = false)
     ks = q.conflict
-    loop = [k for k in ks if c.parts[k].kind !== :I]
-    sources = [k for k in loop if c.parts[k].kind === :V]
-    if any(k -> c.parts[k].kind === :V || oneway(c.parts[k]), loop)
+    loop = [k for k in ks if !(c.parts[k].kind in (:I, :VI, :II))]
+    sources = [k for k in loop if c.parts[k].kind in (:V, :VV, :IV)]
+    if !isempty(sources) || any(k -> oneway(c.parts[k]), loop)
         length(loop) == 1 && return Refusal(:conflict,
             "Both ends of $(listed(c.parts, loop)) are joined, so its voltage would drive a current without limit.",
             "Remove the wire between them, or put a resistor in series.", ks)
@@ -278,7 +288,9 @@ function conflict(c, q; always = false)
         "Give it one, for example a resistor in parallel.", ks)
 end
 function jump(c, old, q, x, y, sizes, fresh)
-    js = [j for j in eachindex(x) if abs(y[j] - x[j]) > JUMP * sizes[quantity(c, j)]]
+    js = [j
+          for j in eachindex(x)
+          if abs(y[j] - x[j]) > JUMP * ofstate(c, sizes, j)[quantity(c, j)]]
     ks = c.stores[js]
     valves = [k for (i, k) in enumerate(c.valves) if !fresh && q.closed[i] != old.closed[i]]
     volts = c.parts[ks[1]].kind === :C

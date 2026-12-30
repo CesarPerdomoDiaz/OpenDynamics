@@ -1,7 +1,7 @@
 # The functions a simulator calls. They change nothing but the vectors named first.
 #
 # The memory z of a circuit: the position of the valves, then the largest voltage and the largest
-# current so far. One number holds the position of 16 valves: the first counts 1 if it conducts, the
+# current of each piece so far. One number holds the position of 16 valves: the first counts 1 if it conducts, the
 # second 2, the third 4. A simulator that keeps numbers only in states can hold z as states that do not
 # change between events.
 
@@ -9,7 +9,7 @@ nstates(c::Network) = length(c.stores)
 ninputs(c::Network) = c.inputs
 ngates(c::Network) = c.gates
 nvalves(c::Network) = length(c.valves)
-nmemory(c::Network) = words(length(c.valves)) + 2
+nmemory(c::Network) = words(length(c.valves)) + 2count(p -> p.slot > 0, c.pieces)
 initialstates(c::Network) = Float64[c.parts[k].x0 for k in c.stores]
 """
     initialmemory(circuit; conducting)
@@ -22,7 +22,10 @@ function initialmemory(c::Network; conducting = String[])
         any(k -> c.parts[k].name == name, c.valves) ||
             throw(Refusal(:value, "There is no valve called $name.", "", Int[]))
     end
-    return [packed([c.parts[k].name in conducting for k in c.valves]); 0.0; 0.0]
+    z = zeros(nmemory(c))
+    closed = packed([c.parts[k].name in conducting for k in c.valves])
+    z[eachindex(closed)] = closed
+    return z
 end
 "Does valve `j` conduct in the memory `z`?"
 isclosed(::Network, j::Int, z) = bit(z, j)
@@ -85,39 +88,83 @@ function branches!(y, c::Network, x, z, u)
 end
 
 # A diode counts as wrong when its current or voltage is beyond WRONG times the largest current
-# or voltage of the run so far, never of one instant: at a start or a zero crossing everything
+# or voltage of its piece so far, never of one instant: at a start or a zero crossing everything
 # may be zero. The search looks 100 times closer, so what is found wrong is always put right.
 const WRONG = 1e-9
 
-"Largest voltage and current: those in the memory, and what is known at this instant for free."
-function largest(c::Network, x, z, u)
-    n = words(length(c.valves))
-    volts, amps = max(z[n + 1], c.forward, floatmin()), max(z[n + 2], floatmin())
-    for (j, k) in enumerate(c.stores)
-        c.parts[k].kind === :C ? (volts = max(volts, abs(x[j]))) :
-        (amps = max(amps, abs(x[j])))
+"The scales of a piece from its own memory, states and sources."
+function known(p::Piece, x, z, u)
+    volts, amps = max(p.forward, floatmin()), floatmin()
+    @inbounds begin
+        if p.slot > 0
+            volts, amps = max(volts, z[p.slot]), max(amps, z[p.slot + 1])
+        end
+        for j in p.capacitors
+            volts = max(volts, abs(x[j]))
+        end
+        for j in p.coils
+            amps = max(amps, abs(x[j]))
+        end
+        for j in p.voltages
+            volts = max(volts, abs(u[j]))
+        end
+        for j in p.currents
+            amps = max(amps, abs(u[j]))
+        end
     end
-    for p in c.parts
-        p.kind === :V && (volts = max(volts, abs(u[p.k])))
-        p.kind === :I && (amps = max(amps, abs(u[p.k])))
-    end
-    return volts, max(amps, volts * c.conductance)
+    return volts, max(amps, volts * p.conductance)
 end
+
+# A voltage that comes in through a transformer is known no better than its rounding error. So the
+# scale behind it is at least this part of what the largest voltage on the other side would make.
+# The largest current there says nothing: it may flow somewhere else.
+const THROUGH = 1e-5
+
+"""
+The largest voltage and current of piece `p`: those in the memory `z`, and what is known at this
+instant for free. That includes what other pieces send in through transformers, for which `q` has
+the equations.
+"""
+function largest(c::Network, p::Piece, q::Position, x, z, u)
+    volts, amps = known(p, x, z, u)
+    for ((k, second), other) in p.links
+        part = c.parts[k]
+        v, i = rowtimes(q.C, q.D, 2k - 1, x, u), rowtimes(q.C, q.D, 2k, x, u)
+        second && ((v, i) = across(part, v, i))
+        volts, amps = max(volts, abs(v)), max(amps, abs(i))
+        part.kind in (:T, :G) || continue
+        V, g = THROUGH * known(c.pieces[other], x, z, u)[1], abs(part.val)
+        part.kind === :G ? (amps = max(amps, V / g)) :
+        (volts = max(volts, second ? V / g : V * g))
+    end
+    return volts, max(amps, volts * p.conductance)
+end
+"The same for all pieces."
+function largest(c::Network, x, z, u)
+    q = position(c, z)
+    return [Float64.(largest(c, p, q, x, z, u)) for p in c.pieces]
+end
+"The scale of valve `j` or of state `j`, from those of all pieces."
+ofvalve(c, sizes, j) = sizes[c.valvepiece[j]]
+ofstate(c, sizes, j) = sizes[c.statepiece[j]]
 
 """
     observe!(z, circuit, x, u)
 
-Keep the largest voltage and current so far, against which zero is judged. A simulator may call
-it after every step; [`commutate!`](@ref) does it at events.
+Keep the largest voltage and current of each piece so far, against which zero is judged. A
+simulator may call it after every step; [`commutate!`](@ref) does it at events.
 """
 function observe!(z, c::Network, x, u)
-    n, q = words(length(c.valves)), position(c, z)
-    volts, amps = largest(c, x, z, u)
-    for k in eachindex(c.parts)
-        v, i = branch(c, k, x, q, u)
-        volts, amps = max(volts, abs(v)), max(amps, abs(i))
+    q, sizes = position(c, z), largest(c, x, z, u)
+    for (p, (volts, amps)) in zip(c.pieces, sizes)
+        p.slot > 0 || continue
+        for (k, second) in p.sides
+            v, i = branch(c, k, x, q, u)
+            second && ((v, i) = across(c.parts[k], v, i))
+            volts, amps = max(volts, abs(v)), max(amps, abs(i))
+        end
+        z[p.slot], z[p.slot + 1] = volts, max(amps, volts * p.conductance)
     end
-    z[n + 1], z[n + 2] = volts, max(amps, volts * c.conductance)
     return z
 end
 
@@ -128,7 +175,7 @@ function ready(c, j, gates)
 end
 
 # The current of a conducting diode, or the voltage a blocking one still has to its forward
-# voltage, and which of the two sizes it is compared with. A thyristor without a gate pulse has
+# voltage, and which of the two `sizes` of its piece it is compared with. A thyristor without a gate pulse has
 # no forward voltage at which it would close. It opens when its current has ended, even if that
 # never turns negative but fades away: 2 WRONG are taken off, so it has to be above zero.
 function margin(c::Network, q::Position, j, x, u, on, sizes)
@@ -153,14 +200,18 @@ due when one falls below zero: at once for a switch whose gate has changed, and 
 thyristor when its current ends or its voltage reaches the forward voltage.
 """
 function margins!(g, c::Network, x, z, u, gates)
-    q, sizes = position(c, z), largest(c, x, z, u)
-    for (j, k) in enumerate(c.valves)
-        p = c.parts[k]
-        if p.kind === :S
-            g[j] = q.closed[j] == ison(gates[p.k]) ? 1 : -1
-        else
-            v, i = margin(c, q, j, x, u, ready(c, j, gates), sizes)
-            g[j] = isfinite(v) ? v + WRONG * sizes[i] : one(v)
+    q = position(c, z)
+    for piece in c.pieces
+        isempty(piece.valves) && continue
+        sizes = largest(c, piece, q, x, z, u)
+        for j in piece.valves
+            p = c.parts[c.valves[j]]
+            if p.kind === :S
+                g[j] = q.closed[j] == ison(gates[p.k]) ? 1 : -1
+            else
+                v, i = margin(c, q, j, x, u, ready(c, j, gates), sizes)
+                g[j] = isfinite(v) ? v + WRONG * sizes[i] : one(v)
+            end
         end
     end
     return g
@@ -173,7 +224,9 @@ Should valve `j` conduct now? If the answer differs from [`isclosed`](@ref), [`c
 is due. It may change other valves too.
 """
 function conducts(c::Network, j::Int, x, z, u, gates)
-    return conducts(c, position(c, z), largest(c, x, z, u), j, x, u, gates)
+    q = position(c, z)
+    return conducts(
+        c, q, largest(c, c.pieces[c.valvepiece[j]], q, x, z, u), j, x, u, gates)
 end
 function conducts(c::Network, q::Position, sizes, j::Int, x, u, gates)
     p = c.parts[c.valves[j]]
@@ -183,9 +236,13 @@ function conducts(c::Network, q::Position, sizes, j::Int, x, u, gates)
 end
 "The answers for all valves, in the first places of `on`."
 function conducts!(on, c::Network, x, z, u, gates)
-    q, sizes = position(c, z), largest(c, x, z, u)
-    for j in eachindex(c.valves)
-        on[j] = conducts(c, q, sizes, j, x, u, gates)
+    q = position(c, z)
+    for piece in c.pieces
+        isempty(piece.valves) && continue
+        sizes = largest(c, piece, q, x, z, u)
+        for j in piece.valves
+            on[j] = conducts(c, q, sizes, j, x, u, gates)
+        end
     end
     return on
 end

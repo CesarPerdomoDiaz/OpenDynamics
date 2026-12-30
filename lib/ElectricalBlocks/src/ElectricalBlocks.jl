@@ -28,7 +28,9 @@ include("circuitfile.jl")
 include("behaviours.jl")
 include("circuitblock.jl")
 export Circuit, place!, join!, ground!, savecircuit, loadcircuit
-publish!(Resistor, Capacitor, Inductor, CoupledInductors, IdealTransformer, VoltageSource,
+publish!(Resistor, Capacitor, Inductor, CoupledInductors, IdealTransformer, Gyrator,
+    VoltageControlledVoltageSource, VoltageControlledCurrentSource,
+    CurrentControlledVoltageSource, CurrentControlledCurrentSource, VoltageSource,
     CurrentSource, IdealSwitch, IdealDiode, IdealThyristor, OpenEnd, CircuitBlock)
 
 include("assembly.jl")

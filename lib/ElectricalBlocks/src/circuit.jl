@@ -176,7 +176,7 @@ function network(c::Circuit)
                 k = findfirst(==(values[p.k]), gates)      # several valves may share a gate
                 k === nothing && (push!(gates, values[p.k]); k = length(gates))
             end
-            two = p.kind === :T ? (spot(p.c), spot(p.d)) : (0, 0)
+            two = Circuits.twosided(p) ? (spot(p.c), spot(p.d)) : (0, 0)
             push!(list,
                 Part(called(p), p.kind, spot(p.a), spot(p.b), p.val; vf = p.vf, k,
                     c = two[1], d = two[2], x0 = p.x0))

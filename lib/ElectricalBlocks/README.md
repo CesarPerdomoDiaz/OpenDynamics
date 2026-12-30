@@ -39,6 +39,8 @@ The inputs of `b` are `supply_voltage` and `valve_gate`, in the order in which t
 | `Inductor` | a, b | inductance, start_current | |
 | `CoupledInductors` | a1, b1, a2, b2 | inductance1, inductance2, coupling, start_current1, start_current2 | |
 | `IdealTransformer` | p1, n1, p2, n2 | ratio | |
+| `Gyrator` | p1, n1, p2, n2 | resistance | |
+| `VoltageControlledVoltageSource`, `VoltageControlledCurrentSource`, `CurrentControlledVoltageSource`, `CurrentControlledCurrentSource` | p, n, control_p, control_n | gain | |
 | `VoltageSource`, `CurrentSource` | p, n | steady | voltage or current |
 | `IdealSwitch` | a, b | resistance | gate |
 | `IdealDiode` | anode, cathode | forward_voltage, resistance | |
@@ -46,6 +48,8 @@ The inputs of `b` are `supply_voltage` and `valve_gate`, in the order in which t
 | `OpenEnd` | a | | |
 
 `OpenEnd` marks a terminal that is left open on purpose; one that is merely forgotten is refused. Voltage counts from the first terminal to the second, and current flows that way through the block. Settings are given in this order or by name, as in `IdealDiode(resistance = 0.01)`.
+
+**Gyrator and controlled sources.** In a gyrator the voltage of each side is proportional to the current of the other: v1 = r·i2 and v2 = −r·i1. A capacitor behind it acts as an inductor, and a winding on a magnetic core is one. A controlled source follows a voltage or a current elsewhere in the circuit at the same instant, so an amplifier with feedback needs no delay. One that acts back on itself with a gain of exactly one is refused.
 
 A circuit file is text. It holds names and numbers, never code, so opening one is harmless:
 
@@ -105,7 +109,7 @@ Everything is a function of vectors of numbers.
 | | |
 |---|---|
 | `x` | states: capacitor voltages and coil currents, in the order of the parts |
-| `z` | memory: the position of the valves, then the largest voltage and current so far. One number holds 16 valves: the first adds 1 if it conducts, the second 2, the third 4. It changes only at events, so a simulator can hold it as states with derivative zero |
+| `z` | memory: the position of the valves, then the largest voltage and current so far in each piece of the circuit. One number holds 16 valves: the first adds 1 if it conducts, the second 2, the third 4. It changes only at events, so a simulator can hold it as states with derivative zero |
 | `u` | values of the sources |
 | `gates` | signals of switches and thyristors, on above one half |
 
@@ -119,7 +123,7 @@ Everything is a function of vectors of numbers.
 | `conducts(c, j, x, z, u, gates)` | should it conduct now? If the two differ, an event is due |
 | `margins!(g, c, x, z, u, gates)` | the same as numbers that fall below zero at the event, to find its time |
 | `commutate!(x, z, c, u, gates; rate)` | the new position and the corrected states. `commutate` returns them and changes nothing |
-| `immediate(c; rows, effort)` | which voltages and currents depend at once on which sources, in any position. `effort` limits the work, by itself to some ten seconds. What is still in doubt then counts as dependent |
+| `immediate(c; rows, effort)` | which voltages and currents depend at once on which sources, in any position. In large circuits with gyrators or controlled sources more may count as dependent. `effort` limits the work, by itself to some ten seconds. What is still in doubt then counts as dependent |
 
 What has to be done, by `CircuitBlock` or by a simulator that uses the network directly:
 
@@ -137,6 +141,10 @@ A circuit is not changed by its use, so several runs can share one, also in para
 
 With its valves in given positions a circuit is linear. Nodal analysis turns it into `x' = A x + B u` the first time a position occurs. What an ideal circuit leaves open is read from its structure: a coil without a path keeps its current at zero, and otherwise the limit of equal small leakages counts. Equal ideal transformers in parallel therefore share the current equally.
 
+Zero is judged against the largest voltage and current so far, separately for each piece: what still hangs together when the reference, transformers, gyrators and controlled sources are taken away. So a sensor with microvolts keeps its accuracy beside a converter with 10 kV, also behind a transformer.
+
+If the values of the parts are so far apart that rounding would leave fewer than nine digits, the equations of that position are calculated again with 77 digits.
+
 Which diodes conduct is found by replacing every coil and capacitor by one implicit step of 10⁻⁹ s and exchanging diodes until each has the right sign. This is a linear complementarity problem, which has one solution for passive parts. If the position found does not hold at the present instant, the circuit settles faster than that, and the step is shortened, down to 10⁻¹⁷ s.
 
 A thyristor takes part in the search like a diode if its gate is on or if it conducts already. Otherwise it stays open. Without a gate pulse it goes off when its current has ended, also when that only fades away: below 10⁻⁹ of the largest current so far.
@@ -152,7 +160,7 @@ A `Refusal` names the parts and proposes a change.
 | `:jump` | The current of L1 would have to jump from 5.0 A to 0.0 A when S1 changes. 0.0125 J would have nowhere to go. |
 | `:conflict` | V1 and V2 set the same voltage, and nothing decides between them. Or V1, V2 and S1 form a loop without any resistance, and their voltages do not add up to zero. |
 | `:moving` | V1 fixes the voltage of C1, which may change in time. |
-| `:circle` | The behaviour of echo needs the voltage of echo.inside to calculate its outputs, and that depends at once on echo.source, which it sets. |
+| `:circle` | The behaviour of echo needs the voltage of echo.inside to calculate its outputs, and that depends at once on echo.source, which it sets. Or E1 and E2 act back on themselves with a gain of exactly one, so nothing decides the voltages and currents there. |
 | `:floating` | Nothing joins R2 and T1 to the reference, so their potentials are undetermined. |
 | `:open` | The terminal spare.p is not connected. |
 | `:value` | R1 has the value 0.0, which such a part cannot have. |
@@ -173,18 +181,25 @@ What no position of the valves can cure, such as two voltage sources side by sid
 | Energy balance of these and of a bridge with coils | | 1·10⁻¹⁰ |
 | 107 random circuits and 98 with thyristors as one block, with an implicit solver that is told no slopes | exact propagation | 2·10⁻⁷ |
 | 4,002 random circuits, and 1,000 with thyristors | laws of all parts, diodes right after every step | 4·10⁻⁹ |
-| Every position of 2,000 networks of any parts between any nodes: 1,051 calculated, 949 refused with the names of the parts | laws of all parts | 3·10⁻¹³ |
+| Every position of 2,000 networks of any parts between any nodes: 1,051 calculated, 949 refused with the names of the parts | laws of all parts | 3·10⁻¹⁵ |
+| Every position of 2,000 networks with gyrators and controlled sources: 656 calculated, 1,344 refused with the names of the parts | laws of all parts | 1·10⁻¹⁴ |
+| 1,000 random circuits with transformers and gyrators: 628 ran, 372 refused with a reason | laws of all parts, diodes right after every step | 2·10⁻⁹ |
+| Amplifiers with a gain up to 10¹², transformer with windings on a magnetic core | formulas, and an electric circuit | 2·10⁻¹⁵ |
+| A circuit with 20 µV beside a converter with 10 kV | the same circuit alone | 9·10⁻¹⁰ |
+| Inductances with a ratio of 10³ to 10¹⁵ in one transformer | calculation with 77 digits | 5·10⁻¹¹ |
+| Rectifier behind an amplifier, and 23 random circuits with controlled sources, transformers and gyrators | ngspice | 1·10⁻⁶ |
 | Fuse and battery, blocks with a behaviour of their own | exact solutions | 6·10⁻¹⁰ |
 | Machine with magnets at an inverter in one circuit, in star and delta, with dead time | the signal form of the machine | 1·10⁻⁸ of full scale |
 
-Of the 4,002 circuits, 3,347 ran and 379 were refused because a stored value would have to jump. Each of these jumps also happens in the same circuit with 1 µΩ and 1 GΩ instead of ideal valves. Another 276 have a node or a piece that nothing joins to the reference.
+Of the 4,002 circuits, 3,347 ran and 379 were refused because a stored value would have to jump. Each of these jumps also happens in the same circuit with 1 µΩ and 10 MΩ instead of ideal valves. Another 276 have a node or a piece that nothing joins to the reference.
 
 In an inverter with 6 switches and 6 diodes, the derivatives take 0.04 µs and a change of position about 7 µs. The equations of a new position take 0.1 to 0.2 ms, once.
 
 ## Limits
 
-- **Linear parts only.** Smooth laws, saturation and controlled sources come later. For active parts it is not proven that the search ends.
-- **Zero has a width.** A diode counts as wrong when it is beyond 10⁻⁹ of the largest voltage or current *so far*. After an inrush of 30,000 A this is 30 µA, which can shift a small capacitor by millionths of full scale. What the voltage could drive through the smallest resistor counts as a current too.
+- **Linear parts only.** Smooth laws, saturation and values set by a signal come next.
+- **With controlled sources there may be no answer, or several.** For passive circuits exactly one position of the valves is right. A source that gives power can break this. The search then ends with `:undecided`, or finds one of the answers. An amplifier can also make a diode switch without end.
+- **Zero has a width.** A diode counts as wrong when it is beyond 10⁻⁹ of the largest voltage or current *so far* in its piece of the circuit. After an inrush of 30,000 A this is 30 µA, which can shift a small capacitor by millionths of full scale. What the voltage could drive through the smallest resistor counts as a current too.
 - **Small jumps are allowed**, up to a millionth of the same values, because a solver drifts by rounding. In 4 of the 4,144 random circuits that ran, one was larger than 3·10⁻⁸.
 - **A source that changes in time** may not fix a capacitor voltage or a coil current directly. Inputs that are constant between events can be declared with `steady`.
 - **`immediate` counts every position of the valves**, also those that diodes never take. In a three-level converter with resistances in the valves, the current of a valve therefore counts as dependent on the supply, because two diodes could short it. Voltages and currents of the load do not.
