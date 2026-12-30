@@ -1,8 +1,8 @@
 # The functions a simulator calls. They change nothing but the vectors named first.
 #
 # The memory z of a circuit: the position of the valves, then the largest voltage and the largest
-# current so far. One number holds the position of up to 53 valves: valve j counts 2^(j-1) if it
-# conducts. A simulator that keeps numbers only in states can hold z as states that do not
+# current so far. One number holds the position of 16 valves: the first counts 1 if it conducts, the
+# second 2, the third 4. A simulator that keeps numbers only in states can hold z as states that do not
 # change between events.
 
 nstates(c::Circuit) = length(c.stores)
@@ -27,7 +27,10 @@ end
 "Does valve `j` conduct in the memory `z`?"
 isclosed(::Circuit, j::Int, z) = bit(z, j)
 
-"The equations for the position in the memory `z`. They can stand for `z` in the functions below."
+"""
+The equations for the position in the memory `z`. They can stand for `z` in [`derivatives!`](@ref),
+[`branch`](@ref) and [`branches!`](@ref), but not where the largest values in `z` are needed.
+"""
 position(c::Circuit, z) = fetch!(Position, c.positions, c, z)
 position(c::Circuit, closed::AbstractVector{Bool}) = position(c, packed(closed))
 position(::Circuit, q::Position) = q

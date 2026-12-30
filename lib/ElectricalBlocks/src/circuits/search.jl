@@ -86,6 +86,9 @@ The states may move in any case, by less than a millionth of the largest voltage
 far. A [`Refusal`](@ref) is thrown if there is no position, for example when a switch interrupts
 a coil that has no other path.
 
+A call without a reason changes nothing, so a simulator may call once for each valve that asks,
+even at the same instant.
+
 `rate` = du/dt is optional. It decides close cases, such as a diode whose voltage is just zero
 while its source rises. Without it, the valve that asked for the call turns if the new position
 holds at this instant. Whether it still holds an instant later may then need another event.
@@ -103,7 +106,8 @@ function commutate(c::Circuit, x0, z, u, gates; rate = nothing)
     old, sizes, fresh = position(c, z), largest(c, x, z, u), iszero(z[end])
     guess, raised = copy(old.closed), false
     y = old.P * x + old.Q * [u; 1]       # what the solver drifted off the constraints ...
-    fresh || !small(c, y - x, JUMP, sizes) || (x = y)       # ... unless an input jumped
+    drifted = !fresh && small(c, y - x, JUMP, sizes)         # ... unless an input jumped
+    drifted && (x = y)
     exact = copy(x)       # with the values that raised the event at zero, where they were when it happened
     for (j, k) in enumerate(c.valves)
         p = c.parts[k]
@@ -119,6 +123,9 @@ function commutate(c::Circuit, x0, z, u, gates; rate = nothing)
                 touch!(
                     c, old, j, exact, margin(c, old, j, exact, u, on, sizes)[1], sizes)
         end
+    end
+    if drifted && !raised && guess == old.closed
+        return keep(c, old, Float64[q for q in x0], u, sizes, false)      # called without a reason
     end
     may = map(enumerate(c.valves)) do (j, k)
         p = c.parts[k]

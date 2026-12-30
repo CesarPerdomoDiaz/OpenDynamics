@@ -36,10 +36,12 @@ Two more are optional. A simulator that does not know them loses comfort, not co
 Rules:
 
 1. The functions have no side effects and allocate no memory between events. The solver may call them often, go back and try again.
-2. **All memory is in the states.** What only an event changes, such as the position of a switch, is a continuous state with rate zero. A run can then be saved, continued and repeated by any simulator. One number is enough for the position of up to 53 switches and diodes. A circuit keeps two more, the largest voltage and current so far, because zero can only be judged against them.
+2. **All memory is in the states.** What only an event changes, such as the position of a switch, is a continuous state with rate zero. A run can then be saved, continued and repeated by any simulator. One number holds the position of 16 switches and diodes. More would fit, but a stiff solver may vary every state by some millionths of its value to find slopes, and rounding has to absorb that. A circuit keeps two more numbers, the largest voltage and current so far, because zero can only be judged against them.
 3. An input that acts only through an event, such as a gate, has no feedthrough. A controller can then close the loop around a converter.
-4. A run may begin with a gate already on.
-5. Numbers keep their type where that costs nothing.
+4. `outputs!` and `start!` never read an input without feedthrough, not even to multiply it by zero. A simulator may have nothing there yet, and may say so with an error.
+5. A run may begin with a gate already on.
+6. `event!` changes nothing when nothing has to change. A simulator may call it several times at the same instant.
+7. Numbers keep their type where that costs nothing.
 
 ## Circuits
 

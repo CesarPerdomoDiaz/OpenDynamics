@@ -3,10 +3,11 @@
 ison(gate::Bool) = gate
 ison(gate) = gate > 0.5
 
-# One bit for each valve, 53 of them in a number, because a Float64 holds that many exactly.
-const BITS = 53
+# One bit for each valve, 16 of them in a number. A Float64 could hold 53, but a stiff solver may
+# vary every state by some millionths of its value to find slopes, and rounding has to absorb that.
+const BITS = 16
 words(valves) = cld(valves, BITS)
-word(z) = unsafe_trunc(UInt64, clamp(round(Float64(z)), 0.0, 2.0^BITS - 1))
+word(z) = unsafe_trunc(UInt64, clamp(Float64(round(z)), 0.0, 2.0^BITS - 1))
 function packed(closed)
     z = zeros(words(length(closed)))
     for j in eachindex(closed)
@@ -30,12 +31,11 @@ function Store{V}() where {V}
     Store{V}(Dict{UInt64, Vector{Pair{Vector{UInt64}, V}}}(), ReentrantLock())
 end
 
-# With up to 53 valves the key is the position itself.
+# With up to 64 valves the key is the position itself.
 function key(z, n)
-    n == 1 && return word(z[1])
     k = zero(UInt64)
     @inbounds for i in 1:n
-        k = ((k << 11) | (k >> 53)) ⊻ word(z[i])
+        k = ((k << BITS) | (k >> (64 - BITS))) ⊻ word(z[i])
     end
     return k
 end

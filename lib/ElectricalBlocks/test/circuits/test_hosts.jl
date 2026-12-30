@@ -54,6 +54,7 @@ Base.promote_rule(::Type{Dual}, ::Type{<:Real}) = Dual
 Base.:+(a::Dual, b::Dual) = Dual(a.v + b.v, a.d + b.d)
 Base.:*(a::Dual, b::Dual) = Dual(a.v * b.v, a.v * b.d + a.d * b.v)
 Base.zero(::Type{Dual}) = Dual(0.0)
+Base.round(a::Dual) = round(a.v)          # its value never moves, so it has no derivative
 
 function work(n, y, g, dx, c, x, z, u, gates)
     for _ in 1:n
@@ -91,6 +92,9 @@ end
     @test eltype(big_) == BigFloat && big_ ≈ derivatives!(dx, c, x, z, u)
     dual = derivatives!(Vector{Dual}(undef, 2), c, [Dual(5.0, 1.0), Dual(20.0)], z, u)
     @test [q.d for q in dual] == Position(c, [true, false]).A[:, 1]
+    # A host may differentiate over all of its states, and the memory is among them.
+    dual = derivatives!(Vector{Dual}(undef, 2), c, Dual.(x), [Dual(q, 1.0) for q in z], u)
+    @test [q.v for q in dual] == derivatives!(dx, c, x, z, u) && all(q -> q.d == 0, dual)
     # nothing is allocated between events
     y, g = zeros(12), zeros(2)
     work(1, y, g, dx, c, x, z, u, (true,))
@@ -106,7 +110,7 @@ end
     end
     c = Circuit(ps)
     x, z = initialstates(c), initialmemory(c)
-    @test nmemory(c) == 5
+    @test nmemory(c) == 10
     for seed in 1:5
         gates = rand(Xoshiro(seed), Bool, n)
         commutate!(x, z, c, [100.0], gates)
@@ -114,6 +118,52 @@ end
         @test branch(c, 2, x, z, [100.0])[2] ≈ 100 / (1 + n - count(gates))
     end
     @test length(Circuits.kept(c.positions)) == 6
+end
+
+@testset "a stiff solver may vary the memory a little" begin
+    # Slopes from differences vary every state by about 1.5e-8 of its value, or 6e-6 if both
+    # sides are used. That must not look like another position.
+    n = 48
+    c = Circuit([source("V1", 1, 0; input = 1);
+                 [switch("S$k", 1, 0; gate = k, r = 1.0) for k in 1:n]])
+    z, x = initialmemory(c), Float64[]
+    commutate!(x, z, c, [1.0], trues(n))
+    seen = length(Circuits.kept(c.positions))
+    for j in eachindex(z), part in (1.5e-8, -1.5e-8, 6.1e-6, -6.1e-6)
+
+        near = copy(z)
+        near[j] *= 1 + part
+        @test all(k -> isclosed(c, k, near), 1:n) && branch(c, 1, x, near, [1.0])[2] ≈ -n
+    end
+    @test length(Circuits.kept(c.positions)) == seen
+end
+
+@testset "a call without a reason changes nothing" begin
+    # Hosts call once for each valve that asked, so often twice at the same instant.
+    again = calls = 0
+    for seed in 1:150
+        q = try
+            randomcase(seed; thyristors = isodd(seed))
+        catch e
+            e isa Refusal ? continue : rethrow()
+        end
+        c, last = q.circuit, Ref{Any}(nothing)
+        function watch(x, z, u, t, gate)
+            last[] == z[1] && return
+            y, m, changed = commutate(c, x, z, u, gate)
+            v, w, once_more = commutate(c, y, m, u, gate)
+            all(>=(0), margins!(zeros(nvalves(c)), c, y, m, u, gate)) || return
+            calls += 1
+            again += once_more || v != y || w != m
+            last[] = z[1]
+        end
+        try
+            run(q; rates = false, watch, tend = 0.004)
+        catch e
+            e isa Refusal || rethrow()
+        end
+    end
+    record("E18", "second calls that change something, of $calls", again, 0)
 end
 
 @testset "one circuit in several threads" begin

@@ -26,7 +26,7 @@ Everything is a function of vectors of numbers.
 | | |
 |---|---|
 | `x` | states: capacitor voltages and coil currents, in the order of the parts |
-| `z` | memory: the position of the valves, then the largest voltage and current so far. One number holds up to 53 valves; valve `j` adds 2^(j−1) if it conducts. It changes only at events, so a simulator can hold it as states with derivative zero |
+| `z` | memory: the position of the valves, then the largest voltage and current so far. One number holds 16 valves: the first adds 1 if it conducts, the second 2, the third 4. It changes only at events, so a simulator can hold it as states with derivative zero |
 | `u` | values of the sources |
 | `gates` | signals of switches and thyristors, on above one half |
 
@@ -50,7 +50,7 @@ What the simulator has to do:
 
 `rate`, the slope of the sources, is optional. With it a close case, such as a diode whose voltage is just zero, is decided for the next instant. Without it the valve that raised the event turns if the new position holds now, and now and then a second event follows. In 7,000 random circuits and 5,600 with thyristors this took 1 to 2 % more changes of position. The outcome was the same every time, and no state differed by more than 5·10⁻⁸ of full scale.
 
-An implicit solver that varies all states to find their influence should leave `z` out: half a position means nothing.
+A solver may vary `z` like any other state to find slopes, by up to 7 millionths of its value: rounding absorbs that. A call of `commutate!` without a reason changes nothing.
 
 A circuit is not changed by its use, so several runs can share one, also in parallel threads. It only collects the equations of the positions that occurred. States and inputs may be of any number type.
 
