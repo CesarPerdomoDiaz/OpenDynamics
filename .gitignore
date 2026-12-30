@@ -7,3 +7,4 @@ playwright-report/
 .claude/
 Manifest-v*.toml
 editor/server/.ready
+lib/*/Manifest.toml
