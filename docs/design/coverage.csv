@@ -343,20 +343,20 @@ Control,Induction Machine Control,Induction Machine Direct Torque Control,missin
 Control,Induction Machine Control,Induction Machine Direct Torque Control (Single-Phase),missing,,,5,
 Control,Induction Machine Control,Induction Machine Direct Torque Control with Space Vector Modulator,missing,,,5,
 Control,Induction Machine Control,Induction Machine Field-Oriented Control (Single-Phase),missing,,,5,
-Control,Mathematical Transforms,Clarke Transform,buildable,control.matrix_gain,,2,
-Control,Mathematical Transforms,Inverse Clarke Transform,buildable,control.matrix_gain,,2,
-Control,Mathematical Transforms,Park Transform,buildable,control.expression,,2,
-Control,Mathematical Transforms,Inverse Park Transform,buildable,control.expression,,2,
-Control,Mathematical Transforms,Clarke to Park Angle Transform,buildable,control.expression,,2,
-Control,Mathematical Transforms,Park to Clarke Angle Transform,buildable,control.expression,,2,
-Control,Mathematical Transforms,Coordinate Transform (Five-Phase),missing,,,2,
-Control,Mathematical Transforms,"Decoupled Transform (Six-Phase, Dual-Star)",missing,,,2,
-Control,Mathematical Transforms,"Decoupled Transform (Six-Phase, Symmetrical)",missing,,,2,
-Control,Mathematical Transforms,Inverse Coordinate Transform (Five-Phase),missing,,,2,
-Control,Mathematical Transforms,"Inverse Decoupled Transform (Six-Phase, Dual-Star)",missing,,,2,
-Control,Mathematical Transforms,"Inverse Decoupled Transform (Six-Phase, Symmetrical)",missing,,,2,
-Control,Mathematical Transforms,Inverse Symmetrical-Components Transform,missing,,,2,
-Control,Mathematical Transforms,Symmetrical-Components Transform,missing,,,2,
+Control,Mathematical Transforms,Clarke Transform,buildable,control.matrix_gain,,2,ClarkeTransform
+Control,Mathematical Transforms,Inverse Clarke Transform,buildable,control.matrix_gain,,2,ClarkeTransform
+Control,Mathematical Transforms,Park Transform,buildable,control.expression,,2,ParkTransform
+Control,Mathematical Transforms,Inverse Park Transform,buildable,control.expression,,2,ParkTransform
+Control,Mathematical Transforms,Clarke to Park Angle Transform,buildable,control.expression,,2,AxesRotation
+Control,Mathematical Transforms,Park to Clarke Angle Transform,buildable,control.expression,,2,AxesRotation
+Control,Mathematical Transforms,Coordinate Transform (Five-Phase),missing,,,2,MultiphaseTransform
+Control,Mathematical Transforms,"Decoupled Transform (Six-Phase, Dual-Star)",missing,,,2,MultiphaseTransform
+Control,Mathematical Transforms,"Decoupled Transform (Six-Phase, Symmetrical)",missing,,,2,MultiphaseTransform
+Control,Mathematical Transforms,Inverse Coordinate Transform (Five-Phase),missing,,,2,MultiphaseTransform
+Control,Mathematical Transforms,"Inverse Decoupled Transform (Six-Phase, Dual-Star)",missing,,,2,MultiphaseTransform
+Control,Mathematical Transforms,"Inverse Decoupled Transform (Six-Phase, Symmetrical)",missing,,,2,MultiphaseTransform
+Control,Mathematical Transforms,Inverse Symmetrical-Components Transform,missing,,,2,SymmetricalComponents
+Control,Mathematical Transforms,Symmetrical-Components Transform,missing,,,2,SymmetricalComponents
 Control,Measurements,Power Measurement (Three-Phase),partly,ac.grid ac.load,"values shown by sources, loads and machines",2,
 Control,Measurements,"Power Measurement (Three-Phase, Instantaneous)",buildable,control.expression,,2,
 Control,Measurements,"Phasor Measurement Unit (PMU, Three-Phase)",missing,,,6,
@@ -377,23 +377,23 @@ Control,PMSM Control,PMSM Current Reference Generator,partly,drive.foc,"inside i
 Control,PMSM Control,PMSM Field-Weakening Controller,partly,drive.foc,"inside it, not a block of its own",5,
 Control,PMSM Control,PMSM Torque Estimator,buildable,control.expression,,5,
 Control,Protection,d-q Voltage Limiter,partly,drive.inverter,"inside it, not a block of its own",5,
-Control,Pulse Width Modulation,PWM Generator,missing,,,2,
-Control,Pulse Width Modulation,PWM Generator (Multilevel),missing,,,2,
-Control,Pulse Width Modulation,"PWM Generator (Four-phase, Two-level)",missing,,,2,
-Control,Pulse Width Modulation,"PWM Generator (Five-phase, Two-level)",missing,,,2,
-Control,Pulse Width Modulation,"PWM Generator (Three-phase, Three-level)",missing,,,2,
-Control,Pulse Width Modulation,"PWM Generator (Three-phase, Two-level)",missing,,,2,
-Control,Pulse Width Modulation,PWM Generator (Vienna Rectifier),missing,,,2,
-Control,Pulse Width Modulation,"PWM Gate Signal Generator (Three-phase, Three-level)",missing,,,2,
-Control,Pulse Width Modulation,"PWM Gate Signal Generator (Three-phase, Two-level)",missing,,,2,
-Control,Pulse Width Modulation,"PWM Gate Signal Generator (Four-phase, Two-level)",missing,,,2,
-Control,Pulse Width Modulation,"PWM Gate Signal Generator (Five-phase, Two-level)",missing,,,2,
-Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Three-phase, Three-level)",missing,,,2,
-Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Three-phase, Two-level)",missing,,,2,
-Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Four-phase, Two-level)",missing,,,2,
-Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Five-phase, Two-level)",missing,,,2,
-Control,Pulse Width Modulation,Thyristor 6-Pulse Generator,missing,,,2,
-Control,Pulse Width Modulation,Thyristor 12-Pulse Generator,missing,,,2,
+Control,Pulse Width Modulation,PWM Generator,missing,,,2,PulseWidthModulator
+Control,Pulse Width Modulation,PWM Generator (Multilevel),missing,,,2,ModuleModulator
+Control,Pulse Width Modulation,"PWM Generator (Four-phase, Two-level)",missing,,,2,BridgeModulator
+Control,Pulse Width Modulation,"PWM Generator (Five-phase, Two-level)",missing,,,2,BridgeModulator
+Control,Pulse Width Modulation,"PWM Generator (Three-phase, Three-level)",missing,,,2,BridgeModulator
+Control,Pulse Width Modulation,"PWM Generator (Three-phase, Two-level)",missing,,,2,BridgeModulator
+Control,Pulse Width Modulation,PWM Generator (Vienna Rectifier),missing,,,2,BridgeModulator
+Control,Pulse Width Modulation,"PWM Gate Signal Generator (Three-phase, Three-level)",missing,,,2,BridgeModulator
+Control,Pulse Width Modulation,"PWM Gate Signal Generator (Three-phase, Two-level)",missing,,,2,BridgeModulator
+Control,Pulse Width Modulation,"PWM Gate Signal Generator (Four-phase, Two-level)",missing,,,2,BridgeModulator
+Control,Pulse Width Modulation,"PWM Gate Signal Generator (Five-phase, Two-level)",missing,,,2,BridgeModulator
+Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Three-phase, Three-level)",missing,,,2,ModulationWave
+Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Three-phase, Two-level)",missing,,,2,ModulationWave
+Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Four-phase, Two-level)",missing,,,2,ModulationWave
+Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Five-phase, Two-level)",missing,,,2,ModulationWave
+Control,Pulse Width Modulation,Thyristor 6-Pulse Generator,missing,,,2,ThyristorPulses
+Control,Pulse Width Modulation,Thyristor 12-Pulse Generator,missing,,,2,ThyristorPulses
 Control,Renewables Control,Impedance Scan (Three-Phase),missing,,,6,
 Control,Renewables Control,Solar PV Controller (Three-Phase),missing,,,6,
 Control,SM Control,SM Governor with Droop,buildable,control.sum control.transfer_function shaft.torque,,6,

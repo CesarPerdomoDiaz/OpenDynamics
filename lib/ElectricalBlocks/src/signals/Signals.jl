@@ -5,7 +5,12 @@ module Signals
 
 include("../names.jl")
 include("pulses.jl")
+include("bridges.jl")
+include("thyristors.jl")
+include("transforms.jl")
 
-publish!(PulseWidthModulator)
+publish!(PulseWidthModulator, BridgeModulator, ModuleModulator, ModulationWave,
+    ThyristorPulses, ClarkeTransform, ParkTransform, AxesRotation, SymmetricalComponents,
+    MultiphaseTransform)
 
 end
