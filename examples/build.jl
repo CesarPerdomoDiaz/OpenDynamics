@@ -1,5 +1,5 @@
 # Regenerates every example and lab file, checks it and runs it once.
-#   julia --project=bridge examples/build.jl
+#   julia --project=editor/server examples/build.jl
 # The files are ordinary models: this script only spares drawing them by hand after a format change.
 using OpenDynamics
 const HERE = @__DIR__

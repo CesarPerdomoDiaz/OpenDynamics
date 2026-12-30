@@ -1,0 +1,50 @@
+# Started by hand. Builds and tests the packages, then puts them into a draft release that a person checks and publishes.
+name: Release
+on: { workflow_dispatch: }
+jobs:
+  package:
+    strategy: { matrix: { os: [ubuntu-22.04, windows-latest] } }      # the older Linux, so that the package also runs on older systems
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with: { version: '1.13.5' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+        working-directory: editor
+      - run: julia bin/package/build.jl
+      - name: Unpack the archive and test what is in it
+        run: |
+          mkdir ../build/unpacked && cd ../build/unpacked
+          ${{ runner.os == 'Windows' && '/c/Windows/System32/tar.exe' || 'tar' }} -xf ../package/OpenDynamicsStudio-*${{ runner.os == 'Windows' && 'zip' || 'gz' }}
+          cd ../../editor && node test/package.mjs ../build/unpacked/OpenDynamics
+        working-directory: editor
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ runner.os }}
+          path: |
+            build/package/*.zip
+            build/package/*.tar.gz
+            build/package/*.sha256
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+  draft:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: files, merge-multiple: true }
+      - run: |
+          cd files && ls -la
+          curl -fsSLO https://github.com/JuliaLang/julia/releases/download/v1.13.5/julia-1.13.5-full.tar.gz
+          curl -fsSL https://julialang-s3.julialang.org/bin/checksums/julia-1.13.5.sha256 | grep full.tar.gz | sha256sum -c
+          version=$(grep -m1 '^version' ../Project.toml | cut -d'"' -f2)
+          gh release create "v$version" --draft --prerelease --target "$GITHUB_SHA" --title "OpenDynamics Studio $version (early test version)" --notes-file ../bin/package/release-notes.md OpenDynamicsStudio-*.zip OpenDynamicsStudio-*.tar.gz *.sha256 julia-1.13.5-full.tar.gz
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }

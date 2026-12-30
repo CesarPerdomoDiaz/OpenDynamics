@@ -10,7 +10,7 @@ function needpackages(what)
         for name in OPTIONAL[what]
             id = Base.identify_package(name)
             id === nothing && fail("package-missing", "This needs the $what ($(join(OPTIONAL[what], " and "))), which is not installed here.";
-                hint="Run from the bundled application environment (julia --project=bridge), or add the package to yours.")
+                hint="Run from the bundled application environment (julia --project=editor/server), or add the package to yours.")
             Base.require(id)
         end
     end

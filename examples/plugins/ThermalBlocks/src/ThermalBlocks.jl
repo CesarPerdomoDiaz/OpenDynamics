@@ -1,6 +1,6 @@
 """
 An example of an extension package: two blocks, their equations, help and energy accounting, added to
-OpenDynamics Studio without touching its source. See docs/EXTENDING.md for a line-by-line tour.
+OpenDynamics Studio without touching its source. See docs/guide/newBlocks.md for a line-by-line tour.
 """
 module ThermalBlocks
 

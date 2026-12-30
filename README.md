@@ -1,20 +1,49 @@
 ![OpenDynamics Studio: draw machines, drives, microgrids and control systems, run them, check them](docs/images/banner.png)
 
-[![Tests](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml)
+[![Tests](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/CI.yml)
+[![Julia 1.13](https://img.shields.io/badge/Julia-1.13-9558B2.svg)](https://julialang.org/downloads/)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-green.svg)](LICENSE)
 
-**A free, open-source block-diagram simulator for electrical engineering, written in Julia, on its way to a complete electrical library.** Draw a system, run it, state what it must do, and have that checked. For people, and for AI agents working with them.
+OpenDynamics Studio is a free block-diagram simulator for electrical engineering, written in Julia. Draw machines, converters, batteries and controllers, run the model, state what it must do, and have that checked. Models can be built in the graphical editor, in Julia or from the command line, and they are saved as readable text files.
+
+Today it covers motor drives, electric vehicles, three-phase and DC networks, and control. The goal is an open electrical library as broad as the commercial ones engineers use.
 
 ![An electric car on the urban drive cycle: diagram, settings, results and checks](docs/images/demo.gif)
 
-## Where this is going: an open electrical library
+## Capabilities
 
-Machines, power converters, grids and electronics in Julia, as broad as the commercial libraries engineers use today, with equations anyone can read and change. We measure ourselves against the block list of one of them, Simscape Electrical.
+<table>
+<tr>
+<td width="58%"><img src="docs/images/drives.png" alt="Battery, inverter, permanent-magnet motor, gear and car, with the speed of the car below"></td>
+<td><b>Machines, drives and electric vehicles.</b> Induction, synchronous, permanent-magnet, reluctance and DC machines. Three-phase grids, lines, transformers and loads. Inverters, field-oriented control and field weakening. Battery, gear, car and drive cycles.</td>
+</tr>
+<tr>
+<td><img src="docs/images/microgrid.png" alt="A solar array, a village, a battery and a generator set on a DC bus, with their power over a day below"></td>
+<td><b>Microgrids and energy management.</b> Solar arrays, generators, loads, batteries and supercapacitors on a DC bus. Supervision by rules or by optimal planning, from bus voltages over seconds to energy over days.</td>
+</tr>
+<tr>
+<td><img src="docs/images/control.png" alt="A sampled controller drives a motor, with the speed and its reference below"></td>
+<td><b>Control systems.</b> Continuous, sampled and event-driven models. PID, state feedback, observers and transfer functions. Linear models, stability margins and Bode data. Circuits of resistors, inductors and capacitors.</td>
+</tr>
+</table>
+
+- **Checks.** 20 kinds of demand, from overshoot to energy balance, judged with their numerical uncertainty and over variations of the parameters.
+- **Exploration.** Sweeps, the permitted range of a value, a search for values that pass every check, and fitting to measured data.
+- **Exact events.** Sample times, limits and switches are located exactly. Direct loops are refused instead of being broken by a hidden delay.
+- **Energy balance.** Every flow is integrated with the model, so losses and storage always add up.
+- **Agents.** A program that speaks MCP can read the open diagram and propose changes. The person sees each proposal on the diagram, with the checks before and after, and decides.
+
+![A proposed change. The new blocks are outlined, and the person accepts or rejects it.](docs/images/review.png)
+
+## Where it is going
+
+The yardstick is the block list of Simscape Electrical, a commercial library.
 
 <!-- coverage:summary -->
 **30 of its 435 blocks are covered today.** We have 69 more in a simpler form, and 66 can be put together from existing blocks.
 <!-- /coverage:summary -->
 
-[![Bars for each area, divided into covered, partly, buildable and missing](docs/images/coverage.svg)](docs/ELECTRICAL_COVERAGE.md)
+[![Bars for each area, divided into covered, partly, buildable and missing](docs/images/coverage.svg)](docs/design/003-coverage.md)
 
 | Stage | What it brings | |
 |:-:|---|---|
@@ -27,114 +56,98 @@ Machines, power converters, grids and electronics in Julia, as broad as the comm
 | 7 | Heat, magnetism and motion | |
 | 8 | Electronics: transistors, amplifiers and logic | |
 
-The [roadmap](docs/ROADMAP.md) gives every block its stage and says how each is checked. For stage 1, a [study](studies/switching/README.md) has already shown that the method works. Would you like to take a few blocks? See [Contributing](CONTRIBUTING.md).
+The [roadmap](docs/design/002-roadmap.md) gives every block its stage and says how each is checked. A [study](docs/studies/switching/README.md) has shown that the method for stage 1 works.
 
-## What you can use today: three toolboxes
+## Install
 
-<table>
-<tr>
-<td width="58%"><img src="docs/images/drives.png" alt="Battery, inverter, permanent-magnet motor, gear and car, with the speed of the car below"></td>
-<td><h3>⚡ Machines, Drives &amp; Electric Vehicles</h3>
-<ul>
-<li>Induction, wound-rotor, synchronous, permanent-magnet, reluctance and DC machines</li>
-<li>Three-phase grid, lines, transformers, loads and capacitor banks</li>
-<li>Inverters, field-oriented control and field weakening</li>
-<li>Battery, gear, car, driver and European drive cycles</li>
-</ul></td>
-</tr>
-<tr>
-<td><img src="docs/images/microgrid.png" alt="A solar array, a village, a battery and a generator set on a DC bus, with their power over a day below"></td>
-<td><h3>🔋 Microgrids &amp; Energy Management</h3>
-<ul>
-<li>Solar arrays, generators, loads and grid connections</li>
-<li>Batteries and supercapacitors</li>
-<li>Rule-based and predictive energy management</li>
-<li>From bus voltages over seconds to energy over days</li>
-</ul></td>
-</tr>
-<tr>
-<td><img src="docs/images/control.png" alt="A sampled controller drives a motor, with the speed and its reference below"></td>
-<td><h3>🎛️ Control Systems</h3>
-<ul>
-<li>Continuous, sampled and event-driven models</li>
-<li>PID, state feedback, observers and transfer functions</li>
-<li>Linear analysis and stability margins</li>
-<li>Electrical circuits with resistors, inductors and capacitors</li>
-</ul></td>
-</tr>
-</table>
-
-## All 107 blocks
-
-![Every block with its symbol, sorted by toolbox](docs/images/blocks.png)
-
-Something missing? [Add your own blocks](docs/EXTENDING.md) as a Julia package.
-
-## More than running a model
-
-| | |
-|---|---|
-| ✅ **Check** | 20 kinds of demand, from overshoot to energy balance, with numerical uncertainty and variations |
-| 🔍 **Explore** | Sweep values, find the permitted range, search for values that pass every check, fit to measured data |
-| 📈 **Analyse** | Linear models, stability, margins and an energy balance |
-| 🧾 **Reuse** | Models are readable files. Export a run as a Julia script, or work from the command line |
-| 🤖 **Work with an agent** | An AI agent can propose a change. You see it on the diagram, with the checks before and after, and decide |
-
-![An agent has proposed a change. The new blocks are outlined, and the person accepts or rejects it.](docs/images/review.png)
-
-## Start
-
-**Download, unpack, start.** Nothing to install, no Julia needed, works offline. This is an early test version.
+**Download, unpack, start.** Nothing to install, no Julia needed, works offline.
 
 | | Download | Start |
 |---|---|---|
 | **Windows** | [Package for Windows, 439 MB](https://github.com/CesarPerdomoDiaz/OpenDynamics/releases/download/v0.2.0/OpenDynamicsStudio-0.2.0-windows-x86_64.zip) | Unpack it, then double-click `opendynamics.cmd`. Windows may warn that the publisher is unknown |
 | **Linux** | [Package for Linux, 430 MB](https://github.com/CesarPerdomoDiaz/OpenDynamics/releases/download/v0.2.0/OpenDynamicsStudio-0.2.0-linux-x86_64.tar.gz) | `tar -xf` the file, then run `./opendynamics` in the folder |
 
-The editor opens in your browser; choose **File › Examples…** to begin. [Release notes and checksums](https://github.com/CesarPerdomoDiaz/OpenDynamics/releases/tag/v0.2.0)
+[Release notes and checksums](https://github.com/CesarPerdomoDiaz/OpenDynamics/releases/tag/v0.2.0)
 
-**From the code**, also on macOS: install [Julia 1.13](https://julialang.org/downloads/), then
+**From the source**, also on macOS: install [Julia 1.13](https://julialang.org/downloads/), then
 
 ```
 git clone https://github.com/CesarPerdomoDiaz/OpenDynamics.git
 cd OpenDynamics
 ```
 
-and run `.\opendynamics.cmd` on Windows or `./opendynamics` on Linux and macOS. The first start downloads and compiles the Julia packages, which takes several minutes. Later starts take seconds.
+and run `.\bin\opendynamics.cmd` on Windows or `bin/opendynamics` on Linux and macOS. The first start downloads and compiles the Julia packages, which takes several minutes. Later starts take seconds.
 
-The engine is tested automatically on Windows, Linux and macOS, and the editor in Chrome on Windows and Linux. Nobody has used it by hand on Linux or macOS yet, so please [report](https://github.com/CesarPerdomoDiaz/OpenDynamics/issues) what you find.
+## Getting started with the editor
 
-## Try these examples
+The editor opens in your browser. Choose **File › Examples…**, open *Electric car on the urban cycle* and press **Run**. The car follows the drive cycle, and the plot shows its speed. Select a block to change its data on the right, tick **Keep** next to the run and run again to compare. **Energy** shows how much braking brings back to the battery.
 
-| Example | What you see |
-|---|---|
-| [Electric car on the urban cycle](examples/vehicle/electric-car.od.json) | How much energy braking brings back |
-| [Full acceleration](examples/vehicle/traction-motor.od.json) | Field weakening once the voltage runs out |
-| [Wind turbine with an induction generator](examples/machines/wind-generator.od.json) | Changing wind on a three-phase grid |
-| [Voltage dip](examples/machines/voltage-dip.od.json) | Whether a synchronous generator stays in step |
-| [A day on an island](examples/microgrid/island-day.od.json) | Sun, battery and generator supply a village |
-| [Motor speed control](examples/control/motor-speed.od.json) | A sampled controller with a voltage limit |
+There are 27 [examples](examples/README.md) and three [labs](examples/labs/LAB1.md) with answers. [Getting started](docs/guide/gettingStarted.md) builds a first model from an empty diagram.
 
-There are 27 examples and three labs with answers: a [first feedback loop](docs/labs/LAB1.md), [battery and supercapacitor](docs/labs/LAB2.md) and [motor control to a specification](docs/labs/LAB3.md).
+## Getting started with scripts
 
-## How far you can trust it
+Start Julia with `julia --project=.` in the project folder:
 
-This is version 0.2, a young project.
+```julia
+using OpenDynamics
 
-- **Checked:** 1,123 automatic checks of the engine pass on Windows, Linux and macOS. Among other things they compare it with exact solutions, textbook circuits and separately written models. [All values](docs/ACCEPTANCE.md)
-- **Not yet checked:** nothing has been compared with our own measurements or tried on hardware. The default machine data are plausible values, not those of a product.
-- **Not modelled yet:** switching ripple, magnetic saturation, iron loss, harmonics and unbalanced faults. They belong to stages 3 to 5 of the [roadmap](docs/ROADMAP.md).
+m = loadmodel("examples/control/motor-speed.od.json")
+setparam!(m, "pi.Kp", 0.5)
 
-[STATUS.md](STATUS.md) lists what works, what does not, and how to reproduce every result.
+r = simulate(m)
+r["motor.w"][end]        # the speed at the end, in rad/s
 
-## Read more
+verify(m, m.extra["checks"])["status"]      # "passed": it meets the demands saved with the model
+```
 
-[User guide](docs/GUIDE.md) · [Roadmap](docs/ROADMAP.md) · [For agents and scripts](docs/AGENTS.md) · [Adding blocks](docs/EXTENDING.md) · [Design decisions](docs/DECISIONS.md) · [Benchmarks](benchmarks/README.md) · [Wind study](studies/awe/README.md) · Agent studies [1](studies/agents/README.md) and [2](studies/agents2/README.md)
+The same from a terminal: `bin/opendynamics verify examples/control/motor-speed.od.json`.
 
-## Authors
+## Extending the library
 
-Made by [CesarPerdomoDiaz](https://github.com/CesarPerdomoDiaz) with **Claude**, Anthropic's AI assistant, as co-author. Claude wrote much of the code, tests and documents under a person's direction, so check results yourself before you rely on them.
+- **Formulas.** An *Expression* block evaluates a formula such as `u1^2 + sin(u2)`.
+- **Subsystems.** Group blocks into one with its own terminals.
+- **New blocks.** A Julia package can add blocks with states, events and an energy balance. Nothing in the program has to change: see [New blocks](docs/guide/newBlocks.md).
 
-Ideas, bug reports and contributions are welcome: see [Contributing](CONTRIBUTING.md).
+## Block library
 
-[MIT licence](LICENSE). The licences of the software and fonts in the built editor are in [licenses.txt](studio/dist/licenses.txt). Not affiliated with MathWorks; Simulink is their registered trademark.
+![Every block with its symbol, sorted by toolbox](docs/images/blocks.png)
+
+The [block reference](docs/blocks.md) lists the terminals and settings of all 107 blocks.
+
+## Documentation
+
+- [User guide](docs/guide.md): drawing, simulating, checking and exploring models
+- [Examples](examples/README.md) and [block reference](docs/blocks.md)
+- [Guide for agents and scripts](docs/agents.md): the command line and all operations
+- Design notes: [decisions](docs/design/001-decisions.md), [roadmap](docs/design/002-roadmap.md), [comparison with the yardstick](docs/design/003-coverage.md)
+- [Test results](docs/validation.md), [speed measurements](test/benchmarks/README.md) and [studies](docs/studies/README.md)
+- [Changelog](CHANGELOG.md)
+
+## Status and limitations
+
+OpenDynamics Studio is at an early stage, and names and settings may still change. Check results yourself before you rely on them.
+
+- Converters are averaged, and three-phase networks are balanced: no switching ripple, harmonics or unbalanced faults. Machines have no saturation, iron loss or temperature. Stages 1 to 5 of the roadmap change this.
+- 1,124 automatic checks compare the engine with exact solutions, textbook circuits and separately written models, on Windows, Linux and macOS. Only the solar module is compared with published data, and nothing with our own measurements.
+- The default machine data are plausible values, not those of a product. The control methods have not been tried on hardware.
+- The editor is tested automatically in Chrome, on Windows and Linux. Nobody has used the program by hand on Linux or macOS yet, and there is no download for macOS.
+- In two small [studies](docs/studies/README.md), agents did not solve modelling tasks better with this program than with plain Python.
+
+## Contributing
+
+Bug reports, questions and ideas are welcome as [issues](https://github.com/CesarPerdomoDiaz/OpenDynamics/issues). For a wrong result, attach the model file (`.od.json`) and say what you expected and why.
+
+To take on blocks of the [roadmap](docs/design/002-roadmap.md), say in an issue which ones. Stages 2 and 6 can be worked on at any time. Please open an issue before a large change to the program itself.
+
+```
+julia --project=. -e "using Pkg; Pkg.instantiate()"
+julia --project=. test/runtests.jl
+```
+
+[Development](docs/guide/development.md) explains the folders, all tests and the conventions. The most important one: every new block is compared with a result obtained another way.
+
+## Author and licence
+
+OpenDynamics Studio is developed by [CesarPerdomoDiaz](https://github.com/CesarPerdomoDiaz) and released under the [MIT licence](LICENSE). The licences of the software and fonts in the built editor are in [licenses.txt](editor/dist/licenses.txt).
+
+It is an independent project, not connected with MathWorks. Simulink and Simscape are trademarks of The MathWorks, Inc.

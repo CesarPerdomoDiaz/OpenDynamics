@@ -1,6 +1,6 @@
 # Automatic layout. Agents and scripts build models without looking at them; people then have to read them.
 
-# Outlines as the editor draws them (studio/src/route.ts).
+# Outlines as the editor draws them (editor/src/route.ts).
 function blocksize(m::Model, path, b::Block)
     dd = blockdef(b.type)
     l = asdict(get(m.layout, path, nothing))

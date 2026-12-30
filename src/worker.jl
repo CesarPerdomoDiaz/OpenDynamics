@@ -27,11 +27,11 @@ const MAXRUNS = 24
 home() = get(ENV, "OPENDYNAMICS_HOME", joinpath(homedir(), "OpenDynamics"))
 examples() = joinpath(pkgdir(OD), "examples")
 
-"Path of the start script: next to the depot in a packaged copy, else in the project folder."
+"Path of the start script: next to the depot in a packaged copy, else in the folder bin."
 function launcher()
     name = Sys.iswindows() ? "opendynamics.cmd" : "opendynamics"
     packed = normpath(joinpath(pkgdir(OD), "..", "..", "..", name))
-    return isfile(packed) ? packed : joinpath(pkgdir(OD), name)
+    return isfile(packed) ? packed : joinpath(pkgdir(OD), "bin", name)
 end
 
 keeprun(id, r) = lock(STATE) do

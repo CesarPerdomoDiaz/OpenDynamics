@@ -204,5 +204,5 @@ You cannot change it directly. propose_change offers edits with a reason. The pe
 - An equilibrium that exists need not be stable. Ask for stability with a "stable" check instead of deriving it by hand; a sweep over the parameter shows where it is lost.
 """)
 guidetext(topic) = haskey(GUIDE, topic) ? Base.invokelatest(GUIDE[topic]) : fail("unknown-topic", "There is no topic \"$topic\"."; hint="Topics: $(join(sort!(collect(keys(GUIDE))), ", ")).")
-"All topics as one document, checked in as docs/AGENTS.md."
+"All topics as one document, checked in as docs/agents.md."
 guidedocument() = "<!-- Written by `opendynamics guide --all`. Change src/guide.jl instead. -->\n" * join((guidetext(t) for t in ("start", "edits", "checks", "search", "data", "energy", "machines", "shell", "studio", "units", "limits", "blocks")), "\n")
