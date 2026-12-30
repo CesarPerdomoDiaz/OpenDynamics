@@ -1,6 +1,6 @@
 # Roadmap: an open electrical library
 
-**Goal.** A free library for simulating electrical machines, power converters, grids and electronics in Julia, as broad as the commercial libraries engineers use today. Anyone can read its equations, change them and add blocks. Other libraries can follow on the same base.
+**Goal.** A free library for simulating electrical machines, power converters, grids and electronics in Julia, as broad as the commercial libraries engineers use today. Anyone can read its equations, change them and add blocks. The library is a package of its own, so that other block-diagram simulators in Julia can use it as well. Other libraries can follow on the same base.
 
 **Yardstick.** The blocks of Simscape Electrical R2026b, [compared one by one](003-coverage.md) with ours.
 <!-- coverage:summary -->
@@ -24,7 +24,7 @@ Written on 30 December 2026. It replaces the limits of the [first development pl
 | 8 | [Electronics](#stage-8-electronics) | 60 | 0 | 1 | 434 of 435 |
 <!-- /coverage:stages -->
 
-The order follows what depends on what. Stages 2 and 6 need nothing from the circuit solver, so they can be worked on at any time. A stage is finished when its blocks are covered and its checks pass. [Every block and its stage](#every-block-and-its-stage) is listed at the end.
+The order follows what depends on what. Stages 2 and 6 need nothing from the circuit solver, so they can begin as soon as the interface of the library stands, early in stage 1. A stage is finished when its blocks are covered and its checks pass. [Every block and its stage](#every-block-and-its-stage) is listed at the end.
 
 ## Design
 
@@ -36,7 +36,7 @@ The order follows what depends on what. Stages 2 and 6 need nothing from the cir
 
 **4. The balanced three-phase network stays.** It describes a symmetrical grid with values that are constant in steady state, which keeps long studies fast. Stage 4 adds a second kind in which every phase is a wire of its own, and a link between the two.
 
-**5. The circuit core stands alone.** It takes a list of parts and returns equations and events. It knows nothing of the editor or of our run loop, so other Julia simulators can use it.
+**5. The library is a package of its own.** `lib/ElectricalBlocks` (a working title) needs nothing else from this repository. Its blocks are plain functions for inputs, outputs, states and events, which every block-diagram simulator has. Where there are no physical wires, a whole circuit is one ordinary block. The [interface](005-library-interface.md) has been tried in another Julia simulator before it was chosen.
 
 ## When a block counts as covered
 
@@ -44,6 +44,7 @@ The order follows what depends on what. Stages 2 and 6 need nothing from the cir
 2. Its energy balance closes, if it handles power.
 3. It has a symbol, units, limits for its parameters, plausible default values, and help that names the source of its equations.
 4. An example or a test shows it at work together with other blocks.
+5. It is part of the library package and works through its [plain interface](005-library-interface.md), with the same result as in OpenDynamics Studio.
 
 **Independent work.** Equations come from textbooks, standards and papers. Nothing is taken from proprietary software: no code, texts, symbols or default values. Proprietary simulators are not used to develop or check this library.
 
@@ -60,11 +61,12 @@ Switches, diodes and nonlinear parts become parts of a circuit.
 
 | Work | |
 |---|---|
-| Circuit core | The method of the study as a module of its own, with the thyristor added |
-| Link to the engine | Equations that change during a run, separately for runs in parallel. All gates of a circuit are read at the same instant. Stored currents and voltages may be put back on their constraint. Thousands of switchings are counted, not listed one by one |
+| Library package | `lib/ElectricalBlocks` with the circuit core: the method of the study, with the thyristor added. Tested alone, on Julia 1.10 and the current version |
+| Interface | Signal blocks, circuits as one block, settings, and a minimal simulator for the tests |
+| Link to the engine | The adapter for OpenDynamics Studio. Equations that change during a run, separately for runs in parallel. All gates of a circuit are read at the same instant. Stored currents and voltages may be put back on their constraint. Thousands of switchings are counted, not listed one by one |
 | More parts | Diode, switch, coupled windings, ideal transformer, controlled sources, resistors, coils and capacitors with a value set by a signal, a formula or a table |
 | Smooth laws | The network is solved by Newton's method in each evaluation, so a nonlinear part no longer needs a capacitor beside it |
-| Blocks made of parts | For the library and for add-on packages, with a guide |
+| Blocks made of parts | For the library and for add-on packages, with a guide. Circuits as text files |
 | Reference | ngspice runs in the automatic tests on all three systems |
 
 | Check | Limit |
@@ -72,6 +74,7 @@ Switches, diodes and nonlinear parts become parts of a circuit.
 | The converters and rectifiers of the study, now in the program itself | 10⁻⁶ |
 | 4,000 random circuits, including the five the study could not solve | each one solved, or refused with a reason that names the parts |
 | Diodes, saturating coils and controlled sources against ngspice | 10⁻⁵ |
+| Every circuit of these checks as one signal block, without the Studio | same result within 10⁻⁹ |
 | Energy balance of every case | 10⁻⁹ |
 | Three-phase inverter with 6 switches and 6 diodes at 10 kHz, 0.1 s | below 1 s |
 | All circuits of today | same results, not slower to compile or run |
@@ -132,6 +135,7 @@ Bipolar, field-effect and insulated-gate transistors with their stored charges, 
 
 | Risk | What we do |
 |---|---|
+| The library serves one simulator well and the others badly | The interface holds only what all have in common. Every block is tested through it, without the Studio |
 | A circuit with very many switches has too many positions | A position is worked out when it first occurs and then kept. Modular converters get a compact model of an arm |
 | Very fast parts slow the solver down | Ideal parts are the default, the implicit solver takes over, and the message names the part |
 | Hundreds of blocks hide the few that are needed | Sub-groups in the library, search, and an example for every group |
