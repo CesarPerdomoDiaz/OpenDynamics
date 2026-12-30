@@ -1,3 +1,15 @@
+"""
+The simulator of host.jl, always with arguments of the same types. Otherwise it would be compiled
+again for every new set of functions, which takes longer than all the runs.
+"""
+function play(@nospecialize(blocks), @nospecialize(wires), stop; inputs = [], stops = [],
+        reltol = 1e-9, abstol = 1e-12)
+    return simulate(Pair{String, Any}[first(q) => last(q) for q in blocks],
+        Pair{String, String}[first(q) => last(q) for q in wires], Float64(stop);
+        inputs = Pair{String, Function}[first(q) => last(q) for q in inputs],
+        stops = Float64[t for t in stops], reltol = Float64(reltol), abstol = Float64(abstol))
+end
+
 # The exact answer of a linear diagram. Each piece is (n0 + n1 s) / (d0 + d1 s), and wires join
 # them. The states are others than in the library: here the numerator takes the state apart, and
 # all loops are closed at once by a matrix. Steps are solved with the matrix exponential.
@@ -62,7 +74,8 @@ function answers(m::Exact, jumps, levels, ts)
 end
 
 "The largest difference between a block and its exact model after steps of all its inputs."
-function against(b, model, sizes; rest = zeros(length(sizes)), base, stop = 6.0)
+function against(
+        @nospecialize(b), model, sizes; rest = zeros(length(sizes)), base, stop = 6.0)
     names, outs = [p.name for p in EB.inports(b)], [p.name for p in EB.outports(b)]
     n = length(sizes)
     # one step after the other, and then all back at once
@@ -72,7 +85,7 @@ function against(b, model, sizes; rest = zeros(length(sizes)), base, stop = 6.0)
         levels[k, (k + 1):(n + 1)] .= sizes[k]
     end
     at(t) = something(findlast(<=(t), jumps), 1)
-    r = simulate(["b" => b], [], stop;
+    r = play(["b" => b], [], stop;
         inputs = ["b.$(names[k])" => (t -> rest[k] + levels[k, at(t)]) for k in 1:n],
         stops = jumps[2:end], reltol = 1e-11, abstol = 1e-13)
     keep = [k

@@ -97,3 +97,148 @@ function outputs!(y, b::SpeedStabiliser, x, z, u, t)
     y[1][] = walk(Look(), b, x, u)
     return nothing
 end
+
+"""
+Put the lags of a chain to rest at the value that enters them. This is for diagrams without a
+loop, in which every lag is driven before it is read.
+"""
+struct Settle{V} <: Task
+    x::V
+end
+lag!(w::Settle, x, i, time, input) = (w.x[i] = input; nothing)
+
+"Stabiliser with two inputs, usually speed and power."
+struct DualStabiliser <: Diagram
+    lower_1::Float64
+    upper_1::Float64
+    washouts_1::Vector{Float64}
+    transducer_1::Float64
+    lower_2::Float64
+    upper_2::Float64
+    washouts_2::Vector{Float64}
+    transducer_2::Float64
+    gain_2::Float64
+    gain_3::Float64
+    ramp_lead::Float64
+    ramp_lag::Float64
+    ramp_lags::Int
+    ramp_stages::Int
+    gain::Float64
+    leads::Vector{Float64}
+    lags::Vector{Float64}
+    lower::Float64
+    upper::Float64
+    switched::Bool
+    power_on::Float64
+    power_off::Float64
+end
+function settings(::Type{<:DualStabiliser})
+    [
+        perunit("lower_1", -1.0, "Lowest value of the first input that counts"),
+        perunit("upper_1", 1.0, "Highest value of the first input that counts"),
+        Setting("washouts_1", :numbers, [10.0, 10.0]; unit = "s",
+            help = "Two washouts of the first input. Zero leaves one out", NONNEGATIVE...),
+        seconds("transducer_1", 0.0, "Lag of the first input"; NONNEGATIVE...),
+        perunit("lower_2", -2.0, "Lowest value of the second input that counts"),
+        perunit("upper_2", 2.0, "Highest value of the second input that counts"),
+        Setting("washouts_2", :numbers, [10.0, 0.0]; unit = "s",
+            help = "Two washouts of the second input. Zero leaves one out", NONNEGATIVE...),
+        seconds("transducer_2", 10.0, "Lag of the second input, which makes an integral of it"; NONNEGATIVE...),
+        perunit("gain_2",
+            1.0,
+            "Gain of the second input, K_S2. For power it is the lag divided by twice the inertia constant"),
+        perunit("gain_3", 1.0, "How much of the second signal is added before the filter, K_S3"),
+        seconds("ramp_lead", 0.5, "Lead of the filter that follows a ramp, T_8"; NONNEGATIVE...),
+        seconds("ramp_lag", 0.1, "Lag of this filter, T_9"; POSITIVE...),
+        Setting("ramp_lags", :whole, 5; help = "Lags in each stage of this filter, M",
+            smallest = 1.0, largest = 5.0),
+        Setting(
+            "ramp_stages", :whole, 1; help = "Stages of this filter, N. Zero leaves it out",
+            smallest = 0.0, largest = 4.0),
+        perunit("gain", 10.0, "Gain of the stabiliser, K_S1"),
+        Setting("leads", :numbers, [0.2, 0.2, 0.0, 0.0]; unit = "s",
+            help = "Leads of the four stages", NONNEGATIVE...),
+        Setting("lags", :numbers, [0.02, 0.02, 0.0, 0.0]; unit = "s",
+            help = "Lags of the four stages. A stage without times does nothing", NONNEGATIVE...),
+        perunit("lower", -0.1, "Lowest output"), perunit("upper", 0.1, "Highest output"),
+        Setting("switched", :flag, false;
+            help = "The stabiliser works only while the machine gives enough power, an input of its own"),
+        perunit("power_on", 0.3, "Power above which it is switched on"),
+        perunit("power_off", 0.2, "Power below which it is switched off")]
+end
+function about(::Type{<:DualStabiliser})
+    About("Stabiliser with two inputs"; group = "Stabilisers",
+        help = "Finds the change of speed from speed and electrical power together. So it neither sees the twisting of the shaft nor reacts to a change of the turbine power. A stabiliser of type PSS2C, after the description in its source; with three stages and without the switch it is one of type PSS2B.",
+        source = "$STEPSS, after one description only", symbol = "stabiliser")
+end
+function make(T::Type{<:DualStabiliser}, given...)
+    p = named(T, given)
+    length(p.washouts_1) == length(p.washouts_2) == 2 ||
+        refuse(T, "each input has a list of two washouts.")
+    length(p.leads) == length(p.lags) == 4 ||
+        refuse(T, "the leads and the lags of the stages are lists of four numbers.")
+    foreach((lead, lag) -> proper(T, lead, lag), p.leads, p.lags)
+    ordered(T, p.lower_1, p.upper_1, "first input")
+    ordered(T, p.lower_2, p.upper_2, "second input")
+    ordered(T, p.lower, p.upper, "output")
+    p.power_off < p.power_on || !p.switched ||
+        refuse(T, "it has to switch off at a lower power than it switches on.")
+    return T(given...)
+end
+function inports(b::DualStabiliser)
+    ports = [
+        Port("first"; unit = "pu", help = "Speed or frequency, as a whole or its change"),
+        Port("second"; unit = "pu", help = "Electrical power")]
+    b.switched && push!(ports,
+        Port("power"; unit = "pu", help = "Power that switches the stabiliser on and off"))
+    return ports
+end
+function outports(::DualStabiliser)
+    [Port("signal"; unit = "pu", help = "Added to the voltage error")]
+end
+feedthrough(b::DualStabiliser) = [k < 3 for k in eachindex(inports(b))]
+condition_count(::DualStabiliser) = 7
+# States: two washouts and the lag of each input, four stages, the switch, and the filter. The
+# switch begins on. The power is no input for the output, so it is looked at just after the start.
+initial_continuous(b::DualStabiliser) = [zeros(10); 1.0; zeros(b.ramp_lags * b.ramp_stages)]
+start!(x, z, b::DualStabiliser, u, t) = (z[1] = t; walk(Settle(x), b, x, u, false); nothing)
+"One input: its limits in the conditions `k` and `k + 1`, two washouts and a lag."
+function channel!(w, k, x, i, value, low, high, washouts, time)
+    a = cut!(w, k, value, low, high)
+    for j in 1:2
+        lag!(w, x, i + j - 1, washouts[j], a)
+        washouts[j] > 0 && (a -= x[i + j - 1])
+    end
+    lag!(w, x, i + 2, time, a)
+    return lag(x, i + 2, time, a)
+end
+switch!(::Task, x, on) = nothing
+switch!(w::Rates, x, on) = (w.dx[11] = 0; nothing)
+switch!(w::Watch, x, on) = (w.on[7] = w.begun && on != (x[11] > 0.5); nothing)
+switch!(w::Change, x, on) = (w.k == 7 && (w.x[11] = on); nothing)
+function walk(w, b::DualStabiliser, x, u, looks = true)
+    one = channel!(w, 1, x, 1, u[1][], b.lower_1, b.upper_1, b.washouts_1, b.transducer_1)
+    two = b.gain_2 *
+          channel!(w, 3, x, 4, u[2][], b.lower_2, b.upper_2, b.washouts_2, b.transducer_2)
+    a = one + b.gain_3 * two
+    i = 12
+    for _ in 1:(b.ramp_stages), k in 1:(b.ramp_lags)
+
+        lag!(w, x, i, b.ramp_lag, a)
+        a = k == 1 ? leadlag(x, i, b.ramp_lead, b.ramp_lag, a) : x[i]
+        i += 1
+    end
+    a = b.gain * (a - two)
+    for k in 1:4
+        lag!(w, x, 6 + k, b.lags[k], a)
+        a = leadlag(x, 6 + k, b.leads[k], b.lags[k], a)
+    end
+    was = x[11] > 0.5
+    looks && switch!(w, x, !b.switched || u[3][] > (was ? b.power_off : b.power_on))
+    a = cut!(w, 5, a, b.lower, b.upper)
+    return was ? a : 0.0
+end
+function outputs!(y, b::DualStabiliser, x, z, u, t)
+    y[1][] = walk(Look(), b, x, u, false)
+    return nothing
+end

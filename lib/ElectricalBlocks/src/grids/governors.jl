@@ -179,11 +179,7 @@ function outputs!(y, b::SteamTurbineGovernor, x, z, u, t)
     return nothing
 end
 function walk(w, b::SteamTurbineGovernor, x, u)
-    speed = u[1][]
-    bend!(w, 1, speed > b.deadband)
-    bend!(w, 2, speed < -b.deadband)
-    counted = abs(speed) <= b.deadband ? 0.0 :
-              b.offset ? speed - copysign(b.deadband, speed) : speed
+    counted = deadband!(w, 1, u[1][], b.deadband, b.offset)
     lag!(w, x, 1, b.lag_time, b.gain * counted)
     relay = leadlag(x, 1, b.lead_time, b.lag_time, b.gain * counted)
     valve = limited(x, 2, b.lower, b.upper)
@@ -274,4 +270,74 @@ function walk(w, b::HydroGovernor, x, u)
     lag!(w, x, 5, b.reset_time, gate)
     lag!(w, x, 6, b.flow_head * b.water_time, gate)
     return nothing
+end
+
+"Slow controller of the load, which moves the reference of a governor."
+struct LoadController <: Diagram
+    transducer_time::Float64
+    frequency_bias::Float64
+    deadband::Float64
+    highest_error::Float64
+    proportional_gain::Float64
+    integral_gain::Float64
+    limit::Float64
+    start_power::Float64
+    start::Vector{Float64}
+end
+function settings(::Type{<:LoadController})
+    [seconds("transducer_time", 1.0, "Lag of the measured power"; NONNEGATIVE...),
+        perunit("frequency_bias", 10.0,
+            "Power that a change of speed is worth, so that the controller does not work against the governor";
+            NONNEGATIVE...),
+        perunit("deadband", 0.0, "Error that is ignored, to each side"; NONNEGATIVE...),
+        perunit("highest_error", 0.1, "Highest error that counts, to each side"; NONNEGATIVE...),
+        perunit("proportional_gain", 0.0, "Proportional gain, K_P"; NONNEGATIVE...),
+        number("integral_gain", 0.02, "Integral gain, K_I"; unit = "1/s", NONNEGATIVE...),
+        perunit("limit", 0.2, "Largest change of the reference, up or down"; NONNEGATIVE...),
+        perunit("start_power", 0.8, "Electrical power at the start")]
+end
+function about(::Type{<:LoadController})
+    About("Load controller"; group = "Governors",
+        help = "Brings the electrical power back to its set value within minutes. It moves the load reference of a governor. A controller of type LCFB1, after the description in its source.",
+        source = "$STEPSS, after one description only", symbol = "governor")
+end
+function make(T::Type{<:LoadController}, given...)
+    p = named(T, given)
+    p.deadband <= p.highest_error ||
+        refuse(T, "with this dead band no error would ever count.")
+    return T(given..., [p.start_power, 0.0, 0.0])
+end
+function inports(::LoadController)
+    [Port("power"; unit = "pu", help = "Electrical power of the machine"),
+        Port("speed"; unit = "pu", help = "Speed less the rated speed"),
+        Port("load_setting"; unit = "pu", help = "Added to the power of the operating point")]
+end
+function outports(::LoadController)
+    [Port("load_reference"; unit = "pu", help = "Goes to the governor")]
+end
+function feedthrough(b::LoadController)
+    now = b.proportional_gain > 0
+    return [now && b.transducer_time == 0, now, now]
+end
+condition_count(::LoadController) = 7
+function error!(w, b::LoadController, x, u)
+    error = b.start_power + u[3][] - lag(x, 1, b.transducer_time, u[1][]) -
+            b.frequency_bias * u[2][]
+    error = deadband!(w, 1, error, b.deadband, true)
+    return cut!(w, 3, error, -b.highest_error, b.highest_error)
+end
+"The integral has a limit of its own, and so has the output."
+function result(w, b::LoadController, x, u)
+    a = limited(x, 2, -b.limit, b.limit)
+    b.proportional_gain > 0 && (a += b.proportional_gain * error!(Look(), b, x, u))
+    return cut!(w, 5, a, -b.limit, b.limit)
+end
+function outputs!(y, b::LoadController, x, z, u, t)
+    y[1][] = result(Look(), b, x, u)
+    return nothing
+end
+function walk(w, b::LoadController, x, u)
+    lag!(w, x, 1, b.transducer_time, u[1][])
+    result(w, b, x, u)
+    return limit!(w, 7, x, 2, b.integral_gain * error!(w, b, x, u), -b.limit, b.limit)
 end

@@ -208,17 +208,26 @@ end
 
 # ---------------------------------------------------------------- limiters of the excitation
 
-"Where the signals of the two limiters enter: their inputs, 0 without one, and whether at a gate."
+"""
+Where the signals of the two limiters enter: the numbers of their inputs, 0 without one, and
+their places, counted as in `PLACES`.
+"""
 struct Limiters
     under::Int
     over::Int
-    under_gate::Bool
-    over_gate::Bool
+    under_place::Int
+    over_place::Int
 end
-function Limiters(under, over, inputs)
+const PLACES = ["none", "sum", "gate", "output gate", "last gate", "late sum"]
+const SUM, GATE, OUTPUT, LAST, LATE = 1, 2, 3, 4, 5
+const PLACE_HELP = Dict("sum" => "added to the voltage error",
+    "gate" => "a gate at the regulator", "output gate" => "a gate behind the regulator",
+    "last gate" => "a gate behind the inner regulator",
+    "late sum" => "added behind the first gates")
+function Limiters(under::String, over::String, inputs)
     a = under == "none" ? 0 : inputs + 1
     b = over == "none" ? 0 : max(inputs, a) + 1
-    return Limiters(a, b, under == "gate", over == "gate")
+    return Limiters(a, b, findfirst(==(under), PLACES) - 1, findfirst(==(over), PLACES) - 1)
 end
 function limiter_ports(l::Limiters)
     ports = Port[]
@@ -228,35 +237,251 @@ function limiter_ports(l::Limiters)
         Port("overexcitation"; unit = "pu", help = "Signal of the overexcitation limiter"))
     return ports
 end
-"What is added to the voltage error."
-function added(l::Limiters, u)
-    return (l.under > 0 && !l.under_gate ? u[l.under][] : 0.0) +
-           (l.over > 0 && !l.over_gate ? u[l.over][] : 0.0)
+"What the limiters add at one place."
+function added(l::Limiters, u, place = SUM)
+    return (l.under_place == place ? u[l.under][] : 0.0) +
+           (l.over_place == place ? u[l.over][] : 0.0)
 end
-"The higher of the value and one signal, then the lower of that and the other."
-function gates!(w, k, l::Limiters, u, value)
-    if l.under_gate
-        bend!(w, k, u[l.under][] > value)
-        value = max(value, u[l.under][])
-    else
-        bend!(w, k, false)
+"The underexcitation limiter at a gate: the higher value goes on."
+function higher!(w, k, l::Limiters, u, value, place)
+    acts = l.under_place == place && u[l.under][] > value
+    bend!(w, k, acts)
+    return acts ? u[l.under][] : value
+end
+"The overexcitation limiter at a gate: the lower value goes on."
+function lower!(w, k, l::Limiters, u, value, place)
+    acts = l.over_place == place && u[l.over][] < value
+    bend!(w, k, acts)
+    return acts ? u[l.over][] : value
+end
+"Both gates. The overexcitation limiter has the last word. Conditions `k` and `k + 1`."
+function gates!(w, k, l::Limiters, u, value, place)
+    return lower!(w, k + 1, l, u, higher!(w, k, l, u, value, place), place)
+end
+function place_help(places)
+    return join((PLACE_HELP[q] for q in places if q != "none"), ", or ")
+end
+function under_setting(places = PLACES[1:3])
+    Setting("underexcitation", :choice, "none"; options = places,
+        help = "Input for an underexcitation limiter: $(place_help(places)). At a gate the higher value goes on")
+end
+function over_setting(places = PLACES[1:3])
+    Setting("overexcitation", :choice, "none"; options = places,
+        help = "Input for an overexcitation limiter: $(place_help(places)). In a sum it is negative to lower the voltage, at a gate the lower value goes on")
+end
+limiter_settings(places...) = [under_setting(places...), over_setting(places...)]
+
+# ---------------------------------------------------------------- source and rectifier
+
+"""
+What feeds a controlled rectifier: a voltage made of terminal voltage and stator current, or a
+constant one, less what the rectifier loses with its current, up to a highest value.
+"""
+struct Source
+    constant::Bool
+    voltage::ComplexF64                # K_P with its angle
+    current::ComplexF64                # j (K_I + K_P X_L)
+    commutation::Float64
+    highest::Float64
+    at::Int                            # the first of the two inputs for the current, or 0
+end
+function Source(p, commutation, inputs; more = false)
+    v = p.voltage_gain * cis(deg2rad(p.voltage_angle))
+    constant = p.source == "independent"
+    needed = more || !constant && (p.current_gain > 0 || p.source_reactance > 0)
+    return Source(constant, v, im * (p.current_gain + v * p.source_reactance), commutation,
+        p.highest_supply, needed ? inputs + 1 : 0)
+end
+"The stator current. The voltage lies on the real axis, and an inductive load lags."
+function stator(s::Source, u)
+    return s.at > 0 ? complex(u[s.at][], -u[s.at + 1][]) : complex(0.0, 0.0)
+end
+"The voltage behind the rectifier for the current `load`. Conditions `k` to `k + 2`."
+function supply!(w, k, s::Source, voltage, current, load)
+    e = s.constant ? abs(s.voltage) : abs(s.voltage * voltage + s.current * current)
+    v = rectified!(w, k, e, s.commutation * load)
+    bend!(w, k + 2, v > s.highest)
+    return min(v, s.highest)
+end
+function source_settings(gain; commutation = "source_commutation", loss = 0.0, highest = 8.0)
+    [
+        Setting("source", :choice, "terminals"; options = ["terminals", "independent"],
+            help = "The rectifier is fed from the terminals of the machine, or from a constant voltage"),
+        perunit("voltage_gain", gain,
+            "Source voltage from the terminal voltage, or the constant one, K_P"; POSITIVE...),
+        number("voltage_angle", 0.0, "Angle of this part"; unit = "deg", smallest = -180.0,
+            largest = 180.0),
+        perunit("current_gain", 0.0, "Source voltage from the stator current, K_I"; NONNEGATIVE...),
+        perunit("source_reactance", 0.0, "Reactance of the source, X_L"; NONNEGATIVE...),
+        perunit(commutation, loss, "Voltage the rectifier loses with its current"; NONNEGATIVE...),
+        perunit("highest_supply", highest, "Highest voltage behind the rectifier"; POSITIVE...)]
+end
+function source_ports(s::Source)
+    s.at == 0 && return Port[]
+    return [
+        Port("active_current"; unit = "pu",
+            help = "Part of the stator current in phase with the voltage, given by the machine"),
+        Port("reactive_current"; unit = "pu",
+            help = "Part of the stator current that lags by a quarter period, given by the machine")]
+end
+function start_stator()
+    [
+        perunit("start_active_current", 0.8, "Active stator current at the start"),
+        perunit("start_reactive_current", 0.3, "Reactive stator current at the start")]
+end
+"The supply at the start. Without one nothing can work."
+function supply_at_start(T, s::Source, p, load)
+    v = supply!(Look(), 1, s, p.start_terminal_voltage,
+        complex(p.start_active_current, -p.start_reactive_current), load)
+    v > 0 || refuse(T, "at the start there is no voltage behind the rectifier.")
+    return v
+end
+
+"""
+A loop that acts at once: a value v = P(ahead - back v), where P holds it between limits and lets
+it through gates. All of them together only cut the value at some height, below and above. So
+the solution without them, cut in the same way, is the solution with them.
+"""
+closed(ahead, back) = ahead / (1 + back)
+
+# ---------------------------------------------------------------- regulators
+
+"""
+A regulator with a limit on its output: `gain` times the error, its integral, and `more`, which
+is added to both. The integral is state `i` with its place. Conditions `k` to `k + 2`.
+"""
+function regulate!(w, k, x, i, gain, integral_gain, error, low, high, more = 0.0,
+        alone = gain == 0)
+    sum = gain * error + integral(x, i, low, high, alone) + more
+    integral!(w, k, x, i, integral_gain * error, sum, low, high, alone)
+    return cut!(w, k + 1, sum, low, high)
+end
+"The error and the integral with which such a regulator rests at `output`."
+function atrest(gain, integral_gain, output)
+    return integral_gain > 0 ? (0.0, output) : (output / gain, 0.0)
+end
+function working(T, gain, integral_gain, what)
+    gain + integral_gain > 0 || refuse(T, "the $what needs a gain above zero.")
+end
+"The same with a derivative, for a block with the settings of [`pid_settings`](@ref)."
+function regulate!(w, k, b, x, i, error, low, high)
+    more = washout(x, i + 2, b.derivative_gain, b.derivative_time, error)
+    lag!(w, x, i + 2, b.derivative_time, error)
+    return regulate!(
+        w, k, x, i, b.proportional_gain, b.integral_gain, error, low, high, more,
+        b.proportional_gain == b.derivative_gain == 0)
+end
+function pid_settings(proportional, integral, derivative, time)
+    [
+        perunit("proportional_gain", proportional, "Proportional gain, K_P"; NONNEGATIVE...),
+        number(
+            "integral_gain", integral, "Integral gain, K_I"; unit = "1/s", NONNEGATIVE...),
+        seconds("derivative_gain", derivative, "Derivative gain, K_D"; NONNEGATIVE...),
+        seconds("derivative_time", time, "Lag of the derivative, T_D"; POSITIVE...)]
+end
+"What lies within the dead band is ignored. Conditions `k` and `k + 1`."
+function deadband!(w, k, value, width, offset)
+    bend!(w, k, value > width)
+    bend!(w, k + 1, value < -width)
+    abs(value) <= width && return 0.0
+    return offset ? value - copysign(width, value) : value
+end
+
+"""
+The voltage error of most exciters: measurement in state 1, reference, limiters and stabiliser.
+The stabiliser enters before or after the gate of the underexcitation limiter. Conditions `k` and
+`k + 1`.
+"""
+function front!(w, k, b, x, u, feedback)
+    lag!(w, x, 1, b.filter_time, u[1][])
+    error = b.reference + u[2][] - lag(x, 1, b.filter_time, u[1][]) - feedback +
+            added(b.limiters, u)
+    b.late || (error += u[3][])
+    error = higher!(w, k, b.limiters, u, error, GATE)
+    b.late && (error += u[3][])
+    return lower!(w, k + 1, b.limiters, u, error, GATE)
+end
+function stabiliser_setting(second = "after the gate of the underexcitation limiter")
+    Setting("stabiliser_place", :choice, "error"; options = ["error", "late"],
+        help = "The stabiliser is added to the voltage error, or late: $second")
+end
+
+# ---------------------------------------------------------------- alternator with diodes
+
+"""
+An alternator with its own field, and diodes behind it. One state is its voltage. The field
+current it needs has an upper limit, which ends the voltage where the iron and the load ask for
+that much.
+"""
+struct Alternator
+    constant::Float64
+    time::Float64
+    lowest::Float64
+    highest_current::Float64
+    commutation::Float64
+    demagnetisation::Float64
+    curve::Saturation
+end
+"The field current for a voltage and a load."
+function field(a::Alternator, voltage, load)
+    return a.constant * voltage + added(a.curve, voltage) + a.demagnetisation * load
+end
+"""
+The voltage at which the field current is at its limit. What the iron adds only bends the curve
+upwards, so Newton's method comes down from the voltage without it and never goes too far.
+"""
+function highest(a::Alternator, load)
+    a.highest_current == Inf && return Inf
+    left = a.highest_current - a.demagnetisation * load
+    left <= 0 && return a.lowest
+    v = left / a.constant
+    for _ in 1:60
+        over = a.constant * v + added(a.curve, v) - left
+        next = v - over / (a.constant + slope(a.curve, v))
+        next < v || break
+        v = next
     end
-    if l.over_gate
-        bend!(w, k + 1, u[l.over][] < value)
-        value = min(value, u[l.over][])
-    else
-        bend!(w, k + 1, false)
-    end
-    return value
+    return max(v, a.lowest)
 end
-const PLACES = ["none", "sum", "gate"]
-function under_setting()
-    Setting("underexcitation", :choice, "none"; options = PLACES,
-        help = "Input for an underexcitation limiter: added to the voltage error, or the higher value wins at a gate")
+"The derivative of [`added`](@ref) for a voltage above zero."
+function slope(s::Saturation, e)
+    s.form == 0 && return 0.0
+    s.form == 1 && return s.a * exp(s.b * e) * (1 + s.b * e)
+    more = max(e - s.a, 0.0)
+    return s.form == 2 ? s.b * more * (more + 2e) : 2 * s.b * more
 end
-function over_setting()
-    Setting("overexcitation", :choice, "none"; options = PLACES,
-        help = "Input for an overexcitation limiter: added to the voltage error (negative to lower it), or the lower value wins at a gate")
+voltage(a::Alternator, x, i, load) = limited(x, i, a.lowest, highest(a, load))
+"Voltage behind the diodes. Conditions `k` and `k + 1`."
+output!(w, k, a::Alternator, v, load) = rectified!(w, k, v, a.commutation * load)
+function excite!(w, k, a::Alternator, x, i, v, load, drive)
+    return limit!(
+        w, k, x, i, (drive - field(a, v, load)) / a.time, a.lowest, highest(a, load))
+end
+function Alternator(T::Type, p, limited)
+    curve = Saturation(T, p.saturation, p.voltage_1, p.factor_1, p.voltage_2, p.factor_2)
+    a = Alternator(p.exciter_constant, p.exciter_time, limited ? p.lowest_voltage : 0.0,
+        limited ? p.highest_field_current : Inf, p.commutation, p.demagnetisation, curve)
+    limited && a.constant <= 0 &&
+        refuse(T, "the limit of the exciter field current needs a field circuit with a resistance above zero.")
+    return a
+end
+"Voltage and field current of the exciter at the start."
+function alternator_at_start(T, a::Alternator, p)
+    v = unrectified(p.start_field_voltage, a.commutation * p.start_field_current)
+    reachable(
+        T, v, a.lowest, highest(a, p.start_field_current), "the voltage of the exciter")
+    return v, field(a, v, p.start_field_current)
+end
+function alternator_settings()
+    [perunit("exciter_constant", 1.0, "Resistance of the field circuit, K_E");
+     seconds("exciter_time", 1.0, "Time of the exciter, T_E"; POSITIVE...);
+     perunit("lowest_voltage", 0.0, "Lowest voltage of the exciter");
+     perunit("highest_field_current", 20.0, "Highest field current of the exciter"; POSITIVE...);
+     perunit("commutation", 0.2,
+         "Voltage the diodes lose with the field current, K_C"; NONNEGATIVE...);
+     perunit("demagnetisation", 0.4,
+         "How strongly the field current weakens the alternator, K_D"; NONNEGATIVE...);
+     saturation_settings(4.0, 0.1, 5.0, 0.3)]
 end
 
 # ---------------------------------------------------------------- settings

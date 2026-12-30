@@ -397,32 +397,32 @@ Control,Pulse Width Modulation,Thyristor 12-Pulse Generator,missing,,,2,Thyristo
 Control,Renewables Control,Impedance Scan (Three-Phase),missing,,,6,
 Control,Renewables Control,Solar PV Controller (Three-Phase),missing,,,6,
 Control,SM Control,SM Governor with Droop,buildable,control.sum control.transfer_function shaft.torque,,6,SteamGovernor
-Control,SM Control,SM AC1C,missing,,,6,
+Control,SM Control,SM AC1C,missing,,,6,ACExciter
 Control,SM Control,SM AC2C,missing,,,6,
 Control,SM Control,SM AC3C,missing,,,6,
 Control,SM Control,SM AC4C,missing,,,6,
 Control,SM Control,SM AC5C,missing,,,6,
 Control,SM Control,SM AC6C,missing,,,6,
-Control,SM Control,SM AC7C,missing,,,6,
-Control,SM Control,SM AC8C,missing,,,6,
+Control,SM Control,SM AC7C,missing,,,6,ACExciterFieldCurrent
+Control,SM Control,SM AC8C,missing,,,6,ACExciterPID
 Control,SM Control,SM AC9C,missing,,,6,
 Control,SM Control,SM AC10C,missing,,,6,
 Control,SM Control,SM AC11C,missing,,,6,
 Control,SM Control,SM DC1C,missing,,,6,DCExciter
 Control,SM Control,SM DC2C,missing,,,6,DCExciter
-Control,SM Control,SM DC4C,missing,,,6,
-Control,SM Control,SM ST1C,missing,,,6,
+Control,SM Control,SM DC4C,missing,,,6,DCExciterPID
+Control,SM Control,SM ST1C,missing,,,6,StaticExciter
 Control,SM Control,SM ST2C,missing,,,6,
 Control,SM Control,SM ST3C,missing,,,6,
-Control,SM Control,SM ST4C,missing,,,6,
-Control,SM Control,SM ST5C,missing,,,6,
-Control,SM Control,SM ST6C,missing,,,6,
+Control,SM Control,SM ST4C,missing,,,6,SourceControlledExciter
+Control,SM Control,SM ST5C,missing,,,6,StaticExciterPaths
+Control,SM Control,SM ST6C,missing,,,6,StaticExciterFeedforward
 Control,SM Control,SM ST7C,missing,,,6,
-Control,SM Control,SM ST8C,missing,,,6,
+Control,SM Control,SM ST8C,missing,,,6,StaticExciterFieldCurrent
 Control,SM Control,SM ST9C,missing,,,6,
 Control,SM Control,SM ST10C,missing,,,6,
 Control,SM Control,SM PSS1A,missing,,,6,SpeedStabiliser
-Control,SM Control,SM PSS2C,missing,,,6,
+Control,SM Control,SM PSS2C,missing,,,6,DualStabiliser
 Control,SM Control,SM PSS7C,missing,,,6,
 Control,SM Control,SM Current Controller,missing,,,5,
 Control,SM Control,SM Current Reference Generator,missing,,,5,
@@ -431,6 +431,6 @@ Control,SRM Control,SRM Commutation Logic,missing,,,5,
 Control,SRM Control,SRM Current Controller,missing,,,5,
 Control,SRM Control,SRM Current Controller with PWM Generation,missing,,,5,
 Control,SRM Control,SRM Hysteresis Current Controller,missing,,,5,
-Control,Turbine-Governors Control,Controller LCFB1,missing,,,6,
+Control,Turbine-Governors Control,Controller LCFB1,missing,,,6,LoadController
 Control,Turbine-Governors Control,Governor Type 1,missing,,,6,SteamTurbineGovernor
 Control,Turbine-Governors Control,Governor Type 3,missing,,,6,HydroGovernor
