@@ -90,6 +90,13 @@ function magnetising_point(b::InductionMachine, slope, total)
     return (0.0, 0.0, 0.0)
 end
 
+"Main flux by `total` where both are zero. Implicit solvers need this slope at the start."
+function ratio_at_rest(b::InductionMachine, slope)
+    L = isempty(b.saturation_current) ? b.magnetising_inductance :
+        b.saturation_flux[1] / b.saturation_current[1]
+    return L / (1 + slope * L)
+end
+
 """
 Currents that belong to the flux linkages: `(alpha, beta, zero)` of the stator, `(alpha, beta)`
 of the rotor, and the energy in the main field.
@@ -101,7 +108,7 @@ function currents(b::InductionMachine, flux)
     alpha, beta = s * flux[1] + r * flux[4], s * flux[2] + r * flux[5]
     total = hypot(alpha, beta)
     _, main, energy = magnetising_point(b, s + r, total)
-    part = total > 0 ? main / total : 0.0
+    part = total > 0 ? main / total : ratio_at_rest(b, s + r)
     main_alpha, main_beta = part * alpha, part * beta
     return ((s * (flux[1] - main_alpha), s * (flux[2] - main_beta), s * flux[3]),
         (r * (flux[4] - main_alpha), r * (flux[5] - main_beta)), 1.5energy)

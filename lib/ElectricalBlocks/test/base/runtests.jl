@@ -337,3 +337,5 @@ end
         @test_throws words AllKinds(; (given,)...)
     end
 end
+
+include("slopes.jl")

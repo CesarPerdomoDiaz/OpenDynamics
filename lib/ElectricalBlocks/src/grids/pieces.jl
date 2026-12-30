@@ -384,7 +384,7 @@ function deadband!(w, k, value, width, offset)
     bend!(w, k, value > width)
     bend!(w, k + 1, value < -width)
     abs(value) <= width && return 0.0
-    return offset ? value - copysign(width, value) : value
+    return offset ? value - (value > 0 ? width : -width) : value
 end
 
 """
