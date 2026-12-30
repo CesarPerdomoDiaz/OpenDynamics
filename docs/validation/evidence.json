@@ -1,5 +1,5 @@
 {
- "reportRevision": "4f30ad2",
+ "reportRevision": "7fccd81",
  "measured": {
   "A04": [
    {
@@ -262,6 +262,24 @@
     "check": "transforms back to the start, and power in both forms",
     "value": 1.4210854715202004e-14,
     "limit": 1e-13,
+    "pass": true
+   }
+  ],
+  "BA05": [
+   {
+    "id": "BA05",
+    "check": "sums of a sampled block, with and without delay",
+    "value": 1.1842378929335002e-15,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "BA06": [
+   {
+    "id": "BA06",
+    "check": "slopes of 41 blocks with states against differences",
+    "value": 3.280102509517061e-10,
+    "limit": 1e-05,
     "pass": true
    }
   ],
@@ -943,7 +961,14 @@
   "E14": [
    {
     "id": "E14",
-    "check": "dependences missing in the tables of 60 random circuits",
+    "check": "dependences missing in the tables of random circuits",
+    "value": 0.0,
+    "limit": 0.0,
+    "pass": true
+   },
+   {
+    "id": "E14",
+    "check": "needless ones",
     "value": 0.0,
     "limit": 0.0,
     "pass": true
@@ -1457,7 +1482,7 @@
    {
     "id": "GR17",
     "check": "source of voltage and current with an inner loop",
-    "value": 1.9403181283905724e-09,
+    "value": 1.940316352033733e-09,
     "limit": 1e-08,
     "pass": true
    }
@@ -1465,7 +1490,7 @@
   "GR18": [
    {
     "id": "GR18",
-    "check": "thirteen controllers stay in their operating point",
+    "check": "all controllers stay in their operating point",
     "value": 2.4387381003521114e-10,
     "limit": 1e-09,
     "pass": true
@@ -1483,6 +1508,216 @@
     "id": "GR19",
     "check": "machine, exciter, stabiliser and governor against one linear model",
     "value": 6.702999266749998e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "GR20": [
+   {
+    "id": "GR20",
+    "check": "alternator, 2016: steps of five inputs",
+    "value": 7.759341231333965e-13,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR20",
+    "check": "DC machine with PID regulator, 2016: steps of three inputs",
+    "value": 4.550726115382098e-13,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR20",
+    "check": "alternator with PID regulator: steps of four inputs",
+    "value": 3.7779501749213296e-13,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR20",
+    "check": "alternator with regulator of its field current: four inputs",
+    "value": 3.585035046604901e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "GR21": [
+   {
+    "id": "GR21",
+    "check": "static exciter, 2016: steps of four inputs",
+    "value": 2.268452092835105e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR21",
+    "check": "two regulators, 2016, with and without lags",
+    "value": 6.5388042203018415e-12,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR21",
+    "check": "direct way past the inner regulator, with and without lags",
+    "value": 1.8768986365103046e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR21",
+    "check": "regulator of the field current: steps of four inputs",
+    "value": 9.830580793845911e-12,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR21",
+    "check": "three paths, each of them in charge",
+    "value": 1.5424994614932075e-11,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "GR22": [
+   {
+    "id": "GR22",
+    "check": "two regulators: output against a search by halving",
+    "value": 6.661338147750939e-16,
+    "limit": 1e-12,
+    "pass": true
+   },
+   {
+    "id": "GR22",
+    "check": "limits that were not reached at least 20 times",
+    "value": 0.0,
+    "limit": 0.0,
+    "pass": true
+   },
+   {
+    "id": "GR22",
+    "check": "direct way: output against a search by halving",
+    "value": 2.220446049250313e-16,
+    "limit": 1e-12,
+    "pass": true
+   },
+   {
+    "id": "GR22",
+    "check": "limits that were not reached at least 20 times",
+    "value": 0.0,
+    "limit": 0.0,
+    "pass": true
+   }
+  ],
+  "GR23": [
+   {
+    "id": "GR23",
+    "check": "field current at the highest voltage",
+    "value": 1.7763568394002505e-15,
+    "limit": 1e-12,
+    "pass": true
+   },
+   {
+    "id": "GR23",
+    "check": "exciter at its highest field current",
+    "value": 3.373066270739855e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR23",
+    "check": "limiter of the field current, static exciter",
+    "value": 2.220446049250313e-15,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR23",
+    "check": "limiter of the field current at a gate",
+    "value": 2.220446049250313e-15,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "GR24": [
+   {
+    "id": "GR24",
+    "check": "DC machine with a source of its own",
+    "value": 1.5197976210856723e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "GR24",
+    "check": "alternator with PID regulator",
+    "value": 1.2416485617450235e-09,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "GR24",
+    "check": "regulator of the exciter's field current, fed from the source",
+    "value": 5.677618375443672e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "GR24",
+    "check": "regulator of the exciter's field current, fed from the field voltage",
+    "value": 9.74421432431427e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "GR24",
+    "check": "static exciter with a second source",
+    "value": 1.2847323205278371e-09,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "GR25": [
+   {
+    "id": "GR25",
+    "check": "stabiliser with two inputs: steps of both",
+    "value": 3.6249891977035986e-12,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR25",
+    "check": "signal left while the power rises steadily",
+    "value": 1.0905184479903148e-10,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "GR25",
+    "check": "switched off and on by the power",
+    "value": 7.269090884776119e-10,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "GR26": [
+   {
+    "id": "GR26",
+    "check": "load controller: steps of three inputs",
+    "value": 7.84754206062388e-14,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR26",
+    "check": "load controller at its limits",
+    "value": 1.3877787807814457e-17,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR26",
+    "check": "with a governor and its turbine",
+    "value": 1.545125138946446e-12,
     "limit": 1e-09,
     "pass": true
    }
@@ -1971,6 +2206,257 @@
     "pass": true
    }
   ],
+  "MD09": [
+   {
+    "id": "MD09",
+    "check": "current after a step at rest, against 1 - exp(-bandwidth k T)",
+    "value": 5.996392188625057e-15,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "MD10": [
+   {
+    "id": "MD10",
+    "check": "currents at high speed against the exact sampled model",
+    "value": 1.746406927989824e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "MD10",
+    "check": "with one period to calculate",
+    "value": 1.7453031111914931e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "MD10",
+    "check": "without feedforward, with priority for q",
+    "value": 3.522033833142592e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "MD10",
+    "check": "samples at the limit after the reference is possible again",
+    "value": 0.0,
+    "limit": 0.0,
+    "pass": true
+   }
+  ],
+  "MD11": [
+   {
+    "id": "MD11",
+    "check": "best currents at 176 points against a search",
+    "value": 5.485389920067973e-14,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "MD12": [
+   {
+    "id": "MD12",
+    "check": "speed, load step and limit against the exact recursion",
+    "value": 7.351542287283355e-14,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "MD13": [
+   {
+    "id": "MD13",
+    "check": "synchronous drive: mean torque, pulses against average",
+    "value": 0.0005867191684063577,
+    "limit": 0.001,
+    "pass": true
+   },
+   {
+    "id": "MD13",
+    "check": "mean speed",
+    "value": 4.4385197095486717e-07,
+    "limit": 0.001,
+    "pass": true
+   },
+   {
+    "id": "MD13",
+    "check": "the same made of single blocks",
+    "value": 0.0,
+    "limit": 1e-12,
+    "pass": true
+   },
+   {
+    "id": "MD13",
+    "check": "torque estimator against the machine",
+    "value": 5.27335708733999e-16,
+    "limit": 1e-12,
+    "pass": true
+   },
+   {
+    "id": "MD13",
+    "check": "synchronous drive with a weakened field: mean torque, pulses against average",
+    "value": 4.2014385400968024e-05,
+    "limit": 0.001,
+    "pass": true
+   },
+   {
+    "id": "MD13",
+    "check": "mean speed",
+    "value": 1.5526144527822083e-06,
+    "limit": 0.001,
+    "pass": true
+   },
+   {
+    "id": "MD13",
+    "check": "the same made of single blocks",
+    "value": 0.0,
+    "limit": 1e-12,
+    "pass": true
+   },
+   {
+    "id": "MD13",
+    "check": "torque estimator against the machine",
+    "value": 1.0415907223905825e-15,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "MD14": [
+   {
+    "id": "MD14",
+    "check": "rotor flux and torque at the start on the mains, 10 kHz",
+    "value": 8.232168083592578e-05,
+    "limit": 0.001,
+    "pass": true
+   },
+   {
+    "id": "MD14",
+    "check": "what is left of the error at 20 kHz",
+    "value": 0.25000411181776494,
+    "limit": 0.3,
+    "pass": true
+   }
+  ],
+  "MD15": [
+   {
+    "id": "MD15",
+    "check": "induction drive: mean torque, pulses against average",
+    "value": 1.727294398312651e-05,
+    "limit": 0.001,
+    "pass": true
+   },
+   {
+    "id": "MD15",
+    "check": "mean speed",
+    "value": 1.7664821241325512e-06,
+    "limit": 0.001,
+    "pass": true
+   },
+   {
+    "id": "MD15",
+    "check": "the same made of single blocks",
+    "value": 0.0,
+    "limit": 1e-12,
+    "pass": true
+   },
+   {
+    "id": "MD15",
+    "check": "flux that the observer finds",
+    "value": 0.0003680313973601912,
+    "limit": 0.001,
+    "pass": true
+   },
+   {
+    "id": "MD15",
+    "check": "torque that is asked for",
+    "value": 0.0006489516425571829,
+    "limit": 0.001,
+    "pass": true
+   },
+   {
+    "id": "MD15",
+    "check": "induction drive with least current and a weakened field: mean torque, pulses against average",
+    "value": 5.662979647436117e-05,
+    "limit": 0.001,
+    "pass": true
+   },
+   {
+    "id": "MD15",
+    "check": "mean speed",
+    "value": 1.0402693162436805e-06,
+    "limit": 0.001,
+    "pass": true
+   },
+   {
+    "id": "MD15",
+    "check": "the same made of single blocks",
+    "value": 0.0,
+    "limit": 1e-12,
+    "pass": true
+   },
+   {
+    "id": "MD15",
+    "check": "flux that the observer finds",
+    "value": 0.00026646692911724834,
+    "limit": 0.001,
+    "pass": true
+   },
+   {
+    "id": "MD15",
+    "check": "torque that is asked for",
+    "value": 0.0005806615216792377,
+    "limit": 0.001,
+    "pass": true
+   }
+  ],
+  "MD16": [
+   {
+    "id": "MD16",
+    "check": "voltages during and after the ramp, against a formula",
+    "value": 5.488661979501211e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD16",
+    "check": "speed under load against the equivalent circuit",
+    "value": 2.8686656554310908e-05,
+    "limit": 0.001,
+    "pass": true
+   }
+  ],
+  "MD17": [
+   {
+    "id": "MD17",
+    "check": "wrong valves in 1440 positions",
+    "value": 0.0,
+    "limit": 0.0,
+    "pass": true
+   },
+   {
+    "id": "MD17",
+    "check": "speed with a duty cycle of 1.0, without commutation",
+    "value": 0.024296931120537435,
+    "limit": 0.05,
+    "pass": true
+   },
+   {
+    "id": "MD17",
+    "check": "speed with a duty cycle of 0.6, without commutation",
+    "value": 0.02366926680385062,
+    "limit": 0.05,
+    "pass": true
+   }
+  ],
+  "MD18": [
+   {
+    "id": "MD18",
+    "check": "184 switching instants against logarithms, in seconds",
+    "value": 1.0571057917907467e-13,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
   "N01": [
    {
     "id": "N01",
@@ -2046,6 +2532,437 @@
     "limit": 1e-06,
     "pass": true,
     "value": 1.1725020954145293e-10
+   }
+  ],
+  "PE01": [
+   {
+    "id": "PE01",
+    "check": "voltage and current of a MOSFET, an IGBT and a GTO, A",
+    "value": 1.7763568394002505e-15,
+    "limit": 1e-12,
+    "pass": true
+   },
+   {
+    "id": "PE01",
+    "check": "their energy balance",
+    "value": 5.758834269668552e-17,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "PE02": [
+   {
+    "id": "PE02",
+    "check": "valve with a snubber after it has opened",
+    "value": 5.355005328055995e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "PE02",
+    "check": "its energy balance",
+    "value": 1.843675024988674e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "PE03": [
+   {
+    "id": "PE03",
+    "check": "half bridge with dead time, 50 periods",
+    "value": 3.802287259656245e-09,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "PE03",
+    "check": "energy balance",
+    "value": 2.95351455386853e-11,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "PE04": [
+   {
+    "id": "PE04",
+    "check": "full bridge with dead time in all four quadrants, 50 periods",
+    "value": 2.5628086290825893e-09,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "PE04",
+    "check": "energy balance",
+    "value": 1.582702281505382e-11,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "PE05": [
+   {
+    "id": "PE05",
+    "check": "asymmetric half bridge, 50 periods",
+    "value": 1.452387953246536e-12,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "PE05",
+    "check": "energy balance",
+    "value": 1.3696063243347692e-11,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "PE06": [
+   {
+    "id": "PE06",
+    "check": "chopper for one quadrant with interrupted current, 50 periods",
+    "value": 9.957745447236032e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "PE06",
+    "check": "energy balance",
+    "value": 4.0915647353549466e-11,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "PE07": [
+   {
+    "id": "PE07",
+    "check": "half and full bridge with a current controller, 200 periods",
+    "value": 8.991474231834218e-12,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "PE07",
+    "check": "energy balance",
+    "value": 4.844808798769382e-13,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "PE07",
+    "check": "chopper and asymmetric half bridge with a controller, 200 periods",
+    "value": 4.651834473179406e-14,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "PE08": [
+   {
+    "id": "PE08",
+    "check": "buck, boost and buck-boost, continuous current, 150 periods",
+    "value": 7.086842936857563e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "PE08",
+    "check": "energy balance",
+    "value": 1.2896407720625488e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "PE08",
+    "check": "buck, boost and buck-boost, interrupted current, 150 periods",
+    "value": 1.4498358069658934e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "PE08",
+    "check": "energy balance",
+    "value": 2.119202582670591e-10,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "PE09": [
+   {
+    "id": "PE09",
+    "check": "voltage ratio against the formula, continuous current",
+    "value": 0.0018667978623765345,
+    "limit": 0.01,
+    "pass": true
+   },
+   {
+    "id": "PE09",
+    "check": "ripple of the current against the formula",
+    "value": 5.9201333157954394e-06,
+    "limit": 0.01,
+    "pass": true
+   },
+   {
+    "id": "PE09",
+    "check": "voltage ratio against the formula, interrupted current",
+    "value": 3.1087238339111423e-06,
+    "limit": 0.01,
+    "pass": true
+   },
+   {
+    "id": "PE09",
+    "check": "ripple of the current against the formula",
+    "value": 7.376553936566665e-07,
+    "limit": 0.01,
+    "pass": true
+   }
+  ],
+  "PE10": [
+   {
+    "id": "PE10",
+    "check": "both directions with MOSFETs and dead time",
+    "value": 9.024756124103457e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "PE10",
+    "check": "energy balance",
+    "value": 2.2884584152566158e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "PE10",
+    "check": "both directions with IGBTs and dead time",
+    "value": 1.2989860318262878e-07,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "PE10",
+    "check": "energy balance",
+    "value": 2.0770363168772491e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "PE10",
+    "check": "both directions with IGBTs and dead time, coil and capacitor ideal",
+    "value": 6.653828822137653e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "PE10",
+    "check": "energy balance",
+    "value": 2.1133890487208065e-10,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "PE11": [
+   {
+    "id": "PE11",
+    "check": "six converters with a voltage controller, 250 periods",
+    "value": 3.622342390043756e-11,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "PE11",
+    "check": "energy balance",
+    "value": 1.145783711942399e-10,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "PE12": [
+   {
+    "id": "PE12",
+    "check": "two poles turn a load round",
+    "value": 4.959016163078958e-08,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "PE12",
+    "check": "energy balance",
+    "value": 5.0165432282265337e-17,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "PE12",
+    "check": "one pole with five positions, A",
+    "value": 3.552713678800501e-15,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "PE13": [
+   {
+    "id": "PE13",
+    "check": "breaker: time of opening, s",
+    "value": 1.3588526137642276e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "PE13",
+    "check": "current until then",
+    "value": 9.958920525850072e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "PE13",
+    "check": "energy balance",
+    "value": 6.883152869887537e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "PE14": [
+   {
+    "id": "PE14",
+    "check": "current after a fault that has cleared",
+    "value": 7.635097496327218e-13,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "PE14",
+    "check": "time at which it ends, s",
+    "value": 9.169831560740249e-12,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "PE14",
+    "check": "energy balance",
+    "value": 3.543338505212538e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "PE15": [
+   {
+    "id": "PE15",
+    "check": "line of 1, 2 and 7 sections against the two-ports in a chain",
+    "value": 3.1471523496184045e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "PE16": [
+   {
+    "id": "PE16",
+    "check": "part of the error that is left with twice as many sections",
+    "value": 0.2499710010075343,
+    "limit": 0.27,
+    "pass": true
+   }
+  ],
+  "PE17": [
+   {
+    "id": "PE17",
+    "check": "pair of lines against single lines",
+    "value": 2.6202204231231423e-15,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "PE17",
+    "check": "energy balance of lines behind a breaker",
+    "value": 5.880897554758172e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "PE18": [
+   {
+    "id": "PE18",
+    "check": "three windings, open, shorted and loaded",
+    "value": 2.231552088204229e-13,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "PE18",
+    "check": "with a terminal in the middle",
+    "value": 9.141751201029607e-15,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "PE19": [
+   {
+    "id": "PE19",
+    "check": "rectified voltage at every instant",
+    "value": 8.888720086180831e-16,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "PE19",
+    "check": "energy balance",
+    "value": 2.164063105246455e-11,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "PE20": [
+   {
+    "id": "PE20",
+    "check": "current after two changes of the tap",
+    "value": 4.064494296684984e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "PE20",
+    "check": "energy balance",
+    "value": 1.4894944182951165e-11,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "PE21": [
+   {
+    "id": "PE21",
+    "check": "edges of the gate driver, s",
+    "value": 0.0,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "PE22": [
+   {
+    "id": "PE22",
+    "check": "values of ramps, steps, pulses and jumps",
+    "value": 1.2878587085651816e-14,
+    "limit": 1e-10,
+    "pass": true
+   },
+   {
+    "id": "PE22",
+    "check": "time of every corner, s",
+    "value": 0.0,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "PE23": [
+   {
+    "id": "PE23",
+    "check": "pulses with slopes from a voltage and a current source",
+    "value": 6.661338147750939e-16,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "PE23",
+    "check": "energy balance",
+    "value": 1.9350281828825284e-16,
+    "limit": 1e-09,
+    "pass": true
    }
   ],
   "SC01": [
@@ -2259,6 +3176,235 @@
     "check": "harmonics of five and six phases in their planes",
     "value": 3.219646771412954e-15,
     "limit": 1e-13,
+    "pass": true
+   }
+  ],
+  "SC17": [
+   {
+    "id": "SC17",
+    "check": "mean value of sine, square and triangle",
+    "value": 3.571872501476984e-09,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "SC17",
+    "check": "RMS values",
+    "value": 8.116350554606319e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "SC17",
+    "check": "distortion of square and triangle",
+    "value": 4.837792805245655e-10,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "SC17",
+    "check": "distortion of a pure sine",
+    "value": 0.0,
+    "limit": 0.0001,
+    "pass": true
+   },
+   {
+    "id": "SC17",
+    "check": "distortion of 1 %",
+    "value": 6.170387100573604e-10,
+    "limit": 1e-06,
+    "pass": true
+   }
+  ],
+  "SC18": [
+   {
+    "id": "SC18",
+    "check": "mean value of a parabola over the last period, at every moment",
+    "value": 1.734723475976807e-18,
+    "limit": 1e-11,
+    "pass": true
+   },
+   {
+    "id": "SC18",
+    "check": "the same with a frequency that changes",
+    "value": 5.551115123125783e-17,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "SC19": [
+   {
+    "id": "SC19",
+    "check": "amplitudes and phases of five harmonics",
+    "value": 2.944373633795294e-10,
+    "limit": 1e-07,
+    "pass": true
+   }
+  ],
+  "SC20": [
+   {
+    "id": "SC20",
+    "check": "active, reactive, apparent power of unequal phases",
+    "value": 5.670475965090508e-11,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "SC21": [
+   {
+    "id": "SC21",
+    "check": "power of the instant against another form, in W",
+    "value": 9.549694368615746e-12,
+    "limit": 1e-10,
+    "pass": true
+   },
+   {
+    "id": "SC21",
+    "check": "its mean value against the active power",
+    "value": 1.1333212653365946e-16,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "SC22": [
+   {
+    "id": "SC22",
+    "check": "positive, negative and zero sequence",
+    "value": 1.6040532226249443e-11,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "SC23": [
+   {
+    "id": "SC23",
+    "check": "sampling natural: harmonics of a bridge, measured against the series",
+    "value": 1.0008579538569215e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "SC23",
+    "check": "distortion of a leg",
+    "value": 1.2656542480726785e-14,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "SC23",
+    "check": "RMS value between two legs",
+    "value": 2.220446049250313e-16,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "SC23",
+    "check": "sampling once: harmonics of a bridge, measured against the series",
+    "value": 8.940674503948073e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "SC23",
+    "check": "distortion of a leg",
+    "value": 1.2212453270876722e-14,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "SC23",
+    "check": "RMS value between two legs",
+    "value": 2.220446049250313e-16,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "SC24": [
+   {
+    "id": "SC24",
+    "check": "small jumps of phase and frequency against the linear model",
+    "value": 3.952687955759246e-06,
+    "limit": 0.001,
+    "pass": true
+   }
+  ],
+  "SC25": [
+   {
+    "id": "SC25",
+    "check": "with the filter: small jumps against the linear model",
+    "value": 1.062109227187324e-05,
+    "limit": 0.001,
+    "pass": true
+   }
+  ],
+  "SC26": [
+   {
+    "id": "SC26",
+    "check": "one phase: angle after a jump against another form, in rad",
+    "value": 4.0349493884983545e-10,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "SC26",
+    "check": "small jumps against the averaged linear model, relative",
+    "value": 0.22876273760474777,
+    "limit": 0.25,
+    "pass": true
+   },
+   {
+    "id": "SC26",
+    "check": "error of angle, frequency and amplitude at the end",
+    "value": 4.426916433430961e-08,
+    "limit": 1e-06,
+    "pass": true
+   }
+  ],
+  "SC27": [
+   {
+    "id": "SC27",
+    "check": "one phase missing: angle, frequency and amplitude",
+    "value": 3.872933973525505e-09,
+    "limit": 1e-06,
+    "pass": true
+   }
+  ],
+  "SC28": [
+   {
+    "id": "SC28",
+    "check": "ripple of the angle from unequal phases and harmonics, relative",
+    "value": 0.003345738224371564,
+    "limit": 0.02,
+    "pass": true
+   },
+   {
+    "id": "SC28",
+    "check": "what the filter leaves of unequal phases, in rad",
+    "value": 4.811119166321628e-10,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "SC29": [
+   {
+    "id": "SC29",
+    "check": "RMS value at a frequency that a loop has found",
+    "value": 2.965805379062658e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "SC29",
+    "check": "distortion",
+    "value": 4.3266503574335147e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "SC29",
+    "check": "firing angle of a thyristor in rad",
+    "value": 1.874481319156639e-09,
+    "limit": 1e-08,
     "pass": true
    }
   ],
