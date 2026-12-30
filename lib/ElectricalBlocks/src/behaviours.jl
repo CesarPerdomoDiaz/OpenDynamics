@@ -60,15 +60,15 @@ mutable struct Pool
     @atomic plain::Union{Nothing, Work{Float64}}
 end
 Pool() = Pool(nothing)
-function borrow(b, x, u)
+@inline function borrow(b, x, u)
     T = isempty(u) ? Float64 : eltype(eltype(u))
-    return borrow(b, promote_type(eltype(x), isconcretetype(T) ? T : Float64))
+    S = promote_type(eltype(x), isconcretetype(T) ? T : Float64)
+    return S === Float64 ? kept(b) : Work{S}(b)
 end
-function borrow(b, ::Type{Float64})
+@noinline function kept(b)
     s = @atomicswap b.pool.plain = nothing
     return s === nothing ? Work{Float64}(b) : s
 end
-borrow(b, T::Type) = Work{T}(b)
 giveback!(b, s::Work{Float64}) = (@atomic b.pool.plain = s; nothing)
 giveback!(_, ::Work) = nothing
 function Work{T}(b) where {T}
