@@ -1,9 +1,9 @@
 # Transformers for one phase. Every winding has a resistance and a leakage inductance in series,
-# and all of them share one core: an ideal transformer beside the magnetizing inductance.
+# and all of them share one core: an ideal transformer beside the magnetising inductance.
 
 const CORE_SETTINGS = [
-    Setting("magnetizing_inductance", :number, 1.0; unit = "H",
-        help = "Inductance of the core seen from the first winding, 0 leaves the magnetizing current out",
+    Setting("magnetising_inductance", :number, 1.0; unit = "H",
+        help = "Inductance of the core seen from the first winding, 0 leaves the magnetising current out",
         NONNEGATIVE...),
     Setting("core_resistance", :number, 0.0; unit = "Ω",
         help = "Resistance beside it that stands for the losses in the core, 0 leaves them out",
@@ -13,8 +13,8 @@ const TRANSFORMER_SOURCE = "A. E. Fitzgerald, C. Kingsley, S. D. Umans, Electric
 "The first winding from node p to node n and the core. Returns the node behind its impedance."
 function core!(q, b, p, n, R, L)
     m = impedance!(q, "leakage1", ammeter!(q, "current1", p), R, L)
-    b.magnetizing_inductance > 0 &&
-        add!(q, Circuits.inductor("core", m, n, b.magnetizing_inductance))
+    b.magnetising_inductance > 0 &&
+        add!(q, Circuits.inductor("core", m, n, b.magnetising_inductance))
     b.core_resistance > 0 &&
         add!(q, Circuits.resistor("core_resistance", m, n, b.core_resistance))
     return m
@@ -27,8 +27,8 @@ struct SinglePhaseTransformer <: TerminalBlock
     voltages::Vector{Float64}
     resistances::Vector{Float64}
     leakages::Vector{Float64}
-    center_tap::Bool
-    magnetizing_inductance::Float64
+    centre_tap::Bool
+    magnetising_inductance::Float64
     core_resistance::Float64
     function SinglePhaseTransformer(voltages, resistances, leakages, more...)
         T = SinglePhaseTransformer
@@ -47,7 +47,7 @@ function settings(::Type{<:SinglePhaseTransformer})
          help = "Resistance of each winding, may be 0", NONNEGATIVE...);
      Setting("leakages", :numbers, [1e-3, 2.5e-4]; unit = "H",
          help = "Leakage inductance of each winding, may be 0", NONNEGATIVE...);
-     Setting("center_tap", :flag, false;
+     Setting("centre_tap", :flag, false;
          help = "Gives the second winding a terminal c2 in its middle. Each half has half of its voltage, resistance and leakage");
      CORE_SETTINGS]
 end
@@ -58,14 +58,14 @@ function about(::Type{<:SinglePhaseTransformer})
 end
 function terminals(b::SinglePhaseTransformer)
     names = ["$q$k" for k in eachindex(b.voltages) for q in ("p", "n")]
-    b.center_tap && insert!(names, 4, "c2")
+    b.centre_tap && insert!(names, 4, "c2")
     return names
 end
 "The windings after the first one: number, node p, node n and share of its winding."
 function secondaries(b::SinglePhaseTransformer)
-    more(k) = 2k - 1 + b.center_tap
+    more(k) = 2k - 1 + b.centre_tap
     list = [("$k", more(k), more(k) + 1, k, 1.0) for k in 3:length(b.voltages)]
-    b.center_tap || return [("2", 3, 4, 2, 1.0); list]
+    b.centre_tap || return [("2", 3, 4, 2, 1.0); list]
     return [("2", 3, 4, 2, 0.5); ("2b", 4, 5, 2, 0.5); list]
 end
 function assembly(b::SinglePhaseTransformer)
@@ -86,8 +86,8 @@ function measures(b::SinglePhaseTransformer)
         push!(list, "current$name" => (at(b, "current$name"), :i))
     end
     push!(list, "core_voltage" => (at(b, "winding2"), :v))
-    b.magnetizing_inductance > 0 &&
-        push!(list, "magnetizing_current" => (at(b, "core"), :i))
+    b.magnetising_inductance > 0 &&
+        push!(list, "magnetising_current" => (at(b, "core"), :i))
     return list
 end
 
@@ -101,7 +101,7 @@ struct TapChangingTransformer <: TerminalBlock
     resistance::Float64
     leakage::Float64
     switch_resistance::Float64
-    magnetizing_inductance::Float64
+    magnetising_inductance::Float64
     core_resistance::Float64
     function TapChangingTransformer(v1, v2, taps, more...)
         1 <= length(taps) <= 33 && all(>(0), taps) && issorted(taps) && allunique(taps) ||
@@ -156,7 +156,7 @@ parts(b::TapChangingTransformer) = assembly(b).list
 function measures(b::TapChangingTransformer)
     list = ["current1" => (at(b, "current1"), :i), "current2" => (at(b, "current2"), :i),
         "core_voltage" => (at(b, "winding1"), :v)]
-    b.magnetizing_inductance > 0 &&
-        push!(list, "magnetizing_current" => (at(b, "core"), :i))
+    b.magnetising_inductance > 0 &&
+        push!(list, "magnetising_current" => (at(b, "core"), :i))
     return list
 end

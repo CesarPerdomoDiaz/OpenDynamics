@@ -10,9 +10,9 @@
         Fault(clears = "at once"), SectionedLine(ends = "coils", conductance = 1e-9),
         SectionedLine(resistance = 0.0, sections = 1), CoupledLinePair(ends = "coils"),
         CoupledLinePair(mutual_inductance = 0.0, mutual_capacitance = 0.0),
-        SinglePhaseTransformer(center_tap = true, core_resistance = 1e3),
+        SinglePhaseTransformer(centre_tap = true, core_resistance = 1e3),
         SinglePhaseTransformer(voltages = [1, 2, 3, 4], resistances = zeros(4),
-            leakages = zeros(4), magnetizing_inductance = 0.0),
+            leakages = zeros(4), magnetising_inductance = 0.0),
         TapChangingTransformer(taps = [1.0], leakage = 0.0, resistance = 0.0),
         GateDriver(drives = "valve", dead_time = 0.0), PositionGates(7),
         ProgrammedSignal(times = [0, 1, 1], values = [1, 2, 3], period = 2))

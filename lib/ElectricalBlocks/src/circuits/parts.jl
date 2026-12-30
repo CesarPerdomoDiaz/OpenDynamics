@@ -38,7 +38,7 @@ function thyristor(name, a, b; gate, r = 0.0, vf = 0.0)
     return Part(name, :H, a, b, r; vf, k = gate)
 end
 """
-Ideal transformer: v_ab = ratio · v_cd, without any magnetizing current. Beside a coil, or with
+Ideal transformer: v_ab = ratio · v_cd, without any magnetising current. Beside a coil, or with
 coupled coils, it becomes a real one.
 """
 transformer(name, a, b, c, d, ratio) = Part(name, :T, a, b, ratio; c, d)

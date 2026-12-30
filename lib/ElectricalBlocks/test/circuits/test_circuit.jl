@@ -159,17 +159,17 @@ end
     r = simulate(["b" => b], [], T; inputs = ["b.supply_voltage" => t -> V])
     record("E20", "coupled inductors with a load",
         maximum(abs, r.x["b"][1:2] - i) / maximum(i), 1e-8)
-    # perfect coupling: magnetizing inductance and ideal transformer
+    # perfect coupling: magnetising inductance and ideal transformer
     c = Circuit()
     place!(c, "supply", VoltageSource())
     place!(c, "r1", Resistor(R1))
-    place!(c, "magnetizing", Inductor(L1))
+    place!(c, "magnetising", Inductor(L1))
     place!(c, "windings", IdealTransformer(2.0))
     place!(c, "r2", Resistor(R2))
     join!(c, "supply.p", "r1.p")
-    join!(c, "r1.n", "magnetizing.a", "windings.p1")
+    join!(c, "r1.n", "magnetising.a", "windings.p1")
     join!(c, "windings.p2", "r2.p")
-    ground!(c, "supply.n", "magnetizing.b", "windings.n1", "windings.n2", "r2.n")
+    ground!(c, "supply.n", "magnetising.b", "windings.n1", "windings.n2", "r2.n")
     b = CircuitBlock(c; outputs = ("r2.voltage", "windings.voltage1"))
     r = simulate(["b" => b], [], T; inputs = ["b.supply_voltage" => t -> V])
     Rp = 4R2                                            # the load, seen from the first side

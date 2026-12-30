@@ -121,7 +121,7 @@ struct IdealTransformer <: CircuitPart
 end
 function about(::Type{IdealTransformer})
     About("Ideal transformer", "Passive parts",
-        "Changes voltage and current by a fixed ratio, without losses and without any magnetizing " *
+        "Changes voltage and current by a fixed ratio, without losses and without any magnetising " *
         "current. Beside an inductor it becomes a real one.",
         "v1 = n·v2 and i2 = −n·i1", "ideal_transformer")
 end

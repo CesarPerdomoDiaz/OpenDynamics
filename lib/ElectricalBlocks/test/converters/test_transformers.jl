@@ -20,7 +20,7 @@ end
             (0.0, 0.0), (2.0, 7.0))
 
         b = SinglePhaseTransformer(voltages = turns, resistances = R, leakages = L,
-            magnetizing_inductance = Lm, core_resistance = Rc)
+            magnetising_inductance = Lm, core_resistance = Rc)
         blocks, joints = Any["supply" => VoltageSource(), "t" => b], ["supply.p t.p1"]
         ground = "supply.n t.n1 t.n2 t.n3"
         for (k, Z) in zip(2:3, loads)
@@ -32,7 +32,7 @@ end
         y = answer(
             CircuitBlock(circuit(blocks, joints, ground);
                 outputs = (
-                    "t.current1", "t.current2", "t.current3", "t.magnetizing_current")), w)[
+                    "t.current1", "t.current2", "t.current3", "t.magnetising_current")), w)[
             :, 1]
         connected = [1; [k for (k, Z) in zip(2:3, loads) if Z < Inf]]
         i = zeros(ComplexF64, 3)
@@ -47,7 +47,7 @@ end
 
     # The halves of a winding with a middle terminal, loaded unequally
     b = SinglePhaseTransformer(voltages = turns[1:2], resistances = R[1:2],
-        leakages = L[1:2], center_tap = true, core_resistance = 500.0)
+        leakages = L[1:2], centre_tap = true, core_resistance = 500.0)
     c = circuit(
         ["supply" => VoltageSource(), "t" => b, "one" => Resistor(3.0),
             "two" => Resistor(11.0)],
@@ -62,7 +62,7 @@ end
 @testset "rectifier behind a transformer with a middle terminal" begin
     V, w, R = 325.0, 2pi * 50, 10.0
     b = SinglePhaseTransformer(voltages = [230.0, 46.0], resistances = [0.0, 0.0],
-        leakages = [0.0, 0.0], center_tap = true)
+        leakages = [0.0, 0.0], centre_tap = true)
     c = circuit(
         ["supply" => VoltageSource(), "t" => b,
             "d1" => IdealDiode(), "d2" => IdealDiode(),

@@ -81,7 +81,7 @@ end
 
 @testset "edges that are known in advance" begin
     f, worst, missed = 10e3, 0.0, 0
-    for alignment in ("center", "start", "end"), phase in (0.0, 0.3),
+    for alignment in ("centre", "start", "end"), phase in (0.0, 0.3),
         edges in (false, true),
         duty in (k -> 0.5 + 0.45sin(k), k -> isodd(k) ? 1e-3 : 0.999, k -> (
             0.0, 1.0, 0.25)[mod1(k, 3)])
@@ -98,7 +98,7 @@ end
             d = s < 0.2T ? given(0.2T) : duty(k)
             d == 0 && continue
             a = s +
-                (alignment == "center" ? (1 - d) / 2 : alignment == "start" ? 0.0 : 1 - d) *
+                (alignment == "centre" ? (1 - d) / 2 : alignment == "start" ? 0.0 : 1 - d) *
                 T
             !isempty(pulses) && a - pulses[end][2] < 1e-9T ? (pulses[end][2] = a + d * T) :
             push!(pulses, [a, a + d * T])

@@ -20,7 +20,7 @@ function settings(::Type{<:PulseWidthModulator})
             help = "Pulses per second", POSITIVE...),
         Setting("phase", :number, 0.0;
             help = "Delay of all periods, as a part of one", FRACTION...),
-        Setting("alignment", :choice, "center"; options = ["center", "start", "end"],
+        Setting("alignment", :choice, "centre"; options = ["centre", "start", "end"],
             help = "Where in the period the pulse lies")]
 end
 function about(::Type{<:PulseWidthModulator})
@@ -68,7 +68,7 @@ function event!(x, b::PulseWidthModulator, k, on, z, u, t)
         end
         x[1] = round(x[1]) + 1
         duty, now = clamp(u[1][], 0.0, 1.0), beginning(b, x[1])
-        before = b.alignment == "center" ? (1 - duty) / 2 :
+        before = b.alignment == "centre" ? (1 - duty) / 2 :
                  b.alignment == "start" ? 0.0 : 1 - duty
         x[2] = now + before / b.frequency
         x[3] = duty == 1 ? beginning(b, x[1] + 1) : now + (before + duty) / b.frequency
