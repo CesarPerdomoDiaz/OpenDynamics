@@ -14,11 +14,16 @@ include("control.jl")
 include("references.jl")
 include("drives.jl")
 include("switching.jl")
+include("fieldwinding.jl")
+include("onecurrent.jl")
+include("torque.jl")
 
 publish!(Shaft, InductionMachine, PermanentMagnetMachine, SynchronousReluctanceMachine,
     HybridExcitationMachine, BrushlessMachine, MachineMeasurement, SlipMeasurement,
     CurrentController, VoltageLimiter, CurrentReference, SpeedController, SynchronousControl,
     TorqueEstimator, RotorFluxObserver, InductionControl, ScalarControl, SixStepCommutation,
-    HysteresisControl)
+    HysteresisControl, FieldCurrentController, FieldCurrentReference, FieldWindingControl,
+    BrushlessCurrentController, DCCurrentController, DCVoltageController,
+    DirectTorqueControl, DirectTorqueVectorControl)
 
 end

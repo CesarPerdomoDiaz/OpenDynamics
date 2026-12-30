@@ -41,9 +41,7 @@ feedthrough(::SixStepCommutation) = [false, true, true]
 initial_continuous(::SixStepCommutation) = [-1.0]
 initial_discrete(::SixStepCommutation) = [0.0]
 start!(x, z, ::SixStepCommutation, u, t) = (z[1] = t; nothing)
-function step_at(b::SixStepCommutation, u)
-    return mod(floor(Int, (b.pole_pairs * u[1][] + b.advance) / (pi / 3) - 0.5), 6)
-end
+step_at(b, angle) = mod(floor(Int, (b.pole_pairs * angle + b.advance) / (pi / 3) - 0.5), 6)
 step_now(x) = round(Int, x[1])
 const FED = (2, 3, 3, 1, 1, 2)               # the phase at the upper rail in each step
 const DRAINED = (1, 1, 2, 2, 3, 3)           # the phase at the lower rail
@@ -58,10 +56,10 @@ function outputs!(y, b::SixStepCommutation, x, z, u, t)
 end
 condition_count(::SixStepCommutation) = 1
 function conditions!(on, b::SixStepCommutation, x, z, u, t)
-    on[1] = t > z[1] && step_at(b, u) != step_now(x)
+    on[1] = t > z[1] && step_at(b, u[1][]) != step_now(x)
     return nothing
 end
-event!(x, b::SixStepCommutation, k, on, z, u, t) = (x[1] = step_at(b, u); nothing)
+event!(x, b::SixStepCommutation, k, on, z, u, t) = (x[1] = step_at(b, u[1][]); nothing)
 
 """
 Keeps the current of each phase within a band around its reference by switching its leg.
