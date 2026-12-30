@@ -1,8 +1,8 @@
 # Keeps everything we say about the electrical library in step with one list, docs/design/coverage.csv.
 #   python docs/make_coverage.py            rewrite the marked parts of the documents and the picture
 #   python docs/make_coverage.py --check    change nothing, fail if something is out of date or names a block that does not exist
-# After finishing a block: set its status, our block and the remaining difference in the list, then run this.
-import csv, html, json, pathlib, sys
+# After finishing a block in lib/ElectricalBlocks: write its type into the column library_block, then run this. The status says what the program itself can do.
+import csv, html, json, pathlib, re, sys
 from collections import Counter
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STATUS = ["covered", "partly", "buildable", "missing"]
@@ -11,8 +11,10 @@ NEEDS = {1: "–", 2: "–", 3: "1, 2", 4: "3", 5: "4", 6: "2; 4 for single-phas
 rows = list(csv.DictReader(open(ROOT / "docs/design/coverage.csv", encoding="utf-8")))
 catalog = json.loads((ROOT / "editor/public/catalog.json").read_text(encoding="utf-8"))
 ours = {b["type"] for b in (catalog if isinstance(catalog, list) else catalog["blocks"])}
+types = {m for f in (ROOT / "lib/ElectricalBlocks/src").rglob("*.jl") for m in re.findall(r"^struct (\w+)", f.read_text(encoding="utf-8"), re.M)}
 problems = []
 for r in rows:
+    problems += [f"{r['simscape_electrical_block']}: the package has no type {b}" for b in r["library_block"].split() if b not in types]
     n = r["simscape_electrical_block"]
     if r["status"] not in STATUS: problems.append(f"{n}: status \"{r['status']}\"")
     if bool(r["our_blocks"].split()) == (r["status"] == "missing"): problems.append(f"{n}: a missing block names none of ours, any other names at least one")
@@ -20,6 +22,7 @@ for r in rows:
     if r["stage"] not in ("0", "-") and int(r["stage"]) not in STAGES: problems.append(f"{n}: stage {r['stage']}")
     if r["stage"] == "0" and r["status"] != "covered": problems.append(f"{n}: stage 0 is for blocks covered before the roadmap")
 total, count = len(rows), Counter(r["status"] for r in rows)
+ready = lambda q: sum(bool(r["library_block"]) and r["status"] != "covered" for r in q)      # finished in the package, not yet in the program
 areas = list(dict.fromkeys(r["area"] for r in rows))
 by = {a: Counter(r["status"] for r in rows if r["area"] == a) for a in areas}
 
@@ -54,8 +57,8 @@ def stages():
     done, body = sum(r["stage"] == "0" for r in rows), []
     for k, name in STAGES.items():
         q = stage(k); c = sum(r["status"] == "covered" for r in q); done += len(q)
-        body.append([k, f"[{name}](#stage-{k}-{name.lower().replace(',', '').replace(' ', '-')})", len(q), c, NEEDS[k], f"{done} of {total}"])
-    return table(["Stage", "", "Blocks", "Covered", "Needs stage", "Covered when finished"], ["--:", "---", "--:", "--:", "---", "--:"], body)
+        body.append([k, f"[{name}](#stage-{k}-{name.lower().replace(',', '').replace(' ', '-')})", len(q), c, ready(q), NEEDS[k], f"{done} of {total}"])
+    return table(["Stage", "", "Blocks", "Covered", "In the package", "Needs stage", "Covered when finished"], ["--:", "---", "--:", "--:", "--:", "---", "--:"], body)
 def assignment():
     out = []
     for k, name in STAGES.items():
@@ -78,7 +81,7 @@ def blocks():
             out.append(table(["Simscape Electrical", "Status", "Ours", "Difference", "Stage"], ["---", "---", "---", "---", "--:"], [[", ".join(n), k[0], ", ".join(f"`{b}`" for b in k[1].split()), k[2], "" if k[3] == "0" else k[3]] for k, n in merged]) + "\n")
     return "\n".join(out).rstrip()
 PARTS = {
-    "summary": f"**{count['covered']} of its {total} blocks are covered today.** We have {count['partly']} more in a simpler form, and {count['buildable']} can be put together from existing blocks.",
+    "summary": f"**{count['covered']} of its {total} blocks are covered today.** We have {count['partly']} more in a simpler form, and {count['buildable']} can be put together from existing blocks." + (f" Another {ready(rows)} are finished in the library package and wait for their place in the program." if ready(rows) else ""),
     "result": f"**Of {total} blocks, {count['covered']} are covered, {count['partly']} partly, {count['buildable']} can be put together from blocks we have, and {count['missing']} are missing.**",
     "areas": table(["Area", "Blocks", "Covered", "Partly", "Buildable", "Missing"], ["---"] + ["--:"] * 5, [[a, sum(by[a].values())] + [by[a][k] for k in STATUS] for a in areas] + [["**Total**", f"**{total}**"] + [f"**{count[k]}**" for k in STATUS]]),
     "stages": stages(), "assignment": assignment(), "blocks": blocks()}

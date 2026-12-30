@@ -137,7 +137,7 @@ OpenDynamics Studio is at an early stage, and names and settings may still chang
 
 Bug reports, questions and ideas are welcome as [issues](https://github.com/CesarPerdomoDiaz/OpenDynamics/issues). For a wrong result, attach the model file (`.od.json`) and say what you expected and why.
 
-To take on blocks of the [roadmap](docs/design/002-roadmap.md), say in an issue which ones. Stages 2 and 6 can begin as soon as the interface of the library stands. Please open an issue before a large change to the program itself.
+To take on blocks of the [roadmap](docs/design/002-roadmap.md), say in an issue which ones. Stages 2, 5 and 6 are worked on beside stage 1, because their first blocks need no circuit. Please open an issue before a large change to the program itself.
 
 ```
 julia --project=. -e "using Pkg; Pkg.instantiate()"

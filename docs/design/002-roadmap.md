@@ -12,19 +12,19 @@ Written on 30 December 2026. It replaces the limits of the [first development pl
 ## Stages
 
 <!-- coverage:stages -->
-| Stage |  | Blocks | Covered | Needs stage | Covered when finished |
-|--:|---|--:|--:|---|--:|
-| 1 | [Circuit solver](#stage-1-circuit-solver) | 22 | 0 | – | 52 of 435 |
-| 2 | [Signals and control](#stage-2-signals-and-control) | 60 | 0 | – | 112 of 435 |
-| 3 | [Power electronics](#stage-3-power-electronics) | 63 | 0 | 1, 2 | 175 of 435 |
-| 4 | [Three-phase networks and converters](#stage-4-three-phase-networks-and-converters) | 57 | 0 | 3 | 232 of 435 |
-| 5 | [Machines and drives](#stage-5-machines-and-drives) | 63 | 0 | 4 | 295 of 435 |
-| 6 | [Power stations and grids](#stage-6-power-stations-and-grids) | 49 | 0 | 2; 4 for single-phase faults | 344 of 435 |
-| 7 | [Heat, magnetism and motion](#stage-7-heat-magnetism-and-motion) | 30 | 0 | 1 | 374 of 435 |
-| 8 | [Electronics](#stage-8-electronics) | 60 | 0 | 1 | 434 of 435 |
+| Stage |  | Blocks | Covered | In the package | Needs stage | Covered when finished |
+|--:|---|--:|--:|--:|---|--:|
+| 1 | [Circuit solver](#stage-1-circuit-solver) | 22 | 0 | 0 | – | 52 of 435 |
+| 2 | [Signals and control](#stage-2-signals-and-control) | 60 | 0 | 0 | – | 112 of 435 |
+| 3 | [Power electronics](#stage-3-power-electronics) | 63 | 0 | 0 | 1, 2 | 175 of 435 |
+| 4 | [Three-phase networks and converters](#stage-4-three-phase-networks-and-converters) | 57 | 0 | 0 | 3 | 232 of 435 |
+| 5 | [Machines and drives](#stage-5-machines-and-drives) | 63 | 0 | 0 | 4 | 295 of 435 |
+| 6 | [Power stations and grids](#stage-6-power-stations-and-grids) | 49 | 0 | 0 | 2; 4 for single-phase faults | 344 of 435 |
+| 7 | [Heat, magnetism and motion](#stage-7-heat-magnetism-and-motion) | 30 | 0 | 0 | 1 | 374 of 435 |
+| 8 | [Electronics](#stage-8-electronics) | 60 | 0 | 0 | 1 | 434 of 435 |
 <!-- /coverage:stages -->
 
-The order follows what depends on what. Stages 2 and 6 need nothing from the circuit solver, so they can begin as soon as the interface of the library stands, early in stage 1. A stage is finished when its blocks are covered and its checks pass. [Every block and its stage](#every-block-and-its-stage) is listed at the end.
+The order follows what depends on what. Stages 2, 5 and 6 begin with blocks that need no circuit: signals, control, and machines whose inputs are voltages. Stages 3 and 4 begin when a circuit can be one block, stages 7 and 8 when a circuit may have nonlinear parts. A stage is finished when its blocks are covered and its checks pass. [Every block and its stage](#every-block-and-its-stage) is listed at the end.
 
 ## Design
 
@@ -51,6 +51,7 @@ The order follows what depends on what. Stages 2 and 6 need nothing from the cir
 ## How the work is done
 
 - `main` always works. Every piece of work has a branch `electrical/…` and comes back through a pull request, after a review and after all tests have passed on Windows, Linux and macOS.
+- Stages are worked on side by side where they do not depend on each other. Each has its own folder in the package, so they do not get in each other's way. A block that is finished there counts under *In the package* until the program can use it too.
 - A pull request brings its tests, its help and the updated documents. `docs/make_coverage.py` keeps the numbers here, in the README and in the comparison in step with one list.
 - Decisions that shape the design go into [the decisions](001-decisions.md), with what would change them.
 - Releases are decided separately. Good moments are after stages 3, 5 and 8.

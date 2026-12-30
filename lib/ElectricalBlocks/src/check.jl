@@ -1,0 +1,143 @@
+# A test that every block has to pass, because simulators rely on it.
+
+"Stands in for an input that a block may not read yet."
+struct Forbidden
+    port::String
+end
+function Base.getindex(q::Forbidden, _...)
+    error("the input \"$(q.port)\" was read, although `feedthrough` says that no output depends on it at once")
+end
+
+arrays(ports, v) = Tuple(fill(Float64(v), p.size) for p in ports)
+"Input values without a pattern."
+function mixed(ports)
+    k = 0
+    return Tuple(map!(_ -> 3sin(7.3 * (k += 1)), zeros(p.size), zeros(p.size))
+    for p in ports)
+end
+
+"""
+    check(b; inputs, t = 0.0)
+
+Test what every simulator relies on, and explain the first thing that is wrong in an error.
+
+- Ports, states, settings and texts are complete, and the block can be built again from the
+  values of its settings.
+- `start!` and `outputs!` read no input without feedthrough.
+- Every output and rate is written, with a finite number. Nothing else is changed.
+- An event that is reported twice changes nothing the second time.
+- Small changes of all states, as implicit solvers make them, do no harm.
+- Between events no memory is allocated.
+
+`inputs` is a list of cases, each with one array for every input. Without it, zeros, ones and
+mixed numbers are used.
+"""
+function check(b::SignalBlock; inputs = nothing, t = 0.0)
+    fail(text) = error("$(nameof(blocktype(b))): $text")
+    checktexts(b, fail)
+    ins, outs, n = inports(b), outports(b), condition_count(b)
+    for (what, ports) in (("inputs", ins), ("outputs", outs))
+        allunique(p.name for p in ports) || fail("two $what have the same name")
+        for p in ports
+            occursin(r"^[A-Za-z]\w*$", p.name) ||
+                fail("the name of the port \"$(p.name)\" is not a plain word")
+        end
+    end
+    length(feedthrough(b)) == length(ins) ||
+        fail("`feedthrough` has to answer for each of the $(length(ins)) inputs")
+    first_x, first_z = initial_continuous(b), initial_discrete(b)
+    first_x isa Vector{Float64} && first_z isa Vector{Float64} ||
+        fail("states are vectors of Float64")
+    period = sample_time(b)
+    if period !== nothing
+        period isa Rational{Int} && period > 0 ||
+            fail("the period is not a positive fraction")
+        isempty(first_x) && n == 0 ||
+            fail("a sampled block has discrete states only, and no conditions")
+    end
+    largest_step(b) > 0 || fail("the longest step is not positive")
+    cases = inputs === nothing ? (arrays(ins, 0), arrays(ins, 1), mixed(ins)) : inputs
+    for u in cases
+        x, z = copy(first_x), copy(first_z)
+        guarded = Tuple(reads ? v : Forbidden(p.name)
+        for (p, v, reads) in zip(ins, u, feedthrough(b)))
+        start!(x, z, b, guarded, t)
+        length(x) == length(first_x) && length(z) == length(first_z) ||
+            fail("`start!` changed the number of states")
+        y, dx, on = arrays(outs, NaN), fill(NaN, length(x)), fill(false, n)
+        function calls(x, u)
+            before = deepcopy((x, z, u))
+            outputs!(y, b, x, z, u === nothing ? guarded : u, t)
+            for (p, v) in zip(outs, y)
+                all(isfinite, v) ||
+                    fail("the output \"$(p.name)\" is $(length(v) == 1 ? v[] : v), for the inputs $(values_of(u, cases))")
+            end
+            derivatives!(dx, b, x, z, u, t)
+            all(isfinite, dx) || fail("a rate is not finite: $dx")
+            conditions!(on, b, x, z, u, t)
+            isequal(before, (x, z, u)) || fail("it changes its arguments")
+        end
+        outputs!(y, b, x, z, guarded, t)
+        calls(x, u)
+        # events: until nothing changes, then all of them once more
+        settled(limit) = any(1:limit) do _
+            before = copy(x)
+            conditions!(on, b, x, z, u, t)
+            foreach(k -> event!(x, b, k, on[k], z, u, t), 1:n)
+            return isequal(x, before)
+        end
+        settled(10) || fail("its events do not come to rest")
+        settled(1) || fail("an event that is reported twice changes the states twice")
+        calls(x, u)
+        next_edge(b, x, z, u, t) >= t || fail("`next_edge` lies in the past")
+        for k in eachindex(x), side in (1, -1)
+
+            varied = copy(x)
+            varied[k] += side * sqrt(eps()) * max(1, abs(x[k]))
+            calls(varied, u)
+        end
+        if period !== nothing
+            znext = fill(NaN, length(z))
+            update!(znext, b, x, z, u, t)
+            all(isfinite, znext) || fail("a discrete state is not finite: $znext")
+        end
+        q = balance(b, x, z, u, t)
+        q === nothing || all(isfinite, (q.supplied, q.lost, q.stored)) ||
+            fail("its balance is not finite: $q")
+        spent(b, y, dx, on, x, z, u, t)
+        bytes = spent(b, y, dx, on, x, z, u, t)
+        bytes == 0 ||
+            fail("it allocates memory between events: $(bytes ÷ 100) bytes for one evaluation")
+    end
+    return true
+end
+values_of(u, _) = map(v -> length(v) == 1 ? v[] : v, u)
+
+function spent(b::B, y::Y, dx, on, x, z, u::U, t) where {B, Y, U}
+    return @allocated for _ in 1:100
+        outputs!(y, b, x, z, u, t)
+        derivatives!(dx, b, x, z, u, t)
+        conditions!(on, b, x, z, u, t)
+    end
+end
+
+"Settings and texts of a block."
+function checktexts(b::Block, fail)
+    T = blocktype(b)
+    list, a = settings(T), about(T)
+    allunique(s.name for s in list) || fail("two settings have the same name")
+    for s in list
+        accepts(s, s.default) || fail("the default of \"$(s.name)\" is not $(limits(s))")
+        isempty(s.help) && fail("the setting \"$(s.name)\" has no help")
+        occursin(r"^[a-z]\w*$", s.name) ||
+            fail("the name of the setting \"$(s.name)\" is not a plain word in small letters")
+    end
+    for (what, text) in (("title", a.title), ("group", a.group), ("help", a.help), (
+        "source", a.source))
+        isempty(text) && fail("it has no $what")
+    end
+    endswith(a.help, ".") || fail("its help does not end with a full stop")
+    build(T, ())
+    isequal(setting_values(build(T, setting_values(b))), setting_values(b)) ||
+        fail("it cannot be built again from the values of its settings")
+end

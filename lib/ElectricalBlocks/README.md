@@ -1,8 +1,15 @@
 # ElectricalBlocks
 
-Electrical parts as plain Julia functions, for any simulator. The package needs only LinearAlgebra and Julia 1.10 or later. It is the base of the [electrical library](../../docs/design/002-roadmap.md) of OpenDynamics Studio, which will use it in the next step. How whole blocks of the library will look is written in its [interface](../../docs/design/005-library-interface.md); this package holds the circuits beneath it.
+Electrical blocks as plain Julia functions, for any simulator. The package needs only LinearAlgebra and Julia 1.10 or later. It is the [electrical library](../../docs/design/002-roadmap.md) of OpenDynamics Studio, which will use it in one of the next steps.
 
-Its first part is circuits with ideal switches, diodes and thyristors. An open switch is truly open, a closed one may have no resistance, and the circuit is still an ordinary differential equation: one for each position of the switches.
+- **Blocks** have settings, inputs, outputs, states and events. `blocks()` lists them, `PulseWidthModulator(frequency = 20e3)` makes one, and `check(b)` tests what every simulator relies on. The [interface](../../docs/design/005-library-interface.md) says how they are written.
+- **Circuits** with ideal switches, diodes and thyristors are described on this page.
+
+Each library has its own folder: `signals`, `machines`, `grids`, `converters`, `threephase`, `heat` and `electronics`. The first block is there; the libraries grow side by side.
+
+## Circuits
+
+An open switch is truly open, a closed one may have no resistance, and the circuit is still an ordinary differential equation: one for each position of the switches.
 
 ```julia
 using ElectricalBlocks

@@ -1,0 +1,266 @@
+# A small simulator for tests. It knows nothing of a block but the functions in
+# src/interface.jl, and it works as real ones do: steps as long as the tolerance allows,
+# conditions looked at only at the end of a step, the moment of a change found by halving, one
+# call of `event!` for each condition that changed, repeated until nothing changes.
+
+using ElectricalBlocks
+const EB = ElectricalBlocks
+
+struct Unit
+    name::String
+    block::Any
+    y::Tuple
+    u::Tuple
+    x::UnitRange{Int}
+    on::UnitRange{Int}
+    z::Vector{Float64}
+    period::Union{Nothing, Rational{Int}}
+    energy::Int           # number of an extra state for the balance, 0 without one
+end
+mutable struct Host
+    const units::Vector{Unit}                 # in the order of calculation
+    const given::Vector{Pair{Any, Any}}       # array of an input => its function of time
+    const states::Int
+    const was::Vector{Bool}
+    last::Float64                             # just before a jump, blocks see an earlier time
+end
+
+"""
+What a run gives: the times `t`, and `r["a.out"]`, a vector of values or, for a port with
+several, a matrix with one column for each time. `last(r, "a.out")` is the value at the end.
+`energy["a"]` is the error of the balance of block a, relative to the energy that passed.
+"""
+struct Result
+    t::Vector{Float64}
+    signals::Dict{String, Vector{Any}}
+    x::Dict{String, Vector{Float64}}
+    energy::Dict{String, Float64}
+    events::Int
+    steps::Int
+end
+function Base.getindex(r::Result, name)
+    r.signals[name][1] isa Real ? Float64[v for v in r.signals[name]] :
+    reduce(hcat, r.signals[name])
+end
+Base.last(r::Result, name) = r.signals[name][end]
+
+function assemble(blocks, wires, inputs)
+    arrays = Dict(name => Tuple(zeros(p.size) for p in EB.outports(b))
+    for (name, b) in blocks)
+    function output(s)
+        name, port = split(s, ".")
+        b = Dict(blocks)[name]
+        i = findfirst(p -> p.name == port, EB.outports(b))
+        i === nothing && error("$name has no output \"$port\"")
+        return arrays[name][i]
+    end
+    from, given = Dict(last(w) => first(w) for w in wires), Pair{Any, Any}[]
+    functions = Dict(first(q) => last(q) for q in inputs)
+    needs = Dict(name => Set{String}() for (name, _) in blocks)
+    units = Unit[]
+    nx = non = 0
+    for (name, b) in blocks
+        u = map(zip(EB.inports(b), EB.feedthrough(b))) do (p, reads)
+            key = "$name.$(p.name)"
+            if haskey(from, key)
+                a = output(from[key])
+                size(a) == p.size || error("$(from[key]) and $key differ in size")
+                reads && push!(needs[name], split(from[key], ".")[1])
+                return a
+            end
+            haskey(functions, key) || error("nothing is connected to $key")
+            a = zeros(p.size)
+            push!(given, a => functions[key])
+            return a
+        end
+        x, n = EB.initial_continuous(b), EB.condition_count(b)
+        z = copy(EB.initial_discrete(b))
+        handles = EB.balance(b, x, z, Tuple(ones(size(v)) for v in u), 0.0) !== nothing
+        push!(units,
+            Unit(name, b, arrays[name], Tuple(u), (nx + 1):(nx + length(x)),
+                (non + 1):(non + n), z, EB.sample_time(b), handles ? nx + length(x) + 1 : 0))
+        nx += length(x) + (handles ? 2 : 0)
+        non += n
+    end
+    order, done = Unit[], Set{String}()
+    while length(order) < length(units)
+        ready = filter(q -> !(q.name in done) && issubset(needs[q.name], done), units)
+        isempty(ready) && error("some blocks depend on each other at once: " *
+              join((q.name for q in units if !(q.name in done)), ", "))
+        append!(order, ready)
+        union!(done, (q.name for q in ready))
+    end
+    return Host(order, given, nx, fill(false, non), Inf)
+end
+
+due(q, tick) = q.period === nothing || tick !== nothing && isinteger(tick / q.period)
+function evaluate!(h, x, t, tick = nothing)
+    s = min(t, h.last)
+    for (a, f) in h.given
+        a .= f(s)
+    end
+    for q in h.units
+        due(q, tick) && EB.outputs!(q.y, q.block, view(x, q.x), q.z, q.u, s)
+    end
+end
+function rates(h, x, t)
+    evaluate!(h, x, t)
+    s, dx = min(t, h.last), zeros(h.states)
+    for q in h.units
+        isempty(q.x) || EB.derivatives!(view(dx, q.x), q.block, view(x, q.x), q.z, q.u, s)
+        q.energy == 0 && continue
+        e = EB.balance(q.block, view(x, q.x), q.z, q.u, s)
+        dx[q.energy] = e.supplied - e.lost
+        dx[q.energy + 1] = abs(e.supplied) + abs(e.lost)
+    end
+    return dx
+end
+function conditions(h, x, t, tick = nothing)
+    evaluate!(h, x, t, tick)
+    on = fill(false, length(h.was))
+    for q in h.units
+        isempty(q.on) ||
+            EB.conditions!(view(on, q.on), q.block, view(x, q.x), q.z, q.u, min(t, h.last))
+    end
+    return on
+end
+function settle!(h, x, t, tick = nothing)
+    for _ in 1:10
+        on, before = conditions(h, x, t, tick), copy(x)
+        for q in h.units, (k, i) in enumerate(q.on)
+
+            on[i] == h.was[i] || EB.event!(view(x, q.x), q.block, k, on[i], q.z, q.u, t)
+        end
+        h.was .= on
+        x == before && return
+    end
+    error("the events at t = $t do not come to rest")
+end
+
+# Dormand and Prince, order 5 with an error estimate of order 4
+const STAGES = ((1 / 5,), (3 / 40, 9 / 40), (44 / 45, -56 / 15, 32 / 9),
+    (19372 / 6561, -25360 / 2187, 64448 / 6561, -212 / 729),
+    (9017 / 3168, -355 / 33, 46732 / 5247, 49 / 176, -5103 / 18656),
+    (35 / 384, 0.0, 500 / 1113, 125 / 192, -2187 / 6784, 11 / 84))
+const TIMES = (1 / 5, 3 / 10, 4 / 5, 8 / 9, 1.0, 1.0)
+const ERRORS = (71 / 57600, 0.0, -71 / 16695, 71 / 1920, -17253 / 339200, 22 / 525, -1 / 40)
+function advance(h, x, t, d)
+    isempty(x) && return x, x
+    ks, next = [rates(h, x, t)], x
+    for (row, c) in zip(STAGES, TIMES)
+        next = x + d * sum(a * k for (a, k) in zip(row, ks))
+        push!(ks, rates(h, next, t + c * d))
+    end
+    return next, d * sum(e * k for (e, k) in zip(ERRORS, ks))
+end
+
+"""
+    simulate(blocks, wires, stop; inputs, stops, start, reltol, abstol, maxstep, edges)
+
+    simulate(["pwm" => PulseWidthModulator(), "coil" => ...], ["pwm.gate" => "coil.voltage"],
+        0.01; inputs = ["pwm.duty" => t -> 0.4])
+
+`inputs` are functions of time for what no block delivers. Where one jumps, its time belongs
+into `stops`; a step ends there. With `edges` the simulator uses [`next_edge`](@ref), without
+it has to find every change by itself. A result has to be the same both ways.
+"""
+function simulate(blocks, wires, stop; inputs = [], stops = Float64[], start = 0.0,
+        reltol = 1e-9, abstol = 1e-12, maxstep = Inf, edges = false, most = 1_000_000)
+    h = assemble(blocks, wires, inputs)
+    x, t, events, steps = zeros(h.states), Float64(start), 0, 0
+    maxstep = minimum(q -> EB.largest_step(q.block), h.units; init = maxstep)
+    ticks = sort!(unique!(Rational{Int}[n * q.period
+                                        for q in h.units if q.period !== nothing
+                                        for n in ceil(Int, start / q.period):floor(Int, stop / q.period)]))
+    tickat = Dict(Float64(q) => q for q in ticks)
+    moments = filter(>(start), sort!(unique!([Float64.(ticks); stops; Float64(stop)])))
+    filter!(<=(stop), moments)
+    times, signals = Float64[],
+    Dict("$(q.name).$(p.name)" => Any[] for q in h.units for p in EB.outports(q.block))
+    function record!(x, t, tick = nothing)
+        evaluate!(h, x, t, tick)
+        push!(times, t)
+        for q in h.units, (p, y) in zip(EB.outports(q.block), q.y)
+
+            push!(signals["$(q.name).$(p.name)"], p.size == () ? y[] : copy(y))
+        end
+    end
+    function sample!(x, t, tick)
+        tick === nothing && return
+        sampled = filter(q -> q.period !== nothing && due(q, tick), h.units)
+        next = map(
+            q -> (
+                z = similar(q.z); EB.update!(z, q.block, view(x, q.x), q.z, q.u, t); z), sampled)
+        foreach((q, z) -> copyto!(q.z, z), sampled, next)
+    end
+    for (a, f) in h.given
+        a .= f(t)
+    end
+    for q in h.units
+        x[q.x] = EB.initial_continuous(q.block)
+        EB.start!(view(x, q.x), q.z, q.block, q.u, t)
+        due(q, get(tickat, t, nothing)) &&
+            EB.outputs!(q.y, q.block, view(x, q.x), q.z, q.u, t)
+    end
+    stored() = Dict(q.name => EB.balance(q.block, view(x, q.x), q.z, q.u, t).stored
+    for q in h.units if q.energy > 0)
+    h.was .= conditions(h, x, t, get(tickat, t, nothing))
+    atstart = stored()
+    record!(x, t, get(tickat, t, nothing))
+    sample!(x, t, get(tickat, t, nothing))
+    d = min(maxstep, 1e-6 * (stop - start))
+    for m in moments
+        h.last = prevfloat(m)
+        while t < m
+            (steps += 1) > most && error("more than $most steps at t = $t")
+            limit = m
+            if edges
+                evaluate!(h, x, t)
+                for q in h.units
+                    e = EB.next_edge(q.block, view(x, q.x), q.z, q.u, t)
+                    t < e < limit && (limit = e)
+                end
+            end
+            d = min(d, maxstep)
+            whole = t + 1.000001d >= limit
+            t1 = whole ? limit : t + d
+            x1, e = advance(h, x, t, t1 - t)
+            err = maximum(k -> abs(e[k]) / (abstol + reltol * max(abs(x[k]), abs(x1[k]))),
+                eachindex(x); init = 0.0)
+            if !(err <= 1)
+                d = (t1 - t) * (isfinite(err) ? max(0.2, 0.9err^-0.2) : 0.1)
+                d > 4eps(t) || error("the step became too small at t = $t")
+                continue
+            end
+            if conditions(h, x1, t1) == h.was
+                x, t = x1, t1
+                record!(x, t)
+            else
+                lo, hi = t, t1
+                while true
+                    mid = lo + (hi - lo) / 2
+                    lo < mid < hi || break
+                    conditions(h, advance(h, x, t, mid - t)[1], mid) == h.was ? (lo = mid) :
+                    (hi = mid)
+                end
+                lo > t && record!(advance(h, x, t, lo - t)[1], lo)
+                x, t = copy(advance(h, x, t, hi - t)[1]), hi
+                settle!(h, x, t)
+                record!(x, t)
+                events += 1
+            end
+            d = max(d, t1 - t) * min(5.0, 0.9 * max(err, 1e-10)^-0.2)
+        end
+        h.last = Inf
+        settle!(h, x, m, get(tickat, m, nothing))
+        record!(x, m, get(tickat, m, nothing))
+        sample!(x, m, get(tickat, m, nothing))
+    end
+    now = stored()
+    energy = Dict(q.name =>
+                      abs(now[q.name] - atstart[q.name] - x[q.energy]) /
+                      max(x[q.energy + 1], abs(now[q.name]), floatmin())
+    for q in h.units if q.energy > 0)
+    return Result(
+        times, signals, Dict(q.name => x[q.x] for q in h.units), energy, events, steps)
+end

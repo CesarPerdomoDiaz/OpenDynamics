@@ -2,7 +2,7 @@
 #   python docs/make_validation.py
 # The packages in lib/ and the comparison with ngspice write their values if EVIDENCE names the folder build/evidence.
 # Nothing here is typed in by hand except the requirement texts: a missing result shows as "not run".
-import json, pathlib, subprocess
+import json, pathlib, re, subprocess
 ROOT = pathlib.Path(__file__).resolve().parent.parent; EV = ROOT / "build" / "evidence"
 CASES = [
     ("G01", "Build the first loop in the editor, undo, save, reopen, run in the command line and as exported Julia", "G01", "test/, browser"), ("G02", "Invalid models are explained at the block before running", "G02", ""),
@@ -25,6 +25,7 @@ rec = {}
 for f in EV.glob("*.json"):
     d = json.loads(f.read_text(encoding="utf8"))
     if isinstance(d, list) and d and "id" in d[0]: rec[f.stem] = d
+CASES += [(i, "ElectricalBlocks: " + rec[i][0]["check"], None, "") for i in sorted(rec) if re.fullmatch(r"(BA|SC|MD|GR|PE|TP|HM|EL)\d\d", i)]      # the libraries of the package name their cases themselves
 browser = []
 def walk(s, file):
     for t in s.get("specs", []): browser.append({"file": file, "title": t["title"], "pass": t["ok"]})
