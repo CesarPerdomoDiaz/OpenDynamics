@@ -48,7 +48,7 @@ What the simulator has to do:
 2. Hand over all gates at once. If one switch of a pair is handled before the other, there is a short circuit that never existed.
 3. Do not step over short conduction. A diode can conduct for some microseconds near the top of a sine and be off again at the next look.
 
-`rate`, the slope of the sources, is optional. With it a close case, such as a diode whose voltage is just zero, is decided for the next instant. Without it the valve that raised the event turns if the new position holds now, and now and then a second event follows. In 5,002 random circuits this took about 1 to 2 % more changes of position. The outcome was the same, and no state differed by more than 3·10⁻⁸ of full scale.
+`rate`, the slope of the sources, is optional. With it a close case, such as a diode whose voltage is just zero, is decided for the next instant. Without it the valve that raised the event turns if the new position holds now, and now and then a second event follows. In 7,000 random circuits and 5,600 with thyristors this took 1 to 2 % more changes of position. The outcome was the same every time, and no state differed by more than 5·10⁻⁸ of full scale.
 
 An implicit solver that varies all states to find their influence should leave `z` out: half a position means nothing.
 

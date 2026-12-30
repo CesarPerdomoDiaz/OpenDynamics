@@ -40,7 +40,7 @@ end
         catch e
             e isa Refusal ? e.code : rethrow()
         end
-    Threads.@threads :dynamic for seed in [1:700; 855]
+    Threads.@threads :dynamic for seed in [1:700; 855; 2970; 3124]
         a, b = outcome(seed, true), outcome(seed, false)
         lock(lk) do
             if a isa Symbol || b isa Symbol
@@ -53,6 +53,6 @@ end
         end
     end
     println("      changes of position with and without the slope: ", join(more, " and "))
-    record("E17", "701 circuits that end differently without the slope", other, 0)
+    record("E17", "703 circuits that end differently without the slope", other, 0)
     record("E17", "  largest difference of a state, of full scale", worst, 1e-6)
 end
