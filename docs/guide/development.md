@@ -37,7 +37,7 @@ julia --project=editor/server test/runtests.jl predictive stiff
 julia --project=. test/runtests.jl extended
 ```
 
-The electrical package, and its comparison with ngspice. Set `JULIA_NUM_THREADS` to run its random circuits side by side, and `EVIDENCE` to the folder `build/evidence` for the [test results](../validation.md):
+The electrical package, and its comparison with ngspice. After a change to its blocks, `julia --project=lib/ElectricalBlocks docs/make_library.jl` writes their [list](../../lib/ElectricalBlocks/BLOCKS.md) again. Set `JULIA_NUM_THREADS` to run its random circuits side by side, and `EVIDENCE` to the folder `build/evidence` for the [test results](../validation.md):
 
 ```powershell
 julia --project=lib/ElectricalBlocks -e "using Pkg; Pkg.test()"

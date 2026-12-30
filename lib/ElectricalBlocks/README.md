@@ -2,7 +2,7 @@
 
 Electrical blocks as plain Julia functions, for any simulator. The package needs only LinearAlgebra and Julia 1.10 or later. It is the [electrical library](../../docs/design/002-roadmap.md) of OpenDynamics Studio, which will use it in one of the next steps.
 
-- **Blocks** have settings, inputs, outputs, states and events. `blocks()` lists them, `PulseWidthModulator(frequency = 20e3)` makes one, and `check(b)` tests what every simulator relies on. The [interface](../../docs/design/005-library-interface.md) says how they are written.
+- **Blocks** have settings, inputs, outputs, states and events. [All blocks](BLOCKS.md) are listed with their settings and sources, `blocks()` gives the same list, `PulseWidthModulator(frequency = 20e3)` makes one, and `check(b)` tests what every simulator relies on. The [interface](../../docs/design/005-library-interface.md) says how they are written.
 - **Circuits** with ideal switches, diodes and thyristors are put together from such blocks and become one block themselves. They are described on this page.
 
 Each library has its own folder: `signals`, `machines`, `grids`, `converters`, `threephase`, `heat` and `electronics`. The libraries grow side by side.

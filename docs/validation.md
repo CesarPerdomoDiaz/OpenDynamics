@@ -1,6 +1,6 @@
 # Test results
 
-Written by `docs/make_validation.py` from the last test runs on one computer, at revision 807ca03. GitHub repeats the tests [after every change](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml). The requirements began as section 8 of the [first plan](design/004-first-plan.md). Raw values are in [validation/evidence.json](validation/evidence.json).
+Written by `docs/make_validation.py` from the last test runs on one computer, at revision 4f30ad2. GitHub repeats the tests [after every change](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml). The requirements began as section 8 of the [first plan](design/004-first-plan.md). Raw values are in [validation/evidence.json](validation/evidence.json).
 
 Except for the PV module (B06), all cases are synthetic. They show that the software solves the stated equations, not that a model matches a real machine.
 
@@ -11,7 +11,7 @@ Except for the PV module (B06), all cases are synthetic. They show that the soft
 | engine | `julia --project=. test/runtests.jl` | pass, 1081 of 1081 checks |
 | predictive | `julia --project=editor/server test/runtests.jl predictive stiff` | pass, 32 of 32 checks |
 | extended | `julia --project=. test/runtests.jl extended` | pass, 11 of 11 checks |
-| electrical | `julia --project=lib/ElectricalBlocks -e "using Pkg; Pkg.test()"` | pass, 109 of 109 checks |
+| electrical | `julia --project=lib/ElectricalBlocks -e "using Pkg; Pkg.test()"` | pass, 693 of 693 checks |
 | browser | `node test/all.mjs` in `editor` | pass, 22 of 22 tests |
 | clean install, Windows | `node test/package.mjs <folder>` in `editor` | pass, 20 of 20 checks |
 
@@ -243,11 +243,129 @@ Except for the PV module (B06), all cases are synthetic. They show that the soft
 |  |  | share with a move above 3e-8 | 0 | 0.002 | pass |
 | E17 | ElectricalBlocks: random circuits without the slope of the sources | 703 circuits that end differently without the slope | 0 | 0 | pass |
 |  |  | largest difference of a state, of full scale | 3.38e-09 | 1e-06 | pass |
+| E18 | ElectricalBlocks: repeated events | second calls that change something, of 1574 | 0 | 0 | pass |
+| E19 | ElectricalBlocks: blocks of several parts | bridge made of blocks with several parts | 4.61e-11 | 1e-08 | pass |
+|  |  | its energy balance | 5.09e-12 | 1e-09 | pass |
+| E20 | ElectricalBlocks: coupled inductors as a block | coupled inductors with a load | 2.94e-12 | 1e-08 | pass |
+| E21 | ElectricalBlocks: converter and inverter as one signal block | buck converter as one block, 200 periods from rest | 1.21e-11 | 1e-09 | pass |
+|  |  | its energy balance | 1.28e-10 | 1e-09 | pass |
+|  |  | three-phase inverter as one block, 40 pulse periods | 1.39e-12 | 1e-09 | pass |
+|  |  | its energy balance | 3.11e-13 | 1e-09 | pass |
+| E22 | ElectricalBlocks: short conduction and the longest step | short conduction with a thousandth of a period, V | 1.1e-11 | 1e-06 | pass |
+| E23 | ElectricalBlocks: random circuits as one signal block | random circuits as one block, largest difference | 1.82e-07 | 1e-05 | pass |
+| E24 | ElectricalBlocks: random circuits with thyristors as one signal block | random circuits with thyristors as one block, largest difference | 2.24e-09 | 1e-05 | pass |
+| E25 | ElectricalBlocks: converter with a modulator and in a closed loop | modulator and converter, 200 periods | 1.21e-11 | 1e-09 | pass |
+|  |  | with a controller in a closed loop, 300 periods | 5.24e-11 | 1e-08 | pass |
 | N01 | ElectricalBlocks: converter against ngspice | buck converter, 25 changes of position | 8.07e-08 | 1e-05 | pass |
 | N02 | ElectricalBlocks: three-phase rectifier against ngspice | diode bridge with coils and a capacitor, 24 changes | 4.51e-08 | 1e-05 | pass |
 | N03 | ElectricalBlocks: random circuits against ngspice | random circuits, largest difference | 6.45e-07 | 1e-05 | pass |
 | N04 | ElectricalBlocks: exponential diodes in a bridge against ngspice | rectifier bridge with a smoothing capacitor | 3.01e-08 | 1e-05 | pass |
 | N05 | ElectricalBlocks: exponential diodes without a capacitor against ngspice | voltage limiter without any capacitor | 2.34e-07 | 1e-05 | pass |
+| BA01 | ElectricalBlocks: pulse patterns with a missing or additional edge, of 36 | pulse patterns with a missing or additional edge, of 36 | 0 | 0 | pass |
+|  |  | largest error of an edge in seconds | 4.34e-19 | 1e-12 | pass |
+| BA02 | ElectricalBlocks: coil after 200 pulses against the exact solution | coil after 200 pulses against the exact solution | 7.9e-12 | 1e-09 | pass |
+|  |  | its energy balance | 8.08e-13 | 1e-09 | pass |
+| BA03 | ElectricalBlocks: closed loop, 400 periods against the exact recursion | closed loop, 400 periods against the exact recursion | 3.41e-12 | 1e-09 | pass |
+| BA04 | ElectricalBlocks: transforms back to the start, and power in both forms | transforms back to the start, and power in both forms | 1.42e-14 | 1e-13 | pass |
+| GR01 | ElectricalBlocks: lead-lag, washout and integrator against the exact answer | lead-lag, washout and integrator against the exact answer | 1.58e-11 | 1e-09 | pass |
+| GR02 | ElectricalBlocks: exciter with DC machine: steps of five inputs | exciter with DC machine: steps of five inputs | 2.05e-12 | 1e-09 | pass |
+| GR03 | ElectricalBlocks: exciter with PID regulator: steps of reference and stabiliser | exciter with PID regulator: steps of reference and stabiliser | 5.56e-13 | 1e-09 | pass |
+| GR04 | ElectricalBlocks: exciter with alternator: steps of four inputs | exciter with alternator: steps of four inputs | 2.8e-12 | 1e-09 | pass |
+| GR05 | ElectricalBlocks: static exciter: steps of four inputs | static exciter: steps of four inputs | 1.87e-11 | 1e-09 | pass |
+| GR06 | ElectricalBlocks: exciter with two regulators: steps of reference and stabiliser | exciter with two regulators: steps of reference and stabiliser | 4.45e-12 | 1e-09 | pass |
+| GR07 | ElectricalBlocks: stabiliser, with and without its filter | stabiliser, with and without its filter | 6.58e-12 | 1e-09 | pass |
+| GR08 | ElectricalBlocks: governor with droop | governor with droop | 3.1e-13 | 1e-09 | pass |
+| GR09 | ElectricalBlocks: governor and steam turbine, both shafts | governor and steam turbine, both shafts | 2.6e-13 | 1e-09 | pass |
+| GR10 | ElectricalBlocks: governor and water turbine | governor and water turbine | 5.9e-14 | 1e-09 | pass |
+| GR11 | ElectricalBlocks: integrator with a limited state | integrator with a limited state | 2.51e-10 | 1e-09 | pass |
+|  |  | events that were not needed | 0 | 0 | pass |
+|  |  | lag with a limited state | 5.69e-11 | 1e-09 | pass |
+|  |  | lag with a limited output, which comes back later | 1.21e-10 | 1e-09 | pass |
+|  |  | washout with a limited output | 1.39e-10 | 1e-09 | pass |
+|  |  | gate with three inputs | 8.88e-16 | 1e-12 | pass |
+| GR12 | ElectricalBlocks: regulator that waits and is free at once | regulator that waits and is free at once | 0 | 1e-09 | pass |
+|  |  | regulator that glides along its limit | 1e-06 | 1e-05 | pass |
+|  |  | steps this takes | 371 | 1e+03 | pass |
+|  |  | integral alone | 1.02e-10 | 1e-09 | pass |
+| GR13 | ElectricalBlocks: constant ceiling | constant ceiling | 2.16e-10 | 1e-09 | pass |
+|  |  | ceiling that falls with the terminal voltage | 2.17e-10 | 1e-09 | pass |
+|  |  | static exciter while the terminal voltage is low | 1.78e-15 | 1e-12 | pass |
+| GR14 | ElectricalBlocks: limiters at the gates, the lower value last | limiters at the gates, the lower value last | 1.96e-10 | 1e-09 | pass |
+|  |  | limiter behind the inner regulator | 8.88e-16 | 1e-09 | pass |
+| GR15 | ElectricalBlocks: valve with a limited speed | valve with a limited speed | 1.82e-10 | 1e-09 | pass |
+|  |  | valve that is fully open | 1.55e-10 | 1e-09 | pass |
+|  |  | dead band of the speed, in both forms | 1.7e-10 | 1e-09 | pass |
+|  |  | valve with a bent curve | 1.67e-16 | 1e-09 | pass |
+|  |  | governor with droop at its limit | 1.56e-10 | 1e-09 | pass |
+|  |  | gate of a water turbine | 4.75e-12 | 1e-09 | pass |
+| GR16 | ElectricalBlocks: worked example: the two numbers of the curve | worked example: the two numbers of the curve | 0.000123 | 0.001 | pass |
+|  |  | output of the regulator against the printed, rounded 0.244 | 0.0015 | 0.002 | pass |
+|  |  | all three curves go through their points | 2.22e-16 | 1e-14 | pass |
+|  |  | loaded rectifier against the printed formulas | 0.000152 | 0.0003 | pass |
+|  |  | and back to the voltage before it | 1.78e-15 | 1e-13 | pass |
+| GR17 | ElectricalBlocks: alternator with saturation and loaded rectifier | alternator with saturation and loaded rectifier | 1.17e-10 | 1e-08 | pass |
+|  |  | DC machine with saturation, fed from the terminals | 2.75e-11 | 1e-08 | pass |
+|  |  | source of voltage and current with an inner loop | 1.94e-09 | 1e-08 | pass |
+| GR18 | ElectricalBlocks: thirteen controllers stay in their operating point | thirteen controllers stay in their operating point | 2.44e-10 | 1e-09 | pass |
+|  |  | a self-excited exciter needs no regulator at the start | 0 | 1e-15 | pass |
+| GR19 | ElectricalBlocks: machine, exciter, stabiliser and governor against one linear model | machine, exciter, stabiliser and governor against one linear model | 6.7e-12 | 1e-09 | pass |
+| MD01 | ElectricalBlocks: shaft with two machines against the exact solution | shaft with two machines against the exact solution | 3.04e-11 | 1e-08 | pass |
+|  |  | its energy balance | 2.46e-12 | 1e-09 | pass |
+|  |  | shaft that dry friction stops and holds, exact solution | 3.55e-16 | 1e-08 | pass |
+|  |  | its energy balance | 2.79e-16 | 1e-09 | pass |
+| MD02 | ElectricalBlocks: induction machine with a cage, against phases | induction machine with a cage, against phases | 7.18e-10 | 1e-06 | pass |
+|  |  | its energy balance | 9.59e-11 | 1e-09 | pass |
+|  |  | induction machine with a saturated cage, against phases | 5.65e-11 | 1e-06 | pass |
+|  |  | its energy balance | 5.08e-11 | 1e-09 | pass |
+|  |  | induction machine with a wound rotor, against phases | 1.14e-09 | 1e-06 | pass |
+|  |  | its energy balance | 1.03e-10 | 1e-09 | pass |
+|  |  | permanent-magnet machine, no saliency, against phases | 3.67e-09 | 1e-06 | pass |
+|  |  | its energy balance | 8.82e-11 | 1e-09 | pass |
+|  |  | permanent-magnet machine with saliency, against phases | 3.97e-10 | 1e-06 | pass |
+|  |  | its energy balance | 2.51e-10 | 1e-09 | pass |
+|  |  | synchronous reluctance machine, against phases | 2.41e-09 | 1e-06 | pass |
+|  |  | its energy balance | 1.42e-10 | 1e-09 | pass |
+|  |  | machine with magnets and field winding, against phases | 1.12e-09 | 1e-06 | pass |
+|  |  | its energy balance | 2.06e-10 | 1e-09 | pass |
+|  |  | brushless DC machine, against phases | 9.09e-09 | 1e-06 | pass |
+|  |  | its energy balance | 7.36e-13 | 1e-09 | pass |
+| MD03 | ElectricalBlocks: torque of 6 machines against the change of the coenergy | torque of 6 machines against the change of the coenergy | 2.89e-14 | 1e-12 | pass |
+| MD04 | ElectricalBlocks: current and torque at 10 points against the equivalent circuit | current and torque at 10 points against the equivalent circuit | 1.38e-08 | 1e-07 | pass |
+|  |  | slip, speed of the field and rotor flux, measured | 2.23e-10 | 1e-07 | pass |
+|  |  | active, reactive and mechanical power, measured | 8.87e-10 | 1e-07 | pass |
+| MD05 | ElectricalBlocks: magnetising current at 5 points of the curve | magnetising current at 5 points of the curve | 1.28e-08 | 1e-07 | pass |
+| MD06 | ElectricalBlocks: voltage, current and torque at 12 points | voltage, current and torque at 12 points | 1.55e-09 | 1e-07 | pass |
+| MD07 | ElectricalBlocks: torque over one step against 2 k I | torque over one step against 2 k I | 2.22e-16 | 1e-12 | pass |
+|  |  | first harmonic of its voltage | 1.11e-07 | 1e-06 | pass |
+| MD08 | ElectricalBlocks: machine fed with 200 periods of pulses, against phases | machine fed with 200 periods of pulses, against phases | 2.36e-14 | 1e-06 | pass |
+|  |  | energy balance of machine and shaft | 1.09e-14 | 1e-09 | pass |
+|  |  | torque from the measured currents d and q | 6.69e-16 | 1e-12 | pass |
+| SC01 | ElectricalBlocks: two levels, 1 to 6 phases: largest error of an edge in s | two levels, 1 to 6 phases: largest error of an edge in s | 1.08e-19 | 1e-12 | pass |
+|  |  | three levels, 1 to 6 phases: largest error of an edge in s | 1.08e-19 | 1e-12 | pass |
+|  |  | Vienna rectifier, 1 to 6 phases: largest error of an edge in s | 1.08e-19 | 1e-12 | pass |
+| SC02 | ElectricalBlocks: modules in series: largest error of an edge in s | modules in series: largest error of an edge in s | 8.67e-19 | 1e-12 | pass |
+| SC03 | ElectricalBlocks: natural sampling: largest error of an edge in s | natural sampling: largest error of an edge in s | 4.34e-18 | 1e-12 | pass |
+| SC04 | ElectricalBlocks: sampling natural: 130 harmonics against the published series | sampling natural: 130 harmonics against the published series | 4.74e-15 | 1e-10 | pass |
+|  |  | sampling once: 130 harmonics against the published series | 1.61e-14 | 1e-10 | pass |
+|  |  | sampling twice: 130 harmonics against the published series | 1.45e-14 | 1e-10 | pass |
+| SC05 | ElectricalBlocks: three full bridges in series: 250 harmonics against the series | three full bridges in series: 250 harmonics against the series | 1.75e-15 | 1e-10 | pass |
+|  |  | largest harmonic from the 2nd to the 60th | 1.37e-15 | 1e-10 | pass |
+| SC06 | ElectricalBlocks: largest wave at the limit of linear modulation, 3 and 5 phases | largest wave at the limit of linear modulation, 3 and 5 phases | 2.22e-16 | 1e-12 | pass |
+|  |  | what the phases of a star get, difference between them | 1.11e-16 | 1e-14 | pass |
+| SC07 | ElectricalBlocks: two levels: shares of time against sectors and vectors | two levels: shares of time against sectors and vectors | 4.86e-16 | 1e-13 | pass |
+|  |  | three levels: shares of time against the nearest vectors | 4.44e-16 | 1e-12 | pass |
+|  |  | first against last state of each half period | 4.44e-16 | 1e-12 | pass |
+| SC08 | ElectricalBlocks: Vienna rectifier: average voltage against the wave | Vienna rectifier: average voltage against the wave | 1.11e-16 | 1e-14 | pass |
+| SC09 | ElectricalBlocks: time on of every gate against the modulation wave | time on of every gate against the modulation wave | 3.33e-16 | 1e-11 | pass |
+| SC10 | ElectricalBlocks: currents after 200 periods against the recursion by hand | currents after 200 periods against the recursion by hand | 6.03e-15 | 1e-09 | pass |
+|  |  | energy balance of the coils | 1.29e-15 | 1e-09 | pass |
+| SC11 | ElectricalBlocks: largest error of a pulse in rad, 6 and 12 pulses | largest error of a pulse in rad, 6 and 12 pulses | 7.11e-15 | 1e-12 | pass |
+| SC12 | ElectricalBlocks: mean voltage of two bridges against 3√3/π V cos α | mean voltage of two bridges against 3√3/π V cos α | 3.29e-10 | 1e-08 | pass |
+| SC13 | ElectricalBlocks: after a jump of the firing angle: largest error in s | after a jump of the firing angle: largest error in s | 2.78e-17 | 1e-12 | pass |
+| SC14 | ElectricalBlocks: transforms that return to the start | transforms that return to the start | 2.53e-14 | 1e-13 | pass |
+|  |  | power, with the scale that keeps it | 5.91e-14 | 1e-13 | pass |
+| SC15 | ElectricalBlocks: transforms against matrices from the literature | transforms against matrices from the literature | 2.72e-15 | 1e-14 | pass |
+| SC16 | ElectricalBlocks: harmonics of five and six phases in their planes | harmonics of five and six phases in their planes | 3.22e-15 | 1e-13 | pass |
 
 ## Agents
 

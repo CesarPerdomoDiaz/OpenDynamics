@@ -117,7 +117,7 @@ The [block reference](docs/blocks.md) lists the terminals and settings of all 10
 ## Documentation
 
 - [User guide](docs/guide.md): drawing, simulating, checking and exploring models
-- [Examples](examples/README.md) and [block reference](docs/blocks.md)
+- [Examples](examples/README.md), [block reference](docs/blocks.md) and the [blocks of the electrical library](lib/ElectricalBlocks/BLOCKS.md)
 - [Guide for agents and scripts](docs/agents.md): the command line and all operations
 - Design notes: [decisions](docs/design/001-decisions.md), [roadmap](docs/design/002-roadmap.md), [interface of the library](docs/design/005-library-interface.md), [comparison with the yardstick](docs/design/003-coverage.md)
 - [Test results](docs/validation.md), [speed measurements](test/benchmarks/README.md) and [studies](docs/studies/README.md)

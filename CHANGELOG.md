@@ -5,7 +5,10 @@
 - The goal is now an open electrical library: a [roadmap](docs/design/002-roadmap.md) in eight stages, and a [comparison](docs/design/003-coverage.md) of 435 blocks
 - A [study](docs/studies/switching/README.md) of circuits with ideal switches and diodes, the basis of the first stage
 - [ElectricalBlocks](lib/ElectricalBlocks/README.md), a package of its own for this and other simulators: circuits with ideal switches, diodes and thyristors, put together by names, saved as text and used as one block. The program does not use it yet
-- The base for all electrical libraries: an [interface](docs/design/005-library-interface.md) that other simulators can use too, settings, shared conventions, a check for any block, and pulse-width modulation with exact edges as the first block
+- The base for all electrical libraries: an [interface](docs/design/005-library-interface.md) that other simulators can use too, settings, shared conventions, a check for any block, and a [list of all blocks](lib/ElectricalBlocks/BLOCKS.md)
+- Signals and control: pulses for bridges with two and three levels, Vienna rectifiers, modules in series and thyristor bridges, with exact edges; transforms for three, five and six phases
+- Machines and drives: shaft with dry friction, induction, permanent-magnet, reluctance, hybrid and brushless machines
+- Power stations and grids: five exciters, a stabiliser, three governors, and the pieces they are made of
 - A new order of folders. The start scripts are in `bin`, the editor is in `editor`, and the guide has chapters
 - A [block reference](docs/blocks.md) with the terminals and settings of every block
 

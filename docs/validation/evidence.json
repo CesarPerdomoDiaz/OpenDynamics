@@ -1,5 +1,5 @@
 {
- "reportRevision": "807ca03",
+ "reportRevision": "4f30ad2",
  "measured": {
   "A04": [
    {
@@ -213,6 +213,56 @@
     "limit": 1e-06,
     "pass": true,
     "value": 4.617817239704891e-09
+   }
+  ],
+  "BA01": [
+   {
+    "id": "BA01",
+    "check": "pulse patterns with a missing or additional edge, of 36",
+    "value": 0.0,
+    "limit": 0.0,
+    "pass": true
+   },
+   {
+    "id": "BA01",
+    "check": "largest error of an edge in seconds",
+    "value": 4.336808689942018e-19,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "BA02": [
+   {
+    "id": "BA02",
+    "check": "coil after 200 pulses against the exact solution",
+    "value": 7.898621765768178e-12,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "BA02",
+    "check": "its energy balance",
+    "value": 8.084952215886131e-13,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "BA03": [
+   {
+    "id": "BA03",
+    "check": "closed loop, 400 periods against the exact recursion",
+    "value": 3.4143862727370905e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "BA04": [
+   {
+    "id": "BA04",
+    "check": "transforms back to the start, and power in both forms",
+    "value": 1.4210854715202004e-14,
+    "limit": 1e-13,
+    "pass": true
    }
   ],
   "C01": [
@@ -947,7 +997,7 @@
    {
     "id": "E16",
     "check": "a diode beyond its range, of full scale",
-    "value": 2.099605865299333e-09,
+    "value": 2.099604892089399e-09,
     "limit": 1e-08,
     "pass": true
    },
@@ -984,8 +1034,115 @@
    {
     "id": "E17",
     "check": "largest difference of a state, of full scale",
-    "value": 3.3756135318826654e-09,
+    "value": 3.3756153055253172e-09,
     "limit": 1e-06,
+    "pass": true
+   }
+  ],
+  "E18": [
+   {
+    "id": "E18",
+    "check": "second calls that change something, of 1574",
+    "value": 0.0,
+    "limit": 0.0,
+    "pass": true
+   }
+  ],
+  "E19": [
+   {
+    "id": "E19",
+    "check": "bridge made of blocks with several parts",
+    "value": 4.6052162083753956e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "E19",
+    "check": "its energy balance",
+    "value": 5.0945877621040555e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "E20": [
+   {
+    "id": "E20",
+    "check": "coupled inductors with a load",
+    "value": 2.9412203181504397e-12,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "E21": [
+   {
+    "id": "E21",
+    "check": "buck converter as one block, 200 periods from rest",
+    "value": 1.2101929861427109e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "E21",
+    "check": "its energy balance",
+    "value": 1.281620098395188e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "E21",
+    "check": "three-phase inverter as one block, 40 pulse periods",
+    "value": 1.3887086976015152e-12,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "E21",
+    "check": "its energy balance",
+    "value": 3.114653574220739e-13,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "E22": [
+   {
+    "id": "E22",
+    "check": "short conduction with a thousandth of a period, V",
+    "value": 1.0999201549566351e-11,
+    "limit": 1e-06,
+    "pass": true
+   }
+  ],
+  "E23": [
+   {
+    "id": "E23",
+    "check": "random circuits as one block, largest difference",
+    "value": 1.8177068351147598e-07,
+    "limit": 1e-05,
+    "pass": true
+   }
+  ],
+  "E24": [
+   {
+    "id": "E24",
+    "check": "random circuits with thyristors as one block, largest difference",
+    "value": 2.2427259905955493e-09,
+    "limit": 1e-05,
+    "pass": true
+   }
+  ],
+  "E25": [
+   {
+    "id": "E25",
+    "check": "modulator and converter, 200 periods",
+    "value": 1.2117740986011533e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "E25",
+    "check": "with a controller in a closed loop, 300 periods",
+    "value": 5.2363824370106854e-11,
+    "limit": 1e-08,
     "pass": true
    }
   ],
@@ -996,6 +1153,338 @@
     "limit": 1e-08,
     "pass": true,
     "value": 0.0
+   }
+  ],
+  "GR01": [
+   {
+    "id": "GR01",
+    "check": "lead-lag, washout and integrator against the exact answer",
+    "value": 1.5758727656134397e-11,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "GR02": [
+   {
+    "id": "GR02",
+    "check": "exciter with DC machine: steps of five inputs",
+    "value": 2.0503876374533547e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "GR03": [
+   {
+    "id": "GR03",
+    "check": "exciter with PID regulator: steps of reference and stabiliser",
+    "value": 5.560829574591253e-13,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "GR04": [
+   {
+    "id": "GR04",
+    "check": "exciter with alternator: steps of four inputs",
+    "value": 2.803868248690833e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "GR05": [
+   {
+    "id": "GR05",
+    "check": "static exciter: steps of four inputs",
+    "value": 1.8700596626786137e-11,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "GR06": [
+   {
+    "id": "GR06",
+    "check": "exciter with two regulators: steps of reference and stabiliser",
+    "value": 4.445555035204052e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "GR07": [
+   {
+    "id": "GR07",
+    "check": "stabiliser, with and without its filter",
+    "value": 6.578682043567596e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "GR08": [
+   {
+    "id": "GR08",
+    "check": "governor with droop",
+    "value": 3.101486081846794e-13,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "GR09": [
+   {
+    "id": "GR09",
+    "check": "governor and steam turbine, both shafts",
+    "value": 2.603472992745992e-13,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "GR10": [
+   {
+    "id": "GR10",
+    "check": "governor and water turbine",
+    "value": 5.895284260759581e-14,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "GR11": [
+   {
+    "id": "GR11",
+    "check": "integrator with a limited state",
+    "value": 2.511963970164288e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR11",
+    "check": "events that were not needed",
+    "value": 0.0,
+    "limit": 0.0,
+    "pass": true
+   },
+   {
+    "id": "GR11",
+    "check": "lag with a limited state",
+    "value": 5.691325188905694e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR11",
+    "check": "lag with a limited output, which comes back later",
+    "value": 1.2101780688666963e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR11",
+    "check": "washout with a limited output",
+    "value": 1.390718512572775e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR11",
+    "check": "gate with three inputs",
+    "value": 8.881784197001252e-16,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "GR12": [
+   {
+    "id": "GR12",
+    "check": "regulator that waits and is free at once",
+    "value": 0.0,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR12",
+    "check": "regulator that glides along its limit",
+    "value": 1.0000225616479952e-06,
+    "limit": 1e-05,
+    "pass": true
+   },
+   {
+    "id": "GR12",
+    "check": "steps this takes",
+    "value": 371.0,
+    "limit": 1000.0,
+    "pass": true
+   },
+   {
+    "id": "GR12",
+    "check": "integral alone",
+    "value": 1.022182893883894e-10,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "GR13": [
+   {
+    "id": "GR13",
+    "check": "constant ceiling",
+    "value": 2.1560930818509405e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR13",
+    "check": "ceiling that falls with the terminal voltage",
+    "value": 2.1717339038218597e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR13",
+    "check": "static exciter while the terminal voltage is low",
+    "value": 1.7763568394002505e-15,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "GR14": [
+   {
+    "id": "GR14",
+    "check": "limiters at the gates, the lower value last",
+    "value": 1.9607071521932085e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR14",
+    "check": "limiter behind the inner regulator",
+    "value": 8.881784197001252e-16,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "GR15": [
+   {
+    "id": "GR15",
+    "check": "valve with a limited speed",
+    "value": 1.8244561417191107e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR15",
+    "check": "valve that is fully open",
+    "value": 1.552958872608201e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR15",
+    "check": "dead band of the speed, in both forms",
+    "value": 1.6971257732478762e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR15",
+    "check": "valve with a bent curve",
+    "value": 1.6653345369377348e-16,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR15",
+    "check": "governor with droop at its limit",
+    "value": 1.5622614313315353e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR15",
+    "check": "gate of a water turbine",
+    "value": 4.746647519482394e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "GR16": [
+   {
+    "id": "GR16",
+    "check": "worked example: the two numbers of the curve",
+    "value": 0.00012271114759320273,
+    "limit": 0.001,
+    "pass": true
+   },
+   {
+    "id": "GR16",
+    "check": "output of the regulator against the printed, rounded 0.244",
+    "value": 0.0014981490031588385,
+    "limit": 0.002,
+    "pass": true
+   },
+   {
+    "id": "GR16",
+    "check": "all three curves go through their points",
+    "value": 2.220446049250313e-16,
+    "limit": 1e-14,
+    "pass": true
+   },
+   {
+    "id": "GR16",
+    "check": "loaded rectifier against the printed formulas",
+    "value": 0.00015166655910792137,
+    "limit": 0.0003,
+    "pass": true
+   },
+   {
+    "id": "GR16",
+    "check": "and back to the voltage before it",
+    "value": 1.7763568394002505e-15,
+    "limit": 1e-13,
+    "pass": true
+   }
+  ],
+  "GR17": [
+   {
+    "id": "GR17",
+    "check": "alternator with saturation and loaded rectifier",
+    "value": 1.1688250367569708e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "GR17",
+    "check": "DC machine with saturation, fed from the terminals",
+    "value": 2.751310290705078e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "GR17",
+    "check": "source of voltage and current with an inner loop",
+    "value": 1.9403181283905724e-09,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "GR18": [
+   {
+    "id": "GR18",
+    "check": "thirteen controllers stay in their operating point",
+    "value": 2.4387381003521114e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR18",
+    "check": "a self-excited exciter needs no regulator at the start",
+    "value": 0.0,
+    "limit": 1e-15,
+    "pass": true
+   }
+  ],
+  "GR19": [
+   {
+    "id": "GR19",
+    "check": "machine, exciter, stabiliser and governor against one linear model",
+    "value": 6.702999266749998e-12,
+    "limit": 1e-09,
+    "pass": true
    }
   ],
   "levels": [
@@ -1249,6 +1738,239 @@
     "value": 7.327131984266128e-10
    }
   ],
+  "MD01": [
+   {
+    "id": "MD01",
+    "check": "shaft with two machines against the exact solution",
+    "value": 3.043027859756473e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "MD01",
+    "check": "its energy balance",
+    "value": 2.4593017774272077e-12,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD01",
+    "check": "shaft that dry friction stops and holds, exact solution",
+    "value": 3.552713678800501e-16,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "MD01",
+    "check": "its energy balance",
+    "value": 2.7850768672615396e-16,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "MD02": [
+   {
+    "id": "MD02",
+    "check": "induction machine with a cage, against phases",
+    "value": 7.175795147146538e-10,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD02",
+    "check": "its energy balance",
+    "value": 9.589469986970627e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD02",
+    "check": "induction machine with a saturated cage, against phases",
+    "value": 5.6540799154925573e-11,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD02",
+    "check": "its energy balance",
+    "value": 5.081036651584195e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD02",
+    "check": "induction machine with a wound rotor, against phases",
+    "value": 1.1373248279522496e-09,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD02",
+    "check": "its energy balance",
+    "value": 1.026227494391975e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD02",
+    "check": "permanent-magnet machine, no saliency, against phases",
+    "value": 3.672400448064124e-09,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD02",
+    "check": "its energy balance",
+    "value": 8.820723400701371e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD02",
+    "check": "permanent-magnet machine with saliency, against phases",
+    "value": 3.972909019862907e-10,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD02",
+    "check": "its energy balance",
+    "value": 2.512644801959267e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD02",
+    "check": "synchronous reluctance machine, against phases",
+    "value": 2.411385976938423e-09,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD02",
+    "check": "its energy balance",
+    "value": 1.422451575474355e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD02",
+    "check": "machine with magnets and field winding, against phases",
+    "value": 1.1161928193025753e-09,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD02",
+    "check": "its energy balance",
+    "value": 2.0552060880548632e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD02",
+    "check": "brushless DC machine, against phases",
+    "value": 9.09309123455832e-09,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD02",
+    "check": "its energy balance",
+    "value": 7.364267839156392e-13,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "MD03": [
+   {
+    "id": "MD03",
+    "check": "torque of 6 machines against the change of the coenergy",
+    "value": 2.8891278297666806e-14,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "MD04": [
+   {
+    "id": "MD04",
+    "check": "current and torque at 10 points against the equivalent circuit",
+    "value": 1.3800799503194128e-08,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "MD04",
+    "check": "slip, speed of the field and rotor flux, measured",
+    "value": 2.233253582062389e-10,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "MD04",
+    "check": "active, reactive and mechanical power, measured",
+    "value": 8.870571471275004e-10,
+    "limit": 1e-07,
+    "pass": true
+   }
+  ],
+  "MD05": [
+   {
+    "id": "MD05",
+    "check": "magnetising current at 5 points of the curve",
+    "value": 1.2842584551364666e-08,
+    "limit": 1e-07,
+    "pass": true
+   }
+  ],
+  "MD06": [
+   {
+    "id": "MD06",
+    "check": "voltage, current and torque at 12 points",
+    "value": 1.5504009999958687e-09,
+    "limit": 1e-07,
+    "pass": true
+   }
+  ],
+  "MD07": [
+   {
+    "id": "MD07",
+    "check": "torque over one step against 2 k I",
+    "value": 2.220446049250313e-16,
+    "limit": 1e-12,
+    "pass": true
+   },
+   {
+    "id": "MD07",
+    "check": "first harmonic of its voltage",
+    "value": 1.1111111630768278e-07,
+    "limit": 1e-06,
+    "pass": true
+   }
+  ],
+  "MD08": [
+   {
+    "id": "MD08",
+    "check": "machine fed with 200 periods of pulses, against phases",
+    "value": 2.3581925234809834e-14,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD08",
+    "check": "energy balance of machine and shaft",
+    "value": 1.0940925417489787e-14,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD08",
+    "check": "torque from the measured currents d and q",
+    "value": 6.688230620779145e-16,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
   "N01": [
    {
     "id": "N01",
@@ -1324,6 +2046,220 @@
     "limit": 1e-06,
     "pass": true,
     "value": 1.1725020954145293e-10
+   }
+  ],
+  "SC01": [
+   {
+    "id": "SC01",
+    "check": "two levels, 1 to 6 phases: largest error of an edge in s",
+    "value": 1.0842021724855044e-19,
+    "limit": 1e-12,
+    "pass": true
+   },
+   {
+    "id": "SC01",
+    "check": "three levels, 1 to 6 phases: largest error of an edge in s",
+    "value": 1.0842021724855044e-19,
+    "limit": 1e-12,
+    "pass": true
+   },
+   {
+    "id": "SC01",
+    "check": "Vienna rectifier, 1 to 6 phases: largest error of an edge in s",
+    "value": 1.0842021724855044e-19,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "SC02": [
+   {
+    "id": "SC02",
+    "check": "modules in series: largest error of an edge in s",
+    "value": 8.673617379884035e-19,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "SC03": [
+   {
+    "id": "SC03",
+    "check": "natural sampling: largest error of an edge in s",
+    "value": 4.336808689942018e-18,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "SC04": [
+   {
+    "id": "SC04",
+    "check": "sampling natural: 130 harmonics against the published series",
+    "value": 4.738099200585191e-15,
+    "limit": 1e-10,
+    "pass": true
+   },
+   {
+    "id": "SC04",
+    "check": "sampling once: 130 harmonics against the published series",
+    "value": 1.607443859560428e-14,
+    "limit": 1e-10,
+    "pass": true
+   },
+   {
+    "id": "SC04",
+    "check": "sampling twice: 130 harmonics against the published series",
+    "value": 1.4471133107814155e-14,
+    "limit": 1e-10,
+    "pass": true
+   }
+  ],
+  "SC05": [
+   {
+    "id": "SC05",
+    "check": "three full bridges in series: 250 harmonics against the series",
+    "value": 1.7492370848569692e-15,
+    "limit": 1e-10,
+    "pass": true
+   },
+   {
+    "id": "SC05",
+    "check": "largest harmonic from the 2nd to the 60th",
+    "value": 1.3730770226507742e-15,
+    "limit": 1e-10,
+    "pass": true
+   }
+  ],
+  "SC06": [
+   {
+    "id": "SC06",
+    "check": "largest wave at the limit of linear modulation, 3 and 5 phases",
+    "value": 2.220446049250313e-16,
+    "limit": 1e-12,
+    "pass": true
+   },
+   {
+    "id": "SC06",
+    "check": "what the phases of a star get, difference between them",
+    "value": 1.1102230246251565e-16,
+    "limit": 1e-14,
+    "pass": true
+   }
+  ],
+  "SC07": [
+   {
+    "id": "SC07",
+    "check": "two levels: shares of time against sectors and vectors",
+    "value": 4.85722573273506e-16,
+    "limit": 1e-13,
+    "pass": true
+   },
+   {
+    "id": "SC07",
+    "check": "three levels: shares of time against the nearest vectors",
+    "value": 4.440892098500626e-16,
+    "limit": 1e-12,
+    "pass": true
+   },
+   {
+    "id": "SC07",
+    "check": "first against last state of each half period",
+    "value": 4.440892098500626e-16,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "SC08": [
+   {
+    "id": "SC08",
+    "check": "Vienna rectifier: average voltage against the wave",
+    "value": 1.1102230246251565e-16,
+    "limit": 1e-14,
+    "pass": true
+   }
+  ],
+  "SC09": [
+   {
+    "id": "SC09",
+    "check": "time on of every gate against the modulation wave",
+    "value": 3.3306690738754696e-16,
+    "limit": 1e-11,
+    "pass": true
+   }
+  ],
+  "SC10": [
+   {
+    "id": "SC10",
+    "check": "currents after 200 periods against the recursion by hand",
+    "value": 6.031617015071617e-15,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "SC10",
+    "check": "energy balance of the coils",
+    "value": 1.2912004648827477e-15,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "SC11": [
+   {
+    "id": "SC11",
+    "check": "largest error of a pulse in rad, 6 and 12 pulses",
+    "value": 7.105427357601002e-15,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "SC12": [
+   {
+    "id": "SC12",
+    "check": "mean voltage of two bridges against 3√3/π V cos α",
+    "value": 3.2861058318900405e-10,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "SC13": [
+   {
+    "id": "SC13",
+    "check": "after a jump of the firing angle: largest error in s",
+    "value": 2.7755575615628914e-17,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "SC14": [
+   {
+    "id": "SC14",
+    "check": "transforms that return to the start",
+    "value": 2.531308496145357e-14,
+    "limit": 1e-13,
+    "pass": true
+   },
+   {
+    "id": "SC14",
+    "check": "power, with the scale that keeps it",
+    "value": 5.906386491005833e-14,
+    "limit": 1e-13,
+    "pass": true
+   }
+  ],
+  "SC15": [
+   {
+    "id": "SC15",
+    "check": "transforms against matrices from the literature",
+    "value": 2.7200464103316335e-15,
+    "limit": 1e-14,
+    "pass": true
+   }
+  ],
+  "SC16": [
+   {
+    "id": "SC16",
+    "check": "harmonics of five and six phases in their planes",
+    "value": 3.219646771412954e-15,
+    "limit": 1e-13,
+    "pass": true
    }
   ],
   "V01": [
