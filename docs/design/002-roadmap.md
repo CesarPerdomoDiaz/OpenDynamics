@@ -4,7 +4,7 @@
 
 **Yardstick.** The blocks of Simscape Electrical R2026b, [compared one by one](003-coverage.md) with ours.
 <!-- coverage:summary -->
-**30 of its 435 blocks are covered today.** We have 69 more in a simpler form, and 66 can be put together from existing blocks. Another 117 are finished in the library package and wait for their place in the program.
+**30 of its 435 blocks are covered today.** We have 69 more in a simpler form, and 66 can be put together from existing blocks. Another 134 are finished in the library package and wait for their place in the program.
 <!-- /coverage:summary -->
 
 Written on 30 December 2026. It replaces the limits of the [first development plan](004-first-plan.md), which left out switching converters and three-phase transients.
@@ -15,7 +15,7 @@ Written on 30 December 2026. It replaces the limits of the [first development pl
 | Stage |  | Blocks | Covered | In the package | Needs stage | Covered when finished |
 |--:|---|--:|--:|--:|---|--:|
 | 1 | [Circuit solver](#stage-1-circuit-solver) | 22 | 0 | 5 | – | 52 of 435 |
-| 2 | [Signals and control](#stage-2-signals-and-control) | 60 | 0 | 42 | – | 112 of 435 |
+| 2 | [Signals and control](#stage-2-signals-and-control) | 60 | 0 | 59 | – | 112 of 435 |
 | 3 | [Power electronics](#stage-3-power-electronics) | 63 | 0 | 32 | 1, 2 | 175 of 435 |
 | 4 | [Three-phase networks and converters](#stage-4-three-phase-networks-and-converters) | 57 | 0 | 0 | 3 | 232 of 435 |
 | 5 | [Machines and drives](#stage-5-machines-and-drives) | 63 | 0 | 21 | 4 | 295 of 435 |
@@ -89,7 +89,7 @@ Switches, diodes and nonlinear parts become parts of a circuit. **Done so far:**
 Pulse generators for two and three levels and for several phases, transforms between phase and rotating quantities, filters, latches and counters, measurements such as RMS value, harmonics, distortion and phase-locked loops, and further controllers.
 
 <!-- coverage:done-2 -->
-**In the package so far:** 42 of 60, with `MovingAverage`, `HarmonicMeasurement`, `ClarkeTransform`, `ParkTransform`, `AxesRotation`, `MultiphaseTransform`, `SymmetricalComponents`, `PowerMeasurement`, `InstantaneousPower`, `RmsMeasurement`, `SequenceMeasurement`, `PhaseLockedLoop`, `DistortionMeasurement`, `PulseWidthModulator`, `ModuleModulator`, `BridgeModulator`, `ModulationWave`, `ThyristorPulses`.
+**In the package so far:** 59 of 60, with `SampleAndHold`, `RSTController`, `SmithPredictor`, `VariableLowPass`, `SampledLowPass`, `VariableSecondOrderFilter`, `MovingAverage`, `ChangeDetector`, `Counter`, `SetResetFlipFlop`, `ProgrammedThreePhase`, `ThreePhaseSine`, `StairGenerator`, `AdaptiveController`, `SlidingModeController`, `HarmonicMeasurement`, `WrappedIntegrator`, `SampledWrappedIntegrator`, `Monostable`, `OnOffDelay`, `ShiftRegister`, `ClarkeTransform`, `ParkTransform`, `AxesRotation`, `MultiphaseTransform`, `SymmetricalComponents`, `PowerMeasurement`, `InstantaneousPower`, `RmsMeasurement`, `SequenceMeasurement`, `PhaseLockedLoop`, `DistortionMeasurement`, `PulseWidthModulator`, `ModuleModulator`, `BridgeModulator`, `ModulationWave`, `ThyristorPulses`.
 <!-- /coverage:done-2 -->
 
 **In the engine:** events that are known in advance. A pulse generator knows when its next edge comes and says so, and the solver stops there. Looking for the edge afterwards could miss a narrow pulse.

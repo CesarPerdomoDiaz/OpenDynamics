@@ -280,8 +280,8 @@ function settings(::Type{<:PowerMeasurement})
 end
 function about(::Type{<:PowerMeasurement})
     About("Power over a period"; group = "Measurements",
-        help = "Active power with all harmonics, reactive power of the fundamental, positive if the current lags, and apparent power from the RMS values of all phases together. $RENEWED",
-        source = "IEEE Std 1459-2010, Definitions for the Measurement of Electric Power Quantities; the apparent power is the effective one for three wires",
+        help = "Active power with all harmonics, reactive power of the fundamental, positive if the current lags, and apparent power from the RMS values of all phases together. The current of a neutral wire is not counted. IEEE Std 1459 counts it, so its apparent power differs if that wire is loaded. $RENEWED",
+        source = "N. Muñoz-Galeano, J. C. Alfonso-Gil, S. Orts-Grau, S. Seguí-Chilet, F. J. Gimeno-Sales, Instantaneous approach to IEEE Std. 1459 power terms and quality indices, Electric Power Systems Research 125 (2015), equations 6 to 8 for the apparent power",
         symbol = "power")
 end
 function inports(b::PowerMeasurement)
