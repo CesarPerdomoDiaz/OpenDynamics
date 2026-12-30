@@ -102,14 +102,15 @@ end
 
 # ---------------------------------------------------------------- a regulator with a limit
 #
-# A regulator with a proportional and an integral part and a limit on its output. IEEE Std 421.5
-# lets the integral wait while the sum of the parts lies outside the limits. Where the error
-# shrinks slowly, this rule contradicts itself: the integral starts, that takes the sum outside,
-# it stops, and so on without end. H. Cui, Y. Zhang, F. Milano, F. Li, "On the Modeling and
-# Simulation of Anti-Windup Proportional-Integral Controller", arXiv 2005.05430, describe it.
-# The meaning is clear: the sum glides along the limit, and the integral moves as fast as that
-# needs. Here it slows down within a thin layer outside the limit and waits beyond. The layer
-# is as thick as the way of the integral in one millisecond.
+# A regulator with a proportional and an integral part and a limit on its output. The rule that
+# the paper below quotes from IEEE Std 421.5 lets the integral wait while the sum of the parts
+# lies outside the limits. Where the error shrinks slowly, this rule contradicts itself: the
+# integral starts, that takes the sum outside, it stops, and so on without end. H. Cui, Y. Zhang,
+# F. Milano, F. Li, "On the Modeling and Simulation of Anti-Windup Proportional-Integral
+# Controller", arXiv 2005.05430, describe it. The meaning is clear: the sum glides along the
+# limit, and the integral moves as fast as that needs. Here it slows down within a thin layer
+# outside the limit and waits beyond. The layer is as thick as the way of the integral in one
+# millisecond.
 
 const LAYER = 1e-3
 function waiting(rate, sum, low, high)

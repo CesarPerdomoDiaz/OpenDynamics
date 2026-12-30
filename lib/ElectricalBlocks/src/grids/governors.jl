@@ -44,7 +44,7 @@ function settings(::Type{<:SteamGovernor})
 end
 function about(::Type{<:SteamGovernor})
     About("Governor with droop"; group = "Governors",
-        help = "The simplest governor: the valve follows the speed with a droop, and a steam turbine with a reheater follows the valve. It is known as TGOV1.",
+        help = "The simplest governor: the valve follows the speed with a droop, and a steam turbine with a reheater follows the valve. A governor of type TGOV1, after the descriptions in its sources.",
         source = "Documentation of the open programs PowerSimulationsDynamics.jl and GridKit; P. Kundur, Power System Stability and Control, chapter 9",
         symbol = "governor")
 end
@@ -124,7 +124,7 @@ function settings(::Type{<:SteamTurbineGovernor})
 end
 function about(::Type{<:SteamTurbineGovernor})
     About("Governor and steam turbine"; group = "Governors",
-        help = "A valve with limits on its speed and its way, and a steam turbine of up to four stages on one or two shafts. It is known as IEEEG1. The dead band at the valve, a loose gear, is not included.",
+        help = "A valve with limits on its speed and its way, and a steam turbine of up to four stages on one or two shafts. A governor of type IEEEG1, after the descriptions in its sources. The dead band at the valve, a loose gear, is not included.",
         source = "$IEEE1973, and the documentation of the open program GridKit",
         symbol = "governor")
 end
@@ -241,7 +241,7 @@ function settings(::Type{<:HydroGovernor})
 end
 function about(::Type{<:HydroGovernor})
     About("Governor and water turbine"; group = "Governors",
-        help = "A gate with limits on its speed and its way, an additional droop for fast changes, and a water turbine for small changes. When the gate opens, the power falls at first, because the water has to gain speed. It is known as IEEEG3. The load reference is a position of the gate.",
+        help = "A gate with limits on its speed and its way, an additional droop for fast changes, and a water turbine for small changes. When the gate opens, the power falls at first, because the water has to gain speed. A governor of type IEEEG3, after the descriptions in its sources. The load reference is a position of the gate.",
         source = "$IEEE1973, as shown in T. J. Overbye, open lectures of ECEN 667, Texas A&M University, 2021, lecture 13; P. Kundur, Power System Stability and Control, chapter 9",
         symbol = "governor")
 end

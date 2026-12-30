@@ -1,10 +1,13 @@
 # Exciters and their voltage regulators.
 #
-# Which edition of a model a block follows is said in its source. The voltage reference that
+# The models are written after descriptions of the standard by others, which each block names. Nobody
+# has compared them with the standard itself. The STEPSS documentation was read at its revision
+# c5cb3af of 30 December 2026, only the pages under src/content/docs. The voltage reference that
 # keeps the operating point follows from the settings, so a block starts at rest; its input
 # "reference" is what is added to it.
 
 const LECTURES = "T. J. Overbye, Power System Stability, open lectures of ECEN 667, Texas A&M University, 2021, lectures 10 and 11"
+const STEPSS = "STEPSS documentation, P. Aristidou and T. Van Cutsem, Cyprus University of Technology, CC BY 4.0"
 const IEEE1981 = "IEEE Committee Report, Excitation System Models for Power System Stability Studies, IEEE Transactions PAS-100, 1981"
 
 function regulator_inputs()
@@ -100,8 +103,8 @@ function exciter_settings(time)
 end
 function about(::Type{<:DCExciter})
     About("Exciter with DC machine"; group = "Exciters",
-        help = "A direct-current machine feeds the field, and a regulator with a lag feeds the field of that machine. These are the types DC1 and DC2 of IEEE Std 421.5; the choice of the supply tells them apart.",
-        source = "IEEE Std 421.5-2016, type DC1C, and the committee report of 1981 for DC2, both as shown in $LECTURES. Equations also in the documentation of the open program GridKit",
+        help = "A direct-current machine feeds the field, and a regulator with a lag feeds the field of that machine. With an independent supply it is an exciter of type DC1C, fed from the terminals one of type DC2C, after the descriptions in its sources.",
+        source = "Diagram of type DC1C in $LECTURES; for the supply from the terminals $STEPSS; documentation of the open program GridKit",
         symbol = "exciter")
 end
 "The factor K_E, given or chosen for a regulator at rest."
@@ -197,8 +200,8 @@ function settings(::Type{<:DCExciterPID})
 end
 function about(::Type{<:DCExciterPID})
     About("Exciter with DC machine and PID regulator"; group = "Exciters",
-        help = "A direct-current machine with a newer digital regulator that is fed from the terminals, type DC4B of IEEE Std 421.5. The edition of 2016 adds a rectifier with a source of its own, which is not included.",
-        source = "IEEE Std 421.5-2005, type DC4B, as shown in $LECTURES",
+        help = "A direct-current machine with a newer digital regulator that is fed from the terminals: an exciter of type DC4B, after the diagram in its source. The edition of 2016 adds a rectifier with a source of its own, which is not included.",
+        source = "Diagram of type DC4B in $LECTURES",
         symbol = "exciter")
 end
 function make(T::Type{<:DCExciterPID}, given...)
@@ -292,7 +295,7 @@ function settings(::Type{<:ACExciter})
 end
 function about(::Type{<:ACExciter})
     About("Exciter with alternator and diodes"; group = "Exciters",
-        help = "An alternator feeds the field through diodes, often without brushes. Its field current is the damping feedback. This is type AC1 as defined in 1981, without the limit of the exciter field current of later editions.",
+        help = "An alternator feeds the field through diodes, often without brushes. Its field current is the damping feedback. An exciter of type AC1 in its form of 1981, after the descriptions in its sources, without the limit of the exciter field current of later editions.",
         source = "$IEEE1981, type AC1, as shown in $LECTURES. Equations also in the documentation of the open programs PowerSimulationsDynamics.jl and GridKit",
         symbol = "exciter")
 end
@@ -370,7 +373,7 @@ function settings(::Type{<:StaticExciter})
 end
 function about(::Type{<:StaticExciter})
     About("Static exciter"; group = "Exciters",
-        help = "A thyristor bridge feeds the field from the terminals, so its highest voltage falls with theirs. This is type ST1 as defined in 1981, without the inputs and the field current limiter of later editions.",
+        help = "A thyristor bridge feeds the field from the terminals, so its highest voltage falls with theirs. An exciter of type ST1 in its form of 1981, after the descriptions in its sources, without the inputs and the field current limiter of later editions.",
         source = "$IEEE1981, type ST1, as shown in $LECTURES. Equations also in the documentation of the open program PowerSimulationsDynamics.jl",
         symbol = "exciter")
 end
@@ -488,7 +491,7 @@ function settings(::Type{<:SourceControlledExciter})
 end
 function about(::Type{<:SourceControlledExciter})
     About("Static exciter with two regulators"; group = "Exciters",
-        help = "A controlled rectifier behind a source made of terminal voltage and stator current. An inner regulator can hold the field voltage. This is type ST4B of IEEE Std 421.5 of 2005.",
+        help = "A controlled rectifier behind a source made of terminal voltage and stator current. An inner regulator can hold the field voltage. An exciter of type ST4B, after the descriptions in its sources.",
         source = "Type ST4B as shown in $LECTURES. Equations also in the documentation of the open program GridKit",
         symbol = "exciter")
 end
