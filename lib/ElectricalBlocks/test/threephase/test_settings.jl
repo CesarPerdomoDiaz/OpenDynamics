@@ -1,0 +1,38 @@
+# Choices that change terminals, inputs or the kind of parts pass the test for simulators, and what
+# does not fit is refused.
+
+@testset "choices" begin
+    for b in (ThreePhaseMeter(neutral = false),
+        ThreePhaseLoad(connection = "delta", resistance = [1.0, 0.0, 2.0], inductance = [0.0]),
+        ThreePhaseBreaker(poles = "one by one", resistance = 0.1),
+        ThreePhaseFault(phases = "ab", earth = false),
+        ThreePhaseFault(phases = "c", clears = "at once", earth_resistance = 1.0),
+        ThreePhaseFault(earth = false),
+        ThreePhaseTransformer(connection1 = "zigzag", connection2 = "star", clock = 5,
+        zero_magnetising_inductance = 1.0))
+        @test check(b)
+    end
+end
+
+@testset "refusals" begin
+    says(f, text) = (e = try
+            f()
+        catch e
+            e
+        end;
+        e isa Refusal && occursin(text, sprint(showerror, e)))
+    @test says(() -> ThreePhaseTransformer(clock = 0), "clock number 0. It has to be odd")
+    @test says(() -> ThreePhaseTransformer(connection1 = "star", clock = 3), "even")
+    @test says(
+        () -> ThreePhaseTransformer(connection2 = "delta", clock = 0, resistance1 = 0.0,
+            leakage1 = 0.0, resistance2 = 0.0, leakage2 = 0.0),
+        "delta")
+    @test says(() -> ThreePhaseFault(phases = "a", earth = false), "needs \"earth\"")
+    @test says(() -> ThreePhaseImpedance(zero_resistance = 0.01), "zero_resistance")
+    @test says(() -> ThreePhaseLine(zero_capacitance = 1e-6), "zero_capacitance")
+    @test says(() -> ThreePhaseLoad(resistance = [1.0, 2.0]), "one number for all phases or three")
+    @test says(() -> ThreePhaseRLC(resistance = [0.0], inductance = [0.0]), "above 0")
+    @test says(() -> ThreePhaseRatedLoad(active_power = [0.0], inductive_power = [0.0]), "above 0")
+    @test says(() -> HarmonicFilter(order = 1.0), "above 1")
+    @test says(() -> HarmonicFilter(kind = "C-type", quality = 1.0), "at least 2")
+end
