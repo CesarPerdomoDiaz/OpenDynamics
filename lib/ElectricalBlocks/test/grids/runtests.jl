@@ -1,0 +1,14 @@
+# Exciters, stabilisers and governors, and the pieces they are made of.
+using ElectricalBlocks, LinearAlgebra, Test
+using ElectricalBlocks: Grids, Port, Setting, About
+import ElectricalBlocks: inports, outports, feedthrough, settings, about, outputs!,
+                         condition_count, initial_continuous, derivatives!, balance
+
+include("../record.jl")
+include("../host.jl")
+include("exact.jl")
+
+include("test_linear.jl")
+include("test_limits.jl")
+include("test_curves.jl")
+include("test_together.jl")
