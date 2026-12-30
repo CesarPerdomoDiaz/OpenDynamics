@@ -4,7 +4,7 @@
 
 **Yardstick.** The blocks of Simscape Electrical R2026b, [compared one by one](003-coverage.md) with ours.
 <!-- coverage:summary -->
-**30 of its 435 blocks are covered today.** We have 69 more in a simpler form, and 66 can be put together from existing blocks. Another 117 are finished in the library package and wait for their place in the program.
+**30 of its 435 blocks are covered today.** We have 69 more in a simpler form, and 66 can be put together from existing blocks. Another 130 are finished in the library package and wait for their place in the program.
 <!-- /coverage:summary -->
 
 Written on 30 December 2026. It replaces the limits of the [first development plan](004-first-plan.md), which left out switching converters and three-phase transients.
@@ -16,7 +16,7 @@ Written on 30 December 2026. It replaces the limits of the [first development pl
 |--:|---|--:|--:|--:|---|--:|
 | 1 | [Circuit solver](#stage-1-circuit-solver) | 22 | 0 | 5 | – | 52 of 435 |
 | 2 | [Signals and control](#stage-2-signals-and-control) | 60 | 0 | 42 | – | 112 of 435 |
-| 3 | [Power electronics](#stage-3-power-electronics) | 63 | 0 | 32 | 1, 2 | 175 of 435 |
+| 3 | [Power electronics](#stage-3-power-electronics) | 63 | 0 | 45 | 1, 2 | 175 of 435 |
 | 4 | [Three-phase networks and converters](#stage-4-three-phase-networks-and-converters) | 57 | 0 | 0 | 3 | 232 of 435 |
 | 5 | [Machines and drives](#stage-5-machines-and-drives) | 63 | 0 | 21 | 4 | 295 of 435 |
 | 6 | [Power stations and grids](#stage-6-power-stations-and-grids) | 49 | 0 | 17 | 2; 4 for single-phase faults | 344 of 435 |
@@ -101,7 +101,7 @@ Pulse generators for two and three levels and for several phases, transforms bet
 Switches, breakers with and without arc, relays and fuses; thyristor, GTO, IGBT and MOSFET as ideal valves; buck, boost, buck-boost, choppers and H-bridges with their averaged twins; battery, solar cell, supercapacitor, fuel cell and electrolyser with real terminals; the DC machine in a circuit; single-phase lines and transformers, with saturation.
 
 <!-- coverage:done-3 -->
-**In the package so far:** 32 of 63, with `SectionedLine`, `CoupledLinePair`, `SinglePhaseTransformer`, `TapChangingTransformer`, `GateDriver`, `GatedValve`, `HalfBridge`, `IdealThyristor`, `DCConverter`, `FullBridge`, `OneQuadrantChopper`, `AsymmetricBridge`, `ProgrammedSignal`, `VoltageSource`, `CurrentSource`, `Breaker`, `PositionSwitch`, `Fault`.
+**In the package so far:** 45 of 63, with `PulseWidthModulator`, `VoltageSource`, `ControlledLoad`, `Supercapacitor`, `SectionedLine`, `CoupledLinePair`, `SinglePhaseTransformer`, `TapChangingTransformer`, `GateDriver`, `GatedValve`, `HalfBridge`, `IdealThyristor`, `DCConverter`, `FullBridge`, `OneQuadrantChopper`, `AsymmetricBridge`, `ProgrammedSignal`, `Battery`, `TableBattery`, `SolarArray`, `FuelCell`, `CurrentSource`, `Electrolyser`, `Breaker`, `PositionSwitch`, `Fuse`, `RelayContact`, `IdealSwitch`, `Fault`.
 <!-- /coverage:done-3 -->
 
 **In the engine:** plots that show ripple honestly. Where the signal is faster than the plot, a band from the smallest to the largest value is drawn instead of a slow wave that does not exist.
