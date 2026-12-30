@@ -6,14 +6,7 @@ How a block of `lib/ElectricalBlocks` (a working title) is written, so that Open
 
 Our blocks return Julia expressions that the compiler puts into one function. That is fast and shows every dependence, but only our engine understands it. Block-diagram simulators share a smaller common ground: inputs, outputs, states, sample times and events, given by ordinary functions. The library is written for that ground. OpenDynamics Studio and every other simulator then need one adapter each, and no block is written twice.
 
-**This has been tried.** Circuits of the [switching study](../studies/switching/README.md) ran as ordinary blocks in another Julia simulator that knows no physical wires. Nothing in that simulator was changed.
-
-| Trial | Difference from the exact solution |
-|---|--:|
-| Converter with a switch and a diode, 200 periods | 2·10⁻¹³ |
-| Three-phase inverter with 12 switches and diodes at 10 kHz | 2·10⁻¹⁴ |
-| The same, stopped, saved to a file, loaded and continued | 2·10⁻¹⁴ |
-| Converter regulated by that simulator's own sampled controller | runs, no false algebraic loop |
+A simulator needs no physical wires for this. There, a whole circuit is one block with inputs and outputs.
 
 ## Signal blocks
 
