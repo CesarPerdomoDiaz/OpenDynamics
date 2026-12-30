@@ -6,9 +6,10 @@
 - A [study](docs/studies/switching/README.md) of circuits with ideal switches and diodes, the basis of the first stage
 - [ElectricalBlocks](lib/ElectricalBlocks/README.md), a package of its own for this and other simulators: circuits with ideal switches, diodes and thyristors, put together by names, saved as text and used as one block. The program does not use it yet
 - The base for all electrical libraries: an [interface](docs/design/005-library-interface.md) that other simulators can use too, settings, shared conventions, a check for any block, and a [list of all blocks](lib/ElectricalBlocks/BLOCKS.md)
-- Signals and control: pulses for bridges with two and three levels, Vienna rectifiers, modules in series and thyristor bridges, with exact edges; transforms for three, five and six phases
-- Machines and drives: shaft with dry friction, induction, permanent-magnet, reluctance, hybrid and brushless machines
-- Power stations and grids: five exciters, a stabiliser, three governors, and the pieces they are made of
+- Signals and control: pulses for bridges with two and three levels, Vienna rectifiers, modules in series and thyristor bridges, with exact edges; transforms for three, five and six phases; mean and RMS values, harmonics, distortion, power and sequences over a period; phase-locked loops
+- Machines and drives: shaft with dry friction, induction, permanent-magnet, reluctance, hybrid and brushless machines; control of current, torque and speed, with the least current and a weaker field at high speed
+- Power stations and grids: ten exciters, two stabilisers, three governors, a load controller, and the pieces they are made of
+- Power electronics: valves with diodes and snubbers, bridges, buck, boost and buck-boost converters, gate drivers, switches, breakers and faults, lines, and transformers with taps
 - A new order of folders. The start scripts are in `bin`, the editor is in `editor`, and the guide has chapters
 - A [block reference](docs/blocks.md) with the terminals and settings of every block
 

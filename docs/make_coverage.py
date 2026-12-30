@@ -7,6 +7,8 @@ from collections import Counter
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STATUS = ["covered", "partly", "buildable", "missing"]
 STAGES = {1: "Circuit solver", 2: "Signals and control", 3: "Power electronics", 4: "Three-phase networks and converters", 5: "Machines and drives", 6: "Power stations and grids", 7: "Heat, magnetism and motion", 8: "Electronics"}
+BRINGS = {1: "Circuits with switches, diodes and nonlinear parts", 2: "Pulse generators, transforms, filters and measurements", 3: "Converters, thyristors, relays, batteries and solar cells in a circuit",
+          4: "Three phases one by one: faults, unbalance, harmonics, rectifiers and inverters", 5: "Saturation, brushless DC, stepper and switched reluctance machines, and their control", 6: "Exciters, governors, load flow and long lines", 7: "Heat sinks, magnetic circuits, gears and loads", 8: "Transistors, amplifiers and logic"}
 NEEDS = {1: "–", 2: "–", 3: "1, 2", 4: "3", 5: "4", 6: "2; 4 for single-phase faults", 7: "1", 8: "1"}
 rows = list(csv.DictReader(open(ROOT / "docs/design/coverage.csv", encoding="utf-8")))
 catalog = json.loads((ROOT / "editor/public/catalog.json").read_text(encoding="utf-8"))
@@ -59,6 +61,10 @@ def stages():
         q = stage(k); c = sum(r["status"] == "covered" for r in q); done += len(q)
         body.append([k, f"[{name}](#stage-{k}-{name.lower().replace(',', '').replace(' ', '-')})", len(q), c, ready(q), NEEDS[k], f"{done} of {total}"])
     return table(["Stage", "", "Blocks", "Covered", "In the package", "Needs stage", "Covered when finished"], ["--:", "---", "--:", "--:", "--:", "---", "--:"], body)
+def progress(): return table(["Stage", "", "What it brings", "Blocks", "In the package"], [":-:", "---", "---", "--:", "--:"], [[k, name, BRINGS[k], len(stage(k)), ready(stage(k))] for k, name in STAGES.items()])
+def done(k):
+    names = dict.fromkeys(b for r in stage(k) for b in r["library_block"].split())
+    return "**In the package so far:** " + (f"{ready(stage(k))} of {len(stage(k))}, with " + ", ".join(f"`{b}`" for b in names) + "." if names else "nothing yet.")
 def assignment():
     out = []
     for k, name in STAGES.items():
@@ -84,7 +90,7 @@ PARTS = {
     "summary": f"**{count['covered']} of its {total} blocks are covered today.** We have {count['partly']} more in a simpler form, and {count['buildable']} can be put together from existing blocks." + (f" Another {ready(rows)} are finished in the library package and wait for their place in the program." if ready(rows) else ""),
     "result": f"**Of {total} blocks, {count['covered']} are covered, {count['partly']} partly, {count['buildable']} can be put together from blocks we have, and {count['missing']} are missing.**",
     "areas": table(["Area", "Blocks", "Covered", "Partly", "Buildable", "Missing"], ["---"] + ["--:"] * 5, [[a, sum(by[a].values())] + [by[a][k] for k in STATUS] for a in areas] + [["**Total**", f"**{total}**"] + [f"**{count[k]}**" for k in STATUS]]),
-    "stages": stages(), "assignment": assignment(), "blocks": blocks()}
+    "stages": stages(), "progress": progress(), "assignment": assignment(), "blocks": blocks()} | {f"done-{k}": done(k) for k in STAGES}
 stale = []
 def write(path, text):
     p = ROOT / path

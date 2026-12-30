@@ -45,18 +45,20 @@ The yardstick is the block list of Simscape Electrical, a commercial library.
 
 [![Bars for each area, divided into covered, partly, buildable and missing](docs/images/coverage.svg)](docs/design/003-coverage.md)
 
-| Stage | What it brings | |
-|:-:|---|---|
-| 1 | Circuits with switches, diodes and nonlinear parts | **next** |
-| 2 | Pulse generators, transforms, filters and measurements | |
-| 3 | Power electronics: converters, thyristors, relays, batteries and solar cells in a circuit | |
-| 4 | Three phases one by one: faults, unbalance, harmonics, rectifiers and inverters | |
-| 5 | Machines and drives: saturation, brushless DC, stepper and switched reluctance machines | |
-| 6 | Power stations and grids: exciters, governors, load flow and long lines | |
-| 7 | Heat, magnetism and motion | |
-| 8 | Electronics: transistors, amplifiers and logic | |
+<!-- coverage:progress -->
+| Stage |  | What it brings | Blocks | In the package |
+|:-:|---|---|--:|--:|
+| 1 | Circuit solver | Circuits with switches, diodes and nonlinear parts | 22 | 5 |
+| 2 | Signals and control | Pulse generators, transforms, filters and measurements | 60 | 42 |
+| 3 | Power electronics | Converters, thyristors, relays, batteries and solar cells in a circuit | 63 | 32 |
+| 4 | Three-phase networks and converters | Three phases one by one: faults, unbalance, harmonics, rectifiers and inverters | 57 | 0 |
+| 5 | Machines and drives | Saturation, brushless DC, stepper and switched reluctance machines, and their control | 63 | 21 |
+| 6 | Power stations and grids | Exciters, governors, load flow and long lines | 49 | 17 |
+| 7 | Heat, magnetism and motion | Heat sinks, magnetic circuits, gears and loads | 30 | 0 |
+| 8 | Electronics | Transistors, amplifiers and logic | 60 | 0 |
+<!-- /coverage:progress -->
 
-The [roadmap](docs/design/002-roadmap.md) gives every block its stage and says how each is checked. A [study](docs/studies/switching/README.md) has shown that the method for stage 1 works. The library will be a package of its own with a [plain interface](docs/design/005-library-interface.md), so that other block-diagram simulators in Julia can use it too.
+The [roadmap](docs/design/002-roadmap.md) gives every block its stage and says how each is checked. A [study](docs/studies/switching/README.md) has shown that the method for stage 1 works. The library is a [package of its own](lib/ElectricalBlocks/README.md) with a [list of all blocks](lib/ElectricalBlocks/BLOCKS.md) and a [plain interface](docs/design/005-library-interface.md), so that other block-diagram simulators in Julia can use it too. The next big step is its link to the program.
 
 ## Install
 

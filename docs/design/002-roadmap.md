@@ -60,6 +60,10 @@ The order follows what depends on what. Stages 2, 5 and 6 begin with blocks that
 
 Switches, diodes and nonlinear parts become parts of a circuit. **Done so far:** the package [ElectricalBlocks](../../lib/ElectricalBlocks/README.md) with the circuit core and the thyristor, circuits as one signal block with settings and text files, and the comparison with ngspice in the automatic tests.
 
+<!-- coverage:done-1 -->
+**In the package so far:** 5 of 22, with `OpenEnd`, `CoupledInductors`, `IdealDiode`, `IdealSwitch`.
+<!-- /coverage:done-1 -->
+
 | Work | |
 |---|---|
 | Library package | `lib/ElectricalBlocks` with the circuit core: the method of the study, with the thyristor added. Tested alone, on Julia 1.10 and the current version |
@@ -84,6 +88,10 @@ Switches, diodes and nonlinear parts become parts of a circuit. **Done so far:**
 
 Pulse generators for two and three levels and for several phases, transforms between phase and rotating quantities, filters, latches and counters, measurements such as RMS value, harmonics, distortion and phase-locked loops, and further controllers.
 
+<!-- coverage:done-2 -->
+**In the package so far:** 42 of 60, with `MovingAverage`, `HarmonicMeasurement`, `ClarkeTransform`, `ParkTransform`, `AxesRotation`, `MultiphaseTransform`, `SymmetricalComponents`, `PowerMeasurement`, `InstantaneousPower`, `RmsMeasurement`, `SequenceMeasurement`, `PhaseLockedLoop`, `DistortionMeasurement`, `PulseWidthModulator`, `ModuleModulator`, `BridgeModulator`, `ModulationWave`, `ThyristorPulses`.
+<!-- /coverage:done-2 -->
+
 **In the engine:** events that are known in advance. A pulse generator knows when its next edge comes and says so, and the solver stops there. Looking for the edge afterwards could miss a narrow pulse.
 
 **Checks:** every edge within 10⁻¹² s, down to pulses of a thousandth of the period. Spectra against the published series for pulse-width modulation. RMS value and distortion of sine, square and triangle waves against their exact values. Transforms that return to where they started.
@@ -91,6 +99,10 @@ Pulse generators for two and three levels and for several phases, transforms bet
 ## Stage 3: Power electronics
 
 Switches, breakers with and without arc, relays and fuses; thyristor, GTO, IGBT and MOSFET as ideal valves; buck, boost, buck-boost, choppers and H-bridges with their averaged twins; battery, solar cell, supercapacitor, fuel cell and electrolyser with real terminals; the DC machine in a circuit; single-phase lines and transformers, with saturation.
+
+<!-- coverage:done-3 -->
+**In the package so far:** 32 of 63, with `SectionedLine`, `CoupledLinePair`, `SinglePhaseTransformer`, `TapChangingTransformer`, `GateDriver`, `GatedValve`, `HalfBridge`, `IdealThyristor`, `DCConverter`, `FullBridge`, `OneQuadrantChopper`, `AsymmetricBridge`, `ProgrammedSignal`, `VoltageSource`, `CurrentSource`, `Breaker`, `PositionSwitch`, `Fault`.
+<!-- /coverage:done-3 -->
 
 **In the engine:** plots that show ripple honestly. Where the signal is faster than the plot, a band from the smallest to the largest value is drawn instead of a slow wave that does not exist.
 
@@ -100,11 +112,19 @@ Switches, breakers with and without arc, relays and fuses; thyristor, GTO, IGBT 
 
 A three-phase wire with a conductor per phase, neutral points, coupled lines, transformers with their vector groups, breakers, all kinds of faults, sensors, two-level, three-level and modular multilevel converters, diode and thyristor rectifiers.
 
+<!-- coverage:done-4 -->
+**In the package so far:** nothing yet.
+<!-- /coverage:done-4 -->
+
 **Checks:** single-phase, two-phase and three-phase faults against symmetrical components. Phase shift of every vector group. Harmonics of 6-pulse and 12-pulse rectifiers and of two-level and three-level inverters against their formulas. A balanced system must agree with the present network within 10⁻⁶.
 
 ## Stage 5: Machines and drives
 
 Saturation, iron loss and measured flux tables for the present machines; brushless DC, switched reluctance, stepper, single-phase and multi-phase machines; encoders and resolvers; six-step, hysteresis, direct-torque and voltage-frequency control, and field-oriented control of machines with a field winding.
+
+<!-- coverage:done-5 -->
+**In the package so far:** 21 of 63, with `InductionMachine`, `MachineMeasurement`, `SlipMeasurement`, `PermanentMagnetMachine`, `BrushlessMachine`, `HybridExcitationMachine`, `SynchronousReluctanceMachine`, `SixStepCommutation`, `SpeedController`, `HysteresisControl`, `InductionControl`, `CurrentController`, `ScalarControl`, `RotorFluxObserver`, `SynchronousControl`, `CurrentReference`, `TorqueEstimator`, `VoltageLimiter`.
+<!-- /coverage:done-5 -->
 
 **Checks:** every machine in two separately written forms, in phase and in rotating quantities, within 10⁻⁶. Torque equal to the change of magnetic energy with position. No-load and locked-rotor points of machines with published data, where such data can be used.
 
@@ -112,21 +132,33 @@ Saturation, iron loss and measured flux tables for the present machines; brushle
 
 Synchronous machine models used in grid studies, exciters, stabilisers and governors, load flow and a start from its solution, long lines on which waves travel, phasor measurement, impedance scans and solar plant control.
 
+<!-- coverage:done-6 -->
+**In the package so far:** 17 of 49, with `SteamGovernor`, `ACExciter`, `ACExciterFieldCurrent`, `ACExciterPID`, `DCExciter`, `DCExciterPID`, `StaticExciter`, `SourceControlledExciter`, `StaticExciterPaths`, `StaticExciterFeedforward`, `StaticExciterFieldCurrent`, `SpeedStabiliser`, `DualStabiliser`, `LoadController`, `SteamTurbineGovernor`, `HydroGovernor`.
+<!-- /coverage:done-6 -->
+
 **In the engine:** an exact delay, because a wave takes time to travel along a line. The present continuous delay is an approximation.
 
 **Checks:** one machine on a stiff grid and the nine-bus system against PowerSimulationsDynamics. Load flow against published solutions of the IEEE 9-bus and 14-bus systems. The longest fault a generator survives against the equal-area rule.
 
-**Needed:** access to IEEE Std 421.5, which holds the block diagrams of the exciters.
+**Open:** the exciters follow open descriptions of IEEE Std 421.5, which each block names. Nobody has compared them with the standard itself yet, and for some types there is no open description.
 
 ## Stage 7: Heat, magnetism and motion
 
 Thermal parts and optional heat terminals on parts that lose power, magnetic circuits with saturation, solenoids and piezo actuators, linear machines, and sensors for temperature, strain, pressure and acceleration.
+
+<!-- coverage:done-7 -->
+**In the package so far:** nothing yet.
+<!-- /coverage:done-7 -->
 
 **Checks:** heat flow through layers against the exact solution. Force of a solenoid equal to the change of magnetic energy with position. Thermocouples against the public reference tables.
 
 ## Stage 8: Electronics
 
 Bipolar, field-effect and insulated-gate transistors with their stored charges, operational amplifiers, logic and timers, light-emitting and photodiodes, and the usual sources and parts of circuit simulators.
+
+<!-- coverage:done-8 -->
+**In the package so far:** nothing yet.
+<!-- /coverage:done-8 -->
 
 **In the engine:** an implicit solver that uses the sparse structure of larger circuits, and a start from the operating point.
 
