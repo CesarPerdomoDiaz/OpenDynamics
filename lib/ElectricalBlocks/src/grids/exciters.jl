@@ -132,7 +132,7 @@ end
 inports(b::DCExciter) = [regulator_inputs(); limiter_ports(b.limiters)]
 outports(::DCExciter) = field_voltage()
 feedthrough(b::DCExciter) = fill(false, length(inports(b)))
-condition_count(::DCExciter) = 4
+marks(::DCExciter) = 4
 function outputs!(y, b::DCExciter, x, z, u, t)
     y[1][] = limited(x, 6, b.lowest_voltage, Inf)
     return nothing
@@ -244,7 +244,7 @@ function inports(b::DCExciterPID)
 end
 outports(::DCExciterPID) = field_voltage()
 feedthrough(b::DCExciterPID) = fill(false, length(inports(b)))
-condition_count(::DCExciterPID) = 10
+marks(::DCExciterPID) = 10
 function outputs!(y, b::DCExciterPID, x, z, u, t)
     y[1][] = limited(x, 8, b.lowest_voltage, Inf)
     return nothing
@@ -340,7 +340,7 @@ end
 inports(b::ACExciter) = [regulator_inputs(); field_current(); limiter_ports(b.limiters)]
 outports(::ACExciter) = field_voltage()
 feedthrough(b::ACExciter) = [i == 4 for i in eachindex(inports(b))]
-condition_count(::ACExciter) = 8
+marks(::ACExciter) = 8
 function outputs!(y, b::ACExciter, x, z, u, t)
     y[1][] = output!(Look(), 1, b.machine, voltage(b.machine, x, 6, u[4][]), u[4][])
     return nothing
@@ -453,7 +453,7 @@ function inports(b::ACExciterPID)
 end
 outports(::ACExciterPID) = field_voltage()
 feedthrough(b::ACExciterPID) = [i == 4 for i in eachindex(inports(b))]
-condition_count(::ACExciterPID) = 14
+marks(::ACExciterPID) = 14
 function outputs!(y, b::ACExciterPID, x, z, u, t)
     y[1][] = output!(Look(), 1, b.machine, voltage(b.machine, x, 7, u[4][]), u[4][])
     return nothing
@@ -594,7 +594,7 @@ function inports(b::ACExciterFieldCurrent)
 end
 outports(::ACExciterFieldCurrent) = field_voltage()
 feedthrough(b::ACExciterFieldCurrent) = [i == 4 for i in eachindex(inports(b))]
-condition_count(::ACExciterFieldCurrent) = 18
+marks(::ACExciterFieldCurrent) = 18
 function outputs!(y, b::ACExciterFieldCurrent, x, z, u, t)
     y[1][] = output!(Look(), 1, b.machine, voltage(b.machine, x, 8, u[4][]), u[4][])
     return nothing

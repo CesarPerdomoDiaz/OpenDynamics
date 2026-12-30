@@ -62,7 +62,7 @@ inports(::SpeedStabiliser) = [Port("in"; unit = "pu", help = "Speed, frequency o
 function outports(::SpeedStabiliser)
     [Port("signal"; unit = "pu", help = "Added to the voltage error")]
 end
-condition_count(::SpeedStabiliser) = 2
+marks(::SpeedStabiliser) = 2
 # States: measurement, washout, both filters with value and rate, both stages. All but the first
 # two are zero at rest.
 initial_continuous(::SpeedStabiliser) = zeros(8)
@@ -197,7 +197,7 @@ function outports(::DualStabiliser)
     [Port("signal"; unit = "pu", help = "Added to the voltage error")]
 end
 feedthrough(b::DualStabiliser) = [k < 3 for k in eachindex(inports(b))]
-condition_count(::DualStabiliser) = 7
+marks(::DualStabiliser) = 7
 # States: two washouts and the lag of each input, four stages, the switch, and the filter. The
 # switch begins on. The power is no input for the output, so it is looked at just after the start.
 initial_continuous(b::DualStabiliser) = [zeros(10); 1.0; zeros(b.ramp_lags * b.ramp_stages)]
@@ -214,7 +214,7 @@ function channel!(w, k, x, i, value, low, high, washouts, time)
 end
 switch!(::Task, x, on) = nothing
 switch!(w::Rates, x, on) = (w.dx[11] = 0; nothing)
-switch!(w::Watch, x, on) = (w.on[7] = w.begun && on != (x[11] > 0.5); nothing)
+switch!(w::Watch, x, on) = report!(w, 7, on != (x[11] > 0.5), x[11] > 0.5)
 switch!(w::Change, x, on) = (w.k == 7 && (w.x[11] = on); nothing)
 function walk(w, b::DualStabiliser, x, u, looks = true)
     one = channel!(w, 1, x, 1, u[1][], b.lower_1, b.upper_1, b.washouts_1, b.transducer_1)

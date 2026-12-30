@@ -54,7 +54,7 @@ struct Regulator <: Grids.Diagram
 end
 inports(::Regulator) = [Port("error")]
 outports(::Regulator) = [Port("out")]
-condition_count(::Regulator) = 3
+Grids.marks(::Regulator) = 3
 function Grids.walk(w, b::Regulator, x, u)
     alone = b.proportional == 0
     sum = b.proportional * u[1][] + Grids.integral(x, 1, -1.0, b.upper, alone)
@@ -242,4 +242,53 @@ end
               t < t2 ? g1 + 0.1 * (t - t1) :
               t < t4 ? 0.7 : t < t5 ? 0.7 + move(t) : 0.7 + move(t5) - 0.1 * (t - t5)
     record("GR15", "gate of a water turbine", worst_of(gate, r, "b.power"), 1e-9)
+end
+
+"""
+A signal that changes twice at the instant t = 1, by two events one after the other, as a chain of
+blocks can make it: from 1 to `first` to `second`.
+"""
+struct TwiceAtOnce <: EB.SignalBlock
+    first::Float64
+    second::Float64
+end
+outports(::TwiceAtOnce) = [Port("out")]
+initial_continuous(::TwiceAtOnce) = [0.0]
+condition_count(::TwiceAtOnce) = 2
+EB.derivatives!(dx, ::TwiceAtOnce, x, z, u, t) = (dx[1] = 0; nothing)
+outputs!(y, b::TwiceAtOnce, x, z, u, t) = (y[1][] = (1.0, b.first, b.second)[round(Int, x[1]) + 1]; nothing)
+function EB.conditions!(on, ::TwiceAtOnce, x, z, u, t)
+    on[1], on[2] = t >= 1 && x[1] < 0.5, 0.5 < x[1] < 1.5
+    return nothing
+end
+EB.event!(x, ::TwiceAtOnce, k, on, z, u, t) = (on && (x[1] = k); nothing)
+
+@testset "two changes at the same instant" begin
+    # The integral of 1 is held at its limit of 1/2 from t = 1/2. At t = 1 its input turns to -1,
+    # which frees it, and at the same instant to 1 again, which holds it. Then it has to stay; and
+    # with the opposite order it has to go down.
+    integral = LimitedIntegrator(lower = -9.0, upper = 0.5)
+    for (one, two, after) in ((-1.0, 1.0, t -> 0.5), (1.0, -1.0, t -> 1.5 - t),
+        (-1.0, -0.5, t -> 0.5 - (t - 1) / 2))
+        r = simulate(["a" => TwiceAtOnce(one, two), "b" => integral], ["a.out" => "b.in"], 2.0)
+        record("GR44", "integral at its limit, input 1, then $one and $two at once",
+            worst_of(t -> t < 1 ? min(t, 0.5) : after(t), r, "b.out"), 1e-9)
+    end
+    # The ceiling of an exciter falls with the terminal voltage to 0.5, below the state, which is
+    # held there. At the same instant the voltage rises to 2, so the regulator turns back. The
+    # field voltage has to fall to zero.
+    b = DCExciter(; supply = "terminals", upper = 3.0, lower = -3.0)
+    r = simulate(["a" => TwiceAtOnce(0.5, 2.0), "b" => b], ["a.out" => "b.terminal_voltage"], 9.0;
+        inputs = ["b.reference" => t -> 0.0, "b.stabiliser" => t -> 0.0])
+    record("GR44", "ceiling that falls onto the state and rises again at once",
+        last(r, "b.field_voltage"), 1e-12)
+    # the switch of a stabiliser: its power falls and comes back within the same instant
+    b = DualStabiliser(; switched = true, washouts_1 = [0.0, 0.0], ramp_stages = 0, gain = 1.0,
+        gain_2 = 0.0, gain_3 = 0.0, leads = zeros(4), lags = zeros(4), lower = -9.0, upper = 9.0)
+    for (one, two, works) in ((0.0, 1.0, true), (0.0, 0.1, false))
+        r = simulate(["a" => TwiceAtOnce(one, two), "b" => b], ["a.out" => "b.power"], 2.0;
+            inputs = ["b.first" => t -> 0.5, "b.second" => t -> 0.0])
+        record("GR44", "stabiliser, power 1, then $one and $two at once",
+            abs(last(r, "b.signal") - (works ? 0.5 : 0.0)), 1e-12)
+    end
 end
