@@ -43,7 +43,7 @@ end
 const INSTANTS = (1e-9, 1e-11, 1e-13, 1e-15, 1e-17)
 
 """
-    Circuit(parts; coupled, steady)
+    Network(parts; coupled, steady)
 
 `coupled` lists pairs of coils with their mutual inductance, `("L1", "L2") => M`. `steady` lists
 the inputs that are constant between two events. Only those may fix a capacitor voltage or a
@@ -52,7 +52,7 @@ coil current directly; any other source needs a resistance or a coil there.
 A circuit does not change when it is used, so several runs can share one, also in parallel
 threads. It only collects the equations of the positions that occurred.
 """
-struct Circuit
+struct Network
     parts::Vector{Part}
     nodes::Int
     stores::Vector{Int}           # parts with a state, in the order of the states
@@ -68,14 +68,14 @@ struct Circuit
     positions::Store{Position}
     outlooks::Vector{Store{Outlook}}      # one for each of the INSTANTS
 end
-function Circuit(parts::Vector{Part}; coupled = [], steady = Int[])
+function Network(parts::Vector{Part}; coupled = [], steady = Int[])
     checkvalues(parts)
     n = maximum(max(p.a, p.b, p.c, p.d) for p in parts)
     checkreference(parts, n)
     stores = findall(p -> p.kind in (:C, :L), parts)
     E = storage(parts, stores, coupled)
     inputs = maximum((p.k for p in parts if p.kind in (:V, :I)); init = 0)
-    return Circuit(parts, n, stores, findall(isvalve, parts), inputs,
+    return Network(parts, n, stores, findall(isvalve, parts), inputs,
         maximum((p.k for p in parts if p.kind in (:S, :H)); init = 0),
         [k in steady for k in 1:inputs],
         Pair{Tuple{String, String}, Float64}[q for q in coupled], E, inverse(E),
@@ -83,8 +83,8 @@ function Circuit(parts::Vector{Part}; coupled = [], steady = Int[])
         maximum(p.vf for p in parts), Store{Position}(),
         [Store{Outlook}() for _ in INSTANTS])
 end
-function Base.show(io::IO, c::Circuit)
-    print(io, "Circuit(", length(c.parts), " parts, ", c.nodes,
+function Base.show(io::IO, c::Network)
+    print(io, "Network(", length(c.parts), " parts, ", c.nodes,
         " nodes, ", length(c.stores), " states, ", length(c.valves), " valves)")
 end
 
@@ -112,7 +112,7 @@ end
 # `U` is M with unit values: what a circuit leaves undetermined depends on its structure and not
 # on its values, so it is read from U. With h > 0 every capacitor and coil is replaced by one
 # step of the implicit Euler method of that length.
-function equations(c::Circuit, closed, h = 0.0)
+function equations(c::Network, closed, h = 0.0)
     ps, nn, nx = c.parts, c.nodes, length(c.stores)
     isclosed = Dict(k => closed[j] for (j, k) in enumerate(c.valves))
     fixed = [k for (k, p) in enumerate(ps) if fixesvoltage(p, get(isclosed, k, false))]
@@ -186,7 +186,7 @@ function solveopen(c, q, T, r, s)
     return Y1, ([q.M V; S ./ scale zeros(k, k)] \ [r; s ./ scale])[1:(q.n), :]
 end
 
-function outlook(c::Circuit, closed, h)
+function outlook(c::Network, closed, h)
     q, nz = equations(c, closed, h), length(c.stores) + c.inputs + 1
     y1, y0 = solveopen(c, q, zeros(0, q.n), q.R, zeros(0, nz))
     soon, infinite = zeros(length(c.valves), nz), zeros(length(c.valves), nz)
@@ -201,7 +201,7 @@ function outlook(c::Circuit, closed, h)
     amps = maximum(abs, y0[(c.nodes + 1):end, :]; dims = 1, init = 0.0)
     return Outlook(soon, infinite, [volts; amps])
 end
-function outlook(c::Circuit, closed, i::Int)
+function outlook(c::Network, closed, i::Int)
     fetch!((c, q) -> outlook(c, q, INSTANTS[i]), c.outlooks[i], c, packed(closed))
 end
 
@@ -210,7 +210,7 @@ end
 
 The equations with the valves in the positions `closed`, whether the diodes agree or not.
 """
-function Position(c::Circuit, closed)
+function Position(c::Network, closed)
     ps, nx, nz = c.parts, length(c.stores), length(c.stores) + c.inputs + 1
     q = equations(c, closed)
     Z = zeros(nx, q.n)                                    # Z y = E x'

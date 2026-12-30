@@ -86,11 +86,14 @@ The states may move in any case, by less than a millionth of the largest voltage
 far. A [`Refusal`](@ref) is thrown if there is no position, for example when a switch interrupts
 a coil that has no other path.
 
+A call without a reason changes nothing, so a simulator may call once for each valve that asks,
+even at the same instant.
+
 `rate` = du/dt is optional. It decides close cases, such as a diode whose voltage is just zero
 while its source rises. Without it, the valve that asked for the call turns if the new position
 holds at this instant. Whether it still holds an instant later may then need another event.
 """
-function commutate!(x, z, c::Circuit, u, gates; rate = nothing)
+function commutate!(x, z, c::Network, u, gates; rate = nothing)
     y, m, changed = commutate(c, x, z, u, gates; rate)
     copyto!(x, y)
     copyto!(z, m)
@@ -98,12 +101,13 @@ function commutate!(x, z, c::Circuit, u, gates; rate = nothing)
 end
 
 "The same as [`commutate!`](@ref), but returns new states, new memory and whether the position changed."
-function commutate(c::Circuit, x0, z, u, gates; rate = nothing)
+function commutate(c::Network, x0, z, u, gates; rate = nothing)
     x = Float64[q for q in x0]
     old, sizes, fresh = position(c, z), largest(c, x, z, u), iszero(z[end])
     guess, raised = copy(old.closed), false
     y = old.P * x + old.Q * [u; 1]       # what the solver drifted off the constraints ...
-    fresh || !small(c, y - x, JUMP, sizes) || (x = y)       # ... unless an input jumped
+    drifted = !fresh && small(c, y - x, JUMP, sizes)         # ... unless an input jumped
+    drifted && (x = y)
     exact = copy(x)       # with the values that raised the event at zero, where they were when it happened
     for (j, k) in enumerate(c.valves)
         p = c.parts[k]
@@ -119,6 +123,13 @@ function commutate(c::Circuit, x0, z, u, gates; rate = nothing)
                 touch!(
                     c, old, j, exact, margin(c, old, j, exact, u, on, sizes)[1], sizes)
         end
+    end
+    if drifted && !raised && guess == old.closed
+        x0 = Float64[q for q in x0]
+        if !any(wrongly(c, old, x0, u, gates, sizes))
+            return x0, Float64[q for q in z], false      # called without a reason
+        end
+        return keep(c, old, x, u, sizes, false)          # the drift was the reason
     end
     may = map(enumerate(c.valves)) do (j, k)
         p = c.parts[k]
@@ -142,6 +153,14 @@ function commutate(c::Circuit, x0, z, u, gates; rate = nothing)
     end
     q isa Refusal && throw(q)
     return keep(c, q, y, u, sizes, fresh || q.closed != old.closed)
+end
+# The valves that are wrong for the states as they are.
+function wrongly(c, q, x, u, gates, sizes)
+    return Iterators.map(eachindex(c.valves)) do j
+        c.parts[c.valves[j]].kind === :S && return false
+        v, s = margin(c, q, j, x, u, ready(c, j, gates), sizes)
+        return v < -WRONG / 2 * sizes[s]
+    end
 end
 function keep(c, q, y, u, sizes, changed)
     z = [packed(q.closed); sizes[1]; sizes[2]]

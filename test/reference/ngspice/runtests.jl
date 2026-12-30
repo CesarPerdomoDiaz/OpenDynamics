@@ -5,6 +5,7 @@ include("ngspice.jl")
 const PACKAGE = joinpath(@__DIR__, "../../../lib/ElectricalBlocks")
 include(joinpath(PACKAGE, "src/ElectricalBlocks.jl"))
 using .ElectricalBlocks
+using .ElectricalBlocks.Circuits
 using .ElectricalBlocks: Circuits
 include(joinpath(PACKAGE, "test/record.jl"))
 include(joinpath(PACKAGE, "test/circuits/run.jl"))
@@ -55,7 +56,7 @@ end
 
 "Largest difference of all node voltages and coil currents at the end, relative to the largest of the run."
 function difference(ps, s, edges, tend; step, method = "trap")
-    c = Circuit(beside(ps))
+    c = Network(beside(ps))
     q = travel(c, s, t -> [isodd(count(<(t), e)) for e in edges],
         sort!(reduce(vcat, edges; init = Float64[])), tend)
     u = inputs(s, tend)
@@ -204,7 +205,7 @@ end
 @testset "exponential diodes" begin
     model, options = ".model D D(IS=1e-14 N=1)",
     "reltol=1e-6 abstol=1e-11 vntol=1e-8 method=gear maxord=2"
-    c = Circuit([source("V1", 1, 0; input = 1), resistor("R1", 1, 2, 1.0),
+    c = Network([source("V1", 1, 0; input = 1), resistor("R1", 1, 2, 1.0),
         capacitor("C1", 3, 4, 100e-6),
         resistor("R2", 3, 4, 100.0), resistor("R3", 4, 0, 1e3)])
     x, = smooth(c, [(2, 3), (0, 3), (4, 2), (4, 0)], t -> 20sin(2pi * 50t), 0.055, 5500)
@@ -217,7 +218,7 @@ end
     record(
         "N04", "rectifier bridge with a smoothing capacitor", abs(x[1] /
                                                                   (a[end] - b[end]) - 1), 1e-5)
-    c = Circuit([source("V1", 1, 0; input = 1), resistor("R1", 1, 2, 1e3),
+    c = Network([source("V1", 1, 0; input = 1), resistor("R1", 1, 2, 1e3),
         resistor("R2", 2, 3, 100.0), inductor("L1", 3, 0, 0.1)])
     x, y = smooth(c, [(2, 0), (0, 2)], t -> 5sin(2pi * 200t), 0.0112, 5600)
     t, v, i = NgSpice.transient(

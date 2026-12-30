@@ -2,7 +2,7 @@
 Circuits with ideal switches, diodes and thyristors as ordinary differential equations, one set
 for each position of the switches.
 
-    c = Circuit([source("V1", 1, 0; input = 1), switch("S1", 1, 2; gate = 1),
+    c = Network([source("V1", 1, 0; input = 1), switch("S1", 1, 2; gate = 1),
         diode("D1", 0, 2), inductor("L1", 2, 3, 1e-4), resistor("R1", 3, 0, 5.0)])
     x, z = initialstates(c), initialmemory(c)
     commutate!(x, z, c, u, gates)      # finds the position z, puts x on its constraints
@@ -20,11 +20,12 @@ module Circuits
 
 using LinearAlgebra
 
-export Part, Circuit, Position, Refusal
+export Part, Network, Position, Refusal
 export resistor, capacitor, inductor, source, currentsource, switch, diode, thyristor,
        transformer
 export nstates, ninputs, ngates, nvalves, nmemory, initialstates, initialmemory
-export derivatives!, branches!, branch, margins!, conducts, isclosed, commutate!, commutate,
+export derivatives!, branches!, branch, margins!, conducts, conducts!, isclosed, commutate!,
+       commutate,
        observe!
 export immediate
 

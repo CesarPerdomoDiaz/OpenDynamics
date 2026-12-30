@@ -58,19 +58,19 @@ A block with terminals is described by parts: `terminals(b)` names its terminals
 
 ```julia
 c = Circuit()
-add!(c, "supply", VoltageSource())
-add!(c, "valve", IdealSwitch())
-add!(c, "freewheel", IdealDiode(0.7))
-add!(c, "coil", Inductor(100e-6))
-add!(c, "output", Capacitor(100e-6))
-add!(c, "load", Resistor(4.0))
+place!(c, "supply", VoltageSource())
+place!(c, "valve", IdealSwitch())
+place!(c, "freewheel", IdealDiode(0.7))
+place!(c, "coil", Inductor(100e-6))
+place!(c, "output", Capacitor(100e-6))
+place!(c, "load", Resistor(4.0))
 join!(c, "supply.p", "valve.a"); join!(c, "valve.b", "coil.a", "freewheel.cathode")
 join!(c, "coil.b", "output.p", "load.p"); ground!(c, "supply.n", "freewheel.anode", "output.n", "load.n")
 
 b = CircuitBlock(c; outputs = ("load.voltage", "coil.current"))      # a signal block like any other
 ```
 
-The inputs of `b` are the values of its sources and its gates. In OpenDynamics Studio nobody writes this: the circuit is drawn, and the program collects the parts from the wires. A circuit can be saved as a text file that holds names and numbers, never code, so a circuit drawn in the Studio can be used as one block elsewhere.
+The inputs of `b` are the values of its sources and its gates, called `supply_voltage` and `valve_gate`. Names are plain words, so that every simulator can use them. A block may take several values through one input, such as the gates of a bridge; its parts count them one by one. In OpenDynamics Studio nobody writes this: the circuit is drawn, and the program collects the parts from the wires. A circuit can be saved as a text file that holds names and numbers, never code, so a circuit drawn in the Studio can be used as one block elsewhere.
 
 Machines and converters have both forms: terminals for circuits, and a signal form with voltages as inputs and currents, torque and speed as outputs.
 

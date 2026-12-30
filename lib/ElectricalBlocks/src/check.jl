@@ -111,6 +111,50 @@ function check(b::SignalBlock; inputs = nothing, t = 0.0)
     end
     return true
 end
+"""
+    check(b::TerminalBlock)
+
+The same for a block with terminals. Its description is tested first, then the block itself in a
+circuit in which a resistor leads from each terminal to the reference.
+"""
+function check(b::TerminalBlock; inputs = nothing)
+    fail(text) = error("$(nameof(blocktype(b))): $text")
+    checktexts(b, fail)
+    blocktype(b) in CATALOGUE || fail("a circuit that contains it can only be read again " *
+         "after `publish!($(nameof(blocktype(b))))`")
+    ends, own = terminals(b), parts(b)
+    allunique(ends) || fail("two terminals have the same name")
+    for q in [ends; [p.name for p in inports(b)]; first.(measures(b))]
+        occursin(r"^[A-Za-z]\w*$", q) || fail("the name \"$q\" is not a plain word")
+    end
+    given = sum(p -> prod(p.size), inports(b); init = 0)
+    nodes = length(ends)
+    for (k, p) in enumerate(own)
+        length(own) == 1 || !isempty(p.name) || fail("part $k needs a name")
+        for q in (p.a, p.b, (p.kind === :T ? (p.c, p.d) : ())...)
+            q >= 1 || fail("part $k uses node $q, but nodes count from 1")
+            nodes = max(nodes, q)
+        end
+        p.kind in (:V, :I, :S, :H) && !(1 <= p.k <= given) &&
+            fail("part $k asks for input $(p.k), and there are $given")
+    end
+    allunique(p.name for p in own) || fail("two parts have the same name")
+    all(k -> 1 <= k <= given, steady(b)) ||
+        fail("`steady` names an input that does not exist")
+    all(q -> all(in(eachindex(own)), q[1]), couplings(b)) ||
+        fail("`couplings` names a part that does not exist")
+    for (name, (k, quantity, _...)) in measures(b)
+        k in eachindex(own) && quantity in (:v, :i) ||
+            fail("\"$name\" measures a part that does not exist")
+    end
+    c = place!(Circuit(), "block", b)
+    for (k, q) in enumerate(ends)
+        place!(c, "r$k", Resistor(10.0 + k))
+        join!(c, "block.$q", "r$k.p")
+        ground!(c, "r$k.n")
+    end
+    return check(CircuitBlock(c); inputs)
+end
 values_of(u, _) = map(v -> length(v) == 1 ? v[] : v, u)
 
 function spent(b::B, y::Y, dx, on, x, z, u::U, t) where {B, Y, U}

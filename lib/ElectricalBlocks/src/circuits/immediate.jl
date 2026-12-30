@@ -2,7 +2,7 @@
 
 # Forward voltages are left out, because they add only constants.
 "The same circuit with values that have no pattern, so that no number is zero by coincidence."
-function generic(c::Circuit)
+function generic(c::Network)
     value(k) = 1 + mod(k * (sqrt(5) - 1) / 2, 1)
     parts = [Part(p.name, p.kind, p.a, p.b,
                  p.kind === :T || isvalve(p) && p.val == 0 ? p.val : value(k), 0.0, p.k,
@@ -12,7 +12,7 @@ function generic(c::Circuit)
         i, j = at[one], at[two]
         (one, two) => M * sqrt(value(i) * value(j) / (c.parts[i].val * c.parts[j].val))
     end
-    return Circuit(parts; coupled, steady = findall(c.steady))
+    return Network(parts; coupled, steady = findall(c.steady))
 end
 
 """
@@ -29,7 +29,7 @@ every position is looked at, so no entry is missing and none is needless. With m
 is examined whose valves all have a resistance. Then no entry is missing, but some may be
 needless.
 """
-function immediate(c::Circuit; most = 12)
+function immediate(c::Network; most = 12)
     g = generic(c)
     ends = [(minmax(p.a, p.b), p.val == 0) for p in c.parts[c.valves]]
     places = unique(ends)
@@ -49,7 +49,7 @@ end
 
 # All valves have a resistance. A coil divides voltages like one if it can end up without a path,
 # and a capacitor divides currents if it can end up in a loop without resistance.
-function possible(c::Circuit)
+function possible(c::Network)
     ps, nn = c.parts, c.nodes
     paths = groups(nn, [(p.a, p.b) for p in ps if p.kind in (:R, :C, :V)])
     stuck(p) = paths[p.a + 1] != paths[p.b + 1]

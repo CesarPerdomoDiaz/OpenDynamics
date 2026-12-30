@@ -54,6 +54,7 @@ Base.promote_rule(::Type{Dual}, ::Type{<:Real}) = Dual
 Base.:+(a::Dual, b::Dual) = Dual(a.v + b.v, a.d + b.d)
 Base.:*(a::Dual, b::Dual) = Dual(a.v * b.v, a.v * b.d + a.d * b.v)
 Base.zero(::Type{Dual}) = Dual(0.0)
+Base.round(a::Dual) = round(a.v)          # its value never moves, so it has no derivative
 
 function work(n, y, g, dx, c, x, z, u, gates)
     for _ in 1:n
@@ -91,6 +92,9 @@ end
     @test eltype(big_) == BigFloat && big_ ≈ derivatives!(dx, c, x, z, u)
     dual = derivatives!(Vector{Dual}(undef, 2), c, [Dual(5.0, 1.0), Dual(20.0)], z, u)
     @test [q.d for q in dual] == Position(c, [true, false]).A[:, 1]
+    # A host may differentiate over all of its states, and the memory is among them.
+    dual = derivatives!(Vector{Dual}(undef, 2), c, Dual.(x), [Dual(q, 1.0) for q in z], u)
+    @test [q.v for q in dual] == derivatives!(dx, c, x, z, u) && all(q -> q.d == 0, dual)
     # nothing is allocated between events
     y, g = zeros(12), zeros(2)
     work(1, y, g, dx, c, x, z, u, (true,))
@@ -104,9 +108,9 @@ end
     for k in 1:n
         push!(ps, switch("S$k", k, k + 1; gate = k), resistor("R$k", k, k + 1, 1.0))
     end
-    c = Circuit(ps)
+    c = Network(ps)
     x, z = initialstates(c), initialmemory(c)
-    @test nmemory(c) == 5
+    @test nmemory(c) == 10
     for seed in 1:5
         gates = rand(Xoshiro(seed), Bool, n)
         commutate!(x, z, c, [100.0], gates)
@@ -116,11 +120,78 @@ end
     @test length(Circuits.kept(c.positions)) == 6
 end
 
+@testset "a stiff solver may vary the memory a little" begin
+    # Slopes from differences vary every state by about 1.5e-8 of its value, or 6e-6 if both
+    # sides are used. That must not look like another position.
+    n = 48
+    c = Network([source("V1", 1, 0; input = 1);
+                 [switch("S$k", 1, 0; gate = k, r = 1.0) for k in 1:n]])
+    z, x = initialmemory(c), Float64[]
+    commutate!(x, z, c, [1.0], trues(n))
+    seen = length(Circuits.kept(c.positions))
+    for j in eachindex(z), part in (1.5e-8, -1.5e-8, 6.1e-6, -6.1e-6)
+
+        near = copy(z)
+        near[j] *= 1 + part
+        @test all(k -> isclosed(c, k, near), 1:n) && branch(c, 1, x, near, [1.0])[2] ≈ -n
+    end
+    @test length(Circuits.kept(c.positions)) == seen
+end
+
+@testset "a call without a reason changes nothing" begin
+    # Hosts call once for each valve that asked, so often twice at the same instant.
+    again = calls = 0
+    for seed in 1:150
+        q = try
+            randomcase(seed; thyristors = isodd(seed))
+        catch e
+            e isa Refusal ? continue : rethrow()
+        end
+        c, last = q.circuit, Ref{Any}(nothing)
+        function watch(x, z, u, t, gate)
+            last[] == z[1] && return
+            y, m, changed = commutate(c, x, z, u, gate)
+            v, w, once_more = commutate(c, y, m, u, gate)
+            all(>=(0), margins!(zeros(nvalves(c)), c, y, m, u, gate)) || return
+            calls += 1
+            again += once_more || v != y || w != m
+            last[] = z[1]
+        end
+        try
+            run(q; rates = false, watch, tend = 0.004)
+        catch e
+            e isa Refusal || rethrow()
+        end
+    end
+    record("E18", "second calls that change something, of $calls", again, 0)
+end
+
+@testset "an event that only drift has caused does not come back" begin
+    # Two capacitors in parallel, whose voltages a solver lets drift apart by a hair. For one of
+    # them the diode seems to conduct, for their mean it does not.
+    c = Network([
+        source("V1", 1, 0; input = 1), diode("D1", 1, 2), resistor("R1", 2, 0, 1e3),
+        capacitor("C1", 2, 0, 1e-6; x0 = 10.0), switch("S1", 2, 3; gate = 1),
+        capacitor("C2", 3, 0, 1e-6; x0 = 10.0)])
+    x, z = initialstates(c), initialmemory(c)
+    commutate!(x, z, c, [5.0], [true])
+    asked = 0
+    for d in (4e-8, -4e-8)
+        drifted = [10 + d, 10 - d]
+        margins!(zeros(2), c, drifted, z, [10.0], [true])[1] < 0 || continue
+        asked += 1
+        y, m, changed = commutate(c, drifted, z, [10.0], [true])
+        @test !changed && y ≈ [10, 10] &&
+              all(>=(0), margins!(zeros(2), c, y, m, [10.0], [true]))
+    end
+    @test asked == 1
+end
+
 @testset "one circuit in several threads" begin
     for seed in (1047, 1473, 1676, 3454)
         q = STUBBORN[seed]
         x = run(q).x
-        q = Case(Circuit(q.circuit.parts), q.sources, q.phase, q.duty)      # with an empty store
+        q = Case(Network(q.circuit.parts), q.sources, q.phase, q.duty)      # with an empty store
         tasks = [Threads.@spawn run(q).x for _ in 1:12]
         @test all(t -> fetch(t) == x, tasks)
         positions = [p.closed for p in Circuits.kept(q.circuit.positions)]
@@ -135,7 +206,7 @@ end
     @test t[row(c, "V1")[1], 1] && t[row(c, "L1")[1], 1] && t[row(c, "S1")[1], 1]
     @test !any(t[[row(c, "R1")...; row(c, "C1")...; row(c, "L1")[2]], 1])
     # Beside an open coil, a node voltage depends on a source it does not depend on otherwise.
-    c = Circuit([source("V1", 1, 0; input = 1), inductor("L1", 1, 2, 1e-3),
+    c = Network([source("V1", 1, 0; input = 1), inductor("L1", 1, 2, 1e-3),
         switch("S1", 2, 0; gate = 1), diode("D1", 2, 3), capacitor("C1", 3, 0, 1e-3),
         resistor("R1", 3, 0, 1.0)])
     @test immediate(c)[row(c, "S1")[1], 1] && !immediate(c)[row(c, "D1")[2], 1]

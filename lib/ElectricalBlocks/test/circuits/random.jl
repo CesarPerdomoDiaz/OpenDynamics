@@ -42,7 +42,7 @@ function randomcircuit(rng; thyristors = false)
 end
 
 struct Case
-    circuit::Circuit
+    circuit::Network
     sources::Waves
     phase::Vector{Float64}      # gate k is on from `phase[k]` for `duty[k]` of every millisecond
     duty::Vector{Float64}
@@ -60,7 +60,7 @@ end
 function randomcase(seed; thyristors = false)
     rng = Xoshiro(seed)
     ps, nn, ngate, nsource = randomcircuit(rng; thyristors)
-    c = Circuit(ps)
+    c = Network(ps)
     phase, duty = rand(rng, ngate), 0.2 .+ 0.6rand(rng, ngate)
     amplitude, w = 10 .+ 90rand(rng, nsource), 2pi .* rand(rng, (0.0, 50.0, 400.0), nsource)
     waves = Waves(zeros(nsource), amplitude, w, collect(1.0:nsource) .+ pi / 2)
@@ -94,7 +94,7 @@ end
 Kirchhoff's laws and the law of every part, for the matrices of a position and without nodal
 analysis. The largest error, relative to the largest coefficient.
 """
-function lawerror(c::Circuit, q)
+function lawerror(c::Network, q)
     nx, ps = nstates(c), c.parts
     nz = nx + ninputs(c) + 1
     W, X = [q.C q.D], [I(nx) zeros(nx, nz - nx)]
@@ -158,7 +158,7 @@ function jumps(c, x, z, u, gate)
         push!(ps, Part(p.name, p.kind, p.a, p.b, r, p.vf, p.k, p.c, p.d, p.x0))
         valve && push!(ps, resistor("leak$k", p.a, p.b, 1e9))
     end
-    s = Circuit(ps)
+    s = Network(ps)
     y = travel(s, constant(u...), t -> gate, Float64[], 1e-7; x0 = copy(x),
         z0 = [z[1:(end - 2)]; 0; 0]).x
     full = Circuits.largest(c, x, z, u)
