@@ -101,24 +101,25 @@ start!(x, z, ::RelayContact, u, t) = (z[1] = t; nothing)
 pulls(x) = x[1] > 0.5
 position_of(x) = x[2] < 0.5 ? 0 : x[2] < 1.5 ? 1 : 2
 about_to(x) = x[3] > 0.5
-function turns(b::RelayContact, x, i)
-    pulls(x) ? abs(i) <= b.drop_out_current :
-    abs(i) >= b.pick_up_current
-end
+lets_go(b::RelayContact, x, i) = pulls(x) && abs(i) <= b.drop_out_current
+pulls_now(b::RelayContact, x, i) = !pulls(x) && abs(i) >= b.pick_up_current
 function outputs!(y, ::RelayContact, x, z, u, t)
     y[1][1], y[1][2] = position_of(x) == 2, position_of(x) == 0
     return nothing
 end
-condition_count(::RelayContact) = 2
+# One condition for each direction, so that a current that jumps twice at the same instant is
+# reported twice, as in the gate driver.
+condition_count(::RelayContact) = 3
 function conditions!(on, b::RelayContact, x, z, u, t)
-    on[1] = t > z[1] && turns(b, x, u[1][])
-    on[2] = about_to(x) && t >= x[4]
+    on[1] = t > z[1] && pulls_now(b, x, u[1][])
+    on[2] = t > z[1] && lets_go(b, x, u[1][])
+    on[3] = about_to(x) && t >= x[4]
     return nothing
 end
 next_edge(::RelayContact, x, z, u, t) = about_to(x) ? x[4] : oftype(x[4], Inf)
 function event!(x, b::RelayContact, k, on, z, u, t)
     move!(x, b, t)
-    t > z[1] && turns(b, x, u[1][]) || return nothing
+    t > z[1] && (pulls_now(b, x, u[1][]) || lets_go(b, x, u[1][])) || return nothing
     x[1] = !pulls(x)
     there = pulls(x) ? 2 : 0
     x[3] = position_of(x) != there
