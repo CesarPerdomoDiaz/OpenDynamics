@@ -18,7 +18,7 @@ end of each step only. A diode that conducts for a shorter time in between is mi
 top of a sine. A sixtieth of a period is mostly enough, a thousandth finds nearly everything.
 
 Choose only the outputs that are needed. They decide which inputs act at once, and a needless one
-can make a simulator see an algebraic loop that is not there.
+can make a simulator see an algebraic loop that is not there, unless it reads [`dependence`](@ref).
 """
 struct CircuitBlock{U <: Tuple} <: SignalBlock
     circuit::String                  # as text, so that nothing can change it
@@ -30,7 +30,8 @@ struct CircuitBlock{U <: Tuple} <: SignalBlock
     rows::Vector{Vector{Int}}        # rows of each output among voltages and currents; below zero: number among the outputs of the behaviours
     sources::Vector{Tuple{Int, Int}}      # input of each source and place in its array
     gates::Vector{Tuple{Int, Int}}
-    direct::Vector{Bool}             # does an output depend on the input at once?
+    depends::Matrix{Bool}            # does the output (row) depend on the input (column) at once?
+    direct::Vector{Bool}             # does any output?
     readable::Vector{Tuple{Int, Int}}     # like `sources`, with 0 where outputs must not read
     units::U                         # the behaviours, in the order of calculation
     pool::Pool
@@ -55,10 +56,11 @@ function assemble(c, outputs, step)
     for (name, b, (k, _, n)) in zip(c.names, c.blocks, before)
         for (m, (which, quantity, help...)) in measures(b)
             size_ = which isa Integer ? () : size(which)
-            row, unit, what = quantity === :v ? (1, "V", "Voltage") : (0, "A", "Current")
+            _, unit, what = QUANTITIES[quantity]
             text = isempty(help) ? "$what of $name, from the first node to the second" :
                    "$name: $(help[1])"
-            known["$name.$m"] = (vec(collect(2(k .+ which) .- row)), size_, unit, text)
+            known["$name.$m"] = (
+                vec(collect(rowof.(k .+ which, quantity))), size_, unit, text)
         end
         w = behaviour(b)
         for p in (w === nothing ? Port[] : outports(w))
@@ -84,12 +86,10 @@ function assemble(c, outputs, step)
             names[findfirst(q -> count(==(q), names) > 1, names)] * ".",
             "Rename a block.")
     end
-    units, direct, readable = ordered(
-        c, net, sources, before, reduce(vcat, rows; init = Int[]),
-        length(inputs))
+    units, depends, readable = ordered(c, net, sources, before, rows, length(inputs))
     return CircuitBlock(
         circuittext(c), outputs, step, net, inputs, measured, rows, sources,
-        gates, direct, readable, units, Pool())
+        gates, depends, vec(any(depends; dims = 1)), readable, units, Pool())
 end
 function Base.show(io::IO, b::CircuitBlock)
     print(io, "CircuitBlock(", length(b.network.parts), " parts, ", length(b.inputs),
@@ -121,6 +121,7 @@ end
 inports(b::CircuitBlock) = b.inputs
 outports(b::CircuitBlock) = b.measured
 feedthrough(b::CircuitBlock) = b.direct
+dependence(b::CircuitBlock) = b.depends
 function largest_step(b::CircuitBlock)
     return minimum(w -> largest_step(w.block), b.units; init = b.largest_step)
 end

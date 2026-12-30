@@ -26,12 +26,13 @@ A signal block is an immutable structure that holds its settings. It defines onl
 | `event!(x, b, k, on, z, u, t)` | what changes when condition `k` changes | – |
 | `largest_step(b)` | the longest step that sees every pulse | no limit |
 
-Two more are optional. A simulator that does not know them loses comfort, not correctness:
+Three more are optional. A simulator that does not know them loses comfort, not correctness:
 
 | Function | Purpose |
 |---|---|
 | `next_edge(b, x, z, u, t)` | time of the next change, where a block knows it. The solver can stop there instead of searching |
 | `balance(b, x, z, u, t)` | power supplied through all ports, power lost, and energy stored, for the energy balance |
+| `dependence(b)` | which output depends at once on which input. A circuit shows the current of a coil and the voltage of its supply. With `feedthrough` alone, a controller that reads the first and sets the second seems to close a loop. A simulator that knows the table asks such a block twice at the same instant |
 
 Rules:
 
@@ -41,7 +42,7 @@ Rules:
 4. A run may begin with a gate already on. What holds at the start counts as handled, so a block that has something to do there watches a condition that begins to hold just after it: `t > z[1]`, with the start in `z[1]`.
 5. A simulator calls `event!` once for each condition that changed, all at the same instant. A call for which nothing is left to do changes nothing.
 6. **Edges known in advance are never searched for.** The time of the next edge follows from the states, and the condition is that it has come. It holds until the event has been handled, so no pulse is missed, however short it is and however long the steps are.
-7. Numbers keep their type where that costs nothing.
+7. Numbers keep their type where that costs nothing. States that are no numbers are handed on and cause no error: an implicit solver asks such a question when a step has gone wrong, and then takes a shorter one.
 
 `check(b)` tests these rules for any block.
 
@@ -57,6 +58,8 @@ A digital controller is shorter to write. A `SampledBlock` says what one sample 
 ## Circuits
 
 A block with terminals is described by parts: `terminals(b)` names its terminals, and `parts(b)` lists the circuit parts between them. Three phases are the terminals a, b and c, or a1, b1 and c1 where there are several sides. `join!(c, "grid.abc", "line.abc1")` joins them in one go, and `"line.acb1"` changes the order of two phases.
+
+Not every terminal carries a current. `kinds(b)` says which are for heat, for a shaft, for motion in a line or for a magnetic flux, and only equal ones can be joined. The network knows no difference: speed and temperature are potentials like a voltage, torque and heat flow through parts like a current. An inertia is then a capacitor to node 0, the reference that stands still, a gear is an ideal transformer, and so is the ideal machine between a winding and its shaft. Dry friction and hard stops are diodes, with exact events.
 
 Blocks that are made of many parts, such as converters, find help in [`src/assembly.jl`](../../lib/ElectricalBlocks/src/assembly.jl): lists of parts that grow, meters, valves with their diodes, and contacts that open at the next zero of their current.
 

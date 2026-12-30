@@ -28,6 +28,17 @@ For each input: does an output depend on it at once? Where the answer is no, `ou
 `start!` never read the input, because a simulator may have nothing there yet.
 """
 feedthrough(b::SignalBlock) = fill(true, length(inports(b)))
+"""
+Which output depends at once on which input: a table with a row for each output and a column for
+each input. By default, every output depends on all inputs with [`feedthrough`](@ref).
+
+A simulator may use it to see no loop where there is none, for example when a controller reads the
+current of a coil and sets a voltage that another output shows. It then calls `outputs!` more than
+once at the same instant. An input that is not known yet holds any finite number meanwhile, and
+only the outputs that do not depend on it count. A block that answers here itself reads no input in
+`start!`.
+"""
+dependence(b::SignalBlock) = Bool[reads for _ in outports(b), reads in feedthrough(b)]
 "The period of a sampled block as an exact fraction of a second, or `nothing` if continuous."
 sample_time(::SignalBlock) = nothing
 "Continuous states before `start!`."
@@ -76,12 +87,30 @@ abstract type TerminalBlock end
 
 "The names of the terminals."
 terminals(::TerminalBlock) = String[]
+"""
+What each terminal carries. Only terminals of the same kind can be joined. To the network all are
+alike: every node has a potential, and something flows through every part. Their product is a power,
+except for heat, whose flow is one already.
+
+| Kind | Potential | Flow | A capacitor is | An inductor is |
+|---|---|---|---|---|
+| `:electric`, the default | voltage in V | current in A | a capacitor | a coil |
+| `:magnetic` | magnetomotive force in A | rate of the flux in V | a magnetic conductance | |
+| `:heat` | temperature in K | heat flow in W | a heat capacity | |
+| `:rotation` | speed in rad/s | torque in N*m | an inertia | a spring |
+| `:translation` | speed in m/s | force in N | a mass | a spring |
+
+A resistor is a damper or a resistance to heat, an ideal transformer a gear or, between an electric
+and a turning side, an ideal machine. `:any` fits to all.
+"""
+kinds(b::TerminalBlock) = fill(:electric, length(terminals(b)))
 "The signals it needs: values of sources and gates, a list of [`Port`](@ref)."
 inports(::TerminalBlock) = Port[]
 """
 The circuit parts of the block, made with the functions of [`Circuits`](@ref). Node k is terminal
-k, and higher numbers are nodes inside. Numbers of inputs and gates count along `inports`,
-element by element. A single part has no name; several need one each.
+k, and higher numbers are nodes inside. Node 0 is the reference of the circuit; a mass or a heat
+capacity needs it, because it is measured against rest or the absolute zero. Numbers of inputs and
+gates count along `inports`, element by element. A single part has no name; several need one each.
 """
 parts(::TerminalBlock) = Part[]
 "Mutual inductances between two of its parts, by their numbers: `(1, 2) => M`."
@@ -89,13 +118,26 @@ couplings(::TerminalBlock) = Pair{Tuple{Int, Int}, Float64}[]
 "The numbers of the inputs that change only in steps."
 steady(::TerminalBlock) = Int[]
 """
-What can be measured: `name => (part, quantity)`, with the number of a part and `:v` or `:i`.
-Current counts from the first to the second node of the part, through it. Several parts give one
+What can be measured: `name => (part, quantity)`, with the number of a part and `:v` or `:i`, or
+for other [`kinds`](@ref) `:temperature` or `:heat`, `:mmf` or `:flux_rate`, `:speed` or `:torque`,
+`:velocity` or `:force`. A flow counts from the first to the second node of the part, through it. Several parts give one
 output with several values: `"voltage" => ([1, 2, 3], :v)`. A third entry is a text for the
 user, such as `"Current out of the terminal out"`. It is needed where the nodes of the part are
 not the terminals of the block.
 """
 measures(::TerminalBlock) = ["voltage" => (1, :v), "current" => (1, :i)]
+
+const KINDS = (:electric, :magnetic, :heat, :rotation, :translation, :any)
+"What can be measured at a part: is it the potential, its unit, and its name."
+const QUANTITIES = Dict(
+    :v => (true, "V", "Voltage"), :i => (false, "A", "Current"),
+    :mmf => (true, "A", "Magnetomotive force"), :flux_rate =>
+        (false, "V", "Rate of the flux"),
+    :temperature => (true, "K", "Temperature"), :heat => (false, "W", "Heat flow"),
+    :speed => (true, "rad/s", "Speed"), :torque => (false, "N*m", "Torque"),
+    :velocity => (true, "m/s", "Speed"), :force => (false, "N", "Force"))
+"The row of the network with a quantity of part `k`."
+rowof(k, quantity) = 2k - QUANTITIES[quantity][1]
 
 """
 What the block does beyond its parts: `nothing`, or a continuous [`SignalBlock`](@ref) with states

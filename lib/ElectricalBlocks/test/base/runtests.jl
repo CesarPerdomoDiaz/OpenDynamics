@@ -1,7 +1,8 @@
 # What all libraries stand on: the check for blocks, the small simulator, and pulses with edges
 # that are known in advance. Everything is compared with exact solutions written by hand.
 using ElectricalBlocks, Test
-import ElectricalBlocks: inports, outports, feedthrough, sample_time, initial_continuous,
+import ElectricalBlocks: inports, outports, feedthrough, dependence, sample_time,
+                         initial_continuous,
                          initial_discrete, start!, outputs!, derivatives!, update!,
                          condition_count, conditions!, event!, balance, settings, about,
                          sample, memory
@@ -266,6 +267,11 @@ outports(::Wrong) = [Port("out")]
 outputs!(y, ::Wrong, x, z, u, t) = (y[1][] = u[1][]; nothing)
 struct ReadsTooEarly <: Wrong end
 feedthrough(::ReadsTooEarly) = [false]
+struct DependsAfterAll <: Wrong end
+dependence(::DependsAfterAll) = [false;;]
+struct TripsOverNothing <: Wrong end
+initial_continuous(::TripsOverNothing) = [1.0]
+outputs!(y, ::TripsOverNothing, x, z, u, t) = (y[1][] = Int(round(x[1])); nothing)
 struct ForgetsAnOutput <: Wrong end
 outputs!(y, ::ForgetsAnOutput, x, z, u, t) = nothing
 struct Divides <: Wrong end
@@ -294,6 +300,8 @@ settings(::Type{<:ForgetsASetting}) = [Setting("gain", :number, 1.0; help = "Fac
 @testset "the check finds mistakes" begin
     @test check(Scale(2.0)) && check(Coil(1e-3, 2.0)) && check(Sampled(1 // 10, 1.0, 1.0))
     for (T, words) in ((ReadsTooEarly, "input \"in\" was read"),
+        (DependsAfterAll, "\"out\" changes with the input \"in\""),
+        (TripsOverNothing, "states that are no numbers end the run"),
         (ForgetsAnOutput, "the output \"out\" is NaN"),
         (Divides, "the output \"out\" is Inf"), (ChangesItsInput, "changes its arguments"),
         (Allocates, "allocates memory"), (CountsTwice, "do not come to rest"),
@@ -338,4 +346,5 @@ end
     end
 end
 
+include("terminals.jl")
 include("slopes.jl")

@@ -230,4 +230,5 @@ function about(::Type{OpenEnd})
         "Marks a terminal that is left open on purpose. No current flows.", "i = 0", "open_end")
 end
 terminals(::OpenEnd) = ["a"]
+kinds(::OpenEnd) = [:any]
 measures(::OpenEnd) = Pair{String, Tuple{Int, Symbol}}[]

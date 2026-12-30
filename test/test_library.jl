@@ -2,7 +2,7 @@
 # block and for systems of several.
 using OpenDynamics
 isdefined(Main, :LibraryRuns) || include("library.jl")
-using .LibraryRuns: difference, studio, someinput, signalblocks, three, plant, Wave, Stand,
+using .LibraryRuns: difference, studio, someinputs, signalblocks, three, plant, Wave, Stand,
                     Host, EB
 
 const LENGTH = Dict("Signals" => 0.045, "Machines" => 0.03, "Grids" => 2.0, "Converters" =>
@@ -16,8 +16,7 @@ end
     results = map(signalblocks()) do T
         b = T()
         stop = min(short(b), get(LENGTH, String(EB.library(T)), 0.01))
-        worst, place, r, h = difference(["b" => b], [],
-            ["b.$(p.name)" => someinput(p) for p in EB.inports(b)], stop)
+        worst, place, r, h = difference(["b" => b], [], someinputs(b), stop)
         worst > 1e-7 && println(nameof(T), ": ", place)
         (worst, nameof(T))
     end

@@ -60,7 +60,7 @@ start!(x, z, ::GateDriver, u, t) = (z[1] = t; nothing)
 
 place(v, k) = VALVE * (v - 1) + k
 gate_on(x, v) = x[place(v, 1)] > 0.5
-waiting(x, v) = Int(round(x[place(v, 2)]))
+waiting(x, v) = tally(x[place(v, 2)])
 "What the gate will be when all changes have arrived."
 wanted(x, v) = gate_on(x, v) ⊻ isodd(waiting(x, v))
 commanded(u, v) = (u[1][] > 0.5) ⊻ (v == 2)

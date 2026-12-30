@@ -66,7 +66,8 @@ end
 
 The circuit of a text. `types` are the blocks that it may name, by default all published ones.
 """
-function readcircuit(text::AbstractString; types = filter(T -> T <: TerminalBlock, CATALOGUE))
+function readcircuit(text::AbstractString;
+        types = [filter(T -> T <: TerminalBlock, CATALOGUE); Leak])
     c, begun = Circuit(), false
     for (number, line) in enumerate(eachline(IOBuffer(text)))
         try

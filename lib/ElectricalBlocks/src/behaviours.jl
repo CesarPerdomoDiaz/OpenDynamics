@@ -167,9 +167,9 @@ end
 # ---------------------------------------------------------------- the order of calculation
 
 """
-The behaviours of a circuit in the order in which their outputs can be calculated, and for its
-inputs: does one of the `rows` depend on it at once, and which sources may the outputs read? A
-row below zero is an output of a behaviour.
+The behaviours of a circuit in the order in which their outputs can be calculated, which output of
+the circuit depends at once on which of its inputs, and which sources the outputs may read. `rows`
+has the rows of each output. One below zero is an output of a behaviour.
 """
 function ordered(c, net, sources, before, rows, inputs)
     n0 = Circuits.nstates(net) + Circuits.nmemory(net)
@@ -188,7 +188,7 @@ function ordered(c, net, sources, before, rows, inputs)
                     fault("The behaviour of $name reads \"$(p.name)\" with " *
                           "$m values, but the block measures $(length(which)).")
                 append!(reads,
-                    (0, 2(parts_ + k) - (quantity === :v)) for k in vec(collect(which)))
+                    (0, rowof(parts_ + k, quantity)) for k in vec(collect(which)))
             else
                 i = ports + findfirst(==(p.name), given)
                 append!(reads, (i, e) for e in 1:m)
@@ -214,7 +214,7 @@ function ordered(c, net, sources, before, rows, inputs)
               for w in found]
     needs = [Int[e for ((p, e), soon) in zip(w.reads, w.early) if soon && p == 0]
              for w in found]
-    asked = unique([filter(>(0), rows); reduce(vcat, needs; init = Int[])])
+    asked = unique(filter(>(0), reduce(vcat, [rows; needs]; init = Int[])))
     table = Circuits.immediate(net; rows = asked)
     waits(b, a) = any(table[needs[b], drives[a]])           # b for what a drives
     order, left = Int[], collect(eachindex(found))
@@ -224,34 +224,37 @@ function ordered(c, net, sources, before, rows, inputs)
             throw(circle(found, left, waits, net, sources, needs, drives, table))
         push!(order, popat!(left, k))
     end
-    # what the outputs of the circuit depend on at once: sources, then the behaviours that drive
-    # them, then what these read, and so on
-    direct, wanted = fill(false, inputs), fill(false, length(found))
-    queue, seen = filter(>(0), rows), Set{Int}()
-    for (k, w) in enumerate(found)
-        wanted[k] = any(-e in rows for e in own(w))
-    end
-    while true
-        for k in eachindex(found)
-            wanted[k] || continue
-            append!(queue, needs[k])
-            for ((p, _), soon) in zip(found[k].reads, found[k].early)
-                soon && p > 0 && (direct[p] = true)
+    # What one output depends on at once: sources, then the behaviours that drive them, then what
+    # these read, and so on.
+    function reach(rows)
+        direct = fill(false, inputs)
+        wanted = [any(-e in rows for e in own(w)) for w in found]
+        queue, seen = filter(>(0), rows), Set{Int}()
+        while true
+            for k in findall(wanted)
+                union!(queue, needs[k])
+                for ((p, _), soon) in zip(found[k].reads, found[k].early)
+                    soon && p > 0 && (direct[p] = true)
+                end
             end
+            fresh = [j for j in eachindex(sources) if !(j in seen) && any(table[queue, j])]
+            union!(seen, fresh)
+            for j in fresh
+                p, e = sources[j]
+                p > 0 ? (direct[p] = true) :
+                (wanted[findfirst(w -> e in own(w), found)] = true)
+            end
+            isempty(fresh) && return direct, wanted
         end
-        fresh = [j for j in eachindex(sources) if !(j in seen) && any(table[queue, j])]
-        union!(seen, fresh)
-        for j in fresh
-            p, e = sources[j]
-            p > 0 ? (direct[p] = true) : (wanted[findfirst(w -> e in own(w), found)] = true)
-        end
-        isempty(fresh) && break
     end
-    readable = [p > 0 ? (direct[p] ? (p, e) : (0, 0)) :
+    each = reach.(rows)
+    depends = Bool[direct[i] for (direct, _) in each, i in 1:inputs]
+    wanted = [any(q -> q[2][k], each) for k in eachindex(found)]
+    readable = [p > 0 ? (any(depends[:, p]) ? (p, e) : (0, 0)) :
                 wanted[findfirst(w -> e in own(w), found)] ? (p, e) : (0, 0)
                 for (p, e) in sources]
     units = Tuple(Unit(found[k]..., wanted[k]) for k in order)
-    return units, direct, readable
+    return units, depends, readable
 end
 
 "Two behaviours, or one with itself, that wait for each other."

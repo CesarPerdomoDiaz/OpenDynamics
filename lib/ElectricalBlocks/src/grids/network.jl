@@ -273,7 +273,7 @@ function start!(x, z, b::GridNetwork, u, t)
     x[1], z[1] = count(<=(t), b.times), t
     return nothing
 end
-passed(b::GridNetwork, x) = clamp(round(Int, x[1]), 0, length(b.times))
+passed(b::GridNetwork, x) = clamp(tally(x[1]), 0, length(b.times))
 function following(b::GridNetwork, x)
     k = passed(b, x)
     return k < length(b.times) ? b.times[k + 1] : Inf

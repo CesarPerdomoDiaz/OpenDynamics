@@ -42,13 +42,16 @@ const UNIT_TABLE = Dict{String, Tuple{String, Float64}}(
     "Hz/s" => ("rate of frequency", 1.0), "s²" => ("time squared", 1.0),
     "Ω/m" => ("resistance per length", 1.0), "H/m" => ("inductance per length", 1.0), "F/m" =>
         ("capacitance per length", 1.0),
-    "S/m" => ("conductance per length", 1.0))
+    "S/m" => ("conductance per length", 1.0), "K" => ("absolute temperature", 1.0),
+    "A/K" => ("current per temperature", 1.0), "F/V" => ("capacitance per voltage", 1.0),
+    "A²·s" => ("melting integral", 1.0), "mol/s" => ("amount per time", 1.0),
+    "eV" => ("band gap", 1.0))
 
 const UNIT_ALIAS = Dict("ohm" => "Ω", "Ohm" => "Ω", "kohm" => "kΩ",
     "mohm" => "mΩ", "uF" => "µF", "μF" => "µF", "uH" => "µH",
     "μH" => "µH", "N*m" => "N·m", "Nm" => "N·m", "N.m" => "N·m", "µs" => "us",
     "sec" => "s", "hour" => "h", "kg*m^2" => "kg·m²", "N*m*s/rad" => "N·m·s/rad", "V*s/rad" => "V·s/rad",
-    "V*s" => "Wb", "s^2" => "s²", "RPM" => "rpm",
+    "V*s" => "Wb", "s^2" => "s²", "RPM" => "rpm", "A·h" => "Ah", "A*h" => "Ah", "A^2*s" => "A²·s",
     "W/m2" => "W/m²", "W/m^2" => "W/m²", "kW/m2" => "kW/m²", "degC" => "°C")
 
 normunit(u::AbstractString) = (s = strip(String(u)); get(UNIT_ALIAS, s, String(s)))

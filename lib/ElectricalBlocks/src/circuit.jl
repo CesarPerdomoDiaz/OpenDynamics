@@ -91,9 +91,21 @@ function wire!(c, ts)
     for old in c.nets[touched]
         union!(net, old)
     end
+    known = filter(t -> kindof(c, t) !== :any, net)
+    k = findfirst(t -> kindof(c, t) !== kindof(c, known[1]), known)
+    k === nothing || fault("$(known[1]) and $(known[k]) cannot be joined.",
+        "The first is $(WORDS[kindof(c, known[1])]), the second is $(WORDS[kindof(c, known[k])]).")
     deleteat!(c.nets, touched)
     push!(c.nets, net)
     return nothing
+end
+const WORDS = Dict(:electric => "an electric terminal", :magnetic => "a magnetic one",
+    :heat => "one for heat", :rotation => "a shaft", :translation => "one that moves in a line")
+"What the terminal \"name.terminal\" carries."
+function kindof(c, t)
+    name, terminal = splitname(t)
+    b = c.blocks[findfirst(==(name), c.names)]
+    return kinds(b)[findfirst(==(terminal), terminals(b))]
 end
 """
     ground!(circuit, terminals...)
@@ -142,7 +154,10 @@ function network(c::Circuit)
     coupled, constant = Pair{Tuple{String, String}, Float64}[], Int[]
     for (name, b) in zip(c.names, c.blocks)
         ends, own, inside = terminals(b), parts(b), n
-        spot(k) = k <= length(ends) ? node["$name.$(ends[k])"] : inside + k - length(ends)
+        function spot(k)
+            k == 0 && return 0
+            return k <= length(ends) ? node["$name.$(ends[k])"] : inside + k - length(ends)
+        end
         called(p) = isempty(p.name) ? name : "$name.$(p.name)"
         # the values that the block needs, counted element by element
         push!(before, (length(list), ports, outs))

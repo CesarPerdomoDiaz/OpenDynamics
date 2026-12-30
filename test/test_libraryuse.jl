@@ -2,7 +2,7 @@
 # models, stability, searching, scripts and the operations for agents.
 using OpenDynamics, LinearAlgebra
 isdefined(Main, :LibraryRuns) || include("library.jl")
-using .LibraryRuns: difference, studio, someinput, signalblocks, plant, Wave, EB
+using .LibraryRuns: difference, studio, someinputs, signalblocks, plant, Wave, EB
 const LB = OpenDynamics
 
 "A block of the library behind a source, for a run of `T`."
@@ -76,8 +76,7 @@ end
     for T in (EB.PulseWidthModulator, EB.BridgeModulator,
         EB.PhaseLockedLoop, EB.DCExciter, EB.PowerMeasurement,
         EB.InductionMachine, EB.CircuitBlock)
-        cm = compile(studio(["b" => T()], [], ["b.$(p.name)" => someinput(p)
-                                               for p in EB.inports(T())]))
+        cm = compile(studio(["b" => T()], [], someinputs(T())))
         R, x = LB.rundata(cm, LB.runoptions(cm.model.experiment), LB.EventRecord[]),
         copy(cm.x0)
         LB.firstvalues!(cm, R, x, 0.0)

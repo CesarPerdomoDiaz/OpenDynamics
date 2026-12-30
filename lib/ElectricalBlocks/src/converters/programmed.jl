@@ -44,7 +44,7 @@ outports(::ProgrammedSignal) = [Port("value"; help = "The present value")]
 # States: the number of the period and of the last point that was passed, 0 before the first.
 initial_continuous(::ProgrammedSignal) = [0.0, 0.0]
 moment(b::ProgrammedSignal, n, k) = b.delay + n * b.period + b.times[k]
-passed(x) = Int(round(x[2]))
+passed(x) = tally(x[2])
 function nextpoint(b::ProgrammedSignal, x)
     n, k = round(x[1]), passed(x)
     k < length(b.times) && return moment(b, n, k + 1)

@@ -140,7 +140,7 @@ end
 initial_continuous(::ProgrammedThreePhase) = [0.0]
 next_point(b::ProgrammedThreePhase, k) = k < length(b.times) ? b.times[k + 1] : Inf
 function pass!(x, b::ProgrammedThreePhase, t)
-    while t >= next_point(b, Int(round(x[1])))
+    while t >= next_point(b, tally(x[1]))
         x[1] = round(x[1]) + 1
     end
     return nothing
@@ -148,10 +148,10 @@ end
 start!(x, z, b::ProgrammedThreePhase, u, t) = (x[1] = 0; pass!(x, b, t))
 condition_count(::ProgrammedThreePhase) = 1
 function conditions!(on, b::ProgrammedThreePhase, x, z, u, t)
-    on[1] = t >= next_point(b, Int(round(x[1])))
+    on[1] = t >= next_point(b, tally(x[1]))
     return nothing
 end
-next_edge(b::ProgrammedThreePhase, x, z, u, t) = next_point(b, Int(round(x[1])))
+next_edge(b::ProgrammedThreePhase, x, z, u, t) = next_point(b, tally(x[1]))
 event!(x, b::ProgrammedThreePhase, k, on, z, u, t) = pass!(x, b, t)
 
 "The value and the slope of a list after k points, `since` the last of them."
@@ -162,7 +162,7 @@ function along(b::ProgrammedThreePhase, list, k, since, otherwise)
     return (list[k] + slope * since, slope)
 end
 function outputs!(y, b::ProgrammedThreePhase, x, z, u, t)
-    k = Int(round(x[1]))
+    k = tally(x[1])
     since = t - (k == 0 ? 0.0 : b.times[k])
     factor, _ = along(b, b.amplitude_factors, k, since, 1.0)
     change, rise = along(b, b.frequency_changes, k, since, 0.0)

@@ -28,5 +28,11 @@ function unpark(d, q, angle)
     s, c = sincos(angle)
     return (c * d - s * q, s * d + c * q)
 end
+"""
+A state that counts something, as a whole number. A step of an implicit solver that goes wrong can
+leave states that are no numbers. They count as zero then: the solver sees from the rates that the
+step cannot be, and tries a shorter one, but it must not meet an error here.
+"""
+tally(v) = isfinite(v) ? round(Int, v) : 0
 "The same angle from −π up to, but not including, π."
 wrap(angle) = angle - 2pi * floor((angle + pi) / 2pi)

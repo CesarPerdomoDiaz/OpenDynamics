@@ -18,7 +18,8 @@ struct Unit
     energy::Int           # number of an extra state for the balance, 0 without one
 end
 mutable struct Host
-    const units::Vector{Unit}                 # in the order of calculation
+    const units::Vector{Unit}
+    const calls::Vector{Unit}                 # in the order of calculation, some more than once
     const given::Vector{Pair{Any, Any}}       # array of an input => its function of time
     const states::Int
     const was::Vector{Bool}
@@ -56,16 +57,14 @@ function assemble(blocks, wires, inputs)
     end
     from, given = Dict(last(w) => first(w) for w in wires), Pair{Any, Any}[]
     functions = Dict(first(q) => last(q) for q in inputs)
-    needs = Dict(name => Set{String}() for (name, _) in blocks)
     units = Unit[]
     nx = non = 0
     for (name, b) in blocks
-        u = map(zip(EB.inports(b), EB.feedthrough(b))) do (p, reads)
+        u = map(EB.inports(b)) do p
             key = "$name.$(p.name)"
             if haskey(from, key)
                 a = output(from[key])
                 size(a) == p.size || error("$(from[key]) and $key differ in size")
-                reads && push!(needs[name], split(from[key], ".")[1])
                 return a
             end
             haskey(functions, key) || error("nothing is connected to $key")
@@ -82,15 +81,37 @@ function assemble(blocks, wires, inputs)
         nx += length(x) + (handles ? 2 : 0)
         non += n
     end
-    order, done = Unit[], Set{String}()
-    while length(order) < length(units)
-        ready = filter(q -> !(q.name in done) && issubset(needs[q.name], done), units)
-        isempty(ready) && error("some blocks depend on each other at once: " *
-              join((q.name for q in units if !(q.name in done)), ", "))
-        append!(order, ready)
-        union!(done, (q.name for q in ready))
+    return Host(units, ordered(units, from), given, nx, fill(false, non), Inf)
+end
+"""
+The order in which the blocks are asked for their outputs. A block is asked a second time if one of
+its outputs is needed before all of its inputs are known, see `dependence`.
+"""
+function ordered(units, from)
+    calls, known, left = Unit[], Set{String}(), copy(units)
+    tables = Dict(q.name => EB.dependence(q.block) for q in units)
+    outputs(q) = ["$(q.name).$(p.name)" for p in EB.outports(q.block)]
+    function found(q)            # the outputs for which every input is known
+        sources = [get(from, "$(q.name).$(p.name)", nothing) for p in EB.inports(q.block)]
+        waits = [s !== nothing && !(s in known) for s in sources]
+        return [s
+                for (k, s) in enumerate(outputs(q)) if !any(tables[q.name][k, :] .& waits)]
     end
-    return Host(order, given, nx, fill(false, non), Inf)
+    while !isempty(left)
+        whole = filter(q -> length(found(q)) == length(q.y), left)
+        if isempty(whole)
+            k = findfirst(q -> !issubset(found(q), known), left)
+            k === nothing && error("some blocks depend on each other at once: " *
+                  join((q.name for q in left), ", "))
+            push!(calls, left[k])
+            union!(known, found(left[k]))
+        else
+            append!(calls, whole)
+            foreach(q -> union!(known, outputs(q)), whole)
+            filter!(q -> !(q in whole), left)
+        end
+    end
+    return calls
 end
 
 due(q, tick) = q.period === nothing || tick !== nothing && isinteger(tick / q.period)
@@ -99,7 +120,7 @@ function evaluate!(h, x, t, tick = nothing)
     for (a, f) in h.given
         a .= f(s)
     end
-    for q in h.units
+    for q in h.calls
         due(q, tick) && EB.outputs!(q.y, q.block, view(x, q.x), q.z, q.u, s)
     end
 end
@@ -210,9 +231,11 @@ function simulate(
     for (a, f) in h.given
         a .= f(t)
     end
-    for q in h.units
-        x[q.x] = EB.initial_continuous(q.block)
-        EB.start!(view(x, q.x), q.z, q.block, q.u, t)
+    for (k, q) in enumerate(h.calls)
+        if findfirst(==(q), h.calls) == k
+            x[q.x] = EB.initial_continuous(q.block)
+            EB.start!(view(x, q.x), q.z, q.block, q.u, t)
+        end
         due(q, get(tickat, t, nothing)) &&
             EB.outputs!(q.y, q.block, view(x, q.x), q.z, q.u, t)
     end

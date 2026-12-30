@@ -26,13 +26,14 @@ Test what every simulator relies on, and explain the first thing that is wrong i
 - `start!` and `outputs!` read no input without feedthrough.
 - Every output and rate is written, with a finite number. Nothing else is changed.
 - An event that is reported twice changes nothing the second time.
-- Small changes of all states, as implicit solvers make them, do no harm.
+- Small changes of all states, as implicit solvers make them, do no harm, and states that are no
+  numbers, as a step leaves them that has to be repeated, do not end the run with an error.
 - Between events no memory is allocated.
 
 `inputs` is a list of cases, each with one array for every input. Without it, zeros, ones and
 mixed numbers are used.
 """
-function check(b::SignalBlock; inputs = nothing, t = 0.0)
+function check(@nospecialize(b::SignalBlock); inputs = nothing, t = 0.0)
     fail(text) = error("$(nameof(blocktype(b))): $text")
     checktexts(b, fail)
     ins, outs, n = inports(b), outports(b), condition_count(b)
@@ -45,6 +46,11 @@ function check(b::SignalBlock; inputs = nothing, t = 0.0)
     end
     length(feedthrough(b)) == length(ins) ||
         fail("`feedthrough` has to answer for each of the $(length(ins)) inputs")
+    table = dependence(b)
+    size(table) == (length(outs), length(ins)) ||
+        fail("`dependence` has to answer for each output and each input")
+    all(k -> feedthrough(b)[k] || !any(table[:, k]), eachindex(ins)) ||
+        fail("`dependence` names an input that `feedthrough` leaves out")
     first_x, first_z = initial_continuous(b), initial_discrete(b)
     first_x isa Vector{Float64} && first_z isa Vector{Float64} ||
         fail("states are vectors of Float64")
@@ -79,6 +85,7 @@ function check(b::SignalBlock; inputs = nothing, t = 0.0)
         end
         outputs!(y, b, x, z, guarded, t)
         calls(x, u)
+        checkdependence(b, table, x, z, u, t, fail)
         # events: until nothing changes, then all of them once more
         settled(limit) = any(1:limit) do _
             before = copy(x)
@@ -96,6 +103,15 @@ function check(b::SignalBlock; inputs = nothing, t = 0.0)
             varied[k] += side * sqrt(eps()) * max(1, abs(x[k]))
             calls(varied, u)
         end
+        if !isempty(x)
+            lost = fill(NaN, length(x))
+            try
+                outputs!(y, b, lost, z, u, t)
+                derivatives!(dx, b, lost, z, u, t)
+            catch e
+                fail("states that are no numbers end the run with \"$(first(sprint(showerror, e), 200))\"")
+            end
+        end
         if period !== nothing
             znext = fill(NaN, length(z))
             update!(znext, b, x, z, u, t)
@@ -111,8 +127,26 @@ function check(b::SignalBlock; inputs = nothing, t = 0.0)
     end
     return true
 end
+"An output may not change with an input on which it does not depend, whatever stands there."
+function checkdependence(
+        @nospecialize(b), table, x, z, @nospecialize(u), t, @nospecialize(fail))
+    reads = feedthrough(b)
+    for i in eachindex(reads), k in axes(table, 1)
+
+        reads[i] && !table[k, i] || continue
+        other = deepcopy(u)
+        other[i] .= 3 .* other[i] .+ 7
+        one, two = arrays(outports(b), NaN), arrays(outports(b), NaN)
+        outputs!(one, b, x, z, u, t)
+        outputs!(two, b, x, z, other, t)
+        size_ = maximum(q -> maximum(abs, q; init = 0.0), (one..., two...); init = 1.0)
+        all(abs.(one[k] .- two[k]) .<= 1e-9 * size_) ||
+            fail("the output \"$(outports(b)[k].name)\" changes with the input \"$(inports(b)[i].name)\", although `dependence` says that it does not")
+    end
+end
+
 "The signal block inside a block with terminals: it is tested alone, then what it is joined to."
-function checkbehaviour(b, fail)
+function checkbehaviour(@nospecialize(b), @nospecialize(fail))
     names = [first.(measures(b)); told(b)]
     allunique(names) ||
         fail("two measured values or outputs of its behaviour have the same name")
@@ -140,13 +174,15 @@ end
 The same for a block with terminals. Its description is tested first, then the block itself in a
 circuit in which a resistor leads from each terminal to the reference.
 """
-function check(b::TerminalBlock; inputs = nothing)
+function check(@nospecialize(b::TerminalBlock); inputs = nothing)
     fail(text) = error("$(nameof(blocktype(b))): $text")
     checktexts(b, fail)
     blocktype(b) in CATALOGUE || fail("a circuit that contains it can only be read again " *
          "after `publish!($(nameof(blocktype(b))))`")
     ends, own = terminals(b), parts(b)
     allunique(ends) || fail("two terminals have the same name")
+    length(kinds(b)) == length(ends) && issubset(kinds(b), KINDS) ||
+        fail("`kinds` has to say for each terminal which of $(join(KINDS, ", ")) it is")
     for q in [ends; [p.name for p in outside(b)]; first.(measures(b)); told(b)]
         occursin(r"^[A-Za-z]\w*$", q) || fail("the name \"$q\" is not a plain word")
     end
@@ -158,7 +194,8 @@ function check(b::TerminalBlock; inputs = nothing)
     for (k, p) in enumerate(own)
         length(own) == 1 || !isempty(p.name) || fail("part $k needs a name")
         for q in (p.a, p.b, (p.kind === :T ? (p.c, p.d) : ())...)
-            q >= 1 || fail("part $k uses node $q, but nodes count from 1")
+            q >= 0 ||
+                fail("part $k uses node $q, but nodes count from 1, and 0 is the reference")
             nodes = max(nodes, q)
         end
         p.kind in (:V, :I, :S, :H) && !(1 <= p.k <= given) &&
@@ -170,17 +207,28 @@ function check(b::TerminalBlock; inputs = nothing)
     all(q -> all(in(eachindex(own)), q[1]), couplings(b)) ||
         fail("`couplings` names a part that does not exist")
     for (name, (which, quantity)) in measures(b)
-        !isempty(which) && all(in(eachindex(own)), which) && quantity in (:v, :i) ||
+        !isempty(which) && all(in(eachindex(own)), which) ||
             fail("\"$name\" measures a part that does not exist")
+        haskey(QUANTITIES, quantity) ||
+            fail("\"$name\" measures \":$quantity\". There are $(join(sort!(collect(keys(QUANTITIES))), ", "))")
     end
     c = place!(Circuit(), "block", b)
     for (k, q) in enumerate(ends)
-        place!(c, "r$k", Resistor(10.0 + k))
+        place!(c, "r$k", Leak(10.0 + k))
         join!(c, "block.$q", "r$k.p")
         ground!(c, "r$k.n")
     end
     return check(CircuitBlock(c); inputs)
 end
+"A resistor that fits to every kind of terminal, for the check only."
+struct Leak <: TerminalBlock
+    resistance::Float64
+end
+about(::Type{Leak}) = About("Leak"; group = "Check", help = "A resistor.", source = "None")
+settings(::Type{Leak}) = [Setting("resistance", :number, 1.0; help = "In ohm")]
+terminals(::Leak) = ["p", "n"]
+kinds(::Leak) = [:any, :any]
+parts(b::Leak) = [Circuits.resistor("", 1, 2, b.resistance)]
 values_of(u, _) = map(v -> length(v) == 1 ? v[] : v, u)
 
 function spent(b::B, y::Y, dx, on, x, z, u::U, t) where {B, Y, U}
@@ -192,7 +240,7 @@ function spent(b::B, y::Y, dx, on, x, z, u::U, t) where {B, Y, U}
 end
 
 "Settings and texts of a block."
-function checktexts(b::Block, fail)
+function checktexts(@nospecialize(b::Block), @nospecialize(fail))
     T = blocktype(b)
     list, a = settings(T), about(T)
     allunique(s.name for s in list) || fail("two settings have the same name")
