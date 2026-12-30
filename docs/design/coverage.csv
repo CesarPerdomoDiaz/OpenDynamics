@@ -60,12 +60,12 @@ Electromechanical,Reluctance and Stepper,Unipolar Stepper Motor,missing,,,5,
 Electromechanical,Reluctance and Stepper,Unipolar Stepper Motor Driver,missing,,,5,
 Electromechanical,Synchronous,Simplified Synchronous Machine,covered,machine.synchronous,ours is the more detailed one,0,
 Electromechanical,Synchronous,Synchronous Machine Model 2.1,covered,machine.synchronous,"same windings, balanced in both; field voltage is a signal",0,
-Electromechanical,Synchronous,Synchronous Machine Salient Pole,partly,machine.synchronous,"balanced, no saturation",6,
+Electromechanical,Synchronous,Synchronous Machine Salient Pole,partly,machine.synchronous,"balanced, no saturation",6,SalientPoleMachine
 Electromechanical,Synchronous,Synchronous Machine Model 1.0,partly,machine.synchronous,other number of dampers; no saturation,6,
-Electromechanical,Synchronous,Synchronous Machine Round Rotor,partly,machine.synchronous,other number of dampers; no saturation,6,
-Electromechanical,Synchronous,Synchronous Machine GENROU,partly,machine.synchronous,other number of dampers; no saturation,6,
-Electromechanical,Synchronous,Synchronous Machine Measurement,partly,machine.synchronous,the machine shows its own values,6,
-Electromechanical,Synchronous,Simplified Synchronous Machine Measurement,partly,machine.synchronous,the machine shows its own values,6,
+Electromechanical,Synchronous,Synchronous Machine Round Rotor,partly,machine.synchronous,other number of dampers; no saturation,6,RoundRotorMachine
+Electromechanical,Synchronous,Synchronous Machine GENROU,partly,machine.synchronous,other number of dampers; no saturation,6,RoundRotorMachine
+Electromechanical,Synchronous,Synchronous Machine Measurement,partly,machine.synchronous,the machine shows its own values,6,GridMachineMeter
+Electromechanical,Synchronous,Simplified Synchronous Machine Measurement,partly,machine.synchronous,the machine shows its own values,6,GridMachineMeter
 Electromechanical,Synchronous,Synchronous Machine Field Circuit,partly,machine.synchronous,field voltage is a signal,6,
 Electromechanical,Synchronous,FEM-Parameterized Synchronous Machine,missing,,,5,
 Electromechanical,Synchronous,Synchronous Machine GENTPJ,missing,,,6,

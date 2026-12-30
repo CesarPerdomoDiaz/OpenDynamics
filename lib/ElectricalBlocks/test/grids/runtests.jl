@@ -13,3 +13,8 @@ include("test_limits.jl")
 include("test_curves.jl")
 include("test_editions.jl")
 include("test_together.jl")
+
+include("systems.jl")
+include("test_loadflow.jl")
+include("test_network.jl")
+include("test_machines.jl")
