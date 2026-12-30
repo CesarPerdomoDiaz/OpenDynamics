@@ -56,7 +56,7 @@ The yardstick is the block list of Simscape Electrical, a commercial library.
 | 7 | Heat, magnetism and motion | |
 | 8 | Electronics: transistors, amplifiers and logic | |
 
-The [roadmap](docs/design/002-roadmap.md) gives every block its stage and says how each is checked. A [study](docs/studies/switching/README.md) has shown that the method for stage 1 works.
+The [roadmap](docs/design/002-roadmap.md) gives every block its stage and says how each is checked. A [study](docs/studies/switching/README.md) has shown that the method for stage 1 works. The library will be a package of its own with a [plain interface](docs/design/005-library-interface.md), so that other block-diagram simulators in Julia can use it too.
 
 ## Install
 
@@ -119,7 +119,7 @@ The [block reference](docs/blocks.md) lists the terminals and settings of all 10
 - [User guide](docs/guide.md): drawing, simulating, checking and exploring models
 - [Examples](examples/README.md) and [block reference](docs/blocks.md)
 - [Guide for agents and scripts](docs/agents.md): the command line and all operations
-- Design notes: [decisions](docs/design/001-decisions.md), [roadmap](docs/design/002-roadmap.md), [comparison with the yardstick](docs/design/003-coverage.md)
+- Design notes: [decisions](docs/design/001-decisions.md), [roadmap](docs/design/002-roadmap.md), [interface of the library](docs/design/005-library-interface.md), [comparison with the yardstick](docs/design/003-coverage.md)
 - [Test results](docs/validation.md), [speed measurements](test/benchmarks/README.md) and [studies](docs/studies/README.md)
 - [Changelog](CHANGELOG.md)
 
@@ -137,7 +137,7 @@ OpenDynamics Studio is at an early stage, and names and settings may still chang
 
 Bug reports, questions and ideas are welcome as [issues](https://github.com/CesarPerdomoDiaz/OpenDynamics/issues). For a wrong result, attach the model file (`.od.json`) and say what you expected and why.
 
-To take on blocks of the [roadmap](docs/design/002-roadmap.md), say in an issue which ones. Stages 2 and 6 can be worked on at any time. Please open an issue before a large change to the program itself.
+To take on blocks of the [roadmap](docs/design/002-roadmap.md), say in an issue which ones. Stages 2 and 6 can begin as soon as the interface of the library stands. Please open an issue before a large change to the program itself.
 
 ```
 julia --project=. -e "using Pkg; Pkg.instantiate()"
