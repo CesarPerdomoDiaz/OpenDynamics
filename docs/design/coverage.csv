@@ -312,26 +312,26 @@ Control,General Control,Washout (Discrete or Continuous),covered,control.transfe
 Control,General Control,Lead-Lag (Discrete or Continuous),covered,control.transfer_function control.discrete_tf,,0,
 Control,General Control,Filtered Derivative (Discrete or Continuous),covered,control.derivative,,0,
 Control,General Control,Integrator (Discrete or Continuous),covered,control.integrator control.discrete_integrator,,0,
-Control,General Control,Signal Sample and Hold,partly,control.zoh,"samples at fixed times, not on a trigger",2,
-Control,General Control,RST Controller,buildable,control.transfer_function control.sum,,2,
-Control,General Control,Smith Predictor Controller,buildable,control.pid control.delay control.transfer_function,,2,
-Control,General Control,"Low-Pass Filter (Variable Time Constant, Discrete or Continuous)",buildable,control.expression control.integrator,,2,
-Control,General Control,Variable-Frequency Second-Order Filter,buildable,control.expression control.integrator,,2,
+Control,General Control,Signal Sample and Hold,partly,control.zoh,"samples at fixed times, not on a trigger",2,SampleAndHold
+Control,General Control,RST Controller,buildable,control.transfer_function control.sum,,2,RSTController
+Control,General Control,Smith Predictor Controller,buildable,control.pid control.delay control.transfer_function,,2,SmithPredictor
+Control,General Control,"Low-Pass Filter (Variable Time Constant, Discrete or Continuous)",buildable,control.expression control.integrator,,2,VariableLowPass SampledLowPass
+Control,General Control,Variable-Frequency Second-Order Filter,buildable,control.expression control.integrator,,2,VariableSecondOrderFilter
 Control,General Control,Moving Average,buildable,control.discrete_tf,,2,MovingAverage
-Control,General Control,Change Detector,buildable,control.logic control.compare control.unit_delay control.sum,,2,
-Control,General Control,Counter,buildable,control.logic control.compare control.unit_delay control.sum,,2,
-Control,General Control,Set-Reset Flip-Flop,buildable,control.logic control.compare control.unit_delay control.sum,,2,
-Control,General Control,Programmable Signal Generator (Three-Phase),buildable,control.sine control.mux,,2,
-Control,General Control,Sine Wave Generator (Three-Phase),buildable,control.sine control.mux,,2,
-Control,General Control,Stair Generator,buildable,control.profile,,2,
-Control,General Control,Model Reference Adaptive Controller,missing,,,2,
-Control,General Control,Sliding Mode Controller,missing,,,2,
+Control,General Control,Change Detector,buildable,control.logic control.compare control.unit_delay control.sum,,2,ChangeDetector
+Control,General Control,Counter,buildable,control.logic control.compare control.unit_delay control.sum,,2,Counter
+Control,General Control,Set-Reset Flip-Flop,buildable,control.logic control.compare control.unit_delay control.sum,,2,SetResetFlipFlop
+Control,General Control,Programmable Signal Generator (Three-Phase),buildable,control.sine control.mux,,2,ProgrammedThreePhase
+Control,General Control,Sine Wave Generator (Three-Phase),buildable,control.sine control.mux,,2,ThreePhaseSine
+Control,General Control,Stair Generator,buildable,control.profile,,2,StairGenerator
+Control,General Control,Model Reference Adaptive Controller,missing,,,2,AdaptiveController
+Control,General Control,Sliding Mode Controller,missing,,,2,SlidingModeController
 Control,General Control,Fourier Analysis,missing,,,2,HarmonicMeasurement
-Control,General Control,Integrator with Wrapped State (Discrete or Continuous),missing,,,2,
-Control,General Control,Monostable Flip-Flop,missing,,,2,
+Control,General Control,Integrator with Wrapped State (Discrete or Continuous),missing,,,2,WrappedIntegrator SampledWrappedIntegrator
+Control,General Control,Monostable Flip-Flop,missing,,,2,Monostable
 Control,General Control,Moving Average (Variable Frequency),missing,,,2,MovingAverage
-Control,General Control,On-Off Delay,missing,,,2,
-Control,General Control,Serial-In Parallel-Out Shift Register,missing,,,2,
+Control,General Control,On-Off Delay,missing,,,2,OnOffDelay
+Control,General Control,Serial-In Parallel-Out Shift Register,missing,,,2,ShiftRegister
 Control,General Machine Control,Velocity Controller,buildable,control.pid control.discrete_pid,,5,SpeedController
 Control,General Machine Control,DC Current Controller,buildable,control.pid control.discrete_pid,,5,
 Control,General Machine Control,DC Voltage Controller,buildable,control.pid control.discrete_pid,,5,
