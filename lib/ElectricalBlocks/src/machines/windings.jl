@@ -32,7 +32,7 @@ function pole_pairs(default)
     Setting("pole_pairs", :whole, default; smallest = 1.0, help = "Pairs of poles")
 end
 function resistance(default)
-    Setting("resistance", :number, default; unit = "Ohm",
+    Setting("resistance", :number, default; unit = "Ω",
         help = "Resistance of one phase of the stator", NONNEGATIVE...)
 end
 function zero_inductance(default)

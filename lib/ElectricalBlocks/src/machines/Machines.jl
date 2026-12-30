@@ -10,8 +10,15 @@ include("synchronous.jl")
 include("induction.jl")
 include("brushless.jl")
 include("measurements.jl")
+include("control.jl")
+include("references.jl")
+include("drives.jl")
+include("switching.jl")
 
 publish!(Shaft, InductionMachine, PermanentMagnetMachine, SynchronousReluctanceMachine,
-    HybridExcitationMachine, BrushlessMachine, MachineMeasurement, SlipMeasurement)
+    HybridExcitationMachine, BrushlessMachine, MachineMeasurement, SlipMeasurement,
+    CurrentController, VoltageLimiter, CurrentReference, SpeedController, SynchronousControl,
+    TorqueEstimator, RotorFluxObserver, InductionControl, ScalarControl, SixStepCommutation,
+    HysteresisControl)
 
 end

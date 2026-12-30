@@ -295,7 +295,7 @@ Additional Components (SPICE),SPICE and cosimulation,SPICE NPN,missing,,,8,
 Additional Components (SPICE),SPICE and cosimulation,SPICE PJFET,missing,,,8,
 Additional Components (SPICE),SPICE and cosimulation,SPICE PMOS,missing,,,8,
 Additional Components (SPICE),SPICE and cosimulation,SPICE PNP,missing,,,8,
-Control,BLDC Control,BLDC Commutation Logic,missing,,,5,
+Control,BLDC Control,BLDC Commutation Logic,missing,,,5,SixStepCommutation
 Control,BLDC Control,BLDC Current Controller,missing,,,5,
 Control,BLDC Control,BLDC Current Controller with PWM Generation,missing,,,5,
 Control,Converter Control,DC-DC Voltage Controller,buildable,control.pid,,3,
@@ -332,13 +332,13 @@ Control,General Control,Monostable Flip-Flop,missing,,,2,
 Control,General Control,Moving Average (Variable Frequency),missing,,,2,MovingAverage
 Control,General Control,On-Off Delay,missing,,,2,
 Control,General Control,Serial-In Parallel-Out Shift Register,missing,,,2,
-Control,General Machine Control,Velocity Controller,buildable,control.pid control.discrete_pid,,5,
+Control,General Machine Control,Velocity Controller,buildable,control.pid control.discrete_pid,,5,SpeedController
 Control,General Machine Control,DC Current Controller,buildable,control.pid control.discrete_pid,,5,
 Control,General Machine Control,DC Voltage Controller,buildable,control.pid control.discrete_pid,,5,
-Control,General Machine Control,Hysteresis Current Controller (Three-Phase),missing,,,5,
-Control,Induction Machine Control,Induction Machine Field-Oriented Control,partly,drive.induction_foc,"averaged voltage, no switching pulses",5,
-Control,Induction Machine Control,Induction Machine Current Controller,partly,drive.induction_foc,"inside it, not a block of its own",5,
-Control,Induction Machine Control,Induction Machine Scalar Control,buildable,drive.inverter control.gain control.rate_limiter,,5,
+Control,General Machine Control,Hysteresis Current Controller (Three-Phase),missing,,,5,HysteresisControl
+Control,Induction Machine Control,Induction Machine Field-Oriented Control,partly,drive.induction_foc,"averaged voltage, no switching pulses",5,InductionControl
+Control,Induction Machine Control,Induction Machine Current Controller,partly,drive.induction_foc,"inside it, not a block of its own",5,CurrentController
+Control,Induction Machine Control,Induction Machine Scalar Control,buildable,drive.inverter control.gain control.rate_limiter,,5,ScalarControl
 Control,Induction Machine Control,Induction Machine Direct Torque Control,missing,,,5,
 Control,Induction Machine Control,Induction Machine Direct Torque Control (Single-Phase),missing,,,5,
 Control,Induction Machine Control,Induction Machine Direct Torque Control with Space Vector Modulator,missing,,,5,
@@ -367,16 +367,16 @@ Control,Measurements,Sinusoidal Measurement (PLL),missing,,,2,PhaseLockedLoop
 Control,Measurements,"Sinusoidal Measurement (PLL, Three-Phase)",missing,,,2,PhaseLockedLoop
 Control,Measurements,Total Harmonic Distortion,missing,,,2,DistortionMeasurement
 Control,Observers,Luenberger Observer,covered,control.observer,,0,
-Control,Observers,Induction Machine Flux Observer,partly,drive.induction_foc,"inside it, not a block of its own",5,
+Control,Observers,Induction Machine Flux Observer,partly,drive.induction_foc,"inside it, not a block of its own",5,RotorFluxObserver
 Control,Observers,Resolver-to-Digital Converter,missing,,,5,
 Control,Observers,Quadrature Shaft Decoder,missing,,,5,
-Control,PMSM Control,PMSM Field-Oriented Control,partly,drive.foc,"averaged voltage, no switching pulses",5,
-Control,PMSM Control,PMSM Current Controller,partly,drive.foc,"inside it, not a block of its own",5,
-Control,PMSM Control,PMSM Current Controller with Pre-Control,partly,drive.foc,"inside it, not a block of its own",5,
-Control,PMSM Control,PMSM Current Reference Generator,partly,drive.foc,"inside it, not a block of its own",5,
-Control,PMSM Control,PMSM Field-Weakening Controller,partly,drive.foc,"inside it, not a block of its own",5,
-Control,PMSM Control,PMSM Torque Estimator,buildable,control.expression,,5,
-Control,Protection,d-q Voltage Limiter,partly,drive.inverter,"inside it, not a block of its own",5,
+Control,PMSM Control,PMSM Field-Oriented Control,partly,drive.foc,"averaged voltage, no switching pulses",5,SynchronousControl
+Control,PMSM Control,PMSM Current Controller,partly,drive.foc,"inside it, not a block of its own",5,CurrentController
+Control,PMSM Control,PMSM Current Controller with Pre-Control,partly,drive.foc,"inside it, not a block of its own",5,CurrentController
+Control,PMSM Control,PMSM Current Reference Generator,partly,drive.foc,"inside it, not a block of its own",5,CurrentReference
+Control,PMSM Control,PMSM Field-Weakening Controller,partly,drive.foc,"inside it, not a block of its own",5,CurrentReference
+Control,PMSM Control,PMSM Torque Estimator,buildable,control.expression,,5,TorqueEstimator
+Control,Protection,d-q Voltage Limiter,partly,drive.inverter,"inside it, not a block of its own",5,VoltageLimiter
 Control,Pulse Width Modulation,PWM Generator,missing,,,2,PulseWidthModulator
 Control,Pulse Width Modulation,PWM Generator (Multilevel),missing,,,2,ModuleModulator
 Control,Pulse Width Modulation,"PWM Generator (Four-phase, Two-level)",missing,,,2,BridgeModulator

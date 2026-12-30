@@ -51,6 +51,8 @@ outputs!(y, b::Resistors, x, z, u, t) = (y[1] .= -b.resistance .* u[1]; nothing)
 
 "Calls `f(case)()` for every case, side by side if Julia has several threads."
 at_once(f, cases) = fetch.([Threads.@spawn f(c)() for c in cases])
+"Starts every task, and the results are fetched later by name."
+at_start(; tasks...) = (; (name => Threads.@spawn(f()) for (name, f) in tasks)...)
 apart(a, b) = maximum(abs, a - b) / max(maximum(abs, a), maximum(abs, b))
 const TIMES_OF_CHANGE = [0.1, 0.15, 0.2]
 """
@@ -176,7 +178,6 @@ end
         angle, i = 0.37k, [20sin(1.3k), 17cos(2.1k), -11sin(0.7k + 1)]
         p, model = b.pole_pairs, phases(b).model
         alpha, beta, zero = clarke(i...)
-        d, q = ElectricalBlocks.park(alpha, beta, p * angle)
         if b isa InductionMachine
             rotor = [9cos(3.3k), -14sin(k), 0.0]
             rotor[3] = -rotor[1] - rotor[2]
@@ -414,6 +415,8 @@ end
     @test last(r, "s1.speed") > 20
 end
 
+include("control.jl")
+
 # after all others, because it counts the memory that is allocated
 @testset "all settings" begin
     for connection in ALL
@@ -424,6 +427,14 @@ end
             BrushlessMachine(; connection), BrushlessMachine(; connection, flat_part = 0.0))
             @test check(b)
         end
+    end
+    for b in (CurrentController(calculation_delay = true), CurrentController(flux_input = true),
+        CurrentController(priority = "d", resistance = 0.0),
+        SynchronousControl(calculation_delay = true, feedforward = false, priority = "q"),
+        SynchronousControl(magnet_flux = 0.0), CurrentReference(magnet_flux = 0.0),
+        InductionControl(calculation_delay = true, flux_choice = "least current"),
+        VoltageLimiter(priority = "d"), SixStepCommutation(chopping = "both", advance = 0.2))
+        @test check(b)
     end
     @test check(Shaft(torques = 3, dry_friction = 0.5)) &&
           check(Shaft(dry_friction = 5.0, initial_speed = -3.0))

@@ -51,7 +51,7 @@ struct SlipMeasurement <: SignalBlock
 end
 function settings(::Type{<:SlipMeasurement})
     [
-        Setting("rotor_resistance", :number, 0.8; unit = "Ohm", NONNEGATIVE...,
+        Setting("rotor_resistance", :number, 0.8; unit = "Ω", NONNEGATIVE...,
             help = "Resistance of one phase of the rotor with everything in series, referred to the stator"),
         pole_pairs(2)]
 end
