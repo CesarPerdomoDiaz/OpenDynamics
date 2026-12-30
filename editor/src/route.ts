@@ -18,10 +18,11 @@ export interface Shape {
   spots: Record<string, Spot>
 }
 
-export const visible = (t: Terminals | undefined, place?: Place): Terminals => ({
-  inputs: t?.inputs ?? [],
-  outputs: (t?.outputs ?? []).filter((p) => !p.probe || place?.shown?.includes(p.name)),
-})
+/** Measured values and the single phases of a block are drawn only if they are asked for. */
+export const visible = (t: Terminals | undefined, place?: Place): Terminals => {
+  const seen = (p: PortDef) => !p.probe || !!place?.shown?.includes(p.name)
+  return { inputs: (t?.inputs ?? []).filter(seen), outputs: (t?.outputs ?? []).filter(seen) }
+}
 
 export function shapeOf(shape: string, role: string, term: Terminals | undefined, place?: Place): Shape {
   const { inputs, outputs } = visible(term, place)
@@ -64,7 +65,7 @@ export function shapeOf(shape: string, role: string, term: Terminals | undefined
   if (shape === 'element') {
     w = 80
     h = 40
-    const [p, n] = [inputs.find((q) => q.kind === 'electrical'), outputs.find((q) => q.kind === 'electrical')]
+    const [p, n] = [inputs.find((q) => q.kind !== 'signal'), outputs.find((q) => q.kind !== 'signal')]
     if (p) put(p, 'in', flip ? 'right' : 'left', flip ? w : 0, 20)
     if (n) put(n, 'out', flip ? 'left' : 'right', flip ? 0 : w, 20)
     inputs.filter((q) => q.kind === 'signal').forEach((q, i) => put(q, 'in', 'top', 40 + 20 * i, 0))
@@ -320,10 +321,16 @@ export function detour(
       )
     )
       return Infinity
-    let w = hi - lo
+    // Going along with a wire from the same terminal is cheaper, however many there are. A discount for each of them
+    // would make a way that costs less than nothing, and the search would go round in it for ever.
+    let w = hi - lo,
+      shared = 0
     for (const u of on[h ? 0 : 1].get(c)!)
-      if (u.lo < hi && u.hi > lo) w += u.key === key ? -0.5 * (Math.min(hi, u.hi) - Math.max(lo, u.lo)) : 300
-    return w
+      if (u.lo < hi && u.hi > lo) {
+        if (u.key === key) shared = Math.max(shared, Math.min(hi, u.hi) - Math.max(lo, u.lo))
+        else w += 300
+      }
+    return w - 0.5 * shared
   }
   cost.set(start, 0)
   push(0, start)
@@ -462,7 +469,8 @@ export function routeAll(
       pb = sb.spots[w.to.port]
     const oa = at(w.from.block),
       ob = at(w.to.block)
-    const kind = pa?.port.kind ?? pb?.port.kind ?? 'signal',
+    // an open end takes the kind of what it closes
+    const kind = (pa?.port.kind === 'any' ? pb?.port.kind : pa?.port.kind) ?? pb?.port.kind ?? 'signal',
       key = source(w)
     const same = moved.has(key) ? undefined : old.get(id)
     if (same) {

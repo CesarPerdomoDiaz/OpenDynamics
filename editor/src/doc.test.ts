@@ -179,6 +179,11 @@ describe('routing around blocks', () => {
     for (let i = 1; i < pts.length; i++)
       expect(pts[i].x === pts[i - 1].x || pts[i].y === pts[i - 1].y).toBe(true)
   })
+  it('finds an end when many wires leave the same terminal together', () => {
+    const along = Array.from({ length: 6 }, () => ({ h: true, c: 0, lo: 0, hi: 85, key: 'a' })),
+      pts = detour({ x: 0, y: 0, side: 'right' }, { x: 300, y: 0, side: 'left' }, [wall], along, 'a')!
+    expect(inside(pts, wall)).toBe(false)
+  })
   it('keeps off a wire that carries another signal', () => {
     const first = detour({ x: 0, y: 0, side: 'right' }, { x: 300, y: 0, side: 'left' }, [wall], [], 'a')!
     const run = first

@@ -387,7 +387,11 @@ function Details() {
     rows.push([
       'Switchings, counted',
       Object.entries(m.switchings as Record<string, number>)
-        .map(([k, n]) => `${blockAt(doc, k)?.name ?? k}: ${n.toLocaleString('en')}`)
+        .map(([k, n]) => {
+          const [made, path] = k.split('#') // a circuit is named after one of its blocks
+          const name = blockAt(doc, path ?? made)?.name ?? k
+          return `${path ? 'Circuit of ' : ''}${name}: ${n.toLocaleString('en')}`
+        })
         .join('; '),
     ])
   return (

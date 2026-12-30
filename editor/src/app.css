@@ -14,6 +14,10 @@
   --pin: #5b3fa6;
   --ac: #1f6fb5;
   --shaft: #1f8a4c;
+  --rotation: #5f8a12;
+  --translation: #8a6416;
+  --heat: #c23b22;
+  --magnetic: #a8327e;
   --lift: 0 1px 3px rgb(20 40 44 / 0.22);
   --sheet: #fdfefe;
   --grid: #e7e7e7;
@@ -48,6 +52,10 @@
   --pin: #b3a0f2;
   --ac: #6db3f2;
   --shaft: #5ecb8c;
+  --rotation: #a9cf5a;
+  --translation: #d9b566;
+  --heat: #ff8d73;
+  --magnetic: #ee8fca;
   --lift: none;
   --sheet: #141d1f;
   --grid: #303030;
@@ -721,6 +729,21 @@ kbd {
   height: 40px;
   stroke-width: 1;
 }
+/* the wires of an element from its pins to its symbol */
+.shape-element .port:not(.signal):is(.side-left, .side-right)::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  border-top: 1.7px solid var(--ink);
+  transform: translateY(-50%);
+}
+.shape-element .port.side-left::before {
+  left: 100%;
+}
+.shape-element .port.side-right::before {
+  right: 100%;
+}
 .shape-element.has-error {
   border-color: var(--bad);
 }
@@ -823,9 +846,44 @@ kbd {
   height: 11px !important;
   margin: -5.5px 0 0 -5.5px;
 }
-.port.electrical {
+.port.electrical,
+.port.any,
+.port.phases,
+.port.rotation,
+.port.translation,
+.port.heat,
+.port.magnetic {
   border-color: var(--pin) !important;
   border-radius: 1px !important;
+}
+.port.phases {
+  width: 7px !important;
+  height: 15px !important;
+  margin: -7.5px 0 0 -3.5px;
+}
+.port.phases:is(.side-top, .side-bottom) {
+  width: 15px !important;
+  height: 7px !important;
+  margin: -3.5px 0 0 -7.5px;
+}
+.port.any {
+  border-color: var(--wire) !important;
+}
+.port.rotation {
+  border-color: var(--rotation) !important;
+}
+.port.translation {
+  border-color: var(--translation) !important;
+}
+.port.heat {
+  border-color: var(--heat) !important;
+}
+.port.magnetic {
+  border-color: var(--magnetic) !important;
+}
+.part .sym.big {
+  width: 44px;
+  height: 44px;
 }
 .port.ac {
   border-color: var(--ac) !important;
@@ -895,6 +953,45 @@ kbd {
 .wire.power .wire-line {
   stroke: var(--power);
   stroke-width: 4;
+}
+.wire.phases .wire-line {
+  stroke: var(--pin);
+  stroke-width: 5;
+}
+.wire.phases:hover .wire-line {
+  stroke-width: 6.5;
+}
+.wire.phases .junction {
+  fill: var(--pin);
+  r: 5px;
+}
+.wire.rotation .wire-line {
+  stroke: var(--rotation);
+  stroke-width: 2.5;
+}
+.wire.rotation .junction {
+  fill: var(--rotation);
+}
+.wire.translation .wire-line {
+  stroke: var(--translation);
+  stroke-width: 2.5;
+}
+.wire.translation .junction {
+  fill: var(--translation);
+}
+.wire.heat .wire-line {
+  stroke: var(--heat);
+  stroke-width: 2.5;
+}
+.wire.heat .junction {
+  fill: var(--heat);
+}
+.wire.magnetic .wire-line {
+  stroke: var(--magnetic);
+  stroke-width: 2.5;
+}
+.wire.magnetic .junction {
+  fill: var(--magnetic);
 }
 .wire.electrical .wire-line {
   stroke: var(--pin);

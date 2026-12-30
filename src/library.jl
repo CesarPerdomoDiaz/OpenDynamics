@@ -17,6 +17,7 @@ end
 islibrary(dd::BlockDef) = dd.library !== nothing
 
 # Groups of the package that would be mixed up with groups of our own.
+const PART_GROUPS = Dict("Sources" => "Sources with terminals", "Measurements" => "Meters")
 const LIBRARY_GROUPS = Dict("Machines" => "Machines with signals",
     "Control" => "Machine control", "Circuits" => "Circuits as blocks",
     "Storage" => "Storage with signals", "Loads" => "Loads with signals")
@@ -73,16 +74,20 @@ Inputs and outputs as ports of our own. In the package an input and an output ma
 name. Here a wire names only a port, so such an output is called `name_out`.
 """
 function libraryports(b)
-    taken = Set(q.name for q in EB.inports(b))
-    make(q, name) = Port(; name = Symbol(name), label = plainwords(q.name),
-        width = prod(q.size), unit = q.unit, doc = q.help)
-    return [make(q, q.name) for q in EB.inports(b)],
-    [make(q, q.name in taken ? q.name * "_out" : q.name) for q in EB.outports(b)]
+    return signalports(EB.inports(b), EB.outports(b))
+end
+function signalports(ins, outs, taken = Set{String}(); probe = false)
+    taken = union(taken, (q.name for q in ins))
+    make(q, name, probe) = Port(; name = Symbol(name), label = plainwords(q.name),
+        width = prod(q.size), unit = q.unit, doc = q.help, probe)
+    return [make(q, q.name, false) for q in ins],
+    [make(q, q.name in taken ? q.name * "_out" : q.name, probe) for q in outs]
 end
 
 "Does the block handle power? The package answers with its balance."
 function handlespower(b)
-    u = Tuple(ones(q.size) for q in EB.inports(b))
+    u = arrays(b, EB.inports(b))
+    foreach(v -> fill!(v, 1.0), u)
     x, z = EB.initial_continuous(b), EB.initial_discrete(b)
     return EB.balance(b, x, z, u, 0.0) !== nothing
 end
@@ -123,6 +128,100 @@ function librarydef(::Type{T}) where {T}
         equations = b -> ["From: " * a.source])
 end
 
+# ---------------------------------------------------------------- blocks with terminals
+
+"What a terminal carries, in our words. A wire joins two of the same kind; an open end fits to all."
+const PIN_KINDS = Dict(:electric => :electrical, :heat => :heat, :rotation => :rotation,
+    :translation => :translation, :magnetic => :magnetic, :any => :any)
+const CIRCUIT_KINDS = (values(PIN_KINDS)..., :phases)
+"\"abc1\" for the terminals a1, b1 and c1, for every side that has all three phases."
+function bundles(ends)
+    sides = unique(q[2:end] for q in ends if occursin(r"^a\d*$", q))
+    return ["abc" * k for k in sides if all(p -> p * k in ends, ("a", "b", "c"))]
+end
+"The three terminals of a pin such as `:abc1`."
+function phasesof(pin::Symbol)
+    k = String(pin)[4:end]
+    return Symbol("a", k), Symbol("b", k), Symbol("c", k)
+end
+"""
+Which terminals stand on the right. One pin of three phases counts like a terminal. Sides are numbered in the package;
+otherwise the supply is on the left and what is made of it on the right.
+"""
+function rightside(ends, group)
+    three = any(startswith("abc"), ends)
+    length(ends) == 1 && return three && group == "Sources" ? ends : String[]
+    length(ends) == 2 && !three && return ends[2:2]
+    group == "Lines" && !three && return filter(q -> !startswith(q, "a"), ends)
+    if three
+        count(startswith("abc"), ends) == 1 &&
+            return group == "Sources" ? filter(startswith("abc"), ends) : String[]
+        return filter(q -> !endswith(q, "1"), ends)
+    end
+    any(endswith("2"), ends) && !("a" in ends) && return filter(endswith("2"), ends)
+    left = "p" in ends ? ("p", "n") : "in" in ends ? ("in", "n") : ("a",)
+    return filter(q -> !(q in left), ends)
+end
+const PIN_LABELS = Dict("p" => "+", "n" => "−")
+
+"""
+Pins, signals and measured values of a block with terminals. Three phases are one pin; the single ones exist beside it
+and are shown on request, like a measured value.
+"""
+function partports(b, group)
+    ends, kinds, sides = EB.terminals(b), Dict(zip(EB.terminals(b), EB.kinds(b))),
+    bundles(EB.terminals(b))
+    single = Set(String(q) for s in sides for q in phasesof(Symbol(s)))
+    pins = [sides; filter(q -> !(q in single), ends)]
+    right = rightside(pins, group)
+    pin(q) = q in sides ?
+             Port(; name = Symbol(q), label = rstrip("abc " * q[4:end]), kind = :phases,
+        doc = "Three phases, a, b and c. The single ones can be shown") :
+             Port(; name = Symbol(q),
+        label = "p" in ends ? get(PIN_LABELS, q, plainwords(q)) : plainwords(q),
+        kind = PIN_KINDS[kinds[q]],
+        probe = q in single)
+    under(q) = q in sides ? [q; String.(collect(phasesof(Symbol(q))))] : [q]
+    side(list) = Port[pin(p) for q in list for p in under(q)]
+    values_ = [measured(b, m) for m in EB.measures(b)]
+    w = EB.behaviour(b)
+    w === nothing || append!(values_, EB.outports(w))
+    ins, outs = signalports(EB.outside(b), values_, Set(ends); probe = group !=
+                                                                       "Measurements")
+    return [side(filter(q -> !(q in right), pins)); ins], [side(right); outs]
+end
+function measured(b, (name, (which, quantity, help...)))
+    _, unit, what = EB.QUANTITIES[quantity]
+    ends = EB.terminals(b)
+    return EB.Port(name; size = which isa Integer ? () : size(which), unit,
+        help = isempty(help) ?
+               length(ends) == 2 ? "$what from $(ends[1]) to $(ends[2])" : what : help[1])
+end
+function partshape(pins)
+    ins, outs = pins
+    n(ps) = count(q -> q.kind !== :signal && !q.probe, ps)
+    signals = count(q -> q.kind === :signal, ins)
+    three = any(q -> q.kind === :phases, (ins..., outs...))
+    n(ins) == 1 && n(outs) <= 1 && signals <= 2 && !three && return "element"
+    n(outs) == 0 && return "terminal"
+    return "physical"
+end
+
+function partdef(::Type{T}) where {T}
+    a, params = EB.about(T), libraryparam.(EB.settings(T))
+    standard = partports(T(), a.group)
+    isstandard(prm) = all(q -> isequal(get(prm, q.name, nothing), q.default), params)
+    return BlockDef(; type = librarytype(T), title = a.title, role = :part,
+        category = get(PART_GROUPS, a.group, a.group), doc = a.help, symbol = a.symbol,
+        shape = partshape(standard), params,
+        ports = prm -> isstandard(prm) ? copy.(standard) :
+                       partports(drawnblock(T, prm), a.group),
+        validate = prm -> libraryproblems(T, prm),
+        library = prm -> libraryblock(T, prm),
+        runtime = prm -> Pair{Symbol, Vector{Float64}}[],
+        equations = b -> ["From: " * a.source])
+end
+
 # ---------------------------------------------------------------- one block in one run
 
 """
@@ -131,31 +230,50 @@ so runs side by side do not disturb each other.
 """
 struct LibraryUnit{B, U, Y}
     name::String
+    path::String
+    shown::Dict{String, String}    # for a circuit: what its parts are called on the canvas
     block::B
     u::U
     y::Y
     on::Vector{Bool}
     next::Vector{Float64}          # the next discrete state, until all blocks have found theirs
-    flows::Vector{Float64}         # power supplied and lost, energy stored
+    flows::Vector{Float64}         # power supplied and lost, energy stored, and for a circuit what passes through
     x0::Vector{Float64}
     z0::Vector{Float64}
 end
 function LibraryUnit(b::Inst)
     q = b.def.library(b.prm)
     x, z = EB.initial_continuous(q), EB.initial_discrete(q)
-    return LibraryUnit(b.name, q, Tuple(zeros(p.size) for p in EB.inports(q)),
-        Tuple(zeros(p.size) for p in EB.outports(q)), fill(false, EB.condition_count(q)),
-        copy(z), zeros(3), x, z)
+    return LibraryUnit(b.name, String(split(b.path, '#')[end]),
+        get(b.prm, :shown, Dict{String, String}()), q, arrays(q, EB.inports(q)),
+        arrays(q, EB.outports(q)), fill(false, EB.condition_count(q)),
+        copy(z), zeros(4), x, z)
+end
+"Room for what goes through the ports, one array for each."
+arrays(_, ports) = Tuple(zeros(p.size) for p in ports)
+"""
+A circuit may have hundreds of measured values. A tuple of so many arrays would be a type of its own for every circuit,
+and Julia would compile everything again. So a circuit gets one list of numbers and says where each port begins.
+"""
+function arrays(::EB.CircuitBlock, ports)
+    last_ = cumsum(Int[prod(p.size) for p in ports])
+    return EB.Slots(zeros(isempty(last_) ? 0 : last_[end]),
+        UnitRange{Int}[(b - prod(p.size) + 1):b for (p, b) in zip(ports, last_)])
 end
 unitsym(b::Inst) = Symbol("w", b.unit)
 
 "A block refused to go on, for a reason that the user can read."
 struct UnitRefusal <: Exception
     name::String
+    path::String
     refusal::EB.Refusal
 end
 Base.showerror(io::IO, e::UnitRefusal) = (print(io, e.name, ": "); showerror(io, e.refusal))
-@noinline explained(w, e) = e isa EB.Refusal ? throw(UnitRefusal(w.name, e)) : rethrow()
+@noinline function explained(w, e)
+    e isa EB.Refusal || rethrow()
+    throw(UnitRefusal(w.name, w.path,
+        EB.Refusal(e.code, readable(e.reason, w.shown), readable(e.hint, w.shown), e.parts)))
+end
 
 # Generated code calls these functions. Each is compiled once for a type of block, not once for a
 # model. `xo` and `zo` say where the states of the block begin.
@@ -173,7 +291,26 @@ end
 @noinline function unitflows!(w, x, z, xo, zo, t)
     q = EB.balance(w.block, xpart(w, x, xo), zpart(w, z, zo), w.u, t)
     w.flows[1], w.flows[2], w.flows[3] = q.supplied, q.lost, q.stored
+    w.flows[4] = passing(w.block, xpart(w, x, xo), zpart(w, z, zo), w.u, t)
     return nothing
+end
+passing(::EB.SignalBlock, x, z, u, t) = 0.0
+"""
+The power that all sources of a circuit exchange with it, given and taken alike. In a circuit that holds supply and load,
+`supplied` is their small difference, and an error has to be measured against what really flows.
+"""
+function passing(b::EB.CircuitBlock, x, z, u, t)
+    states, memory = EB.divided(b, x)
+    net, q, all_ = b.network, EB.Circuits.position(b.network, memory), 0.0
+    s = EB.borrow(b, x, u)
+    EB.sense!(s, b, q, x, z, u, t, true)
+    for (k, p) in enumerate(net.parts)
+        p.kind in (:V, :I) || continue
+        volts, amps = EB.Circuits.branch(net, k, states, q, s.sources)
+        all_ += abs(volts * amps)
+    end
+    EB.giveback!(b, s)
+    return all_
 end
 @noinline function unitstart!(w, x, z, xo, zo, t)
     xv, zv = xpart(w, x, xo), zpart(w, z, zo)
@@ -226,5 +363,5 @@ end
 end
 
 for T in EB.blocks()
-    T <: EB.SignalBlock && register_block!(librarydef(T))
+    register_block!(T <: EB.SignalBlock ? librarydef(T) : partdef(T))
 end

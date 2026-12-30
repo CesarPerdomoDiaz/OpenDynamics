@@ -2,7 +2,7 @@
 
 At the end of the block library, under *Electrical library*, are blocks for power electronics, machines and power stations: pulse generators, transforms, measurements, phase-locked loops, machine control, exciters and governors. They come from the package [ElectricalBlocks](../../lib/ElectricalBlocks/README.md), which can also be used without the editor. Its [list](../../lib/ElectricalBlocks/BLOCKS.md) says for each block what its settings mean and where its equations come from.
 
-All of these blocks have signals as inputs and outputs. Blocks with terminals, such as valves and lines, follow later.
+Some have signals as inputs and outputs, such as a controller. Others have terminals and are drawn as [circuits](#circuits), such as a transistor, a transformer or a breaker.
 
 ![The editor with the electrical library on the left, an exciter on the diagram and its settings on the right](../images/electrical-library.png)
 
@@ -12,6 +12,9 @@ All of these blocks have signals as inputs and outputs. Blocks with terminals, s
 |---|---|
 | *A drive with every pulse of its inverter* | A speed controller, a current controller and a space-vector modulator turn a motor. The currents show their real ripple |
 | *Following a weak grid* | A phase-locked loop keeps its angle while one phase loses most of its voltage |
+| *A buck converter with a switch and a diode* | The smallest converter, with the ripple of its current |
+| *An inverter made of three half bridges* | Six transistors with their diodes, a dead time, and a load in star |
+| *A short circuit behind a transformer* | Cable, transformer, breaker and an earth fault in one phase |
 | *A generator that stops swinging* | An exciter reaches its limit, and a stabiliser damps the swings |
 
 They are under *File › Examples…*, in the folder `electrical`.
@@ -48,9 +51,34 @@ Everything here is in per unit. The reference, the stabiliser signal and the spe
 
 ![A generator with exciter, stabiliser and governor, and how its swings fade](../images/exciter.png)
 
-## A circuit as one block
+## Circuits
 
-The block **Circuit** holds a whole circuit with ideal switches and diodes, written as text:
+![A grid with cable, transformer, breaker and load. Phase a touches earth, and the breaker opens](../images/grid-with-fault.png)
+
+Join terminals with wires, as many as you like. What hangs together is calculated as one circuit, with ideal switches and diodes that open and close at the exact instant. Each circuit with voltages needs a **Ground** at one place.
+
+- **Three phases are one thick wire.** It joins a to a, b to b and c to c. To reach a single phase, select the block and tick it under *Single phases*, or use a **Phase Splitter**. Crossing two wires between two splitters changes the order of the phases.
+- **Measured values** are ticked under *Measurements on the block* and can then be wired to a scope or a controller. All of them are recorded in any case and stand under *Signals*. The older **Voltage Sensor** and **Current Sensor** fit into these circuits as well.
+- **Sources and switches** take their value from a signal: a *Three-phase sine* for a grid, a modulator for a transistor, a step for a breaker.
+- **An Open End** marks a terminal that is left open on purpose. Any other open terminal is a mistake, and the program says which.
+
+Wires have the colour of what they carry, and only equal ones can be joined.
+
+| Colour | Carries |
+|---|---|
+| Violet, thick for three phases | Voltage and current |
+| Olive green | Speed and torque of a shaft |
+| Ochre | Speed and force of something that moves in a line |
+| Red | Temperature and heat |
+| Pink | Magnetic flux |
+
+The blue three-phase wires and the green shafts of the older machine blocks describe a balanced network in another way. They cannot be joined with these.
+
+A circuit with very fast parts, such as a cable with capacitance or a transformer with core losses, takes a long time with the solver Tsit5. Choose **Rodas5P** for it.
+
+### A circuit as text
+
+The block **Circuit** holds a whole circuit written as text. The package uses the same text, so a circuit can come from there.
 
 ```
 circuit 1
@@ -66,7 +94,7 @@ join coil.b output.p load.p
 ground supply.n freewheel.anode output.n load.n
 ```
 
-Under *Outputs*, name the values you need, such as `load.voltage, coil.current`. The block then has an input for each source and each gate. Drawing such circuits comes with the next step of the [roadmap](../design/002-roadmap.md).
+Under *Outputs*, name the values you need, such as `load.voltage, coil.current`. The block then has an input for each source and each gate.
 
 ## What works with these blocks
 

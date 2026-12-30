@@ -679,6 +679,46 @@ function RunSettings() {
   )
 }
 
+/** Pins and measured values that are drawn on the block only if they are ticked here. */
+function Shown({
+  title,
+  ports,
+  full,
+  shown,
+}: {
+  title: string
+  ports: PortDef[]
+  full: string
+  shown: string[]
+}) {
+  return (
+    <details>
+      <summary>{title}</summary>
+      {ports.map((p) => (
+        <div className="field check" key={p.name} title={p.doc}>
+          <label>
+            <input
+              type="checkbox"
+              data-testid={`show-${p.name}`}
+              checked={shown.includes(p.name)}
+              onChange={(e) => {
+                const s = useStore.getState()
+                s.commit(
+                  setPlace(s.doc, full, {
+                    shown: e.target.checked ? [...shown, p.name] : shown.filter((q) => q !== p.name),
+                  }),
+                )
+              }}
+            />
+            {p.label}
+            {p.unit && ` [${p.unit}]`}
+          </label>
+        </div>
+      ))}
+    </details>
+  )
+}
+
 export function Inspector() {
   const doc = useStore((s) => s.doc),
     path = useStore((s) => s.path),
@@ -737,7 +777,12 @@ export function Inspector() {
     )
   const def = types[b.type],
     mine = diagnostics.filter((d) => d.block === full)
-  const probes = (terminals[full]?.outputs ?? def?.outputs ?? []).filter((p) => p.probe)
+  const optional = [
+    ...(terminals[full]?.inputs ?? def?.inputs ?? []),
+    ...(terminals[full]?.outputs ?? def?.outputs ?? []),
+  ].filter((p) => p.probe)
+  const probes = optional.filter((p) => p.kind === 'signal'),
+    pins = optional.filter((p) => p.kind !== 'signal')
   const shown = doc.layout[full]?.shown ?? []
   const groups = [...new Set((def?.params ?? []).map((p) => p.group))]
   return (
@@ -778,30 +823,9 @@ export function Inspector() {
           </div>
         ))}
         <Connections id={selected[0]} />
+        {pins.length > 0 && <Shown title="Single phases" ports={pins} full={full} shown={shown} />}
         {probes.length > 0 && (
-          <details>
-            <summary>Measurements on the block</summary>
-            {probes.map((p) => (
-              <div className="field check" key={p.name}>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={shown.includes(p.name)}
-                    onChange={(e) => {
-                      const s = useStore.getState()
-                      s.commit(
-                        setPlace(s.doc, full, {
-                          shown: e.target.checked ? [...shown, p.name] : shown.filter((q) => q !== p.name),
-                        }),
-                      )
-                    }}
-                  />
-                  {p.label}
-                  {p.unit && ` [${p.unit}]`}
-                </label>
-              </div>
-            ))}
-          </details>
+          <Shown title="Measurements on the block" ports={probes} full={full} shown={shown} />
         )}
         {equations[full]?.length > 0 && (
           <>

@@ -1,0 +1,191 @@
+{
+  "blocks": {
+    "coil": {
+      "name": "Coil",
+      "params": { "inductance": 0.0001 },
+      "type": "library.inductor",
+      "version": 1
+    },
+    "duty": {
+      "name": "Duty cycle",
+      "params": { "value": 0.45 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "earth": {
+      "name": "Ground",
+      "type": "electrical.ground",
+      "version": 1
+    },
+    "freewheel": {
+      "name": "Diode",
+      "params": { "forward_voltage": 0.7 },
+      "type": "library.ideal_diode",
+      "version": 1
+    },
+    "load": {
+      "name": "Load",
+      "params": { "resistance": 4 },
+      "type": "library.resistor",
+      "version": 1
+    },
+    "output": {
+      "name": "Capacitor",
+      "params": { "capacitance": 0.0001 },
+      "type": "library.capacitor",
+      "version": 1
+    },
+    "pulses": {
+      "name": "Modulator",
+      "params": { "frequency": 100000 },
+      "type": "library.pulse_width_modulator",
+      "version": 1
+    },
+    "ripple": {
+      "name": "Current of the coil",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "supply": {
+      "name": "Supply",
+      "type": "library.voltage_source",
+      "version": 1
+    },
+    "supply_value": {
+      "name": "24 V",
+      "params": { "unit": "V", "value": 24 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "valve": {
+      "name": "Switch",
+      "type": "library.ideal_switch",
+      "version": 1
+    },
+    "voltage": {
+      "name": "Output voltage",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "id": "voltage",
+        "kind": "final",
+        "signal": "load.voltage",
+        "target": 10.4,
+        "tolerance": 0.3
+      },
+      {
+        "from": 0.0038,
+        "id": "ripple",
+        "kind": "variation",
+        "limit": 0.05,
+        "signal": "load.voltage"
+      },
+      { "id": "balance", "kind": "energy_balance" }
+    ]
+  },
+  "description": "A switch and a diode turn 24 V into 10 V, a hundred thousand times per second. The current of the coil rises and falls in straight lines, and at a small load it touches zero: raise the resistance of the load to 40 Ω and look again.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 2.0e-6,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 0.004
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "buck-converter",
+  "layout": {
+    "coil": {
+      "shown": ["current"],
+      "x": 520,
+      "y": 0
+    },
+    "duty": { "x": 120, "y": -100 },
+    "earth": { "x": 560, "y": 190 },
+    "freewheel": { "x": 360, "y": 100 },
+    "load": {
+      "shown": ["voltage"],
+      "x": 840,
+      "y": 100
+    },
+    "output": { "x": 680, "y": 100 },
+    "pulses": { "x": 240, "y": -100 },
+    "ripple": { "x": 660, "y": -110 },
+    "supply": {
+      "flip": true,
+      "x": 120,
+      "y": 100
+    },
+    "supply_value": { "x": 0, "y": 10 },
+    "valve": { "x": 360, "y": 0 },
+    "voltage": { "x": 960, "y": 180 }
+  },
+  "name": "A buck converter with a switch and a diode",
+  "wires": {
+    "coil-b--load-p": {
+      "from": { "block": "coil", "port": "b" },
+      "to": { "block": "load", "port": "p" }
+    },
+    "coil-b--output-p": {
+      "from": { "block": "coil", "port": "b" },
+      "to": { "block": "output", "port": "p" }
+    },
+    "coil-current--ripple-u1": {
+      "from": { "block": "coil", "port": "current" },
+      "to": { "block": "ripple", "port": "u1" }
+    },
+    "duty-y--pulses-duty": {
+      "from": { "block": "duty", "port": "y" },
+      "to": { "block": "pulses", "port": "duty" }
+    },
+    "freewheel-anode--earth-p": {
+      "from": { "block": "freewheel", "port": "anode" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "freewheel-cathode--coil-a": {
+      "from": { "block": "freewheel", "port": "cathode" },
+      "to": { "block": "coil", "port": "a" }
+    },
+    "load-n--earth-p": {
+      "from": { "block": "load", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "load-voltage--voltage-u1": {
+      "from": { "block": "load", "port": "voltage" },
+      "to": { "block": "voltage", "port": "u1" }
+    },
+    "output-n--earth-p": {
+      "from": { "block": "output", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "pulses-gate--valve-gate": {
+      "from": { "block": "pulses", "port": "gate" },
+      "to": { "block": "valve", "port": "gate" }
+    },
+    "supply-n--earth-p": {
+      "from": { "block": "supply", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "supply-p--valve-a": {
+      "from": { "block": "supply", "port": "p" },
+      "to": { "block": "valve", "port": "a" }
+    },
+    "supply_value-y--supply-voltage": {
+      "from": { "block": "supply_value", "port": "y" },
+      "to": { "block": "supply", "port": "voltage" }
+    },
+    "valve-b--coil-a": {
+      "from": { "block": "valve", "port": "b" },
+      "to": { "block": "coil", "port": "a" }
+    }
+  }
+}

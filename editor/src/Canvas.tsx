@@ -56,7 +56,13 @@ const BlockView = memo(function BlockView({ data, selected }: NodeProps<BlockNod
   const physical = kind === 'physical' || kind === 'terminal',
     left = at('left') > 1,
     right = at('right') > 1
-  const crowdedBelow = kind === 'physical' && at('bottom') > 0 && !at('top')
+  // pins of a circuit say what they are, unless there are only two of them
+  const circuit = role === 'part' || role === 'joint',
+    named =
+      circuit &&
+      Object.values(shape.spots).filter((q) => q.port.kind !== 'signal').length >
+        (kind === 'terminal' ? 1 : 2)
+  const crowdedBelow = (kind === 'physical' || kind === 'element') && at('bottom') > 0 && !at('top')
   const cls = [
     'blk',
     `shape-${role === 'bus' ? 'bus' : role === 'device' || role === 'ems' ? 'device' : kind}`,
@@ -68,6 +74,7 @@ const BlockView = memo(function BlockView({ data, selected }: NodeProps<BlockNod
     flip && 'flip',
     crowdedBelow && 'name-above',
     role === 'ems' && 'ems',
+    circuit && 'part',
     data.mark && `mark-${data.mark}`,
   ]
     .filter(Boolean)
@@ -117,15 +124,19 @@ const BlockView = memo(function BlockView({ data, selected }: NodeProps<BlockNod
           {labelled &&
             s.port.label &&
             role !== 'bus' &&
-            s.port.kind === 'signal' &&
             kind !== 'element' &&
-            (Object.values(shape.spots).filter((q) => q.port.kind === 'signal' && q.dir === s.dir).length >
-              1 ||
+            (s.port.kind === 'signal' || (named && !s.port.label.startsWith('abc'))) &&
+            (named ||
+              Object.values(shape.spots).filter((q) => q.port.kind === 'signal' && q.dir === s.dir).length >
+                1 ||
               kind === 'subsystem' ||
               (kind === 'physical' && (s.side === 'top' || s.side === 'bottom')) ||
               role === 'device' ||
               role === 'ems') && (
-              <span className={`port-label side-${s.side}`} style={{ left: s.x, top: s.y }}>
+              <span
+                className={`port-label side-${s.side} ${s.port.kind === 'signal' ? '' : 'pin'}`}
+                style={{ left: s.x, top: s.y }}
+              >
                 {s.port.label.length > chars ? s.port.label.slice(0, chars - 1) + '…' : s.port.label}
               </span>
             )}
