@@ -387,9 +387,6 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.steam_governor: Governor with droop. The simplest governor: the valve follows the speed with a droop, and a steam turbine with a reheater follows the valve
 - library.steam_turbine_governor: Governor and steam turbine. A valve with limits on its speed and its way, and a steam turbine of up to four stages on one or two shafts
 
-**Loads with signals**
-- library.controlled_load: Load with constant power or current. The current of a load that takes the power or the current that the input asks for
-
 **Logic**
 - control.compare: Compare. 1 while the comparison of input a with input b holds, else 0
 - control.logic: Logic. Combines conditions
@@ -505,10 +502,6 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - microgrid.pv: PV Generator. Injects an available-power profile
 - microgrid.pv_array: PV Array. A photovoltaic array at its maximum power point, computed from sunlight and air temperature with a single-diode model fitted to the module's data sheet
 
-**Protection**
-- library.fuse: Fuse. The gate goes off for ever when the fuse has melted
-- library.relay_contact: Contacts of a relay. Two gates for contacts that take turns: the first is closed while the relay is pulled, the second while it rests
-
 **Pulses**
 - library.bridge_modulator: Bridge modulator. Turns one reference for each phase, from -1 to 1, into the gates of a bridge
 - library.gate_driver: Gate driver. Passes a command on to one valve or to the two valves of a half bridge, with delays, a dead time, and without pulses that are too short
@@ -538,10 +531,8 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - control.ramp: Ramp. Constant until the start time, then rises with the given slope.
 - control.sine: Sine. y = bias + amplitude·sin(ω t + φ).
 - control.step: Step. Switches from the initial to the final value at the step time
-- library.fuel_cell: Fuel cell. A stack of hydrogen fuel cells at a fixed temperature and pressure, with the losses of activation, resistance and gas supply, and the charge layer that holds the voltage for a moment
 - library.programmed_signal: Programmed signal. Steps, ramps, pulses, or any line through points
 - library.programmed_three_phase: Programmed three-phase wave. Three phases whose amplitude, frequency and phase go through points, in lines or steps: a voltage dip, a drifting grid, a jump of the angle
-- library.solar_array: Solar cells. The current of a module or a field of equal modules in equal light, from its voltage, the light and the temperature
 - library.stair_generator: Stairs. A value that rises or falls in equal steps, once or again and again
 - library.three_phase_sine: Three-phase sine. Three equal sines, a third of a period apart, and their angle.
 
@@ -558,9 +549,6 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - microgrid.supercapacitor_cell: Supercapacitor Cell. Capacitance, series resistance and optional leakage, driven by a current
 
 **Storage with signals**
-- library.battery: Battery. A battery whose open voltage follows a formula: it falls fast at first, then slowly, and fast again near the end
-- library.electrolyser: Electrolyser. A stack of cells that make hydrogen from water, at a fixed temperature and pressure, with the losses of activation and resistance, and the charge layer
-- library.supercapacitor: Supercapacitor. A double-layer capacitor whose charge moves on into slow branches, so its voltage changes after the current has ended
 - library.table_battery: Battery from tables. A battery whose open voltage, resistance and resistor-capacitor pairs are given at some charge levels, with straight lines in between
 
 **Structure**

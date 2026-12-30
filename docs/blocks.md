@@ -1,7 +1,7 @@
 <!-- Written by docs/make_blocks.jl. Change the help of the block instead. -->
 # Block reference
 
-The 211 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 107 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
+The 203 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 107 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
 
 | Group | Blocks |
 |---|---|
@@ -24,7 +24,7 @@ The 211 built-in blocks. Those of the [electrical library](#electrical-library) 
 | [Microgrid](#microgrid) | DC Bus, Energy Management |
 | [Power devices](#power-devices) | Reversible Drive, Signed Generator, Dispatchable Generator, Grid Connection, Load, PV Generator, PV Array |
 | [Storage](#storage) | Battery, Battery Cell, Bidirectional Converter, Energy Store, Supercapacitor, Supercapacitor Cell |
-| [Electrical library](#electrical-library) | Circuits as blocks, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Shafts and loads, Machines with signals, Machine measurements, Machine control, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Switches, Storage with signals, Protection, Loads with signals |
+| [Electrical library](#electrical-library) | Circuits as blocks, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Shafts and loads, Machines with signals, Machine measurements, Machine control, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Switches, Storage with signals |
 
 ## Sources
 
@@ -1640,8 +1640,6 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Programmed three-phase wave](../lib/ElectricalBlocks/BLOCKS.md#programmed-three-phase-wave) | `library.programmed_three_phase` | Three phases whose amplitude, frequency and phase go through points, in lines or steps: a voltage dip, a drifting grid, a jump of the angle. Harmonics and unequal phases can be added, also for a while only. The angle is the exact integral of the frequency. |
 | [Stairs](../lib/ElectricalBlocks/BLOCKS.md#stairs) | `library.stair_generator` | A value that rises or falls in equal steps, once or again and again. For any other list of values take the programmed signal. |
 | [Programmed signal](../lib/ElectricalBlocks/BLOCKS.md#programmed-signal) | `library.programmed_signal` | Steps, ramps, pulses, or any line through points. A pulse with slopes needs four points and a period. Before the first point the first value holds, after the last point the last one. In front of a voltage or current source it makes a programmable source. |
-| [Fuel cell](../lib/ElectricalBlocks/BLOCKS.md#fuel-cell) | `library.fuel_cell` | A stack of hydrogen fuel cells at a fixed temperature and pressure, with the losses of activation, resistance and gas supply, and the charge layer that holds the voltage for a moment. In a circuit it is a voltage source in series with a resistor, both given by its outputs, and a diode that keeps the current from flowing back. |
-| [Solar cells](../lib/ElectricalBlocks/BLOCKS.md#solar-cells) | `library.solar_array` | The current of a module or a field of equal modules in equal light, from its voltage, the light and the temperature. In a circuit it is a current source beside a capacitor, because the current depends at once on the voltage. |
 
 ### Logic and time
 
@@ -1788,20 +1786,4 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 
 | Block | Type | |
 |---|---|---|
-| [Battery](../lib/ElectricalBlocks/BLOCKS.md#battery) | `library.battery` | A battery whose open voltage follows a formula: it falls fast at first, then slowly, and fast again near the end. Temperature, ageing and self-discharge are left out. In a circuit it is a voltage source in series with a resistor, both given by its outputs. |
 | [Battery from tables](../lib/ElectricalBlocks/BLOCKS.md#battery-from-tables) | `library.table_battery` | A battery whose open voltage, resistance and resistor-capacitor pairs are given at some charge levels, with straight lines in between. Temperature, ageing and self-discharge are left out. In a circuit it is a voltage source in series with a resistor, both given by its outputs. |
-| [Supercapacitor](../lib/ElectricalBlocks/BLOCKS.md#supercapacitor) | `library.supercapacitor` | A double-layer capacitor whose charge moves on into slow branches, so its voltage changes after the current has ended. In a circuit it is a voltage source in series with a resistor, both given by its outputs. This resistor is that of all branches in parallel. |
-| [Electrolyser](../lib/ElectricalBlocks/BLOCKS.md#electrolyser) | `library.electrolyser` | A stack of cells that make hydrogen from water, at a fixed temperature and pressure, with the losses of activation and resistance, and the charge layer. In a circuit it is a voltage source in series with a resistor, both given by its outputs, and a diode that keeps the current from flowing back. |
-
-### Protection
-
-| Block | Type | |
-|---|---|---|
-| [Fuse](../lib/ElectricalBlocks/BLOCKS.md#fuse) | `library.fuse` | The gate goes off for ever when the fuse has melted. With a breaker behind it the current ends at its next zero, with an ideal switch at once. The voltage of the arc is left out. |
-| [Contacts of a relay](../lib/ElectricalBlocks/BLOCKS.md#contacts-of-a-relay) | `library.relay_contact` | Two gates for contacts that take turns: the first is closed while the relay is pulled, the second while it rests. They change after the times of the relay, without bouncing. If the coil lets go before the contact has moved, nothing happens. The relay is at rest at the start. |
-
-### Loads with signals
-
-| Block | Type | |
-|---|---|---|
-| [Load with constant power or current](../lib/ElectricalBlocks/BLOCKS.md#load-with-constant-power-or-current) | `library.controlled_load` | The current of a load that takes the power or the current that the input asks for. Below its lowest voltage it becomes the resistor that takes the same there. In a circuit it is a current source beside a capacitor. |
