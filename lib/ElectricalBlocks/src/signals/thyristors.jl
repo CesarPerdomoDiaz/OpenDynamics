@@ -14,10 +14,11 @@ struct ThyristorPulses <: SignalBlock
     double::Bool
     shift::Float64
     largest_step::Float64
-    function ThyristorPulses(pulses, width, double, shift, largest_step)
+    enable_input::Bool
+    function ThyristorPulses(pulses, width, double, shift, largest_step, enable_input)
         double && width > pi / 3 &&
             refuse(ThyristorPulses, "double pulses follow each other after π/3, so \"width\" cannot be larger.")
-        return new(pulses, width, double, shift, largest_step)
+        return new(pulses, width, double, shift, largest_step, enable_input)
     end
 end
 function settings(::Type{<:ThyristorPulses})
@@ -31,7 +32,9 @@ function settings(::Type{<:ThyristorPulses})
         Setting("shift", :number, pi / 6; unit = "rad", smallest = -pi, largest = pi,
             help = "How far the voltages of the second bridge lag behind those of the first"),
         Setting("largest_step", :number, 2e-3; unit = "s", POSITIVE...,
-            help = "Longest step of the solver. It has to be shorter than a third of a period of the grid, because an angle that has gone much further cannot be told from one that went back")]
+            help = "Longest step of the solver. It has to be shorter than a third of a period of the grid, because an angle that has gone much further cannot be told from one that went back"),
+        Setting("enable_input", :flag, false;
+            help = "An input switches all pulses on and off, for example to change between two bridges")]
 end
 function about(::Type{<:ThyristorPulses})
     About("Thyristor pulses"; group = "Pulses",
@@ -39,17 +42,20 @@ function about(::Type{<:ThyristorPulses})
         source = "N. Mohan, T. M. Undeland, W. P. Robbins, Power Electronics, chapter 6",
         symbol = "pulses")
 end
-function inports(::ThyristorPulses)
-    [
+function inports(b::ThyristorPulses)
+    ports = [
         Port("angle"; unit = "rad",
             help = "Angle of the grid: the voltage of phase a is largest at zero. It may jump by whole turns"),
         Port("firing"; unit = "rad", help = "Firing angle, 0 to π")]
+    b.enable_input &&
+        push!(ports, Port("enable"; help = "Without it, below one half, no gate is on"))
+    return ports
 end
 function outports(b::ThyristorPulses)
     [Port("gates"; size = (6bridges(b),),
         help = "Bridge by bridge and phase by phase, the upper valve before the lower one")]
 end
-feedthrough(::ThyristorPulses) = [false, false]
+feedthrough(b::ThyristorPulses) = b.enable_input ? [false, false, true] : [false, false]
 largest_step(b::ThyristorPulses) = b.largest_step
 bridges(b::ThyristorPulses) = b.pulses == "12" ? 2 : 1
 
@@ -120,9 +126,9 @@ function event!(x, b::ThyristorPulses, k, on, z, u, t)
     return nothing
 end
 function outputs!(y, b::ThyristorPulses, x, z, u, t)
+    enabled = !b.enable_input || u[end][] > 0.5
     for g in 1:bridges(b), v in 0:5
-
-        y[1][6(g - 1) + PLACE[v + 1]] = x[gate_at(g, v)] > 0.5
+        y[1][6(g - 1) + PLACE[v + 1]] = enabled && x[gate_at(g, v)] > 0.5
     end
     return nothing
 end
