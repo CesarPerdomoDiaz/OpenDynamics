@@ -36,7 +36,7 @@ The order follows what depends on what. Stages 2 and 6 need nothing from the cir
 
 **4. The balanced three-phase network stays.** It describes a symmetrical grid with values that are constant in steady state, which keeps long studies fast. Stage 4 adds a second kind in which every phase is a wire of its own, and a link between the two.
 
-**5. The library is a package of its own.** `lib/ElectricalBlocks` (a working title) needs nothing else from this repository. Its blocks are plain functions for inputs, outputs, states and events, which every block-diagram simulator has. Where there are no physical wires, a whole circuit is one ordinary block. The [interface](005-library-interface.md) has been tried in another Julia simulator before it was chosen.
+**5. The library is a package of its own.** `lib/ElectricalBlocks` (a working title) needs nothing else from this repository. Its blocks are plain functions for inputs, outputs, states and events, which every block-diagram simulator has. Where there are no physical wires, a whole circuit is one ordinary block. The [interface](005-library-interface.md) is described separately.
 
 ## When a block counts as covered
 
