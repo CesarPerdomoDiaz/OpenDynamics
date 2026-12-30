@@ -88,16 +88,21 @@ struct CurrentLoop
     priority::String
     feedforward::Bool
 end
+"""
+Gain and share of the integral for a coil. A voltage v held for the time T changes its current to
+a i + (1 - a)/R v, with a = exp(-R T/L). The integral cancels a, the gain sets what is left of an
+error.
+"""
+function first_order(T, R, L, bandwidth)
+    left = -expm1(-R * T / L)
+    return -expm1(-bandwidth * T) / (R > 0 ? left / R : T / L), left
+end
 function CurrentLoop(b, L_d, L_q)
     T, R = period(b), b.resistance
-    # A voltage v held for the time T changes the current of a coil to a i + (1 - a)/R v, with
-    # a = exp(-R T/L). The integral cancels a, the gain sets what is left of an error.
-    left(L) = R > 0 ? -expm1(-R * T / L) : 0.0
-    response(L) = R > 0 ? left(L) / R : T / L
-    follow = -expm1(-b.bandwidth * T)
-    return CurrentLoop(
-        T, late(b), L_d, L_q, follow / response(L_d), follow / response(L_q),
-        left(L_d), left(L_q), b.voltage_limit, b.priority, b.feedforward)
+    (gain_d, share_d), (gain_q, share_q) = first_order(T, R, L_d, b.bandwidth),
+    first_order(T, R, L_q, b.bandwidth)
+    return CurrentLoop(T, late(b), L_d, L_q, gain_d, gain_q, share_d, share_q,
+        b.voltage_limit, b.priority, b.feedforward)
 end
 """
 One sample. `integral` are the two integrals in volt, `angle` and `speed` belong to the axes and

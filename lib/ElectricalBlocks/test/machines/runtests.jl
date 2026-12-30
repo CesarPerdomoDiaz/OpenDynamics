@@ -416,6 +416,7 @@ end
 end
 
 include("control.jl")
+include("control2.jl")
 
 # after all others, because it counts the memory that is allocated
 @testset "all settings" begin
@@ -433,7 +434,16 @@ include("control.jl")
         SynchronousControl(calculation_delay = true, feedforward = false, priority = "q"),
         SynchronousControl(magnet_flux = 0.0), CurrentReference(magnet_flux = 0.0),
         InductionControl(calculation_delay = true, flux_choice = "least current"),
-        VoltageLimiter(priority = "d"), SixStepCommutation(chopping = "both", advance = 0.2))
+        VoltageLimiter(priority = "d"), SixStepCommutation(chopping = "both", advance = 0.2),
+        FieldCurrentController(calculation_delay = true, field_bridge = "one direction"),
+        FieldCurrentController(magnet_flux = 0.0, feedforward = false, priority = "d"),
+        FieldCurrentReference(lowest_field_current = -20.0),
+        FieldCurrentReference(magnet_flux = 0.0, lowest_field_current = 1.0),
+        FieldWindingControl(calculation_delay = true, magnet_flux = 0.0),
+        BrushlessCurrentController(calculation_delay = true, chopping = "both"),
+        DCCurrentController(bridge = "one direction", calculation_delay = true),
+        DirectTorqueControl(calculation_delay = true),
+        DirectTorqueVectorControl(calculation_delay = true))
         @test check(b)
     end
     @test check(Shaft(torques = 3, dry_friction = 0.5)) &&

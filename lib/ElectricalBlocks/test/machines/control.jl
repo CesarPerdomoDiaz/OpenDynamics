@@ -111,8 +111,8 @@ end
 # ---------------------------------------------------------------- the best currents
 
 "The largest value of f between a and b, and where. A search that only compares values."
-function highest(f, a, b)
-    n, fine = 20_000, 1e-13 * (b - a)
+function highest(f, a, b; n = 20_000, fine = 1e-13)
+    fine *= b - a
     while true
         x = range(a, b; length = n)
         k = argmax(f.(x))
@@ -367,11 +367,11 @@ function wrong_steps()
     return wrong
 end
 """
-A brushless machine at a bridge of ideal valves and diodes, all as a circuit: each phase is a
-resistor, a coil and the induced voltage. Returns the mean speed.
+The blocks and wires of a brushless machine at a bridge of ideal valves and diodes, all as a
+circuit: each phase is a resistor, a coil and the induced voltage. "s" is the shaft, "c" the
+commutation, "pwm" the modulator, and "i" has the three currents.
 """
-function six_step_drive(duty, V, load)
-    R, L, b = 0.2, 0.1e-3, BrushlessMachine()
+function brushless_circuit(b, shaft, commutation)
     c = Circuit()
     place!(c, "supply", VoltageSource())
     ground!(c, "supply.n")
@@ -380,8 +380,8 @@ function six_step_drive(duty, V, load)
         place!(c, "low$k", IdealSwitch())
         place!(c, "dup$k", IdealDiode())
         place!(c, "dlow$k", IdealDiode())
-        place!(c, "r$k", Resistor(R))
-        place!(c, "l$k", Inductor(L))
+        place!(c, "r$k", Resistor(b.resistance))
+        place!(c, "l$k", Inductor(b.inductance))
         place!(c, "e$k", VoltageSource())
         join!(c, "supply.p", "up$k.a", "dup$k.cathode")
         join!(c, "up$k.b", "low$k.a", "dup$k.anode", "dlow$k.cathode", "r$k.p")
@@ -390,35 +390,35 @@ function six_step_drive(duty, V, load)
         join!(c, "l$k.b", "e$k.p")
     end
     join!(c, "e1.n", "e2.n", "e3.n")
-    p = CircuitBlock(c; outputs = ["l$k.current" for k in 1:3])
-    blocks = ["p" => p,
-        "s" => Shaft(inertia = 2e-4, viscous_friction = 0.0, initial_speed = 5V * duty),
-        "c" => SixStepCommutation(), "pwm" => PulseWidthModulator(frequency = 10e3),
-        "t" => Map(
-            (q, i1, i2, i3) -> sum(collect(unclarke(PHYSICS.voltage_per_speed(b, q)...)) .*
-                                   (i1, i2, i3)),
-            (),
-            (),
-            (),
-            ()),
+    phase(q) = unclarke(PHYSICS.voltage_per_speed(b, q)...)
+    blocks = Pair{String, Any}[
+        "p" => CircuitBlock(c; outputs = ["l$k.current" for k in 1:3]), "s" => shaft,
+        "c" => commutation, "pwm" => PulseWidthModulator(frequency = 10e3),
+        "i" => Map((i1, i2, i3) -> (i1, i2, i3), (), (), (); out = (3,)),
+        "t" => Map((q, i) -> sum(phase(q) .* (i[1], i[2], i[3])), (), (3,)),
         ["g$k" => Map(g -> g[k], (6,)) for k in 1:6]...,
-        ["k$k" =>
-             Map((q, w) -> w * unclarke(PHYSICS.voltage_per_speed(b, q)...)[k], (), ())
-         for k in 1:3]...]
+        ["k$k" => Map((q, w) -> w * phase(q)[k], (), ()) for k in 1:3]...]
     wires = ["s.angle" => "c.angle", "pwm.gate" => "c.pulse", "t.out" => "s.torque",
-        "s.angle" => "t.in1"]
+        "s.angle" => "t.in1", "i.out" => "t.in2"]
     for k in 1:3
         append!(wires,
-            ["p.l$(k)_current" => "t.in$(k + 1)",
+            ["p.l$(k)_current" => "i.in$k",
                 "s.angle" => "k$k.in1", "s.speed" => "k$k.in2",
                 "k$k.out" => "p.e$(k)_voltage", "g$(2k - 1).out" => "p.up$(k)_gate",
                 "g$(2k).out" => "p.low$(k)_gate"])
     end
     append!(wires, ["c.gates" => "g$k.in1" for k in 1:6])
-    r = simulate(
-        blocks, wires, 0.05; edges = true, reltol = 1e-6, abstol = 1e-8, start = 0.0,
-        inputs = ["p.supply_voltage" => t -> V, "s.load" => t -> load,
-            "c.drive" => t -> 1.0, "pwm.duty" => t -> duty])
+    return blocks, wires
+end
+"The mean speed at a constant duty cycle."
+function six_step_drive(duty, V, load)
+    blocks, wires = brushless_circuit(BrushlessMachine(inductance = 0.1e-3),
+        Shaft(inertia = 2e-4, viscous_friction = 0.0, initial_speed = 5V * duty),
+        SixStepCommutation())
+    r = simulate(blocks, wires, 0.05; edges = true, reltol = 1e-6, abstol = 1e-8,
+        inputs = [
+            "p.supply_voltage" => t -> V, "s.load" => t -> load, "c.drive" => t -> 1.0,
+            "pwm.duty" => t -> duty])
     return mean_of(r, "s.speed", 0.01)
 end
 
