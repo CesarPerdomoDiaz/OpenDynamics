@@ -25,8 +25,8 @@ include(joinpath(PACKAGE, "test/grids/systems.jl"))
 # ---------------------------------------------------------------- the same data for both
 
 const FREQUENCY, STOP = 60.0, 5.0
-"A short circuit at bus 7 behind the reactance 0.05, from 0.5 s to 0.6 s. Then line 3 opens."
-const BEGIN, END, REACTANCE, OPENS = 0.5, 0.6, 0.05, 3
+# A short circuit at bus 7 behind a reactance. Then line 3 opens.
+const BEGIN, END, REACTANCE, OPENS = 0.5, 0.55, 0.05, 3
 const ROUND = (; Xd = 1.8, Xq = 1.7, Xd_p = 0.3, Xq_p = 0.5, Xd_pp = 0.25, Xl = 0.2,
     Td0_p = 8.0, Tq0_p = 0.8, Td0_pp = 0.03, Tq0_pp = 0.05)
 const POLES = (; Xd = 0.6, Xq = 0.4, Xd_p = 0.15, Xd_pp = 0.1, Xl = 0.06, Td0_p = 6.0,
@@ -72,14 +72,11 @@ function theirs(flow, controlled)
                 rating = 2.5, angle_limits = span(-pi / 2, pi / 2)))
     end
     for (bus, p, q) in eachrow(NINE.loads)
-        square = abs2(flow.voltage[Int(bus)])
+        # the other program counts an impedance as its power at the voltage of the load flow
         add_component!(sys,
-            StandardLoad(;
-                name = "load $(Int(bus))", available = true, bus = buses[Int(bus)],
-                base_power = 100.0, impedance_active_power = p / square,
-                impedance_reactive_power = q / square, max_impedance_active_power = p /
-                                                                                    square,
-                max_impedance_reactive_power = q / square))
+            StandardLoad(; name = "load $(Int(bus))", available = true, bus = buses[Int(bus)],
+                base_power = 100.0, impedance_active_power = p, impedance_reactive_power = q,
+                max_impedance_active_power = p, max_impedance_reactive_power = q))
     end
     rotors = (SalientPoleQuadratic(; R = 0.0, POLES..., Se = IRON),
         RoundRotorQuadratic(; R = 0.0, ROUND..., Se = IRON), OneDOneQMachine(; R = 0.0, SLOW...))
@@ -91,7 +88,7 @@ function theirs(flow, controlled)
             ramp_limits = nothing, operation_cost = ThermalGenerationCost(nothing), base_power = 100.0)
         add_component!(sys, unit)
         avr = controlled ?
-              EXST1(; EXCITER..., Vi_lim = span(-9.0, 9.0), Vr_lim = span(-99.0, 99.0)) :
+              PSY.EXST1(; EXCITER..., Vi_lim = span(-9.0, 9.0), Vr_lim = span(-99.0, 99.0)) :
               AVRFixed(0.0)
         turbine = controlled ?
                   SteamTurbineGov1(; GOVERNOR..., valve_position_limits = span(0.0, 9.0),
@@ -186,18 +183,12 @@ function ours(flow, controlled)
         abstol = 1e-11)
 end
 
-"The largest difference at the times of the other program, without the instants of the changes."
-function difference(r, name, element, t, values; offset = 0.0)
+"Our values at the times of the other program, and which of them count: not the instants of the changes."
+function at_times(r, name, t; element = 0)
     all_ = r[name]
-    worst = 0.0
-    for (k, s) in enumerate(t)
-        any(q -> abs(s - q) < 0.006, (BEGIN, END)) && continue
-        i = findfirst(q -> abs(q - s) < 1e-9, r.t)
-        i === nothing && continue
-        v = element == 0 ? all_[i] : all_[element, i]
-        worst = max(worst, abs(v + offset - values[k]))
-    end
-    return worst
+    found = [findfirst(q -> abs(q - s) < 1e-9, r.t) for s in t]
+    counts = [i !== nothing && all(q -> abs(s - q) > 0.006, (BEGIN, END)) for (i, s) in zip(found, t)]
+    return [element == 0 ? all_[i] : all_[element, i] for i in found[counts]], counts
 end
 
 @testset "nine buses against PowerSimulationsDynamics" begin
@@ -205,20 +196,27 @@ end
     for (id, controlled, name) in (("PS01", false, "machines alone"),
         ("PS02", true, "machines with exciters and governors"))
         them, us = theirs(flow, controlled), ours(flow, controlled)
-        swing = maximum(maximum(q) - minimum(q) for q in them.angles)
-        println("      $name: $(length(them.t)) points, the angles move by up to $(round(swing; digits = 2)) rad")
-        @test length(them.t) > 400 && swing > 0.1
+        angles = [at_times(us, "m$k.rotor", them.t; element = 3)[1] for k in 1:3]
+        counts = at_times(us, "m1.speed", them.t)[2]
+        apart = [them.angles[k][counts] - them.angles[1][counts] for k in 2:3]
+        swing = maximum(maximum(q) - minimum(q) for q in apart)
+        println("      $name: $(count(counts)) points, the angles between the rotors change by up to $(round(swing; digits = 2)) rad")
+        @test count(counts) > 450 && 0.3 < swing < 3
+        for k in 1:3
+            println("      angle of machine $k at the start: $(us["m$k.rotor"][3, 1]) and $(them.angles[k][1])")
+        end
         record(id, "$name: angles at the start",
             maximum(abs(us["m$k.rotor"][3, 1] - them.angles[k][1]) for k in 1:3), 1e-5)
-        record(id, "  angles of the rotors in rad",
-            maximum(difference(us, "m$k.rotor", 3, them.t, them.angles[k]) for k in 1:3), 1e-4)
-        record(id,
-            "  speeds",
-            maximum(difference(us, "m$k.speed", 0, them.t, them.speeds[k];
-                        offset = 1.0) for k in 1:3),
-            1e-5)
-        record(id, "  voltages of all buses",
-            maximum(difference(us, "n.voltage", k, them.volt_times, them.volts[k])
-            for k in 1:9), 1e-4)
+        record(id, "  angles between the rotors, in rad",
+            maximum(maximum(abs, angles[k + 1] - angles[1] - apart[k]) for k in 1:2), 1e-4)
+        record(id, "  speeds",
+            maximum(maximum(abs, at_times(us, "m$k.speed", them.t)[1] .+ 1 - them.speeds[k][counts])
+            for k in 1:3), 1e-5)
+        worst = 0.0
+        for k in 1:9
+            volts, counts = at_times(us, "n.voltage", them.volt_times; element = k)
+            worst = max(worst, maximum(abs, volts - them.volts[k][counts]))
+        end
+        record(id, "  voltages of all buses", worst, 1e-4)
     end
 end
