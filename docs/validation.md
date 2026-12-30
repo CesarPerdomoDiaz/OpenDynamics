@@ -1,6 +1,6 @@
-# Acceptance matrix
+# Test results
 
-Written by `packaging/acceptance.py` from the last test runs. The report was written at revision 182dbf0; [STATUS.md](../STATUS.md) says at which revision each suite ran. Requirements are those of section 8 of the [development plan](DEVELOPMENT_PLAN.md). Raw values are in [validation/evidence.json](validation/evidence.json).
+Written by `docs/make_validation.py` from the last test runs on one computer, at revision df174cf. GitHub repeats the tests [after every change](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml). The requirements began as section 8 of the [first plan](design/004-first-plan.md). Raw values are in [validation/evidence.json](validation/evidence.json).
 
 Except for the PV module (B06), all cases are synthetic. They show that the software solves the stated equations, not that a model matches a real machine.
 
@@ -8,11 +8,11 @@ Except for the PV module (B06), all cases are synthetic. They show that the soft
 
 | Suite | Command | Result |
 |---|---|---|
-| engine | `julia --project=. test/runtests.jl` | pass, 1080 of 1080 checks |
-| predictive | `julia --project=bridge test/runtests.jl predictive stiff` | pass, 32 of 32 checks |
+| engine | `julia --project=. test/runtests.jl` | pass, 1081 of 1081 checks |
+| predictive | `julia --project=editor/server test/runtests.jl predictive stiff` | pass, 32 of 32 checks |
 | extended | `julia --project=. test/runtests.jl extended` | pass, 11 of 11 checks |
-| browser | `node e2e/all.mjs` in `studio` | pass, 22 of 22 tests |
-| clean install, Windows | `node e2e/package.mjs <folder>` in `studio` | pass, 20 of 20 checks |
+| browser | `node test/all.mjs` in `editor` | pass, 22 of 22 tests |
+| clean install, Windows | `node test/package.mjs <folder>` in `editor` | not run |
 
 ## Required cases
 
@@ -223,13 +223,13 @@ The official Model Context Protocol client for JavaScript, connected to a real s
 
 | Check | Detail | |
 |---|---|---|
-| the official client connects | 3.7 s | pass |
+| the official client connects | 10.3 s | pass |
 | it accepts the tool list | 17 tools | pass |
-| it reads the guide | 3.7 s | pass |
-| the example of the guide builds | 3.9 s | pass |
-| and passes its checks | 4.1 s | pass |
+| it reads the guide | 10.3 s | pass |
+| the example of the guide builds | 10.6 s | pass |
+| and passes its checks | 11.0 s | pass |
 | a mistake comes back as advice | Did you mean K? Parameters: K, unit. | pass |
-| verifications follow each other quickly | 3.0 ms each | pass |
+| verifications follow each other quickly | 6.8 ms each | pass |
 | twenty requests at once get their own answers |  | pass |
 | the guide is also a resource | 10 topics | pass |
 
@@ -241,31 +241,11 @@ An empty user profile, a folder name with spaces and accents, no Julia, Node or 
 
 | Check | Detail | |
 |---|---|---|
-| command line starts | 3.6 s  | pass |
-| lab 1 runs headlessly | 3.7 s  | pass |
-| an example passes its own checks | 4.5 s  | pass |
-| the largest load of an example is found | 0.084272 N m, 4.9 s  | pass |
-| a model is fitted to a recorded file | τ = 1 s, 5.8 s  | pass |
-| the agent server answers with nothing else on its output | 4.4 s | pass |
-| nothing was compiled again |  | pass |
-| editor opens | 2.0 s | pass |
-| first result on screen | 4.5 s | pass |
-| lab 1 final value 2/3 | 0.6666664627312215 | pass |
-| headless result equals the editor | 0.6666664627312215 | pass |
-| gain 4 without a rebuild | 0.7999999999888884 | pass |
-| saved in the user folder | …\build\clean install é/user/OpenDynamics/mi práctica 1.od.json | pass |
-| saved model runs headlessly | 4.6 s | pass |
-| lab 2 battery peak 20.12 A | 20.116880635967807 | pass |
-| lab 2 energy balance | 1.0682101193541852e-13 | pass |
-| bundle exports and unpacks | lab2-solution.od-bundle  | pass |
-| unpacked model is ready to run | ready to run | pass |
-| optimiser works offline | {"count":96,"failed":0,"first":[{"exclusive":true,"objective":1.5504478947368423 | pass |
-| no request left the computer |  | pass |
+| | | not run |
 
 ## Platforms
 
 | Platform | Status |
 |---|---|
 | Windows 11, x86-64 | Tested as listed above |
-| Linux | **Not tested.** Launcher and packaging script are written. The one Linux environment on the test computer belongs to other work and was left alone |
-| macOS | **Not tested.** |
+| Windows, Linux and macOS | The engine suites run on all three on GitHub, the editor on Linux, the download on Windows and Linux. Nobody has used the program by hand on Linux or macOS yet |
