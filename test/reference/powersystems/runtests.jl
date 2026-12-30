@@ -6,7 +6,9 @@
 # The other program keeps the admittances of the network in single precision, so both cannot agree
 # better than to about 1e-6.
 using Test, LinearAlgebra, SparseArrays, Logging
-using PowerSystems, PowerSimulationsDynamics, Sundials
+using PowerSystems, PowerSimulationsDynamics
+using OrdinaryDiffEqRosenbrock, OrdinaryDiffEqNonlinearSolve
+using DiffEqBase: BrownFullBasicInit
 const PSY, PSID = PowerSystems, PowerSimulationsDynamics
 
 const PACKAGE = joinpath(@__DIR__, "../../../lib/ElectricalBlocks")
@@ -67,7 +69,7 @@ function theirs(flow, controlled)
         add_component!(sys,
             Line(; name = "line $k", available = true, active_power_flow = 0.0,
                 reactive_power_flow = 0.0, arc, r, x, b = (from = b / 2, to = b / 2),
-                rating = 10.0, angle_limits = span(-pi / 2, pi / 2)))
+                rating = 2.5, angle_limits = span(-pi / 2, pi / 2)))
     end
     for (bus, p, q) in eachrow(NINE.loads)
         square = abs2(flow.voltage[Int(bus)])
@@ -99,15 +101,20 @@ function theirs(flow, controlled)
                 shaft = SingleMass(INERTIA[k], 0.0), avr, prime_mover = turbine, pss = PSSFixed(0.0)),
             unit)
     end
-    sim = Simulation(ResidualModel, sys, mktempdir(), (0.0, STOP),
+    folder = mktempdir()
+    sim = Simulation(MassMatrixModel, sys, folder, (0.0, STOP),
         [NetworkSwitch(BEGIN, admittances(; shorted = 7)),
             NetworkSwitch(END, admittances(; without = OPENS))];
         frequency_reference = PSID.ConstantFrequency(), console_level = Logging.Error)
-    status = execute!(
-        sim, IDA(; max_convergence_failures = 100); abstol = 1e-10, reltol = 1e-10,
-        dtmax = 0.005, saveat = 0.01)
-    status == PSID.SIMULATION_FINALIZED ||
+    # The voltages of the buses jump when the network changes, so they are solved again there.
+    status = execute!(sim, Rodas5P(); abstol = 1e-10, reltol = 1e-9, dtmax = 0.005, saveat = 0.01,
+        initializealg = BrownFullBasicInit(abstol = 1e-10))
+    if status != PSID.SIMULATION_FINALIZED
+        for file in filter(endswith(".log"), readdir(folder; join = true))
+            println(last(read(file, String), 6000))
+        end
         error("the other program has not finished: $status")
+    end
     results = read_results(sim)
     angles = [get_state_series(results, ("unit $k", :δ)) for k in 1:3]
     speeds = [get_state_series(results, ("unit $k", :ω)) for k in 1:3]
