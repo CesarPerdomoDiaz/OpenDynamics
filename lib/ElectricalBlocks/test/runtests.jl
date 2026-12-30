@@ -16,16 +16,27 @@ const FOLDERS = [
 const CHOSEN = isempty(ARGS) ? FOLDERS : ARGS
 @assert issubset(CHOSEN, FOLDERS) "libraries: $(join(FOLDERS, ", "))"
 
+"The folder with the tests of a block."
+function folder(T)
+    name = lowercase(String(ElectricalBlocks.library(T)))
+    return name == "electricalblocks" ? "circuits" : name
+end
+
 @testset "ElectricalBlocks" verbose = true begin
-    for name in filter(q -> isfile(joinpath(@__DIR__, q, "runtests.jl")), CHOSEN)
+    chosen = filter(q -> isfile(joinpath(@__DIR__, q, "runtests.jl")), CHOSEN)
+    # The check comes first, while only one thread compiles. If one thread compiles a function while
+    # another is still busy with the one that it calls, Julia 1.13 may join them by a slower call,
+    # which takes a little memory each time, and the check would complain about it.
+    @testset "every block" begin
+        for T in filter(T -> folder(T) in chosen, blocks())
+            @test check(T())
+            @test !isdefined(Base, nameof(T))
+        end
+        @test allunique(nameof.(blocks()))
+    end
+    for name in chosen
         @testset "$name" begin
             run_tests(name)
-            for T in filter(T -> lowercase(String(ElectricalBlocks.library(T))) == name, blocks())
-                @test check(T())
-                @test !isdefined(Base, nameof(T))
-            end
         end
     end
-    names_ = nameof.(blocks())
-    @test allunique(names_)
 end
