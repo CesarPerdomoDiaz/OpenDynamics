@@ -317,7 +317,7 @@ Control,General Control,RST Controller,buildable,control.transfer_function contr
 Control,General Control,Smith Predictor Controller,buildable,control.pid control.delay control.transfer_function,,2,
 Control,General Control,"Low-Pass Filter (Variable Time Constant, Discrete or Continuous)",buildable,control.expression control.integrator,,2,
 Control,General Control,Variable-Frequency Second-Order Filter,buildable,control.expression control.integrator,,2,
-Control,General Control,Moving Average,buildable,control.discrete_tf,,2,
+Control,General Control,Moving Average,buildable,control.discrete_tf,,2,MovingAverage
 Control,General Control,Change Detector,buildable,control.logic control.compare control.unit_delay control.sum,,2,
 Control,General Control,Counter,buildable,control.logic control.compare control.unit_delay control.sum,,2,
 Control,General Control,Set-Reset Flip-Flop,buildable,control.logic control.compare control.unit_delay control.sum,,2,
@@ -326,10 +326,10 @@ Control,General Control,Sine Wave Generator (Three-Phase),buildable,control.sine
 Control,General Control,Stair Generator,buildable,control.profile,,2,
 Control,General Control,Model Reference Adaptive Controller,missing,,,2,
 Control,General Control,Sliding Mode Controller,missing,,,2,
-Control,General Control,Fourier Analysis,missing,,,2,
+Control,General Control,Fourier Analysis,missing,,,2,HarmonicMeasurement
 Control,General Control,Integrator with Wrapped State (Discrete or Continuous),missing,,,2,
 Control,General Control,Monostable Flip-Flop,missing,,,2,
-Control,General Control,Moving Average (Variable Frequency),missing,,,2,
+Control,General Control,Moving Average (Variable Frequency),missing,,,2,MovingAverage
 Control,General Control,On-Off Delay,missing,,,2,
 Control,General Control,Serial-In Parallel-Out Shift Register,missing,,,2,
 Control,General Machine Control,Velocity Controller,buildable,control.pid control.discrete_pid,,5,
@@ -357,15 +357,15 @@ Control,Mathematical Transforms,"Inverse Decoupled Transform (Six-Phase, Dual-St
 Control,Mathematical Transforms,"Inverse Decoupled Transform (Six-Phase, Symmetrical)",missing,,,2,MultiphaseTransform
 Control,Mathematical Transforms,Inverse Symmetrical-Components Transform,missing,,,2,SymmetricalComponents
 Control,Mathematical Transforms,Symmetrical-Components Transform,missing,,,2,SymmetricalComponents
-Control,Measurements,Power Measurement (Three-Phase),partly,ac.grid ac.load,"values shown by sources, loads and machines",2,
-Control,Measurements,"Power Measurement (Three-Phase, Instantaneous)",buildable,control.expression,,2,
+Control,Measurements,Power Measurement (Three-Phase),partly,ac.grid ac.load,"values shown by sources, loads and machines",2,PowerMeasurement
+Control,Measurements,"Power Measurement (Three-Phase, Instantaneous)",buildable,control.expression,,2,InstantaneousPower
 Control,Measurements,"Phasor Measurement Unit (PMU, Three-Phase)",missing,,,6,
-Control,Measurements,Power Measurement,missing,,,2,
-Control,Measurements,RMS Measurement,missing,,,2,
-Control,Measurements,Sequence Analyzer,missing,,,2,
-Control,Measurements,Sinusoidal Measurement (PLL),missing,,,2,
-Control,Measurements,"Sinusoidal Measurement (PLL, Three-Phase)",missing,,,2,
-Control,Measurements,Total Harmonic Distortion,missing,,,2,
+Control,Measurements,Power Measurement,missing,,,2,PowerMeasurement
+Control,Measurements,RMS Measurement,missing,,,2,RmsMeasurement
+Control,Measurements,Sequence Analyzer,missing,,,2,SequenceMeasurement
+Control,Measurements,Sinusoidal Measurement (PLL),missing,,,2,PhaseLockedLoop
+Control,Measurements,"Sinusoidal Measurement (PLL, Three-Phase)",missing,,,2,PhaseLockedLoop
+Control,Measurements,Total Harmonic Distortion,missing,,,2,DistortionMeasurement
 Control,Observers,Luenberger Observer,covered,control.observer,,0,
 Control,Observers,Induction Machine Flux Observer,partly,drive.induction_foc,"inside it, not a block of its own",5,
 Control,Observers,Resolver-to-Digital Converter,missing,,,5,

@@ -76,8 +76,8 @@ end
     regulator = Regulator(1 // f, (-3.0, 12.0), 0.1, 0.01)
     i = drive_by_hand(star, regulator, w, N)
     exact = [real(i), real(i * cispi(-2 / 3)), real(i * cispi(2 / 3))]
-    worst = energy = 0.0
-    for edges in (false, true), split in (false, true)
+    cases = [(edges, split) for edges in (false, true), split in (false, true)]
+    worst, energy = worst_of(cases) do edges, split
         # the way into turning axes in one step or in two
         blocks = Any["star" => star, "regulator" => regulator,
             "back" => ParkTransform(inverse = true),
@@ -98,10 +98,9 @@ end
                 "star.current" => "park.phases", "park.vector" => "regulator.current"])
             push!(angles, "park.angle")
         end
-        r = simulate(
+        r = run_model(
             blocks, wires, N / f; edges, inputs = [a => t -> w * t for a in angles])
-        worst = max(worst, maximum(abs, last(r, "star.current") - exact) / abs(i))
-        energy = max(energy, r.energy["star"])
+        return maximum(abs, last(r, "star.current") - exact) / abs(i), r.energy["star"]
     end
     record("SC10", "currents after 200 periods against the recursion by hand", worst, 1e-9)
     record("SC10", "  energy balance of the coils", energy, 1e-9)

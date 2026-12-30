@@ -60,10 +60,11 @@ end
     f, N = 8e3, 7
     T = 1 / f
     for bridge in ("two levels", "three levels", "Vienna rectifier")
-        worst = 0.0
-        for phases in 1:6, sampling in ("once", "twice"), dead in (0.0, 0.01T),
-            edges in (false, true)
-            bridge == "Vienna rectifier" && dead > 0 && continue
+        cases = [(phases, sampling, dead, edges)
+                 for phases in 1:6, sampling in ("once", "twice"),
+                     dead in (0.0, 0.01T),
+                     edges in (false, true) if bridge != "Vienna rectifier" || dead == 0]
+        worst = worst_of(cases) do phases, sampling, dead, edges
             phase = 0.15(phases - 1)
             b = BridgeModulator(;
                 phases, bridge, sampling, phase, frequency = f, dead_time = dead)
@@ -71,30 +72,31 @@ end
             # the references change in the middle of each half period, where it must not matter
             given(t) = (
                 h = floor(Int, 2(t * f - phase) + 0.5); [reference(h, i) for i in 1:phases])
-            r = simulate(
+            r = run_model(
                 ["m" => b], [], (N + phase)T; inputs = ["m.reference" => given], edges,
                 stops = [(h / 2 + 0.25 + phase)T for h in -2:2N], start = phase * T)
             wanted = reduce(vcat,
                 leg(bridge, h -> reference(step(h), i), -1:(N + 1), T,
                     k -> (k + phase)T, dead) for i in 1:phases)
             t0 = (1 + phase)T
-            worst = max(worst, worst_edge(
-                r, "m.gates", wanted, t0 - 1e-12, (N + phase)T - 1e-12))
+            return worst_edge(r, "m.gates", wanted, t0 - 1e-12, (N + phase)T - 1e-12)
         end
         record("SC01", "$bridge, 1 to 6 phases: largest error of an edge in s", worst, 1e-12)
     end
 end
 
 @testset "edges of modules in series" begin
-    f, N, worst = 1e3, 6, 0.0
+    f, N = 1e3, 6
     T = 1 / f
-    for type in ("full bridge", "half bridge"), modules in (1, 3, 5),
-        sampling in ("once", "twice"), edges in (false, true)
+    cases = [(type, modules, sampling, edges)
+             for type in ("full bridge", "half bridge"), modules in (1, 3, 5),
+    sampling in ("once", "twice"), edges in (false, true)]
+    worst = worst_of(cases) do type, modules, sampling, edges
         b = ModuleModulator(;
             phases = 2, modules, module_type = type, frequency = f, sampling,
             dead_time = 0.02T)
         m(t) = [0.9sin(700t), -0.7cos(500t)]
-        r = simulate(["m" => b], [], N * T; inputs = ["m.reference" => m], edges)
+        r = run_model(["m" => b], [], N * T; inputs = ["m.reference" => m], edges)
         wanted = Any[]
         for i in 1:2, k in 1:modules, sign in (type == "full bridge" ? (1, -1) : (1,))
             shift = (k - 1) / modules / (type == "full bridge" ? 2 : 1)
@@ -102,7 +104,7 @@ end
             append!(wanted, leg("two levels", h -> sign * m(at(h))[i], -1:N, T,
                 q -> (q + shift)T, 0.02T))
         end
-        worst = max(worst, worst_edge(r, "m.gates", wanted, 2T, N * T - 1e-12))
+        return worst_edge(r, "m.gates", wanted, 2T, N * T - 1e-12)
     end
     record("SC02", "modules in series: largest error of an edge in s", worst, 1e-12)
 end
@@ -129,7 +131,7 @@ triangle(p) = 4abs(p - floor(p) - 0.5) - 1       # 1 where a period begins, -1 i
     for (m, limit) in ((slow, 0.0), (fast, 2e-6)), edges in (false, true)
 
         b = BridgeModulator(; frequency = f, sampling = "natural", largest_step = limit)
-        r = simulate(["m" => b], [], 20 / f; edges,
+        r = run_model(["m" => b], [], 20 / f; edges,
             inputs = ["m.reference" => t -> [m(t, i) for i in 1:3]])
         for i in 1:3
             wanted = crossings(t -> m(t, i) - triangle(t * f), 1e-9, 20 / f - 1e-9, 200_000)
