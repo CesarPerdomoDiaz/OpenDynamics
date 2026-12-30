@@ -123,7 +123,7 @@ function settings(::Type{<:HybridExcitationMachine})
             help = "Flux linkage of one phase with the magnets, largest value"),
         Setting("mutual_inductance", :number, 5e-3; unit = "H", NONNEGATIVE...,
             help = "Flux linkage of one phase per ampere in the field winding, largest value"),
-        Setting("field_resistance", :number, 5.0; unit = "Ohm", NONNEGATIVE...,
+        Setting("field_resistance", :number, 5.0; unit = "Ω", NONNEGATIVE...,
             help = "Resistance of the field winding"),
         Setting("field_inductance", :number, 0.2; unit = "H", POSITIVE...,
             help = "Inductance of the field winding"),

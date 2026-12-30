@@ -29,7 +29,7 @@ function settings(::Type{<:InductionMachine})
         Setting("rotor", :choice, "cage"; options = ["cage", "wound"],
             help = "A cage, or a winding with slip rings and ports of its own"),
         resistance(1.0),
-        Setting("rotor_resistance", :number, 0.8; unit = "Ohm", NONNEGATIVE...,
+        Setting("rotor_resistance", :number, 0.8; unit = "Ω", NONNEGATIVE...,
             help = "Resistance of one phase of the rotor, referred to the stator"),
         Setting("leakage_inductance", :number, 5e-3; unit = "H", POSITIVE...,
             help = "Leakage inductance of one phase of the stator"),
