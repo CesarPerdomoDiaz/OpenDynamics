@@ -1,7 +1,4 @@
 # Converters without pulses: what their voltages and currents are on average over a pulse.
-#
-# Their behaviours have no states. They still say so in `derivatives!` and are written into the
-# circuit that calls them (`@inline`), because Julia 1.10 needs memory for such a call otherwise.
 
 """
 What a bridge does on average: voltages of its legs from the references, and the current that it
@@ -18,7 +15,7 @@ function inports(::AveragedLegs)
         Port("reference"; size = (3,),
             help = "Voltage of each phase to the middle of the supply, 1 for half the supply. Beyond -1 and 1 a leg stays at its rail"),
         Port("supply_voltage"; unit = "V", help = "Voltage from p to n"),
-        Port("inner_current"; size = (3,), unit = "A", help = "Currents into the legs")]
+        Port("current"; size = (3,), unit = "A", help = "Currents into the legs")]
 end
 function outports(::AveragedLegs)
     [
@@ -29,8 +26,7 @@ function outports(::AveragedLegs)
 end
 "The part of a period in which a leg is at the upper rail."
 share(r) = (1 + clamp(r, -one(r), one(r))) / 2
-derivatives!(dx, ::AveragedLegs, x, z, u, t) = nothing
-@inline function outputs!(y, ::AveragedLegs, x, z, u, t)
+function outputs!(y, ::AveragedLegs, x, z, u, t)
     total = zero(eltype(u[3]))
     for k in 1:3
         y[1][k] = share(u[1][k]) * u[2][]
@@ -41,10 +37,8 @@ derivatives!(dx, ::AveragedLegs, x, z, u, t) = nothing
 end
 # The solver stops where a leg reaches its rail, because there the curve has a corner.
 condition_count(::AveragedLegs) = 3
-@inline function conditions!(on, ::AveragedLegs, x, z, u, t)
-    for k in 1:3
-        on[k] = abs(u[1][k]) > 1
-    end
+function conditions!(on, ::AveragedLegs, x, z, u, t)
+    foreach(k -> on[k] = abs(u[1][k]) > 1, 1:3)
     return nothing
 end
 
@@ -94,10 +88,8 @@ function parts(b::AveragedConverter)
     return q.list
 end
 function measures(::AveragedConverter)
-    list = bridge_measures("n")
-    # what the legs see: the same currents, and the voltage behind the meter at p
-    return [list; "inner_current" => ([4, 5, 6], :i, INTO);
-            "supply_voltage" => (8, :v, "Voltage from p to n")]
+    # the voltage behind the meter at p is what the legs see
+    return [bridge_measures("n"); "supply_voltage" => (8, :v, "Voltage from p to n")]
 end
 
 """
@@ -142,7 +134,7 @@ function outports(::RectifierAverages)
         Port("power_factor"; help = "Cosine of the angle by which the current lags the voltage")]
 end
 "Largest direct voltage, cosine of the lag, and the vector of the voltage."
-@inline function rectified(b::RectifierAverages, u)
+function rectified(b::RectifierAverages, u)
     thyristors = b.valves == "thyristors"
     v, i = u[1 + thyristors], u[2 + thyristors][]
     # phases against their mean value, from the voltages between them
@@ -155,8 +147,7 @@ end
     lag = top > 0 ? max(limit - overlap / top, -one(size_)) : zero(size_)
     return top, lag, alpha, beta, size_, i
 end
-derivatives!(dx, ::RectifierAverages, x, z, u, t) = nothing
-@inline function outputs!(y, b::RectifierAverages, x, z, u, t)
+function outputs!(y, b::RectifierAverages, x, z, u, t)
     top, c, alpha, beta, size_, i = rectified(b, u)
     y[1][] = top * c
     y[3][] = c
