@@ -9,6 +9,11 @@
 #   current from p to n:  the capacitors that it passes, those of legs without a gate included
 #   current from n to p:  the capacitors that it passes, without those of legs without a gate
 #
+# While every leg has a gate on, both voltages are the same, and the direction does not matter. Then a
+# contact beside the first diode is closed and one behind the second is open, so the arm is a plain
+# source. Otherwise the circuit would look for a new position of the diodes at every zero of a current:
+# with twelve arms that are thousands of combinations of signs, each with matrices of its own.
+#
 # With ideal valves this is no approximation. If all gates are off, the arm blocks between the
 # two voltages, as the diodes of the modules do. With resistances one detail is left out: near an
 # empty capacitor two diodes of a leg share the current, and here one takes all of it at zero volts.
@@ -80,6 +85,9 @@ function outports(b::ModuleStates)
             help = "Voltage of each arm for a current downwards, without coil and resistance"),
         Port("voltage_up"; size = (b.arms,), unit = "V",
             help = "Voltage of each arm for a current upwards, without coil and resistance"),
+        Port("driven"; size = (b.arms,),
+            help = "1 for an arm whose voltage does not depend on the direction of its current, because all its legs have a gate on"),
+        Port("left_to_diodes"; size = (b.arms,), help = "1 for the other arms"),
         Port("capacitor_voltage"; size = (capacitors(b),), unit = "V",
             help = "Voltages of all capacitors, arm by arm")]
 end
@@ -135,6 +143,15 @@ function charging(b, x, m, i)
 end
 modules_of(b, k) = ((k - 1) * b.modules + 1):(k * b.modules)
 drops(b) = b.modules * legs_of(b) * b.forward_voltage
+"Is the voltage of arm k the same for both directions of its current?"
+function driven(b, x, k)
+    b.forward_voltage == 0 || return false
+    for m in modules_of(b, k), l in 1:legs_of(b)
+
+        leg_state(b, x, m, l) == 0 && return false
+    end
+    return true
+end
 
 function outputs!(y, b::ModuleStates, x, z, u, t)
     for k in 1:(b.arms)
@@ -145,9 +162,11 @@ function outputs!(y, b::ModuleStates, x, z, u, t)
             up += module_voltage(b, x, m, i, false)
         end
         y[1][k], y[2][k] = down + drops(b), up - drops(b)
+        y[3][k] = driven(b, x, k)
+        y[4][k] = 1 - y[3][k]
     end
     for m in 1:capacitors(b)
-        y[3][m] = x[m]
+        y[5][m] = x[m]
     end
     return nothing
 end
@@ -226,10 +245,12 @@ function parts(b::Modular)
     R = b.arm_resistance + b.modules * legs_of(w) * b.resistance
     for (k, (from, to)) in enumerate(arms_of(b))
         name = names[k]
-        x, down, up = node!(q), node!(q), node!(q)
+        x, down, up, behind = node!(q), node!(q), node!(q), node!(q)
+        add!(q, Circuits.switch("$(name)_driven", from, down; gate = given + 2A + k))
         add!(q, Circuits.diode("$(name)_down", from, down))
         add!(q, Circuits.source("$(name)_voltage_down", down, x; input = given + k))
-        add!(q, Circuits.diode("$(name)_up", up, from))
+        add!(q, Circuits.diode("$(name)_up", behind, from))
+        add!(q, Circuits.switch("$(name)_left", up, behind; gate = given + 3A + k))
         add!(q, Circuits.source("$(name)_voltage_up", up, x; input = given + A + k))
         voltmeter!(q, "$(name)_modules", from, x)
         impedance!(q, "$(name)_coil", x, R, b.arm_inductance; to)

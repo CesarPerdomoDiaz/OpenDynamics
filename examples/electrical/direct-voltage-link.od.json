@@ -1,0 +1,666 @@
+{
+  "blocks": {
+    "amps": {
+      "name": "Current d and q for this power",
+      "params": {
+        "K": [
+          [0],
+          [0.000196078431372549]
+        ]
+      },
+      "type": "control.matrix_gain",
+      "version": 1
+    },
+    "arms1": {
+      "name": "Upper and lower arms",
+      "params": {
+        "K": [
+          [-1, 0, 0],
+          [1, 0, 0],
+          [0, -1, 0],
+          [0, 1, 0],
+          [0, 0, -1],
+          [0, 0, 1]
+        ]
+      },
+      "type": "control.matrix_gain",
+      "version": 1
+    },
+    "arms2": {
+      "name": "Upper and lower arms",
+      "params": {
+        "K": [
+          [-1, 0, 0],
+          [1, 0, 0],
+          [0, -1, 0],
+          [0, 1, 0],
+          [0, 0, -1],
+          [0, 0, 1]
+        ]
+      },
+      "type": "control.matrix_gain",
+      "version": 1
+    },
+    "axes": {
+      "name": "Axis q on the voltage",
+      "params": { "expr": "u1 - pi/2", "n": 1 },
+      "type": "control.expression",
+      "version": 1
+    },
+    "both1": {
+      "name": "Sum",
+      "params": { "signs": "++" },
+      "type": "control.sum",
+      "version": 1
+    },
+    "both2": {
+      "name": "Sum",
+      "params": { "signs": "++" },
+      "type": "control.sum",
+      "version": 1
+    },
+    "cable": {
+      "name": "Cable, coil",
+      "params": { "inductance": 0.002 },
+      "type": "library.inductor",
+      "version": 1
+    },
+    "control1": {
+      "name": "Current control",
+      "params": {
+        "bandwidth": 500,
+        "inductance_d": 0.002,
+        "inductance_q": 0.002,
+        "magnet_flux": 10.822536130248883,
+        "pole_pairs": 1,
+        "resistance": 0.4,
+        "sampling_frequency": 4000,
+        "voltage_limit": 1
+      },
+      "type": "library.current_controller",
+      "version": 1
+    },
+    "control2": {
+      "name": "Voltage control",
+      "params": {
+        "capacitance": 0.024,
+        "current_bandwidth": 500,
+        "current_limit": 1500,
+        "inductance": 0.002,
+        "resistance": 0.4,
+        "sampling_frequency": 4000,
+        "voltage_bandwidth": 150,
+        "voltage_limit": 1
+      },
+      "type": "library.rectifier_controller",
+      "version": 1
+    },
+    "currents": {
+      "name": "Currents of grid 1",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "direct": {
+      "name": "Direct voltage",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "earth": {
+      "name": "Ground",
+      "type": "electrical.ground",
+      "version": 1
+    },
+    "even1": {
+      "name": "Same current in all legs",
+      "params": {
+        "K": [
+          [8.333333333333334e-5, 8.333333333333334e-5, -4.1666666666666665e-5, -4.1666666666666665e-5, -4.1666666666666665e-5, -4.1666666666666665e-5],
+          [8.333333333333334e-5, 8.333333333333334e-5, -4.1666666666666665e-5, -4.1666666666666665e-5, -4.1666666666666665e-5, -4.1666666666666665e-5],
+          [-4.1666666666666665e-5, -4.1666666666666665e-5, 8.333333333333334e-5, 8.333333333333334e-5, -4.1666666666666665e-5, -4.1666666666666665e-5],
+          [-4.1666666666666665e-5, -4.1666666666666665e-5, 8.333333333333334e-5, 8.333333333333334e-5, -4.1666666666666665e-5, -4.1666666666666665e-5],
+          [-4.1666666666666665e-5, -4.1666666666666665e-5, -4.1666666666666665e-5, -4.1666666666666665e-5, 8.333333333333334e-5, 8.333333333333334e-5],
+          [-4.1666666666666665e-5, -4.1666666666666665e-5, -4.1666666666666665e-5, -4.1666666666666665e-5, 8.333333333333334e-5, 8.333333333333334e-5]
+        ]
+      },
+      "type": "control.matrix_gain",
+      "version": 1
+    },
+    "even2": {
+      "name": "Same current in all legs",
+      "params": {
+        "K": [
+          [8.333333333333334e-5, 8.333333333333334e-5, -4.1666666666666665e-5, -4.1666666666666665e-5, -4.1666666666666665e-5, -4.1666666666666665e-5],
+          [8.333333333333334e-5, 8.333333333333334e-5, -4.1666666666666665e-5, -4.1666666666666665e-5, -4.1666666666666665e-5, -4.1666666666666665e-5],
+          [-4.1666666666666665e-5, -4.1666666666666665e-5, 8.333333333333334e-5, 8.333333333333334e-5, -4.1666666666666665e-5, -4.1666666666666665e-5],
+          [-4.1666666666666665e-5, -4.1666666666666665e-5, 8.333333333333334e-5, 8.333333333333334e-5, -4.1666666666666665e-5, -4.1666666666666665e-5],
+          [-4.1666666666666665e-5, -4.1666666666666665e-5, -4.1666666666666665e-5, -4.1666666666666665e-5, 8.333333333333334e-5, 8.333333333333334e-5],
+          [-4.1666666666666665e-5, -4.1666666666666665e-5, -4.1666666666666665e-5, -4.1666666666666665e-5, 8.333333333333334e-5, 8.333333333333334e-5]
+        ]
+      },
+      "type": "control.matrix_gain",
+      "version": 1
+    },
+    "fifty": {
+      "name": "50 Hz",
+      "params": { "unit": "Hz", "value": 50 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "four": {
+      "name": "Upper arm of phase a",
+      "params": {
+        "index": [1, 2, 3, 4],
+        "width": 24
+      },
+      "type": "control.selector",
+      "version": 1
+    },
+    "grid1": {
+      "name": "Grid 1",
+      "params": { "inductance": 0.001, "resistance": 0.01 },
+      "type": "library.three_phase_voltage_source",
+      "version": 1
+    },
+    "grid2": {
+      "name": "Grid 2",
+      "params": { "inductance": 0.001, "resistance": 0.01 },
+      "type": "library.three_phase_voltage_source",
+      "version": 1
+    },
+    "level1": {
+      "name": "8 kV",
+      "params": { "unit": "V", "value": 8000 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "level2": {
+      "name": "Wanted voltage",
+      "params": { "unit": "V", "value": 8000 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "meter1": {
+      "name": "Meter 1",
+      "type": "library.three_phase_meter",
+      "version": 1
+    },
+    "meter2": {
+      "name": "Meter 2",
+      "type": "library.three_phase_meter",
+      "version": 1
+    },
+    "modules": {
+      "name": "Its four capacitors",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "open1": {
+      "name": "Star not earthed",
+      "type": "library.open_end",
+      "version": 1
+    },
+    "open2": {
+      "name": "Star not earthed",
+      "type": "library.open_end",
+      "version": 1
+    },
+    "plan": {
+      "name": "Wanted power",
+      "params": {
+        "times": [0, 0.01, 0.03, 0.1, 0.13],
+        "values": [0, 0, 4000000, 4000000, -4000000]
+      },
+      "type": "library.programmed_signal",
+      "version": 1
+    },
+    "power1": {
+      "name": "Power of grid 1",
+      "type": "library.instantaneous_power",
+      "version": 1
+    },
+    "power2": {
+      "name": "Power of grid 2",
+      "type": "library.instantaneous_power",
+      "version": 1
+    },
+    "powers": {
+      "name": "Power: grid 1 gets, grid 2 gives",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "pulses1": {
+      "name": "Pulses for 24 modules",
+      "params": {
+        "frequency": 610,
+        "module_type": "half bridge",
+        "modules": 4,
+        "phases": 6,
+        "sampling": "twice"
+      },
+      "type": "library.module_modulator",
+      "version": 1
+    },
+    "pulses2": {
+      "name": "Pulses for 24 modules",
+      "params": {
+        "frequency": 610,
+        "module_type": "half bridge",
+        "modules": 4,
+        "phases": 6,
+        "sampling": "twice"
+      },
+      "type": "library.module_modulator",
+      "version": 1
+    },
+    "sensor": {
+      "name": "Direct side",
+      "type": "library.power_sensor",
+      "version": 1
+    },
+    "station1": {
+      "name": "Station 1",
+      "params": {
+        "arm_inductance": 0.002,
+        "arm_resistance": 0.02,
+        "capacitance": 0.008,
+        "modules": 4,
+        "start_voltage": 2000
+      },
+      "type": "library.modular_converter",
+      "version": 1
+    },
+    "station2": {
+      "name": "Station 2",
+      "params": {
+        "arm_inductance": 0.002,
+        "arm_resistance": 0.02,
+        "capacitance": 0.008,
+        "modules": 4,
+        "start_voltage": 2000
+      },
+      "type": "library.modular_converter",
+      "version": 1
+    },
+    "turns": {
+      "name": "50 Hz",
+      "params": { "unit": "rad/s", "value": 314.1592653589793 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "wave1": {
+      "name": "Voltages of grid 1",
+      "params": { "amplitude": 3400, "phase": 0 },
+      "type": "library.three_phase_sine",
+      "version": 1
+    },
+    "wave2": {
+      "name": "Voltages of grid 2",
+      "params": { "amplitude": 3400, "phase": 0.6 },
+      "type": "library.three_phase_sine",
+      "version": 1
+    },
+    "wire": {
+      "name": "Cable, 0.2 Ω",
+      "params": { "resistance": 0.2 },
+      "type": "library.resistor",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "from": 0.06,
+        "id": "power",
+        "kind": "mean",
+        "lower": 3900000,
+        "signal": "power1.active",
+        "to": 0.1,
+        "upper": 4100000
+      },
+      {
+        "from": 0.18,
+        "id": "reversed",
+        "kind": "mean",
+        "lower": -4200000,
+        "signal": "power1.active",
+        "to": 0.2,
+        "upper": -3900000
+      },
+      {
+        "from": 0.06,
+        "id": "direct voltage",
+        "kind": "mean",
+        "lower": 7900,
+        "signal": "sensor.voltage",
+        "to": 0.1,
+        "upper": 8100
+      },
+      {
+        "id": "capacitors",
+        "kind": "between",
+        "lower": 1750,
+        "signal": "station1.capacitor_voltage[1]",
+        "upper": 2250
+      },
+      { "id": "balance", "kind": "energy_balance" }
+    ]
+  },
+  "description": "Two grids that do not run in step exchange 4 MW over a cable with 8 kV direct voltage, and after 0.1 s the power turns round. Each converter has 24 modules with a capacitor of 2 kV. Station 1 sets the power, station 2 keeps the direct voltage.",
+  "experiment": {
+    "abstol": 0.0001,
+    "mode": "dynamic",
+    "outputInterval": 0.0002,
+    "reltol": 1.0e-6,
+    "seed": 1,
+    "solver": "auto",
+    "tStart": 0,
+    "tStop": 0.2
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "direct-voltage-link",
+  "layout": {
+    "amps": { "x": -170, "y": -120 },
+    "arms1": { "x": 350, "y": 40 },
+    "arms2": {
+      "flip": true,
+      "x": 1290,
+      "y": 40
+    },
+    "axes": { "x": -20, "y": 110 },
+    "both1": { "x": 445, "y": 45 },
+    "both2": { "x": 1195, "y": 45 },
+    "cable": { "x": 700, "y": 170 },
+    "control1": { "x": 150, "y": -30 },
+    "control2": {
+      "flip": true,
+      "x": 1450,
+      "y": -40
+    },
+    "currents": { "x": 420, "y": 500 },
+    "direct": { "x": 1010, "y": 340 },
+    "earth": { "x": 900, "y": 290 },
+    "even1": { "x": 490, "y": -60 },
+    "even2": { "x": 1150, "y": -60 },
+    "fifty": {
+      "flip": true,
+      "x": 1680,
+      "y": 60
+    },
+    "four": { "x": 660, "y": 330 },
+    "grid1": { "x": 170, "y": 200 },
+    "grid2": {
+      "flip": true,
+      "x": 1470,
+      "y": 200
+    },
+    "level1": { "x": -20, "y": -70 },
+    "level2": {
+      "flip": true,
+      "x": 1680,
+      "y": -110
+    },
+    "meter1": {
+      "flip": true,
+      "x": 330,
+      "y": 200
+    },
+    "meter2": {
+      "flip": true,
+      "x": 1310,
+      "y": 200
+    },
+    "modules": { "x": 780, "y": 330 },
+    "open1": { "x": 170, "y": 310 },
+    "open2": { "x": 1470, "y": 310 },
+    "plan": { "x": -330, "y": -120 },
+    "power1": { "x": 330, "y": 400 },
+    "power2": {
+      "flip": true,
+      "x": 1310,
+      "y": 400
+    },
+    "powers": { "x": 820, "y": 460 },
+    "pulses1": { "x": 530, "y": 40 },
+    "pulses2": {
+      "flip": true,
+      "x": 1110,
+      "y": 40
+    },
+    "sensor": { "x": 940, "y": 170 },
+    "station1": {
+      "flip": true,
+      "shown": ["capacitor_voltage", "arm_current"],
+      "x": 520,
+      "y": 190
+    },
+    "station2": {
+      "shown": ["arm_current"],
+      "x": 1120,
+      "y": 190
+    },
+    "turns": { "x": -20, "y": 20 },
+    "wave1": { "x": 0, "y": 210 },
+    "wave2": {
+      "flip": true,
+      "x": 1640,
+      "y": 210
+    },
+    "wire": { "x": 820, "y": 170 }
+  },
+  "name": "Power through a link with direct voltage",
+  "wires": {
+    "amps-y--control1-current_reference": {
+      "from": { "block": "amps", "port": "y" },
+      "to": { "block": "control1", "port": "current_reference" }
+    },
+    "arms1-y--both1-u1": {
+      "from": { "block": "arms1", "port": "y" },
+      "to": { "block": "both1", "port": "u1" }
+    },
+    "arms2-y--both2-u1": {
+      "from": { "block": "arms2", "port": "y" },
+      "to": { "block": "both2", "port": "u1" }
+    },
+    "axes-y--control1-angle": {
+      "from": { "block": "axes", "port": "y" },
+      "to": { "block": "control1", "port": "angle" }
+    },
+    "both1-y--pulses1-reference": {
+      "from": { "block": "both1", "port": "y" },
+      "to": { "block": "pulses1", "port": "reference" }
+    },
+    "both2-y--pulses2-reference": {
+      "from": { "block": "both2", "port": "y" },
+      "to": { "block": "pulses2", "port": "reference" }
+    },
+    "cable-b--wire-p": {
+      "from": { "block": "cable", "port": "b" },
+      "to": { "block": "wire", "port": "p" }
+    },
+    "control1-reference--arms1-u": {
+      "from": { "block": "control1", "port": "reference" },
+      "to": { "block": "arms1", "port": "u" }
+    },
+    "control2-reference--arms2-u": {
+      "from": { "block": "control2", "port": "reference" },
+      "to": { "block": "arms2", "port": "u" }
+    },
+    "even1-y--both1-u2": {
+      "from": { "block": "even1", "port": "y" },
+      "to": { "block": "both1", "port": "u2" }
+    },
+    "even2-y--both2-u2": {
+      "from": { "block": "even2", "port": "y" },
+      "to": { "block": "both2", "port": "u2" }
+    },
+    "fifty-y--control2-grid_frequency": {
+      "from": { "block": "fifty", "port": "y" },
+      "to": { "block": "control2", "port": "grid_frequency" }
+    },
+    "four-y--modules-u1": {
+      "from": { "block": "four", "port": "y" },
+      "to": { "block": "modules", "port": "u1" }
+    },
+    "grid1-n--meter1-n": {
+      "from": { "block": "grid1", "port": "n" },
+      "to": { "block": "meter1", "port": "n" }
+    },
+    "grid1-n--open1-a": {
+      "from": { "block": "grid1", "port": "n" },
+      "to": { "block": "open1", "port": "a" }
+    },
+    "grid2-abc--meter2-abc1": {
+      "from": { "block": "grid2", "port": "abc" },
+      "to": { "block": "meter2", "port": "abc1" }
+    },
+    "grid2-n--meter2-n": {
+      "from": { "block": "grid2", "port": "n" },
+      "to": { "block": "meter2", "port": "n" }
+    },
+    "grid2-n--open2-a": {
+      "from": { "block": "grid2", "port": "n" },
+      "to": { "block": "open2", "port": "a" }
+    },
+    "level1-y--control1-supply_voltage": {
+      "from": { "block": "level1", "port": "y" },
+      "to": { "block": "control1", "port": "supply_voltage" }
+    },
+    "level2-y--control2-voltage_reference": {
+      "from": { "block": "level2", "port": "y" },
+      "to": { "block": "control2", "port": "voltage_reference" }
+    },
+    "meter1-abc2--grid1-abc": {
+      "from": { "block": "meter1", "port": "abc2" },
+      "to": { "block": "grid1", "port": "abc" }
+    },
+    "meter1-current--control1-current": {
+      "from": { "block": "meter1", "port": "current" },
+      "to": { "block": "control1", "port": "current" }
+    },
+    "meter1-current--currents-u1": {
+      "from": { "block": "meter1", "port": "current" },
+      "to": { "block": "currents", "port": "u1" }
+    },
+    "meter1-current--power1-current": {
+      "from": { "block": "meter1", "port": "current" },
+      "to": { "block": "power1", "port": "current" }
+    },
+    "meter2-abc2--station2-abc": {
+      "from": { "block": "meter2", "port": "abc2" },
+      "to": { "block": "station2", "port": "abc" }
+    },
+    "meter2-current--control2-current": {
+      "from": { "block": "meter2", "port": "current" },
+      "to": { "block": "control2", "port": "current" }
+    },
+    "meter2-current--power2-current": {
+      "from": { "block": "meter2", "port": "current" },
+      "to": { "block": "power2", "port": "current" }
+    },
+    "plan-value--amps-u": {
+      "from": { "block": "plan", "port": "value" },
+      "to": { "block": "amps", "port": "u" }
+    },
+    "power1-active--powers-u1": {
+      "from": { "block": "power1", "port": "active" },
+      "to": { "block": "powers", "port": "u1" }
+    },
+    "power2-active--powers-u2": {
+      "from": { "block": "power2", "port": "active" },
+      "to": { "block": "powers", "port": "u2" }
+    },
+    "pulses1-gates--station1-gates": {
+      "from": { "block": "pulses1", "port": "gates" },
+      "to": { "block": "station1", "port": "gates" }
+    },
+    "pulses2-gates--station2-gates": {
+      "from": { "block": "pulses2", "port": "gates" },
+      "to": { "block": "station2", "port": "gates" }
+    },
+    "sensor-b--station2-p": {
+      "from": { "block": "sensor", "port": "b" },
+      "to": { "block": "station2", "port": "p" }
+    },
+    "sensor-n--earth-p": {
+      "from": { "block": "sensor", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "sensor-voltage--control2-direct_voltage": {
+      "from": { "block": "sensor", "port": "voltage" },
+      "to": { "block": "control2", "port": "direct_voltage" }
+    },
+    "sensor-voltage--direct-u1": {
+      "from": { "block": "sensor", "port": "voltage" },
+      "to": { "block": "direct", "port": "u1" }
+    },
+    "station1-abc--meter1-abc1": {
+      "from": { "block": "station1", "port": "abc" },
+      "to": { "block": "meter1", "port": "abc1" }
+    },
+    "station1-arm_current--even1-u": {
+      "from": { "block": "station1", "port": "arm_current" },
+      "to": { "block": "even1", "port": "u" }
+    },
+    "station1-capacitor_voltage--four-u": {
+      "from": { "block": "station1", "port": "capacitor_voltage" },
+      "to": { "block": "four", "port": "u" }
+    },
+    "station1-n--earth-p": {
+      "from": { "block": "station1", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "station1-p--cable-a": {
+      "from": { "block": "station1", "port": "p" },
+      "to": { "block": "cable", "port": "a" }
+    },
+    "station2-arm_current--even2-u": {
+      "from": { "block": "station2", "port": "arm_current" },
+      "to": { "block": "even2", "port": "u" }
+    },
+    "station2-n--earth-p": {
+      "from": { "block": "station2", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "turns-y--control1-speed": {
+      "from": { "block": "turns", "port": "y" },
+      "to": { "block": "control1", "port": "speed" }
+    },
+    "wave1-angle--axes-u1": {
+      "from": { "block": "wave1", "port": "angle" },
+      "to": { "block": "axes", "port": "u1" }
+    },
+    "wave1-phases--grid1-voltage": {
+      "from": { "block": "wave1", "port": "phases" },
+      "to": { "block": "grid1", "port": "voltage" }
+    },
+    "wave1-phases--power1-voltage": {
+      "from": { "block": "wave1", "port": "phases" },
+      "to": { "block": "power1", "port": "voltage" }
+    },
+    "wave2-angle--control2-angle": {
+      "from": { "block": "wave2", "port": "angle" },
+      "to": { "block": "control2", "port": "angle" }
+    },
+    "wave2-phases--control2-grid_voltage": {
+      "from": { "block": "wave2", "port": "phases" },
+      "to": { "block": "control2", "port": "grid_voltage" }
+    },
+    "wave2-phases--grid2-voltage": {
+      "from": { "block": "wave2", "port": "phases" },
+      "to": { "block": "grid2", "port": "voltage" }
+    },
+    "wave2-phases--power2-voltage": {
+      "from": { "block": "wave2", "port": "phases" },
+      "to": { "block": "power2", "port": "voltage" }
+    },
+    "wire-n--sensor-a": {
+      "from": { "block": "wire", "port": "n" },
+      "to": { "block": "sensor", "port": "a" }
+    }
+  }
+}

@@ -26929,6 +26929,26 @@
         "width": 1
       },
       {
+        "doc": "1 for an arm whose voltage does not depend on the direction of its current, because all its legs have a gate on",
+        "kind": "signal",
+        "label": "driven",
+        "name": "driven",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "1 for the other arms",
+        "kind": "signal",
+        "label": "left to diodes",
+        "name": "left_to_diodes",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
         "doc": "Voltages of all capacitors, arm by arm",
         "kind": "signal",
         "label": "capacitor voltage",
@@ -27174,6 +27194,26 @@
         "width": 6
       },
       {
+        "doc": "1 for an arm whose voltage does not depend on the direction of its current, because all its legs have a gate on",
+        "kind": "signal",
+        "label": "driven",
+        "name": "driven",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 6
+      },
+      {
+        "doc": "1 for the other arms",
+        "kind": "signal",
+        "label": "left to diodes",
+        "name": "left_to_diodes",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 6
+      },
+      {
         "doc": "Voltages of all capacitors, arm by arm",
         "kind": "signal",
         "label": "capacitor voltage",
@@ -27386,6 +27426,26 @@
         "optional": false,
         "probe": true,
         "unit": "V",
+        "width": 2
+      },
+      {
+        "doc": "1 for an arm whose voltage does not depend on the direction of its current, because all its legs have a gate on",
+        "kind": "signal",
+        "label": "driven",
+        "name": "driven",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 2
+      },
+      {
+        "doc": "1 for the other arms",
+        "kind": "signal",
+        "label": "left to diodes",
+        "name": "left_to_diodes",
+        "optional": false,
+        "probe": true,
+        "unit": "",
         "width": 2
       },
       {

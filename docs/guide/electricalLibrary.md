@@ -15,6 +15,9 @@ Some have signals as inputs and outputs, such as a controller. Others have termi
 | *A buck converter with a switch and a diode* | The smallest converter, with the ripple of its current |
 | *An inverter made of three half bridges* | Six transistors with their diodes, a dead time, and a load in star |
 | *A short circuit behind a transformer* | Cable, transformer, breaker and an earth fault in one phase |
+| *A motor drive at a weak grid* | Six diodes, a capacitor and an inverter feed a motor. The more it is loaded, the more the voltage of the neighbours is distorted |
+| *Power through a link with direct voltage* | Two grids exchange 4 MW through converters with modules in series, and the power turns round |
+| *A solar plant rides through a fault* | The controller finds the best point of the cells and supports the grid while its voltage is low |
 | *A generator that stops swinging* | An exciter reaches its limit, and a stabiliser damps the swings |
 
 They are under *File › Examples…*, in the folder `electrical`.
