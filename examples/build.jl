@@ -1190,7 +1190,8 @@ put("electrical/direct-voltage-link",
                 m, "even$k", "control.matrix_gain"; name = "Same current in all legs",
                 K = even, at = at(490, -60))
             add_block!(
-                m, "both$k", "control.sum"; name = "Sum", signs = "++", at = at(445, 45))
+                m, "both$k", "control.sum"; name = "Sum", signs = "++",
+                at = at(k == 1 ? 445 : 405, 45))     # mirrored, its width counts
             wire!(m, "wave$k.phases" => "grid$k.voltage", "grid$k.n" => "open$k.a",
                 "grid$k.n" => "meter$k.n", "$from$k.abc" => "meter$k.abc1",
                 "meter$k.abc2" => "$to$k.abc", "arms$k.y" => "both$k.u1", "station$k.arm_current" => "even$k.u",
