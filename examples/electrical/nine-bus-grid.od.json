@@ -1,0 +1,655 @@
+{
+  "blocks": {
+    "bus1": {
+      "name": "Bus 1",
+      "type": "grid.bus",
+      "version": 1
+    },
+    "bus2": {
+      "name": "Bus 2",
+      "type": "grid.bus",
+      "version": 1
+    },
+    "bus3": {
+      "name": "Bus 3",
+      "type": "grid.bus",
+      "version": 1
+    },
+    "bus4": {
+      "name": "Bus 4",
+      "type": "grid.bus",
+      "version": 1
+    },
+    "bus5": {
+      "name": "Bus 5",
+      "type": "grid.bus",
+      "version": 1
+    },
+    "bus6": {
+      "name": "Bus 6",
+      "type": "grid.bus",
+      "version": 1
+    },
+    "bus7": {
+      "name": "Bus 7",
+      "params": {
+        "fault": "three phases",
+        "fault_from": 1,
+        "fault_to": 1.083
+      },
+      "type": "grid.bus",
+      "version": 1
+    },
+    "bus8": {
+      "name": "Bus 8",
+      "type": "grid.bus",
+      "version": 1
+    },
+    "bus9": {
+      "name": "Bus 9",
+      "type": "grid.bus",
+      "version": 1
+    },
+    "line54": {
+      "name": "Line 5–4",
+      "params": {
+        "B": 0.176,
+        "R": 0.01,
+        "X": 0.068
+      },
+      "type": "grid.line",
+      "version": 1
+    },
+    "line64": {
+      "name": "Line 6–4",
+      "params": {
+        "B": 0.158,
+        "R": 0.017,
+        "X": 0.092
+      },
+      "type": "grid.line",
+      "version": 1
+    },
+    "line75": {
+      "name": "Line 7–5",
+      "params": {
+        "B": 0.306,
+        "R": 0.032,
+        "X": 0.161,
+        "out": true,
+        "out_from": 1.083
+      },
+      "type": "grid.line",
+      "version": 1
+    },
+    "line78": {
+      "name": "Line 7–8",
+      "params": {
+        "B": 0.149,
+        "R": 0.0085,
+        "X": 0.0576
+      },
+      "type": "grid.line",
+      "version": 1
+    },
+    "line89": {
+      "name": "Line 8–9",
+      "params": {
+        "B": 0.209,
+        "R": 0.0119,
+        "X": 0.1008
+      },
+      "type": "grid.line",
+      "version": 1
+    },
+    "line96": {
+      "name": "Line 9–6",
+      "params": {
+        "B": 0.358,
+        "R": 0.039,
+        "X": 0.1738
+      },
+      "type": "grid.line",
+      "version": 1
+    },
+    "load5": {
+      "name": "Load A",
+      "params": {
+        "P": 125,
+        "Q": 50,
+        "current": 0.3,
+        "power": 0.2
+      },
+      "type": "grid.load",
+      "version": 1
+    },
+    "load6": {
+      "name": "Load B",
+      "params": {
+        "P": 90,
+        "Q": 30,
+        "current": 0.3,
+        "power": 0.2
+      },
+      "type": "grid.load",
+      "version": 1
+    },
+    "load8": {
+      "name": "Load C",
+      "params": {
+        "P": 100,
+        "Q": 35,
+        "current": 0.3,
+        "power": 0.2
+      },
+      "type": "grid.load",
+      "version": 1
+    },
+    "speeds": {
+      "name": "Speeds",
+      "params": { "n": 3 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "station1": {
+      "graph": {
+        "blocks": {
+          "bus": {
+            "name": "Grid",
+            "params": { "kind": "grid" },
+            "type": "core.outport",
+            "version": 1
+          },
+          "e": {
+            "name": "Exciter",
+            "params": { "upper": 8 },
+            "type": "library.static_exciter",
+            "version": 1
+          },
+          "g": {
+            "name": "Governor",
+            "type": "library.hydro_governor",
+            "version": 1
+          },
+          "m": {
+            "name": "Machine",
+            "params": {
+              "balances": true,
+              "inertia": 9,
+              "q_subtransient_reactance": 0.25,
+              "rating": 250,
+              "start_voltage": 1.04
+            },
+            "type": "library.salient_pole_machine",
+            "version": 1
+          },
+          "speed": {
+            "name": "Speed",
+            "type": "core.outport",
+            "version": 1
+          }
+        },
+        "wires": {
+          "e-field_voltage--m-field_voltage": {
+            "from": { "block": "e", "port": "field_voltage" },
+            "to": { "block": "m", "port": "field_voltage" }
+          },
+          "g-power--m-mechanical": {
+            "from": { "block": "g", "port": "power" },
+            "to": { "block": "m", "port": "mechanical" }
+          },
+          "m-bus--bus-t": {
+            "from": { "block": "m", "port": "bus" },
+            "to": { "block": "bus", "port": "t" }
+          },
+          "m-field_current--e-field_current": {
+            "from": { "block": "m", "port": "field_current" },
+            "to": { "block": "e", "port": "field_current" }
+          },
+          "m-speed--g-speed": {
+            "from": { "block": "m", "port": "speed" },
+            "to": { "block": "g", "port": "speed" }
+          },
+          "m-speed--speed-u": {
+            "from": { "block": "m", "port": "speed" },
+            "to": { "block": "speed", "port": "u" }
+          },
+          "m-terminal_voltage--e-terminal_voltage": {
+            "from": { "block": "m", "port": "terminal_voltage" },
+            "to": { "block": "e", "port": "terminal_voltage" }
+          }
+        }
+      },
+      "name": "Hydro station",
+      "type": "core.subsystem",
+      "version": 1
+    },
+    "station2": {
+      "graph": {
+        "blocks": {
+          "bus": {
+            "name": "Grid",
+            "params": { "kind": "grid" },
+            "type": "core.outport",
+            "version": 1
+          },
+          "e": {
+            "name": "Exciter",
+            "type": "library.dc_exciter",
+            "version": 1
+          },
+          "g": {
+            "name": "Governor",
+            "type": "library.steam_turbine_governor",
+            "version": 1
+          },
+          "m": {
+            "name": "Machine",
+            "params": {
+              "rating": 200,
+              "start_active_power": 0.815,
+              "start_voltage": 1.025
+            },
+            "type": "library.round_rotor_machine",
+            "version": 1
+          },
+          "s": {
+            "name": "Stabiliser",
+            "type": "library.speed_stabiliser",
+            "version": 1
+          },
+          "speed": {
+            "name": "Speed",
+            "type": "core.outport",
+            "version": 1
+          }
+        },
+        "wires": {
+          "e-field_voltage--m-field_voltage": {
+            "from": { "block": "e", "port": "field_voltage" },
+            "to": { "block": "m", "port": "field_voltage" }
+          },
+          "g-first_power--m-mechanical": {
+            "from": { "block": "g", "port": "first_power" },
+            "to": { "block": "m", "port": "mechanical" }
+          },
+          "m-bus--bus-t": {
+            "from": { "block": "m", "port": "bus" },
+            "to": { "block": "bus", "port": "t" }
+          },
+          "m-speed--g-speed": {
+            "from": { "block": "m", "port": "speed" },
+            "to": { "block": "g", "port": "speed" }
+          },
+          "m-speed--s-in": {
+            "from": { "block": "m", "port": "speed" },
+            "to": { "block": "s", "port": "in" }
+          },
+          "m-speed--speed-u": {
+            "from": { "block": "m", "port": "speed" },
+            "to": { "block": "speed", "port": "u" }
+          },
+          "m-terminal_voltage--e-terminal_voltage": {
+            "from": { "block": "m", "port": "terminal_voltage" },
+            "to": { "block": "e", "port": "terminal_voltage" }
+          },
+          "s-signal--e-stabiliser": {
+            "from": { "block": "s", "port": "signal" },
+            "to": { "block": "e", "port": "stabiliser" }
+          }
+        }
+      },
+      "name": "Coal station",
+      "type": "core.subsystem",
+      "version": 1
+    },
+    "station3": {
+      "graph": {
+        "blocks": {
+          "bus": {
+            "name": "Grid",
+            "params": { "kind": "grid" },
+            "type": "core.outport",
+            "version": 1
+          },
+          "e": {
+            "name": "Exciter",
+            "type": "library.source_controlled_exciter",
+            "version": 1
+          },
+          "g": {
+            "name": "Governor",
+            "type": "library.steam_governor",
+            "version": 1
+          },
+          "m": {
+            "name": "Machine",
+            "params": {
+              "rating": 120,
+              "start_active_power": 0.7083333333333334,
+              "start_voltage": 1.025
+            },
+            "type": "library.transient_machine",
+            "version": 1
+          },
+          "speed": {
+            "name": "Speed",
+            "type": "core.outport",
+            "version": 1
+          }
+        },
+        "wires": {
+          "e-field_voltage--m-field_voltage": {
+            "from": { "block": "e", "port": "field_voltage" },
+            "to": { "block": "m", "port": "field_voltage" }
+          },
+          "g-power--m-mechanical": {
+            "from": { "block": "g", "port": "power" },
+            "to": { "block": "m", "port": "mechanical" }
+          },
+          "m-bus--bus-t": {
+            "from": { "block": "m", "port": "bus" },
+            "to": { "block": "bus", "port": "t" }
+          },
+          "m-field_current--e-field_current": {
+            "from": { "block": "m", "port": "field_current" },
+            "to": { "block": "e", "port": "field_current" }
+          },
+          "m-speed--g-speed": {
+            "from": { "block": "m", "port": "speed" },
+            "to": { "block": "g", "port": "speed" }
+          },
+          "m-speed--speed-u": {
+            "from": { "block": "m", "port": "speed" },
+            "to": { "block": "speed", "port": "u" }
+          },
+          "m-terminal_voltage--e-terminal_voltage": {
+            "from": { "block": "m", "port": "terminal_voltage" },
+            "to": { "block": "e", "port": "terminal_voltage" }
+          }
+        }
+      },
+      "name": "Gas station",
+      "type": "core.subsystem",
+      "version": 1
+    },
+    "t1": {
+      "name": "Transformer 1",
+      "params": { "X": 0.0576 },
+      "type": "grid.transformer",
+      "version": 1
+    },
+    "t2": {
+      "name": "Transformer 2",
+      "params": { "X": 0.0625 },
+      "type": "grid.transformer",
+      "version": 1
+    },
+    "t3": {
+      "name": "Transformer 3",
+      "params": { "X": 0.0586 },
+      "type": "grid.transformer",
+      "version": 1
+    },
+    "voltage": {
+      "name": "Voltage at bus 5",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "id": "at rest",
+        "kind": "variation",
+        "limit": 1.0e-6,
+        "signal": "bus5.v",
+        "to": 0.99
+      },
+      {
+        "id": "in step",
+        "kind": "magnitude",
+        "limit": 0.02,
+        "signal": "station2.speed - station3.speed"
+      },
+      {
+        "from": 3,
+        "id": "voltage comes back",
+        "kind": "minimum",
+        "limit": 0.9,
+        "signal": "bus5.v"
+      }
+    ]
+  },
+  "description": "A well-known small grid for studies with phasors. The load flow finds the voltages, and all machines and controllers start at rest. At 1 s, a short circuit at bus 7 lasts for 83 ms, then the line to bus 5 opens. The stations swing against each other and stay in step. Make the fault longer, up to 0.3 s, and see when they no longer do.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.01,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "auto",
+    "tStart": 0,
+    "tStop": 10
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "nine-bus-grid",
+  "layout": {
+    "bus1": {
+      "w": 180,
+      "x": 640,
+      "y": 690
+    },
+    "bus2": {
+      "w": 80,
+      "x": 180,
+      "y": 120
+    },
+    "bus3": {
+      "w": 80,
+      "x": 1160,
+      "y": 120
+    },
+    "bus4": {
+      "w": 260,
+      "x": 600,
+      "y": 520
+    },
+    "bus5": {
+      "shown": ["v"],
+      "w": 170,
+      "x": 380,
+      "y": 330
+    },
+    "bus6": {
+      "w": 170,
+      "x": 890,
+      "y": 330
+    },
+    "bus7": {
+      "w": 140,
+      "x": 380,
+      "y": 120
+    },
+    "bus8": {
+      "w": 100,
+      "x": 660,
+      "y": 120
+    },
+    "bus9": {
+      "w": 140,
+      "x": 900,
+      "y": 120
+    },
+    "line54": { "x": 550, "y": 420 },
+    "line64": {
+      "flip": true,
+      "x": 810,
+      "y": 420
+    },
+    "line75": { "x": 410, "y": 200 },
+    "line78": { "x": 550, "y": 110 },
+    "line89": { "x": 790, "y": 110 },
+    "line96": { "x": 930, "y": 200 },
+    "load5": { "x": 400, "y": 390 },
+    "load6": { "x": 960, "y": 390 },
+    "load8": { "x": 670, "y": 190 },
+    "speeds": { "x": 210, "y": 720 },
+    "station1": { "x": 440, "y": 660 },
+    "station1/bus": { "x": 610, "y": 120 },
+    "station1/e": { "x": 180, "y": 60 },
+    "station1/g": { "x": 180, "y": 230 },
+    "station1/m": {
+      "shown": ["terminal_voltage", "field_current", "active_power"],
+      "x": 420,
+      "y": 100
+    },
+    "station1/speed": { "x": 610, "y": 220 },
+    "station2": { "x": 0, "y": 90 },
+    "station2/bus": { "x": 610, "y": 120 },
+    "station2/e": { "x": 180, "y": 60 },
+    "station2/g": { "x": 180, "y": 230 },
+    "station2/m": {
+      "shown": ["terminal_voltage", "field_current", "active_power"],
+      "x": 420,
+      "y": 100
+    },
+    "station2/s": { "x": 10, "y": 100 },
+    "station2/speed": { "x": 610, "y": 220 },
+    "station3": {
+      "flip": true,
+      "x": 1330,
+      "y": 90
+    },
+    "station3/bus": { "x": 610, "y": 120 },
+    "station3/e": { "x": 180, "y": 60 },
+    "station3/g": { "x": 180, "y": 230 },
+    "station3/m": {
+      "shown": ["terminal_voltage", "field_current", "active_power"],
+      "x": 420,
+      "y": 100
+    },
+    "station3/speed": { "x": 610, "y": 220 },
+    "t1": { "x": 680, "y": 600 },
+    "t2": { "x": 280, "y": 110 },
+    "t3": { "x": 1060, "y": 110 },
+    "voltage": { "x": 640, "y": 310 }
+  },
+  "name": "Three power stations and nine buses",
+  "wires": {
+    "bus5-v--voltage-u1": {
+      "from": { "block": "bus5", "port": "v" },
+      "to": { "block": "voltage", "port": "u1" }
+    },
+    "line54-a--bus5-bus": {
+      "from": { "block": "line54", "port": "a" },
+      "to": { "block": "bus5", "port": "bus" }
+    },
+    "line54-b--bus4-bus": {
+      "from": { "block": "line54", "port": "b" },
+      "to": { "block": "bus4", "port": "bus" }
+    },
+    "line64-a--bus6-bus": {
+      "from": { "block": "line64", "port": "a" },
+      "to": { "block": "bus6", "port": "bus" }
+    },
+    "line64-b--bus4-bus": {
+      "from": { "block": "line64", "port": "b" },
+      "to": { "block": "bus4", "port": "bus" }
+    },
+    "line75-a--bus7-bus": {
+      "from": { "block": "line75", "port": "a" },
+      "to": { "block": "bus7", "port": "bus" }
+    },
+    "line75-b--bus5-bus": {
+      "from": { "block": "line75", "port": "b" },
+      "to": { "block": "bus5", "port": "bus" }
+    },
+    "line78-a--bus7-bus": {
+      "from": { "block": "line78", "port": "a" },
+      "to": { "block": "bus7", "port": "bus" }
+    },
+    "line78-b--bus8-bus": {
+      "from": { "block": "line78", "port": "b" },
+      "to": { "block": "bus8", "port": "bus" }
+    },
+    "line89-a--bus8-bus": {
+      "from": { "block": "line89", "port": "a" },
+      "to": { "block": "bus8", "port": "bus" }
+    },
+    "line89-b--bus9-bus": {
+      "from": { "block": "line89", "port": "b" },
+      "to": { "block": "bus9", "port": "bus" }
+    },
+    "line96-a--bus9-bus": {
+      "from": { "block": "line96", "port": "a" },
+      "to": { "block": "bus9", "port": "bus" }
+    },
+    "line96-b--bus6-bus": {
+      "from": { "block": "line96", "port": "b" },
+      "to": { "block": "bus6", "port": "bus" }
+    },
+    "load5-bus--bus5-bus": {
+      "from": { "block": "load5", "port": "bus" },
+      "to": { "block": "bus5", "port": "bus" }
+    },
+    "load6-bus--bus6-bus": {
+      "from": { "block": "load6", "port": "bus" },
+      "to": { "block": "bus6", "port": "bus" }
+    },
+    "load8-bus--bus8-bus": {
+      "from": { "block": "load8", "port": "bus" },
+      "to": { "block": "bus8", "port": "bus" }
+    },
+    "station1-bus--bus1-bus": {
+      "from": { "block": "station1", "port": "bus" },
+      "to": { "block": "bus1", "port": "bus" }
+    },
+    "station1-speed--speeds-u1": {
+      "from": { "block": "station1", "port": "speed" },
+      "to": { "block": "speeds", "port": "u1" }
+    },
+    "station2-bus--bus2-bus": {
+      "from": { "block": "station2", "port": "bus" },
+      "to": { "block": "bus2", "port": "bus" }
+    },
+    "station2-speed--speeds-u2": {
+      "from": { "block": "station2", "port": "speed" },
+      "to": { "block": "speeds", "port": "u2" }
+    },
+    "station3-bus--bus3-bus": {
+      "from": { "block": "station3", "port": "bus" },
+      "to": { "block": "bus3", "port": "bus" }
+    },
+    "station3-speed--speeds-u3": {
+      "from": { "block": "station3", "port": "speed" },
+      "to": { "block": "speeds", "port": "u3" }
+    },
+    "t1-a--bus4-bus": {
+      "from": { "block": "t1", "port": "a" },
+      "to": { "block": "bus4", "port": "bus" }
+    },
+    "t1-b--bus1-bus": {
+      "from": { "block": "t1", "port": "b" },
+      "to": { "block": "bus1", "port": "bus" }
+    },
+    "t2-a--bus2-bus": {
+      "from": { "block": "t2", "port": "a" },
+      "to": { "block": "bus2", "port": "bus" }
+    },
+    "t2-b--bus7-bus": {
+      "from": { "block": "t2", "port": "b" },
+      "to": { "block": "bus7", "port": "bus" }
+    },
+    "t3-a--bus9-bus": {
+      "from": { "block": "t3", "port": "a" },
+      "to": { "block": "bus9", "port": "bus" }
+    },
+    "t3-b--bus3-bus": {
+      "from": { "block": "t3", "port": "b" },
+      "to": { "block": "bus3", "port": "bus" }
+    }
+  }
+}

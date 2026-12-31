@@ -256,6 +256,16 @@ function summarise(r::RunResult, names)
             end
             for n in names]
 end
+loadflow_(s, a) = checkedflow(getmodel(s, a))
+"The load flow, or the reason why there is none."
+function checkedflow(m::Model)
+    wrong = filter(d -> d.severity === :error, check(m))
+    isempty(wrong) || throw(ModelError(wrong))
+    f = loadflow(m)
+    f === nothing && fail("no-grid", "The model has no drawn grid.";
+        hint = "Use the blocks grid.bus, grid.line and the others whose type begins with grid.")
+    return f
+end
 function simulate_(s, a)
     m = withparams(getmodel(s, a), asdict(get(a, "set", nothing)))
     r = simulate(m; (Symbol(k) => v
@@ -601,6 +611,12 @@ const TOOLS = [
             ["model", "edits"]),
         true,
         editmodel),
+    Tool("load_flow",
+        "Load flow",
+        "The voltages at the start in a drawn grid with phasors (blocks grid.*), and the power of lines, transformers, machines and stiff grids in MW and Mvar. It is found again after every change; a run begins from it.",
+        object([MODELARG], ["model"]),
+        false,
+        loadflow_),
     Tool("simulate",
         "Simulate",
         "Run a model and summarise its signals. `set` replaces parameters and `settings` run settings for this run only.",

@@ -148,6 +148,13 @@ function drawcircuit!(flat::Flat, parts, grounds, nets, nodeof)
         Diagnostic(:error, code, text; block = insts[1].path, port,
             related = [i.path for i in insts[2:end]], hint))
     openpins!(flat, parts, nets, nodeof) && return nothing
+    for g in grounds, r in nets[nodeof[(g.path, :p)]]
+
+        pinkind(flat, r) === :heat || continue
+        refuse!("$(g.name) at $(flat.names[r[1]]) would hold it at the temperature 0 K.",
+            "For a constant temperature, use the block Surroundings.", [g, flat.byid[r[1]]])
+        return nothing
+    end
     names, shown = circuitnames(parts)
     c, spoken = EB.Circuit(), Dict(names[i.path] => i for i in parts)
     grounded = Set(nodeof[(g.path, :p)] for g in grounds)

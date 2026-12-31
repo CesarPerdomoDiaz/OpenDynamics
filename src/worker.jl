@@ -448,7 +448,7 @@ const METHODS = Dict{String, Function}(
         m = readmodel(q)
         Dict(
             "revision" => get(q, "revision", 0), "diagnostics" => OD.todict.(check(m)),
-            "terminals" => OD.terminals(m), "equations" => OD.explain(m))
+            "terminals" => OD.terminals(m), "equations" => OD.explain(m), "flow" => OD.loadflow(m))
     end,
     "run" => run,
     "cancel" =>

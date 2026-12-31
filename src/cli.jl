@@ -29,6 +29,7 @@ Read and change
   edit <model> <edits.json | -> [--create] [--dry-run] [--base revision]
   diff <model> <model>                   what changed
   equations <model>                      the generated equations
+  loadflow <model>                       voltages and powers of a drawn grid at the start
   arrange <model>                        lay out the diagram
 
 Files and packages
@@ -56,7 +57,9 @@ const OPTIONS = Dict("run" => ["--set", "--stop", "--csv", "--quiet", "--signals
     "tune" => ["--range", "--minimize", "--maximize", "--evaluations", "--seed"], "batch" =>
         String[], "lock" => String[], "blocks" => String[],
     "describe" => String[], "show" => ["--focus"],
-    "edit" => ["--create", "--dry-run", "--base"], "diff" => String[], "equations" =>
+    "loadflow" => String[], "edit" => ["--create", "--dry-run", "--base"], "diff" =>
+        String[],
+    "equations" =>
         String[], "arrange" => String[],
     "export" => ["--force"], "circuit" => ["--block", "--force"], "migrate" => String[],
     "bundle" => String[], "unbundle" => String[],
@@ -426,6 +429,14 @@ function command(cmd, plain, options, json, out, err)
         println(out, mcpjson(Dict{String, Any}("ok" => true, "command" => cmd, "result" =>
             ls))) : foreach(l -> println(out, l), ls)
         return 0
+    elseif cmd == "loadflow"
+        need(1, "model")
+        f = checkedflow(loadmodel(modelfile(plain[1])))
+        json ?
+        println(out, mcpjson(Dict{String, Any}("ok" => true, "command" => cmd, "result" =>
+            f))) :
+        printflow(out, f)
+        return 0
     elseif cmd == "arrange"
         need(1, "model")
         savemodel(modelfile(plain[1]), arrange!(loadmodel(modelfile(plain[1]))))
@@ -561,4 +572,23 @@ function batch(experiment, folder, json, out)
     json || println(out, count(r -> r["status"] == "passed", rows),
         " of ", length(rows), " models pass every check")
     return all(r -> r["status"] == "passed", rows) ? 0 : 3
+end
+
+"The load flow as three short tables."
+function printflow(out, f)
+    number(v, n = 1) = lpad(string(round(v; digits = n)), 10)
+    println(out, rpad("bus", 24), lpad("voltage", 10), lpad("angle", 10))
+    for (path, v) in sort!(collect(f["buses"]); by = first)
+        println(out, rpad(path, 24), number(v["v"], 5), number(v["angle"], 3))
+    end
+    println(out, "\n", rpad("into the line, MW and Mvar", 30), "at a", " "^17, "at b")
+    for (path, v) in sort!(collect(f["branches"]); by = first)
+        println(out, rpad(path, 24), (number(v[q][p]) for q in ("a", "b")
+        for p in ("P", "Q"))...)
+    end
+    println(out, "\n", rpad("given, MW and Mvar", 24))
+    for (path, v) in sort!(collect(f["generators"]); by = first)
+        println(out, rpad(path, 24), number(v["P"]), number(v["Q"]),
+            path in f["balances"] ? "  balances" : "", v["held"] ? "" : "  at its limit")
+    end
 end

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { engine, EngineError } from './api'
 import * as D from './doc'
+import type { LoadFlow } from './flow'
 import type { BlockType, Diagnostic, Doc, End, FileRef, Json, Run, RunSummary, Terminals } from './types'
 import {
   applySet,
@@ -38,6 +39,9 @@ interface State {
   selectedWires: string[]
   terminals: Record<string, Terminals>
   equations: Record<string, string[]>
+  /** the load flow of a drawn grid, found again after each change */
+  loadFlow: LoadFlow | null
+  showFlow: boolean
   diagnostics: Diagnostic[]
   checkedRevision: number
   runs: Run[]
@@ -135,7 +139,13 @@ export const useStore = create<State & Actions>((set, get) => {
     checkTimer = window.setTimeout(async () => {
       const { doc, revision, file } = get()
       if (!Object.keys(doc.blocks).length)
-        return set({ diagnostics: [], terminals: {}, equations: {}, checkedRevision: revision })
+        return set({
+          diagnostics: [],
+          terminals: {},
+          equations: {},
+          loadFlow: null,
+          checkedRevision: revision,
+        })
       try {
         const r = await engine.call('check', { model: doc, revision, file })
         if (r.revision === get().revision)
@@ -143,6 +153,7 @@ export const useStore = create<State & Actions>((set, get) => {
             diagnostics: r.diagnostics,
             terminals: r.terminals,
             equations: r.equations,
+            loadFlow: r.flow,
             checkedRevision: revision,
           })
       } catch {
@@ -254,6 +265,8 @@ export const useStore = create<State & Actions>((set, get) => {
     selectedWires: [],
     terminals: {},
     equations: {},
+    loadFlow: null,
+    showFlow: true,
     diagnostics: [],
     checkedRevision: 0,
     runs: [],

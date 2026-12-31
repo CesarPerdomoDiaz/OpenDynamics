@@ -43,6 +43,7 @@ export type Kind =
   | 'electrical'
   | 'shaft'
   | 'ac'
+  | 'grid'
   // pins of the electrical library: three phases in one, other things that flow, and an end that fits to all
   | 'phases'
   | 'rotation'

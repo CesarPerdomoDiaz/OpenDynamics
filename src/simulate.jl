@@ -167,7 +167,7 @@ function libraryevents!(cm::Compiled, R::RunData, x, t, counts, now, ticking)
         k == 0 && return round > 1
         if round == 101
             b = cm.insts[cm.units[findlast(i -> cm.insts[i].woff - cm.woff < k, cm.units)]]
-            throw(UnitRefusal(b.name, String(split(b.path, '#')[end]),
+            throw(UnitRefusal(b.name, madeafter(b.path),
                 EB.Refusal(:events, "events at t = $t s keep triggering each other.",
                     "Add hysteresis or a delay.", Int[])))
         end

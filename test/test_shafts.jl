@@ -219,4 +219,18 @@ end
     @test any(d -> d.code == "kind-mismatch" && occursin("shaft", d.message), wrong(m))
 end
 
+@testset "a ground holds a shaft" begin
+    # the motor against a spring at the wall: at rest, k φ = flux · V / R
+    m = motor(; stop = 20.0) do m
+        add_block!(m, "spring", "shaft.flexible"; k = 30.0, d = 0.5)
+        add_block!(m, "wall", "electrical.ground")
+        join!(m, "motor.shaft" => "spring.a", "spring.b" => "wall.p")
+    end
+    r = good(simulate(m))
+    record(
+        "LB34", "twist of a spring at a wall", abs(r["spring.twist"][end] -
+                                                   0.5 * 24 / 30), 1e-8)
+    @test all(iszero, r["motor.speed"][1:1]) && r.ledger["relativeResidual"] < 1e-8
+end
+
 foreach(T -> delete!(SH.REGISTRY, SH.librarytype(T)), (TestMotor, IdealGear))      # other tests compare the list of blocks

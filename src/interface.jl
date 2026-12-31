@@ -134,6 +134,9 @@ function Inst(path, name, def, prm)
             0, 0, 0, 0, Dict(), 0, 0, 0, 0, 0, 0, 0, 0))
 end
 
+"The block on the canvas after which the compiler has named something that it made, such as `shaft#gear` or `shaft#gear@b`."
+madeafter(path) = String(first(split(last(split(path, '#')), '@')))
+
 # Accessors used inside block definitions. They return expressions, not values.
 sigsym(k::Int) = Symbol("s", k)
 function u(b::Inst, p::Symbol, i::Int = 1)
@@ -326,7 +329,8 @@ function convertparam(q::ParamSpec, raw, unit, basedir)
         raw isa AbstractMatrix && return Float64.(raw) .* factor
         raw isa AbstractVector ||
             throw(ArgumentError("expected a matrix written as a list of rows"))
-        isempty(raw) && return zeros(0, q.default isa AbstractMatrix ? size(q.default, 2) : 0)
+        isempty(raw) &&
+            return zeros(0, q.default isa AbstractMatrix ? size(q.default, 2) : 0)
         rows = [r isa AbstractVector ? Float64[tofloat(e) for e in r] : [tofloat(r)]
                 for r in raw]
         all(r -> length(r) == length(rows[1]), rows) ||
