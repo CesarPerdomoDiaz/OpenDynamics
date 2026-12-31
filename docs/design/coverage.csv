@@ -19,17 +19,17 @@ Electromechanical,System-Level Modeling,Simplified Generator,partly,machine.sync
 Electromechanical,System-Level Modeling,Magnetic Rotor,missing,,,7,
 Electromechanical,System-Level Modeling,Rotating Air Gap,missing,,,7,
 Electromechanical,Asynchronous,Simplified Induction Motor,covered,machine.induction,ours is the more detailed one,0,
-Electromechanical,Asynchronous,Induction Machine Squirrel Cage,partly,machine.induction library.induction_machine,"two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals",5,InductionMachine
-Electromechanical,Asynchronous,Induction Machine Wound Rotor,partly,machine.wound_rotor library.induction_machine,"two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals",5,InductionMachine
+Electromechanical,Asynchronous,Induction Machine Squirrel Cage,partly,machine.induction library.induction_machine,"two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals",5,InductionMachine InductionMotor
+Electromechanical,Asynchronous,Induction Machine Wound Rotor,partly,machine.wound_rotor library.induction_machine,"two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals",5,InductionMachine InductionMotor
 Electromechanical,Asynchronous,Induction Machine Measurement,covered,library.machine_measurement library.slip_measurement,,5,MachineMeasurement SlipMeasurement
 Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Squirrel Cage),missing,,,5,
 Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Wound Rotor),missing,,,5,
 Electromechanical,Asynchronous,Induction Machine (Single-Phase),missing,,,5,
-Electromechanical,Brushed Motors,DC Motor,partly,machine.dc control.dc_motor,"voltage is a signal, not a circuit terminal",3,
-Electromechanical,Brushed Motors,Shunt Motor,partly,machine.dc,"voltage is a signal, not a circuit terminal",3,
+Electromechanical,Brushed Motors,DC Motor,partly,machine.dc control.dc_motor,"voltage is a signal, not a circuit terminal",3,DCMotor
+Electromechanical,Brushed Motors,Shunt Motor,partly,machine.dc,"voltage is a signal, not a circuit terminal",3,DCMotor
 Electromechanical,Brushed Motors,RC Servo,buildable,control.dc_motor control.pid,,5,
-Electromechanical,Brushed Motors,Compound Motor,missing,,,5,
-Electromechanical,Brushed Motors,Universal Motor,missing,,,5,
+Electromechanical,Brushed Motors,Compound Motor,missing,,,5,DCMotor
+Electromechanical,Brushed Motors,Universal Motor,missing,,,5,DCMotor
 Electromechanical,Mechanical,Machine Inertia,covered,shaft.inertia,,0,
 Electromechanical,Mechanical,Machine Mechanical Power,buildable,shaft.torque control.expression,,6,
 Electromechanical,Mechatronic Actuators,FEM-Parameterized Linear Actuator,missing,,,7,
@@ -41,16 +41,16 @@ Electromechanical,Mechatronic Actuators,Piezo Linear Actuator,missing,,,7,
 Electromechanical,Mechatronic Actuators,Piezo Rotary Actuator,missing,,,7,
 Electromechanical,Mechatronic Actuators,Piezo Stack,missing,,,7,
 Electromechanical,Mechatronic Actuators,Solenoid,missing,,,7,
-Electromechanical,Permanent Magnet,PMSM,partly,machine.pmsm library.permanent_magnet_machine,"two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals",5,PermanentMagnetMachine
-Electromechanical,Permanent Magnet,BLDC,partly,library.brushless_machine,"voltages and currents are signals, not terminals",5,BrushlessMachine
+Electromechanical,Permanent Magnet,PMSM,partly,machine.pmsm library.permanent_magnet_machine,"two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals",5,PermanentMagnetMachine PermanentMagnetMotor
+Electromechanical,Permanent Magnet,BLDC,partly,library.brushless_machine,"voltages and currents are signals, not terminals",5,BrushlessMachine BrushlessMotor
 Electromechanical,Permanent Magnet,FEM-Parameterized PMSM,missing,,,5,
 Electromechanical,Permanent Magnet,Hybrid Excitation PMSM,partly,library.hybrid_excitation_machine,"voltages and currents are signals, not terminals",5,HybridExcitationMachine
 Electromechanical,Permanent Magnet,PMLSM,missing,,,7,
-Electromechanical,Permanent Magnet,PMSM (Single-Phase),missing,,,5,
-Electromechanical,Permanent Magnet,PMSM (Four-Phase),missing,,,5,
-Electromechanical,Permanent Magnet,PMSM (Five-Phase),missing,,,5,
-Electromechanical,Permanent Magnet,"PMSM (Six-Phase, Symmetrical)",missing,,,5,
-Electromechanical,Permanent Magnet,PMSM (Dual-Star),missing,,,5,
+Electromechanical,Permanent Magnet,PMSM (Single-Phase),missing,,,5,PermanentMagnetMotor
+Electromechanical,Permanent Magnet,PMSM (Four-Phase),missing,,,5,PermanentMagnetMotor
+Electromechanical,Permanent Magnet,PMSM (Five-Phase),missing,,,5,PermanentMagnetMotor
+Electromechanical,Permanent Magnet,"PMSM (Six-Phase, Symmetrical)",missing,,,5,PermanentMagnetMotor
+Electromechanical,Permanent Magnet,PMSM (Dual-Star),missing,,,5,PermanentMagnetMotor
 Electromechanical,Reluctance and Stepper,Synchronous Reluctance Machine,partly,machine.reluctance library.synchronous_reluctance_machine,"two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals",5,SynchronousReluctanceMachine
 Electromechanical,Reluctance and Stepper,Stepper Motor,missing,,,5,
 Electromechanical,Reluctance and Stepper,Stepper Motor Driver,missing,,,5,

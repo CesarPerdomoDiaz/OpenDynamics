@@ -568,6 +568,12 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - microgrid.bus: DC Bus. A named DC bus with finite capacitance
 - microgrid.ems: Energy Management. Reads every device on its bus at each sample and shares out power
 
+**Motors**
+- library.brushless_motor: Brushless DC motor. A machine for circuits with magnets and a trapezoidal induced voltage, fed in six steps
+- library.dc_motor: DC motor. A motor with a commutator, with magnets or a separate, shunt, series or compound field
+- library.induction_motor: Induction motor. An asynchronous machine for circuits, with a cage or a wound rotor
+- library.permanent_magnet_motor: Permanent-magnet motor. A synchronous machine for circuits, with magnets on the surface of the rotor and sinusoidal flux
+
 **Networks**
 - library.grid_network: Network in phasors. Lines, transformers with taps, shunts and loads, and all machines with their stators
 

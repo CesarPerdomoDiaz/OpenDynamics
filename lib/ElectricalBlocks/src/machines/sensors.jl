@@ -226,7 +226,9 @@ function conditions!(on, b::HallSensors, x, z, u, t)
     end
     return nothing
 end
-event!(x, b::HallSensors, k, on, z, u, t) = (x[mod1(k, 3)] = sees(b, mod1(k, 3), u); nothing)
+function event!(x, b::HallSensors, k, on, z, u, t)
+    (x[mod1(k, 3)] = sees(b, mod1(k, 3), u); nothing)
+end
 largest_step(b::HallSensors) = limit_of(b)
 
 """
