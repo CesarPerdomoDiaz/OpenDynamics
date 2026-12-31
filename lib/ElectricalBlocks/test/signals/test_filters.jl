@@ -33,7 +33,8 @@ end
                      (s^2 + 2d * w0 * s + w0^2)
     cases = [(kind, f) for kind in kinds, f in (30.0, 100.0, 170.0)]
     worst = worst_of(cases) do kind, f
-        r = simulate(
+        # `r` is assigned below as well, so without `local` all runs side by side would share it
+        local r = simulate(
             ["f" => VariableSecondOrderFilter(passes = kind, damping = d),
                 "h" => HarmonicMeasurement(frequency = f)],
             ["f.filtered" => "h.signal"], ceil(0.1f) / f + 1 / f;

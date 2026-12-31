@@ -30,8 +30,9 @@ jobs:
   electrical:      # the package for other simulators, alone, on the oldest and the current Julia; then against ngspice
     strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest, macos-latest], julia: ['1.10', '1.13'] } }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
-    env: { JULIA_NUM_THREADS: auto }
+    timeout-minutes: 90
+    # Julia 1.13 itself crashes on Windows now and then while circuits run side by side, so there they run one by one
+    env: { JULIA_NUM_THREADS: "${{ matrix.os == 'windows-latest' && matrix.julia == '1.13' && '1,0' || 'auto' }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: julia-actions/setup-julia@v2
