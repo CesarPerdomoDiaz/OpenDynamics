@@ -87,9 +87,13 @@ function assemble(c, outputs, step)
             "Rename a block.")
     end
     units, depends, readable = ordered(c, net, sources, before, rows, length(inputs))
-    return CircuitBlock(
+    b = CircuitBlock(
         circuittext(c), outputs, step, net, inputs, measured, rows, sources,
         gates, depends, vec(any(depends; dims = 1)), readable, units, Pool())
+    # Used once here, so that it is compiled before the functions that call it. Otherwise Julia 1.10
+    # lets the first of them call it by a slower way, which copies the whole block each time.
+    isempty(units) || giveback!(b, kept(b))
+    return b
 end
 function Base.show(io::IO, b::CircuitBlock)
     print(io, "CircuitBlock(", length(b.network.parts), " parts, ", length(b.inputs),
