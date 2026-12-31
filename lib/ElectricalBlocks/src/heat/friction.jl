@@ -78,8 +78,8 @@ grips(b) = b.rest_ratio > 1 && b.friction > 0
 function initial_continuous(b::FrictionLevel)
     return [grips(b) ? [0.0, 0.0] : Float64[]; b.controlled ? [0.0] : Float64[]]
 end
-initial_discrete(b::FrictionLevel) = grips(b) ? [0.0] : Float64[]
-start!(x, z, b::FrictionLevel, u, t) = (grips(b) && (x[2] = z[1] = t); nothing)
+initial_discrete(::FrictionLevel) = [0.0]
+start!(x, z, b::FrictionLevel, u, t) = (z[1] = t; grips(b) && (x[2] = t); nothing)
 touching(b, x) = !b.controlled || x[end] > 0.5
 "The largest friction. Only for a pressure from outside, an input is read."
 function level(b::FrictionLevel, x, u)
@@ -97,8 +97,9 @@ function next_mode(b::FrictionLevel, x, z, u, t)
     mode, k = tally(x[1]), length(u) - 1
     v, forwards, backwards = u[k][], u[k + 1][1], u[k + 1][2]
     if mode == 0
+        # Both are zero before the diodes have found their first position. Then nothing slides yet.
         t > z[1] || return 0
-        return forwards <= 0 ? 1 : backwards <= 0 ? -1 : 0
+        return forwards <= 0 < backwards ? 1 : backwards <= 0 < forwards ? -1 : 0
     elseif abs(mode) == 1
         return t > x[2] && mode * v < 0 ? 2mode : mode
     end
@@ -107,8 +108,8 @@ function next_mode(b::FrictionLevel, x, z, u, t)
     return v > 0 && forwards <= 0 ? 1 : v < 0 && backwards <= 0 ? -1 : mode
 end
 "Do the surfaces have to come together (1) or apart (-1) now?"
-function closing(b::FrictionLevel, x, u)
-    b.controlled || return 0
+function closing(b::FrictionLevel, x, z, u, t)
+    b.controlled && t > z[1] || return 0
     touching(b, x) && return u[1][] <= 0 ? -1 : 0
     return u[1][] > 0 && u[3][1] > 0 && u[3][2] > 0 ? 1 : 0
 end
@@ -117,7 +118,7 @@ end
 condition_count(b::FrictionLevel) = (grips(b) ? 5 : 0) + (b.controlled ? 2 : 0)
 function conditions!(on, b::FrictionLevel, x, z, u, t)
     if b.controlled
-        on[end - 1], on[end] = closing(b, x, u) == 1, closing(b, x, u) == -1
+        on[end - 1], on[end] = closing(b, x, z, u, t) == 1, closing(b, x, z, u, t) == -1
     end
     grips(b) || return nothing
     mode = tally(x[1])
@@ -128,7 +129,7 @@ function conditions!(on, b::FrictionLevel, x, z, u, t)
     return nothing
 end
 function event!(x, b::FrictionLevel, k, on, z, u, t)
-    change = closing(b, x, u)
+    change = closing(b, x, z, u, t)
     change == 0 || (x[end] = change == 1)
     grips(b) || return nothing
     mode = next_mode(b, x, z, u, t)
