@@ -45,7 +45,7 @@ end
 function about(::Type{<:SteamGovernor})
     About("Governor with droop"; group = "Governors",
         help = "The simplest governor: the valve follows the speed with a droop, and a steam turbine with a reheater follows the valve. A governor of type TGOV1, after the descriptions in its sources.",
-        source = "Documentation of the open programs PowerSimulationsDynamics.jl and GridKit; P. Kundur, Power System Stability and Control, chapter 9",
+        source = "Documentation of the open programs PowerSimulationsDynamics.jl and GridKit",
         symbol = "governor")
 end
 function make(T::Type{<:SteamGovernor}, given...)
@@ -238,7 +238,7 @@ end
 function about(::Type{<:HydroGovernor})
     About("Governor and water turbine"; group = "Governors",
         help = "A gate with limits on its speed and its way, an additional droop for fast changes, and a water turbine for small changes. When the gate opens, the power falls at first, because the water has to gain speed. A governor of type IEEEG3, after the descriptions in its sources. The load reference is a position of the gate.",
-        source = "$IEEE1973, as shown in T. J. Overbye, open lectures of ECEN 667, Texas A&M University, 2021, lecture 13; P. Kundur, Power System Stability and Control, chapter 9",
+        source = "$IEEE1973, as shown in T. J. Overbye, open lectures of ECEN 667, Texas A&M University, 2021, lecture 13",
         symbol = "governor")
 end
 function make(T::Type{<:HydroGovernor}, given...)

@@ -1,8 +1,8 @@
 # Exciter, stabiliser and governor around one machine on a stiff grid.
 
 """
-One machine on a stiff grid for small swings, with the six constants of P. Kundur, Power System
-Stability and Control, section 12.3. A block for this test only.
+One machine on a stiff grid for small swings, described by its six slopes. The numbers are free
+inventions. A block for this test only.
 """
 struct SmallMachine <: EB.SignalBlock end
 const SIX = (0.8, 0.9, 0.35, 1.4, -0.1, 0.4)

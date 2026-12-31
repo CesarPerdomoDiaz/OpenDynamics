@@ -1,6 +1,6 @@
 # The pieces as blocks of their own, for controllers that nobody has defined yet.
 
-const PIECES_SOURCE = "P. Kundur, Power System Stability and Control, chapter 8"
+const PIECES_SOURCE = "Documentation of the open programs PowerSimulationsDynamics.jl and GridKit, whose controllers are made of these pieces"
 
 function limit_settings()
     [
@@ -210,7 +210,7 @@ settings(::Type{<:ExciterSaturation}) = saturation_settings(3.0, 0.1, 4.0, 0.3)
 function about(::Type{<:ExciterSaturation})
     About("Exciter saturation"; group = "Control pieces",
         help = "How much more field current an exciter needs because its iron saturates, from the factor at two voltages.",
-        source = "P. W. Sauer, M. A. Pai, Power System Dynamics and Stability, chapter 4, and the documentation of the open programs PowerSimulationsDynamics.jl and GridKit",
+        source = "Documentation of the open programs PowerSimulationsDynamics.jl and GridKit; T. J. Overbye, open lectures of ECEN 667, Texas A&M University, 2021, lecture 11",
         symbol = "saturation")
 end
 function make(T::Type{<:ExciterSaturation}, given...)

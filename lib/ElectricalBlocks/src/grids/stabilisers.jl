@@ -39,7 +39,7 @@ end
 function about(::Type{<:SpeedStabiliser})
     About("Stabiliser with one input"; group = "Stabilisers",
         help = "Damps the swings of a machine through its exciter: a washout, a filter against twisting of the shaft, two stages of lead and lag, and limits. Its input is speed, frequency or power, as its change or as a whole. A stabiliser of type PSS1A, after the descriptions in its sources.",
-        source = "P. Kundur, Power System Stability and Control, chapter 12, and the documentation of the open programs GridKit and PowerSimulationsDynamics.jl",
+        source = "Documentation of the open programs GridKit and PowerSimulationsDynamics.jl",
         symbol = "stabiliser")
 end
 function make(T::Type{<:SpeedStabiliser}, given...)
