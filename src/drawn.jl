@@ -60,13 +60,16 @@ EB.inports(::DrawnShaft) = [EB.Port("torque"; unit = "N*m"), EB.Port("zero")]
 EB.steady(::DrawnShaft) = [2]
 function EB.parts(b::DrawnShaft)
     C = EB.Circuits
-    list = [C.currentsource("speed", 1, 0; input = 2), C.currentsource("torque", 0, 1; input = 1)]
+    list = [
+        C.currentsource("speed", 1, 0; input = 2), C.currentsource("torque", 0, 1; input = 1)]
     b.inertia > 0 && push!(list, C.capacitor("", 1, 0, b.inertia; x0 = b.start))
     foreach(k -> push!(list, C.transformer("gear$k", 1, 0, k, 0, 1 / b.speeds[k])), 2:length(b.speeds))
     return list
 end
 EB.measures(::DrawnShaft) = ["speed" => (1, :speed)]
-EB.about(::Type{DrawnShaft}) = EB.About("Shaft"; group = "Motion", help = "A shaft.", source = "")
+function EB.about(::Type{DrawnShaft})
+    EB.About("Shaft"; group = "Motion", help = "A shaft.", source = "")
+end
 
 const JOINED = BlockDef(
     type = "core.joined_shaft", title = "Shaft", category = "Internal", role = :part,
@@ -91,20 +94,23 @@ const DRAWN = BlockDef(
     meters = b -> [
         Meter("supplied", :input,
             addall(Any[:($(unitsym(b)).flows[1]);
-                       Any[:(-$(u(b, torque)) * $(y(b, speed))) for (torque, speed) in b.prm[:turned]]])),
+                       Any[:(-$(u(b, torque)) * $(y(b, speed)))
+                           for (torque, speed) in b.prm[:turned]]])),
         Meter("losses", :loss, :($(unitsym(b)).flows[2])),
         Meter("passed through", :passed, :($(unitsym(b)).flows[4]))],
     stores = b -> Pair{String, Any}["stored" => :($(unitsym(b)).flows[3])])
 
 "What capacitors and coils stand for, by the kind of the terminals."
-const STATES = Dict(:electric => (" voltage", " current"), :rotation => (" speed", " torque"),
+const STATES = Dict(
+    :electric => (" voltage", " current"), :rotation => (" speed", " torque"),
     :translation => (" speed", " force"), :heat => (" temperature", " heat flow"))
 "The names of its states: a voltage or a current of a part, then what the valves and the parts remember."
 function drawnstates(b::Inst)
     q, shown = b.prm[:block], b.prm[:shown]
     carries = b.prm[:carries]
     function what(p)
-        across, along = get(STATES, get(carries, first(split(p.name, '.')), :any), (" across", " through"))
+        across, along = get(STATES, get(carries, first(split(p.name, '.')), :any), (
+            " across", " through"))
         return p.kind === :C ? across : along
     end
     own = [readable(p.name, shown) * what(p) for p in q.network.parts if p.kind in (:C, :L)]
@@ -172,7 +178,8 @@ function drawcircuit!(flat::Flat, parts, grounds, nets, nodeof)
     ins, outs = libraryports(circuit)
     inst = Inst("circuit#" * parts[1].path, "Circuit ($(parts[1].name))", DRAWN,
         Dict{Symbol, Any}(
-            :block => circuit, :circuit => c, :shown => shown, :turned => Tuple{Symbol, Symbol}[],
+            :block => circuit, :circuit => c, :shown => shown, :turned =>
+                Tuple{Symbol, Symbol}[],
             :carries => Dict(n => allequal(EB.kinds(q)) ? first(EB.kinds(q)) : :any
             for (n, q) in zip(c.names, c.blocks)), :members => [i.path for i in parts],
             :ports => (ins,
@@ -220,15 +227,17 @@ function startshafts!(c, parts)
             massless!(k, b)
             w = startspeeds(c, [k])
             c.blocks[k] = b
-            w === nothing || isapprox(w[1], b.start; rtol = 1e-3) || return (
-                "$(parts[k].name) starts at $(short(b.start)) rad/s, but what it is wired to starts at $(short(w[1])) rad/s.",
-                "Give both the same start speed. 0 counts as not given for the older parts, but not for those of the electrical library.",
-                [parts[k]])
+            w === nothing || isapprox(w[1], b.start; rtol = 1e-3) ||
+                return (
+                    "$(parts[k].name) starts at $(short(b.start)) rad/s, but what it is wired to starts at $(short(w[1])) rad/s.",
+                    "Give both the same start speed. 0 counts as not given for the older parts, but not for those of the electrical library.",
+                    [parts[k]])
         end
         speeds = something(startspeeds(c, shafts), [b.start for b in given])
         foreach((k, b, w) -> c.blocks[k] = DrawnShaft(b.inertia, w, b.speeds), shafts, given, speeds)
     end
     for (k, w) in zip(shafts, speeds), (prm, key, factor) in parts[k].prm[:starts]
+
         prm[key] = w * factor
     end
     return nothing

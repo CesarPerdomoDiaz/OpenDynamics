@@ -564,9 +564,10 @@ function runloop(@nospecialize(alg), cm::Compiled, opts::RunOptions, cancel, pro
     f = ODEFunction{true, SciMLBase.FullSpecialize}(pr.rhs)
     function integrator(alg, x, t)
         prob = ODEProblem{true}(f, x, (t, opts.t1), R)
-        fixed && return init(prob, alg; adaptive = false, dt = opts.dt, save_everystep = false,
-            save_start = false, save_end = false, dense = false,
-            calck = true, maxiters = typemax(Int), verbose = QUIET)
+        fixed &&
+            return init(prob, alg; adaptive = false, dt = opts.dt, save_everystep = false,
+                save_start = false, save_end = false, dense = false,
+                calck = true, maxiters = typemax(Int), verbose = QUIET)
         return init(prob, alg; abstol = opts.abstol .* cm.xnom, reltol = opts.reltol,
             dtmax = dtmax, save_everystep = false, save_start = false,
             save_end = false, dense = false, calck = true, resume_dt_after_tstop = true,
@@ -610,222 +611,225 @@ function runloop(@nospecialize(alg), cm::Compiled, opts::RunOptions, cancel, pro
     lastprogress::Float64 = time()
     # Go on until the run ends, or until another solver should take over: then the answer is `true`.
     function advance!(integ)
-    done = status !== :success
-    while !done
-        nb = n1
-        ib <= length(nbrk) && (nb = min(nb, nbrk[ib]))
-        for c in eachindex(per)
-            nb = min(nb, nextick[c])
-        end
-        tn = seconds(tb, nb)
-        if integ.t < tn
-            tn < opts.t1 && add_tstop!(integ, tn)
-            while integ.t < tn
-                target = cm.edges ? nextstop!(integ, tn) : tn
-                if cm.edges
-                    while SciMLBase.has_tstop(integ) && SciMLBase.first_tstop(integ) < tn
-                        SciMLBase.pop_tstop!(integ)
+        done = status !== :success
+        while !done
+            nb = n1
+            ib <= length(nbrk) && (nb = min(nb, nbrk[ib]))
+            for c in eachindex(per)
+                nb = min(nb, nextick[c])
+            end
+            tn = seconds(tb, nb)
+            if integ.t < tn
+                tn < opts.t1 && add_tstop!(integ, tn)
+                while integ.t < tn
+                    target = cm.edges ? nextstop!(integ, tn) : tn
+                    if cm.edges
+                        while SciMLBase.has_tstop(integ) &&
+                              SciMLBase.first_tstop(integ) < tn
+                            SciMLBase.pop_tstop!(integ)
+                        end
+                        target < tn && add_tstop!(integ, target)
                     end
-                    target < tn && add_tstop!(integ, target)
-                end
-                library && (R.last = prevfloat(target))
-                tprev = integ.t
-                status === :success && attempt(step!, R, nothing, integ)
-                (refused(tprev) || status !== :success) && (done = true; break)
-                steps += 1
-                rc = integ.sol.retcode
-                if !(SciMLBase.successful_retcode(rc) ||
-                     rc === SciMLBase.ReturnCode.Default) || !all(isfinite, integ.u)
-                    status, message = :failed,
-                    "The solver stopped at t = $(round(integ.t; sigdigits=8)) s ($(all(isfinite, integ.u) ? string(rc) : "a state became infinite or undefined")).$(runaway(cm, R, integ.uprev, integ.tprev))"
-                    done = true
-                    break
-                end
-                if integ.t == tprev || (!fixed && integ.t < tn &&
-                    integ.t - tprev < 1e-14 * max(1.0, abs(integ.t)))
-                    status, message = :failed,
-                    "The step size collapsed at t = $(round(integ.t; sigdigits=8)) s.$(runaway(cm, R, integ.uprev, integ.tprev)) An instability can do this, a singular model$(choice.automatic ? "" : ", or one stiff enough to need the solver \"auto\" or \"rodas5p\"")."
-                    done = true
-                    break
-                end
-                change = choice.automatic && changes!(choice, integ, cm.xnom, opts.t1)
-                # locate the first zero crossing inside the step
-                hit, thit = 0, integ.t        # hit is the number of a guard, or -1 for a condition of a library block
-                if ng > 0 || cm.nwatch > 0
-                    tl = tprev
-                    for q in 1:4
-                        tq = q == 4 ? integ.t : tprev + (integ.t - tprev) * q / 4
-                        if q == 4
-                            pr.grd(gnew, integ.u, R, tq)
-                        else
-                            integ(xs, tq)
-                            pr.grd(gnew, xs, R, tq)
-                        end
-                        for k in 1:ng
-                            crossed(gnow[k], gnew[k], cm.guards[k][2].dir) || continue
-                            a, b = tl, hit == 0 ? tq : thit
-                            ga = gnow[k]
-                            # keep the bracket whose right end is past the root
-                            integ(xs, b)
-                            pr.grd(gmid, xs, R, b)
-                            crossed(ga, gmid[k], cm.guards[k][2].dir) || continue
-                            while true
-                                mid = a + (b - a) / 2
-                                (mid <= a || mid >= b ||
-                                 b - a <= 1e-13 * max(1.0, abs(b))) && break
-                                integ(xs, mid)
-                                pr.grd(gmid, xs, R, mid)
-                                crossed(ga, gmid[k], cm.guards[k][2].dir) ? (b = mid) :
-                                (a = mid)
-                            end
-                            (hit == 0 || b < thit) && (hit = k; thit = b)
-                        end
-                        if cm.nwatch > 0
-                            tc = attempt(firstchange, R, tl, cm, R, integ,
-                                xs, now, tl, hit == 0 ? tq : thit)
-                            (hit == 0 ? tc < Inf : tc < thit) && (hit = -1; thit = tc)
-                        end
-                        hit != 0 && break
-                        for k in 1:ng
-                            gnew[k] != 0 && (gnow[k] = gnew[k])
-                        end
-                        tl = tq
-                    end
-                end
-                refused(tprev) && (done = true; break)
-                landed = hit == 0 && target < tn && integ.t >= target        # an edge known in advance is an event too
-                # regular output instants strictly before the boundary (or the event)
-                tend = hit != 0 ? thit : integ.t
-                if dense > 0
-                    for q in 1:dense
-                        tg = q == dense ? tend : tprev + (tend - tprev) * q / dense
-                        if tg == integ.t
-                            logpoint!(tg, integ.u)
-                        else
-                            integ(xs, tg)
-                            logpoint!(tg, xs)
-                        end
-                    end
-                end
-                while ia[] <= length(at) && at[ia[]] < tend
-                    integ(xs, at[ia[]])
-                    sample!(at[ia[]], xs)
-                end
-                while ngrid < nb
-                    tg = seconds(tb, ngrid)
-                    (tg < tend || (tg == tend && hit == 0 && !landed)) || break
-                    if record
-                        if tg == integ.t
-                            logpoint!(tg, integ.u)
-                        else
-                            integ(xs, tg)
-                            logpoint!(tg, xs)
-                        end
-                    end
-                    ngrid += ndout
-                end
-                if landed || hit < 0
-                    if thit < integ.t
-                        SciMLBase.change_t_via_interpolation!(integ, thit)
-                        thit < tn && add_tstop!(integ, tn)
-                    end
-                    logjump!(thit, integ.u)
-                    R.last = Inf
-                    events!(thit, integ.u)
-                    if status !== :success || follow!(thit, integ.u)
+                    library && (R.last = prevfloat(target))
+                    tprev = integ.t
+                    status === :success && attempt(step!, R, nothing, integ)
+                    (refused(tprev) || status !== :success) && (done = true; break)
+                    steps += 1
+                    rc = integ.sol.retcode
+                    if !(SciMLBase.successful_retcode(rc) ||
+                         rc === SciMLBase.ReturnCode.Default) || !all(isfinite, integ.u)
+                        status, message = :failed,
+                        "The solver stopped at t = $(round(integ.t; sigdigits=8)) s ($(all(isfinite, integ.u) ? string(rc) : "a state became infinite or undefined")).$(runaway(cm, R, integ.uprev, integ.tprev))"
                         done = true
                         break
                     end
-                    logjump!(thit, integ.u)
-                    SciMLBase.derivative_discontinuity!(integ, true)
-                    if hit < 0
+                    if integ.t == tprev || (!fixed && integ.t < tn &&
+                        integ.t - tprev < 1e-14 * max(1.0, abs(integ.t)))
+                        status, message = :failed,
+                        "The step size collapsed at t = $(round(integ.t; sigdigits=8)) s.$(runaway(cm, R, integ.uprev, integ.tprev)) An instability can do this, a singular model$(choice.automatic ? "" : ", or one stiff enough to need the solver \"auto\" or \"rodas5p\"")."
+                        done = true
+                        break
+                    end
+                    change = choice.automatic && changes!(choice, integ, cm.xnom, opts.t1)
+                    # locate the first zero crossing inside the step
+                    hit, thit = 0, integ.t        # hit is the number of a guard, or -1 for a condition of a library block
+                    if ng > 0 || cm.nwatch > 0
+                        tl = tprev
+                        for q in 1:4
+                            tq = q == 4 ? integ.t : tprev + (integ.t - tprev) * q / 4
+                            if q == 4
+                                pr.grd(gnew, integ.u, R, tq)
+                            else
+                                integ(xs, tq)
+                                pr.grd(gnew, xs, R, tq)
+                            end
+                            for k in 1:ng
+                                crossed(gnow[k], gnew[k], cm.guards[k][2].dir) || continue
+                                a, b = tl, hit == 0 ? tq : thit
+                                ga = gnow[k]
+                                # keep the bracket whose right end is past the root
+                                integ(xs, b)
+                                pr.grd(gmid, xs, R, b)
+                                crossed(ga, gmid[k], cm.guards[k][2].dir) || continue
+                                while true
+                                    mid = a + (b - a) / 2
+                                    (mid <= a || mid >= b ||
+                                     b - a <= 1e-13 * max(1.0, abs(b))) && break
+                                    integ(xs, mid)
+                                    pr.grd(gmid, xs, R, mid)
+                                    crossed(ga, gmid[k], cm.guards[k][2].dir) ? (b = mid) :
+                                    (a = mid)
+                                end
+                                (hit == 0 || b < thit) && (hit = k; thit = b)
+                            end
+                            if cm.nwatch > 0
+                                tc = attempt(firstchange, R, tl, cm, R, integ,
+                                    xs, now, tl, hit == 0 ? tq : thit)
+                                (hit == 0 ? tc < Inf : tc < thit) && (hit = -1; thit = tc)
+                            end
+                            hit != 0 && break
+                            for k in 1:ng
+                                gnew[k] != 0 && (gnow[k] = gnew[k])
+                            end
+                            tl = tq
+                        end
+                    end
+                    refused(tprev) && (done = true; break)
+                    landed = hit == 0 && target < tn && integ.t >= target        # an edge known in advance is an event too
+                    # regular output instants strictly before the boundary (or the event)
+                    tend = hit != 0 ? thit : integ.t
+                    if dense > 0
+                        for q in 1:dense
+                            tg = q == dense ? tend : tprev + (tend - tprev) * q / dense
+                            if tg == integ.t
+                                logpoint!(tg, integ.u)
+                            else
+                                integ(xs, tg)
+                                logpoint!(tg, xs)
+                            end
+                        end
+                    end
+                    while ia[] <= length(at) && at[ia[]] < tend
+                        integ(xs, at[ia[]])
+                        sample!(at[ia[]], xs)
+                    end
+                    while ngrid < nb
+                        tg = seconds(tb, ngrid)
+                        (tg < tend || (tg == tend && hit == 0 && !landed)) || break
+                        if record
+                            if tg == integ.t
+                                logpoint!(tg, integ.u)
+                            else
+                                integ(xs, tg)
+                                logpoint!(tg, xs)
+                            end
+                        end
+                        ngrid += ndout
+                    end
+                    if landed || hit < 0
+                        if thit < integ.t
+                            SciMLBase.change_t_via_interpolation!(integ, thit)
+                            thit < tn && add_tstop!(integ, tn)
+                        end
+                        logjump!(thit, integ.u)
+                        R.last = Inf
+                        events!(thit, integ.u)
+                        if status !== :success || follow!(thit, integ.u)
+                            done = true
+                            break
+                        end
+                        logjump!(thit, integ.u)
+                        SciMLBase.derivative_discontinuity!(integ, true)
+                        if hit < 0
+                            nkink = thit - lastkink < 1e-9 * (opts.t1 - opts.t0) ?
+                                    nkink + 1 : 0
+                            lastkink = thit
+                            if nkink > 200
+                                k = findmax(began)[2]
+                                status, message = :failed,
+                                "$(cm.insts[cm.units[k]].name) switches endlessly near t = $(round(thit; sigdigits=8)) s (chattering). Add hysteresis or a small time constant."
+                                done = true
+                                break
+                            end
+                        end
+                    elseif hit > 0
+                        if thit < integ.t
+                            SciMLBase.change_t_via_interpolation!(integ, thit)
+                            # the solver forgets a stop once it lands on it, the end of the run included
+                            thit < tn && add_tstop!(integ, tn)
+                        end
+                        R.last = Inf
+                        g = cm.guards[hit][2]
+                        acts = !isempty(g.actions) || g.kind === :stop
+                        acts && limits && logpoint!(thit, integ.u)
+                        if fire!(hit, thit, integ.u)
+                            done = true
+                            break
+                        end
+                        pr.grd(gnew, integ.u, R, thit)
+                        for k in 1:ng
+                            (k == hit || !crossed(gnow[k], gnew[k], cm.guards[k][2].dir)) &&
+                                (gnow[k] = passed(gnow[k], gnew[k], k == hit))
+                        end
+                        if (acts || library) && follow!(thit, integ.u)
+                            done = true
+                            break
+                        end
+                        acts && limits && logpoint!(thit, integ.u)
+                        SciMLBase.derivative_discontinuity!(integ, true)
                         nkink = thit - lastkink < 1e-9 * (opts.t1 - opts.t0) ? nkink + 1 : 0
                         lastkink = thit
-                        if nkink > 200
-                            k = findmax(began)[2]
-                            status, message = :failed,
-                            "$(cm.insts[cm.units[k]].name) switches endlessly near t = $(round(thit; sigdigits=8)) s (chattering). Add hysteresis or a small time constant."
+                        if nkink > 200 || length(events) > opts.maxevents
+                            status = :failed
+                            message = "$(cm.flat.names[cm.guards[hit][1]]) switches endlessly near t = $(round(thit; sigdigits=8)) s (chattering). Add hysteresis or a small time constant."
                             done = true
                             break
                         end
                     end
-                elseif hit > 0
-                    if thit < integ.t
-                        SciMLBase.change_t_via_interpolation!(integ, thit)
-                        # the solver forgets a stop once it lands on it, the end of the run included
-                        thit < tn && add_tstop!(integ, tn)
-                    end
-                    R.last = Inf
-                    g = cm.guards[hit][2]
-                    acts = !isempty(g.actions) || g.kind === :stop
-                    acts && limits && logpoint!(thit, integ.u)
-                    if fire!(hit, thit, integ.u)
+                    if cancel[]
+                        status, message = :cancelled,
+                        "Cancelled at t = $(round(integ.t; sigdigits=6)) s."
                         done = true
                         break
                     end
-                    pr.grd(gnew, integ.u, R, thit)
-                    for k in 1:ng
-                        (k == hit || !crossed(gnow[k], gnew[k], cm.guards[k][2].dir)) &&
-                            (gnow[k] = passed(gnow[k], gnew[k], k == hit))
+                    if progress !== nothing && time() - lastprogress > 0.1
+                        lastprogress = time()
+                        progress((integ.t - opts.t0) / (opts.t1 - opts.t0), tlog, dlog, ns)
                     end
-                    if (acts || library) && follow!(thit, integ.u)
-                        done = true
-                        break
-                    end
-                    acts && limits && logpoint!(thit, integ.u)
-                    SciMLBase.derivative_discontinuity!(integ, true)
-                    nkink = thit - lastkink < 1e-9 * (opts.t1 - opts.t0) ? nkink + 1 : 0
-                    lastkink = thit
-                    if nkink > 200 || length(events) > opts.maxevents
-                        status = :failed
-                        message = "$(cm.flat.names[cm.guards[hit][1]]) switches endlessly near t = $(round(thit; sigdigits=8)) s (chattering). Add hysteresis or a small time constant."
-                        done = true
-                        break
-                    end
+                    change && integ.t < tn && return true
                 end
-                if cancel[]
-                    status, message = :cancelled,
-                    "Cancelled at t = $(round(integ.t; sigdigits=6)) s."
-                    done = true
+                done && break
+            end
+            # ---- boundary at nb
+            isbreak = ib <= length(nbrk) && nbrk[ib] == nb
+            istick = any(==(nb), nextick)
+            (isbreak || istick) && limits && dense == 0 && logpoint!(tn, integ.u)
+            R.last = Inf
+            if isbreak
+                pr.src(dummy, integ.u, R, tn)
+                ib += 1
+                if settle!(tn, integ.u)
                     break
                 end
-                if progress !== nothing && time() - lastprogress > 0.1
-                    lastprogress = time()
-                    progress((integ.t - opts.t0) / (opts.t1 - opts.t0), tlog, dlog, ns)
-                end
-                change && integ.t < tn && return true
             end
-            done && break
-        end
-        # ---- boundary at nb
-        isbreak = ib <= length(nbrk) && nbrk[ib] == nb
-        istick = any(==(nb), nextick)
-        (isbreak || istick) && limits && dense == 0 && logpoint!(tn, integ.u)
-        R.last = Inf
-        if isbreak
-            pr.src(dummy, integ.u, R, tn)
-            ib += 1
-            if settle!(tn, integ.u)
+            ticked = dotick!(nb, tn, integ.u)
+            jumped = library && !ticked && events!(tn, integ.u)
+            if status !== :success || (ticked || jumped) && follow!(tn, integ.u)
                 break
             end
+            ongrid = ngrid == nb
+            if ongrid || ((isbreak || istick) && limits) || nb == n1
+                logpoint!(tn, integ.u)
+                ongrid && (ngrid += ndout)
+            end
+            while ia[] <= length(at) && at[ia[]] <= tn
+                sample!(tn, integ.u)
+            end
+            nb == n1 && break
+            (isbreak || ticked || jumped) &&
+                SciMLBase.derivative_discontinuity!(integ, true)
         end
-        ticked = dotick!(nb, tn, integ.u)
-        jumped = library && !ticked && events!(tn, integ.u)
-        if status !== :success || (ticked || jumped) && follow!(tn, integ.u)
-            break
-        end
-        ongrid = ngrid == nb
-        if ongrid || ((isbreak || istick) && limits) || nb == n1
-            logpoint!(tn, integ.u)
-            ongrid && (ngrid += ndout)
-        end
-        while ia[] <= length(at) && at[ia[]] <= tn
-            sample!(tn, integ.u)
-        end
-        nb == n1 && break
-        (isbreak || ticked || jumped) && SciMLBase.derivative_discontinuity!(integ, true)
-    end
-    return false
+        return false
     end
     integ = integrator(alg, xv, opts.t0)
     accepted = rejected = calls = 0
@@ -851,8 +855,10 @@ function runloop(@nospecialize(alg), cm::Compiled, opts::RunOptions, cancel, pro
         "abstol" => opts.abstol, "dt" => opts.dt, "dtmax" => dtmax, "tStart" => opts.t0, "tStop" =>
             opts.t1,
         "tEnd" => tend, "outputInterval" => opts.outdt, "seed" => opts.seed,
-        "steps" => steps, "accepted" => accepted, "rejected" => rejected, "rhsCalls" => calls,
-        "solvers" => [Dict{String, Any}("from" => t, "name" => n) for (t, n) in choice.used],
+        "steps" => steps, "accepted" => accepted, "rejected" => rejected, "rhsCalls" =>
+            calls,
+        "solvers" =>
+            [Dict{String, Any}("from" => t, "name" => n) for (t, n) in choice.used],
         "ticks" => length.(ticktimes), "events" => length(events),
         "clocks" =>
             [Dict("period" => Float64(c[1]), "offset" => Float64(c[2])) for c in cm.clocks],

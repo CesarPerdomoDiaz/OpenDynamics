@@ -14,6 +14,10 @@ function traces(r, key)
     for k in 1:count(startswith("$key["), keys(r.index)))
 end
 
+# the resistor with which the package checks its blocks: it fits to every kind of terminal, as friction to a shaft
+haskey(LC.REGISTRY, "library.leak") ||
+    LC.register_block!(LC.partdef(EB.Leak))
+
 """
 A block with a resistor from each of its terminals to the reference, drawn and put together by hand. Returns the largest
 difference of a measured value relative to the largest value (at least 1), where it was, and the run of the Studio.
@@ -24,9 +28,9 @@ function beside(b; stop = 0.02, points = 23)
     add_block!(m, "earth", "electrical.ground")
     EB.place!(c, "b", b)
     for (k, q) in enumerate(EB.terminals(b))
-        add_block!(m, "r$k", "library.resistor"; resistance = 10.0 + k)
+        add_block!(m, "r$k", "library.leak"; resistance = 10.0 + k)
         wires!(m, "b.$q" => "r$k.p", "r$k.n" => "earth.p")
-        EB.place!(c, "r$k", EB.Resistor(10.0 + k))
+        EB.place!(c, "r$k", EB.Leak(10.0 + k))
         EB.join!(c, "b.$q", "r$k.p")
         EB.ground!(c, "r$k.n")
     end
@@ -281,19 +285,23 @@ end
     m = Model("filter")
     add_block!(m, "u", "control.constant"; value = 10.0)
     for (id, type, prm) in (("supply", "electrical.voltage_source", (;)),
-        ("amps", "electrical.ammeter", (;)), ("coil", "electrical.inductor", (; L = 0.01, x0 = 0.2)),
-        ("cap", "library.capacitor", (; capacitance = 1e-3)), ("load", "electrical.resistor", (; R = 5.0)),
+        ("amps", "electrical.ammeter", (;)), (
+        "coil", "electrical.inductor", (; L = 0.01, x0 = 0.2)),
+        ("cap", "library.capacitor", (; capacitance = 1e-3)), (
+        "load", "electrical.resistor", (; R = 5.0)),
         ("volts", "electrical.voltmeter", (;)), ("earth", "electrical.ground", (;)))
         add_block!(m, id, type; prm...)
     end
-    wires!(m, "u.y" => "supply.u", "supply.p" => "amps.p", "amps.n" => "coil.p", "coil.n" => "cap.p",
+    wires!(m, "u.y" => "supply.u", "supply.p" => "amps.p",
+        "amps.n" => "coil.p", "coil.n" => "cap.p",
         "cap.p" => "load.p", "volts.p" => "load.p", "volts.n" => "earth.p", "cap.n" => "earth.p",
         "load.n" => "earth.p", "supply.n" => "earth.p")
     experiment!(m; tStop = 0.05, outputInterval = 1e-3, reltol = 1e-10, abstol = 1e-12)
     text = LC.exportcircuit(m)
     @test occursin("supply_voltage [V] from u.y", text)
     c = EB.readcircuit(text)
-    h = Host.simulate(["c" => EB.CircuitBlock(c)], [], 0.05; reltol = 1e-10, abstol = 1e-12,
+    h = Host.simulate(
+        ["c" => EB.CircuitBlock(c)], [], 0.05; reltol = 1e-10, abstol = 1e-12,
         stops = [0.05], inputs = ["c.supply_voltage" => (t -> 10.0)])
     r = simulate(m)
     record("LB23", "a circuit from its file against the drawing, voltage and current",
@@ -321,7 +329,8 @@ end
     add_block!(old, "v2", "electrical.voltage_source")
     add_block!(old, "r2", "electrical.resistor")
     add_block!(old, "earth2", "electrical.ground")
-    wires!(old, "u2.y" => "v2.u", "v2.p" => "r2.p", "v2.n" => "earth2.p", "r2.n" => "earth2.p")
+    wires!(
+        old, "u2.y" => "v2.u", "v2.p" => "r2.p", "v2.n" => "earth2.p", "r2.n" => "earth2.p")
     @test_throws ModelError LC.exportcircuit(old)
     @test occursin("r2 = Resistor", LC.exportcircuit(old; block = "r2"))
 end
@@ -341,6 +350,9 @@ end
         experiment!(m; tStop = 0.02, outputInterval = 1e-3)
         r = simulate(m)
         k = findlast(==(0.01), r.t)
-        @test all(r["$id.on"][k] == 1 && r["$id.on"][findfirst(==(0.01), r.t)] == 0 for id in ids)
+        @test all(r["$id.on"][k] == 1 && r["$id.on"][findfirst(==(0.01), r.t)] == 0
+        for id in ids)
     end
 end
+
+delete!(LC.REGISTRY, "library.leak")      # other tests compare the list of blocks

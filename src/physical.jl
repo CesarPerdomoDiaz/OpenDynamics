@@ -43,7 +43,9 @@ function pinkind(flat, r)
     i = flat.byid[r[1]]
     return only(q.kind for q in (i.ins..., i.outs...) if q.name === r[2])
 end
-netsof(flat, netlist, kind) = [net for net in netlist if any(r -> pinkind(flat, r) === kind, net)]
+function netsof(flat, netlist, kind)
+    [net for net in netlist if any(r -> pinkind(flat, r) === kind, net)]
+end
 hastrait(i, k) = haskey(i.def.traits, k)
 trait(i, k) = i.def.traits[k](i.prm)
 
@@ -136,7 +138,8 @@ function buildshafts!(flat::Flat, netlist)
                 inst.path, Symbol("w#", findfirst(==(q.net), used)))
             q.inst.prm[Symbol(q.port, :_w0)] = w0 * factor[q.net]
         end
-        isempty(joints) || joinshaft!(flat, inst, members, factor, [nets[n] for n in joints], factor[joints])
+        isempty(joints) || joinshaft!(
+            flat, inst, members, factor, [nets[n] for n in joints], factor[joints])
     end
     sort!(flat.insts; by = i -> i.path)
 end
@@ -168,14 +171,16 @@ const SHAFT = BlockDef(type = "core.shaft", title = "Shaft", category = "Interna
     nx = b -> b.prm[:joined] ? 0 : 1, x0 = b -> b.prm[:joined] ? Float64[] : [b.prm[:w0]],
     xnom = b -> b.prm[:joined] ? Float64[] : [max(100.0, abs(b.prm[:w0]))],
     out = (b, q) -> Any[q === :torque ? shafttorque(b) :
-                        :($(p(b, :speed, parse(Int, String(q)[3:end]))) * $(shaftspeed(b)))],
+                        :($(p(b, :speed, parse(Int, String(q)[3:end]))) *
+                          $(shaftspeed(b)))],
     deriv = b -> b.prm[:joined] ? Any[] : Any[:($(shafttorque(b)) / $(p(b, :J)))],
     stores = b -> b.prm[:joined] ? Pair{String, Any}[] :
                   Pair{String, Any}["kinetic" => :(0.5 * $(p(b, :J)) * $(x(b)) * $(x(b)))],
     equations = b -> ["ΣJ·dω/dt = Σ torque"])
 shaftspeed(b) = b.prm[:joined] ? u(b, :speed) : x(b)
 function shafttorque(b)
-    addall(Any[:($(p(b, :torque, j)) * $(u(b, Symbol("t#", j)))) for j in eachindex(b.prm[:torque])])
+    addall(Any[:($(p(b, :torque, j)) * $(u(b, Symbol("t#", j))))
+               for j in eachindex(b.prm[:torque])])
 end
 
 # ---------------------------------------------------------------- three-phase networks

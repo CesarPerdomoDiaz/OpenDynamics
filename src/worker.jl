@@ -469,8 +469,9 @@ const METHODS = Dict{String, Function}(
     "csv" =>
         q -> sprint(io -> OD.writecsv(io, needrun(q["runId"]); signals = get(q, "signals", nothing))),
     "julia" => q -> OD.exportjulia(readmodel(q)),
-    "circuit" => q -> OD.exportcircuit(readmodel(q); block = string(get(q, "block", "")),
-        script = get(q, "script", false) == true),
+    "circuit" =>
+        q -> OD.exportcircuit(readmodel(q); block = string(get(q, "block", "")),
+            script = get(q, "script", false) == true),
     "code" => q -> OD.readablecode(compile(readmodel(q); native = false)),
     "analyse" => analyse, "design" => design,
     "report" => q -> OD.microgridreport(needrun(q["runId"])),

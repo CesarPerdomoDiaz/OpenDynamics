@@ -236,7 +236,8 @@ Pins of circuits join pins of their own kind, and an open end fits to every sing
 those of the library are the same thing.
 """
 function joinable(a, b)
-    a === b || minmax(a, b) === (:rotation, :shaft) || :any in (a, b) && all(q -> q in CIRCUIT_KINDS && q !== :phases, (a, b))
+    a === b || minmax(a, b) === (:rotation, :shaft) ||
+        :any in (a, b) && all(q -> q in CIRCUIT_KINDS && q !== :phases, (a, b))
 end
 """
 Wires with three phases join a to a, b to b and c to c. Below the pins with three phases, every block has its single ones,
@@ -260,7 +261,8 @@ function kindhint(a, b)
     "Blocks of the electrical library and the older machine blocks describe three phases in different ways and cannot be joined." :
     :signal in (a, b) ?
     "Use a sensor or source block to move between signals and physical terminals." :
-    :shaft in (a, b) || :rotation in (a, b) ? "A machine converts between shaft and electrical terminals." :
+    :shaft in (a, b) || :rotation in (a, b) ?
+    "A machine converts between shaft and electrical terminals." :
     :ac in (a, b) ?
     "An Inverter or a Grid Converter joins a DC bus and a three-phase network." :
     "An aggregate power branch is not an electrical pin; the two describe different levels of detail."

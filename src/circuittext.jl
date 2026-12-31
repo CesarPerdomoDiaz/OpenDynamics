@@ -15,7 +15,8 @@ terminals need: a joint, or an open end.
 """
 function inpackage(i::Inst)
     i.def.role === :part && i.def !== JOINED &&
-        return i.def.library(i.prm), Dict(q => q for q in EB.terminals(i.def.library(i.prm))), ()
+        return i.def.library(i.prm),
+        Dict(q => q for q in EB.terminals(i.def.library(i.prm))), ()
     kind = get(i.def.traits, :element, :shaft)
     start = get(i.prm, :x0, 0.0)
     kind === :resistor &&
@@ -27,8 +28,10 @@ function inpackage(i::Inst)
     kind === :vsource && return EB.VoltageSource(false), Dict("p" => "p", "n" => "n"), ()
     # the older source drives its current out of the pin +, that of the package through itself from p to n
     kind === :isource && return EB.CurrentSource(false), Dict("p" => "n", "n" => "p"), ()
-    kind === :ammeter && return EB.PowerSensor(), Dict("p" => "a", "n" => "b"), ("b" => "n",)
-    kind === :voltmeter && return EB.PowerSensor(), Dict("p" => "a", "n" => "n"), ("b" => "",)
+    kind === :ammeter &&
+        return EB.PowerSensor(), Dict("p" => "a", "n" => "b"), ("b" => "n",)
+    kind === :voltmeter &&
+        return EB.PowerSensor(), Dict("p" => "a", "n" => "n"), ("b" => "",)
     fail("not-in-package",
         "$(i.name) is made of older shaft parts, which a circuit file cannot hold.";
         block = split(i.path, '#')[end],
@@ -43,7 +46,8 @@ function drawncircuits(m::Model)
     return [written(flat, i) for i in flat.insts if startswith(i.path, "circuit#")]
 end
 function written(flat, inst)
-    parts::Vector{Inst} = inst.def === DRAWN ? [flat.byid[p] for p in inst.prm[:members]] : inst.prm[:parts]
+    parts::Vector{Inst} = inst.def === DRAWN ? [flat.byid[p] for p in inst.prm[:members]] :
+                          inst.prm[:parts]
     names, _ = circuitnames(parts)
     # joints as lists of (part, terminal), and which of them are at the reference
     joints = Dict{Any, Vector{Tuple{Int, String}}}()
@@ -76,7 +80,8 @@ function written(flat, inst)
         end
         for q in EB.outside(b)
             from = get(flat.driver, (i.path, Symbol(i.def.role === :part ? q.name : "u")), nothing)
-            push!(inputs, ("$(n)_$(q.name)", q.unit, from === nothing ? "" : "$(from[1]).$(from[2])"))
+            push!(inputs, (
+                "$(n)_$(q.name)", q.unit, from === nothing ? "" : "$(from[1]).$(from[2])"))
         end
     end
     for (k, ends) in joints
@@ -100,15 +105,19 @@ function exportcircuit(m::Model; block = "", script = false)
         filter!(w -> block in w.members, list)
         isempty(list) && fail("no-circuit", "\"$block\" is not a part of a circuit."; block)
     end
-    length(list) == 1 || fail("several-circuits", "The model has $(length(list)) separate circuits.";
-        hint = "Name a block of the one you want: " * join([w.members[1] for w in list], ", ") * ".")
+    length(list) == 1 ||
+        fail("several-circuits", "The model has $(length(list)) separate circuits.";
+            hint = "Name a block of the one you want: " *
+                   join([w.members[1] for w in list], ", ") * ".")
     w = list[1]
     io = IOBuffer()
-    println(io, "# ", oneline(m.name), ": ", oneline(w.title), ", drawn in OpenDynamics Studio")
+    println(
+        io, "# ", oneline(m.name), ": ", oneline(w.title), ", drawn in OpenDynamics Studio")
     if !isempty(w.inputs)
         println(io, "# Its inputs, and what the drawing wires to them:")
         for (name, unit, from) in w.inputs
-            println(io, "#   ", name, isempty(unit) ? "" : " [$unit]", isempty(from) ? "" : " from $from")
+            println(io, "#   ", name, isempty(unit) ? "" : " [$unit]",
+                isempty(from) ? "" : " from $from")
         end
     end
     script ? circuitscript(io, w.circuit) : print(io, EB.circuittext(w.circuit))
@@ -122,7 +131,8 @@ function circuitscript(io, c)
         if length(words) > 1 && words[2] == "="
             b = c.blocks[findfirst(==(words[1]), c.names)]
             prm = join(("$k = $(repr(v))" for (k, v) in EB.setting_values(b)), ", ")
-            println(io, "place!(c, ", repr(words[1]), ", ", nameof(typeof(b)), "(", isempty(prm) ? "" : "; ", prm, "))")
+            println(io, "place!(c, ", repr(words[1]), ", ", nameof(typeof(b)),
+                "(", isempty(prm) ? "" : "; ", prm, "))")
         elseif words[1] in ("join", "ground")
             println(io, words[1], "!(c, ", join(repr.(words[2:end]), ", "), ")")
         end

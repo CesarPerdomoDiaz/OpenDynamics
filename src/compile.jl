@@ -220,7 +220,8 @@ function inferwidths!(insts, flat, diags)
 
         (q.kind === :signal && haskey(flat.driver, (b.path, q.name))) || continue
         got = srcwidth(flat.driver[(b.path, q.name)])
-        got == 0 && any(d -> d.code in ("circuit", "speed-conflict", "open-pin"), diags) && continue      # a value of a circuit that was refused
+        got == 0 && any(d -> d.code in ("circuit", "speed-conflict", "open-pin"), diags) &&
+            continue      # a value of a circuit that was refused
         want = b.inw[q.name]
         others = [b.inw[r.name] for r in b.ins if r.width == 0 && r.kind === :signal]
         if got != want

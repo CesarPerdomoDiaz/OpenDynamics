@@ -440,8 +440,9 @@ function command(cmd, plain, options, json, out, err)
         need(2)
         ispath(plain[2]) && !has("--force") &&
             throw(ArgumentError("$(plain[2]) already exists; add --force to replace it"))
-        write(plain[2], exportcircuit(loadmodel(modelfile(plain[1]));
-            block = something(opt("--block"), ""), script = endswith(plain[2], ".jl")))
+        write(plain[2],
+            exportcircuit(loadmodel(modelfile(plain[1]));
+                block = something(opt("--block"), ""), script = endswith(plain[2], ".jl")))
         return 0
     elseif cmd == "migrate"
         need(2)

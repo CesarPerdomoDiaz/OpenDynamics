@@ -17,27 +17,34 @@ struct TestMotor <: EB.TerminalBlock
     start_speed::Float64
 end
 function EB.settings(::Type{<:TestMotor})
-    [EB.Setting(n, :number, v) for (n, v) in (("flux", 0.5), ("resistance", 1.0), ("inductance", 0.01),
+    [EB.Setting(n, :number, v)
+     for (n, v) in (("flux", 0.5), ("resistance", 1.0), ("inductance", 0.01),
         ("inertia", 0.02), ("start_speed", 0.0))]
 end
 function EB.about(::Type{<:TestMotor})
-    EB.About("Test motor"; group = "Tests", help = "A motor.", source = "Newton and Ohm", symbol = "")
+    EB.About("Test motor"; group = "Tests", help = "A motor.",
+        source = "Newton and Ohm", symbol = "")
 end
 EB.terminals(::TestMotor) = ["p", "n", "shaft"]
 EB.kinds(::TestMotor) = [:electric, :electric, :rotation]
 function EB.parts(b::TestMotor)
     C = EB.Circuits
-    return [C.resistor("copper", 1, 4, b.resistance), C.inductor("winding", 4, 5, b.inductance),
-        C.transformer("field", 5, 2, 3, 0, b.flux), C.capacitor("rotor", 3, 0, b.inertia; x0 = b.start_speed)]
+    return [
+        C.resistor("copper", 1, 4, b.resistance), C.inductor("winding", 4, 5, b.inductance),
+        C.transformer("field", 5, 2, 3, 0, b.flux), C.capacitor(
+            "rotor", 3, 0, b.inertia; x0 = b.start_speed)]
 end
-EB.measures(::TestMotor) = ["current" => (2, :i, "Current"), "speed" => (4, :speed, "Speed")]
+function EB.measures(::TestMotor)
+    ["current" => (2, :i, "Current"), "speed" => (4, :speed, "Speed")]
+end
 "A gear without losses, also only for these tests."
 struct IdealGear <: EB.TerminalBlock
     ratio::Float64
 end
 EB.settings(::Type{<:IdealGear}) = [EB.Setting("ratio", :number, 2.0)]
 function EB.about(::Type{<:IdealGear})
-    EB.About("Ideal gear"; group = "Tests", help = "A gear.", source = "Definition", symbol = "")
+    EB.About(
+        "Ideal gear"; group = "Tests", help = "A gear.", source = "Definition", symbol = "")
 end
 EB.terminals(::IdealGear) = ["a", "b"]
 EB.kinds(::IdealGear) = [:rotation, :rotation]
@@ -60,7 +67,8 @@ function motor(more!; stop = 0.5, prm...)
     join!(m, "u.y" => "supply.voltage", "supply.p" => "motor.p", "supply.n" => "motor.n",
         "motor.n" => "earth.p")
     more!(m)
-    experiment!(m; tStop = stop, outputInterval = stop / 200, reltol = 1e-10, abstol = 1e-12)
+    experiment!(
+        m; tStop = stop, outputInterval = stop / 200, reltol = 1e-10, abstol = 1e-12)
     return m
 end
 
@@ -109,22 +117,66 @@ end
     function f(x, t)
         i, w = x
         v = 0.32w / 9
-        F = 0.5 * 1.2 * 0.62 * v * abs(v) + 0.01 * 1600 * 9.81 * tanh(v / 0.1) + 1600 * 9.81 * 0.02
-        return [((t >= 0.5 ? 300.0 : 0.0) - R * i - k * w) / L, (k * i - 0.002w - 0.32F / 9) / J]
+        F = 0.5 * 1.2 * 0.62 * v * abs(v) + 0.01 * 1600 * 9.81 * tanh(v / 0.1) +
+            1600 * 9.81 * 0.02
+        return [
+            ((t >= 0.5 ? 300.0 : 0.0) - R * i - k * w) / L, (k * i - 0.002w - 0.32F / 9) /
+                                                            J]
     end
     x, h, worst, at = [0.0, 5 / 0.32 * 9], 1e-4, 0.0, 1
     for n in 0:80_000
         t = n * h
         if n % 400 == 0
             q = findlast(s -> abs(s - t) < 1e-9, r.t)
-            worst = max(worst, abs(r["car.v"][q] - 0.32x[2] / 9) / 10, abs(r["motor.current"][q] - x[1]) / 1000)
+            worst = max(worst, abs(r["car.v"][q] - 0.32x[2] / 9) / 10, abs(r["motor.current"][q] -
+                                                                           x[1]) / 1000)
         end
         s = t + 1e-9      # the step of the voltage counts from its instant on
-        a = f(x, s); b = f(x + h / 2 * a, s + h / 2); c = f(x + h / 2 * b, s + h / 2); d = f(x + h * c, t + h - 1e-9)
+        a = f(x, s)
+        b = f(x + h / 2 * a, s + h / 2)
+        c = f(x + h / 2 * b, s + h / 2)
+        d = f(x + h * c, t + h - 1e-9)
         x += h / 6 * (a + 2b + 2c + d)
     end
     record("LB32", "speed and current against equations by hand", worst, 1e-6)
     record("LB32", "energy balance from supply to slope", r.ledger["relativeResidual"], 1e-8)
+end
+
+"An induction machine switched on to the grid, with gear and vehicle: of the library, or the older one in turning axes."
+function trolley(new)
+    m = Model("trolley")
+    if new
+        add_block!(m, "wave", "library.three_phase_sine"; amplitude = 400 * sqrt(2 / 3))
+        add_block!(m, "grid", "library.three_phase_voltage_source";
+            resistance = 0.0, inductance = 0.0)
+        add_block!(m, "earth", "electrical.ground")
+        add_block!(
+            m, "motor", "library.induction_motor"; resistance = 0.8, rotor_resistance = 0.6,
+            leakage_inductance = 4e-3, rotor_leakage_inductance = 4e-3,
+            magnetising_inductance = 0.12, pole_pairs = 2, inertia = 0.05, viscous_friction = 0.0)
+        join!(m, "wave.phases" => "grid.voltage", "grid.n" => "earth.p", "grid.abc" => "motor.abc")
+    else
+        add_block!(m, "grid", "ac.grid")
+        add_block!(
+            m, "motor", "machine.induction"; start = "switched on", J = 0.05, b = 0.0)
+        connect!(m, "grid.ac" => "motor.ac")
+    end
+    add_block!(m, "gear", "shaft.gear"; ratio = 9.0, b = 0.001)
+    add_block!(m, "car", "ev.vehicle"; m = 150.0, r = 0.2, Jw = 0.2)
+    join!(m, "motor.shaft" => "gear.a", "gear.b" => "car.shaft")
+    experiment!(m; tStop = 1.0, outputInterval = 1e-3, reltol = 1e-9, abstol = 1e-10)
+    return good(simulate(m))
+end
+
+@testset "the induction motor of the library against the older machine, both with gear and vehicle" begin
+    a, b = trolley(true), trolley(false)
+    k = [findlast(==(t), b.t) for t in a.t]
+    here = findall(!isnothing, k)
+    record("LB33", "speed of the vehicle [m/s] through the start",
+        maximum(abs, a["car.v"][here] .- b["car.v"][k[here]]), 1e-6)
+    record("LB33", "torque of the motor [N·m] through the start",
+        maximum(abs, a["motor.torque"][here] .- b["motor.torque"][k[here]]), 1e-3)
+    record("LB33", "energy balance from grid to road", a.ledger["relativeResidual"], 1e-8)
 end
 
 @testset "speeds at the start" begin
@@ -160,8 +212,11 @@ end
         add_block!(m, "end", "library.open_end")
         connect!(m, "motor.shaft" => "end.a")
     end
-    @test largest(good(simulate(m))["s/wheel.w"], good(simulate(plain))["motor.speed"]) < 1e-8
+    @test largest(good(simulate(m))["s/wheel.w"], good(simulate(plain))["motor.speed"]) <
+          1e-8
     # nothing else fits to a shaft
     connect!(m, "s.in" => "supply.p")
     @test any(d -> d.code == "kind-mismatch" && occursin("shaft", d.message), wrong(m))
 end
+
+foreach(T -> delete!(SH.REGISTRY, SH.librarytype(T)), (TestMotor, IdealGear))      # other tests compare the list of blocks

@@ -101,7 +101,8 @@ names(r) = [q["name"] for q in r.meta["solvers"]]
     add_block!(m, "pi", "control.discrete_pid"; Kp = 2.0, Ki = 1.0, Ts = 0.1)
     add_block!(m, "limit", "control.saturation"; lower = -0.8, upper = 0.8)
     removeblock!(m, "u")
-    foreach(w -> connect!(m, w), ("ref.y" => "pi.r", "ss.y" => "pi.y", "pi.u" => "limit.u", "limit.y" => "ss.u"))
+    foreach(w -> connect!(m, w),
+        ("ref.y" => "pi.r", "ss.y" => "pi.y", "pi.u" => "limit.u", "limit.y" => "ss.u"))
     x, y = simulate(m), simulate(m; solver = "rodas5p")
     @test "Rodas5P" in names(x) && x.t == y.t && x.ticks == y.ticks
     record("P03", "sampled control, automatic against Rodas5P",

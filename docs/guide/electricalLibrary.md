@@ -78,9 +78,13 @@ A circuit with very fast parts, such as a cable with capacitance or a transforme
 
 ### Shafts, motion and heat
 
+![A breaker connects an induction motor to the grid. Its shaft turns a gear and a trolley](../images/motor-on-the-grid.png)
+
 Terminals for shafts, for motion in a line, for heat and for magnetic flux are wired like electrical ones. A motor with both kinds of terminals joins the electrical and the mechanical side, and the program calculates both as one circuit.
 
 **The older parts fit onto these shafts.** Join a motor of the library with a *Gear*, a *Vehicle Body*, a *Wind Turbine* or a *Mechanical Load* as you would join the older machines. The older parts that turn together become one body with the sum of their inertias and torques.
+
+The example *An induction motor starts a loaded trolley* shows it.
 
 What is on one shaft has to start at one speed. An older part with the initial speed 0 follows the others. A part of the library starts exactly at the speed it says, also at 0, and the program reports a contradiction.
 
