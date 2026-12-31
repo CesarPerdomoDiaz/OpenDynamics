@@ -1165,7 +1165,7 @@ put("electrical/direct-voltage-link",
             at(d, y) = (x + turn * d, y)
             add_block!(
                 m, "wave$k", "library.three_phase_sine"; name = "Voltages of grid $k",
-                amplitude = V, phase = k == 1 ? 0.0 : 0.6, at = at(0, 210))
+                amplitude = V, phase = k == 1 ? 0.0 : 0.6, at = (k == 1 ? 0 : 1740, 210))
             add_block!(m, "grid$k", "library.three_phase_voltage_source"; name = "Grid $k",
                 resistance = 0.01, inductance = coil, at = at(170, 200))
             add_block!(m, "open$k", "library.open_end";
@@ -1222,9 +1222,9 @@ put("electrical/direct-voltage-link",
             sampling_frequency = 4000.0, at = (150, -30))
         # station 2: keeps the direct voltage
         add_block!(m, "level2", "control.constant"; name = "Wanted voltage",
-            value = 8000.0, unit = "V", at = (1680, -110))
+            value = 8000.0, unit = "V", at = (1780, -110))
         add_block!(m, "fifty", "control.constant"; name = "50 Hz",
-            value = 50.0, unit = "Hz", at = (1680, 60))
+            value = 50.0, unit = "Hz", at = (1780, 60))
         add_block!(m, "control2", "library.rectifier_controller"; name = "Voltage control",
             resistance = 0.4, inductance = coil + arm / 2, capacitance = 2 * 6 * 8e-3 / 4,
             current_bandwidth = 500.0, voltage_bandwidth = 150.0, current_limit = 1500.0,
