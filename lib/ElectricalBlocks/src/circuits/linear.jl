@@ -27,14 +27,15 @@ function balanced(A)
 end
 
 """
-All y with A y = 0, as the columns of a matrix, and the columns of A that are independent. Whole
-numbers stay exact, so what is zero by structure is zero in the answer.
+All y with A y = 0, as the columns of a matrix, the columns of A that are independent, and the largest
+number that counted as zero: anything below `zero_`, where all rows and columns have the size one.
+Whole numbers stay exact, so what is zero by structure is zero in the answer.
 """
-function kernel(A::AbstractMatrix{T}) where {T}
+function kernel(A::AbstractMatrix{T}; zero_ = STRUCTURE) where {T}
     m, n = size(A)
     rows, cols = balanced(A)
     B = T[A[i, j] * rows[i] * cols[j] for i in 1:m, j in 1:n]
-    order, rank = collect(1:n), 0           # columns in the order in which they were chosen
+    order, rank, left = collect(1:n), 0, 0.0      # columns in the order in which they were chosen
     while rank < min(m, n)
         k = rank + 1
         big, at = zero(T), (k, k)
@@ -42,7 +43,7 @@ function kernel(A::AbstractMatrix{T}) where {T}
 
             abs(B[i, j]) > 1.001big && ((big, at) = (abs(B[i, j]), (i, j)))
         end
-        big > STRUCTURE || break
+        big > zero_ || (left = Float64(big); break)
         i, j = at
         if i != k
             for l in 1:n
@@ -81,7 +82,7 @@ function kernel(A::AbstractMatrix{T}) where {T}
         s = maximum(abs, view(K, :, c))
         K[:, c] ./= T(2.0^round(log2(Float64(s))))
     end
-    return K, sort!(order[1:rank])
+    return K, sort!(order[1:rank]), left
 end
 
 "A·B, where what only rounding has left over is zero."

@@ -34,8 +34,9 @@ end
 # The position in which every diode is right an instant later, the `i`th of INSTANTS. With one
 # step of the implicit Euler method every part acts as a resistance, so this is a linear
 # complementarity problem, which has one solution for passive parts. Diodes are exchanged until
-# it is found. `may` tells which valves open or close by themselves.
-function search(c, x, u, rate, closed, may, i, sizes)
+# it is found. `may` tells which valves open or close by themselves. If it is `strict`, a voltage
+# that would drive a current without limit counts however small it is.
+function search(c, x, u, rate, closed, may, i, sizes; strict = false)
     u = rate === nothing ? u : u .+ INSTANTS[i] .* rate
     for iter in 1:(500 + 20length(c.valves))
         q, wrong = outlook(c, closed, i), Int[]
@@ -45,7 +46,8 @@ function search(c, x, u, rate, closed, may, i, sizes)
             v = rowvalue(q.infinite, j, x, u)
             # An infinite value stands for a jump. One too small to matter is left to the
             # constraints, or the diode would bring back the same event for ever.
-            bad = if abs(v) > 2WRONG * own[3 - s]
+            bad = if abs(v) >
+                     (strict ? 1e-15 * rowsize(q.infinite, j, x, u) : 2WRONG * own[3 - s])
                 v < 0
             else
                 rowvalue(q.soon, j, x, u) <
@@ -130,7 +132,9 @@ function commutate(c::Network, x0, z, u, gates; rate = nothing)
     if drifted && !raised && guess == old.closed
         x0 = Float64[q for q in x0]
         if !any(wrongly(c, old, x0, u, gates, sizes))
-            return x0, Float64[q for q in z], false      # called without a reason
+            z = Float64[q for q in z]                    # called without a reason, or to note the scale
+            any(p -> grown(p, x0, z, u), c.pieces) && observe!(z, c, x0, u)
+            return x0, z, false
         end
         return keep(c, old, x, u, sizes, false)          # the drift was the reason
     end
@@ -234,6 +238,11 @@ function place(c, old, x, u, gates, rate, guess, may, instants, sizes, fresh; st
                 break
             end
             q = position(c, closed)
+            if !isempty(q.conflict)
+                # Two sources whose voltages have just become equal, each behind a diode: which one
+                # goes on is decided by a difference that counts as nothing elsewhere.
+                q, closed = untie(c, q, from, u, rate, start, may, i, sizes)
+            end
             isempty(q.conflict) || (refusal = conflict(c, q); break)
             isempty(q.moving) || (refusal = moving(c, q); break)
             y = q.P * from + q.Q * input
@@ -255,6 +264,23 @@ function place(c, old, x, u, gates, rate, guess, may, instants, sizes, fresh; st
         end
     end
     return second === nothing ? (refusal, x) : second
+end
+
+# A position without the loop of sources that q has: first by the smallest difference between them,
+# and if there is none by opening one diode of the loop. Any will do then, for they are equal.
+function untie(c, q, x, u, rate, start, may, i, sizes)
+    closed = search(c, x, u, rate, start, may, i, sizes; strict = true)
+    other = closed === nothing ? q : position(c, closed)
+    isempty(other.conflict) && return other, closed
+    closed = copy(q.closed)
+    for _ in eachindex(closed)
+        j = findfirst(j -> may[j] && closed[j] && c.valves[j] in other.conflict, eachindex(closed))
+        j === nothing && return q, q.closed
+        closed[j] = false
+        other = position(c, closed)
+        isempty(other.conflict) && return other, closed
+    end
+    return q, q.closed
 end
 
 # ---------------------------------------------------------------- refusals

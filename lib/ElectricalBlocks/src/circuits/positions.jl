@@ -197,10 +197,19 @@ function equations(c::Network, closed, h = 0.0, F = Float64)
             i == j && conductor!(U, ends(ps[a]), ends(ps[b]), 1.0)
         end
     end
-    free = c.active ? kernel(M)[1] : F.(kernel(U)[1])
-    left = c.active ? kernel(permutedims(M))[1] : free
+    clear = true
+    if c.active
+        # A strong amplifier makes pivots that are small, but not zero. If the usual digits cannot
+        # tell, many more have to.
+        zero_ = F === Float64 ? STRUCTURE : 1e-13
+        free, _, rest = kernel(M; zero_)
+        left = kernel(permutedims(M); zero_)[1]
+        clear = F !== Float64 || rest < 1e-13
+    else
+        left = free = F.(kernel(U)[1])
+    end
     # `free` is what the circuit leaves open, and `left` finds what it asks of the right sides
-    return (; M, R, row, ear, col, n, Einv, free, left, nodes = nn)
+    return (; M, R, row, ear, col, n, Einv, free, left, clear, nodes = nn)
 end
 
 # Solve M y = r where M leaves something open. First the extra equations T y = s decide. They
@@ -310,6 +319,7 @@ function outlook(c::Network, closed, h)
     q = nothing
     y1, y0 = careful(c, 1e-6) do F
         q = equations(c, closed, h, F)
+        q.clear || return nothing, Inf
         Y1, Y0, wrong, open_ = solveopen(c, q, zeros(F, 0, q.n), q.R, zeros(F, 0, nz))
         size(open_, 2) > 0 && throw(selfish(c, q, open_))
         return (Float64.(Y1), Float64.(Y0)), wrong
@@ -346,6 +356,7 @@ Position(c::Network, closed) = careful(F -> Position(c, closed, F), c, DIGITS)
 function Position(c::Network, closed, F)
     ps, nx, nz = c.parts, length(c.stores), length(c.stores) + c.inputs + 1
     q = equations(c, closed, 0.0, F)
+    q.clear || return nothing, Inf
     Z = zeros(F, nx, q.n)                                 # Z y = E x'
     for (j, k) in enumerate(c.stores)
         ps[k].kind === :C ? (Z[j, q.row[k]] = 1) : (Z[j:j, :] = drop(ps[k], q.n))
@@ -374,7 +385,9 @@ function Position(c::Network, closed, F)
     size(open_, 2) > 0 && throw(selfish(c, q, open_))
     W = zeros(F, 2length(ps), nz)
     for (k, p) in enumerate(ps)
-        W[(2k - 1):(2k - 1), :] = drop(p, q.n) * y
+        # The voltage of a capacitor is its state, also where a steady source shares it.
+        p.kind === :C ? (W[2k - 1, q.col[k]] = 1) :
+        (W[(2k - 1):(2k - 1), :] = drop(p, q.n) * y)
         p.kind === :R && (W[2k, :] = W[2k - 1, :] / p.val)
         haskey(q.row, k) && (W[2k, :] = y[q.row[k], :])
         p.kind === :L && (W[2k, q.col[k]] = 1)
