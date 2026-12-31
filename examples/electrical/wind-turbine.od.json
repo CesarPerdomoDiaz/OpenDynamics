@@ -68,7 +68,6 @@
     },
     "pitch": {
       "name": "Pitch controller",
-      "params": { "doubling_pitch": 0.2, "sensitivity": 3300000 },
       "type": "library.pitch_controller",
       "version": 1
     },

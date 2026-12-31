@@ -1573,9 +1573,8 @@ put("electrical/wind-turbine",
             times = [0.0, 5.0, 10.0, 25.0, 32.0, 45.0, 47.0, 49.0, 52.0],
             values = [8.0, 8.0, 10.0, 10.0, 14.0, 14.0, 19.0, 19.0, 14.0], at = (380, 40))
         add_block!(m, "turbine", "library.wind_turbine"; name = "Turbine", at = (560, 40))
-        # the turbine loses 3.3 MW per radian when its blades begin to turn, and twice as much at 0.2 rad
         add_block!(m, "pitch", "library.pitch_controller"; name = "Pitch controller",
-            sensitivity = 3.3e6, doubling_pitch = 0.2, at = (560, -80))
+            at = (560, -80))
         flip!(m, "pitch")
         # at 8 m/s the best speed is 6.325 · 8 / 40 rad/s
         add_block!(m, "shaft", "library.shaft"; name = "Rotor and generator",
