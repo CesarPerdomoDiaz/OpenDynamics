@@ -12,16 +12,17 @@
 
 const DYNAMICS = "Documentation of the open program PowerSimulationsDynamics.jl"
 const GRIDKIT = "documentation of the open program GridKit"
+const SATURATION_NOTE = "WECC, Key issues with the Kis term in generator models GENTPJ and GENQEJ, 2026"
 
 abstract type GridMachine <: Diagram end
-"Rotor to network: voltage behind the stator, angle, and the field current as a + b i_d."
+"Rotor to network: voltage behind the stator, angle, and three numbers for [`wholefield`](@ref)."
 function rotor_port()
-    Port("rotor"; size = (5,), unit = "pu",
-        help = "For the network and the meter: voltage behind the stator (real, imaginary), angle of the rotor, two numbers for the field current")
+    Port("rotor"; size = (6,), unit = "pu",
+        help = "For the network and the meter: voltage behind the stator (real, imaginary), angle of the rotor, three numbers for the field current")
 end
 function stator_port()
-    Port("stator"; size = (4,), unit = "pu",
-        help = "From the network: voltage at the terminals and current out of them, real and imaginary each")
+    Port("stator"; size = (5,), unit = "pu",
+        help = "From the network: voltage at the terminals and current out of them, real and imaginary each, and the saturation of the stator")
 end
 function inports(::GridMachine)
     [stator_port(),
@@ -46,6 +47,13 @@ function gridaxes(d, q, angle)
     s, c = sincos(angle)
     return d * s + q * c, q * s - d * c
 end
+"""
+The field current for the current `id` and the saturation `s` of the stator, from the numbers `a` and
+`b` of the rotor and its compensation `k`.
+"""
+wholefield(a, b, k, s, id) = ((1 + s) * a + b * id) / (1 - clamp(k * id, -0.4, 0.4))
+"Compensation of the field current. Most machines have none."
+compensation(::GridMachine) = 0.0
 "Torque of the voltages `ed`, `eq` behind the reactances `xd`, `xq` for the currents of the stator."
 airgap(ed, eq, id, iq, xd, xq) = ed * id + eq * iq + (xq - xd) * id * iq
 
@@ -83,7 +91,7 @@ end
 function show_rotor!(y, b, x, ed, eq, current, slope)
     e = b.voltage_with_speed ? 1 + x[2] : one(x[2])
     y[1][1], y[1][2] = gridaxes(e * ed, e * eq, x[1])
-    y[1][3], y[1][4], y[1][5] = x[1], current, slope
+    y[1][3], y[1][4], y[1][5], y[1][6] = x[1], current, slope, compensation(b)
     y[2][] = x[2]
     return nothing
 end
@@ -116,9 +124,15 @@ function operating_point(b::GridMachine)
     x = b.start
     v, i = terminal(b)
     id, iq = rotoraxes(real(i), imag(i), x[1])
-    _, xd, xq = impedance(b)
+    r, xd, xq = impedance(b)
+    m, saturation_ = saturated_stator(b), 0.0
+    if m !== nothing
+        vd, vq = rotoraxes(real(v), imag(v), x[1])
+        saturation_ = saturate(m, behind(b, x)..., vd, vq)[1]
+        xd, xq = m.d / (1 + saturation_), m.q / (1 + m.share * saturation_)
+    end
     a, slope = fieldcurrent(b, x)
-    field = a + slope * id
+    field = wholefield(a, slope, compensation(b), saturation_, id)
     s = complex(b.start_active_power, b.start_reactive_power) / abs(v)
     return (; start_field_voltage = field, start_field_current = field,
         start_terminal_voltage = abs(v), start_active_current = real(s),
@@ -189,6 +203,9 @@ struct TransientMachine <: GridMachine
     q_transient_reactance::Float64
     d_transient_time::Float64
     q_transient_time::Float64
+    saturation::String
+    factor_10::Float64
+    factor_12::Float64
     stator_resistance::Float64
     inertia::Float64
     damping::Float64
@@ -201,6 +218,7 @@ struct TransientMachine <: GridMachine
     start_reactive_power::Float64
     start::Vector{Float64}
     damped::Bool
+    curve::Saturation
 end
 function settings(::Type{<:TransientMachine})
     [Setting(
@@ -212,13 +230,14 @@ function settings(::Type{<:TransientMachine})
      perunit("q_transient_reactance", 0.5, "Transient reactance of the q axis, x'q"; POSITIVE...);
      seconds("d_transient_time", 6.0, "Transient time of the d axis with an open stator, T'd0"; POSITIVE...);
      seconds("q_transient_time", 0.8, "Transient time of the q axis with an open stator, T'q0"; POSITIVE...);
+     iron_settings(0.0, 0.0);
      perunit("stator_resistance", 0.0, "Resistance of the stator"; NONNEGATIVE...);
      shaft_settings(); terminal_settings()]
 end
 function about(::Type{<:TransientMachine})
     About("Machine with transient windings"; group = "Machines for grids",
-        help = "A synchronous machine whose rotor has a field winding and one winding in the q axis, or the field winding alone. Both axes may have different transient reactances. Without saturation.",
-        source = "$DYNAMICS, machine with one winding in each axis",
+        help = "A synchronous machine whose rotor has a field winding and one winding in the q axis, or the field winding alone, which is also called model 1.0. Both axes may have different transient reactances. The iron raises the field current by a factor that follows the transient voltage of the q axis.",
+        source = "$DYNAMICS, machine with one winding in each axis. For the saturation $SATURATION_NOTE, field current of the type GENSAL",
         symbol = "synchronous_machine")
 end
 function make(T::Type{<:TransientMachine}, given...)
@@ -234,7 +253,7 @@ function make(T::Type{<:TransientMachine}, given...)
     eq = vq + p.stator_resistance * iq + p.d_transient_reactance * id
     ed = damped ? vd + p.stator_resistance * id - p.q_transient_reactance * iq : 0.0
     # angle, speed, transient voltages of the q and the d axis
-    return T(given..., [δ, 0.0, eq, ed], damped)
+    return T(given..., [δ, 0.0, eq, ed], damped, iron(T, p))
 end
 function impedance(b::TransientMachine)
     return b.stator_resistance, b.d_transient_reactance,
@@ -242,7 +261,7 @@ function impedance(b::TransientMachine)
 end
 behind(::TransientMachine, x) = (x[4], x[3])
 function fieldcurrent(b::TransientMachine, x)
-    return x[3], b.d_reactance - b.d_transient_reactance
+    return x[3] + factor(b.curve, x[3]) * x[3], b.d_reactance - b.d_transient_reactance
 end
 function windings!(dx, b::TransientMachine, x, id, iq, field)
     a, slope = fieldcurrent(b, x)
@@ -275,13 +294,13 @@ function factor(s::Saturation, flux)
     more = s.b * max(flux - s.a, zero(flux))^2
     return s.form == 2 || flux <= 0 ? more : more / flux
 end
-function iron_settings()
+function iron_settings(one = 0.1, two = 0.4)
     [
         Setting("saturation", :choice, "scaled quadratic";
             options = ["quadratic", "scaled quadratic", "power"],
             help = "Curve through the two factors: S = B (ψ - A)², ψ S = B (ψ - A)², or S = B ψ^A"),
-        number("factor_10", 0.1, "Saturation factor at the flux 1.0"; NONNEGATIVE...),
-        number("factor_12", 0.4, "Saturation factor at the flux 1.2"; NONNEGATIVE...)]
+        number("factor_10", one, "Saturation factor at the flux 1.0"; NONNEGATIVE...),
+        number("factor_12", two, "Saturation factor at the flux 1.2"; NONNEGATIVE...)]
 end
 "Leakage, subtransient, transient and synchronous reactance have to grow in this order."
 function rising(T, axis, list...)
@@ -511,11 +530,11 @@ function outports(::GridMachineMeter)
         Port("load_angle"; unit = "rad", help = "From the terminal voltage to the q axis of the rotor")]
 end
 function outputs!(y, ::GridMachineMeter, x, z, u, t)
-    rotor, (vr, vi, ir, ii) = u[1], (u[2][1], u[2][2], u[2][3], u[2][4])
+    rotor, (vr, vi, ir, ii, s) = u[1], (u[2][1], u[2][2], u[2][3], u[2][4], u[2][5])
     id, _ = rotoraxes(ir, ii, rotor[3])
     v = hypot(vr, vi)
     p, q = vr * ir + vi * ii, vi * ir - vr * ii
-    y[1][] = rotor[4] + rotor[5] * id
+    y[1][] = wholefield(rotor[4], rotor[5], rotor[6], s, id)
     y[2][], y[3][], y[4][], y[5][] = v, hypot(ir, ii), p, q
     # without voltage there is no phase to compare with
     y[6][], y[7][] = v > 0 ? (p / v, q / v) : (zero(v), zero(v))
