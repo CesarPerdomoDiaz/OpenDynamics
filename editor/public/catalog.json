@@ -14659,6 +14659,29 @@
       {
         "doc": "",
         "kind": "electrical",
+        "label": "c+",
+        "name": "control_p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c−",
+        "name": "control_n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
         "label": "+",
         "name": "p",
         "optional": false,
@@ -14671,29 +14694,6 @@
         "kind": "electrical",
         "label": "−",
         "name": "n",
-        "optional": false,
-        "probe": false,
-        "unit": "",
-        "width": 1
-      }
-    ],
-    "origin": "OpenDynamics",
-    "outputs": [
-      {
-        "doc": "",
-        "kind": "electrical",
-        "label": "control p",
-        "name": "control_p",
-        "optional": false,
-        "probe": false,
-        "unit": "",
-        "width": 1
-      },
-      {
-        "doc": "",
-        "kind": "electrical",
-        "label": "control n",
-        "name": "control_n",
         "optional": false,
         "probe": false,
         "unit": "",
@@ -14748,6 +14748,29 @@
       {
         "doc": "",
         "kind": "electrical",
+        "label": "c+",
+        "name": "control_p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c−",
+        "name": "control_n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
         "label": "+",
         "name": "p",
         "optional": false,
@@ -14760,29 +14783,6 @@
         "kind": "electrical",
         "label": "−",
         "name": "n",
-        "optional": false,
-        "probe": false,
-        "unit": "",
-        "width": 1
-      }
-    ],
-    "origin": "OpenDynamics",
-    "outputs": [
-      {
-        "doc": "",
-        "kind": "electrical",
-        "label": "control p",
-        "name": "control_p",
-        "optional": false,
-        "probe": false,
-        "unit": "",
-        "width": 1
-      },
-      {
-        "doc": "",
-        "kind": "electrical",
-        "label": "control n",
-        "name": "control_n",
         "optional": false,
         "probe": false,
         "unit": "",
@@ -40542,6 +40542,29 @@
       {
         "doc": "",
         "kind": "electrical",
+        "label": "c+",
+        "name": "control_p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c−",
+        "name": "control_n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
         "label": "+",
         "name": "p",
         "optional": false,
@@ -40554,29 +40577,6 @@
         "kind": "electrical",
         "label": "−",
         "name": "n",
-        "optional": false,
-        "probe": false,
-        "unit": "",
-        "width": 1
-      }
-    ],
-    "origin": "OpenDynamics",
-    "outputs": [
-      {
-        "doc": "",
-        "kind": "electrical",
-        "label": "control p",
-        "name": "control_p",
-        "optional": false,
-        "probe": false,
-        "unit": "",
-        "width": 1
-      },
-      {
-        "doc": "",
-        "kind": "electrical",
-        "label": "control n",
-        "name": "control_n",
         "optional": false,
         "probe": false,
         "unit": "",
@@ -40631,6 +40631,29 @@
       {
         "doc": "",
         "kind": "electrical",
+        "label": "c+",
+        "name": "control_p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c−",
+        "name": "control_n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
         "label": "+",
         "name": "p",
         "optional": false,
@@ -40643,29 +40666,6 @@
         "kind": "electrical",
         "label": "−",
         "name": "n",
-        "optional": false,
-        "probe": false,
-        "unit": "",
-        "width": 1
-      }
-    ],
-    "origin": "OpenDynamics",
-    "outputs": [
-      {
-        "doc": "",
-        "kind": "electrical",
-        "label": "control p",
-        "name": "control_p",
-        "optional": false,
-        "probe": false,
-        "unit": "",
-        "width": 1
-      },
-      {
-        "doc": "",
-        "kind": "electrical",
-        "label": "control n",
-        "name": "control_n",
         "optional": false,
         "probe": false,
         "unit": "",
