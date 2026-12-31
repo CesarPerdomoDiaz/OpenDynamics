@@ -358,3 +358,65 @@ end
 end
 
 delete!(LC.REGISTRY, "library.leak")      # other tests compare the list of blocks
+
+"Mean value of a signal over the times from a to b, with straight lines between its points."
+function meanof(r, v, a, b)
+    ks = findall(t -> a <= t <= b, r.t)
+    area = sum((v[ks[j]] + v[ks[j + 1]]) / 2 * (r.t[ks[j + 1]] - r.t[ks[j]])
+    for j in 1:(length(ks) - 1))
+    return area / (r.t[ks[end]] - r.t[ks[1]])
+end
+function example(name)
+    loadmodel(joinpath(@__DIR__, "..", "examples", "electrical", name * ".od.json"))
+end
+
+@testset "examples of the electrical library against formulas" begin
+    # A link with direct voltage and modules in series. Each arm carries a third of the direct current, which
+    # counts out of station 1 here. Half the difference of the arm voltages is what the station gives at 50 Hz:
+    # the voltage of the grid and that of the coils between them, for 4 MW.
+    r = simulate(example("direct-voltage-link"))
+    a, b, w = 0.08, 0.1, 100pi                          # a whole period
+    direct = -meanof(r, r["cable.current"], a, b)
+    arms = [meanof(r, r["station1.arm_current[$k]"], a, b) for k in 1:6]
+    record("LB40", "arms of the converter carry a third of the direct current",
+        maximum(abs, arms ./ (direct / 3) .- 1), 0.08)
+    half = (r["station1.arm_voltage[2]"] .- r["station1.arm_voltage[1]"]) ./ 2
+    found = 2 * (meanof(r, half .* cos.(w .* r.t), a, b) -
+             im * meanof(r, half .* sin.(w .* r.t), a, b))
+    wanted = 3400 + (0.02 + im * w * 2e-3) * 4e6 / 1.5 / 3400
+    record(
+        "LB40", "  voltage of a station at 50 Hz, in size and angle", abs(found /
+                                                                          wanted - 1), 0.03)
+
+    # A drive: the torque needs a current of its size through the flux of the magnets.
+    r = simulate(example("drive-at-weak-grid"))
+    turn = 2pi / (4 * 250.0)                             # an electrical turn
+    a, b = 0.239 - 8turn, 0.239
+    amplitude = sqrt(2meanof(r, r["motor.current[1]"] .^ 2, a, b))
+    torque = 18 + 1e-3 * 250                             # load and friction
+    record(
+        "LB41", "current of the motor for its torque", abs(amplitude /
+                                                           (torque / (1.5 * 4 * 0.2)) -
+                                                           1), 0.02)
+    # What the grid gives goes into the shaft, the resistances and the diodes.
+    given = meanof(r, sum(r["meter.current[$k]"] .* r["meter.voltage[$k]"] for k in 1:3), 0.2, 0.24)
+    square(id) = meanof(r, sum(r["$id[$k]"] .^ 2 for k in 1:3), 0.2, 0.24)
+    needed = torque * 250 + 0.2 * square("motor.current") + 0.05 * square("meter.current") +
+             1.0 * meanof(r, sum(abs.(r["meter.current[$k]"]) for k in 1:3), 0.2, 0.24)     # 1 V at each diode
+    record("LB41", "  power from the grid", abs(given / needed - 1), 0.02)
+
+    # Solar cells: the largest power of the curve of a diode with two resistors, found by trying all voltages of the diode.
+    r = simulate(example("solar-plant-with-fault"))
+    n = 1.1 * 60 * 8.617333262145e-5 * 298.15
+    best = maximum(range(0, 45; length = 100_001)) do diode
+        i = 8 - 1e-9 * expm1(diode / n) - diode / 300
+        (diode - 0.3i) * i
+    end
+    record("LB42", "the search finds the best point of the cells",
+        abs(meanof(r, r["from_cells.y"], 0.4, 0.6) / 36best - 1), 0.01)
+    # In the dip the support has priority: twice the missing part of the voltage, in rated currents.
+    dip = meanof(r, r["loop.amplitude"], 0.68, 0.74)
+    support = 1.5 * dip * min(2 * (1 - dip / 325) * 20, 24)
+    record("LB42", "  reactive power in the dip",
+        abs(meanof(r, r["to_grid.reactive"], 0.68, 0.74) / support - 1), 0.02)
+end
