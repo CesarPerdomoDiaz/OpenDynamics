@@ -144,8 +144,9 @@ slope of the coenergy over the angle, for a constant current.
 """
 function phase_state(b::SwitchedReluctanceMachine, flux, q)
     side = flux < 0 ? -1.0 : 1.0
-    b.flux_from == "table" || return formula_state(b, side, abs(flux), q)
-    return table_state(b, side, abs(flux), q)
+    # `side * flux` and not `abs(flux)`, which would have no slope at zero
+    b.flux_from == "table" || return formula_state(b, side, side * flux, q)
+    return table_state(b, side, side * flux, q)
 end
 function formula_state(b, side, flux, q)
     f, slope = formula_shape(b, q)
