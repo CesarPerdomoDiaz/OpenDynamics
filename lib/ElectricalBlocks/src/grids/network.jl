@@ -1,17 +1,17 @@
 # A network of lines, transformers and loads in phasors, with the machines behind their stators.
 #
-# All voltages follow at once from the voltages behind the stators of the machines. Everything
-# that is linear and does not turn is put into one matrix and solved when the block is made. What
-# is left are currents at a few buses that depend on the voltage there:
+# All voltages follow at once from the voltages behind the stators of the machines. What is linear
+# and does not turn stands in one matrix, in which each bus knows only its neighbours. What is left
+# are currents at some buses that depend on the voltage there:
 #
 # - loads with constant current or constant power;
 # - the part of a machine that differs between its axes. With the admittances a and b, the stator
 #   gives I = a D + b exp(2jδ) conj(D), where D is the voltage across it. The first part stands in
 #   the matrix. The second one is zero if both axes have the same reactance.
 #
-# These currents and voltages are found bus by bus. At each bus the equation with its own voltage
-# is solved by Newton's method, with the currents of all others as they are; that is repeated until
-# nothing changes. The voltages in the outputs are the only memory this needs.
+# With them the voltages are found by Newton's method, for all buses together. It begins where all
+# loads are impedances, and there the matrix is already prepared. The order of the buses in all
+# solutions is found once, when the block is made (see elimination.jl).
 #
 # A machine whose stator saturates (see saturable.jl) belongs to them with all of its current that
 # the matrix does not hold.
@@ -27,11 +27,6 @@
 # changes in this block. The torque with which negative sequence currents brake a machine is left
 # out, as is usual.
 
-"The voltages of one more sequence: like those of the positive one, `base` plus `z` times the currents."
-struct Sequence
-    z::Matrix{ComplexF64}
-    base::Vector{ComplexF64}
-end
 """
 One end of a line: the current into it is `own` times the voltage of its bus plus `far` times that of
 the node `next`. This is the bus at the other end, or the nearest short circuit along the line. Such
@@ -43,16 +38,47 @@ struct LineEnd
     own::ComplexF64
     far::ComplexF64
 end
-"The network in one stage: the voltage of bus i is base[i] plus the sum of z[i, j] times the current into bus j."
+"""
+The network in one stage. Its nodes are the buses, and after them the places of short circuits along
+lines. For the voltages v of all nodes, the current that flows into the network at node i is the
+product of row i of the matrix with v. At nodes that are held the row says v = `right` instead.
+"""
 struct Stage
-    z::Matrix{ComplexF64}
-    base::Vector{ComplexF64}
+    order::Elimination
+    matrix::Vector{Pair_{Float64}}     # in the places of the elimination
+    ready::Vector{Pair_{Float64}}      # factors of the same with all loads as impedances
+    first::Vector{Int}                 # and once more row by row, without the places that stay zero
+    column::Vector{Int}
+    value::Vector{ComplexF64}
+    right::Vector{ComplexF64}
+    held::Vector{Bool}
+    island::Vector{Int}                # nodes with the same number feel each other
     machines::Vector{Bool}
     loads::Vector{Bool}
     active::Vector{Int}                # buses whose currents depend on their voltage
-    other::Vector{Sequence}            # negative and zero sequence, empty while all is balanced
+    places::Vector{Int}                # of the faults of one and two phases
+    negative::Matrix{ComplexF64}       # voltages of the negative and the zero sequence at all buses,
+    zero::Matrix{ComplexF64}           # for one volt of positive sequence at each of these places
     ends::Vector{NTuple{2, LineEnd}}   # of each line
-    inside::Sequence                   # voltages at the short circuits along lines
+end
+nodes(s::Stage) = length(s.right)
+"What a solution needs of memory. One is kept, so that none is allocated between events."
+mutable struct GridWork{T}
+    const v::Vector{Complex{T}}        # voltages of all nodes
+    const source::Vector{Complex{T}}   # currents of the machines that do not depend on them
+    const current::Vector{Complex{T}}  # those that do, and their slopes for v and conj(v)
+    const own::Vector{Complex{T}}
+    const other::Vector{Complex{T}}
+    const gap::Vector{Complex{T}}
+    const spare::Vector{Complex{T}}
+    const factors::Vector{Pair_{T}}
+end
+function GridWork{T}(nodes_, coefficients) where {T}
+    return GridWork{T}((zeros(Complex{T}, nodes_) for _ in 1:7)...,
+        fill((zero(T), zero(T), zero(T), zero(T)), coefficients))
+end
+mutable struct GridPool
+    @atomic plain::Union{Nothing, GridWork{Float64}}
 end
 
 "Synchronous machines, lines, transformers and loads as one network in phasors."
@@ -88,6 +114,7 @@ struct GridNetwork <: SignalBlock
     power::Vector{ComplexF64}
     saturates::Vector{Bool}            # of each machine
     stators::Vector{SaturatedStator}
+    pool::GridPool
 end
 function table(name, columns, default, help; limits...)
     Setting(name, :table, default;
@@ -225,7 +252,7 @@ function make(T::Type{<:GridNetwork}, given...)
     s = complex.(p.loads[:, 2], -p.loads[:, 3])
     return T(given..., times, stages, fixed, turning, Int.(p.machines[:, 1]),
         Int.(p.loads[:, 1]), s .* p.loads[:, 5] ./ p.loads[:, 4], s .* p.loads[:, 6],
-        saturates, stators)
+        saturates, stators, GridPool(nothing))
 end
 "Which machines have a stator that saturates, and what is needed of it."
 function saturated_right(T, p)
@@ -322,13 +349,25 @@ function join!(y, from, to, values)
 end
 "Which rows of a table of events hold in the stage that begins at `t`?"
 holds(row, begins, t) = row[begins] <= t < row[begins + 1]
+"A matrix of which only the numbers that are not zero are kept."
+struct Entries
+    values::Dict{Tuple{Int, Int}, ComplexF64}
+end
+Entries() = Entries(Dict{Tuple{Int, Int}, ComplexF64}())
+Base.getindex(e::Entries, i, j) = get(e.values, (i, j), 0.0im)
+Base.setindex!(e::Entries, v, i, j) = (e.values[(i, j)] = v)
+function whole(e::Entries, n)
+    m = zeros(ComplexF64, n, n)
+    foreach(((k, v),) -> m[k...] = v, e.values)
+    return m
+end
 function Stage(p, fixed, turning, saturates, t)
     off(m, k) = any(r -> r[1] == k && holds(r, 2, t), eachrow(m))
     faults = [k for k in axes(p.line_faults, 1) if holds(p.line_faults[k, :], 3, t)]
     n, inner = p.buses, p.buses
     total = n + length(faults)
     # positive, negative and zero sequence
-    y, y2, y0 = (zeros(ComplexF64, total, total) for _ in 1:3)
+    y, y2, y0 = Entries(), Entries(), Entries()
     ties, ports = Tuple{Int, Int}[], Tuple{Int, String, ComplexF64}[]
     # voltages that are given: stiff buses, and direct short circuits of all phases
     given = Dict{Int, ComplexF64}(Int(r[1]) => r[2] * cis(deg2rad(r[3]))
@@ -385,6 +424,7 @@ function Stage(p, fixed, turning, saturates, t)
     machines = [!off(p.lost_machines, k) for k in axes(p.machines, 1)]
     loads = [!off(p.lost_loads, k) for k in axes(p.loads, 1)]
     active, fed = Set{Int}(), Set{Int}(keys(given))
+    replaced = Dict{Int, ComplexF64}()         # loads that are no impedances, as if they were
     for k in findall(machines)
         bus = Int(p.machines[k, 1])
         y[bus, bus] += fixed[k]
@@ -397,11 +437,13 @@ function Stage(p, fixed, turning, saturates, t)
     end
     for k in findall(loads)
         bus, a, r, v, current, power = p.loads[k, :]
-        whole = complex(a, -r) / v^2
-        y[Int(bus), Int(bus)] += whole * (1 - current - power)
+        whole_ = complex(a, -r) / v^2
+        y[Int(bus), Int(bus)] += whole_ * (1 - current - power)
         # in the other sequences every load is an impedance
-        foreach(q -> q[Int(bus), Int(bus)] += whole, earth[2:end])
-        current + power > 0 && push!(active, Int(bus))
+        foreach(q -> q[Int(bus), Int(bus)] += whole_, earth[2:end])
+        current + power > 0 || continue
+        push!(active, Int(bus))
+        replaced[Int(bus)] = get(replaced, Int(bus), 0.0im) + whole_ * (current + power)
     end
     # parts of the network without a machine have no voltage
     while true
@@ -411,29 +453,56 @@ function Stage(p, fixed, turning, saturates, t)
         union!(fed, last.(more))
     end
     foreach(k -> get!(given, k, 0.0), filter(k -> !(k in fed), 1:total))
-    free, set = setdiff(1:total, keys(given)), sort!(collect(keys(given)))
     places = first.(ports)
-    draws, negative, zero_ = unbalanced(y2, y0, ports, set)
+    draws, negative, zero_ = isempty(ports) ? (zeros(ComplexF64, k, 0) for k in (0, n, n)) :
+                             unbalanced(whole(y2, total), whole(y0, total), ports, sort!(collect(keys(given))))
     for (k, i) in enumerate(places), (l, j) in enumerate(places)
 
         y[i, j] += draws[k, l]
     end
-    z, base = zeros(ComplexF64, total, total), zeros(ComplexF64, total)
-    base[set] = [given[k] for k in set]
-    if !isempty(free)
-        factors = lu(y[free, free]; check = false)
-        inverse = issuccess(factors) ? inv(factors) : fill(Inf + 0im, 1, 1)
-        maximum(abs, inverse) * maximum(abs, y) < 1e13 ||
-            refuse(GridNetwork, "its admittances cancel each other, so its voltages have no solution.")
-        z[free, free] = inverse
-        base[free] = -(factors \ (y[free, set] * base[set]))
+    # the equations of all nodes that are free, and those that are held
+    order = Elimination(total, keys(y.values))
+    nothing_ = (0.0, 0.0, 0.0, 0.0)
+    matrix, right = fill(nothing_, length(order)), zeros(ComplexF64, total)
+    held = [haskey(given, k) for k in 1:total]
+    rows = sort!([k for (k, v) in y.values if v != 0 && !held[k[1]]])
+    for (i, j) in rows
+        matrix[between(order, i, j)] = as_pair(y[i, j])
     end
-    other = isempty(ports) ? Sequence[] :
-            [Sequence(q[1:n, :] * z[places, 1:n], q[1:n, :] * base[places])
-             for q in (negative, zero_)]
-    return Stage(z[1:n, 1:n], base[1:n], machines, loads,
-        sort!([k for k in active if !haskey(given, k)]), other, ends,
-        Sequence(z[(n + 1):total, 1:n], base[(n + 1):total]))
+    for (k, v) in given
+        matrix[between(order, k, k)], right[k] = as_pair(1.0 + 0im), v
+    end
+    ready = copy(matrix)
+    for (k, v) in replaced
+        held[k] || (ready[order.step[k]] = less(ready[order.step[k]], as_pair(-v)))
+    end
+    eliminate!(ready, order)
+    # with one unit of current everywhere, no voltage may be out of all proportion
+    try_ = substitute!(ones(ComplexF64, total), zeros(ComplexF64, total), ready, order)
+    all(isfinite, try_) && maximum(abs, try_) * maximum(abs, values(y.values)) < 1e13 ||
+        refuse(GridNetwork, "its admittances cancel each other, so its voltages have no solution.")
+    return Stage(
+        order, matrix, ready, [searchsortedfirst(rows, (i, 0)) for i in 1:(total + 1)],
+        last.(rows), [y[k...] for k in rows], right, held, islands(total, rows, held), machines, loads,
+        sort!([k for k in active if !held[k]]), places, negative[1:n, :], zero_[1:n, :], ends)
+end
+"The parts of a network that are held apart by nodes with a given voltage, numbered from 1."
+function islands(n, rows, held)
+    near = [Int[] for _ in 1:n]
+    foreach(((i, j),) -> held[j] || push!(near[i], j), rows)
+    island, count_ = zeros(Int, n), 0
+    for k in 1:n
+        (held[k] || island[k] > 0) && continue
+        count_ += 1
+        todo = [k]
+        while !isempty(todo)
+            i = pop!(todo)
+            island[i] == 0 || continue
+            island[i] = count_
+            append!(todo, near[i])
+        end
+    end
+    return island
 end
 
 """
@@ -521,7 +590,9 @@ function dependence(b::GridNetwork)
     table = trues(length(outports(b)), m)
     for k in 1:m, i in 1:m
 
-        table[k, i] = i == k || any(s -> s.z[b.bus[k], b.bus[i]] != 0, b.stages)
+        table[k, i] = i == k || any(b.stages) do s
+            s.island[b.bus[k]] == s.island[b.bus[i]] > 0
+        end
     end
     return Matrix{Bool}(table)
 end
@@ -555,40 +626,43 @@ nought(u::Tuple) = zero(eltype(u[1]))
 "The voltage behind the stator of machine `k`, and the factor that turns with its rotor."
 inner(u, k) = complex(u[k][1], u[k][2])
 twist(b, u, k) = b.turning[k] * cis(2 * u[k][3])
-"""
-The current into bus `j` that depends on its voltage `v`, and its slopes for `v` and `conj(v)`.
-"""
-function bent(b::GridNetwork, s::Stage, u, j, v)
-    i = zero(v) + nought(u)
-    by, by_conjugate = zero(i), zero(i)
+"The currents that depend on the voltages, and their slopes for them and for their conjugates."
+function bent!(w::GridWork, b::GridNetwork, s::Stage, u)
+    for j in s.active
+        w.current[j] = w.own[j] = w.other[j] = 0
+    end
     for k in eachindex(b.load_bus)
-        b.load_bus[k] == j && s.loads[k] || continue
+        j = b.load_bus[k]
+        s.loads[k] && !s.held[j] && (b.current[k] != 0 || b.power[k] != 0) || continue
+        v = w.v[j]
         square = abs2(v)
         if square > b.lowest_voltage^2
             size = sqrt(square)
-            i -= (b.current[k] / size + b.power[k] / square) * v
-            by -= b.current[k] / 2size
-            by_conjugate += (b.current[k] / 2size + b.power[k] / square) * v^2 / square
+            w.current[j] -= (b.current[k] / size + b.power[k] / square) * v
+            w.own[j] -= b.current[k] / 2size
+            w.other[j] += (b.current[k] / 2size + b.power[k] / square) * v^2 / square
         else
-            y = b.current[k] / b.lowest_voltage + b.power[k] / b.lowest_voltage^2
-            i -= y * v
-            by -= y
+            y = lowest_admittance(b, k)
+            w.current[j] -= y * v
+            w.own[j] -= y
         end
     end
     for k in eachindex(b.bus)
-        b.bus[k] == j && s.machines[k] || continue
+        j = b.bus[k]
+        s.machines[k] && !s.held[j] || continue
+        v = w.v[j]
         if b.saturates[k]
             _, current, own, other = saturated(b, u, k, v)
-            i += current - b.fixed[k] * (inner(u, k) - v)
-            by += own + b.fixed[k]
-            by_conjugate += other
+            w.current[j] += current - b.fixed[k] * (inner(u, k) - v)
+            w.own[j] += own + b.fixed[k]
+            w.other[j] += other
+        elseif b.turning[k] != 0
+            q = twist(b, u, k)
+            w.current[j] += q * conj(inner(u, k) - v)
+            w.other[j] -= q
         end
-        (b.turning[k] == 0 || b.saturates[k]) && continue
-        q = twist(b, u, k)
-        i += q * conj(inner(u, k) - v)
-        by_conjugate -= q
     end
-    return i, by, by_conjugate
+    return nothing
 end
 """
 Saturation of machine `k` at the voltage `v`, its current on the base of the network, and the slopes
@@ -604,94 +678,111 @@ function saturated(b::GridNetwork, u, k, v)
     other = complex(q2 - d1, -d2 - q1) / 2 * cis(2angle_)
     return s, rating * complex(gridaxes(id, iq, angle_)...), rating * own, rating * other
 end
-"The voltage of bus `i` from all that is linear."
-function straight(b::GridNetwork, s::Stage, u, i)
-    v = s.base[i] + nought(u)
+const ROUNDS = 40
+"""
+All voltages of the network, in `w.v`. The first try begins with all loads as impedances at their
+usual voltage. If a load asks for more than the lines can carry, that leads nowhere: its voltage falls
+until it acts as an impedance. The second try begins there. Without a solution the voltages are no
+numbers. The solver then sees that the step cannot be, and tries a shorter one.
+"""
+function solve!(w::GridWork, b::GridNetwork, s::Stage, u)
+    for i in 1:nodes(s)
+        w.source[i] = s.right[i]
+    end
     for k in eachindex(b.bus)
-        s.machines[k] && (v += s.z[i, b.bus[k]] * (b.fixed[k] * inner(u, k)))
+        j = b.bus[k]
+        s.machines[k] && !s.held[j] && (w.source[j] += b.fixed[k] * inner(u, k))
     end
-    return v
-end
-"A voltage of the negative or the zero sequence, or at a short circuit along a line, from the currents of the positive sequence."
-function sequence(b::GridNetwork, s::Stage, u, q::Sequence, i, re, im_)
-    v = q.base[i] + nought(u)
-    for k in eachindex(b.bus)
-        s.machines[k] && (v += q.z[i, b.bus[k]] * (b.fixed[k] * inner(u, k)))
-    end
-    for j in s.active
-        v += q.z[i, j] * bent(b, s, u, j, complex(re[j], im_[j]))[1]
-    end
-    return v
-end
-const SWEEPS = 500
-function solve!(re, im_, b::GridNetwork, s::Stage, u)
-    at(i) = complex(re[i], im_[i])
-    put!(i, v) = (re[i] = real(v); im_[i] = imag(v); nothing)
-    for i in eachindex(re)
-        put!(i, straight(b, s, u, i))
-    end
+    begin_with!(w, s, s.ready)
     isempty(s.active) && return nothing
-    for sweep in 1:SWEEPS
-        change = 0.0
-        for j in s.active
-            others = straight(b, s, u, j)
-            for k in s.active
-                k == j || (others += s.z[j, k] * bent(b, s, u, k, at(k))[1])
-            end
-            v, z = at(j), s.z[j, j]
-            for _ in 1:30
-                i, by, by_conjugate = bent(b, s, u, j, v)
-                f = v - others - z * i
-                p, q = 1 - z * by, -z * by_conjugate
-                step = (conj(p) * f - q * conj(f)) / (abs2(p) - abs2(q))
-                v -= step
-                abs2(step) <= 1e-28 * (1 + abs2(v)) && break
-            end
-            change = max(change, abs2(v - at(j)))
-            put!(j, v)
-        end
-        change <= 1e-28 && break
-        # A solution always exists, since loads become impedances at a low voltage. Should this
-        # way not find it, the solver sees that the step cannot be and tries a shorter one.
-        (sweep == SWEEPS || !isfinite(change)) &&
-            (fill!(re, NaN); fill!(im_, NaN); return nothing)
+    descend!(w, b, s, u) && return nothing
+    for j in s.active
+        w.own[j] = w.other[j] = 0
     end
-    for i in eachindex(re)
-        i in s.active && continue
-        v = at(i)
-        for k in s.active
-            v += s.z[i, k] * bent(b, s, u, k, at(k))[1]
-        end
-        put!(i, v)
+    for k in eachindex(b.load_bus)
+        j = b.load_bus[k]
+        s.loads[k] && !s.held[j] && (w.own[j] -= lowest_admittance(b, k))
     end
+    begin_with!(w, s, factors!(w, s))
+    descend!(w, b, s, u) || fill!(w.v, NaN)
     return nothing
 end
-function outputs!(y, b::GridNetwork, x, z, u, t)
-    s, m = b.stages[passed(b, x) + 1], length(b.bus)
-    re, im_ = y[m + 2], y[m + 3]
-    solve!(re, im_, b, s, u)
-    for i in eachindex(re)
-        y[m + 1][i] = hypot(re[i], im_[i])
+"What a load is as an impedance below the lowest voltage."
+function lowest_admittance(b::GridNetwork, k)
+    return b.current[k] / b.lowest_voltage + b.power[k] / b.lowest_voltage^2
+end
+function begin_with!(w::GridWork, s::Stage, factors)
+    for i in 1:nodes(s)
+        w.v[i] = w.source[i]
     end
-    for (k, y_) in enumerate((y[m + 4], y[m + 5])), i in eachindex(y_)
-
-        y_[i] = isempty(s.other) ? zero(re[i]) :
-                abs(sequence(b, s, u, s.other[k], i, re, im_))
+    return substitute!(w.v, w.spare, factors, s.order)
+end
+"The factors for the slopes in `w`."
+function factors!(w::GridWork, s::Stage)
+    copyto!(w.factors, s.matrix)
+    for j in s.active
+        k = s.order.step[j]
+        w.factors[k] = less(w.factors[k], as_pair(w.own[j], w.other[j]))
     end
-    if b.line_currents
-        for (l, pair) in enumerate(s.ends), (k, q) in enumerate(pair)
-
-            v = complex(re[q.bus], im_[q.bus])
-            next = q.next <= b.buses ? complex(re[q.next], im_[q.next]) :
-                   sequence(b, s, u, s.inside, q.next - b.buses, re, im_)
-            i = q.own * v + q.far * next
-            y[m + 4 + 2k][l], y[m + 5 + 2k][l] = real(i), imag(i)
+    return eliminate!(w.factors, s.order)
+end
+"Newton's method from the voltages in `w.v`. Does it find a solution?"
+function descend!(w::GridWork, b::GridNetwork, s::Stage, u)
+    before = Inf
+    for round_ in 1:ROUNDS
+        bent!(w, b, s, u)
+        for i in 1:nodes(s)
+            w.gap[i] = 0
+            s.held[i] && continue
+            into = w.source[i]
+            for p in s.first[i]:(s.first[i + 1] - 1)
+                into -= s.value[p] * w.v[s.column[p]]
+            end
+            w.gap[i] = into
         end
+        for j in s.active
+            w.gap[j] += w.current[j]
+        end
+        # near the solution the last factors are good enough
+        before > 1e-6 && factors!(w, s)
+        substitute!(w.gap, w.spare, w.factors, s.order)
+        change = 0.0
+        for i in 1:nodes(s)
+            change = max(change, abs2(w.gap[i]))
+        end
+        isfinite(change) || return false
+        # Far away a step may lead too far, and where a load becomes an impedance it may go back
+        # and forth.
+        part = change > 0.25 ? 0.5 / sqrt(change) : round_ > 15 ? 0.5 : 1.0
+        for i in 1:nodes(s)
+            w.v[i] += part * w.gap[i]
+        end
+        (change <= 1e-28 || change <= 1e-20 && change >= before / 4) && return true
+        before = change
     end
-    for k in 1:m
+    return false
+end
+"The memory for one solution: the one that is kept, or a new one."
+function borrow_work(b::GridNetwork, u)
+    T = typeof(nought(u))
+    T === Float64 || return GridWork{T}(b)
+    w = @atomicswap b.pool.plain = nothing
+    return w === nothing ? GridWork{Float64}(b) : w
+end
+function GridWork{T}(b::GridNetwork) where {T}
+    return GridWork{T}(maximum(nodes, b.stages), maximum(s -> length(s.order), b.stages))
+end
+return_work!(b::GridNetwork, w::GridWork{Float64}) = (@atomic b.pool.plain = w; nothing)
+return_work!(::GridNetwork, ::GridWork) = nothing
+function outputs!(y, b::GridNetwork, x, z, u, t)
+    s, w = b.stages[passed(b, x) + 1], borrow_work(b, u)
+    solve!(w, b, s, u)
+    show_voltages!(y, b, s, w.v)
+    b.line_currents && show_lines!(y, b, s, w.v)
+    for k in eachindex(b.bus)
         rating, e = b.machines[k, 2], inner(u, k)
         # a machine that is off carries no current and shows its inner voltage
-        v = s.machines[k] ? complex(re[b.bus[k]], im_[b.bus[k]]) : e
+        v = s.machines[k] ? w.v[b.bus[k]] : e
         i = s.machines[k] ?
             (b.fixed[k] * (e - v) + twist(b, u, k) * conj(e - v)) / rating : zero(v)
         y[k][5] = 0
@@ -700,6 +791,29 @@ function outputs!(y, b::GridNetwork, x, z, u, t)
             i = current / rating
         end
         y[k][1], y[k][2], y[k][3], y[k][4] = real(v), imag(v), real(i), imag(i)
+    end
+    return return_work!(b, w)
+end
+function show_voltages!(y, b, s, v)
+    m = length(b.bus)
+    for i in 1:(b.buses)
+        y[m + 1][i], y[m + 2][i], y[m + 3][i] = abs(v[i]), real(v[i]), imag(v[i])
+        for (k, sequence) in enumerate((s.negative, s.zero))
+            there = zero(v[i])
+            for (p, place) in enumerate(s.places)
+                there += sequence[i, p] * v[place]
+            end
+            y[m + 3 + k][i] = abs(there)
+        end
+    end
+    return nothing
+end
+function show_lines!(y, b, s, v)
+    m = length(b.bus)
+    for (l, pair) in enumerate(s.ends), (k, q) in enumerate(pair)
+
+        i = q.own * v[q.bus] + q.far * v[q.next]
+        y[m + 4 + 2k][l], y[m + 5 + 2k][l] = real(i), imag(i)
     end
     return nothing
 end

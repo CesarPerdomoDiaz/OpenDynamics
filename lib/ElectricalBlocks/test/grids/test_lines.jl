@@ -94,7 +94,7 @@ end
 
     # A line from its wires, against the values that it is calculated with: with several states at
     # each place it is as exact as before.
-    b = OverheadLine(ground_wires = [-5.0 28.0; 5.0 28.0], wires = 2)
+    b = OverheadLine(ground_wires = [-5.0 28.0; 5.0 28.0], wires = 2, sections = 2, branches = 5)
     Y(s) = s * inv(b.inside.waves.modes * diagm(1 ./ b.inside.waves.slowness) *
                b.inside.waves.modes')
     record("GR51", "overhead line with its own impedance",
