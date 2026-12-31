@@ -469,9 +469,12 @@ const METHODS = Dict{String, Function}(
     "csv" =>
         q -> sprint(io -> OD.writecsv(io, needrun(q["runId"]); signals = get(q, "signals", nothing))),
     "julia" => q -> OD.exportjulia(readmodel(q)),
-    "circuit" =>
-        q -> OD.exportcircuit(readmodel(q); block = string(get(q, "block", "")),
-            script = get(q, "script", false) == true),
+    "circuit" => function (q)
+        m, block = readmodel(q), string(get(q, "block", ""))
+        # the block that happens to be selected says which circuit is meant, if it is in one
+        any(w -> block in w.members, OD.drawncircuits(m)) || (block = "")
+        OD.exportcircuit(m; block, script = get(q, "script", false) == true)
+    end,
     "code" => q -> OD.readablecode(compile(readmodel(q); native = false)),
     "analyse" => analyse, "design" => design,
     "report" => q -> OD.microgridreport(needrun(q["runId"])),

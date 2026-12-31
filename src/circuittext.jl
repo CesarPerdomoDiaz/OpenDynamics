@@ -107,7 +107,7 @@ function exportcircuit(m::Model; block = "", script = false)
     end
     length(list) == 1 ||
         fail("several-circuits", "The model has $(length(list)) separate circuits.";
-            hint = "Name a block of the one you want: " *
+            hint = "Select or name a block of the one you want: " *
                    join([w.members[1] for w in list], ", ") * ".")
     w = list[1]
     io = IOBuffer()
