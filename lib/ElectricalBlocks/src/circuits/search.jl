@@ -146,6 +146,16 @@ function commutate(c::Network, x0, z, u, gates; rate = nothing)
     end
     q, y = place(
         c, old, exact, u, gates, rate, guess, may, eachindex(INSTANTS), sizes, fresh)
+    if raised && q isa Refusal
+        # Moving one diode to zero may have pushed another one beyond it. So begin with the values
+        # as they are, and if need be move none on the way either.
+        for (from, still) in ((x, false), (x, true), (exact, true))
+            p, w = place(
+                c, old, from, u, gates, rate, guess, may, eachindex(INSTANTS), sizes,
+                fresh; still)
+            p isa Position && ((q, y) = (p, w); break)
+        end
+    end
     if raised && q isa Position && q.closed == old.closed
         # Nothing would change, although a diode has left its range. So ask again with the values
         # as they are, a little beyond zero, and as near to the present as possible. If the
@@ -210,8 +220,9 @@ function turn(c, old, x, u, closed, may, sizes)
     return nothing, x
 end
 
-# The position for the states x, and x on its constraints; or a refusal.
-function place(c, old, x, u, gates, rate, guess, may, instants, sizes, fresh)
+# The position for the states x, and x on its constraints; or a refusal. With `still`, the search
+# goes on from the states as they are, without those that `wrongnow!` has moved to zero.
+function place(c, old, x, u, gates, rate, guess, may, instants, sizes, fresh; still = false)
     input, on = [u; 1], [ready(c, j, gates) for j in eachindex(guess)]
     refusal, second = nothing, nothing
     for i in instants
@@ -228,6 +239,7 @@ function place(c, old, x, u, gates, rate, guess, may, instants, sizes, fresh)
             y = q.P * from + q.Q * input
             small(c, y - x, JUMP, sizes) ||
                 (refusal = jump(c, old, q, x, y, sizes, fresh); break)
+            asis = copy(y)
             wrong = wrongnow!(c, q, y, u, on, sizes)
             if !any(wrong)
                 small(c, y - x, 20WRONG, sizes) && return q, y
@@ -236,6 +248,7 @@ function place(c, old, x, u, gates, rate, guess, may, instants, sizes, fresh)
                 break
             end
             refusal = something(refusal, undecided(c, wrong))
+            still && ((y, wrong) = (asis, collect(wrongly(c, q, asis, u, gates, sizes))))
             # a thyristor whose current has ended stays open
             may = [may[j] && !(wrong[j] && latched(c, q, j, on[j])) for j in eachindex(may)]
             from, start = y, closed .⊻ wrong     # what the constraints moved, however little, may have decided it

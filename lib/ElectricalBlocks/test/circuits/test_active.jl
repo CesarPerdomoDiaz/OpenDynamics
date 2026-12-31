@@ -237,4 +237,17 @@ end
 @testset "random circuits with transformers and gyrators run" begin
     report("E35", "1,000 random circuits with transformers and gyrators",
         campaign(1:1000; thyristors = true, twosided = true))
+    report("E35", "the same circuits with other last digits",
+        campaign(1:1000; thyristors = true, twosided = true, nudge = identity))
+    # A source at its zero, and diodes that are all within a billionth of their limits: the
+    # search has to try the states as they are, not only shifted to the event.
+    lost = count(1:300) do k
+        try
+            run(randomcase(822; thyristors = true, twosided = true, nudge = k); tend = 0.005)
+            return false
+        catch e
+            return e isa Refusal ? true : rethrow()
+        end
+    end
+    record("E35", "one difficult circuit with 300 different last digits, refused", lost, 0)
 end

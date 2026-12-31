@@ -70,9 +70,17 @@ function run(q::Case; tend = 0.02, kw...)
     travel(q.circuit, q.sources, t -> gates(q, t), instants(q), tend; kw...)
 end
 
-function randomcase(seed; thyristors = false, twosided = false)
+# `nudge` other than 0 changes all values in the 14th digit, each number in another way. Another
+# processor rounds differently, which has the same effect.
+function randomcase(seed; thyristors = false, twosided = false, nudge = 0)
     rng = Xoshiro(seed)
     ps, nn, ngate, nsource = randomcircuit(rng; thyristors, twosided)
+    if nudge != 0
+        dice = Xoshiro(nudge)
+        ps = [Part(
+                  p.name, p.kind, p.a, p.b, p.val * (1 + 1e-14 * (rand(dice) - 0.5)), p.vf,
+                  p.k, p.c, p.d, p.x0) for p in ps]
+    end
     c = Network(ps)
     phase, duty = rand(rng, ngate), 0.2 .+ 0.6rand(rng, ngate)
     amplitude, w = 10 .+ 90rand(rng, nsource), 2pi .* rand(rng, (0.0, 50.0, 400.0), nsource)
@@ -182,13 +190,14 @@ function jumps(c, x, z, u, gate)
 end
 
 "Run the circuits of `seeds` and count what became of them."
-function campaign(seeds; thyristors = false, twosided = false, tend = 0.02, kw...)
+function campaign(
+        seeds; thyristors = false, twosided = false, nudge = seed -> 0, tend = 0.02, kw...)
     seen, failures, lk = Dict{String, Int}(), String[], ReentrantLock()
     total, shifted = zeros(5), 0      # changes, move of a state, largest violation, error of the laws, needless
     Threads.@threads :dynamic for seed in seeds
         outcome, text, more, far = "", "", zeros(5), Inf
         try
-            q = randomcase(seed; thyristors, twosided)
+            q = randomcase(seed; thyristors, twosided, nudge = nudge(seed))
             c = q.circuit
             s = run(q; tend, kw...,
                 watch = (x, z, u, t, gate) -> (more[3] = max(more[3],
