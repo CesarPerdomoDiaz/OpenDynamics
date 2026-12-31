@@ -335,6 +335,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 # Blocks
 
 **Amplifiers**
+- library.analog_multiplier: Multiplier. Its output is the voltage from x_p to x_n times that from y_p to y_n, divided by a fixed voltage
 - library.operational_amplifier: Operational amplifier. Amplifies the voltage between its inputs
 - library.push_pull_output: Push-pull output. Two transistors that take turns: one draws the output current from the rail p, the other leads it to the rail n
 - library.transconductance_amplifier: Transconductance amplifier. Turns the voltage between its inputs into a current out of its output
@@ -479,6 +480,11 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.heating_resistor: Resistor with heat. A resistor whose loss flows out of its terminal "heat" as heat
 - library.temperature_source: Surroundings. Air, water or anything else whose temperature is the input, however much heat it takes.
 
+**Light**
+- library.light_emitting_diode: Light-emitting diode. A diode with a forward voltage and a resistance, whose light is in proportion to its current
+- library.optocoupler: Optocoupler. Carries a signal between two circuits that are not joined
+- library.photodiode: Photodiode. Light sets a current free that flows from cathode to anode
+
 **Lines**
 - library.coupled_line_pair: Pair of coupled lines. Two equal conductors with a common return n
 - library.multiconductor_line: Line with several conductors. One to twelve conductors with a common return at n, such as phases with a neutral or two circuits on one tower
@@ -513,6 +519,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.comparator: Comparator. Its output is high while the voltage from in_p to in_n is above the threshold
 - library.logic_gate: Logic gate. A gate with voltages at its terminals
 - library.logic_memory: Latch or flip-flop. Keeps one bit
+- library.threshold_timer: Timer. The output goes high when the trigger falls below one third of the supply, and low when the threshold rises above two thirds
 
 **Machine control**
 - library.brushless_current_controller: Brushless current controller. Regulates the current that flows through the two active phases of a brushless machine
@@ -649,10 +656,12 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 **Passive parts**
 - library.capacitor: Capacitor. Stores charge
 - library.coupled_inductors: Coupled inductors. Two windings that share a part of their flux
+- library.crystal: Crystal. A quartz crystal as a resistor, a coil and a capacitor in series, with a capacitor beside them
 - library.gyrator: Gyrator. The voltage of each side is proportional to the current of the other
 - library.ideal_transformer: Ideal transformer. Changes voltage and current by a fixed ratio, without losses and without any magnetising current
 - library.inductor: Inductor. Stores magnetic flux
 - library.resistor: Resistor. Voltage and current are proportional.
+- library.temperature_resistor: Resistor with temperature. A resistor whose value depends on a temperature that is given as a setting, by a linear and a quadratic coefficient.
 
 **Plants**
 - control.cart_pole: Cart and Pole. A pole with a point mass at its tip, hinged on a cart that a force pushes
@@ -715,6 +724,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.supply_rail: Supply rail. Holds its terminal at a constant voltage from the reference, whatever the current
 - library.three_phase_current_source: Three-phase current source. Three currents that flow into the terminals a, b, c and out of n, whatever the voltages
 - library.three_phase_voltage_source: Three-phase voltage source. Three voltages against the neutral n, each behind a resistance and an inductance
+- library.voltage_controlled_oscillator: Voltage-controlled oscillator. Its frequency is a straight line of the voltage at its input, between two limits
 - library.voltage_source: Voltage source. The voltage from p to n is the input, whatever the current.
 
 **Stabilisers**
@@ -777,6 +787,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.symmetrical_components: Symmetrical components. Phasors of three phases as positive, negative and zero sequence, all referred to phase a, or back
 
 **Valves**
+- library.gate_thyristor: Thyristor with gate. Blocks until a current into its gate fires it, and then conducts from anode to cathode without the gate, until its current is too small
 - library.gated_valve: IGBT, MOSFET or GTO. A valve that its gate turns on and off
 - library.ideal_diode: Ideal diode. Conducts from anode to cathode and blocks the other way.
 - library.ideal_switch: Ideal switch. Conducts in both directions while its gate is on and is open otherwise.

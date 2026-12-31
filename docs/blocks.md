@@ -1,7 +1,7 @@
 <!-- Written by docs/make_blocks.jl. Change the help of the block instead. -->
 # Block reference
 
-The 344 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 108 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
+The 353 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 108 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
 
 | Group | Blocks |
 |---|---|
@@ -24,7 +24,7 @@ The 344 built-in blocks. Those of the [electrical library](#electrical-library) 
 | [Microgrid](#microgrid) | DC Bus, Energy Management |
 | [Power devices](#power-devices) | Reversible Drive, Signed Generator, Dispatchable Generator, Grid Connection, Load, PV Generator, PV Array |
 | [Storage](#storage) | Battery, Battery Cell, Bidirectional Converter, Energy Store, Supercapacitor, Supercapacitor Cell |
-| [Electrical library](#electrical-library) | Passive parts, Controlled sources, Sources with terminals, Valves, Connections, Circuits as blocks, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Shafts and loads, Machines with signals, Machine measurements, Machine control, Motors, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Bridges, Converters, Switches, Lines, Transformers, Storage with terminals, Storage with signals, Protection, Loads and impedances, Meters, Heat, Motion, Amplifiers, Logic circuits |
+| [Electrical library](#electrical-library) | Passive parts, Controlled sources, Sources with terminals, Valves, Connections, Circuits as blocks, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Shafts and loads, Machines with signals, Machine measurements, Machine control, Motors, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Bridges, Converters, Switches, Lines, Transformers, Storage with terminals, Storage with signals, Protection, Loads and impedances, Meters, Heat, Motion, Amplifiers, Logic circuits, Light |
 
 ## Sources
 
@@ -1609,6 +1609,8 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Coupled inductors](../lib/ElectricalBlocks/BLOCKS.md#coupled-inductors) | `library.coupled_inductors` | Two windings that share a part of their flux. The dots are at a1 and a2. |
 | [Ideal transformer](../lib/ElectricalBlocks/BLOCKS.md#ideal-transformer) | `library.ideal_transformer` | Changes voltage and current by a fixed ratio, without losses and without any magnetising current. Beside an inductor it becomes a real one. |
 | [Gyrator](../lib/ElectricalBlocks/BLOCKS.md#gyrator) | `library.gyrator` | The voltage of each side is proportional to the current of the other. It loses nothing. A capacitor behind it acts as an inductor. |
+| [Crystal](../lib/ElectricalBlocks/BLOCKS.md#crystal) | `library.crystal` | A quartz crystal as a resistor, a coil and a capacitor in series, with a capacitor beside them. It swings for as many periods as its quality says, so a run needs many steps. Other resonances and the influence of temperature are left out. |
+| [Resistor with temperature](../lib/ElectricalBlocks/BLOCKS.md#resistor-with-temperature) | `library.temperature_resistor` | A resistor whose value depends on a temperature that is given as a setting, by a linear and a quadratic coefficient. |
 
 ### Controlled sources
 
@@ -1630,6 +1632,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Supply rail](../lib/ElectricalBlocks/BLOCKS.md#supply-rail) | `library.supply_rail` | Holds its terminal at a constant voltage from the reference, whatever the current. It may be joined directly to a capacitor that begins at the same voltage. |
 | [Three-phase voltage source](../lib/ElectricalBlocks/BLOCKS.md#three-phase-voltage-source) | `library.three_phase_voltage_source` | Three voltages against the neutral n, each behind a resistance and an inductance. Any waveform can be given, also an unbalanced one. For a grid with other values for a fault to earth, set both to 0 and put a three-phase impedance in front. |
 | [Three-phase current source](../lib/ElectricalBlocks/BLOCKS.md#three-phase-current-source) | `library.three_phase_current_source` | Three currents that flow into the terminals a, b, c and out of n, whatever the voltages. The currents of a machine or a load that is a signal block fit without a change of sign. For currents that feed the network, give them a minus. |
+| [Voltage-controlled oscillator](../lib/ElectricalBlocks/BLOCKS.md#voltage-controlled-oscillator) | `library.voltage_controlled_oscillator` | Its frequency is a straight line of the voltage at its input, between two limits. The phase never jumps, so a change of the voltage only changes how fast the wave goes on. The supply is left out. |
 
 ### Valves
 
@@ -1639,6 +1642,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Ideal diode](../lib/ElectricalBlocks/BLOCKS.md#ideal-diode) | `library.ideal_diode` | Conducts from anode to cathode and blocks the other way. |
 | [Ideal thyristor](../lib/ElectricalBlocks/BLOCKS.md#ideal-thyristor) | `library.ideal_thyristor` | Conducts from anode to cathode once its gate was on, until its current ends. |
 | [IGBT, MOSFET or GTO](../lib/ElectricalBlocks/BLOCKS.md#igbt-mosfet-or-gto) | `library.gated_valve` | A valve that its gate turns on and off. It conducts while the gate is on, so the gate of a GTO stays on as long as it should conduct. All of it is lossless until a voltage or a resistance is set. |
+| [Thyristor with gate](../lib/ElectricalBlocks/BLOCKS.md#thyristor-with-gate) | `library.gate_thyristor` | Blocks until a current into its gate fires it, and then conducts from anode to cathode without the gate, until its current is too small. The gate behaves like a diode to the cathode. Firing by a steep or a high voltage, the recovery time and the influence of the temperature are left out. |
 
 ### Connections
 
@@ -2016,6 +2020,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Operational amplifier](../lib/ElectricalBlocks/BLOCKS.md#operational-amplifier) | `library.operational_amplifier` | Amplifies the voltage between its inputs. Gain and bandwidth are finite, and the output stays between the rails, which it can reach. Offset, slew rate and a limit of the output current are left out. If the supply is an ideal source, mark it as steady. |
 | [Transconductance amplifier](../lib/ElectricalBlocks/BLOCKS.md#transconductance-amplifier) | `library.transconductance_amplifier` | Turns the voltage between its inputs into a current out of its output. The voltage of the output stays between the rails. The current itself has no limit. If the supply is an ideal source, mark it as steady. |
 | [Push-pull output](../lib/ElectricalBlocks/BLOCKS.md#push-pull-output) | `library.push_pull_output` | Two transistors that take turns: one draws the output current from the rail p, the other leads it to the rail n. The output follows the input, less the base voltage. For small inputs neither conducts, which is the crossover distortion of such a stage. |
+| [Multiplier](../lib/ElectricalBlocks/BLOCKS.md#multiplier) | `library.analog_multiplier` | Its output is the voltage from x_p to x_n times that from y_p to y_n, divided by a fixed voltage. Both may have either sign, and the output stays between the rails. Offset and errors of the scale are left out. If the supply is an ideal source, mark it as steady. |
 
 ### Logic circuits
 
@@ -2024,3 +2029,12 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Comparator](../lib/ElectricalBlocks/BLOCKS.md#comparator) | `library.comparator` | Its output is high while the voltage from in_p to in_n is above the threshold. In between the two thresholds of a hysteresis it keeps its state. |
 | [Logic gate](../lib/ElectricalBlocks/BLOCKS.md#logic-gate) | `library.logic_gate` | A gate with voltages at its terminals. Its inputs are compared with parts of the supply between p and n, and its output is joined to one of the rails through a resistance. With two different levels an inverter or a buffer is a Schmitt trigger. |
 | [Latch or flip-flop](../lib/ElectricalBlocks/BLOCKS.md#latch-or-flip-flop) | `library.logic_memory` | Keeps one bit. Its terminals are q and its opposite q_not, and two inputs: s and r, d and enable, or d and clock. It begins at 0. If both inputs of an SR latch are high, both outputs are low, and it is reset if both fall at once. |
+| [Timer](../lib/ElectricalBlocks/BLOCKS.md#timer) | `library.threshold_timer` | The output goes high when the trigger falls below one third of the supply, and low when the threshold rises above two thirds. While it is low, the terminal discharge is joined to n. The terminal control has the upper threshold, and the lower one is half of it. Join reset to p if it is not used, and mark an unused control or discharge as an open end. |
+
+### Light
+
+| Block | Type | |
+|---|---|---|
+| [Light-emitting diode](../lib/ElectricalBlocks/BLOCKS.md#light-emitting-diode) | `library.light_emitting_diode` | A diode with a forward voltage and a resistance, whose light is in proportion to its current. It needs a resistor in series. That the light rises more slowly at large currents and when warm is left out. |
+| [Photodiode](../lib/ElectricalBlocks/BLOCKS.md#photodiode) | `library.photodiode` | Light sets a current free that flows from cathode to anode. Without a voltage it works as a small solar cell, with a voltage backwards as a sensor whose current is in proportion to the light. |
+| [Optocoupler](../lib/ElectricalBlocks/BLOCKS.md#optocoupler) | `library.optocoupler` | Carries a signal between two circuits that are not joined. The current of the transistor follows that of the diode, until the circuit around it allows no more. The transistor blocks a voltage backwards. The capacitance between both sides is left out. |

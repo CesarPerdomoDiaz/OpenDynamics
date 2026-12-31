@@ -1060,30 +1060,41 @@ put("electrical/inverter-with-valves",
 put("electrical/timer-oscillator",
     let m = Model("A blinking light with a timer")
         m.description = "The capacitor is charged through both resistors and discharged through the lower one. The timer turns round at one and at two thirds of the supply, so the light is on for 0.693 (R1 + R2) C = 0.52 s and off for 0.693 R2 C = 0.33 s, whatever the supply is. Change the capacitor and count again."
+        # The timer has all pins but those of its supply on the right. Each branch has a rail and a
+        # ground of its own, so that the wires stay short.
         add_block!(m, "supply", "library.supply_rail";
-            name = "9 V", voltage = 9.0, at = (300, -140))
-        add_block!(m, "upper", "library.resistor"; name = "R1, 27 kΩ",
-            resistance = 27e3, at = (100, -80))
-        add_block!(m, "lower", "library.resistor"; name = "R2, 47 kΩ",
-            resistance = 47e3, at = (100, 60))
+            name = "9 V", voltage = 9.0, at = (40, 110))
+        flip!(m, "supply")
+        add_block!(m, "timer", "library.threshold_timer"; name = "Timer", at = (200, 120))
+        add_block!(m, "earth", "electrical.ground"; name = "Ground", at = (110, 300))
         add_block!(m, "store", "library.capacitor"; name = "C, 10 µF",
-            capacitance = 1e-5, at = (100, 220))
-        add_block!(m, "timer", "library.threshold_timer"; name = "Timer", at = (300, 60))
-        add_block!(m, "control", "library.open_end"; name = "Not used", at = (160, 320))
+            capacitance = 1e-5, at = (420, 0))
+        add_block!(m, "earth_c", "electrical.ground"; name = "Ground", at = (560, 40))
+        add_block!(m, "lower", "library.resistor"; name = "R2, 47 kΩ",
+            resistance = 47e3, at = (420, 100))
+        add_block!(m, "upper", "library.resistor"; name = "R1, 27 kΩ",
+            resistance = 27e3, at = (600, 100))
+        flip!(m, "lower")
+        flip!(m, "upper")
+        add_block!(m, "supply_r", "library.supply_rail";
+            name = "9 V", voltage = 9.0, at = (760, 90))
+        add_block!(m, "control", "library.open_end"; name = "Not used", at = (420, 190))
         add_block!(m, "series", "library.resistor"; name = "R3, 680 Ω",
-            resistance = 680.0, at = (500, 60))
+            resistance = 680.0, at = (420, 300))
         add_block!(
-            m, "light", "library.light_emitting_diode"; name = "Light", at = (640, 140))
-        add_block!(m, "earth", "electrical.ground"; name = "Ground", at = (400, 340))
-        scope!(m, "voltage", "Voltage of the capacitor", 800, -60, "store.voltage")
-        scope!(m, "shine", "Current of the light", 800, 140, "light.current")
-        wire!(m, "supply.v" => "timer.p", "supply.v" => "upper.p",
-            "supply.v" => "timer.reset",
-            "upper.n" => "timer.discharge", "upper.n" => "lower.p", "lower.n" => "store.p",
-            "lower.n" => "timer.threshold", "lower.n" => "timer.trigger",
-            "timer.control" => "control.a", "timer.out" => "series.p",
-            "series.n" => "light.anode", "light.cathode" => "earth.p",
-            "store.n" => "earth.p", "timer.n" => "earth.p")
+            m, "light", "library.light_emitting_diode"; name = "Light", at = (580, 300))
+        add_block!(m, "earth_l", "electrical.ground"; name = "Ground", at = (720, 340))
+        show!(m, "store", "voltage")
+        show!(m, "light", "current")
+        scope!(m, "voltage", "Voltage of the capacitor", 900, 0, "store.voltage")
+        scope!(m, "shine", "Current of the light", 900, 290, "light.current")
+        wire!(m, "supply.v" => "timer.p", "timer.n" => "earth.p",
+            "timer.trigger" => "store.p", "timer.threshold" => "store.p",
+            "store.n" => "earth_c.p", "store.p" => "lower.n", "lower.p" => "upper.n",
+            "timer.discharge" => "lower.p", "upper.p" => "supply_r.v",
+            "timer.reset" => "supply_r.v", "timer.control" => "control.a",
+            "timer.out" => "series.p", "series.n" => "light.anode",
+            "light.cathode" => "earth_l.p")
         experiment!(m; tStop = 5.0, outputInterval = 2e-3)
         # Four periods from the first time that the light goes out: 1.0986 · 0.74 s = 0.813 s
         on, off = log(2) * 74e3 * 1e-5, log(2) * 47e3 * 1e-5

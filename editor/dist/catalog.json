@@ -11503,6 +11503,217 @@
     "version": 1
   },
   {
+    "category": "Amplifiers",
+    "doc": "Its output is the voltage from x_p to x_n times that from y_p to y_n, divided by a fixed voltage. Both may have either sign, and the output stays between the rails. Offset and errors of the scale are left out. If the supply is an ideal source, mark it as steady.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "x p",
+        "name": "x_p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "x n",
+        "name": "x_n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "y p",
+        "name": "y_p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "y n",
+        "name": "y_n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "out",
+        "name": "out",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from x_p to x_n",
+        "kind": "signal",
+        "label": "x voltage",
+        "name": "x_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from y_p to y_n",
+        "kind": "signal",
+        "label": "y voltage",
+        "name": "y_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current out of the terminal out",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "The product, without bandwidth and limits",
+        "kind": "signal",
+        "label": "product",
+        "name": "product",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 10,
+        "doc": "The output is the product of both input voltages divided by this",
+        "group": "",
+        "kind": "real",
+        "label": "Scale voltage",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "scale_voltage",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 1000000,
+        "doc": "Frequency at which the output has fallen by 3 dB. 0: the output follows at once, and then it may not act back on the inputs without a capacitor or a coil in between",
+        "group": "",
+        "kind": "real",
+        "label": "Bandwidth",
+        "max": null,
+        "min": 0,
+        "name": "bandwidth",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": 10000000,
+        "doc": "Resistance between the inputs",
+        "group": "",
+        "kind": "real",
+        "label": "Input resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "input_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 10,
+        "doc": "Resistance in series with the output, may be 0",
+        "group": "",
+        "kind": "real",
+        "label": "Output resistance",
+        "max": null,
+        "min": 0,
+        "name": "output_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": "terminals",
+        "doc": "Terminals: the rails p and n are terminals, and the output current comes from them. Fixed: the output stays between two voltages from the reference, and nobody sees where its current comes from",
+        "group": "",
+        "kind": "enum",
+        "label": "Supply",
+        "max": null,
+        "min": null,
+        "name": "supply",
+        "options": ["terminals", "fixed"],
+        "unit": ""
+      },
+      {
+        "default": 12,
+        "doc": "Upper limit of the output, only for a fixed supply",
+        "group": "",
+        "kind": "real",
+        "label": "Highest output",
+        "max": null,
+        "min": 0,
+        "name": "highest_output",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": -12,
+        "doc": "Lower limit of the output, only for a fixed supply",
+        "group": "",
+        "kind": "real",
+        "label": "Lowest output",
+        "max": 0,
+        "min": null,
+        "name": "lowest_output",
+        "options": [],
+        "unit": "V"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "analog_multiplier",
+    "title": "Multiplier",
+    "type": "library.analog_multiplier",
+    "version": 1
+  },
+  {
     "category": "Bridges",
     "doc": "One valve leads from p to a, the other from b to n, and two diodes return the current to the supply. Current flows only from a through the load to b, the voltage can have both signs: a chopper for two quadrants.",
     "inputs": [
@@ -15230,6 +15441,121 @@
     "symbol": "coupled_windings",
     "title": "Coupled windings",
     "type": "library.coupled_windings",
+    "version": 1
+  },
+  {
+    "category": "Passive parts",
+    "doc": "A quartz crystal as a resistor, a coil and a capacitor in series, with a capacitor beside them. It swings for as many periods as its quality says, so a run needs many steps. Other resonances and the influence of temperature are left out.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from a to b",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current from a to b, also that of the parallel capacitance",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Current of the coil, the motion of the quartz",
+        "kind": "signal",
+        "label": "motion current",
+        "name": "motion_current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 1000000,
+        "doc": "Frequency of the series resonance. It gives the inductance, L = 1 / ((2π f)² C)",
+        "group": "",
+        "kind": "real",
+        "label": "Series frequency",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "series_frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": 100,
+        "doc": "Resistance at the series resonance, for the losses of the motion",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 1.0e-14,
+        "doc": "Capacitance in series with the inductance, often some thousandths of a picofarad",
+        "group": "",
+        "kind": "real",
+        "label": "Series capacitance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "series_capacitance",
+        "options": [],
+        "unit": "F"
+      },
+      {
+        "default": 5.0e-12,
+        "doc": "Capacitance of the electrodes and the case, across the terminals",
+        "group": "",
+        "kind": "real",
+        "label": "Parallel capacitance",
+        "max": null,
+        "min": 0,
+        "name": "parallel_capacitance",
+        "options": [],
+        "unit": "F"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "crystal",
+    "title": "Crystal",
+    "type": "library.crystal",
     "version": 1
   },
   {
@@ -21341,6 +21667,212 @@
   },
   {
     "category": "Valves",
+    "doc": "Blocks until a current into its gate fires it, and then conducts from anode to cathode without the gate, until its current is too small. The gate behaves like a diode to the cathode. Firing by a steep or a high voltage, the recovery time and the influence of the temperature are left out.",
+    "inputs": [],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "anode",
+        "name": "anode",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "cathode",
+        "name": "cathode",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "gate",
+        "name": "gate",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from anode to cathode",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current of the gate, without that of the resistor beside it",
+        "kind": "signal",
+        "label": "gate current",
+        "name": "gate_current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Current from anode to cathode, without that of the capacitor beside",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "1 while the gate current fires the thyristor, 1 while its current may flow",
+        "kind": "signal",
+        "label": "gates",
+        "name": "gates",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 2
+      }
+    ],
+    "params": [
+      {
+        "default": 0.02,
+        "doc": "Current of the gate that fires the thyristor, without that of the resistor beside it",
+        "group": "",
+        "kind": "real",
+        "label": "Trigger current",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "trigger_current",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": 0.8,
+        "doc": "Voltage from which the gate takes a current",
+        "group": "",
+        "kind": "real",
+        "label": "Gate voltage",
+        "max": null,
+        "min": 0,
+        "name": "gate_voltage",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 10,
+        "doc": "Resistance of the gate above this voltage, may be 0",
+        "group": "",
+        "kind": "real",
+        "label": "Gate resistance",
+        "max": null,
+        "min": 0,
+        "name": "gate_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 1000,
+        "doc": "Resistor from the gate to the cathode, beside the rest of the gate",
+        "group": "",
+        "kind": "real",
+        "label": "Gate shunt",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "gate_shunt",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 1,
+        "doc": "Voltage from anode to cathode from which it conducts",
+        "group": "",
+        "kind": "real",
+        "label": "Forward voltage",
+        "max": null,
+        "min": 0,
+        "name": "forward_voltage",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 0.01,
+        "doc": "Resistance while it conducts, may be 0",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0,
+        "doc": "Below this current it blocks. The rest of the current ends at once, so a coil in series then needs another path, such as the capacitor beside the thyristor. 0: it conducts until the current is zero",
+        "group": "",
+        "kind": "real",
+        "label": "Holding current",
+        "max": null,
+        "min": 0,
+        "name": "holding_current",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": 0,
+        "doc": "Current that has to be reached before the gate current ends, or the thyristor blocks again. Not below the holding current",
+        "group": "",
+        "kind": "real",
+        "label": "Latching current",
+        "max": null,
+        "min": 0,
+        "name": "latching_current",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": 0,
+        "doc": "Capacitor beside each valve, in series with a resistor, 0 for none",
+        "group": "",
+        "kind": "real",
+        "label": "Snubber capacitance",
+        "max": null,
+        "min": 0,
+        "name": "snubber_capacitance",
+        "options": [],
+        "unit": "F"
+      },
+      {
+        "default": 10,
+        "doc": "Resistor in series with the capacitor beside a valve",
+        "group": "",
+        "kind": "real",
+        "label": "Snubber resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "snubber_resistance",
+        "options": [],
+        "unit": "Ω"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "gate_thyristor",
+    "title": "Thyristor with gate",
+    "type": "library.gate_thyristor",
+    "version": 1
+  },
+  {
+    "category": "Valves",
     "doc": "A valve that its gate turns on and off. It conducts while the gate is on, so the gate of a GTO stays on as long as it should conduct. All of it is lossless until a voltage or a resistance is set.",
     "inputs": [
       {
@@ -25613,6 +26145,109 @@
     "version": 1
   },
   {
+    "category": "Light",
+    "doc": "A diode with a forward voltage and a resistance, whose light is in proportion to its current. It needs a resistor in series. That the light rises more slowly at large currents and when warm is left out.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "anode",
+        "name": "anode",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "cathode",
+        "name": "cathode",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from anode to cathode",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current from anode to cathode",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Power of the light",
+        "kind": "signal",
+        "label": "light",
+        "name": "light",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 1.8,
+        "doc": "Voltage from which the diode conducts",
+        "group": "",
+        "kind": "real",
+        "label": "Forward voltage",
+        "max": null,
+        "min": 0,
+        "name": "forward_voltage",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 10,
+        "doc": "How much the voltage rises with the current from there, may be 0",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.5,
+        "doc": "Power of the light per current",
+        "group": "",
+        "kind": "real",
+        "label": "Light per current",
+        "max": null,
+        "min": 0,
+        "name": "light_per_current",
+        "options": [],
+        "unit": "W/A"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "light_emitting_diode",
+    "title": "Light-emitting diode",
+    "type": "library.light_emitting_diode",
+    "version": 1
+  },
+  {
     "category": "Control pieces",
     "doc": "Gain divided by s. With a limit on the state it leaves the limit at the instant at which the input changes its sign.",
     "inputs": [
@@ -28805,6 +29440,164 @@
     "version": 1
   },
   {
+    "category": "Light",
+    "doc": "Carries a signal between two circuits that are not joined. The current of the transistor follows that of the diode, until the circuit around it allows no more. The transistor blocks a voltage backwards. The capacitance between both sides is left out.",
+    "inputs": [],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "anode",
+        "name": "anode",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "cathode",
+        "name": "cathode",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "collector",
+        "name": "collector",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "emitter",
+        "name": "emitter",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Current from anode to cathode",
+        "kind": "signal",
+        "label": "diode current",
+        "name": "diode_current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from collector to emitter",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current into the collector",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 1,
+        "doc": "Current of the collector per current of the diode, while the transistor is not saturated",
+        "group": "",
+        "kind": "real",
+        "label": "Transfer ratio",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "transfer_ratio",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1.2,
+        "doc": "Voltage from which the diode conducts",
+        "group": "",
+        "kind": "real",
+        "label": "Forward voltage",
+        "max": null,
+        "min": 0,
+        "name": "forward_voltage",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 5,
+        "doc": "How much the voltage of the diode rises with its current, may be 0",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.2,
+        "doc": "Lowest voltage from collector to emitter while the transistor conducts",
+        "group": "",
+        "kind": "real",
+        "label": "Saturation voltage",
+        "max": null,
+        "min": 0,
+        "name": "saturation_voltage",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 100000000,
+        "doc": "Resistance beside the transistor. It gives the current of the collector in the dark",
+        "group": "",
+        "kind": "real",
+        "label": "Dark resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "dark_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 5.0e-6,
+        "doc": "Time constant with which the transistor follows the light, 0 for none",
+        "group": "",
+        "kind": "real",
+        "label": "Time constant",
+        "max": null,
+        "min": 0,
+        "name": "time_constant",
+        "options": [],
+        "unit": "s"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "optocoupler",
+    "title": "Optocoupler",
+    "type": "library.optocoupler",
+    "version": 1
+  },
+  {
     "category": "Transforms",
     "doc": "Three phases as a vector in turning axes and a zero component, or back. The d axis lies on phase a when the angle is zero, and q is a quarter turn ahead.",
     "inputs": [
@@ -29866,6 +30659,143 @@
     "symbol": "phasor_measurement",
     "title": "Phasor measurement",
     "type": "library.phasor_measurement",
+    "version": 1
+  },
+  {
+    "category": "Light",
+    "doc": "Light sets a current free that flows from cathode to anode. Without a voltage it works as a small solar cell, with a voltage backwards as a sensor whose current is in proportion to the light.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "anode",
+        "name": "anode",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Power of the light on the diode. Below 0 counts as 0",
+        "kind": "signal",
+        "label": "light",
+        "name": "light",
+        "optional": false,
+        "probe": false,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "cathode",
+        "name": "cathode",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from anode to cathode",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current into the anode: negative while light drives it",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Current that the light sets free",
+        "kind": "signal",
+        "label": "photocurrent",
+        "name": "photocurrent",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.5,
+        "doc": "Current per power of the light, called responsivity",
+        "group": "",
+        "kind": "real",
+        "label": "Current per light",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "current_per_light",
+        "options": [],
+        "unit": "A/W"
+      },
+      {
+        "default": 0.5,
+        "doc": "Voltage from which the diode conducts. Without a load the light can raise it no further",
+        "group": "",
+        "kind": "real",
+        "label": "Forward voltage",
+        "max": null,
+        "min": 0,
+        "name": "forward_voltage",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 100000000,
+        "doc": "Resistance beside the diode. With a voltage backwards it gives the current in the dark",
+        "group": "",
+        "kind": "real",
+        "label": "Shunt resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "shunt_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 10,
+        "doc": "Resistance of the contacts, may be 0",
+        "group": "",
+        "kind": "real",
+        "label": "Series resistance",
+        "max": null,
+        "min": 0,
+        "name": "series_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 1.0e-11,
+        "doc": "Capacitance of the junction, 0 for none. That it falls with the voltage is left out",
+        "group": "",
+        "kind": "real",
+        "label": "Capacitance",
+        "max": null,
+        "min": 0,
+        "name": "capacitance",
+        "options": [],
+        "unit": "F"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "photodiode",
+    "title": "Photodiode",
+    "type": "library.photodiode",
     "version": 1
   },
   {
@@ -43273,6 +44203,123 @@
     "version": 1
   },
   {
+    "category": "Passive parts",
+    "doc": "A resistor whose value depends on a temperature that is given as a setting, by a linear and a quadratic coefficient.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from p to n",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current from p to n",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 1000,
+        "doc": "Resistance at the nominal temperature",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0,
+        "doc": "Relative change of the resistance per kelvin",
+        "group": "",
+        "kind": "real",
+        "label": "Linear coefficient",
+        "max": null,
+        "min": null,
+        "name": "linear_coefficient",
+        "options": [],
+        "unit": "1/K"
+      },
+      {
+        "default": 0,
+        "doc": "The same with the square of the difference",
+        "group": "",
+        "kind": "real",
+        "label": "Quadratic coefficient",
+        "max": null,
+        "min": null,
+        "name": "quadratic_coefficient",
+        "options": [],
+        "unit": "1/K²"
+      },
+      {
+        "default": 300.15,
+        "doc": "Temperature of the resistor. It stays the same during a run",
+        "group": "",
+        "kind": "real",
+        "label": "Temperature",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "temperature",
+        "options": [],
+        "unit": "K"
+      },
+      {
+        "default": 300.15,
+        "doc": "Temperature at which the resistance was measured",
+        "group": "",
+        "kind": "real",
+        "label": "Nominal temperature",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "nominal_temperature",
+        "options": [],
+        "unit": "K"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "resistor",
+    "title": "Resistor with temperature",
+    "type": "library.temperature_resistor",
+    "version": 1
+  },
+  {
     "category": "Heat",
     "doc": "Air, water or anything else whose temperature is the input, however much heat it takes.",
     "inputs": [
@@ -46530,6 +47577,233 @@
     "version": 1
   },
   {
+    "category": "Logic circuits",
+    "doc": "The output goes high when the trigger falls below one third of the supply, and low when the threshold rises above two thirds. While it is low, the terminal discharge is joined to n. The terminal control has the upper threshold, and the lower one is half of it. Join reset to p if it is not used, and mark an unused control or discharge as an open end.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "trigger",
+        "name": "trigger",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "threshold",
+        "name": "threshold",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "control",
+        "name": "control",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "reset",
+        "name": "reset",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "discharge",
+        "name": "discharge",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "out",
+        "name": "out",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from trigger to n",
+        "kind": "signal",
+        "label": "trigger voltage",
+        "name": "trigger_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from threshold to n",
+        "kind": "signal",
+        "label": "threshold voltage",
+        "name": "threshold_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from control to n",
+        "kind": "signal",
+        "label": "control voltage",
+        "name": "control_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from reset to n",
+        "kind": "signal",
+        "label": "reset voltage",
+        "name": "reset_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current out of the terminal out",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Current into the terminal discharge",
+        "kind": "signal",
+        "label": "discharge current",
+        "name": "discharge_current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "For each output: 1 while it is joined to the rail p, 1 while it is joined to the rail n",
+        "kind": "signal",
+        "label": "gates",
+        "name": "gates",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 2
+      }
+    ],
+    "params": [
+      {
+        "default": 5000,
+        "doc": "Each of the three equal resistors in series between p and n that make the thresholds",
+        "group": "",
+        "kind": "real",
+        "label": "Divider resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "divider_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.7,
+        "doc": "Below this voltage from n the terminal reset holds the output low",
+        "group": "",
+        "kind": "real",
+        "label": "Reset level",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "reset_level",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 1.0e-7,
+        "doc": "From a change of the inputs to the output. A change that is taken back within this time does not reach the output",
+        "group": "",
+        "kind": "real",
+        "label": "Delay",
+        "max": null,
+        "min": 0,
+        "name": "delay",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 10,
+        "doc": "Resistance between the output and the rail to which it is joined",
+        "group": "",
+        "kind": "real",
+        "label": "Output resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "output_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 10,
+        "doc": "Resistance from the terminal discharge to n while the output is low",
+        "group": "",
+        "kind": "real",
+        "label": "Discharge resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "discharge_resistance",
+        "options": [],
+        "unit": "Ω"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "timer",
+    "title": "Timer",
+    "type": "library.threshold_timer",
+    "version": 1
+  },
+  {
     "category": "Converters",
     "doc": "Six thyristors from the phases a, b, c to the output p and n. The current flows out of p only. With a firing angle above a quarter turn the voltage is negative, and power goes back into the grid.",
     "inputs": [
@@ -48136,6 +49410,191 @@
     "symbol": "voltage_controlled_current",
     "title": "Voltage-controlled current source",
     "type": "library.voltage_controlled_current_source",
+    "version": 1
+  },
+  {
+    "category": "Sources with terminals",
+    "doc": "Its frequency is a straight line of the voltage at its input, between two limits. The phase never jumps, so a change of the voltage only changes how fast the wave goes on. The supply is left out.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "in",
+        "name": "in",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "n",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "out",
+        "name": "out",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from in to n",
+        "kind": "signal",
+        "label": "control voltage",
+        "name": "control_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current out of the terminal out",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Voltage of the oscillator without load",
+        "kind": "signal",
+        "label": "wave",
+        "name": "wave",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": "sine",
+        "doc": "Shape of the wave",
+        "group": "",
+        "kind": "enum",
+        "label": "Shape",
+        "max": null,
+        "min": null,
+        "name": "shape",
+        "options": ["sine", "square", "triangle"],
+        "unit": ""
+      },
+      {
+        "default": 10000,
+        "doc": "Frequency while the voltage at the input is 0",
+        "group": "",
+        "kind": "real",
+        "label": "Center frequency",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "center_frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": 1000,
+        "doc": "Change of the frequency per volt at the input",
+        "group": "",
+        "kind": "real",
+        "label": "Sensitivity",
+        "max": null,
+        "min": null,
+        "name": "sensitivity",
+        "options": [],
+        "unit": "Hz/V"
+      },
+      {
+        "default": 0,
+        "doc": "The frequency does not fall below this",
+        "group": "",
+        "kind": "real",
+        "label": "Lowest frequency",
+        "max": null,
+        "min": 0,
+        "name": "lowest_frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": 100000,
+        "doc": "The frequency does not rise above this",
+        "group": "",
+        "kind": "real",
+        "label": "Highest frequency",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "highest_frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": 1,
+        "doc": "Height of the wave above its middle",
+        "group": "",
+        "kind": "real",
+        "label": "Amplitude",
+        "max": null,
+        "min": 0,
+        "name": "amplitude",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 0,
+        "doc": "Middle of the wave",
+        "group": "",
+        "kind": "real",
+        "label": "Offset",
+        "max": null,
+        "min": null,
+        "name": "offset",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 1000000,
+        "doc": "Resistance from in to n",
+        "group": "",
+        "kind": "real",
+        "label": "Input resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "input_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 50,
+        "doc": "Resistance in series with the output",
+        "group": "",
+        "kind": "real",
+        "label": "Output resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "output_resistance",
+        "options": [],
+        "unit": "Ω"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "voltage_controlled_oscillator",
+    "title": "Voltage-controlled oscillator",
+    "type": "library.voltage_controlled_oscillator",
     "version": 1
   },
   {
