@@ -213,7 +213,7 @@ function partshape(pins)
     signals = count(q -> q.kind === :signal, ins)
     three = any(q -> q.kind === :phases, (ins..., outs...))
     n(ins) == 1 && n(outs) <= 1 && signals <= 2 && !three && return "element"
-    n(outs) == 0 && return "terminal"
+    n(outs) == 0 && signals <= 1 && return "terminal"      # several inputs need room for their names
     return "physical"
 end
 
