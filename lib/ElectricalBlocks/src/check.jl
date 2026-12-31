@@ -153,25 +153,32 @@ function checkinstant(@nospecialize(b), @nospecialize(cases), start, @nospeciali
         foreach(k -> event!(x, b, k, on[k], z, u, t), 1:n)
         return isequal(x, before)
     end
-    for one in cases, two in cases, three in cases
+    # What a block looks like at the time t if its inputs have been `u` since the start. That is
+    # just after the start, or the instant of an edge of its own.
+    function begun(u, second)
+        x, z = initial_continuous(b), initial_discrete(b)
+        start!(x, z, b, u, start)
+        conditions!(seen, b, x, z, u, start)
+        t = start + 1e-3
+        edge = second ? next_edge(b, x, z, u, t) : t
+        t = edge < start + 1 ? max(edge, t) : t
+        rest!(x, z, u, t)
+        return x, z, t
+    end
+    for one in cases, second in (false, true)
+
+        x, z, t = begun(one, second)
+        idle(x, z, one, t) ||
+            fail("what its inputs ask for at the start is never done, because a simulator takes a condition that holds at the start as handled. Let it begin to hold just after the start: `t > z[1]`, with the start in `z[1]`")
+    end
+    for one in cases, two in cases, three in cases, second in (false, true)
+
         (one === two || two === three) && continue
-        x0, z = initial_continuous(b), initial_discrete(b)
-        start!(x0, z, b, one, start)
-        conditions!(on, b, x0, z, one, start)
-        atstart, soon = copy(on), start + 1e-3
-        edge = next_edge(b, x0, z, one, soon)
-        # just after the start, and at the instant of an edge of its own
-        for t in (soon, edge < start + 1 ? max(edge, soon) : soon)
-            x = copy(x0)
-            seen .= atstart
-            rest!(x, z, one, t)
-            idle(x, z, one, t) ||
-                fail("what its inputs ask for at the start is never done, because a simulator takes a condition that holds at the start as handled. Let it begin to hold just after the start: `t > z[1]`, with the start in `z[1]`")
-            look!(x, z, two, t)
-            rest!(x, z, three, t)
-            idle(x, z, three, t) ||
-                fail("if its inputs change twice at the same instant, something stays due and no condition shows it, so a simulator never calls `event!` for it. Give it a condition for each direction, or make it a `DueBlock`")
-        end
+        x, z, t = begun(one, second)
+        look!(x, z, two, t)
+        rest!(x, z, three, t)
+        idle(x, z, three, t) ||
+            fail("if its inputs change twice at the same instant, something stays due and no condition shows it, so a simulator never calls `event!` for it. Give it a condition for each direction, or make it a `DueBlock`")
     end
 end
 "An output may not change with an input on which it does not depend, whatever stands there."
