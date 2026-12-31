@@ -16,8 +16,8 @@ Connectors and References,Connections,Phase Splitter,covered,electrical.phase_sp
 Electromechanical,System-Level Modeling,Motor & Drive (System Level),covered,drive.motor,"losses by a formula, no efficiency map",0,
 Electromechanical,System-Level Modeling,Wind Turbine (Mechanical),covered,shaft.wind_turbine,,0,
 Electromechanical,System-Level Modeling,Simplified Generator,covered,library.droop_generator,,6,DroopGenerator
-Electromechanical,System-Level Modeling,Magnetic Rotor,missing,,,7,
-Electromechanical,System-Level Modeling,Rotating Air Gap,missing,,,7,
+Electromechanical,System-Level Modeling,Magnetic Rotor,covered,library.magnet_rotor,,7,MagnetRotor
+Electromechanical,System-Level Modeling,Rotating Air Gap,covered,library.magnet_rotor,,7,MagnetRotor
 Electromechanical,Asynchronous,Simplified Induction Motor,covered,machine.induction,ours is the more detailed one,0,
 Electromechanical,Asynchronous,Induction Machine Squirrel Cage,covered,library.induction_machine library.induction_motor,,5,InductionMachine InductionMotor
 Electromechanical,Asynchronous,Induction Machine Wound Rotor,partly,library.induction_motor library.induction_machine,"the slip rings are signals, not terminals",5,InductionMachine InductionMotor
@@ -205,24 +205,24 @@ Sensors and Transducers,Sensors,Current Sensor (Three-Phase),covered,library.thr
 Sensors and Transducers,Sensors,Power Sensor (Three-Phase),covered,library.three_phase_meter library.power_measurement library.instantaneous_power,,4,ThreePhaseMeter PowerMeasurement InstantaneousPower
 Sensors and Transducers,Sensors,Power Sensor,covered,library.power_sensor,,3,PowerSensor
 Sensors and Transducers,Sensors,PS Sensor,buildable,control.gain control.lookup,,2,
-Sensors and Transducers,Sensors,Accelerometer,missing,,,7,
+Sensors and Transducers,Sensors,Accelerometer,covered,library.accelerometer,,7,Accelerometer
 Sensors and Transducers,Sensors,Current and Voltage Sensor (Three-Phase),covered,library.three_phase_meter,,4,ThreePhaseMeter
-Sensors and Transducers,Sensors,Gyro,missing,,,7,
+Sensors and Transducers,Sensors,Gyro,covered,library.rate_gyro,,7,RateGyro
 Sensors and Transducers,Sensors,Line Voltage Sensor (Three-Phase),covered,library.three_phase_meter,,4,ThreePhaseMeter
 Sensors and Transducers,Sensors,Phase Voltage Sensor (Three-Phase),covered,library.three_phase_meter,,4,ThreePhaseMeter
-Sensors and Transducers,Sensors,Proximity Sensor,missing,,,7,
+Sensors and Transducers,Sensors,Proximity Sensor,covered,library.proximity_sensor,,7,ProximitySensor
 Sensors and Transducers,Encoders and Transducers,Incremental Shaft Encoder,covered,library.incremental_encoder,,5,IncrementalEncoder
 Sensors and Transducers,Encoders and Transducers,Hall-Effect Rotary Encoder,covered,library.hall_sensors,,5,HallSensors
 Sensors and Transducers,Encoders and Transducers,Inductive Rotor Position Sensor,covered,library.inductive_position_sensor,,5,InductivePositionSensor
 Sensors and Transducers,Encoders and Transducers,Light-Emitting Diode,covered,library.light_emitting_diode,,8,LightEmittingDiode
-Sensors and Transducers,Encoders and Transducers,Peltier Device,missing,,,7,
+Sensors and Transducers,Encoders and Transducers,Peltier Device,covered,library.peltier_element,,7,PeltierElement
 Sensors and Transducers,Encoders and Transducers,Photodiode,covered,library.photodiode,,8,Photodiode
-Sensors and Transducers,Encoders and Transducers,Pressure Transducer,missing,,,7,
+Sensors and Transducers,Encoders and Transducers,Pressure Transducer,covered,library.pressure_transducer,,7,PressureTransducer
 Sensors and Transducers,Encoders and Transducers,PTC Thermistor,missing,,,7,
 Sensors and Transducers,Encoders and Transducers,Resolver,partly,library.resolver,"voltages and currents are signals, not terminals",5,Resolver
-Sensors and Transducers,Encoders and Transducers,Strain Gauge,missing,,,7,
+Sensors and Transducers,Encoders and Transducers,Strain Gauge,partly,library.strain_bridge,only together with its bridge: a single resistance that changes during a run waits for the circuit core,7,StrainBridge
 Sensors and Transducers,Encoders and Transducers,Thermistor,missing,,,7,
-Sensors and Transducers,Encoders and Transducers,Thermocouple,missing,,,7,
+Sensors and Transducers,Encoders and Transducers,Thermocouple,covered,library.thermocouple,,7,Thermocouple
 Sources,Sources,Voltage Source,covered,electrical.voltage_source,with any signal block,0,VoltageSource
 Sources,Sources,Programmable Voltage Source,covered,library.programmed_signal library.voltage_source,,3,ProgrammedSignal VoltageSource
 Sources,Sources,Current Source,covered,electrical.current_source,with any signal block,0,CurrentSource

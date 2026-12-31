@@ -51,7 +51,12 @@ const UNIT_TABLE = Dict{String, Tuple{String, Float64}}(
     "1/H" => ("reluctance", 1.0), "T" => ("flux density", 1.0),
     "Ω·m" => ("resistivity", 1.0), "m/V" => ("strain per field", 1.0),
     "Pa" => ("pressure", 1.0), "W/(N·m)²" => ("loss per torque squared", 1.0),
-    "W/N²" => ("loss per force squared", 1.0), "S" => ("conductance", 1.0))
+    "W/N²" => ("loss per force squared", 1.0), "S" => ("conductance", 1.0),
+    "V/K" => ("voltage per temperature", 1.0), "V/K²" =>
+        ("voltage per temperature squared", 1.0),
+    "W/K" => ("thermal conductance", 1.0), "V/V" => ("", 1.0),
+    "V/(m/s²)" => ("voltage per acceleration", 1.0),
+    "V/(rad/s)" => ("voltage per speed", 1.0))
 
 const UNIT_ALIAS = Dict("ohm" => "Ω", "Ohm" => "Ω", "kohm" => "kΩ",
     "mohm" => "mΩ", "uF" => "µF", "μF" => "µF", "uH" => "µH",

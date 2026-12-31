@@ -15,6 +15,8 @@ include("magnetism.jl")
 include("solenoid.jl")
 include("piezo.jl")
 include("actuators.jl")
+include("rotor.jl")
+include("sensors.jl")
 
 publish!(
     HeatCapacity, HeatResistance, CauerLadder, FosterLadder, HeatSink, HeatingResistor,
@@ -25,5 +27,8 @@ publish!(
 publish!(Winding, Reluctance, PermanentMagnet, EddyCurrents, MmfSource, FluxSource,
     MagneticMeter, MagneticGround, Solenoid, RotaryActuator, LinearActuator, PiezoStack,
     PiezoBender, PiezoRotor, LinearMotor)
+
+publish!(MagnetRotor, Thermocouple, PeltierElement, Accelerometer, RateGyro,
+    ProximitySensor, StrainBridge, PressureTransducer)
 
 end

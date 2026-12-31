@@ -34,3 +34,17 @@ function when(r, name, holds; from = 0.0)
     values_ = r[name]
     return r.t[findfirst(k -> r.t[k] >= from && holds(values_[k]), eachindex(r.t))]
 end
+
+"Runge and Kutta of order 4, for separate equations x' = f(x, t)."
+function classical(f, x, from, to, steps)
+    h = (to - from) / steps
+    for k in 1:steps
+        t = from + (k - 1) * h
+        k1 = f(x, t)
+        k2 = f(x + h / 2 * k1, t + h / 2)
+        k3 = f(x + h / 2 * k2, t + h / 2)
+        k4 = f(x + h * k3, t + h)
+        x += h / 6 * (k1 + 2k2 + 2k3 + k4)
+    end
+    return x
+end
