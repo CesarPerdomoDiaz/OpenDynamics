@@ -66,6 +66,7 @@ A photodiode: a current source in proportion to the light beside a diode.
 """
 struct Photodiode <: Enclosed
     forward_voltage::Float64
+    junction_resistance::Float64
     series_resistance::Float64
     shunt_resistance::Float64
     capacitance::Float64
@@ -76,13 +77,16 @@ function settings(::Type{<:Photodiode})
         Setting("current_per_light", :number, 0.5; unit = "A/W", POSITIVE...,
             help = "Current per power of the light, called responsivity"),
         Setting("forward_voltage", :number, 0.5; unit = "V", NONNEGATIVE...,
-            help = JUNCTION_VOLTAGE * ". Without a load the light can raise it no further"),
+            help = JUNCTION_VOLTAGE *
+                   ". Without a load the light can hardly raise it further"),
+        Setting("junction_resistance", :number, 1.0; unit = "Ω", NONNEGATIVE...,
+            help = "How much the voltage of the junction rises with its current from there. With 0 and a capacitance, a simulator has to meet the forward voltage exactly"),
         Setting("shunt_resistance", :number, 1e8; unit = "Ω", POSITIVE...,
             help = "Resistance beside the diode. With a voltage backwards it gives the current in the dark"),
         Setting("series_resistance", :number, 10.0; unit = "Ω", NONNEGATIVE...,
             help = "Resistance of the contacts, may be 0"),
-        Setting("capacitance", :number, 1e-11; unit = "F", NONNEGATIVE...,
-            help = "Capacitance of the junction, 0 for none. That it falls with the voltage is left out")]
+        Setting("capacitance", :number, 0.0; unit = "F", NONNEGATIVE...,
+            help = "Capacitance of the junction, 0 for none. A usual one has some picofarads and needs steps of nanoseconds, so give it only where the speed matters. That it falls with the voltage is left out")]
 end
 function about(::Type{<:Photodiode})
     About("Photodiode"; group = "Light",
@@ -100,7 +104,8 @@ function parts(b::Photodiode)
     b.series_resistance > 0 &&
         add!(q, Circuits.resistor("contacts", m, x, b.series_resistance))
     add!(q, Circuits.currentsource("light", 2, x; input = 2))
-    add!(q, Circuits.diode("junction", x, 2; vf = b.forward_voltage))
+    add!(q, Circuits.diode(
+        "junction", x, 2; r = b.junction_resistance, vf = b.forward_voltage))
     add!(q, Circuits.resistor("beside", x, 2, b.shunt_resistance))
     b.capacitance > 0 && add!(q, Circuits.capacitor("store", x, 2, b.capacitance))
     return q.list

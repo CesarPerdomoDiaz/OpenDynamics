@@ -30744,7 +30744,7 @@
       },
       {
         "default": 0.5,
-        "doc": "Voltage from which the diode conducts. Without a load the light can raise it no further",
+        "doc": "Voltage from which the diode conducts. Without a load the light can hardly raise it further",
         "group": "",
         "kind": "real",
         "label": "Forward voltage",
@@ -30753,6 +30753,18 @@
         "name": "forward_voltage",
         "options": [],
         "unit": "V"
+      },
+      {
+        "default": 1,
+        "doc": "How much the voltage of the junction rises with its current from there. With 0 and a capacitance, a simulator has to meet the forward voltage exactly",
+        "group": "",
+        "kind": "real",
+        "label": "Junction resistance",
+        "max": null,
+        "min": 0,
+        "name": "junction_resistance",
+        "options": [],
+        "unit": "Ω"
       },
       {
         "default": 100000000,
@@ -30779,8 +30791,8 @@
         "unit": "Ω"
       },
       {
-        "default": 1.0e-11,
-        "doc": "Capacitance of the junction, 0 for none. That it falls with the voltage is left out",
+        "default": 0,
+        "doc": "Capacitance of the junction, 0 for none. A usual one has some picofarads and needs steps of nanoseconds, so give it only where the speed matters. That it falls with the voltage is left out",
         "group": "",
         "kind": "real",
         "label": "Capacitance",

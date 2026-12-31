@@ -73,27 +73,43 @@ end
     record("EL17", "light of a diode, W", maximum(abs, s["c.d_light"] - share * wanted), 1e-10)
     record("EL17", "  energy balance", s.energy["c"], 1e-9)
     # A photodiode with a voltage backwards, in a light that is at last too strong for the resistor
-    E, RL, Rs, Rp, C, way = 5.0, 1e5, 50.0, 1e7, 2e-11, 0.6
-    c = circuit(
-        ["rail" => SupplyRail(voltage = E), "load" => Resistor(RL),
-            "d" => Photodiode(current_per_light = way, forward_voltage = 0.5,
-                shunt_resistance = Rp, series_resistance = Rs, capacitance = C)],
-        ["rail.v d.cathode", "d.anode load.p"], "load.n")
+    E, RL, Rs, Rp, C, way, vf = 5.0, 1e5, 50.0, 1e7, 2e-11, 0.6, 0.5
     ends, lights = [1e-5, 2e-5, 4e-5, 6e-5], [0.0, 5e-5, 2e-4, -1.0]
-    s = simulate(
-        ["c" => CircuitBlock(c; outputs = ("load.voltage", "d.photocurrent"))], [],
-        ends[end]; stops = ends[1:3], inputs = ["c.d_light" => stairs(ends, lights)])
-    G, worst = 1 / Rp + 1 / (RL + Rs), 0.0
-    v, t0 = E, 0.0               # behind the contacts; the junction begins without a voltage
-    for (t1, light) in zip(ends, lights)
-        aim = (E / Rp + way * max(light, 0)) / G
-        v = min(aim + (v - aim) * exp(-(t1 - t0) * G / C), E + 0.5)
-        k = findfirst(==(t1), s.t)
-        worst = max(worst, abs(s["c.load_voltage"][k] - v * RL / (RL + Rs)) / E)
-        t0 = t1
+    G, worst, energy, corner = 1 / Rp + 1 / (RL + Rs), 0.0, 0.0, E + vf
+    for r in (0.0, 2e3)
+        c = circuit(
+            ["rail" => SupplyRail(voltage = E), "load" => Resistor(RL),
+                "d" => Photodiode(current_per_light = way, forward_voltage = vf,
+                    junction_resistance = r, shunt_resistance = Rp, series_resistance = Rs,
+                    capacitance = C)],
+            ["rail.v d.cathode", "d.anode load.p"], "load.n")
+        s = simulate(
+            ["c" => CircuitBlock(c; outputs = ("load.voltage", "d.photocurrent"))], [],
+            ends[end]; stops = ends[1:3], inputs = ["c.d_light" => stairs(ends, lights)])
+        # Behind the contacts. Where the diode begins or ends to conduct, another exponential
+        # takes over, and without a resistance the voltage stays at this corner.
+        v, t0 = E, 0.0
+        for (t1, light) in zip(ends, lights)
+            left, current = t1 - t0, E / Rp + way * max(light, 0)
+            for _ in 1:2
+                on = v > corner || v == corner && current > G * corner
+                on && r == 0 && break
+                g = on ? G + 1 / r : G
+                aim = (current + (on ? corner / r : 0)) / g
+                crosses = (aim - corner) * (v - corner) < 0
+                h = crosses ? C / g * log((v - aim) / (corner - aim)) : Inf
+                h < left || (v = aim + (v - aim) * exp(-left * g / C); break)
+                v, left = corner, left - h
+            end
+            k = findfirst(==(t1), s.t)
+            worst = max(worst, abs(s["c.load_voltage"][k] - v * RL / (RL + Rs)) / E)
+            t0 = t1
+        end
+        @test (maximum(s["c.load_voltage"]) * (RL + Rs) / RL > corner + 1e-3) == (r > 0)
+        energy = max(energy, s.energy["c"])
     end
     record("EL17", "photodiode with a voltage backwards, also saturated", worst, 1e-8)
-    record("EL17", "  energy balance", s.energy["c"], 1e-9)
+    record("EL17", "  energy balance", energy, 1e-9)
 end
 
 @testset "optocoupler" begin
@@ -188,7 +204,9 @@ end
         GateThyristor(holding_current = 0.05, latching_current = 0.05,
             snubber_capacitance = 1e-7),
         LightEmittingDiode(resistance = 0.0),
-        Photodiode(series_resistance = 0.0, capacitance = 0.0),
+        Photodiode(
+            series_resistance = 0.0, junction_resistance = 0.0),
+        Photodiode(capacitance = 1e-11),
         Optocoupler(time_constant = 0.0, saturation_voltage = 0.0, resistance = 0.0)]
     @test all(check, forms)
     @test_throws "below" GateThyristor(holding_current = 0.2, latching_current = 0.1)
