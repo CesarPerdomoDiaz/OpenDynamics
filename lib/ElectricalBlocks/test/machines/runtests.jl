@@ -425,6 +425,7 @@ include("motors.jl")
 include("motors2.jl")
 include("magnetics.jl")
 include("drivers.jl")
+include("currenttables.jl")
 
 # after all others, because it counts the memory that is allocated
 @testset "all settings" begin
@@ -481,6 +482,11 @@ include("drivers.jl")
         SynchronousMachine(stars = 2, dampers = false, connection = "delta"),
         SynchronousMachine(; stars = 2, mutual_leakage_inductance = 1e-3,
         initial_field_current = 3.0, CURVE...))
+        @test check(b)
+    end
+    for b in (SynchronousTableMachine(; losses..., initial_field_current = 0.0),
+        SynchronousTableMachine(connection = "delta"), field_table_machine(false),
+        InductionTableMachine(; losses...), InductionTableMachine(rotor = "wound", connection = "delta"))
         @test check(b)
     end
     for b in (SwitchedReluctanceMotor(phases = 4, rotor_poles = 6, flux_from = "table"),
