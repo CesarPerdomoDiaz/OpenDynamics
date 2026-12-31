@@ -10,3 +10,5 @@ include("../converters/byhand.jl")
 
 include("test_amplifiers.jl")
 include("test_logic.jl")
+include("test_timers.jl")
+include("test_devices.jl")

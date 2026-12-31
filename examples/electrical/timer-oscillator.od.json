@@ -1,0 +1,198 @@
+{
+  "blocks": {
+    "control": {
+      "name": "Not used",
+      "type": "library.open_end",
+      "version": 1
+    },
+    "earth": {
+      "name": "Ground",
+      "type": "electrical.ground",
+      "version": 1
+    },
+    "light": {
+      "name": "Light",
+      "type": "library.light_emitting_diode",
+      "version": 1
+    },
+    "lower": {
+      "name": "R2, 47 kΩ",
+      "params": { "resistance": 47000 },
+      "type": "library.resistor",
+      "version": 1
+    },
+    "series": {
+      "name": "R3, 680 Ω",
+      "params": { "resistance": 680 },
+      "type": "library.resistor",
+      "version": 1
+    },
+    "shine": {
+      "name": "Current of the light",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "store": {
+      "name": "C, 10 µF",
+      "params": { "capacitance": 1.0e-5 },
+      "type": "library.capacitor",
+      "version": 1
+    },
+    "supply": {
+      "name": "9 V",
+      "params": { "voltage": 9 },
+      "type": "library.supply_rail",
+      "version": 1
+    },
+    "timer": {
+      "name": "Timer",
+      "type": "library.threshold_timer",
+      "version": 1
+    },
+    "upper": {
+      "name": "R1, 27 kΩ",
+      "params": { "resistance": 27000 },
+      "type": "library.resistor",
+      "version": 1
+    },
+    "voltage": {
+      "name": "Voltage of the capacitor",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "from": 0.8129730936144014,
+        "id": "share of the time with light",
+        "kind": "mean",
+        "lower": 0.0062589846517119236,
+        "signal": "light.current",
+        "to": 4.167805447524537,
+        "upper": 0.006321889020070837
+      },
+      {
+        "from": 3.339097359047003,
+        "id": "dark before the end of a period",
+        "kind": "maximum",
+        "limit": 1.0e-6,
+        "signal": "light.current",
+        "to": 3.644876533910178
+      },
+      {
+        "from": 3.6648765339101774,
+        "id": "light after it",
+        "kind": "minimum",
+        "limit": 0.010182857142857143,
+        "signal": "light.current",
+        "to": 4.157805447524537
+      },
+      {
+        "from": 0.8129730936144014,
+        "id": "thresholds",
+        "kind": "between",
+        "lower": 2.99,
+        "signal": "store.voltage",
+        "upper": 6.01
+      },
+      { "id": "balance", "kind": "energy_balance" }
+    ]
+  },
+  "description": "The capacitor is charged through both resistors and discharged through the lower one. The timer turns round at one and at two thirds of the supply, so the light is on for 0.693 (R1 + R2) C = 0.52 s and off for 0.693 R2 C = 0.33 s, whatever the supply is. Change the capacitor and count again.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.002,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 5
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "timer-oscillator",
+  "layout": {
+    "control": { "x": 160, "y": 320 },
+    "earth": { "x": 400, "y": 340 },
+    "light": { "x": 640, "y": 140 },
+    "lower": { "x": 100, "y": 60 },
+    "series": { "x": 500, "y": 60 },
+    "shine": { "x": 800, "y": 140 },
+    "store": { "x": 100, "y": 220 },
+    "supply": { "x": 300, "y": -140 },
+    "timer": { "x": 300, "y": 60 },
+    "upper": { "x": 100, "y": -80 },
+    "voltage": { "x": 800, "y": -60 }
+  },
+  "name": "A blinking light with a timer",
+  "wires": {
+    "light-cathode--earth-p": {
+      "from": { "block": "light", "port": "cathode" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "light-current--shine-u1": {
+      "from": { "block": "light", "port": "current" },
+      "to": { "block": "shine", "port": "u1" }
+    },
+    "lower-n--store-p": {
+      "from": { "block": "lower", "port": "n" },
+      "to": { "block": "store", "port": "p" }
+    },
+    "lower-n--timer-threshold": {
+      "from": { "block": "lower", "port": "n" },
+      "to": { "block": "timer", "port": "threshold" }
+    },
+    "lower-n--timer-trigger": {
+      "from": { "block": "lower", "port": "n" },
+      "to": { "block": "timer", "port": "trigger" }
+    },
+    "series-n--light-anode": {
+      "from": { "block": "series", "port": "n" },
+      "to": { "block": "light", "port": "anode" }
+    },
+    "store-n--earth-p": {
+      "from": { "block": "store", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "store-voltage--voltage-u1": {
+      "from": { "block": "store", "port": "voltage" },
+      "to": { "block": "voltage", "port": "u1" }
+    },
+    "supply-v--timer-p": {
+      "from": { "block": "supply", "port": "v" },
+      "to": { "block": "timer", "port": "p" }
+    },
+    "supply-v--timer-reset": {
+      "from": { "block": "supply", "port": "v" },
+      "to": { "block": "timer", "port": "reset" }
+    },
+    "supply-v--upper-p": {
+      "from": { "block": "supply", "port": "v" },
+      "to": { "block": "upper", "port": "p" }
+    },
+    "timer-control--control-a": {
+      "from": { "block": "timer", "port": "control" },
+      "to": { "block": "control", "port": "a" }
+    },
+    "timer-n--earth-p": {
+      "from": { "block": "timer", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "timer-out--series-p": {
+      "from": { "block": "timer", "port": "out" },
+      "to": { "block": "series", "port": "p" }
+    },
+    "upper-n--lower-p": {
+      "from": { "block": "upper", "port": "n" },
+      "to": { "block": "lower", "port": "p" }
+    },
+    "upper-n--timer-discharge": {
+      "from": { "block": "upper", "port": "n" },
+      "to": { "block": "timer", "port": "discharge" }
+    }
+  }
+}

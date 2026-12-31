@@ -1016,4 +1016,47 @@ put("electrical/inverter-with-valves",
             (id = "balance", kind = "energy_balance"))
         m
     end)
+put("electrical/timer-oscillator",
+    let m = Model("A blinking light with a timer")
+        m.description = "The capacitor is charged through both resistors and discharged through the lower one. The timer turns round at one and at two thirds of the supply, so the light is on for 0.693 (R1 + R2) C = 0.52 s and off for 0.693 R2 C = 0.33 s, whatever the supply is. Change the capacitor and count again."
+        add_block!(m, "supply", "library.supply_rail"; name = "9 V", voltage = 9.0, at = (300, -140))
+        add_block!(m, "upper", "library.resistor"; name = "R1, 27 kΩ",
+            resistance = 27e3, at = (100, -80))
+        add_block!(m, "lower", "library.resistor"; name = "R2, 47 kΩ",
+            resistance = 47e3, at = (100, 60))
+        add_block!(m, "store", "library.capacitor"; name = "C, 10 µF",
+            capacitance = 1e-5, at = (100, 220))
+        add_block!(m, "timer", "library.threshold_timer"; name = "Timer", at = (300, 60))
+        add_block!(m, "control", "library.open_end"; name = "Not used", at = (160, 320))
+        add_block!(m, "series", "library.resistor"; name = "R3, 680 Ω",
+            resistance = 680.0, at = (500, 60))
+        add_block!(m, "light", "library.light_emitting_diode"; name = "Light", at = (640, 140))
+        add_block!(m, "earth", "electrical.ground"; name = "Ground", at = (400, 340))
+        scope!(m, "voltage", "Voltage of the capacitor", 800, -60, "store.voltage")
+        scope!(m, "shine", "Current of the light", 800, 140, "light.current")
+        wire!(m, "supply.v" => "timer.p", "supply.v" => "upper.p", "supply.v" => "timer.reset",
+            "upper.n" => "timer.discharge", "upper.n" => "lower.p", "lower.n" => "store.p",
+            "lower.n" => "timer.threshold", "lower.n" => "timer.trigger",
+            "timer.control" => "control.a", "timer.out" => "series.p",
+            "series.n" => "light.anode", "light.cathode" => "earth.p",
+            "store.n" => "earth.p", "timer.n" => "earth.p")
+        experiment!(m; tStop = 5.0, outputInterval = 2e-3)
+        # Four periods from the first time that the light goes out: 1.0986 · 0.74 s = 0.813 s
+        on, off = log(2) * 74e3 * 1e-5, log(2) * 47e3 * 1e-5
+        current = (9.0 - 1.8) / (680 + 10 + 10)
+        first_, period = log(3) * 74e3 * 1e-5, on + off
+        demand!(m,
+            (id = "share of the time with light", kind = "mean", signal = "light.current",
+                from = first_, to = first_ + 4period,
+                lower = 0.995 * current * on / period, upper = 1.005 * current * on / period),
+            (id = "dark before the end of a period", kind = "maximum", signal = "light.current",
+                limit = 1e-6, from = first_ + 3period + 0.01, to = first_ + 3period + off - 0.01),
+            (id = "light after it", kind = "minimum", signal = "light.current",
+                limit = 0.99current, from = first_ + 3period + off + 0.01,
+                to = first_ + 4period - 0.01),
+            (id = "thresholds", kind = "between", signal = "store.voltage",
+                lower = 2.99, upper = 6.01, from = first_),
+            (id = "balance", kind = "energy_balance"))
+        m
+    end)
 println(length(DONE), " example files written")

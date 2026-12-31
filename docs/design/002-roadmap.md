@@ -4,7 +4,7 @@
 
 **Yardstick.** The blocks of Simscape Electrical R2026b, [compared one by one](003-coverage.md) with ours.
 <!-- coverage:summary -->
-**236 of its 435 blocks are covered today.** We have 37 more in a simpler form, and 41 can be put together from existing blocks. Another 11 are finished in the library package and wait for their place in the program.
+**236 of its 435 blocks are covered today.** We have 37 more in a simpler form, and 41 can be put together from existing blocks. Another 18 are finished in the library package and wait for their place in the program.
 <!-- /coverage:summary -->
 
 Written on 30 December 2026. It replaces the limits of the [first development plan](004-first-plan.md), which left out switching converters and three-phase transients.
@@ -157,7 +157,7 @@ Thermal parts and optional heat terminals on parts that lose power, magnetic cir
 Bipolar, field-effect and insulated-gate transistors with their stored charges, operational amplifiers, logic and timers, light-emitting and photodiodes, and the usual sources and parts of circuit simulators.
 
 <!-- coverage:done-8 -->
-**Done so far:** 0 of 60 blocks are covered, and 10 more are there in a simpler form. Another 9 are finished in the package. Types: `Comparator`, `OperationalAmplifier`, `TransconductanceAmplifier`, `PushPullOutput`, `LogicGate`, `LogicMemory`.
+**Done so far:** 0 of 60 blocks are covered, and 10 more are there in a simpler form. Another 16 are finished in the package. Types: `Comparator`, `AnalogMultiplier`, `VoltageControlledOscillator`, `OperationalAmplifier`, `TransconductanceAmplifier`, `PushPullOutput`, `ThresholdTimer`, `LogicGate`, `LogicMemory`, `Crystal`, `Optocoupler`, `GateThyristor`, `LightEmittingDiode`, `Photodiode`, `TemperatureResistor`.
 <!-- /coverage:done-8 -->
 
 **In the engine:** an implicit solver that uses the sparse structure of larger circuits, and a start from the operating point.

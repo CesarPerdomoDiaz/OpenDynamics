@@ -353,3 +353,64 @@ end
         end
     end
 end
+# The small simulator of the package's own tests. It loads the package by name, which this
+# environment does not know.
+module Runs
+load(e) = e == :(using ElectricalBlocks) ? :(using ..ElectricalBlocks) : e
+include(load, joinpath(@__DIR__, "../../../lib/ElectricalBlocks/test/host.jl"))
+end
+@testset "timer and crystal" begin
+    # The timer as an oscillator. In ngspice the discharge is a switch with two thresholds.
+    V, Ra, Rb, C, Rd = 9.0, 4.7e3, 1e4, 1e-8, 20.0
+    c = Circuit()
+    foreach(((name, b),) -> place!(c, name, b),
+        ["t" => ThresholdTimer(; delay = 0.0, discharge_resistance = Rd),
+            "rail" => SupplyRail(voltage = V), "a" => Resistor(Ra), "b" => Resistor(Rb),
+            "c" => Capacitor(C), "e1" => OpenEnd(), "e2" => OpenEnd()])
+    foreach(q -> join!(c, split(q)...),
+        ["rail.v t.p t.reset a.p", "a.n b.p t.discharge", "b.n c.p t.trigger t.threshold",
+            "t.control e1.a", "t.out e2.a"])
+    ground!(c, "t.n", "c.n")
+    worst = 0.0
+    for tend in (9.3e-4, 1e-3)              # while it falls, and while it rises
+        s = Runs.simulate(["c" => CircuitBlock(c; outputs = "c.voltage")], [], tend)
+        out = NgSpice.transient(
+            """
+            V1 1 0 DC $V
+            R1 1 2 $Ra
+            R2 2 3 $Rb
+            C1 3 0 $C IC=0
+            S1 2 0 3 0 M1
+            .model M1 SW(RON=$Rd ROFF=1e12 VT=$(V / 2) VH=$(V / 6))""",
+            ["3"]; tstop = tend, step = "5n",
+            options = "reltol=1e-6 abstol=1e-11 vntol=1e-8 method=trap")
+        worst = max(worst, abs(out[2][end] - last(s, "c.c_voltage")) / V)
+    end
+    record("EL22", "timer as an oscillator, voltage of its capacitor", worst, 1e-4)
+    # A crystal near its series resonance, for 50 periods. The nodes of its meters have no voltage
+    # that `difference` could know, so voltage and current are compared here.
+    f, R = 1e5, 2e4
+    b = Crystal(series_frequency = f, resistance = 2e3, series_capacitance = 1e-13,
+        parallel_capacitance = 5e-12)
+    c = Circuit()
+    foreach(((name, b),) -> place!(c, name, b),
+        ["in" => VoltageSource(), "r" => Resistor(R), "q" => b])
+    foreach(q -> join!(c, split(q)...), ["in.p r.p", "r.n q.a"])
+    ground!(c, "in.n", "q.b")
+    tend = 50.2 / f
+    s = Runs.simulate(
+        ["c" => CircuitBlock(c; outputs = ("q.voltage", "q.motion_current"))], [], tend;
+        inputs = ["c.in_voltage" => t -> sin(2pi * 1.0002f * t)])
+    out = NgSpice.transient(
+        """
+        V1 1 0 SIN(0 1 $(1.0002f))
+        R1 1 2 $R
+        C1 2 0 5e-12 IC=0
+        L1 2 3 $(1 / ((2pi * f)^2 * 1e-13)) IC=0
+        C2 3 4 1e-13 IC=0
+        R2 4 0 2e3""", ["2", "l1#branch"]; tstop = tend, step = "4n",
+        options = "reltol=1e-6 abstol=1e-11 vntol=1e-8 method=trap")
+    record("EL23", "crystal near its resonance, 50 periods",
+        max(abs(out[2][end] - last(s, "c.q_voltage")) / maximum(abs, out[2]),
+            abs(out[3][end] - last(s, "c.q_motion_current")) / maximum(abs, out[3])), 1e-4)
+end

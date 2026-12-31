@@ -55,6 +55,22 @@ function copied!(q, name, node)
 end
 
 """
+From the gain stage at node y to the terminal `out`: the limits, a source that copies y, and its
+resistance. p and n are the rails, `high` and `low` their copies, all 0 without terminals for them.
+"""
+function output_stage!(q, b, name, out, y, p, n, high, low)
+    own = b.supply == "terminals"
+    limit!(q, b, "limit" * name, y, high, low)
+    o = ammeter_to!(q, "current" * name, out)
+    x = b.output_resistance > 0 ? node!(q) : o
+    s = own ? node!(q) : x
+    add!(q, Circuits.voltage_to_voltage("output" * name, s, n, y, low, 1.0))
+    own && from_rails!(q, "output" * name, s, x, p, n)
+    b.output_resistance > 0 &&
+        add!(q, Circuits.resistor("behind" * name, x, o, b.output_resistance))
+end
+
+"""
 An operational amplifier with finite gain and bandwidth, with one output or two opposite ones.
 """
 struct OperationalAmplifier <: TerminalBlock
@@ -110,14 +126,7 @@ function parts(b::OperationalAmplifier)
         end
         b.bandwidth > 0 && add!(q, Circuits.capacitor(
             "pole" * name, y, back, STAGE / (2pi * b.bandwidth)))
-        limit!(q, b, "limit" * name, y, high, low)
-        o = ammeter_to!(q, "current" * name, out)
-        x = b.output_resistance > 0 ? node!(q) : o
-        s = own ? node!(q) : x
-        add!(q, Circuits.voltage_to_voltage("output" * name, s, n, y, low, 1.0))
-        own && from_rails!(q, "output" * name, s, x, p, n)
-        b.output_resistance > 0 &&
-            add!(q, Circuits.resistor("behind" * name, x, o, b.output_resistance))
+        output_stage!(q, b, name, out, y, p, n, high, low)
     end
     return q.list
 end

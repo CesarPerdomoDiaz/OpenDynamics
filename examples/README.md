@@ -27,6 +27,7 @@ Open them in the editor under *File › Examples…*, or run one from a terminal
 | [A drive with every pulse of its inverter](electrical/pulsed-drive.od.json) | Space-vector pulses, real current ripple, two controllers |
 | [Following a weak grid](electrical/phase-locked-loop.od.json) | A phase-locked loop and measurements while one phase drops |
 | [A generator that stops swinging](electrical/exciter-and-stabiliser.od.json) | Exciter, stabiliser and governor with their limits |
+| [A blinking light with a timer](electrical/timer-oscillator.od.json) | Two thresholds, a capacitor, and a period that does not depend on the supply |
 
 | Microgrids | Shows |
 |---|---|
