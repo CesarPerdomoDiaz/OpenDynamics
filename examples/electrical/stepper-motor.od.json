@@ -141,10 +141,18 @@
     "angle": { "x": 640, "y": 270 },
     "count": { "x": 330, "y": 270 },
     "currents": { "x": 480, "y": 270 },
-    "driver": { "x": 330, "y": 100 },
+    "driver": {
+      "shown": ["position"],
+      "x": 330,
+      "y": 100
+    },
     "earth": { "x": 200, "y": 340 },
     "end": { "x": 0, "y": 90 },
-    "motor": { "x": 530, "y": 100 },
+    "motor": {
+      "shown": ["winding_current", "angle"],
+      "x": 530,
+      "y": 100
+    },
     "on": { "x": 150, "y": 130 },
     "pull": {
       "flip": true,
