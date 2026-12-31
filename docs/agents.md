@@ -472,6 +472,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 
 **Lines**
 - library.coupled_line_pair: Pair of coupled lines. Two equal conductors with a common return n
+- library.multiconductor_line: Line with several conductors. One to twelve conductors with a common return at n, such as phases with a neutral or two circuits on one tower
 - library.sectioned_line: Line or cable. A line for one phase, or a cable for direct current, from a to b with the return n
 - library.three_phase_impedance: Three-phase impedance. Resistance and inductance of three equal phases, given for balanced currents and for a current to earth
 - library.three_phase_line: Three-phase line or cable. A transposed line from side 1 to side 2, with earth or the screens at the terminal n
@@ -482,6 +483,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.three_phase_load: Three-phase load. Resistor, coil and capacitor in each branch of a star or a delta, in series or side by side
 - library.three_phase_rated_load: Three-phase load by its power. Resistor, coil and capacitor in each branch of a star or a delta
 - library.three_phase_rlc: Three-phase RLC. Resistor, coil and capacitor of each phase between side 1 and side 2, in series or side by side
+- library.three_phase_variable_load: Three-phase load that follows signals. Takes the active and reactive power that its inputs ask for, with constant power, constant current or constant impedance
 
 **Logic**
 - control.compare: Compare. 1 while the comparison of input a with input b holds, else 0
@@ -731,10 +733,13 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - ac.transformer: Transformer. A three-phase transformer with its short-circuit impedance
 
 **Transformers**
+- library.coupled_windings: Coupled windings. One to twelve windings with a mutual inductance between any two
 - library.earthing_transformer: Earthing transformer. Gives a network without a neutral a point n that can be earthed
+- library.phase_shifting_transformer: Phase-shifting transformer. Side 2 is ahead of side 1 by any angle
 - library.single_phase_transformer: Transformer. Two to six windings on one core
 - library.tap_changing_transformer: Transformer with taps. The gates choose the tap of the second winding that is in use, and so its voltage
 - library.three_phase_transformer: Three-phase transformer. Two windings for each phase, in star, delta or zigzag
+- library.three_winding_transformer: Three-phase transformer with three windings. Three windings for each phase on one core, each in star, delta or zigzag and with a clock number of its own
 
 **Transforms**
 - library.axes_rotation: Rotation of axes. A vector in standing axes seen from turning ones, or back
