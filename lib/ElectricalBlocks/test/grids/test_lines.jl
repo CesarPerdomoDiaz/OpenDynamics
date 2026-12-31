@@ -144,7 +144,7 @@ end
                  log((across^2 + (40 + 2p)^2) / (across^2 + 40^2)) / 2
         worst = max(worst, abs(mirror / 2carson(40.0, across, p) - 1))
     end
-    record("GR52", "return through the ground, against Carson's integral", worst, 0.09)
+    record("GR52", "return through the ground, against Carson's integral", worst, 0.03)
 
     # what the terms with positive matrices make of it
     for (b, name) in ((OverheadLine(), "three wires"),
