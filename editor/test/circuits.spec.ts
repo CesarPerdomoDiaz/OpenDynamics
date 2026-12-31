@@ -77,7 +77,6 @@ test('a newcomer is helped: a ground at a click, a plot without a scope, and no 
     .toBe(true)
   await run(page)
   await page.getByTestId(`block-${load}`).click()
-  await page.getByTestId('tab-scopes').click()
   await page.getByTestId('plot-selected').click()
   expect(await studio(page, 's.picked')).toContain(`${load}.current`)
   // a wire from a measured value that nobody has ticked

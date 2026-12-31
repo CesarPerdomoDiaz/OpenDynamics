@@ -21,7 +21,7 @@ import {
 } from '@xyflow/react'
 import { allTerminals, currentRun, useStore } from './store'
 import { connectionProblem, graphAt, join, leafOf, moveBlocks, portInfo, setPlace } from './doc'
-import { LETTER, onBar, pathData, routeAll, shapeOf, type Drawn, type Pt, type Shape } from './route'
+import { lettersOf, onBar, pathData, routeAll, shapeOf, type Drawn, type Pt, type Shape } from './route'
 import { BlockSymbol, paramValue } from './Symbol'
 import type { Block, BlockType, End } from './types'
 import { QuickAdd } from './Palette'
@@ -90,12 +90,12 @@ const BlockView = memo(function BlockView({ data, selected }: NodeProps<BlockNod
     .filter(Boolean)
     .join(' ')
   const labelled = kind !== 'sum' && kind !== 'bar' && kind !== 'scope',
+    ports = (dir: 'in' | 'out') =>
+      Object.values(shape.spots)
+        .filter((q) => q.dir === dir)
+        .map((q) => q.port),
     chars =
-      role === 'device' || role === 'ems'
-        ? 10
-        : kind === 'rect'
-          ? Math.floor(left && right ? (shape.w - 60) / 2 / LETTER : (shape.w - 50) / LETTER)
-          : 14
+      role === 'device' || role === 'ems' ? 10 : kind === 'rect' ? lettersOf(ports('in'), ports('out')) : 14
   return (
     <div
       className={cls}

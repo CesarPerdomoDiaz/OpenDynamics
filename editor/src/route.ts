@@ -27,15 +27,27 @@ export const visible = (t: Terminals | undefined, place?: Place): Terminals => {
 /** Wires that end anywhere on the bar of a bus. */
 export const onBar = (k: Kind) => k === 'power' || k === 'grid'
 
-/** A block is as wide as the names of its ports need, up to a limit. src/layout.jl counts the same way. */
-export const LETTER = 5.4
+/** So many letters of a port name fit into a block with names on one side, and with names on both. */
+export const LETTERS = { one: 14, both: 9 }
+/**
+ * A block keeps its usual width, so that saved diagrams stay as they are. It gets wider only if names that are cut would
+ * look the same, as "current reference" and "current limit" do. src/layout.jl counts the same way.
+ */
+export function lettersOf(inputs: PortDef[], outputs: PortDef[]) {
+  const [a, b] = [inputs.length > 1, outputs.length > 1],
+    usual = a && b ? LETTERS.both : LETTERS.one
+  const alike = (ports: PortDef[]) => {
+    const cut = ports.filter((p) => p.label.length > usual).map((p) => p.label.slice(0, usual - 1))
+    return new Set(cut).size < cut.length
+  }
+  const longest = Math.max(0, ...[...(a ? inputs : []), ...(b ? outputs : [])].map((p) => p.label.length))
+  return (a && alike(inputs)) || (b && alike(outputs)) ? Math.min(22, longest) : usual
+}
 function rectWidth(inputs: PortDef[], outputs: PortDef[]) {
-  const longest = (ports: PortDef[]) => Math.max(0, ...ports.map((p) => p.label.length)),
-    [a, b] = [inputs.length > 1, outputs.length > 1]
-  const room = (free: number, sides: number, least: number, most: number, n: number) =>
-    Math.min(most, Math.max(least, 10 * Math.ceil((free + sides * LETTER * n) / 10)))
-  if (a && b) return room(60, 2, 160, 300, Math.max(longest(inputs), longest(outputs)))
-  return a || b ? room(50, 1, 130, 220, longest(a ? inputs : outputs)) : 80
+  const [a, b] = [inputs.length > 1, outputs.length > 1],
+    n = lettersOf(inputs, outputs)
+  if (a && b) return 160 + (n > LETTERS.both ? 10 * Math.ceil(1.1 * (n - LETTERS.both)) : 0)
+  return a || b ? 130 + (n > LETTERS.one ? 10 * Math.ceil(0.55 * (n - LETTERS.one)) : 0) : 80
 }
 
 export function shapeOf(shape: string, role: string, term: Terminals | undefined, place?: Place): Shape {

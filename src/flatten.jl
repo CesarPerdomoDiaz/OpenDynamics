@@ -118,7 +118,8 @@ function flatten(m::Model)
                         Diagnostic(:error, "unknown-port",
                             "$(names[e[1]]) has no port \"$(e[2])\".";
                             block = e[1], port = String(e[2]),
-                            hint = haskey(byid, e[1]) ? porthint(String(e[2]), sideports(byid[e[1]])) :
+                            hint = haskey(byid, e[1]) ?
+                                   porthint(String(e[2]), sideports(byid[e[1]])) :
                                    "Reconnect the wire to an existing port."))
                     bad = true
                 end
@@ -231,7 +232,8 @@ end
 
 "The ports of a block with their sides, as `porthint` reads them."
 function sideports(i::Inst)
-    [(; name = String(q.name), q.label, dir) for (list, dir) in ((i.ins, :in), (i.outs, :out)) for q in list if !q.hidden]
+    [(; name = String(q.name), q.label, dir)
+     for (list, dir) in ((i.ins, :in), (i.outs, :out)) for q in list if !q.hidden]
 end
 const KINDNAMES = Dict(:signal => "signal", :power => "power-branch terminal",
     :electrical => "electrical pin", :shaft => "shaft", :ac => "balanced three-phase terminal", :grid => "bus terminal",

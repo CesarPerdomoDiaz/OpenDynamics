@@ -13,7 +13,8 @@ function blocksize(m::Model, path, b::Block)
     ps === nothing && return 80, 60
     # a measured value is drawn if it is ticked or has a wire
     within, id = parentpath(path), leaf(path)
-    wired = Set(e[2] for w in values(graphat(m, within).wires) for e in (w.from, w.to) if e[1] == id)
+    wired = Set(e[2] for w in values(graphat(m, within).wires)
+    for e in (w.from, w.to) if e[1] == id)
     ps = [q for q in ps if !q.probe || q.name in get(l, "shown", []) || q.name in wired]
     ni, no = count(q -> q.dir === :in, ps), count(q -> q.dir === :out, ps)
     tall(h) = max(h, 20 * (max(ni, no) + 1))
@@ -41,12 +42,14 @@ function blocksize(m::Model, path, b::Block)
            s == "note" ? (Int(round(get(l, "w", 220))), 60) :
            (rectwidth(ps, ni, no), tall(60))
 end
-"As wide as the names of the ports need."
+"Wider than usual only if names that are cut would look the same, as `lettersOf` in route.ts decides."
 function rectwidth(ps, ni, no)
-    longest(dir) = maximum(q -> length(q.label), filter(q -> q.dir === dir, ps); init = 0)
-    room(free, sides, least, most, n) = clamp(10ceil(Int, (free + sides * 5.4n) / 10), least, most)
-    ni > 1 && no > 1 && return room(60, 2, 160, 300, max(longest(:in), longest(:out)))
-    return ni > 1 || no > 1 ? room(50, 1, 130, 220, longest(ni > 1 ? :in : :out)) : 80
+    both, names(dir) = ni > 1 && no > 1, [q.label for q in ps if q.dir === dir]
+    ni > 1 || no > 1 || return 80
+    usual, sides = both ? 9 : 14, [names(dir) for (dir, n) in ((:in, ni), (:out, no)) if n > 1]
+    alike(list) = !allunique(first(q, usual - 1) for q in list if length(q) > usual)
+    n = any(alike, sides) ? min(22, maximum(length, Iterators.flatten(sides))) : usual
+    return both ? 160 + 10ceil(Int, 1.1 * (n - 9)) : 130 + 10ceil(Int, 0.55 * (n - 14))
 end
 
 "Lay out every level of the diagram from scratch."
