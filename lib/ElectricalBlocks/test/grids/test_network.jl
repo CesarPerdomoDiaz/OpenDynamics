@@ -7,7 +7,7 @@ slopes from differences. Faults along a line are further buses.
 """
 function voltages(
         b, rotors; closed = trues(size(b.lines, 1)), on = trues(size(b.machines, 1)),
-        shorted = Dict{Int, ComplexF64}(), pieces = [])
+        shorted = Dict{Int, ComplexF64}(), pieces = [], whole = false)
     n = b.buses + length(pieces)
     lines = [collect(r) for (k, r) in enumerate(eachrow(b.lines)) if closed[k]]
     for (j, (k, part)) in enumerate(pieces)         # line k has a further bus at `part`
@@ -60,7 +60,31 @@ function voltages(
         q -= step
         maximum(abs, step) < 1e-14 && break
     end
-    return complex.(q[1:(b.buses)], q[(n + 1):(n + b.buses)])
+    last_ = whole ? n : b.buses
+    return complex.(q[1:last_], q[(n + 1):(n + last_)])
+end
+
+"""
+Currents into both ends of line `k`, from the voltages `v` of the buses and those at short circuits
+along the line, a list of (part of the length, voltage).
+"""
+function into_line(b, k, v, spots = [])
+    from, to, r, x, c, ratio, shift = b.lines[k, :]
+    a = v[Int(from)] / (ratio * cis(deg2rad(shift)))
+    nodes = [(0.0, a); sort(spots; by = first); (1.0, v[Int(to)])]
+    function towards(here, next)
+        part = abs(next[1] - here[1])
+        return (here[2] - next[2]) / (part * complex(r, x)) + im * part * c / 2 * here[2]
+    end
+    return towards(nodes[1], nodes[2]) / (ratio * cis(-deg2rad(shift))),
+    towards(nodes[end], nodes[end - 1])
+end
+"The same from the block, one row for each line."
+function line_currents(r)
+    part(name) = last(r, "n.$(name)_current")
+    return [
+            complex.(part("real_from"), part("imaginary_from")) complex.(part("real_to"),
+                part("imaginary_to"))]
 end
 
 "The voltages of the block at the time `t`, for rotors that stand still."
@@ -104,6 +128,27 @@ const STANDING = [
         end
         record("GR32", "network in eight stages: $name", worst, 1e-10)
     end
+
+    # The currents of all lines in the same stages. One of them is a transformer with a tap and a
+    # phase shift here, and it has the short circuits along its length.
+    lines = copy(f.lines)
+    lines[4, 6:7] = [0.96, 12.0]
+    turned = Grids.LoadFlow(f.buses, lines, (getfield(f, k) for k in 3:nfields(f))...)
+    b = GridNetwork(turned, salient; ratings = [2.0, 2.0, 1.0], constant_current = 0.3,
+        constant_power = 0.5, line_currents = true, FAULTS...)
+    worst = 0.0
+    for (t, what) in WHAT
+        what = (; closed = trues(size(lines, 1)), pieces = [], what...)
+        v = voltages(b, STANDING; what..., whole = true)
+        found = line_currents(shown(b, STANDING, t)[2])
+        for k in axes(lines, 1)
+            spots = [(part, v[b.buses + j])
+                     for (j, (l, part)) in enumerate(what.pieces) if l == k]
+            exact = what.closed[k] ? into_line(b, k, v, spots) : (0.0, 0.0)
+            worst = max(worst, maximum(abs, found[k, :] .- exact))
+        end
+    end
+    record("GR63", "currents into both ends of all lines, in eight stages", worst, 1e-9)
 
     # current and voltage of the machines belong together, on their own rating
     b = GridNetwork(f, salient; ratings = [2.0, 2.0, 1.0], FAULTS...)

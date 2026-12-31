@@ -20940,6 +20940,18 @@
         "name": "saturation_curves",
         "options": [],
         "unit": ""
+      },
+      {
+        "default": false,
+        "doc": "Outputs for the current into both ends of each line and transformer",
+        "group": "",
+        "kind": "bool",
+        "label": "Line currents",
+        "max": null,
+        "min": null,
+        "name": "line_currents",
+        "options": [],
+        "unit": ""
       }
     ],
     "role": "block",

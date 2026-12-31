@@ -32,6 +32,17 @@ struct Sequence
     z::Matrix{ComplexF64}
     base::Vector{ComplexF64}
 end
+"""
+One end of a line: the current into it is `own` times the voltage of its bus plus `far` times that of
+the node `next`. This is the bus at the other end, or the nearest short circuit along the line. Such
+places have the numbers after the last bus.
+"""
+struct LineEnd
+    bus::Int
+    next::Int
+    own::ComplexF64
+    far::ComplexF64
+end
 "The network in one stage: the voltage of bus i is base[i] plus the sum of z[i, j] times the current into bus j."
 struct Stage
     z::Matrix{ComplexF64}
@@ -40,6 +51,8 @@ struct Stage
     loads::Vector{Bool}
     active::Vector{Int}                # buses whose currents depend on their voltage
     other::Vector{Sequence}            # negative and zero sequence, empty while all is balanced
+    ends::Vector{NTuple{2, LineEnd}}   # of each line
+    inside::Sequence                   # voltages at the short circuits along lines
 end
 
 "Synchronous machines, lines, transformers and loads as one network in phasors."
@@ -64,6 +77,7 @@ struct GridNetwork <: SignalBlock
     grounded_loads::Bool
     saturated_machines::Matrix{Float64}
     saturation_curves::Vector{String}
+    line_currents::Bool
     times::Vector{Float64}             # the stage k + 1 begins at times[k]
     stages::Vector{Stage}
     fixed::Vector{ComplexF64}          # admittances of the machines on the base of the network
@@ -137,7 +151,9 @@ function settings(::Type{<:GridNetwork})
         table("saturated_machines", SATURATED, zeros(0, 6),
             "Machines whose reactances saturate, on their own rating"),
         Setting("saturation_curves", :names, String[];
-            help = "Curve of each of these machines: $(join(CURVES, ", ")). An empty list means scaled quadratic")]
+            help = "Curve of each of these machines: $(join(CURVES, ", ")). An empty list means scaled quadratic"),
+        Setting("line_currents", :flag, false;
+            help = "Outputs for the current into both ends of each line and transformer")]
 end
 function about(::Type{<:GridNetwork})
     About("Network in phasors"; group = "Networks",
@@ -322,6 +338,8 @@ function Stage(p, fixed, turning, saturates, t)
         r == x == 0 && return given[bus] = 0.0
         foreach(q -> q[bus, bus] += 1 / complex(r, x), (y, y2, y0))
     end
+    ends = [(LineEnd(from, to, 0.0, 0.0), LineEnd(to, from, 0.0, 0.0))
+            for (from, to) in eachrow(p.lines)]
     for (k, (from, to, r, x, charging, ratio, shift)) in enumerate(eachrow(p.lines))
         off(p.open_lines, k) && continue
         r0, x0, charging0 = isempty(p.zero_lines) ? (0.0, 0.0, 0.0) : p.zero_lines[k, :]
@@ -330,7 +348,10 @@ function Stage(p, fixed, turning, saturates, t)
         at, last, scale = Int(from), 0.0, (ratio, shift)
         function piece!(to, part)
             z = part .* (r, x, charging)
-            join!(y, at, to, branch(z..., scale...))
+            values = branch(z..., scale...)
+            join!(y, at, to, values)
+            at == from && (ends[k] = (LineEnd(at, to, values[1], values[2]), ends[k][2]))
+            ends[k] = (ends[k][1], LineEnd(to, at, values[4], values[3]))
             # the phase shift of a transformer has the opposite sign in the negative sequence
             join!(y2, at, to, branch(z..., scale[1], -scale[2]))
             z = part .* (r0, x0, charging0)
@@ -411,7 +432,8 @@ function Stage(p, fixed, turning, saturates, t)
             [Sequence(q[1:n, :] * z[places, 1:n], q[1:n, :] * base[places])
              for q in (negative, zero_)]
     return Stage(z[1:n, 1:n], base[1:n], machines, loads,
-        sort!([k for k in active if !haskey(given, k)]), other)
+        sort!([k for k in active if !haskey(given, k)]), other, ends,
+        Sequence(z[(n + 1):total, 1:n], base[(n + 1):total]))
 end
 
 """
@@ -482,7 +504,13 @@ function outports(b::GridNetwork)
      Port("negative_voltage"; size = (b.buses,), unit = "pu",
          help = "Size of the negative sequence voltage of each bus, during faults of one or two phases");
      Port("zero_voltage"; size = (b.buses,), unit = "pu",
-         help = "Size of the zero sequence voltage of each bus")]
+         help = "Size of the zero sequence voltage of each bus");
+     b.line_currents ? line_ports(size(b.lines, 1)) : Port[]]
+end
+function line_ports(n)
+    return [Port("$(part)_$(end_)_current"; size = (n,), unit = "pu",
+                help = "$(part == "real" ? "Real" : "Imaginary") part of the current into each line at its $(end_ == "from" ? "first" : "second") bus, positive sequence")
+            for end_ in ("from", "to") for part in ("real", "imaginary")]
 end
 """
 A machine feels another one only if both belong to the same part of the network in some stage.
@@ -490,7 +518,7 @@ Stiff buses separate such parts.
 """
 function dependence(b::GridNetwork)
     m = length(b.bus)
-    table = trues(m + 5, m)
+    table = trues(length(outports(b)), m)
     for k in 1:m, i in 1:m
 
         table[k, i] = i == k || any(s -> s.z[b.bus[k], b.bus[i]] != 0, b.stages)
@@ -584,7 +612,7 @@ function straight(b::GridNetwork, s::Stage, u, i)
     end
     return v
 end
-"A voltage of the negative or the zero sequence, from the currents of the positive one."
+"A voltage of the negative or the zero sequence, or at a short circuit along a line, from the currents of the positive sequence."
 function sequence(b::GridNetwork, s::Stage, u, q::Sequence, i, re, im_)
     v = q.base[i] + nought(u)
     for k in eachindex(b.bus)
@@ -649,6 +677,16 @@ function outputs!(y, b::GridNetwork, x, z, u, t)
 
         y_[i] = isempty(s.other) ? zero(re[i]) :
                 abs(sequence(b, s, u, s.other[k], i, re, im_))
+    end
+    if b.line_currents
+        for (l, pair) in enumerate(s.ends), (k, q) in enumerate(pair)
+
+            v = complex(re[q.bus], im_[q.bus])
+            next = q.next <= b.buses ? complex(re[q.next], im_[q.next]) :
+                   sequence(b, s, u, s.inside, q.next - b.buses, re, im_)
+            i = q.own * v + q.far * next
+            y[m + 4 + 2k][l], y[m + 5 + 2k][l] = real(i), imag(i)
+        end
     end
     for k in 1:m
         rating, e = b.machines[k, 2], inner(u, k)
