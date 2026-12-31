@@ -97,11 +97,11 @@ Passive,Basic,Resistor,covered,electrical.resistor,,0,Resistor
 Passive,Basic,Capacitor,covered,electrical.capacitor,,0,Capacitor
 Passive,Basic,Inductor,covered,electrical.inductor,,0,Inductor
 Passive,Basic,Constant Power Load (Three-Phase),partly,ac.load,does not turn into an impedance at low voltage,4,
-Passive,Basic,Constant Power Load,partly,microgrid.load,on a DC bus only,3,ControlledLoad
-Passive,Basic,Dynamic Load,partly,microgrid.load,on a DC bus only,3,ControlledLoad
+Passive,Basic,Constant Power Load,covered,library.controlled_load,,3,ControlledLoad
+Passive,Basic,Dynamic Load,covered,library.controlled_load,,3,ControlledLoad
 Passive,Basic,Dynamic Load (Three-Phase),partly,ac.load,active and reactive power scale together,4,
-Passive,Basic,Supercapacitor,partly,microgrid.supercapacitor_cell microgrid.supercapacitor,"connected by signals, not by terminals",3,Supercapacitor
-Passive,Basic,Constant Current Load,buildable,electrical.current_source control.constant,,3,ControlledLoad
+Passive,Basic,Supercapacitor,covered,library.supercapacitor,,3,Supercapacitor
+Passive,Basic,Constant Current Load,covered,library.controlled_load,,3,ControlledLoad
 Passive,Basic,Crystal,buildable,electrical.resistor electrical.inductor electrical.capacitor,,8,
 Passive,Basic,Constant Current Load (Three-Phase),missing,,,4,
 Passive,Basic,Diffusion Resistor,missing,,,8,
@@ -174,36 +174,36 @@ Semiconductors and Converters,Semiconductors,Thyristor,missing,,,8,
 Semiconductors and Converters,Semiconductors,Thyristor (Piecewise Linear),covered,library.ideal_thyristor,,3,IdealThyristor
 Semiconductors and Converters,Converters,Average-Value Inverter (Three-Phase),covered,drive.inverter,,0,
 Semiconductors and Converters,Converters,Average-Value Voltage Source Converter (Three-Phase),covered,drive.inverter ac.converter,no diode mode when blocked,0,
-Semiconductors and Converters,Converters,AC-DC Converter (Three-Phase),partly,ac.converter,controlled and averaged; no diode rectifier,4,AverageBridge
-Semiconductors and Converters,Converters,Average-Value Rectifier (Three-Phase),partly,ac.converter,controlled and averaged; no diode rectifier,4,AverageRectifier
-Semiconductors and Converters,Converters,Average-Value DC-DC Converter,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,AverageDCConverter
-Semiconductors and Converters,Converters,Average-Value Chopper,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,AverageBridge
+Semiconductors and Converters,Converters,AC-DC Converter (Three-Phase),partly,ac.converter library.average_bridge library.rectifier_controller,the controller that holds the voltage is a block beside the bridge,4,AverageBridge
+Semiconductors and Converters,Converters,Average-Value Rectifier (Three-Phase),covered,library.average_rectifier,,4,AverageRectifier
+Semiconductors and Converters,Converters,Average-Value DC-DC Converter,covered,library.average_dc_converter,,3,AverageDCConverter
+Semiconductors and Converters,Converters,Average-Value Chopper,covered,library.average_bridge,,3,AverageBridge
 Semiconductors and Converters,Converters,Bidirectional DC-DC Converter,covered,library.dc_converter,,3,DCConverter
-Semiconductors and Converters,Converters,DC-DC Converter,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,AverageDCConverter
+Semiconductors and Converters,Converters,DC-DC Converter,partly,microgrid.converter library.average_dc_converter library.dc_converter_controller,the controller that holds the voltage is a block beside the converter,3,AverageDCConverter
 Semiconductors and Converters,Converters,Four-Quadrant Chopper,covered,library.full_bridge,,3,FullBridge
-Semiconductors and Converters,Converters,Average-Value Voltage Source Converter,missing,,,3,AverageBridge
+Semiconductors and Converters,Converters,Average-Value Voltage Source Converter,covered,library.average_bridge,,3,AverageBridge
 Semiconductors and Converters,Converters,Boost Converter,covered,library.dc_converter,,3,DCConverter
 Semiconductors and Converters,Converters,Buck Converter,covered,library.dc_converter,,3,DCConverter
 Semiconductors and Converters,Converters,Buck-Boost Converter,covered,library.dc_converter,,3,DCConverter
-Semiconductors and Converters,Converters,Converter (Three-Phase),missing,,,4,ThreePhaseBridge
+Semiconductors and Converters,Converters,Converter (Three-Phase),covered,library.three_phase_bridge,,4,ThreePhaseBridge
 Semiconductors and Converters,Converters,H-Bridge,covered,library.full_bridge,,3,FullBridge
-Semiconductors and Converters,Converters,Modular Multilevel Converter Arm,missing,,,4,ModularArm
-Semiconductors and Converters,Converters,Modular Multilevel Converter Leg,missing,,,4,ModularLeg
-Semiconductors and Converters,Converters,Modular Multilevel Converter (Three-Phase),missing,,,4,ModularConverter
+Semiconductors and Converters,Converters,Modular Multilevel Converter Arm,covered,library.modular_arm,,4,ModularArm
+Semiconductors and Converters,Converters,Modular Multilevel Converter Leg,covered,library.modular_leg,,4,ModularLeg
+Semiconductors and Converters,Converters,Modular Multilevel Converter (Three-Phase),covered,library.modular_converter,,4,ModularConverter
 Semiconductors and Converters,Converters,One-Quadrant Chopper,covered,library.one_quadrant_chopper,,3,OneQuadrantChopper
-Semiconductors and Converters,Converters,Rectifier (Three-Phase),missing,,,4,DiodeRectifier ThyristorBridge
-Semiconductors and Converters,Converters,Three-Level Converter (Three-Phase),missing,,,4,ThreeLevelBridge ViennaRectifier
+Semiconductors and Converters,Converters,Rectifier (Three-Phase),covered,library.diode_rectifier library.thyristor_bridge,,4,DiodeRectifier ThyristorBridge
+Semiconductors and Converters,Converters,Three-Level Converter (Three-Phase),covered,library.three_level_bridge library.vienna_rectifier,,4,ThreeLevelBridge ViennaRectifier
 Semiconductors and Converters,Converters,Two-Quadrant Chopper,covered,library.half_bridge library.asymmetric_bridge,,3,HalfBridge AsymmetricBridge
-Semiconductors and Converters,Converters,Four-Pulse Gate Multiplexer,missing,,,3,
-Semiconductors and Converters,Converters,Six-Pulse Gate Multiplexer,missing,,,4,
-Semiconductors and Converters,Converters,Eight-Pulse Gate Multiplexer,missing,,,4,
-Semiconductors and Converters,Converters,Twelve-Pulse Gate Multiplexer,missing,,,4,
-Semiconductors and Converters,Converters,Two-Pulse Gate Multiplexer,missing,,,3,
+Semiconductors and Converters,Converters,Four-Pulse Gate Multiplexer,buildable,control.mux,all gates of a bridge are one port; a Mux joins single signals,3,
+Semiconductors and Converters,Converters,Six-Pulse Gate Multiplexer,buildable,control.mux,all gates of a bridge are one port; a Mux joins single signals,4,
+Semiconductors and Converters,Converters,Eight-Pulse Gate Multiplexer,buildable,control.mux,all gates of a bridge are one port; a Mux joins single signals,4,
+Semiconductors and Converters,Converters,Twelve-Pulse Gate Multiplexer,buildable,control.mux,all gates of a bridge are one port; a Mux joins single signals,4,
+Semiconductors and Converters,Converters,Two-Pulse Gate Multiplexer,buildable,control.mux,all gates of a bridge are one port; a Mux joins single signals,3,
 Sensors and Transducers,Sensors,Current Sensor,covered,electrical.ammeter,,0,
 Sensors and Transducers,Sensors,Voltage Sensor,covered,electrical.voltmeter,,0,
 Sensors and Transducers,Sensors,Current Sensor (Three-Phase),covered,library.three_phase_meter,,4,ThreePhaseMeter
 Sensors and Transducers,Sensors,Power Sensor (Three-Phase),covered,library.three_phase_meter library.power_measurement library.instantaneous_power,,4,ThreePhaseMeter PowerMeasurement InstantaneousPower
-Sensors and Transducers,Sensors,Power Sensor,buildable,electrical.voltmeter electrical.ammeter control.product,,3,PowerSensor
+Sensors and Transducers,Sensors,Power Sensor,covered,library.power_sensor,,3,PowerSensor
 Sensors and Transducers,Sensors,PS Sensor,buildable,control.gain control.lookup,,2,
 Sensors and Transducers,Sensors,Accelerometer,missing,,,7,
 Sensors and Transducers,Sensors,Current and Voltage Sensor (Three-Phase),covered,library.three_phase_meter,,4,ThreePhaseMeter
@@ -211,15 +211,15 @@ Sensors and Transducers,Sensors,Gyro,missing,,,7,
 Sensors and Transducers,Sensors,Line Voltage Sensor (Three-Phase),covered,library.three_phase_meter,,4,ThreePhaseMeter
 Sensors and Transducers,Sensors,Phase Voltage Sensor (Three-Phase),covered,library.three_phase_meter,,4,ThreePhaseMeter
 Sensors and Transducers,Sensors,Proximity Sensor,missing,,,7,
-Sensors and Transducers,Encoders and Transducers,Incremental Shaft Encoder,partly,control.quantizer,"rounding only, no pulses",5,IncrementalEncoder
-Sensors and Transducers,Encoders and Transducers,Hall-Effect Rotary Encoder,missing,,,5,HallSensors
-Sensors and Transducers,Encoders and Transducers,Inductive Rotor Position Sensor,missing,,,5,InductivePositionSensor
+Sensors and Transducers,Encoders and Transducers,Incremental Shaft Encoder,covered,library.incremental_encoder,,5,IncrementalEncoder
+Sensors and Transducers,Encoders and Transducers,Hall-Effect Rotary Encoder,covered,library.hall_sensors,,5,HallSensors
+Sensors and Transducers,Encoders and Transducers,Inductive Rotor Position Sensor,covered,library.inductive_position_sensor,,5,InductivePositionSensor
 Sensors and Transducers,Encoders and Transducers,Light-Emitting Diode,missing,,,8,
 Sensors and Transducers,Encoders and Transducers,Peltier Device,missing,,,7,
 Sensors and Transducers,Encoders and Transducers,Photodiode,missing,,,8,
 Sensors and Transducers,Encoders and Transducers,Pressure Transducer,missing,,,7,
 Sensors and Transducers,Encoders and Transducers,PTC Thermistor,missing,,,7,
-Sensors and Transducers,Encoders and Transducers,Resolver,missing,,,5,Resolver
+Sensors and Transducers,Encoders and Transducers,Resolver,partly,library.resolver,"voltages and currents are signals, not terminals",5,Resolver
 Sensors and Transducers,Encoders and Transducers,Strain Gauge,missing,,,7,
 Sensors and Transducers,Encoders and Transducers,Thermistor,missing,,,7,
 Sensors and Transducers,Encoders and Transducers,Thermocouple,missing,,,7,
@@ -229,10 +229,10 @@ Sources,Sources,Current Source,covered,electrical.current_source,with any signal
 Sources,Sources,Voltage Source (Three-Phase),covered,library.three_phase_sine library.three_phase_voltage_source,,4,ThreePhaseSine ThreePhaseVoltageSource
 Sources,Sources,Programmable Voltage Source (Three-Phase),covered,library.programmed_three_phase library.three_phase_voltage_source,,4,ProgrammedThreePhase ThreePhaseVoltageSource
 Sources,Sources,Controlled Voltage Source (Three-Phase),covered,library.three_phase_voltage_source,,4,ThreePhaseVoltageSource
-Sources,Sources,Battery,partly,microgrid.battery_cell microgrid.battery ev.battery,on a DC bus or by signals; no temperature or ageing,3,Battery
+Sources,Sources,Battery,covered,library.battery,,3,Battery
 Sources,Sources,Battery (Table-Based),partly,microgrid.battery_cell microgrid.battery ev.battery library.table_battery,on a DC bus or by signals; no temperature or ageing; a second form with voltages and currents as signals,3,TableBattery
-Sources,Sources,Solar Cell,partly,microgrid.pv_array,always at its best operating point,3,SolarArray
-Sources,Sources,Fuel Cell,partly,microgrid.genset,delivers a power; no cell voltage,3,FuelCell
+Sources,Sources,Solar Cell,covered,library.solar_array,,3,SolarArray
+Sources,Sources,Fuel Cell,covered,library.fuel_cell,,3,FuelCell
 Sources,Sources,Positive Supply Rail,buildable,electrical.voltage_source control.constant,,3,SupplyRail
 Sources,Sources,Negative Supply Rail,buildable,electrical.voltage_source control.constant,,3,SupplyRail
 Sources,Sources,Piecewise Linear Voltage Source,covered,library.programmed_signal library.voltage_source,,3,ProgrammedSignal VoltageSource
@@ -241,21 +241,21 @@ Sources,Sources,Pulse Voltage Source,covered,library.programmed_signal library.v
 Sources,Sources,Pulse Current Source,covered,library.programmed_signal library.current_source,,3,ProgrammedSignal CurrentSource
 Sources,Sources,Controlled Current Source (Three-Phase),covered,library.three_phase_current_source,,4,ThreePhaseCurrentSource
 Sources,Sources,Current Source (Three-Phase),covered,library.three_phase_sine library.three_phase_current_source,,4,ThreePhaseSine ThreePhaseCurrentSource
-Sources,Sources,Electrolyzer,missing,,,3,Electrolyser
+Sources,Sources,Electrolyzer,covered,library.electrolyser,,3,Electrolyser
 Sources,Sources,Load Flow Source,missing,,,6,
 Switches and Breakers,"Switches, breakers and relays",Circuit Breaker,covered,library.breaker,,3,Breaker
 Switches and Breakers,"Switches, breakers and relays",Circuit Breaker (Three Phase),covered,library.three_phase_breaker,,4,ThreePhaseBreaker
 Switches and Breakers,"Switches, breakers and relays",Circuit Breaker (with arc),missing,,,3,
 Switches and Breakers,"Switches, breakers and relays",DPDT Switch,covered,library.position_switch,,3,PositionSwitch
 Switches and Breakers,"Switches, breakers and relays",DPST Switch,covered,library.position_switch,,3,PositionSwitch
-Switches and Breakers,"Switches, breakers and relays",Fuse,missing,,,3,Fuse
+Switches and Breakers,"Switches, breakers and relays",Fuse,covered,library.fuse,,3,Fuse
 Switches and Breakers,"Switches, breakers and relays",SPDT Switch,covered,library.position_switch,,3,PositionSwitch
 Switches and Breakers,"Switches, breakers and relays",SPDT Switch (Three-Phase),covered,library.position_switch,,4,PositionSwitch
 Switches and Breakers,"Switches, breakers and relays",SPMT Switch,covered,library.position_switch,,3,PositionSwitch
 Switches and Breakers,"Switches, breakers and relays",SPST Switch,covered,library.ideal_switch,,1,IdealSwitch
 Switches and Breakers,"Switches, breakers and relays",SPST Switch (Three-Phase),covered,library.three_phase_switch,,4,ThreePhaseSwitch
-Switches and Breakers,"Switches, breakers and relays",SPDT Relay,missing,,,3,RelaySwitch
-Switches and Breakers,"Switches, breakers and relays",SPST Relay,missing,,,3,RelaySwitch
+Switches and Breakers,"Switches, breakers and relays",SPDT Relay,covered,library.relay_switch,,3,RelaySwitch
+Switches and Breakers,"Switches, breakers and relays",SPST Relay,covered,library.relay_switch,,3,RelaySwitch
 Utilities,Utilities,Environment Parameters,missing,,,7,
 Utilities,Utilities,Fault,covered,library.fault,,3,Fault
 Utilities,Utilities,Fault (Three-Phase),covered,library.three_phase_fault,,4,ThreePhaseFault
@@ -298,10 +298,10 @@ Additional Components (SPICE),SPICE and cosimulation,SPICE PNP,missing,,,8,
 Control,BLDC Control,BLDC Commutation Logic,covered,library.six_step_commutation,,5,SixStepCommutation
 Control,BLDC Control,BLDC Current Controller,covered,library.brushless_current_controller,,5,BrushlessCurrentController
 Control,BLDC Control,BLDC Current Controller with PWM Generation,covered,library.brushless_current_controller library.pulse_width_modulator library.six_step_commutation,,5,BrushlessCurrentController PulseWidthModulator SixStepCommutation
-Control,Converter Control,DC-DC Voltage Controller,buildable,control.pid,,3,DCConverterController
-Control,Converter Control,Bridge Cycloconverter Voltage Controller (Three-Phase),missing,,,4,CycloconverterController
-Control,Converter Control,PFC Rectifier Controller (Three-Phase),missing,,,4,RectifierController
-Control,Converter Control,Thyristor Rectifier Voltage Controller (Three-Phase),missing,,,4,ThyristorVoltageController
+Control,Converter Control,DC-DC Voltage Controller,covered,library.dc_converter_controller,,3,DCConverterController
+Control,Converter Control,Bridge Cycloconverter Voltage Controller (Three-Phase),covered,library.cycloconverter_controller,,4,CycloconverterController
+Control,Converter Control,PFC Rectifier Controller (Three-Phase),covered,library.rectifier_controller,,4,RectifierController
+Control,Converter Control,Thyristor Rectifier Voltage Controller (Three-Phase),covered,library.thyristor_voltage_controller,,4,ThyristorVoltageController
 Control,General Control,PI Controller (Discrete or Continuous),covered,control.pid control.discrete_pid,,0,
 Control,General Control,PI Controller with Integral Anti-Windup (Discrete or Continuous),covered,control.pid control.discrete_pid,,0,
 Control,General Control,State-Feedback Controller,covered,control.state_feedback,,0,
@@ -368,8 +368,8 @@ Control,Measurements,"Sinusoidal Measurement (PLL, Three-Phase)",covered,library
 Control,Measurements,Total Harmonic Distortion,covered,library.distortion_measurement,,2,DistortionMeasurement
 Control,Observers,Luenberger Observer,covered,control.observer,,0,
 Control,Observers,Induction Machine Flux Observer,covered,library.rotor_flux_observer,,5,RotorFluxObserver
-Control,Observers,Resolver-to-Digital Converter,missing,,,5,ResolverConverter
-Control,Observers,Quadrature Shaft Decoder,missing,,,5,QuadratureDecoder
+Control,Observers,Resolver-to-Digital Converter,covered,library.resolver_converter,,5,ResolverConverter
+Control,Observers,Quadrature Shaft Decoder,covered,library.quadrature_decoder,,5,QuadratureDecoder
 Control,PMSM Control,PMSM Field-Oriented Control,covered,library.synchronous_control,,5,SynchronousControl
 Control,PMSM Control,PMSM Current Controller,covered,library.current_controller,,5,CurrentController
 Control,PMSM Control,PMSM Current Controller with Pre-Control,covered,library.current_controller,,5,CurrentController
@@ -398,32 +398,32 @@ Control,Renewables Control,Impedance Scan (Three-Phase),missing,,,6,
 Control,Renewables Control,Solar PV Controller (Three-Phase),missing,,,6,
 Control,SM Control,SM Governor with Droop,covered,library.steam_governor,,6,SteamGovernor
 Control,SM Control,SM AC1C,covered,library.ac_exciter,,6,ACExciter
-Control,SM Control,SM AC2C,missing,,,6,ACExciter
-Control,SM Control,SM AC3C,missing,,,6,ACExciterSelfFed
-Control,SM Control,SM AC4C,missing,,,6,ACExciterControlled
-Control,SM Control,SM AC5C,missing,,,6,ACExciter
-Control,SM Control,SM AC6C,missing,,,6,ACExciterTerminalFed
+Control,SM Control,SM AC2C,covered,library.ac_exciter,,6,ACExciter
+Control,SM Control,SM AC3C,covered,library.ac_exciter_self_fed,,6,ACExciterSelfFed
+Control,SM Control,SM AC4C,covered,library.ac_exciter_controlled,,6,ACExciterControlled
+Control,SM Control,SM AC5C,covered,library.ac_exciter,,6,ACExciter
+Control,SM Control,SM AC6C,covered,library.ac_exciter_terminal_fed,,6,ACExciterTerminalFed
 Control,SM Control,SM AC7C,covered,library.ac_exciter_field_current,,6,ACExciterFieldCurrent
 Control,SM Control,SM AC8C,covered,library.ac_exciter_pid,,6,ACExciterPID
-Control,SM Control,SM AC9C,missing,,,6,ACExciterPowerStage
+Control,SM Control,SM AC9C,covered,library.ac_exciter_power_stage,,6,ACExciterPowerStage
 Control,SM Control,SM AC10C,missing,,,6,
-Control,SM Control,SM AC11C,missing,,,6,ACExciterPaths
+Control,SM Control,SM AC11C,covered,library.ac_exciter_paths,,6,ACExciterPaths
 Control,SM Control,SM DC1C,covered,library.dc_exciter,,6,DCExciter
 Control,SM Control,SM DC2C,covered,library.dc_exciter,,6,DCExciter
 Control,SM Control,SM DC4C,covered,library.dc_exciter_pid,,6,DCExciterPID
 Control,SM Control,SM ST1C,covered,library.static_exciter,,6,StaticExciter
-Control,SM Control,SM ST2C,missing,,,6,StaticExciterCompound
-Control,SM Control,SM ST3C,missing,,,6,StaticExciterFieldVoltage
+Control,SM Control,SM ST2C,covered,library.static_exciter_compound,,6,StaticExciterCompound
+Control,SM Control,SM ST3C,covered,library.static_exciter_field_voltage,,6,StaticExciterFieldVoltage
 Control,SM Control,SM ST4C,covered,library.source_controlled_exciter,,6,SourceControlledExciter
 Control,SM Control,SM ST5C,covered,library.static_exciter_paths,,6,StaticExciterPaths
 Control,SM Control,SM ST6C,covered,library.static_exciter_feedforward,,6,StaticExciterFeedforward
-Control,SM Control,SM ST7C,missing,,,6,StaticExciterReference
+Control,SM Control,SM ST7C,covered,library.static_exciter_reference,,6,StaticExciterReference
 Control,SM Control,SM ST8C,covered,library.static_exciter_field_current,,6,StaticExciterFieldCurrent
-Control,SM Control,SM ST9C,missing,,,6,StaticExciterDifferential
-Control,SM Control,SM ST10C,missing,,,6,StaticExciterStages
+Control,SM Control,SM ST9C,covered,library.static_exciter_differential,,6,StaticExciterDifferential
+Control,SM Control,SM ST10C,covered,library.static_exciter_stages,,6,StaticExciterStages
 Control,SM Control,SM PSS1A,covered,library.speed_stabiliser,,6,SpeedStabiliser
 Control,SM Control,SM PSS2C,covered,library.dual_stabiliser,,6,DualStabiliser
-Control,SM Control,SM PSS7C,missing,,,6,DualStabiliser
+Control,SM Control,SM PSS7C,covered,library.dual_stabiliser,,6,DualStabiliser
 Control,SM Control,SM Current Controller,covered,library.field_current_controller,,5,FieldCurrentController
 Control,SM Control,SM Current Reference Generator,covered,library.field_current_reference,,5,FieldCurrentReference
 Control,SM Control,SM Field-Oriented Control,covered,library.field_winding_control,,5,FieldWindingControl
