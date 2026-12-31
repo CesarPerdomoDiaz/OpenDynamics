@@ -291,6 +291,8 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - flux linkage: Wb
 - force: N
 - frequency: Hz, kHz
+- heat capacity: J/K
+- heat transfer coefficient: W/(m²·K)
 - inductance: H, mH, µH
 - inductance per length: H/m
 - inertia: kg·m²
@@ -305,8 +307,11 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - reactive power: Mvar, kvar, var
 - resistance: MΩ, kΩ, mΩ, Ω
 - resistance per length: Ω/m
+- stiffness: N/m
 - temperature: °C
 - temperature coefficient: 1/K
+- thermal conductivity: W/(m·K)
+- thermal resistance: K/W
 - time: d, h, min, ms, s, us
 - time squared: s²
 - torque: N·m
@@ -454,16 +459,25 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.steam_governor: Governor with droop. The simplest governor: the valve follows the speed with a droop, and a steam turbine with a reheater follows the valve
 - library.steam_turbine_governor: Governor and steam turbine. A valve with limits on its speed and its way, and a steam turbine of up to four stages on one or two shafts
 
+**Heat**
+- library.cauer_ladder: Layers of a chip (Cauer). The way of the heat from a chip to its case, layer by layer
+- library.foster_ladder: Layers of a chip (Foster). The way of the heat from a chip to its case, from the resistances and time constants of a data sheet
+- library.heat_capacity: Heat capacity. A body that stores heat and has the same temperature everywhere.
+- library.heat_meter: Meter for heat. Measures the temperature, the heat flow from a to b, and the heat that has passed since the start
+- library.heat_resistance: Resistance to heat. The heat flow is proportional to the difference of the temperatures
+- library.heat_sink: Heat sink. Stores heat and gives it to the air, still or moved by a fan
+- library.heat_source: Source of heat. The input is the heat flow into the terminal, such as the losses of a machine that are known as a signal.
+- library.heating_resistor: Resistor with heat. A resistor whose loss flows out of its terminal "heat" as heat
+- library.temperature_source: Surroundings. Air, water or anything else whose temperature is the input, however much heat it takes.
+
 **Lines**
 - library.coupled_line_pair: Pair of coupled lines. Two equal conductors with a common return n
 - library.sectioned_line: Line or cable. A line for one phase, or a cable for direct current, from a to b with the return n
 - library.three_phase_impedance: Three-phase impedance. Resistance and inductance of three equal phases, given for balanced currents and for a current to earth
 - library.three_phase_line: Three-phase line or cable. A transposed line from side 1 to side 2, with earth or the screens at the terminal n
 
-**Loads**
-- library.controlled_load: Load with constant power or current. The current of a load that takes the power or the current that the input asks for
-
 **Loads and impedances**
+- library.controlled_load: Load with constant power or current. The current of a load that takes the power or the current that the input asks for
 - library.harmonic_filter: Harmonic filter. Takes harmonics out of the network and gives reactive power at the grid frequency
 - library.three_phase_load: Three-phase load. Resistor, coil and capacitor in each branch of a star or a delta, in series or side by side
 - library.three_phase_rated_load: Three-phase load by its power. Resistor, coil and capacitor in each branch of a star or a delta
@@ -568,6 +582,24 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - microgrid.bus: DC Bus. A named DC bus with finite capacitance
 - microgrid.ems: Energy Management. Reads every device on its bus at each sample and shares out power
 
+**Motion**
+- library.clutch: Clutch or brake. Carries a torque by dry friction, as strong as the input presses
+- library.force_source: Source of force. The input is the force on what is joined to it, whatever its speed.
+- library.gear: Gear. Two shafts with a fixed ratio of their speeds
+- library.inertia: Inertia. A stiff body on a shaft
+- library.linear_friction: Friction or damper. Friction between two things, or between one and the ground: a part that grows with the speed, and a dry part that does not
+- library.linear_spring: Spring. A spring between two things that move in a line, with a damper beside it if wanted.
+- library.linear_stop: Stop. Limits the way of a against b between two stiff stops, and tells the position
+- library.mass: Mass. A stiff body that moves in a line
+- library.motion_meter: Meter of motion in a line. Measures speed and force, and sums up the position and the work that has passed from a to b
+- library.rack_drive: Rack, wheel or screw. Turns the motion of a shaft into motion in a line, and back, without losses or play.
+- library.rotary_friction: Friction or damper of a shaft. Friction between two things, or between one and the ground: a part that grows with the speed, and a dry part that does not
+- library.rotation_meter: Meter of a shaft. Measures speed and torque, and sums up the angle and the work that has passed from a to b
+- library.speed_source: Shaft with a given speed. The input is the speed, whatever torque it takes
+- library.torque_source: Source of torque. The input is the torque on the shaft, whatever its speed
+- library.torsion_spring: Spring of a shaft. A shaft or coupling that twists under its torque, with a damper beside it if wanted.
+- library.velocity_source: Motion with a given speed. The input is the speed in a line, whatever force it takes
+
 **Motors**
 - library.brushless_motor: Brushless DC motor. A machine for circuits with magnets and a trapezoidal induced voltage, fed in six steps
 - library.dc_motor: DC motor. A motor with a commutator, with magnets or a separate, shunt, series or compound field
@@ -660,9 +692,6 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.speed_stabiliser: Stabiliser with one input. Damps the swings of a machine through its exciter: a washout, a filter against twisting of the shaft, two stages of lead and lag, and limits
 
 **Storage**
-- library.battery: Battery. A battery whose open voltage follows a formula: it falls fast at first, then slowly, and fast again near the end
-- library.electrolyser: Electrolyser. A stack of cells that make hydrogen from water, at a fixed temperature and pressure, with the losses of activation and resistance, and the charge layer.
-- library.supercapacitor: Supercapacitor. A double-layer capacitor whose charge moves on into slow branches, so its voltage changes after the current has ended.
 - microgrid.battery: Battery. A battery with open-circuit voltage and series resistance behind an averaged bidirectional converter
 - microgrid.battery_cell: Battery Cell. Open-circuit voltage and series resistance, driven by a current
 - microgrid.converter: Bidirectional Converter. An averaged converter between the bus and a storage cell
@@ -672,6 +701,11 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 
 **Storage with signals**
 - library.table_battery: Battery from tables. A battery whose open voltage, resistance and resistor-capacitor pairs are given at some charge levels, with straight lines in between
+
+**Storage with terminals**
+- library.battery: Battery. A battery whose open voltage follows a formula: it falls fast at first, then slowly, and fast again near the end
+- library.electrolyser: Electrolyser. A stack of cells that make hydrogen from water, at a fixed temperature and pressure, with the losses of activation and resistance, and the charge layer.
+- library.supercapacitor: Supercapacitor. A double-layer capacitor whose charge moves on into slow branches, so its voltage changes after the current has ended.
 
 **Structure**
 - core.inport: Input Port. A terminal on the left of the enclosing subsystem.

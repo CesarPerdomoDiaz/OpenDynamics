@@ -12444,7 +12444,7 @@
     "version": 1
   },
   {
-    "category": "Storage",
+    "category": "Storage with terminals",
     "doc": "A battery whose open voltage follows a formula: it falls fast at first, then slowly, and fast again near the end. Temperature, ageing and self-discharge are left out.",
     "inputs": [
       {
@@ -13267,6 +13267,265 @@
     "version": 1
   },
   {
+    "category": "Motors",
+    "doc": "A machine for circuits with magnets and a trapezoidal induced voltage, fed in six steps. While a phase is off, its terminal shows the induced voltage. Saturation and iron loss are left out.",
+    "inputs": [
+      {
+        "doc": "Three phases, a, b and c. The single ones can be shown",
+        "kind": "phases",
+        "label": "abc",
+        "name": "abc",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c",
+        "name": "c",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Currents of the windings",
+        "kind": "signal",
+        "label": "winding current",
+        "name": "winding_current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Speed of the shaft",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "Voltages that the magnets induce in the windings",
+        "kind": "signal",
+        "label": "induced voltage",
+        "name": "induced_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 3
+      },
+      {
+        "doc": "Torque on the rotor, positive drives forward",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Angle of the shaft, not reduced to one turn",
+        "kind": "signal",
+        "label": "angle",
+        "name": "angle",
+        "optional": false,
+        "probe": true,
+        "unit": "rad",
+        "width": 1
+      },
+      {
+        "doc": "Currents into the terminals",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      }
+    ],
+    "params": [
+      {
+        "default": 0.2,
+        "doc": "Resistance of one phase of the stator",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.0005,
+        "doc": "Inductance of one phase less the mutual inductance to another one, or half of what is measured between two terminals of a star",
+        "group": "",
+        "kind": "real",
+        "label": "Inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.0003,
+        "doc": "Inductance for a current that is the same in all phases. It counts with a neutral or in delta",
+        "group": "",
+        "kind": "real",
+        "label": "Zero inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "zero_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.05,
+        "doc": "Flat top of the voltage induced in one phase, per speed of the shaft",
+        "group": "",
+        "kind": "real",
+        "label": "Voltage constant",
+        "max": null,
+        "min": 0,
+        "name": "voltage_constant",
+        "options": [],
+        "unit": "V*s/rad"
+      },
+      {
+        "default": 0.6666666666666666,
+        "doc": "How much of each half wave is flat. 2/3 is 120 degrees, 0 gives a triangle",
+        "group": "",
+        "kind": "real",
+        "label": "Flat part",
+        "max": 0.95,
+        "min": 0,
+        "name": "flat_part",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 4,
+        "doc": "Pairs of poles",
+        "group": "",
+        "kind": "int",
+        "label": "Pole pairs",
+        "max": null,
+        "min": 1,
+        "name": "pole_pairs",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": "star",
+        "doc": "Connection of the windings. With a neutral, voltages count against it",
+        "group": "",
+        "kind": "enum",
+        "label": "Connection",
+        "max": null,
+        "min": null,
+        "name": "connection",
+        "options": ["star", "star with neutral", "delta"],
+        "unit": ""
+      },
+      {
+        "default": 0.01,
+        "doc": "Inertia of the rotor. That of a load comes from what is joined to the shaft",
+        "group": "",
+        "kind": "real",
+        "label": "Inertia",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inertia",
+        "options": [],
+        "unit": "kg*m^2"
+      },
+      {
+        "default": 0.001,
+        "doc": "Friction torque that grows with the speed, per speed",
+        "group": "",
+        "kind": "real",
+        "label": "Viscous friction",
+        "max": null,
+        "min": 0,
+        "name": "viscous_friction",
+        "options": [],
+        "unit": "N*m*s/rad"
+      },
+      {
+        "default": 0,
+        "doc": "Speed at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "initial_speed",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 0,
+        "doc": "Angle at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Initial angle",
+        "max": null,
+        "min": null,
+        "name": "initial_angle",
+        "options": [],
+        "unit": "rad"
+      }
+    ],
+    "role": "part",
+    "shape": "terminal",
+    "symbol": "brushless",
+    "title": "Brushless DC motor",
+    "type": "library.brushless_motor",
+    "version": 1
+  },
+  {
     "category": "Passive parts",
     "doc": "Stores charge. Its voltage cannot jump.",
     "inputs": [
@@ -13345,6 +13604,109 @@
     "symbol": "capacitor",
     "title": "Capacitor",
     "type": "library.capacitor",
+    "version": 1
+  },
+  {
+    "category": "Heat",
+    "doc": "The way of the heat from a chip to its case, layer by layer. Every node is a real place, so ladders can be joined to others and to a heat sink.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "heat",
+        "label": "junction",
+        "name": "junction",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "heat",
+        "label": "case",
+        "name": "case",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Temperature of the junction",
+        "kind": "signal",
+        "label": "temperature",
+        "name": "temperature",
+        "optional": false,
+        "probe": true,
+        "unit": "K",
+        "width": 1
+      },
+      {
+        "doc": "Temperature of each layer",
+        "kind": "signal",
+        "label": "layers",
+        "name": "layers",
+        "optional": false,
+        "probe": true,
+        "unit": "K",
+        "width": 4
+      },
+      {
+        "doc": "Heat flow into the case",
+        "kind": "signal",
+        "label": "heat flow",
+        "name": "heat_flow",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": [0.05, 0.1, 0.2, 0.1],
+        "doc": "Resistance of each stage, from the junction to the case",
+        "group": "",
+        "kind": "vector",
+        "label": "Resistances",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "resistances",
+        "options": [],
+        "unit": "K/W"
+      },
+      {
+        "default": [0.02, 0.1, 0.5, 2],
+        "doc": "Heat capacity of each layer, from the junction to the case. Each comes before the resistance of the same number",
+        "group": "",
+        "kind": "vector",
+        "label": "Heat capacities",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "heat_capacities",
+        "options": [],
+        "unit": "J/K"
+      },
+      {
+        "default": 300,
+        "doc": "Temperature at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Start temperature",
+        "max": null,
+        "min": 0,
+        "name": "start_temperature",
+        "options": [],
+        "unit": "K"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "cauer_ladder",
+    "title": "Layers of a chip (Cauer)",
+    "type": "library.cauer_ladder",
     "version": 1
   },
   {
@@ -13764,7 +14126,150 @@
     "version": 1
   },
   {
-    "category": "Loads",
+    "category": "Motion",
+    "doc": "Carries a torque by dry friction, as strong as the input presses. It slips until both sides turn alike, then it holds them together until the load exceeds what it can carry. With b at the ground it is a brake.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "How hard the surfaces are pressed together, 0 for open and 1 for \"torque\". Below 0 counts as 0",
+        "kind": "signal",
+        "label": "pressure",
+        "name": "pressure",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Torque from a to b",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Speed of a less that of b",
+        "kind": "signal",
+        "label": "difference",
+        "name": "difference",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "What is missing until it slips forwards, and until it slips backwards",
+        "kind": "signal",
+        "label": "reserve",
+        "name": "reserve",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 2
+      },
+      {
+        "doc": "Most that the dry friction can hold now, or could if it is open",
+        "kind": "signal",
+        "label": "largest",
+        "name": "largest",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "The usual speed",
+        "kind": "signal",
+        "label": "scale",
+        "name": "scale",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "1 while the surfaces touch, else 0",
+        "kind": "signal",
+        "label": "pressed",
+        "name": "pressed",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 10,
+        "doc": "Torque that it carries while it slips, at the pressure 1. For discs: coefficient of friction · force · mean radius · number of surfaces",
+        "group": "",
+        "kind": "real",
+        "label": "Torque",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "torque",
+        "options": [],
+        "unit": "N·m"
+      },
+      {
+        "default": 1,
+        "doc": "Friction at rest per friction while sliding. Above 1 it takes a jerk to begin",
+        "group": "",
+        "kind": "real",
+        "label": "Rest ratio",
+        "max": null,
+        "min": 1,
+        "name": "rest_ratio",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "A speed as it occurs here, roughly. Less than a billionth of it counts as rest",
+        "group": "",
+        "kind": "real",
+        "label": "Usual speed",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "usual_speed",
+        "options": [],
+        "unit": "rad/s"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "clutch",
+    "title": "Clutch or brake",
+    "type": "library.clutch",
+    "version": 1
+  },
+  {
+    "category": "Loads and impedances",
     "doc": "The current of a load that takes the power or the current that the input asks for. Below its lowest voltage it becomes the resistor that takes the same there.",
     "inputs": [
       {
@@ -16617,6 +17122,293 @@
     "version": 1
   },
   {
+    "category": "Motors",
+    "doc": "A motor with a commutator, with magnets or a separate, shunt, series or compound field. With a series field it also runs on alternating current, as a universal motor. A series motor without a load runs away. Saturation, iron loss and the voltage of the brushes are left out.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Current of the armature",
+        "kind": "signal",
+        "label": "armature current",
+        "name": "armature_current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Speed of the shaft",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "Voltage that the armature induces",
+        "kind": "signal",
+        "label": "induced voltage",
+        "name": "induced_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Torque on the rotor, positive drives forward",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Angle of the shaft, not reduced to one turn",
+        "kind": "signal",
+        "label": "angle",
+        "name": "angle",
+        "optional": false,
+        "probe": true,
+        "unit": "rad",
+        "width": 1
+      },
+      {
+        "doc": "Current into the terminal p",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": "magnets",
+        "doc": "Where the flux comes from. Separate: a winding with terminals of its own. Shunt: that winding beside the armature. Series: a winding in series with the armature, also for alternating current as in a universal motor. Compound: shunt and series, with the shunt winding directly at the terminals",
+        "group": "",
+        "kind": "enum",
+        "label": "Field",
+        "max": null,
+        "min": null,
+        "name": "field",
+        "options": ["magnets", "separate", "shunt", "series", "compound"],
+        "unit": ""
+      },
+      {
+        "default": 0.5,
+        "doc": "Resistance of the armature with its brushes",
+        "group": "",
+        "kind": "real",
+        "label": "Armature resistance",
+        "max": null,
+        "min": 0,
+        "name": "armature_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.005,
+        "doc": "Inductance of the armature",
+        "group": "",
+        "kind": "real",
+        "label": "Armature inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "armature_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.5,
+        "doc": "With magnets: induced voltage per speed, the same as torque per current",
+        "group": "",
+        "kind": "real",
+        "label": "Magnet constant",
+        "max": null,
+        "min": 0,
+        "name": "magnet_constant",
+        "options": [],
+        "unit": "V*s/rad"
+      },
+      {
+        "default": 0.5,
+        "doc": "With a separate, shunt or compound field: induced voltage per speed and per ampere in the field winding",
+        "group": "",
+        "kind": "real",
+        "label": "Field constant",
+        "max": null,
+        "min": 0,
+        "name": "field_constant",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 100,
+        "doc": "Resistance of the separate or shunt field winding",
+        "group": "",
+        "kind": "real",
+        "label": "Field resistance",
+        "max": null,
+        "min": 0,
+        "name": "field_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 10,
+        "doc": "Inductance of the separate or shunt field winding",
+        "group": "",
+        "kind": "real",
+        "label": "Field inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "field_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.02,
+        "doc": "With a series or compound field: induced voltage per speed and per ampere in the series winding. Negative in a compound motor whose two fields oppose each other",
+        "group": "",
+        "kind": "real",
+        "label": "Series constant",
+        "max": null,
+        "min": null,
+        "name": "series_constant",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.1,
+        "doc": "Resistance of the series field winding",
+        "group": "",
+        "kind": "real",
+        "label": "Series resistance",
+        "max": null,
+        "min": 0,
+        "name": "series_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.002,
+        "doc": "Inductance of the series field winding",
+        "group": "",
+        "kind": "real",
+        "label": "Series inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "series_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0,
+        "doc": "With a compound field: share of the flux that both field windings have in common, below 1",
+        "group": "",
+        "kind": "real",
+        "label": "Coupling",
+        "max": 0.999999999,
+        "min": 0,
+        "name": "coupling",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.01,
+        "doc": "Inertia of the rotor. That of a load comes from what is joined to the shaft",
+        "group": "",
+        "kind": "real",
+        "label": "Inertia",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inertia",
+        "options": [],
+        "unit": "kg*m^2"
+      },
+      {
+        "default": 0.001,
+        "doc": "Friction torque that grows with the speed, per speed",
+        "group": "",
+        "kind": "real",
+        "label": "Viscous friction",
+        "max": null,
+        "min": 0,
+        "name": "viscous_friction",
+        "options": [],
+        "unit": "N*m*s/rad"
+      },
+      {
+        "default": 0,
+        "doc": "Speed at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "initial_speed",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 0,
+        "doc": "Angle at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Initial angle",
+        "max": null,
+        "min": null,
+        "name": "initial_angle",
+        "options": [],
+        "unit": "rad"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "dc_motor",
+    "title": "DC motor",
+    "type": "library.dc_motor",
+    "version": 1
+  },
+  {
     "category": "Machine control",
     "doc": "Asks for the current that keeps the voltage of a capacitor, such as the one between two converters. A current controller has to provide it. The current of the load is added at once, if it is measured.",
     "inputs": [
@@ -18066,7 +18858,7 @@
     "version": 1
   },
   {
-    "category": "Storage",
+    "category": "Storage with terminals",
     "doc": "A stack of cells that make hydrogen from water, at a fixed temperature and pressure, with the losses of activation and resistance, and the charge layer.",
     "inputs": [
       {
@@ -19374,6 +20166,143 @@
     "version": 1
   },
   {
+    "category": "Motion",
+    "doc": "The input is the force on what is joined to it, whatever its speed.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "translation",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Force on the terminal",
+        "kind": "signal",
+        "label": "force",
+        "name": "force",
+        "optional": false,
+        "probe": false,
+        "unit": "N",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Force on the terminal",
+        "kind": "signal",
+        "label": "force",
+        "name": "force_out",
+        "optional": false,
+        "probe": true,
+        "unit": "N",
+        "width": 1
+      }
+    ],
+    "params": [],
+    "role": "part",
+    "shape": "element",
+    "symbol": "force_source",
+    "title": "Source of force",
+    "type": "library.force_source",
+    "version": 1
+  },
+  {
+    "category": "Heat",
+    "doc": "The way of the heat from a chip to its case, from the resistances and time constants of a data sheet. Its inner nodes are no places. All heat arrives at the case at once, so with a heat sink behind it the case warms up too early; layers (Cauer) do not have this fault. Junction and case have the same temperature at the start.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "heat",
+        "label": "junction",
+        "name": "junction",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "heat",
+        "label": "case",
+        "name": "case",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Temperature of the junction",
+        "kind": "signal",
+        "label": "temperature",
+        "name": "temperature",
+        "optional": false,
+        "probe": true,
+        "unit": "K",
+        "width": 1
+      },
+      {
+        "doc": "Temperature of the junction less that of the case",
+        "kind": "signal",
+        "label": "difference",
+        "name": "difference",
+        "optional": false,
+        "probe": true,
+        "unit": "K",
+        "width": 1
+      },
+      {
+        "doc": "Heat flow into the junction, the same as into the case",
+        "kind": "signal",
+        "label": "heat flow",
+        "name": "heat_flow",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": [0.05, 0.1, 0.2, 0.1],
+        "doc": "Resistance of each stage, from the junction to the case",
+        "group": "",
+        "kind": "vector",
+        "label": "Resistances",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "resistances",
+        "options": [],
+        "unit": "K/W"
+      },
+      {
+        "default": [0.001, 0.01, 0.1, 0.5],
+        "doc": "Time constant of each stage, as in the data sheet",
+        "group": "",
+        "kind": "vector",
+        "label": "Time constants",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "time_constants",
+        "options": [],
+        "unit": "s"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "foster_ladder",
+    "title": "Layers of a chip (Foster)",
+    "type": "library.foster_ladder",
+    "version": 1
+  },
+  {
     "category": "Sources with terminals",
     "doc": "A stack of hydrogen fuel cells at a fixed temperature and pressure, with the losses of activation, resistance and gas supply, and the charge layer that holds the voltage for a moment.",
     "inputs": [
@@ -20100,6 +21029,85 @@
     "symbol": "gated_valve",
     "title": "IGBT, MOSFET or GTO",
     "type": "library.gated_valve",
+    "version": 1
+  },
+  {
+    "category": "Motion",
+    "doc": "Two shafts with a fixed ratio of their speeds. Its housing stands still. Inertia, friction and springs are blocks beside it.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Speed of a",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "Torque into a",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Torque out of b",
+        "kind": "signal",
+        "label": "output torque",
+        "name": "output_torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 10,
+        "doc": "Speed of a per speed of b. Below 0, they turn in opposite directions",
+        "group": "",
+        "kind": "real",
+        "label": "Ratio",
+        "max": null,
+        "min": null,
+        "name": "ratio",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "gear",
+    "title": "Gear",
+    "type": "library.gear",
     "version": 1
   },
   {
@@ -21205,6 +22213,560 @@
     "symbol": "harmonics",
     "title": "Harmonics",
     "type": "library.harmonic_measurement",
+    "version": 1
+  },
+  {
+    "category": "Heat",
+    "doc": "A body that stores heat and has the same temperature everywhere.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "heat",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Temperature, from the absolute zero",
+        "kind": "signal",
+        "label": "temperature",
+        "name": "temperature",
+        "optional": false,
+        "probe": true,
+        "unit": "K",
+        "width": 1
+      },
+      {
+        "doc": "Heat flow into the body",
+        "kind": "signal",
+        "label": "heat flow",
+        "name": "heat_flow",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 100,
+        "doc": "Heat for one kelvin: the mass times the specific heat of its material",
+        "group": "",
+        "kind": "real",
+        "label": "Heat capacity",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "heat_capacity",
+        "options": [],
+        "unit": "J/K"
+      },
+      {
+        "default": 300,
+        "doc": "Temperature at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Start temperature",
+        "max": null,
+        "min": 0,
+        "name": "start_temperature",
+        "options": [],
+        "unit": "K"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "heat_capacity",
+    "title": "Heat capacity",
+    "type": "library.heat_capacity",
+    "version": 1
+  },
+  {
+    "category": "Heat",
+    "doc": "Measures the temperature, the heat flow from a to b, and the heat that has passed since the start. For the temperature alone, leave b at an open end.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "heat",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "heat",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Temperature, from the absolute zero",
+        "kind": "signal",
+        "label": "temperature",
+        "name": "temperature",
+        "optional": false,
+        "probe": true,
+        "unit": "K",
+        "width": 1
+      },
+      {
+        "doc": "Heat flow from a to b",
+        "kind": "signal",
+        "label": "heat flow",
+        "name": "heat_flow",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "Heat that has passed from a to b",
+        "kind": "signal",
+        "label": "heat",
+        "name": "heat",
+        "optional": false,
+        "probe": true,
+        "unit": "J",
+        "width": 1
+      }
+    ],
+    "params": [],
+    "role": "part",
+    "shape": "element",
+    "symbol": "heat_meter",
+    "title": "Meter for heat",
+    "type": "library.heat_meter",
+    "version": 1
+  },
+  {
+    "category": "Heat",
+    "doc": "The heat flow is proportional to the difference of the temperatures. The resistance is given directly, or follows from a flat wall or from a surface in air or in a liquid.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "heat",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "heat",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Temperature of a less that of b",
+        "kind": "signal",
+        "label": "difference",
+        "name": "difference",
+        "optional": false,
+        "probe": true,
+        "unit": "K",
+        "width": 1
+      },
+      {
+        "doc": "Heat flow from a to b",
+        "kind": "signal",
+        "label": "heat flow",
+        "name": "heat_flow",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": "value",
+        "doc": "Value: the resistance itself. Wall: thickness / (conductivity · area). Surface: 1 / (coefficient · area). Settings that are not needed have no effect",
+        "group": "",
+        "kind": "enum",
+        "label": "Given by",
+        "max": null,
+        "min": null,
+        "name": "given_by",
+        "options": ["value", "wall", "surface"],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "Difference of the temperatures per heat flow, for \"value\"",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "resistance",
+        "options": [],
+        "unit": "K/W"
+      },
+      {
+        "default": 0.01,
+        "doc": "Area that the heat passes, for \"wall\" and \"surface\"",
+        "group": "",
+        "kind": "real",
+        "label": "Area",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "area",
+        "options": [],
+        "unit": "m²"
+      },
+      {
+        "default": 0.01,
+        "doc": "Thickness of the wall",
+        "group": "",
+        "kind": "real",
+        "label": "Thickness",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "thickness",
+        "options": [],
+        "unit": "m"
+      },
+      {
+        "default": 1,
+        "doc": "Conductivity of the material of the wall",
+        "group": "",
+        "kind": "real",
+        "label": "Conductivity",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "conductivity",
+        "options": [],
+        "unit": "W/(m·K)"
+      },
+      {
+        "default": 10,
+        "doc": "Heat flow from the surface per area and kelvin",
+        "group": "",
+        "kind": "real",
+        "label": "Coefficient",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "coefficient",
+        "options": [],
+        "unit": "W/(m²·K)"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "heat_resistance",
+    "title": "Resistance to heat",
+    "type": "library.heat_resistance",
+    "version": 1
+  },
+  {
+    "category": "Heat",
+    "doc": "Stores heat and gives it to the air, still or moved by a fan. The temperature of the air is an input. What the air of a closed box takes up is the output \"heat_flow\", for a source of heat at that box.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "heat",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Temperature of the air",
+        "kind": "signal",
+        "label": "air temperature",
+        "name": "air_temperature",
+        "optional": false,
+        "probe": false,
+        "unit": "K",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Temperature of the sink",
+        "kind": "signal",
+        "label": "temperature",
+        "name": "temperature",
+        "optional": false,
+        "probe": true,
+        "unit": "K",
+        "width": 1
+      },
+      {
+        "doc": "Heat flow from the sink into the air",
+        "kind": "signal",
+        "label": "heat flow",
+        "name": "heat_flow",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 200,
+        "doc": "Heat for one kelvin",
+        "group": "",
+        "kind": "real",
+        "label": "Heat capacity",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "heat_capacity",
+        "options": [],
+        "unit": "J/K"
+      },
+      {
+        "default": 300,
+        "doc": "Temperature at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Start temperature",
+        "max": null,
+        "min": 0,
+        "name": "start_temperature",
+        "options": [],
+        "unit": "K"
+      },
+      {
+        "default": "still air",
+        "doc": "Still air: the warm air rises by itself. Fan: the speed of the air is an input",
+        "group": "",
+        "kind": "enum",
+        "label": "Cooling",
+        "max": null,
+        "min": null,
+        "name": "cooling",
+        "options": ["still air", "fan"],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "Resistance from the sink to still air at the difference \"rated_difference\"",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "resistance",
+        "options": [],
+        "unit": "K/W"
+      },
+      {
+        "default": 50,
+        "doc": "Difference between sink and air at which \"resistance\" holds",
+        "group": "",
+        "kind": "real",
+        "label": "Rated difference",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "rated_difference",
+        "options": [],
+        "unit": "K"
+      },
+      {
+        "default": 0.25,
+        "doc": "The heat per kelvin grows with this power of the difference. A quarter for smooth flow, 0 for a constant resistance",
+        "group": "",
+        "kind": "real",
+        "label": "Exponent",
+        "max": 1,
+        "min": 0,
+        "name": "exponent",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": [0, 1, 2, 5],
+        "doc": "Speeds of the air in the table for \"fan\", in rising order",
+        "group": "",
+        "kind": "vector",
+        "label": "Air speeds",
+        "max": null,
+        "min": 0,
+        "name": "air_speeds",
+        "options": [],
+        "unit": "m/s"
+      },
+      {
+        "default": [1, 0.6, 0.4, 0.25],
+        "doc": "Resistance from the sink to the air at each speed",
+        "group": "",
+        "kind": "vector",
+        "label": "Fan resistances",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "fan_resistances",
+        "options": [],
+        "unit": "K/W"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "heat_sink",
+    "title": "Heat sink",
+    "type": "library.heat_sink",
+    "version": 1
+  },
+  {
+    "category": "Heat",
+    "doc": "The input is the heat flow into the terminal, such as the losses of a machine that are known as a signal.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "heat",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Heat flow into the terminal",
+        "kind": "signal",
+        "label": "heat flow",
+        "name": "heat_flow",
+        "optional": false,
+        "probe": false,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Heat flow into the terminal",
+        "kind": "signal",
+        "label": "heat flow",
+        "name": "heat_flow_out",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [],
+    "role": "part",
+    "shape": "element",
+    "symbol": "heat_source",
+    "title": "Source of heat",
+    "type": "library.heat_source",
+    "version": 1
+  },
+  {
+    "category": "Heat",
+    "doc": "A resistor whose loss flows out of its terminal \"heat\" as heat. It stores none itself; join a heat capacity for that.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "heat",
+        "label": "heat",
+        "name": "heat",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from p to n",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current from p to n",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Heat flow out of the resistor",
+        "kind": "signal",
+        "label": "heat flow",
+        "name": "heat_flow",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 10,
+        "doc": "Voltage per current. It does not change with the temperature",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "heating_resistor",
+    "title": "Resistor with heat",
+    "type": "library.heating_resistor",
     "version": 1
   },
   {
@@ -22656,6 +24218,299 @@
     "version": 1
   },
   {
+    "category": "Motors",
+    "doc": "An asynchronous machine for circuits, with a cage or a wound rotor. The slip rings of a wound rotor are signals, not terminals. Saturation, iron loss and deep rotor bars are left out; the induction machine with signals has a saturation curve.",
+    "inputs": [
+      {
+        "doc": "Three phases, a, b and c. The single ones can be shown",
+        "kind": "phases",
+        "label": "abc",
+        "name": "abc",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c",
+        "name": "c",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Currents of the windings",
+        "kind": "signal",
+        "label": "winding current",
+        "name": "winding_current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Speed of the shaft",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "Voltages that the flux of the rotor induces in the windings",
+        "kind": "signal",
+        "label": "induced voltage",
+        "name": "induced_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 3
+      },
+      {
+        "doc": "Torque on the rotor, positive drives forward",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Angle of the shaft, not reduced to one turn",
+        "kind": "signal",
+        "label": "angle",
+        "name": "angle",
+        "optional": false,
+        "probe": true,
+        "unit": "rad",
+        "width": 1
+      },
+      {
+        "doc": "Currents into the terminals a, b, c",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Flux linkage of the rotor, alpha and beta, referred to the stator, with alpha on winding a",
+        "kind": "signal",
+        "label": "rotor flux",
+        "name": "rotor_flux",
+        "optional": false,
+        "probe": true,
+        "unit": "V*s",
+        "width": 2
+      }
+    ],
+    "params": [
+      {
+        "default": "cage",
+        "doc": "A cage, or a winding with slip rings and ports of its own",
+        "group": "",
+        "kind": "enum",
+        "label": "Rotor",
+        "max": null,
+        "min": null,
+        "name": "rotor",
+        "options": ["cage", "wound"],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "Resistance of one phase of the stator",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.8,
+        "doc": "Resistance of one phase of the rotor, referred to the stator",
+        "group": "",
+        "kind": "real",
+        "label": "Rotor resistance",
+        "max": null,
+        "min": 0,
+        "name": "rotor_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.005,
+        "doc": "Leakage inductance of one phase of the stator",
+        "group": "",
+        "kind": "real",
+        "label": "Leakage inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "leakage_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.005,
+        "doc": "Leakage inductance of one phase of the rotor, referred to the stator",
+        "group": "",
+        "kind": "real",
+        "label": "Rotor leakage inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "rotor_leakage_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.15,
+        "doc": "Main flux linkage per magnetising current, without saturation",
+        "group": "",
+        "kind": "real",
+        "label": "Magnetising inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "magnetising_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 1,
+        "doc": "Effective turns of the stator per turn of a wound rotor",
+        "group": "",
+        "kind": "real",
+        "label": "Turns ratio",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "turns_ratio",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 2,
+        "doc": "Pairs of poles",
+        "group": "",
+        "kind": "int",
+        "label": "Pole pairs",
+        "max": null,
+        "min": 1,
+        "name": "pole_pairs",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": "star",
+        "doc": "Connection of the windings. With a neutral, voltages count against it",
+        "group": "",
+        "kind": "enum",
+        "label": "Connection",
+        "max": null,
+        "min": null,
+        "name": "connection",
+        "options": ["star", "star with neutral", "delta"],
+        "unit": ""
+      },
+      {
+        "default": 0.01,
+        "doc": "Inertia of the rotor. That of a load comes from what is joined to the shaft",
+        "group": "",
+        "kind": "real",
+        "label": "Inertia",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inertia",
+        "options": [],
+        "unit": "kg*m^2"
+      },
+      {
+        "default": 0.001,
+        "doc": "Friction torque that grows with the speed, per speed",
+        "group": "",
+        "kind": "real",
+        "label": "Viscous friction",
+        "max": null,
+        "min": 0,
+        "name": "viscous_friction",
+        "options": [],
+        "unit": "N*m*s/rad"
+      },
+      {
+        "default": 0,
+        "doc": "Speed at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "initial_speed",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 0,
+        "doc": "Angle at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Initial angle",
+        "max": null,
+        "min": null,
+        "name": "initial_angle",
+        "options": [],
+        "unit": "rad"
+      }
+    ],
+    "role": "part",
+    "shape": "terminal",
+    "symbol": "induction",
+    "title": "Induction motor",
+    "type": "library.induction_motor",
+    "version": 1
+  },
+  {
     "category": "Machine measurements",
     "doc": "Sine and cosine of the angle of a shaft, without the high frequency that carries them inside the sensor. Unequal amplitudes, offsets and a wrong distance of the coils can be set. The resolver converter turns the signals into an angle.",
     "inputs": [
@@ -22865,6 +24720,77 @@
     "symbol": "inductor",
     "title": "Inductor",
     "type": "library.inductor",
+    "version": 1
+  },
+  {
+    "category": "Motion",
+    "doc": "A stiff body on a shaft. Its speed cannot jump.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Speed",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "Torque that speeds it up",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.01,
+        "doc": "Torque per angular acceleration",
+        "group": "",
+        "kind": "real",
+        "label": "Inertia",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inertia",
+        "options": [],
+        "unit": "kg·m²"
+      },
+      {
+        "default": 0,
+        "doc": "Speed at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Start speed",
+        "max": null,
+        "min": null,
+        "name": "start_speed",
+        "options": [],
+        "unit": "rad/s"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "inertia",
+    "title": "Inertia",
+    "type": "library.inertia",
     "version": 1
   },
   {
@@ -23149,6 +25075,381 @@
     "symbol": "integrator",
     "title": "Limited integrator",
     "type": "library.limited_integrator",
+    "version": 1
+  },
+  {
+    "category": "Motion",
+    "doc": "Friction between two things, or between one and the ground: a part that grows with the speed, and a dry part that does not. Dry friction holds at rest until the load exceeds it. With \"friction\" 0 it is a damper.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "translation",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "translation",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Friction, from a to b",
+        "kind": "signal",
+        "label": "force",
+        "name": "force",
+        "optional": false,
+        "probe": true,
+        "unit": "N",
+        "width": 1
+      },
+      {
+        "doc": "Speed of a less that of b",
+        "kind": "signal",
+        "label": "difference",
+        "name": "difference",
+        "optional": false,
+        "probe": true,
+        "unit": "m/s",
+        "width": 1
+      },
+      {
+        "doc": "What is missing until it slides forwards, and until it slides backwards",
+        "kind": "signal",
+        "label": "reserve",
+        "name": "reserve",
+        "optional": false,
+        "probe": true,
+        "unit": "N",
+        "width": 2
+      },
+      {
+        "doc": "Most that the dry friction can hold now, or could if it is open",
+        "kind": "signal",
+        "label": "largest",
+        "name": "largest",
+        "optional": false,
+        "probe": true,
+        "unit": "N",
+        "width": 1
+      },
+      {
+        "doc": "The usual speed",
+        "kind": "signal",
+        "label": "scale",
+        "name": "scale",
+        "optional": false,
+        "probe": true,
+        "unit": "m/s",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 1,
+        "doc": "Friction that grows with the speed, per speed",
+        "group": "",
+        "kind": "real",
+        "label": "Damping",
+        "max": null,
+        "min": 0,
+        "name": "damping",
+        "options": [],
+        "unit": "N·s/m"
+      },
+      {
+        "default": 1,
+        "doc": "Dry friction while sliding, the same at every speed",
+        "group": "",
+        "kind": "real",
+        "label": "Friction",
+        "max": null,
+        "min": 0,
+        "name": "friction",
+        "options": [],
+        "unit": "N"
+      },
+      {
+        "default": 1,
+        "doc": "Friction at rest per friction while sliding. Above 1 it takes a jerk to begin",
+        "group": "",
+        "kind": "real",
+        "label": "Rest ratio",
+        "max": null,
+        "min": 1,
+        "name": "rest_ratio",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.1,
+        "doc": "A speed as it occurs here, roughly. Less than a billionth of it counts as rest",
+        "group": "",
+        "kind": "real",
+        "label": "Usual speed",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "usual_speed",
+        "options": [],
+        "unit": "m/s"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "linear_friction",
+    "title": "Friction or damper",
+    "type": "library.linear_friction",
+    "version": 1
+  },
+  {
+    "category": "Motion",
+    "doc": "A spring between two things that move in a line, with a damper beside it if wanted.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "translation",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "translation",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Force from a to b, with that of the damper",
+        "kind": "signal",
+        "label": "force",
+        "name": "force",
+        "optional": false,
+        "probe": true,
+        "unit": "N",
+        "width": 1
+      },
+      {
+        "doc": "Speed of a less that of b",
+        "kind": "signal",
+        "label": "difference",
+        "name": "difference",
+        "optional": false,
+        "probe": true,
+        "unit": "m/s",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 1000,
+        "doc": "Force per length",
+        "group": "",
+        "kind": "real",
+        "label": "Stiffness",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "stiffness",
+        "options": [],
+        "unit": "N/m"
+      },
+      {
+        "default": 0,
+        "doc": "Force of the damper beside it, per difference of the speeds",
+        "group": "",
+        "kind": "real",
+        "label": "Damping",
+        "max": null,
+        "min": 0,
+        "name": "damping",
+        "options": [],
+        "unit": "N·s/m"
+      },
+      {
+        "default": 0,
+        "doc": "How far a has moved towards b at the start. At 0 there is no force",
+        "group": "",
+        "kind": "real",
+        "label": "Start shift",
+        "max": null,
+        "min": null,
+        "name": "start_shift",
+        "options": [],
+        "unit": "m"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "linear_spring",
+    "title": "Spring",
+    "type": "library.linear_spring",
+    "version": 1
+  },
+  {
+    "category": "Motion",
+    "doc": "Limits the way of a against b between two stiff stops, and tells the position. In between it does nothing. A stop pushes like a spring with a damper and never pulls.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "translation",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "translation",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Force of the stops, from a to b",
+        "kind": "signal",
+        "label": "force",
+        "name": "force",
+        "optional": false,
+        "probe": true,
+        "unit": "N",
+        "width": 1
+      },
+      {
+        "doc": "Speed of a less that of b",
+        "kind": "signal",
+        "label": "difference",
+        "name": "difference",
+        "optional": false,
+        "probe": true,
+        "unit": "m/s",
+        "width": 1
+      },
+      {
+        "doc": "Force of the stop without that of its damper",
+        "kind": "signal",
+        "label": "spring force",
+        "name": "spring_force",
+        "optional": false,
+        "probe": true,
+        "unit": "N",
+        "width": 1
+      },
+      {
+        "doc": "1 while it pushes, else 0",
+        "kind": "signal",
+        "label": "touches",
+        "name": "touches",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Position of a against b",
+        "kind": "signal",
+        "label": "position",
+        "name": "position",
+        "optional": false,
+        "probe": true,
+        "unit": "m",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": -0.01,
+        "doc": "Position of a against b at which it meets the lower stop",
+        "group": "",
+        "kind": "real",
+        "label": "Lowest",
+        "max": null,
+        "min": null,
+        "name": "lowest",
+        "options": [],
+        "unit": "m"
+      },
+      {
+        "default": 0.01,
+        "doc": "Position at which it meets the upper stop",
+        "group": "",
+        "kind": "real",
+        "label": "Highest",
+        "max": null,
+        "min": null,
+        "name": "highest",
+        "options": [],
+        "unit": "m"
+      },
+      {
+        "default": 1000000,
+        "doc": "Force per length that it goes into the stop",
+        "group": "",
+        "kind": "real",
+        "label": "Stiffness",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "stiffness",
+        "options": [],
+        "unit": "N/m"
+      },
+      {
+        "default": 100,
+        "doc": "Force per speed while it touches. It takes the energy of the bounce",
+        "group": "",
+        "kind": "real",
+        "label": "Damping",
+        "max": null,
+        "min": 0,
+        "name": "damping",
+        "options": [],
+        "unit": "N·s/m"
+      },
+      {
+        "default": 0,
+        "doc": "Position at the start, between both stops",
+        "group": "",
+        "kind": "real",
+        "label": "Start position",
+        "max": null,
+        "min": null,
+        "name": "start_position",
+        "options": [],
+        "unit": "m"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "linear_stop",
+    "title": "Stop",
+    "type": "library.linear_stop",
     "version": 1
   },
   {
@@ -23441,6 +25742,77 @@
     "symbol": "machine_measurement",
     "title": "Machine measurement",
     "type": "library.machine_measurement",
+    "version": 1
+  },
+  {
+    "category": "Motion",
+    "doc": "A stiff body that moves in a line. Its speed cannot jump. Its weight, if it counts, is a source of force beside it.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "translation",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Speed",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": true,
+        "unit": "m/s",
+        "width": 1
+      },
+      {
+        "doc": "Force that speeds it up",
+        "kind": "signal",
+        "label": "force",
+        "name": "force",
+        "optional": false,
+        "probe": true,
+        "unit": "N",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 1,
+        "doc": "Force per acceleration",
+        "group": "",
+        "kind": "real",
+        "label": "Mass",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "mass",
+        "options": [],
+        "unit": "kg"
+      },
+      {
+        "default": 0,
+        "doc": "Speed at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Start speed",
+        "max": null,
+        "min": null,
+        "name": "start_speed",
+        "options": [],
+        "unit": "m/s"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "mass",
+    "title": "Mass",
+    "type": "library.mass",
     "version": 1
   },
   {
@@ -24410,6 +26782,95 @@
     "version": 1
   },
   {
+    "category": "Motion",
+    "doc": "Measures speed and force, and sums up the position and the work that has passed from a to b. For speed and position alone, leave b at an open end.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "translation",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "translation",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Speed",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": true,
+        "unit": "m/s",
+        "width": 1
+      },
+      {
+        "doc": "Force from a to b",
+        "kind": "signal",
+        "label": "force",
+        "name": "force",
+        "optional": false,
+        "probe": true,
+        "unit": "N",
+        "width": 1
+      },
+      {
+        "doc": "Position",
+        "kind": "signal",
+        "label": "position",
+        "name": "position",
+        "optional": false,
+        "probe": true,
+        "unit": "m",
+        "width": 1
+      },
+      {
+        "doc": "Work that has passed from a to b",
+        "kind": "signal",
+        "label": "work",
+        "name": "work",
+        "optional": false,
+        "probe": true,
+        "unit": "J",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0,
+        "doc": "Position at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Start position",
+        "max": null,
+        "min": null,
+        "name": "start_position",
+        "options": [],
+        "unit": "m"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "motion_meter",
+    "title": "Meter of motion in a line",
+    "type": "library.motion_meter",
+    "version": 1
+  },
+  {
     "category": "Measurements",
     "doc": "Mean value over the last period of a frequency. The results belong to the last full period and are renewed several times in each, see \"parts\". Before the first period has passed they show the setting \"initial\".",
     "inputs": [
@@ -25090,6 +27551,301 @@
     "symbol": "pmsm",
     "title": "Permanent-magnet machine",
     "type": "library.permanent_magnet_machine",
+    "version": 1
+  },
+  {
+    "category": "Motors",
+    "doc": "A synchronous machine for circuits, with magnets on the surface of the rotor and sinusoidal flux. One to six phases, or two stars of three. A single phase has no torque in some positions and does not start by itself. Saturation and iron loss are left out.",
+    "inputs": [
+      {
+        "doc": "Three phases, a, b and c. The single ones can be shown",
+        "kind": "phases",
+        "label": "abc",
+        "name": "abc",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c",
+        "name": "c",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Currents of the windings",
+        "kind": "signal",
+        "label": "winding current",
+        "name": "winding_current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Speed of the shaft",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "Voltages that the magnets induce in the windings",
+        "kind": "signal",
+        "label": "induced voltage",
+        "name": "induced_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 3
+      },
+      {
+        "doc": "Torque on the rotor, positive drives forward",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Angle of the shaft, not reduced to one turn",
+        "kind": "signal",
+        "label": "angle",
+        "name": "angle",
+        "optional": false,
+        "probe": true,
+        "unit": "rad",
+        "width": 1
+      },
+      {
+        "doc": "Currents into the terminals",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      }
+    ],
+    "params": [
+      {
+        "default": 3,
+        "doc": "Number of windings. They are spread evenly over an electrical turn; two windings are a quarter turn apart",
+        "group": "",
+        "kind": "int",
+        "label": "Phases",
+        "max": 6,
+        "min": 1,
+        "name": "phases",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "Two for six phases in two stars of three, each with a neutral point of its own",
+        "group": "",
+        "kind": "int",
+        "label": "Stars",
+        "max": 2,
+        "min": 1,
+        "name": "stars",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.5235987755982988,
+        "doc": "With two stars: electrical angle by which the second one sits ahead of the first, so that its voltages come later",
+        "group": "",
+        "kind": "real",
+        "label": "Star shift",
+        "max": null,
+        "min": null,
+        "name": "star_shift",
+        "options": [],
+        "unit": "rad"
+      },
+      {
+        "default": 0.05,
+        "doc": "Resistance of one phase of the stator",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.0005,
+        "doc": "Inductance in the d axis",
+        "group": "",
+        "kind": "real",
+        "label": "Inductance d",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inductance_d",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.0005,
+        "doc": "Inductance in the q axis",
+        "group": "",
+        "kind": "real",
+        "label": "Inductance q",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inductance_q",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.0002,
+        "doc": "Inductance for currents that make no turning field: the same in all phases or, with more than three, those that cancel in the air gap. Without effect for one or two phases",
+        "group": "",
+        "kind": "real",
+        "label": "Zero inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "zero_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.1,
+        "doc": "Flux linkage of one phase with the magnets, largest value",
+        "group": "",
+        "kind": "real",
+        "label": "Magnet flux",
+        "max": null,
+        "min": 0,
+        "name": "magnet_flux",
+        "options": [],
+        "unit": "V*s"
+      },
+      {
+        "default": 4,
+        "doc": "Pairs of poles",
+        "group": "",
+        "kind": "int",
+        "label": "Pole pairs",
+        "max": null,
+        "min": 1,
+        "name": "pole_pairs",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": "star",
+        "doc": "Connection of the windings. With a neutral, voltages count against it",
+        "group": "",
+        "kind": "enum",
+        "label": "Connection",
+        "max": null,
+        "min": null,
+        "name": "connection",
+        "options": ["star", "star with neutral", "delta"],
+        "unit": ""
+      },
+      {
+        "default": 0.01,
+        "doc": "Inertia of the rotor. That of a load comes from what is joined to the shaft",
+        "group": "",
+        "kind": "real",
+        "label": "Inertia",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inertia",
+        "options": [],
+        "unit": "kg*m^2"
+      },
+      {
+        "default": 0.001,
+        "doc": "Friction torque that grows with the speed, per speed",
+        "group": "",
+        "kind": "real",
+        "label": "Viscous friction",
+        "max": null,
+        "min": 0,
+        "name": "viscous_friction",
+        "options": [],
+        "unit": "N*m*s/rad"
+      },
+      {
+        "default": 0,
+        "doc": "Speed at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "initial_speed",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 0,
+        "doc": "Angle at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Initial angle",
+        "max": null,
+        "min": null,
+        "name": "initial_angle",
+        "options": [],
+        "unit": "rad"
+      }
+    ],
+    "role": "part",
+    "shape": "terminal",
+    "symbol": "pmsm",
+    "title": "Permanent-magnet motor",
+    "type": "library.permanent_magnet_motor",
     "version": 1
   },
   {
@@ -26169,6 +28925,85 @@
     "version": 1
   },
   {
+    "category": "Motion",
+    "doc": "Turns the motion of a shaft into motion in a line, and back, without losses or play.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "translation",
+        "label": "rod",
+        "name": "rod",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Speed of the shaft",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "Torque into the shaft",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Force out of the rod",
+        "kind": "signal",
+        "label": "force",
+        "name": "force",
+        "optional": false,
+        "probe": true,
+        "unit": "N",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.02,
+        "doc": "Way in a line per radian: the radius of the wheel, or the lead of a screw divided by 2π",
+        "group": "",
+        "kind": "real",
+        "label": "Radius",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "radius",
+        "options": [],
+        "unit": "m"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "rack_drive",
+    "title": "Rack, wheel or screw",
+    "type": "library.rack_drive",
+    "version": 1
+  },
+  {
     "category": "Controllers",
     "doc": "Keeps the direct voltage of a bridge with six valves and takes sines in phase with the voltage from the grid. Power can flow back. The bridge can only raise the voltage: the direct voltage has to be above the peak value between two phases, also at the start.",
     "inputs": [
@@ -27118,6 +29953,230 @@
     "symbol": "rms",
     "title": "RMS value",
     "type": "library.rms_measurement",
+    "version": 1
+  },
+  {
+    "category": "Motion",
+    "doc": "Friction between two things, or between one and the ground: a part that grows with the speed, and a dry part that does not. Dry friction holds at rest until the load exceeds it. With \"friction\" 0 it is a damper.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Friction, from a to b",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Speed of a less that of b",
+        "kind": "signal",
+        "label": "difference",
+        "name": "difference",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "What is missing until it slides forwards, and until it slides backwards",
+        "kind": "signal",
+        "label": "reserve",
+        "name": "reserve",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 2
+      },
+      {
+        "doc": "Most that the dry friction can hold now, or could if it is open",
+        "kind": "signal",
+        "label": "largest",
+        "name": "largest",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "The usual speed",
+        "kind": "signal",
+        "label": "scale",
+        "name": "scale",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.001,
+        "doc": "Friction that grows with the speed, per speed",
+        "group": "",
+        "kind": "real",
+        "label": "Damping",
+        "max": null,
+        "min": 0,
+        "name": "damping",
+        "options": [],
+        "unit": "N·m·s/rad"
+      },
+      {
+        "default": 0.1,
+        "doc": "Dry friction while sliding, the same at every speed",
+        "group": "",
+        "kind": "real",
+        "label": "Friction",
+        "max": null,
+        "min": 0,
+        "name": "friction",
+        "options": [],
+        "unit": "N·m"
+      },
+      {
+        "default": 1,
+        "doc": "Friction at rest per friction while sliding. Above 1 it takes a jerk to begin",
+        "group": "",
+        "kind": "real",
+        "label": "Rest ratio",
+        "max": null,
+        "min": 1,
+        "name": "rest_ratio",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "A speed as it occurs here, roughly. Less than a billionth of it counts as rest",
+        "group": "",
+        "kind": "real",
+        "label": "Usual speed",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "usual_speed",
+        "options": [],
+        "unit": "rad/s"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "rotary_friction",
+    "title": "Friction or damper of a shaft",
+    "type": "library.rotary_friction",
+    "version": 1
+  },
+  {
+    "category": "Motion",
+    "doc": "Measures speed and torque, and sums up the angle and the work that has passed from a to b. For speed and angle alone, leave b at an open end.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Speed",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "Torque from a to b",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Angle, not reduced to one turn",
+        "kind": "signal",
+        "label": "angle",
+        "name": "angle",
+        "optional": false,
+        "probe": true,
+        "unit": "rad",
+        "width": 1
+      },
+      {
+        "doc": "Work that has passed from a to b",
+        "kind": "signal",
+        "label": "work",
+        "name": "work",
+        "optional": false,
+        "probe": true,
+        "unit": "J",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0,
+        "doc": "Angle at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Start angle",
+        "max": null,
+        "min": null,
+        "name": "start_angle",
+        "options": [],
+        "unit": "rad"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "rotation_meter",
+    "title": "Meter of a shaft",
+    "type": "library.rotation_meter",
     "version": 1
   },
   {
@@ -30571,6 +33630,65 @@
     "symbol": "speed_controller",
     "title": "Speed controller",
     "type": "library.speed_controller",
+    "version": 1
+  },
+  {
+    "category": "Motion",
+    "doc": "The input is the speed, whatever torque it takes. Join it to an inertia through a spring.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Speed of the shaft",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Torque that it needs, out of the terminal",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": false,
+        "doc": "The input changes only in steps. Only then may the source be joined directly to something that stores energy",
+        "group": "",
+        "kind": "bool",
+        "label": "Steady",
+        "max": null,
+        "min": null,
+        "name": "steady",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "speed_source",
+    "title": "Shaft with a given speed",
+    "type": "library.speed_source",
     "version": 1
   },
   {
@@ -34625,7 +37743,7 @@
     "version": 1
   },
   {
-    "category": "Storage",
+    "category": "Storage with terminals",
     "doc": "A double-layer capacitor whose charge moves on into slow branches, so its voltage changes after the current has ended.",
     "inputs": [
       {
@@ -35684,6 +38802,65 @@
     "symbol": "tap_transformer",
     "title": "Transformer with taps",
     "type": "library.tap_changing_transformer",
+    "version": 1
+  },
+  {
+    "category": "Heat",
+    "doc": "Air, water or anything else whose temperature is the input, however much heat it takes.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "heat",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Temperature of the surroundings",
+        "kind": "signal",
+        "label": "temperature",
+        "name": "temperature",
+        "optional": false,
+        "probe": false,
+        "unit": "K",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Heat flow into the surroundings",
+        "kind": "signal",
+        "label": "heat flow",
+        "name": "heat_flow",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": false,
+        "doc": "The input changes only in steps. Only then may the source be joined directly to something that stores energy",
+        "group": "",
+        "kind": "bool",
+        "label": "Steady",
+        "max": null,
+        "min": null,
+        "name": "steady",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "temperature_source",
+    "title": "Surroundings",
+    "type": "library.temperature_source",
     "version": 1
   },
   {
@@ -38755,6 +41932,145 @@
     "version": 1
   },
   {
+    "category": "Motion",
+    "doc": "The input is the torque on the shaft, whatever its speed. Below 0 it is a load on a shaft that turns forward.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Torque on the shaft",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": false,
+        "unit": "N*m",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Torque on the shaft",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque_out",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      }
+    ],
+    "params": [],
+    "role": "part",
+    "shape": "element",
+    "symbol": "torque_source",
+    "title": "Source of torque",
+    "type": "library.torque_source",
+    "version": 1
+  },
+  {
+    "category": "Motion",
+    "doc": "A shaft or coupling that twists under its torque, with a damper beside it if wanted.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Torque from a to b, with that of the damper",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Speed of a less that of b",
+        "kind": "signal",
+        "label": "difference",
+        "name": "difference",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 100,
+        "doc": "Torque per angle",
+        "group": "",
+        "kind": "real",
+        "label": "Stiffness",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "stiffness",
+        "options": [],
+        "unit": "N·m/rad"
+      },
+      {
+        "default": 0,
+        "doc": "Torque of the damper beside it, per difference of the speeds",
+        "group": "",
+        "kind": "real",
+        "label": "Damping",
+        "max": null,
+        "min": 0,
+        "name": "damping",
+        "options": [],
+        "unit": "N·m·s/rad"
+      },
+      {
+        "default": 0,
+        "doc": "Angle of a ahead of b at the start. At 0 there is no torque",
+        "group": "",
+        "kind": "real",
+        "label": "Start twist",
+        "max": null,
+        "min": null,
+        "name": "start_twist",
+        "options": [],
+        "unit": "rad"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "torsion_spring",
+    "title": "Spring of a shaft",
+    "type": "library.torsion_spring",
+    "version": 1
+  },
+  {
     "category": "Machines for grids",
     "doc": "A synchronous machine whose rotor has a field winding and one winding in the q axis, or the field winding alone. Both axes may have different transient reactances. Without saturation.",
     "inputs": [
@@ -39236,6 +42552,65 @@
     "symbol": "second_order_filter",
     "title": "Second-order filter with variable frequency",
     "type": "library.variable_second_order_filter",
+    "version": 1
+  },
+  {
+    "category": "Motion",
+    "doc": "The input is the speed in a line, whatever force it takes. Join it to a mass through a spring.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "translation",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Speed in the line",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": false,
+        "unit": "m/s",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Force that it needs, out of the terminal",
+        "kind": "signal",
+        "label": "force",
+        "name": "force",
+        "optional": false,
+        "probe": true,
+        "unit": "N",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": false,
+        "doc": "The input changes only in steps. Only then may the source be joined directly to something that stores energy",
+        "group": "",
+        "kind": "bool",
+        "label": "Steady",
+        "max": null,
+        "min": null,
+        "name": "steady",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "velocity_source",
+    "title": "Motion with a given speed",
+    "type": "library.velocity_source",
     "version": 1
   },
   {

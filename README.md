@@ -48,7 +48,7 @@ Today it covers motor drives, electric vehicles, three-phase and DC networks, an
 The yardstick is the block list of Simscape Electrical, a commercial library.
 
 <!-- coverage:summary -->
-**236 of its 435 blocks are covered today.** We have 37 more in a simpler form, and 41 can be put together from existing blocks. Another 11 are finished in the library package and wait for their place in the program.
+**250 of its 435 blocks are covered today.** We have 34 more in a simpler form, and 39 can be put together from existing blocks.
 <!-- /coverage:summary -->
 
 [![Bars for each area, divided into covered, partly, buildable and missing](docs/images/coverage.svg)](docs/design/003-coverage.md)
@@ -58,11 +58,11 @@ The yardstick is the block list of Simscape Electrical, a commercial library.
 |:-:|---|---|--:|--:|--:|
 | 1 | Circuit solver | Circuits with switches, diodes and nonlinear parts | 22 | 5 | 0 |
 | 2 | Signals and control | Pulse generators, transforms, filters and measurements | 60 | 59 | 0 |
-| 3 | Power electronics | Converters, thyristors, relays, batteries and solar cells in a circuit | 63 | 49 | 5 |
+| 3 | Power electronics | Converters, thyristors, relays, batteries and solar cells in a circuit | 63 | 51 | 3 |
 | 4 | Three-phase networks and converters | Three phases one by one: faults, unbalance, harmonics, rectifiers and inverters | 57 | 34 | 7 |
-| 5 | Machines and drives | Saturation, brushless DC, stepper and switched reluctance machines, and their control | 63 | 29 | 7 |
+| 5 | Machines and drives | Saturation, brushless DC, stepper and switched reluctance machines, and their control | 63 | 38 | 5 |
 | 6 | Power stations and grids | Exciters, governors, load flow and long lines | 49 | 30 | 8 |
-| 7 | Heat, magnetism and motion | Heat sinks, magnetic circuits, gears and loads | 30 | 0 | 0 |
+| 7 | Heat, magnetism and motion | Heat sinks, magnetic circuits, gears and loads | 30 | 3 | 1 |
 | 8 | Electronics | Transistors, amplifiers and logic | 60 | 0 | 10 |
 <!-- /coverage:progress -->
 

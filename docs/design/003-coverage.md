@@ -3,7 +3,7 @@
 The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Electrical R2026b, read on 30 December 2026, against the blocks of OpenDynamics Studio. The numbers and tables come from one list, [coverage.csv](coverage.csv).
 
 <!-- coverage:result -->
-**Of 435 blocks, 236 are covered, 37 partly, 41 can be put together from blocks we have, and 121 are missing.**
+**Of 435 blocks, 250 are covered, 34 partly, 39 can be put together from blocks we have, and 112 are missing.**
 <!-- /coverage:result -->
 
 ![Bars for each area, divided into covered, partly, buildable and missing](../images/coverage.svg)
@@ -12,9 +12,9 @@ The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Elec
 | Area | Blocks | Covered | Partly | Buildable | Missing |
 |---|--:|--:|--:|--:|--:|
 | Connectors and References | 14 | 4 | 1 | 4 | 5 |
-| Electromechanical | 59 | 7 | 16 | 2 | 34 |
+| Electromechanical | 59 | 18 | 12 | 2 | 27 |
 | Integrated Circuits | 21 | 1 | 9 | 4 | 7 |
-| Passive | 54 | 22 | 5 | 3 | 24 |
+| Passive | 54 | 25 | 6 | 1 | 22 |
 | Semiconductors and Converters | 52 | 30 | 2 | 5 | 15 |
 | Sensors and Transducers | 24 | 11 | 1 | 1 | 11 |
 | Sources | 20 | 16 | 1 | 2 | 1 |
@@ -23,7 +23,7 @@ The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Elec
 | DQ0 Components | 4 | 2 | 1 | 0 | 1 |
 | Additional Components (SPICE) | 32 | 0 | 1 | 20 | 11 |
 | Control | 139 | 129 | 0 | 0 | 10 |
-| **Total** | **435** | **236** | **37** | **41** | **121** |
+| **Total** | **435** | **250** | **34** | **39** | **112** |
 <!-- /coverage:areas -->
 
 - **Covered:** one of our blocks does the same job in ordinary use. Options such as thermal terminals may be absent.
@@ -89,8 +89,8 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
 | Simplified Induction Motor | covered | `machine.induction` | ours is the more detailed one |  |
-| Induction Machine Squirrel Cage | partly | `machine.induction`, `library.induction_machine` | two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals | 5 |
-| Induction Machine Wound Rotor | partly | `machine.wound_rotor`, `library.induction_machine` | two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals | 5 |
+| Induction Machine Squirrel Cage | covered | `library.induction_machine`, `library.induction_motor` |  | 5 |
+| Induction Machine Wound Rotor | partly | `library.induction_motor`, `library.induction_machine` | the slip rings are signals, not terminals | 5 |
 | Induction Machine Measurement | covered | `library.machine_measurement`, `library.slip_measurement` |  | 5 |
 | FEM-Parameterized Induction Machine (Squirrel Cage), FEM-Parameterized Induction Machine (Wound Rotor), Induction Machine (Single-Phase) | missing |  |  | 5 |
 
@@ -98,10 +98,9 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| DC Motor | partly | `machine.dc`, `control.dc_motor` | voltage is a signal, not a circuit terminal | 3 |
-| Shunt Motor | partly | `machine.dc` | voltage is a signal, not a circuit terminal | 3 |
+| DC Motor, Shunt Motor | covered | `library.dc_motor` |  | 3 |
 | RC Servo | buildable | `control.dc_motor`, `control.pid` |  | 5 |
-| Compound Motor, Universal Motor | missing |  |  | 5 |
+| Compound Motor, Universal Motor | covered | `library.dc_motor` |  | 5 |
 
 **Mechanical**
 
@@ -120,12 +119,12 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| PMSM | partly | `machine.pmsm`, `library.permanent_magnet_machine` | two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals | 5 |
-| BLDC | partly | `library.brushless_machine` | voltages and currents are signals, not terminals | 5 |
+| PMSM | partly | `library.permanent_magnet_motor`, `library.permanent_magnet_machine` | with terminals only for equal inductances in d and q; the form with signals has both | 5 |
+| BLDC | covered | `library.brushless_machine`, `library.brushless_motor` |  | 5 |
 | FEM-Parameterized PMSM | missing |  |  | 5 |
 | Hybrid Excitation PMSM | partly | `library.hybrid_excitation_machine` | voltages and currents are signals, not terminals | 5 |
 | PMLSM | missing |  |  | 7 |
-| PMSM (Single-Phase), PMSM (Four-Phase), PMSM (Five-Phase), PMSM (Six-Phase, Symmetrical), PMSM (Dual-Star) | missing |  |  | 5 |
+| PMSM (Single-Phase), PMSM (Four-Phase), PMSM (Five-Phase), PMSM (Six-Phase, Symmetrical), PMSM (Dual-Star) | covered | `library.permanent_magnet_motor` |  | 5 |
 
 **Reluctance and Stepper**
 
@@ -222,8 +221,10 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| Cauer Thermal Model, Foster Thermal Model | buildable | `control.first_order`, `electrical.capacitor` | by the analogy of heat and current | 7 |
-| Heatsink, Thermal Resistor | missing |  |  | 7 |
+| Cauer Thermal Model | covered | `library.cauer_ladder` |  | 7 |
+| Foster Thermal Model | covered | `library.foster_ladder` |  | 7 |
+| Heatsink | covered | `library.heat_sink` |  | 7 |
+| Thermal Resistor | partly | `library.heating_resistor` | its resistance does not change with its temperature | 7 |
 
 **Transformers**
 

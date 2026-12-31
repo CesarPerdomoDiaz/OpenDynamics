@@ -1,7 +1,7 @@
 <!-- Written by docs/make_blocks.jl. Change the help of the block instead. -->
 # Block reference
 
-The 288 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 108 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
+The 317 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 108 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
 
 | Group | Blocks |
 |---|---|
@@ -24,7 +24,7 @@ The 288 built-in blocks. Those of the [electrical library](#electrical-library) 
 | [Microgrid](#microgrid) | DC Bus, Energy Management |
 | [Power devices](#power-devices) | Reversible Drive, Signed Generator, Dispatchable Generator, Grid Connection, Load, PV Generator, PV Array |
 | [Storage](#storage) | Battery, Battery Cell, Bidirectional Converter, Energy Store, Supercapacitor, Supercapacitor Cell |
-| [Electrical library](#electrical-library) | Passive parts, Controlled sources, Sources with terminals, Valves, Connections, Circuits as blocks, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Shafts and loads, Machines with signals, Machine measurements, Machine control, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Bridges, Converters, Switches, Lines, Transformers, Storage, Storage with signals, Protection, Loads, Meters, Loads and impedances |
+| [Electrical library](#electrical-library) | Passive parts, Controlled sources, Sources with terminals, Valves, Connections, Circuits as blocks, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Shafts and loads, Machines with signals, Machine measurements, Machine control, Motors, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Bridges, Converters, Switches, Lines, Transformers, Storage with terminals, Storage with signals, Protection, Loads and impedances, Meters, Heat, Motion |
 
 ## Sources
 
@@ -1783,6 +1783,15 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Direct torque control](../lib/ElectricalBlocks/BLOCKS.md#direct-torque-control) | `library.direct_torque_control` | Switches the valves of an inverter directly so that torque and stator flux of an induction machine stay within bands. The torque reacts at once, but it has a ripple that depends on the sampling frequency. |
 | [Direct torque control with space vectors](../lib/ElectricalBlocks/BLOCKS.md#direct-torque-control-with-space-vectors) | `library.direct_torque_vector_control` | Controls torque and stator flux of an induction machine through a modulator, with pulses of a constant frequency and little ripple. It has no regulators to tune and relies on the data of the machine. |
 
+### Motors
+
+| Block | Type | |
+|---|---|---|
+| [DC motor](../lib/ElectricalBlocks/BLOCKS.md#dc-motor) | `library.dc_motor` | A motor with a commutator, with magnets or a separate, shunt, series or compound field. With a series field it also runs on alternating current, as a universal motor. A series motor without a load runs away. Saturation, iron loss and the voltage of the brushes are left out. |
+| [Induction motor](../lib/ElectricalBlocks/BLOCKS.md#induction-motor) | `library.induction_motor` | An asynchronous machine for circuits, with a cage or a wound rotor. The slip rings of a wound rotor are signals, not terminals. Saturation, iron loss and deep rotor bars are left out; the induction machine with signals has a saturation curve. |
+| [Permanent-magnet motor](../lib/ElectricalBlocks/BLOCKS.md#permanent-magnet-motor) | `library.permanent_magnet_motor` | A synchronous machine for circuits, with magnets on the surface of the rotor and sinusoidal flux. One to six phases, or two stars of three. A single phase has no torque in some positions and does not start by itself. Saturation and iron loss are left out. |
+| [Brushless DC motor](../lib/ElectricalBlocks/BLOCKS.md#brushless-dc-motor) | `library.brushless_motor` | A machine for circuits with magnets and a trapezoidal induced voltage, fed in six steps. While a phase is off, its terminal shows the induced voltage. Saturation and iron loss are left out. |
+
 ### Control pieces
 
 | Block | Type | |
@@ -1906,7 +1915,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Three-phase transformer](../lib/ElectricalBlocks/BLOCKS.md#three-phase-transformer) | `library.three_phase_transformer` | Two windings for each phase, in star, delta or zigzag. The clock number of a vector group such as Dyn11 is a setting: if side 1 has the higher voltage, 11 is the number in that name. The shift comes from the way the windings are joined, so it is also right for unbalanced voltages and for harmonics. The core does not saturate. |
 | [Earthing transformer](../lib/ElectricalBlocks/BLOCKS.md#earthing-transformer) | `library.earthing_transformer` | Gives a network without a neutral a point n that can be earthed. Each phase has two halves on two limbs. Equal currents in all phases cancel each other on every limb, so a current to earth passes easily, while balanced voltages drive only the magnetising current. |
 
-### Storage
+### Storage with terminals
 
 | Block | Type | |
 |---|---|---|
@@ -1927,11 +1936,15 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Fuse](../lib/ElectricalBlocks/BLOCKS.md#fuse) | `library.fuse` | Melts when the integral of its squared current reaches a limit, and stays open for ever. The voltage of the arc is left out. |
 | [Relay](../lib/ElectricalBlocks/BLOCKS.md#relay) | `library.relay_switch` | A coil between p and n that moves contacts. Pole a joins its terminal a to a1 while the relay is pulled and to a2 while it rests, pole b does the same with b1 and b2, and so on. The contacts change after the times of the relay, without bouncing. If the coil lets go before the contact has moved, nothing happens. The relay is at rest at the start. |
 
-### Loads
+### Loads and impedances
 
 | Block | Type | |
 |---|---|---|
 | [Load with constant power or current](../lib/ElectricalBlocks/BLOCKS.md#load-with-constant-power-or-current) | `library.controlled_load` | The current of a load that takes the power or the current that the input asks for. Below its lowest voltage it becomes the resistor that takes the same there. |
+| [Three-phase RLC](../lib/ElectricalBlocks/BLOCKS.md#three-phase-rlc) | `library.three_phase_rlc` | Resistor, coil and capacitor of each phase between side 1 and side 2, in series or side by side. The phases do not act on each other and may differ. A phase in which all three are 0 is left open. |
+| [Three-phase load](../lib/ElectricalBlocks/BLOCKS.md#three-phase-load) | `library.three_phase_load` | Resistor, coil and capacitor in each branch of a star or a delta, in series or side by side. The branches may differ. A branch in which all three are 0 is left open. |
+| [Three-phase load by its power](../lib/ElectricalBlocks/BLOCKS.md#three-phase-load-by-its-power) | `library.three_phase_rated_load` | Resistor, coil and capacitor in each branch of a star or a delta. Their values follow from the powers at rated voltage and frequency and then stay, so at another voltage the power changes with its square. A branch without any power is left open. |
+| [Harmonic filter](../lib/ElectricalBlocks/BLOCKS.md#harmonic-filter) | `library.harmonic_filter` | Takes harmonics out of the network and gives reactive power at the grid frequency. Capacitor, coil and resistor follow from the reactive power, the harmonic and the quality. |
 
 ### Meters
 
@@ -1940,11 +1953,37 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Power sensor](../lib/ElectricalBlocks/BLOCKS.md#power-sensor) | `library.power_sensor` | Measures voltage, current and power without changing the circuit. The current flows from a to b, the voltage is measured from there to n. |
 | [Three-phase meter](../lib/ElectricalBlocks/BLOCKS.md#three-phase-meter) | `library.three_phase_meter` | Put into the wires, it measures the currents from side 1 to side 2, the voltages against n and those between the phases. It takes no power and changes nothing. With the block "Power over a period" or "Power of the instant" it becomes a power meter; the power from side 1 to side 2 is positive. |
 
-### Loads and impedances
+### Heat
 
 | Block | Type | |
 |---|---|---|
-| [Three-phase RLC](../lib/ElectricalBlocks/BLOCKS.md#three-phase-rlc) | `library.three_phase_rlc` | Resistor, coil and capacitor of each phase between side 1 and side 2, in series or side by side. The phases do not act on each other and may differ. A phase in which all three are 0 is left open. |
-| [Three-phase load](../lib/ElectricalBlocks/BLOCKS.md#three-phase-load) | `library.three_phase_load` | Resistor, coil and capacitor in each branch of a star or a delta, in series or side by side. The branches may differ. A branch in which all three are 0 is left open. |
-| [Three-phase load by its power](../lib/ElectricalBlocks/BLOCKS.md#three-phase-load-by-its-power) | `library.three_phase_rated_load` | Resistor, coil and capacitor in each branch of a star or a delta. Their values follow from the powers at rated voltage and frequency and then stay, so at another voltage the power changes with its square. A branch without any power is left open. |
-| [Harmonic filter](../lib/ElectricalBlocks/BLOCKS.md#harmonic-filter) | `library.harmonic_filter` | Takes harmonics out of the network and gives reactive power at the grid frequency. Capacitor, coil and resistor follow from the reactive power, the harmonic and the quality. |
+| [Heat capacity](../lib/ElectricalBlocks/BLOCKS.md#heat-capacity) | `library.heat_capacity` | A body that stores heat and has the same temperature everywhere. |
+| [Resistance to heat](../lib/ElectricalBlocks/BLOCKS.md#resistance-to-heat) | `library.heat_resistance` | The heat flow is proportional to the difference of the temperatures. The resistance is given directly, or follows from a flat wall or from a surface in air or in a liquid. |
+| [Layers of a chip (Cauer)](../lib/ElectricalBlocks/BLOCKS.md#layers-of-a-chip-cauer) | `library.cauer_ladder` | The way of the heat from a chip to its case, layer by layer. Every node is a real place, so ladders can be joined to others and to a heat sink. |
+| [Layers of a chip (Foster)](../lib/ElectricalBlocks/BLOCKS.md#layers-of-a-chip-foster) | `library.foster_ladder` | The way of the heat from a chip to its case, from the resistances and time constants of a data sheet. Its inner nodes are no places. All heat arrives at the case at once, so with a heat sink behind it the case warms up too early; layers (Cauer) do not have this fault. Junction and case have the same temperature at the start. |
+| [Heat sink](../lib/ElectricalBlocks/BLOCKS.md#heat-sink) | `library.heat_sink` | Stores heat and gives it to the air, still or moved by a fan. The temperature of the air is an input. What the air of a closed box takes up is the output "heat_flow", for a source of heat at that box. |
+| [Resistor with heat](../lib/ElectricalBlocks/BLOCKS.md#resistor-with-heat) | `library.heating_resistor` | A resistor whose loss flows out of its terminal "heat" as heat. It stores none itself; join a heat capacity for that. |
+| [Source of heat](../lib/ElectricalBlocks/BLOCKS.md#source-of-heat) | `library.heat_source` | The input is the heat flow into the terminal, such as the losses of a machine that are known as a signal. |
+| [Surroundings](../lib/ElectricalBlocks/BLOCKS.md#surroundings) | `library.temperature_source` | Air, water or anything else whose temperature is the input, however much heat it takes. |
+| [Meter for heat](../lib/ElectricalBlocks/BLOCKS.md#meter-for-heat) | `library.heat_meter` | Measures the temperature, the heat flow from a to b, and the heat that has passed since the start. For the temperature alone, leave b at an open end. |
+
+### Motion
+
+| Block | Type | |
+|---|---|---|
+| [Inertia](../lib/ElectricalBlocks/BLOCKS.md#inertia) | `library.inertia` | A stiff body on a shaft. Its speed cannot jump. |
+| [Spring of a shaft](../lib/ElectricalBlocks/BLOCKS.md#spring-of-a-shaft) | `library.torsion_spring` | A shaft or coupling that twists under its torque, with a damper beside it if wanted. |
+| [Friction or damper of a shaft](../lib/ElectricalBlocks/BLOCKS.md#friction-or-damper-of-a-shaft) | `library.rotary_friction` | Friction between two things, or between one and the ground: a part that grows with the speed, and a dry part that does not. Dry friction holds at rest until the load exceeds it. With "friction" 0 it is a damper. |
+| [Clutch or brake](../lib/ElectricalBlocks/BLOCKS.md#clutch-or-brake) | `library.clutch` | Carries a torque by dry friction, as strong as the input presses. It slips until both sides turn alike, then it holds them together until the load exceeds what it can carry. With b at the ground it is a brake. |
+| [Gear](../lib/ElectricalBlocks/BLOCKS.md#gear) | `library.gear` | Two shafts with a fixed ratio of their speeds. Its housing stands still. Inertia, friction and springs are blocks beside it. |
+| [Rack, wheel or screw](../lib/ElectricalBlocks/BLOCKS.md#rack-wheel-or-screw) | `library.rack_drive` | Turns the motion of a shaft into motion in a line, and back, without losses or play. |
+| [Source of torque](../lib/ElectricalBlocks/BLOCKS.md#source-of-torque) | `library.torque_source` | The input is the torque on the shaft, whatever its speed. Below 0 it is a load on a shaft that turns forward. |
+| [Shaft with a given speed](../lib/ElectricalBlocks/BLOCKS.md#shaft-with-a-given-speed) | `library.speed_source` | The input is the speed, whatever torque it takes. Join it to an inertia through a spring. |
+| [Meter of a shaft](../lib/ElectricalBlocks/BLOCKS.md#meter-of-a-shaft) | `library.rotation_meter` | Measures speed and torque, and sums up the angle and the work that has passed from a to b. For speed and angle alone, leave b at an open end. |
+| [Mass](../lib/ElectricalBlocks/BLOCKS.md#mass) | `library.mass` | A stiff body that moves in a line. Its speed cannot jump. Its weight, if it counts, is a source of force beside it. |
+| [Spring](../lib/ElectricalBlocks/BLOCKS.md#spring) | `library.linear_spring` | A spring between two things that move in a line, with a damper beside it if wanted. |
+| [Friction or damper](../lib/ElectricalBlocks/BLOCKS.md#friction-or-damper) | `library.linear_friction` | Friction between two things, or between one and the ground: a part that grows with the speed, and a dry part that does not. Dry friction holds at rest until the load exceeds it. With "friction" 0 it is a damper. |
+| [Stop](../lib/ElectricalBlocks/BLOCKS.md#stop) | `library.linear_stop` | Limits the way of a against b between two stiff stops, and tells the position. In between it does nothing. A stop pushes like a spring with a damper and never pulls. |
+| [Source of force](../lib/ElectricalBlocks/BLOCKS.md#source-of-force) | `library.force_source` | The input is the force on what is joined to it, whatever its speed. |
+| [Motion with a given speed](../lib/ElectricalBlocks/BLOCKS.md#motion-with-a-given-speed) | `library.velocity_source` | The input is the speed in a line, whatever force it takes. Join it to a mass through a spring. |
+| [Meter of motion in a line](../lib/ElectricalBlocks/BLOCKS.md#meter-of-motion-in-a-line) | `library.motion_meter` | Measures speed and force, and sums up the position and the work that has passed from a to b. For speed and position alone, leave b at an open end. |

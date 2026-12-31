@@ -1,15 +1,16 @@
 # Blocks of ElectricalBlocks
 
-Written by `docs/make_library.jl` from the package itself. 180 blocks so far. Inputs and outputs are shown for the default settings; some settings add more. How to use one: `BridgeModulator(frequency = 20e3)` makes it, and the [interface](../../docs/design/005-library-interface.md) says what a simulator does with it.
+Written by `docs/make_library.jl` from the package itself. 209 blocks so far. Inputs and outputs are shown for the default settings; some settings add more. How to use one: `BridgeModulator(frequency = 20e3)` makes it, and the [interface](../../docs/design/005-library-interface.md) says what a simulator does with it.
 
 | Library | Blocks |
 |---|---|
 | [Circuits](#circuits) | [Resistor](#resistor), [Capacitor](#capacitor), [Inductor](#inductor), [Coupled inductors](#coupled-inductors), [Ideal transformer](#ideal-transformer), [Gyrator](#gyrator), [Voltage-controlled voltage source](#voltage-controlled-voltage-source), [Voltage-controlled current source](#voltage-controlled-current-source), [Current-controlled voltage source](#current-controlled-voltage-source), [Current-controlled current source](#current-controlled-current-source), [Voltage source](#voltage-source), [Current source](#current-source), [Ideal switch](#ideal-switch), [Ideal diode](#ideal-diode), [Ideal thyristor](#ideal-thyristor), [Open end](#open-end), [Circuit](#circuit) |
 | [Signals and control](#signals-and-control) | [Pulse-width modulator](#pulse-width-modulator), [Bridge modulator](#bridge-modulator), [Modulator for modules in series](#modulator-for-modules-in-series), [Modulation wave](#modulation-wave), [Thyristor pulses](#thyristor-pulses), [Clarke transform](#clarke-transform), [Park transform](#park-transform), [Rotation of axes](#rotation-of-axes), [Symmetrical components](#symmetrical-components), [Transform for five and six phases](#transform-for-five-and-six-phases), [Moving average](#moving-average), [RMS value](#rms-value), [Harmonics](#harmonics), [Total harmonic distortion](#total-harmonic-distortion), [Power over a period](#power-over-a-period), [Power of the instant](#power-of-the-instant), [Sequences of three phases](#sequences-of-three-phases), [Phase-locked loop](#phase-locked-loop), [Three-phase sine](#three-phase-sine), [Programmed three-phase wave](#programmed-three-phase-wave), [Stairs](#stairs), [Sample and hold](#sample-and-hold), [Set-reset flip-flop](#set-reset-flip-flop), [Shift register](#shift-register), [Counter](#counter), [Change detector](#change-detector), [Monostable flip-flop](#monostable-flip-flop), [On-off delay](#on-off-delay), [Low-pass filter with variable time constant](#low-pass-filter-with-variable-time-constant), [Sampled low-pass filter with variable time constant](#sampled-low-pass-filter-with-variable-time-constant), [Second-order filter with variable frequency](#second-order-filter-with-variable-frequency), [Wrapped integrator](#wrapped-integrator), [Sampled wrapped integrator](#sampled-wrapped-integrator), [RST controller](#rst-controller), [Smith predictor](#smith-predictor), [Adaptive controller with reference model](#adaptive-controller-with-reference-model), [Sliding mode controller](#sliding-mode-controller), [Voltage controller for a DC converter](#voltage-controller-for-a-dc-converter), [Voltage controller for a thyristor bridge](#voltage-controller-for-a-thyristor-bridge), [Voltage controller for a cycloconverter](#voltage-controller-for-a-cycloconverter), [Controller for a rectifier with a power factor of one](#controller-for-a-rectifier-with-a-power-factor-of-one) |
-| [Machines and drives](#machines-and-drives) | [Shaft](#shaft), [Induction machine](#induction-machine), [Permanent-magnet machine](#permanent-magnet-machine), [Synchronous reluctance machine](#synchronous-reluctance-machine), [Machine with magnets and field winding](#machine-with-magnets-and-field-winding), [Brushless DC machine](#brushless-dc-machine), [Machine measurement](#machine-measurement), [Slip measurement](#slip-measurement), [Current controller](#current-controller), [Voltage limiter](#voltage-limiter), [Current references](#current-references), [Speed controller](#speed-controller), [Control of a synchronous machine](#control-of-a-synchronous-machine), [Torque estimator](#torque-estimator), [Rotor flux observer](#rotor-flux-observer), [Control of an induction machine](#control-of-an-induction-machine), [Voltage and frequency control](#voltage-and-frequency-control), [Six-step commutation](#six-step-commutation), [Hysteresis current control](#hysteresis-current-control), [Current controller with field winding](#current-controller-with-field-winding), [Current references with field winding](#current-references-with-field-winding), [Control of a machine with field winding](#control-of-a-machine-with-field-winding), [Brushless current controller](#brushless-current-controller), [DC current controller](#dc-current-controller), [DC voltage controller](#dc-voltage-controller), [Direct torque control](#direct-torque-control), [Direct torque control with space vectors](#direct-torque-control-with-space-vectors), [Incremental encoder](#incremental-encoder), [Quadrature decoder](#quadrature-decoder), [Hall sensors](#hall-sensors), [Hall decoder](#hall-decoder), [Inductive position sensor](#inductive-position-sensor), [Resolver](#resolver), [Resolver converter](#resolver-converter) |
+| [Machines and drives](#machines-and-drives) | [Shaft](#shaft), [Induction machine](#induction-machine), [Permanent-magnet machine](#permanent-magnet-machine), [Synchronous reluctance machine](#synchronous-reluctance-machine), [Machine with magnets and field winding](#machine-with-magnets-and-field-winding), [Brushless DC machine](#brushless-dc-machine), [Machine measurement](#machine-measurement), [Slip measurement](#slip-measurement), [Current controller](#current-controller), [Voltage limiter](#voltage-limiter), [Current references](#current-references), [Speed controller](#speed-controller), [Control of a synchronous machine](#control-of-a-synchronous-machine), [Torque estimator](#torque-estimator), [Rotor flux observer](#rotor-flux-observer), [Control of an induction machine](#control-of-an-induction-machine), [Voltage and frequency control](#voltage-and-frequency-control), [Six-step commutation](#six-step-commutation), [Hysteresis current control](#hysteresis-current-control), [Current controller with field winding](#current-controller-with-field-winding), [Current references with field winding](#current-references-with-field-winding), [Control of a machine with field winding](#control-of-a-machine-with-field-winding), [Brushless current controller](#brushless-current-controller), [DC current controller](#dc-current-controller), [DC voltage controller](#dc-voltage-controller), [Direct torque control](#direct-torque-control), [Direct torque control with space vectors](#direct-torque-control-with-space-vectors), [Incremental encoder](#incremental-encoder), [Quadrature decoder](#quadrature-decoder), [Hall sensors](#hall-sensors), [Hall decoder](#hall-decoder), [Inductive position sensor](#inductive-position-sensor), [Resolver](#resolver), [Resolver converter](#resolver-converter), [DC motor](#dc-motor), [Induction motor](#induction-motor), [Permanent-magnet motor](#permanent-magnet-motor), [Brushless DC motor](#brushless-dc-motor) |
 | [Power stations and grids](#power-stations-and-grids) | [Lead-lag](#lead-lag), [Washout](#washout), [Limited integrator](#limited-integrator), [Value gate](#value-gate), [Exciter saturation](#exciter-saturation), [Exciter with DC machine](#exciter-with-dc-machine), [Exciter with DC machine and PID regulator](#exciter-with-dc-machine-and-pid-regulator), [Exciter with alternator and diodes](#exciter-with-alternator-and-diodes), [Exciter with alternator and PID regulator](#exciter-with-alternator-and-pid-regulator), [Exciter with alternator and regulator of its field current](#exciter-with-alternator-and-regulator-of-its-field-current), [Exciter with alternator that feeds its regulator](#exciter-with-alternator-that-feeds-its-regulator), [Exciter with alternator and thyristors](#exciter-with-alternator-and-thyristors), [Exciter with alternator and regulator fed from the terminals](#exciter-with-alternator-and-regulator-fed-from-the-terminals), [Exciter with alternator and power stage](#exciter-with-alternator-and-power-stage), [Exciter with alternator and three regulators](#exciter-with-alternator-and-three-regulators), [Static exciter](#static-exciter), [Static exciter with two regulators](#static-exciter-with-two-regulators), [Static exciter with three paths](#static-exciter-with-three-paths), [Static exciter with limiter of the field current](#static-exciter-with-limiter-of-the-field-current), [Static exciter with regulator of the field current](#static-exciter-with-regulator-of-the-field-current), [Static exciter with compound source](#static-exciter-with-compound-source), [Static exciter with loop of the field voltage](#static-exciter-with-loop-of-the-field-voltage), [Static exciter with limited reference](#static-exciter-with-limited-reference), [Static exciter with differential part](#static-exciter-with-differential-part), [Static exciter with path for the stabiliser](#static-exciter-with-path-for-the-stabiliser), [Stabiliser with one input](#stabiliser-with-one-input), [Stabiliser with two inputs](#stabiliser-with-two-inputs), [Governor with droop](#governor-with-droop), [Governor and steam turbine](#governor-and-steam-turbine), [Governor and water turbine](#governor-and-water-turbine), [Load controller](#load-controller), [Classical machine](#classical-machine), [Machine with transient windings](#machine-with-transient-windings), [Machine with round rotor](#machine-with-round-rotor), [Machine with salient poles](#machine-with-salient-poles), [Meter of a grid machine](#meter-of-a-grid-machine), [Network in phasors](#network-in-phasors) |
 | [Power electronics](#power-electronics) | [IGBT, MOSFET or GTO](#igbt-mosfet-or-gto), [Half bridge](#half-bridge), [Full bridge](#full-bridge), [Asymmetric half bridge](#asymmetric-half-bridge), [Chopper for one quadrant](#chopper-for-one-quadrant), [DC converter](#dc-converter), [Switch with positions](#switch-with-positions), [Gates of a position](#gates-of-a-position), [Circuit breaker](#circuit-breaker), [Fault](#fault), [Line or cable](#line-or-cable), [Pair of coupled lines](#pair-of-coupled-lines), [Transformer](#transformer), [Transformer with taps](#transformer-with-taps), [Gate driver](#gate-driver), [Programmed signal](#programmed-signal), [Battery](#battery), [Battery from tables](#battery-from-tables), [Supercapacitor](#supercapacitor), [Fuel cell](#fuel-cell), [Electrolyser](#electrolyser), [Solar cells](#solar-cells), [Fuse](#fuse), [Relay](#relay), [Load with constant power or current](#load-with-constant-power-or-current), [DC converter, mean values](#dc-converter-mean-values), [Bridge, mean values](#bridge-mean-values), [Power sensor](#power-sensor) |
 | [Three-phase networks and converters](#three-phase-networks-and-converters) | [Three-phase voltage source](#three-phase-voltage-source), [Three-phase current source](#three-phase-current-source), [Three-phase meter](#three-phase-meter), [Three-phase RLC](#three-phase-rlc), [Three-phase load](#three-phase-load), [Three-phase load by its power](#three-phase-load-by-its-power), [Harmonic filter](#harmonic-filter), [Three-phase impedance](#three-phase-impedance), [Three-phase line or cable](#three-phase-line-or-cable), [Three-phase transformer](#three-phase-transformer), [Earthing transformer](#earthing-transformer), [Three-phase switch](#three-phase-switch), [Three-phase breaker](#three-phase-breaker), [Three-phase fault](#three-phase-fault), [Three-phase bridge](#three-phase-bridge), [Three-phase bridge with three levels](#three-phase-bridge-with-three-levels), [Vienna rectifier](#vienna-rectifier), [Three-phase diode rectifier](#three-phase-diode-rectifier), [Three-phase thyristor bridge](#three-phase-thyristor-bridge), [Arm of modules](#arm-of-modules), [Leg of modules](#leg-of-modules), [Modular multilevel converter](#modular-multilevel-converter), [Three-phase rectifier, mean values](#three-phase-rectifier-mean-values) |
+| [Heat, magnetism and motion](#heat-magnetism-and-motion) | [Heat capacity](#heat-capacity), [Resistance to heat](#resistance-to-heat), [Layers of a chip (Cauer)](#layers-of-a-chip-cauer), [Layers of a chip (Foster)](#layers-of-a-chip-foster), [Heat sink](#heat-sink), [Resistor with heat](#resistor-with-heat), [Source of heat](#source-of-heat), [Surroundings](#surroundings), [Meter for heat](#meter-for-heat), [Inertia](#inertia), [Spring of a shaft](#spring-of-a-shaft), [Friction or damper of a shaft](#friction-or-damper-of-a-shaft), [Clutch or brake](#clutch-or-brake), [Gear](#gear), [Rack, wheel or screw](#rack-wheel-or-screw), [Source of torque](#source-of-torque), [Shaft with a given speed](#shaft-with-a-given-speed), [Meter of a shaft](#meter-of-a-shaft), [Mass](#mass), [Spring](#spring), [Friction or damper](#friction-or-damper), [Stop](#stop), [Source of force](#source-of-force), [Motion with a given speed](#motion-with-a-given-speed), [Meter of motion in a line](#meter-of-motion-in-a-line) |
 
 ## Circuits
 
@@ -1730,6 +1731,113 @@ Written by `docs/make_library.jl` from the package itself. 180 blocks so far. In
 | `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
 
 *Source:* Torque from the angle between both fluxes: C. Djamila, M. Yahia, Direct Torque Control Strategies of Induction Machine: Comparative Studies, in: Direct Torque Control Strategies of Electrical Machines, IntechOpen 2020, DOI 10.5772/intechopen.90199. The voltage for one period is derived here. The flux is found from currents and speed, as in the rotor flux observer
+
+### Motors
+
+#### DC motor
+
+`DCMotor`. A motor with a commutator, with magnets or a separate, shunt, series or compound field. With a series field it also runs on alternating current, as a universal motor. A series motor without a load runs away. Saturation, iron loss and the voltage of the brushes are left out.
+
+**Terminals:** p, n, shaft
+
+**Measured:** `armature_current` (Current of the armature), `speed` (Speed of the shaft)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `field` | magnets |  | Where the flux comes from. Separate: a winding with terminals of its own. Shunt: that winding beside the armature. Series: a winding in series with the armature, also for alternating current as in a universal motor. Compound: shunt and series, with the shunt winding directly at the terminals. One of: magnets, separate, shunt, series, compound. |
+| `armature_resistance` | 0.5 | Ω | Resistance of the armature with its brushes |
+| `armature_inductance` | 0.005 | H | Inductance of the armature |
+| `magnet_constant` | 0.5 | V*s/rad | With magnets: induced voltage per speed, the same as torque per current |
+| `field_constant` | 0.5 | H | With a separate, shunt or compound field: induced voltage per speed and per ampere in the field winding |
+| `field_resistance` | 100.0 | Ω | Resistance of the separate or shunt field winding |
+| `field_inductance` | 10.0 | H | Inductance of the separate or shunt field winding |
+| `series_constant` | 0.02 | H | With a series or compound field: induced voltage per speed and per ampere in the series winding. Negative in a compound motor whose two fields oppose each other |
+| `series_resistance` | 0.1 | Ω | Resistance of the series field winding |
+| `series_inductance` | 0.002 | H | Inductance of the series field winding |
+| `coupling` | 0.0 |  | With a compound field: share of the flux that both field windings have in common, below 1 |
+| `inertia` | 0.01 | kg*m^2 | Inertia of the rotor. That of a load comes from what is joined to the shaft |
+| `viscous_friction` | 0.001 | N*m*s/rad | Friction torque that grows with the speed, per speed |
+| `initial_speed` | 0.0 | rad/s | Speed at the start |
+| `initial_angle` | 0.0 | rad | Angle at the start |
+
+*Source:* Separate, shunt and series field: K. Subhas, Electrical Drives, lecture notes, Malla Reddy College of Engineering and Technology, 2021. Compound field: the fluxes of both windings add up on their common poles, derived here
+
+#### Induction motor
+
+`InductionMotor`. An asynchronous machine for circuits, with a cage or a wound rotor. The slip rings of a wound rotor are signals, not terminals. Saturation, iron loss and deep rotor bars are left out; the induction machine with signals has a saturation curve.
+
+**Terminals:** a, b, c, shaft
+
+**Measured:** `winding_current` (Currents of the windings), `speed` (Speed of the shaft)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `rotor` | cage |  | A cage, or a winding with slip rings and ports of its own. One of: cage, wound. |
+| `resistance` | 1.0 | Ω | Resistance of one phase of the stator |
+| `rotor_resistance` | 0.8 | Ω | Resistance of one phase of the rotor, referred to the stator |
+| `leakage_inductance` | 0.005 | H | Leakage inductance of one phase of the stator |
+| `rotor_leakage_inductance` | 0.005 | H | Leakage inductance of one phase of the rotor, referred to the stator |
+| `magnetising_inductance` | 0.15 | H | Main flux linkage per magnetising current, without saturation |
+| `turns_ratio` | 1.0 |  | Effective turns of the stator per turn of a wound rotor |
+| `pole_pairs` | 2 |  | Pairs of poles |
+| `connection` | star |  | Connection of the windings. With a neutral, voltages count against it. One of: star, star with neutral, delta. |
+| `inertia` | 0.01 | kg*m^2 | Inertia of the rotor. That of a load comes from what is joined to the shaft |
+| `viscous_friction` | 0.001 | N*m*s/rad | Friction torque that grows with the speed, per speed |
+| `initial_speed` | 0.0 | rad/s | Speed at the start |
+| `initial_angle` | 0.0 | rad | Angle at the start |
+
+*Source:* P. C. Krause, O. Wasynczuk, S. D. Sudhoff, S. Pekarek, Analysis of Electric Machinery and Drive Systems, chapter on symmetrical induction machines. Saturation: the main flux keeps the direction of the magnetising current and follows its no-load curve. Here with the flux of the rotor as a voltage behind the leakage inductance
+
+#### Permanent-magnet motor
+
+`PermanentMagnetMotor`. A synchronous machine for circuits, with magnets on the surface of the rotor and sinusoidal flux. One to six phases, or two stars of three. A single phase has no torque in some positions and does not start by itself. Saturation and iron loss are left out.
+
+**Terminals:** a, b, c, shaft
+
+**Measured:** `winding_current` (Currents of the windings), `speed` (Speed of the shaft)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `phases` | 3 |  | Number of windings. They are spread evenly over an electrical turn; two windings are a quarter turn apart |
+| `stars` | 1 |  | Two for six phases in two stars of three, each with a neutral point of its own |
+| `star_shift` | 0.5235987755982988 | rad | With two stars: electrical angle by which the second one sits ahead of the first, so that its voltages come later |
+| `resistance` | 0.05 | Ω | Resistance of one phase of the stator |
+| `inductance_d` | 0.0005 | H | Inductance in the d axis |
+| `inductance_q` | 0.0005 | H | Inductance in the q axis |
+| `zero_inductance` | 0.0002 | H | Inductance for currents that make no turning field: the same in all phases or, with more than three, those that cancel in the air gap. Without effect for one or two phases |
+| `magnet_flux` | 0.1 | V*s | Flux linkage of one phase with the magnets, largest value |
+| `pole_pairs` | 4 |  | Pairs of poles |
+| `connection` | star |  | Connection of the windings. With a neutral, voltages count against it. One of: star, star with neutral, delta. |
+| `inertia` | 0.01 | kg*m^2 | Inertia of the rotor. That of a load comes from what is joined to the shaft |
+| `viscous_friction` | 0.001 | N*m*s/rad | Friction torque that grows with the speed, per speed |
+| `initial_speed` | 0.0 | rad/s | Speed at the start |
+| `initial_angle` | 0.0 | rad | Angle at the start |
+
+*Source:* P. C. Krause, O. Wasynczuk, S. D. Sudhoff, S. Pekarek, Analysis of Electric Machinery and Drive Systems, chapter on permanent-magnet AC machines, cited from memory. More than three phases: M. Zabaleta, Permanent Magnet Multiphase Machine Modeling and Control for MV Wind Energy Applications, thesis, Liverpool John Moores University 2018
+
+#### Brushless DC motor
+
+`BrushlessMotor`. A machine for circuits with magnets and a trapezoidal induced voltage, fed in six steps. While a phase is off, its terminal shows the induced voltage. Saturation and iron loss are left out.
+
+**Terminals:** a, b, c, shaft
+
+**Measured:** `winding_current` (Currents of the windings), `speed` (Speed of the shaft)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `resistance` | 0.2 | Ω | Resistance of one phase of the stator |
+| `inductance` | 0.0005 | H | Inductance of one phase less the mutual inductance to another one, or half of what is measured between two terminals of a star |
+| `zero_inductance` | 0.0003 | H | Inductance for a current that is the same in all phases. It counts with a neutral or in delta |
+| `voltage_constant` | 0.05 | V*s/rad | Flat top of the voltage induced in one phase, per speed of the shaft |
+| `flat_part` | 0.6666666666666666 |  | How much of each half wave is flat. 2/3 is 120 degrees, 0 gives a triangle |
+| `pole_pairs` | 4 |  | Pairs of poles |
+| `connection` | star |  | Connection of the windings. With a neutral, voltages count against it. One of: star, star with neutral, delta. |
+| `inertia` | 0.01 | kg*m^2 | Inertia of the rotor. That of a load comes from what is joined to the shaft |
+| `viscous_friction` | 0.001 | N*m*s/rad | Friction torque that grows with the speed, per speed |
+| `initial_speed` | 0.0 | rad/s | Speed at the start |
+| `initial_angle` | 0.0 | rad | Angle at the start |
+
+*Source:* P. Pillay, R. Krishnan, Modeling, Simulation, and Analysis of Permanent-Magnet Motor Drives, Part II: The Brushless DC Motor Drive, IEEE Transactions on Industry Applications 25 (1989), pages 274-279
 
 
 ## Power stations and grids
@@ -4109,3 +4217,394 @@ Written by `docs/make_library.jl` from the package itself. 180 blocks so far. In
 | `filter_capacitance` | 1.0e-5 | F | Capacitor between each two phases, which carries what the averages leave out. 0 leaves it out; then the circuit needs capacitors or voltage sources without impedance there |
 
 *Source:* Article "HVDC converter" of Wikipedia (CC BY-SA 4.0) for the mean voltage with overlap. The alternating current is the fundamental of blocks of a third of a period, 2√3/π times the direct current, and lags so far that both sides have the same power
+
+
+## Heat, magnetism and motion
+
+### Heat
+
+#### Heat capacity
+
+`HeatCapacity`. A body that stores heat and has the same temperature everywhere.
+
+**Terminals:** a
+
+**Measured:** `temperature` (Temperature, from the absolute zero), `heat_flow` (Heat flow into the body)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `heat_capacity` | 100.0 | J/K | Heat for one kelvin: the mass times the specific heat of its material |
+| `start_temperature` | 300.0 | K | Temperature at the start |
+
+*Source:* C·dT/dt = heat flow into the body, with C = mass · specific heat: documentation of the Modelica Standard Library 4.0.0 (Modelica Association, BSD licence), Thermal.HeatTransfer.Components, HeatCapacitor
+
+#### Resistance to heat
+
+`HeatResistance`. The heat flow is proportional to the difference of the temperatures. The resistance is given directly, or follows from a flat wall or from a surface in air or in a liquid.
+
+**Terminals:** a, b
+
+**Measured:** `difference` (Temperature of a less that of b), `heat_flow` (Heat flow from a to b)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `given_by` | value |  | Value: the resistance itself. Wall: thickness / (conductivity · area). Surface: 1 / (coefficient · area). Settings that are not needed have no effect. One of: value, wall, surface. |
+| `resistance` | 1.0 | K/W | Difference of the temperatures per heat flow, for "value" |
+| `area` | 0.01 | m² | Area that the heat passes, for "wall" and "surface" |
+| `thickness` | 0.01 | m | Thickness of the wall |
+| `conductivity` | 1.0 | W/(m·K) | Conductivity of the material of the wall |
+| `coefficient` | 10.0 | W/(m²·K) | Heat flow from the surface per area and kelvin |
+
+*Source:* Wall: R. Künzi, Thermal Design of Power Electronic Circuits, CERN-2015-003, arXiv:1607.01578 (CC BY 4.0), equation 10. Surface: documentation of the Modelica Standard Library 4.0.0 (Modelica Association, BSD licence), Thermal.HeatTransfer.Components, Convection
+
+#### Layers of a chip (Cauer)
+
+`CauerLadder`. The way of the heat from a chip to its case, layer by layer. Every node is a real place, so ladders can be joined to others and to a heat sink.
+
+**Terminals:** junction, case
+
+**Measured:** `temperature` (Temperature of the junction), `layers` (Temperature of each layer), `heat_flow` (Heat flow into the case)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `resistances` | 0.05, 0.1, 0.2, 0.1 | K/W | Resistance of each stage, from the junction to the case |
+| `heat_capacities` | 0.02, 0.1, 0.5, 2.0 | J/K | Heat capacity of each layer, from the junction to the case. Each comes before the resistance of the same number |
+| `start_temperature` | 300.0 | K | Temperature at the start |
+
+*Source:* R. Künzi, Thermal Design of Power Electronic Circuits, CERN-2015-003, arXiv:1607.01578 (CC BY 4.0), section 3.3, figure 9
+
+#### Layers of a chip (Foster)
+
+`FosterLadder`. The way of the heat from a chip to its case, from the resistances and time constants of a data sheet. Its inner nodes are no places. All heat arrives at the case at once, so with a heat sink behind it the case warms up too early; layers (Cauer) do not have this fault. Junction and case have the same temperature at the start.
+
+**Terminals:** junction, case
+
+**Measured:** `temperature` (Temperature of the junction), `difference` (Temperature of the junction less that of the case), `heat_flow` (Heat flow into the junction, the same as into the case)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `resistances` | 0.05, 0.1, 0.2, 0.1 | K/W | Resistance of each stage, from the junction to the case |
+| `time_constants` | 0.001, 0.01, 0.1, 0.5 | s | Time constant of each stage, as in the data sheet |
+
+*Source:* R. Künzi, Thermal Design of Power Electronic Circuits, CERN-2015-003, arXiv:1607.01578 (CC BY 4.0), section 3.3, figure 10 and equation 8
+
+#### Heat sink
+
+`HeatSink`. Stores heat and gives it to the air, still or moved by a fan. The temperature of the air is an input. What the air of a closed box takes up is the output "heat_flow", for a source of heat at that box.
+
+**Terminals:** a
+
+**Inputs:** `air_temperature` in K
+
+**Measured:** `temperature` (Temperature of the sink)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `heat_capacity` | 200.0 | J/K | Heat for one kelvin |
+| `start_temperature` | 300.0 | K | Temperature at the start |
+| `cooling` | still air |  | Still air: the warm air rises by itself. Fan: the speed of the air is an input. One of: still air, fan. |
+| `resistance` | 1.0 | K/W | Resistance from the sink to still air at the difference "rated_difference" |
+| `rated_difference` | 50.0 | K | Difference between sink and air at which "resistance" holds |
+| `exponent` | 0.25 |  | The heat per kelvin grows with this power of the difference. A quarter for smooth flow, 0 for a constant resistance |
+| `air_speeds` | 0.0, 1.0, 2.0, 5.0 | m/s | Speeds of the air in the table for "fan", in rising order |
+| `fan_resistances` | 1.0, 0.6, 0.4, 0.25 | K/W | Resistance from the sink to the air at each speed |
+
+*Source:* Still air: the heat per kelvin grows with the fourth root of the difference as long as the air flows smoothly, as in the formula of Churchill and Chu for an upright plate, printed under "Nusselt number" in Wikipedia. Moving air: the resistance as a table over the speed, as data sheets give it
+
+#### Resistor with heat
+
+`HeatingResistor`. A resistor whose loss flows out of its terminal "heat" as heat. It stores none itself; join a heat capacity for that.
+
+**Terminals:** p, n, heat
+
+**Measured:** `voltage` (Voltage from p to n), `current` (Current from p to n)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `resistance` | 10.0 | Ω | Voltage per current. It does not change with the temperature |
+
+*Source:* Ohm's law, v = R·i, and Joule's law, P = R·i²
+
+#### Source of heat
+
+`HeatSource`. The input is the heat flow into the terminal, such as the losses of a machine that are known as a signal.
+
+**Terminals:** a
+
+**Inputs:** `heat_flow` in W
+
+**Measured:** `heat_flow` (Heat flow into the terminal)
+
+*Source:* Definition: heat flow = input
+
+#### Surroundings
+
+`TemperatureSource`. Air, water or anything else whose temperature is the input, however much heat it takes.
+
+**Terminals:** a
+
+**Inputs:** `temperature` in K
+
+**Measured:** `heat_flow` (Heat flow into the surroundings)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `steady` | false |  | The input changes only in steps. Only then may the source be joined directly to something that stores energy |
+
+*Source:* Definition: temperature = input
+
+#### Meter for heat
+
+`HeatMeter`. Measures the temperature, the heat flow from a to b, and the heat that has passed since the start. For the temperature alone, leave b at an open end.
+
+**Terminals:** a, b
+
+**Measured:** `temperature` (Temperature, from the absolute zero), `heat_flow` (Heat flow from a to b)
+
+*Source:* Definition: heat = ∫ heat flow dt
+
+### Motion
+
+#### Inertia
+
+`Inertia`. A stiff body on a shaft. Its speed cannot jump.
+
+**Terminals:** a
+
+**Measured:** `speed` (Speed), `torque` (Torque that speeds it up)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `inertia` | 0.01 | kg·m² | Torque per angular acceleration |
+| `start_speed` | 0.0 | rad/s | Speed at the start |
+
+*Source:* Newton's second law for a turning body, torque = J·dω/dt
+
+#### Spring of a shaft
+
+`TorsionSpring`. A shaft or coupling that twists under its torque, with a damper beside it if wanted.
+
+**Terminals:** a, b
+
+**Measured:** `torque` (Torque from a to b, with that of the damper), `difference` (Speed of a less that of b)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `stiffness` | 100.0 | N·m/rad | Torque per angle |
+| `damping` | 0.0 | N·m·s/rad | Torque of the damper beside it, per difference of the speeds |
+| `start_twist` | 0.0 | rad | Angle of a ahead of b at the start. At 0 there is no torque |
+
+*Source:* Hooke's law, and a damper whose resistance grows with the speed; both side by side
+
+#### Friction or damper of a shaft
+
+`RotaryFriction`. Friction between two things, or between one and the ground: a part that grows with the speed, and a dry part that does not. Dry friction holds at rest until the load exceeds it. With "friction" 0 it is a damper.
+
+**Terminals:** a, b
+
+**Measured:** `torque` (Friction, from a to b), `difference` (Speed of a less that of b), `reserve` (What is missing until it slides forwards, and until it slides backwards)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `damping` | 0.001 | N·m·s/rad | Friction that grows with the speed, per speed |
+| `friction` | 0.1 | N·m | Dry friction while sliding, the same at every speed |
+| `rest_ratio` | 1.0 |  | Friction at rest per friction while sliding. Above 1 it takes a jerk to begin |
+| `usual_speed` | 1.0 | rad/s | A speed as it occurs here, roughly. Less than a billionth of it counts as rest |
+
+*Source:* Sliding, the friction has a fixed size and acts against the motion. At rest it holds whatever is needed, up to its size times a ratio of at least 1: documentation of the Modelica Standard Library 4.0.0 (Modelica Association, BSD licence), Mechanics.Rotational.Components, BearingFriction and Clutch
+
+#### Clutch or brake
+
+`Clutch`. Carries a torque by dry friction, as strong as the input presses. It slips until both sides turn alike, then it holds them together until the load exceeds what it can carry. With b at the ground it is a brake.
+
+**Terminals:** a, b
+
+**Inputs:** `pressure`
+
+**Measured:** `torque` (Torque from a to b), `difference` (Speed of a less that of b), `reserve` (What is missing until it slips forwards, and until it slips backwards)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `torque` | 10.0 | N·m | Torque that it carries while it slips, at the pressure 1. For discs: coefficient of friction · force · mean radius · number of surfaces |
+| `rest_ratio` | 1.0 |  | Friction at rest per friction while sliding. Above 1 it takes a jerk to begin |
+| `usual_speed` | 1.0 | rad/s | A speed as it occurs here, roughly. Less than a billionth of it counts as rest |
+
+*Source:* Sliding, the friction has a fixed size and acts against the motion. At rest it holds whatever is needed, up to its size times a ratio of at least 1: documentation of the Modelica Standard Library 4.0.0 (Modelica Association, BSD licence), Mechanics.Rotational.Components, BearingFriction and Clutch
+
+#### Gear
+
+`Gear`. Two shafts with a fixed ratio of their speeds. Its housing stands still. Inertia, friction and springs are blocks beside it.
+
+**Terminals:** a, b
+
+**Measured:** `speed` (Speed of a), `torque` (Torque into a), `output_torque` (Torque out of b)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `ratio` | 10.0 |  | Speed of a per speed of b. Below 0, they turn in opposite directions |
+
+*Source:* ω_a = ratio·ω_b, and no power is lost: torque_b = ratio·torque_a
+
+#### Rack, wheel or screw
+
+`RackDrive`. Turns the motion of a shaft into motion in a line, and back, without losses or play.
+
+**Terminals:** shaft, rod
+
+**Measured:** `speed` (Speed of the shaft), `torque` (Torque into the shaft), `force` (Force out of the rod)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `radius` | 0.02 | m | Way in a line per radian: the radius of the wheel, or the lead of a screw divided by 2π |
+
+*Source:* v = radius·ω and torque = radius·force: documentation of the Modelica Standard Library 4.0.0 (Modelica Association, BSD licence), Mechanics.Rotational.Components.IdealGearR2T
+
+#### Source of torque
+
+`TorqueSource`. The input is the torque on the shaft, whatever its speed. Below 0 it is a load on a shaft that turns forward.
+
+**Terminals:** a
+
+**Inputs:** `torque` in N*m
+
+**Measured:** `torque` (Torque on the shaft)
+
+*Source:* Definition: torque = input
+
+#### Shaft with a given speed
+
+`SpeedSource`. The input is the speed, whatever torque it takes. Join it to an inertia through a spring.
+
+**Terminals:** a
+
+**Inputs:** `speed` in rad/s
+
+**Measured:** `torque` (Torque that it needs, out of the terminal)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `steady` | false |  | The input changes only in steps. Only then may the source be joined directly to something that stores energy |
+
+*Source:* Definition: speed = input
+
+#### Meter of a shaft
+
+`RotationMeter`. Measures speed and torque, and sums up the angle and the work that has passed from a to b. For speed and angle alone, leave b at an open end.
+
+**Terminals:** a, b
+
+**Measured:** `speed` (Speed), `torque` (Torque from a to b)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `start_angle` | 0.0 | rad | Angle at the start |
+
+*Source:* Definitions: angle = ∫ speed dt, work = ∫ torque·speed dt
+
+#### Mass
+
+`Mass`. A stiff body that moves in a line. Its speed cannot jump. Its weight, if it counts, is a source of force beside it.
+
+**Terminals:** a
+
+**Measured:** `speed` (Speed), `force` (Force that speeds it up)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `mass` | 1.0 | kg | Force per acceleration |
+| `start_speed` | 0.0 | m/s | Speed at the start |
+
+*Source:* Newton's second law, force = m·dv/dt
+
+#### Spring
+
+`LinearSpring`. A spring between two things that move in a line, with a damper beside it if wanted.
+
+**Terminals:** a, b
+
+**Measured:** `force` (Force from a to b, with that of the damper), `difference` (Speed of a less that of b)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `stiffness` | 1000.0 | N/m | Force per length |
+| `damping` | 0.0 | N·s/m | Force of the damper beside it, per difference of the speeds |
+| `start_shift` | 0.0 | m | How far a has moved towards b at the start. At 0 there is no force |
+
+*Source:* Hooke's law, and a damper whose resistance grows with the speed; both side by side
+
+#### Friction or damper
+
+`LinearFriction`. Friction between two things, or between one and the ground: a part that grows with the speed, and a dry part that does not. Dry friction holds at rest until the load exceeds it. With "friction" 0 it is a damper.
+
+**Terminals:** a, b
+
+**Measured:** `force` (Friction, from a to b), `difference` (Speed of a less that of b), `reserve` (What is missing until it slides forwards, and until it slides backwards)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `damping` | 1.0 | N·s/m | Friction that grows with the speed, per speed |
+| `friction` | 1.0 | N | Dry friction while sliding, the same at every speed |
+| `rest_ratio` | 1.0 |  | Friction at rest per friction while sliding. Above 1 it takes a jerk to begin |
+| `usual_speed` | 0.1 | m/s | A speed as it occurs here, roughly. Less than a billionth of it counts as rest |
+
+*Source:* Sliding, the friction has a fixed size and acts against the motion. At rest it holds whatever is needed, up to its size times a ratio of at least 1: documentation of the Modelica Standard Library 4.0.0 (Modelica Association, BSD licence), Mechanics.Rotational.Components, BearingFriction and Clutch
+
+#### Stop
+
+`LinearStop`. Limits the way of a against b between two stiff stops, and tells the position. In between it does nothing. A stop pushes like a spring with a damper and never pulls.
+
+**Terminals:** a, b
+
+**Measured:** `force` (Force of the stops, from a to b), `difference` (Speed of a less that of b)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `lowest` | -0.01 | m | Position of a against b at which it meets the lower stop |
+| `highest` | 0.01 | m | Position at which it meets the upper stop |
+| `stiffness` | 1.0e6 | N/m | Force per length that it goes into the stop |
+| `damping` | 100.0 | N·s/m | Force per speed while it touches. It takes the energy of the bounce |
+| `start_position` | 0.0 | m | Position at the start, between both stops |
+
+*Source:* Spring and damper that act only in contact: documentation of the Modelica Standard Library 4.0.0 (Modelica Association, BSD licence), Mechanics.Translational.Components, ElastoGap. That the contact never pulls is done here in the simplest way: the force ends when it reaches zero
+
+#### Source of force
+
+`ForceSource`. The input is the force on what is joined to it, whatever its speed.
+
+**Terminals:** a
+
+**Inputs:** `force` in N
+
+**Measured:** `force` (Force on the terminal)
+
+*Source:* Definition: force = input
+
+#### Motion with a given speed
+
+`VelocitySource`. The input is the speed in a line, whatever force it takes. Join it to a mass through a spring.
+
+**Terminals:** a
+
+**Inputs:** `speed` in m/s
+
+**Measured:** `force` (Force that it needs, out of the terminal)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `steady` | false |  | The input changes only in steps. Only then may the source be joined directly to something that stores energy |
+
+*Source:* Definition: speed = input
+
+#### Meter of motion in a line
+
+`MotionMeter`. Measures speed and force, and sums up the position and the work that has passed from a to b. For speed and position alone, leave b at an open end.
+
+**Terminals:** a, b
+
+**Measured:** `speed` (Speed), `force` (Force from a to b)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `start_position` | 0.0 | m | Position at the start |
+
+*Source:* Definitions: position = ∫ speed dt, work = ∫ force·speed dt
