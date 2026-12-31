@@ -82,7 +82,7 @@ function about(::Type{<:Reluctance})
     About("Core or air gap"; group = "Magnetism",
         help = "The flux is proportional to the magnetomotive force. For iron, for an air gap and for stray flux. Saturation, hysteresis and the wider field around a gap are left out.",
         source = "$KIRTLEY, sections 3.3 and 3.4: R = length / (permeability · area)",
-        symbol = "reluctance")
+        symbol = "magnetic_path")
 end
 "The reluctance in 1/H, however it is given."
 function reluctance(b::Reluctance)

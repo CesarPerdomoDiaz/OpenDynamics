@@ -6,7 +6,7 @@
 
 OpenDynamics Studio is a free block-diagram simulator for electrical engineering, written in Julia. Draw machines, converters, batteries and controllers, run the model, state what it must do, and have that checked. Models can be built in the graphical editor, in Julia or from the command line, and they are saved as readable text files.
 
-Today it covers motor drives, electric vehicles, three-phase and DC networks, and control. The goal is an open electrical library as broad as the commercial ones engineers use.
+Today it covers power converters, machines and drives, electric vehicles, three-phase networks and power stations, DC microgrids, electronics, heat, motion and magnetism, and control. The goal is an open electrical library as broad as the commercial ones engineers use.
 
 ![An electric car on the urban drive cycle: diagram, settings, results and checks](docs/images/demo.gif)
 
@@ -19,11 +19,11 @@ Today it covers motor drives, electric vehicles, three-phase and DC networks, an
 </tr>
 <tr>
 <td><img src="docs/images/pulsed-drive.png" alt="Speed controller, current controller, modulator, inverter and motor, with the rippled currents of the three phases below"></td>
-<td><b>Power electronics, pulse by pulse.</b> Transistors, diodes and thyristors open and close at the exact instant. Converters, inverters and rectifiers, drawn valve by valve or as one block, with their modulators, controllers and measurements. Motors with a shaft, batteries, fuel cells and solar cells, amplifiers and logic, heat and friction.</td>
+<td><b>Power electronics, pulse by pulse.</b> Transistors, diodes and thyristors open and close at the exact instant. Converters, inverters and rectifiers, drawn valve by valve or as one block, with their modulators, controllers and measurements. Motors with a shaft, batteries, fuel cells and solar cells, amplifiers and logic, magnetic circuits, heat and friction.</td>
 </tr>
 <tr>
 <td><img src="docs/images/grid-with-fault.png" alt="Grid, cable, transformer, breaker, meter and load, drawn with one thick wire for three phases, and the current of a phase that touches earth"></td>
-<td><b>Networks, phase by phase.</b> Lines, cables, transformers in every connection, breakers, and faults of one, two or three phases. Exciters, governors and stabilisers of power stations. All of this comes from the new <a href="docs/guide/electricalLibrary.md">electrical library</a>.</td>
+<td><b>Networks, phase by phase.</b> Lines and cables, also long ones with travelling waves, transformers in every connection, breakers, and faults of one, two or three phases. Exciters, governors and stabilisers of power stations. All of this comes from the new <a href="docs/guide/electricalLibrary.md">electrical library</a>.</td>
 </tr>
 <tr>
 <td><img src="docs/images/microgrid.png" alt="A solar array, a village, a battery and a generator set on a DC bus, with their power over a day below"></td>
@@ -66,7 +66,7 @@ The yardstick is the block list of Simscape Electrical, a commercial library.
 | 8 | Electronics | Transistors, amplifiers and logic | 60 | 29 | 2 |
 <!-- /coverage:progress -->
 
-The [roadmap](docs/design/002-roadmap.md) gives every block its stage and says how each is checked. A [study](docs/studies/switching/README.md) has shown that the method for stage 1 works. The library is a [package of its own](lib/ElectricalBlocks/README.md) with a [list of all blocks](lib/ElectricalBlocks/BLOCKS.md) and a [plain interface](docs/design/005-library-interface.md), so that other block-diagram simulators in Julia can use it too. All of its blocks work [in the program](docs/guide/electricalLibrary.md): controllers and measurements with signals, converters and networks as drawn circuits. Nonlinear parts, magnetic circuits and transistors come next.
+The [roadmap](docs/design/002-roadmap.md) gives every block its stage and says how each is checked. A [study](docs/studies/switching/README.md) has shown that the method for stage 1 works. The library is a [package of its own](lib/ElectricalBlocks/README.md) with a [list of all blocks](lib/ElectricalBlocks/BLOCKS.md) and a [plain interface](docs/design/005-library-interface.md), so that other block-diagram simulators in Julia can use it too. All of its blocks work [in the program](docs/guide/electricalLibrary.md): controllers and measurements with signals, converters and networks as drawn circuits. Nonlinear parts, transistors and sensors come next.
 
 ## Install
 

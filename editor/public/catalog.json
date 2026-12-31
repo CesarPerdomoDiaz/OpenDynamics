@@ -34362,7 +34362,7 @@
     ],
     "role": "part",
     "shape": "element",
-    "symbol": "reluctance",
+    "symbol": "magnetic_path",
     "title": "Core or air gap",
     "type": "library.reluctance",
     "version": 1
