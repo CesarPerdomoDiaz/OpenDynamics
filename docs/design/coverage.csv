@@ -264,18 +264,18 @@ DQ0 Components,DQ0 Components,PMSM (DQ0),covered,control.pmsm,"constant inductan
 DQ0 Components,DQ0 Components,"Dynamic Load (Three-Phase, DQ0)",partly,ac.load,active and reactive power scale together,4,
 DQ0 Components,DQ0 Components,Hybrid Excitation PMSM (DQ0),missing,,,5,
 Additional Components (SPICE),SPICE and cosimulation,SPICE Resistor,partly,electrical.resistor,no temperature,8,
-Additional Components (SPICE),SPICE and cosimulation,DC Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8,
-Additional Components (SPICE),SPICE and cosimulation,Exponential Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8,
-Additional Components (SPICE),SPICE and cosimulation,Piecewise Linear Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8,
-Additional Components (SPICE),SPICE and cosimulation,Pulse Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8,
-Additional Components (SPICE),SPICE and cosimulation,SFFM Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8,
-Additional Components (SPICE),SPICE and cosimulation,Sinusoidal Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8,
-Additional Components (SPICE),SPICE and cosimulation,DC Current Source,buildable,electrical.current_source control.expression,with a signal block,8,
-Additional Components (SPICE),SPICE and cosimulation,Exponential Current Source,buildable,electrical.current_source control.expression,with a signal block,8,
-Additional Components (SPICE),SPICE and cosimulation,Piecewise Linear Current Source,buildable,electrical.current_source control.expression,with a signal block,8,
-Additional Components (SPICE),SPICE and cosimulation,Pulse Current Source,buildable,electrical.current_source control.expression,with a signal block,8,
-Additional Components (SPICE),SPICE and cosimulation,SFFM Current Source,buildable,electrical.current_source control.expression,with a signal block,8,
-Additional Components (SPICE),SPICE and cosimulation,Sinusoidal Current Source,buildable,electrical.current_source control.expression,with a signal block,8,
+Additional Components (SPICE),SPICE and cosimulation,DC Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8,WaveVoltageSource
+Additional Components (SPICE),SPICE and cosimulation,Exponential Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8,WaveVoltageSource
+Additional Components (SPICE),SPICE and cosimulation,Piecewise Linear Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8,WaveVoltageSource
+Additional Components (SPICE),SPICE and cosimulation,Pulse Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8,WaveVoltageSource
+Additional Components (SPICE),SPICE and cosimulation,SFFM Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8,WaveVoltageSource
+Additional Components (SPICE),SPICE and cosimulation,Sinusoidal Voltage Source,buildable,electrical.voltage_source control.expression,with a signal block,8,WaveVoltageSource
+Additional Components (SPICE),SPICE and cosimulation,DC Current Source,buildable,electrical.current_source control.expression,with a signal block,8,WaveCurrentSource
+Additional Components (SPICE),SPICE and cosimulation,Exponential Current Source,buildable,electrical.current_source control.expression,with a signal block,8,WaveCurrentSource
+Additional Components (SPICE),SPICE and cosimulation,Piecewise Linear Current Source,buildable,electrical.current_source control.expression,with a signal block,8,WaveCurrentSource
+Additional Components (SPICE),SPICE and cosimulation,Pulse Current Source,buildable,electrical.current_source control.expression,with a signal block,8,WaveCurrentSource
+Additional Components (SPICE),SPICE and cosimulation,SFFM Current Source,buildable,electrical.current_source control.expression,with a signal block,8,WaveCurrentSource
+Additional Components (SPICE),SPICE and cosimulation,Sinusoidal Current Source,buildable,electrical.current_source control.expression,with a signal block,8,WaveCurrentSource
 Additional Components (SPICE),SPICE and cosimulation,PCCCS,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1,
 Additional Components (SPICE),SPICE and cosimulation,PCCCS2,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1,
 Additional Components (SPICE),SPICE and cosimulation,PCCVS,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1,

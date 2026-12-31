@@ -352,4 +352,77 @@ end
             record("EL20", "amplifier and its limit, $supply, $place, $changes changes", e, 1e-5)
         end
     end
+
+# ---------------------------------------------------------------- sources that make their waves themselves
+
+# The small simulator of the package's tests, with the package as it was included above
+include_string(Main,
+    replace(read(joinpath(PACKAGE, "test/host.jl"), String), "using ElectricalBlocks\n" => ""),
+    "host.jl")
+
+"The six waves: settings of our block, and the same source for ngspice, times s. It counts phases in degrees."
+const SPICE_WAVES = [
+    ("constant", (; wave = "constant", offset = 3.0), s -> "DC $(3s)"),
+    ("sine",
+        (; wave = "sine", offset = 1.0, amplitude = 5.0,
+            frequency = 7e3, delay = 1e-4, damping = 2e3),
+        s -> "SIN($s $(5s) 7k 0.1m 2k)"),
+    ("sine with a phase",
+        (; wave = "sine", offset = 1.0, amplitude = 5.0,
+            frequency = 7e3, damping = 2e3, phase = pi / 6),
+        s -> "SIN($s $(5s) 7k 0 2k 30)"),
+    ("pulse",
+        (; wave = "pulse", offset = -1.0, amplitude = 6.0, delay = 3e-5,
+            rise_time = 2e-5, fall_time = 4e-5, width = 5e-5, period = 2.3e-4),
+        s -> "PULSE($(-s) $(5s) 30u 20u 40u 50u 230u)"),
+    ("exponential",
+        (; wave = "exponential", offset = 1.0, amplitude = 4.0, delay = 5e-5,
+            width = 3e-4, rise_time_constant = 8e-5, fall_time_constant = 1.5e-4),
+        s -> "EXP($s $(5s) 50u 80u 350u 150u)"),
+    ("points",
+        (; wave = "points", times = [0.0, 1e-4, 1.5e-4, 4e-4],
+            values = [1.0, 6.0, -2.0, 3.0]),
+        s -> "PWL(0 $s 0.1m $(6s) 0.15m $(-2s) 0.4m $(3s))"),
+    ("frequency modulation",
+        (; wave = "frequency modulation", offset = 1.0, amplitude = 5.0,
+            frequency = 9e3, modulation_index = 4.0, modulation_frequency = 1.5e3),
+        s -> "SFFM($s $(5s) 9k 4 1.5k)")]
+
+@testset "sources with a wave" begin
+    # Into a resistor and a capacitor, in series for a voltage and side by side for a current.
+    # Compared at several moments, some of them just before the end of a pulse or a line.
+    R, C, moments = 1e3, 1e-7, [9e-5, 2.4e-4, 3.9e-4, 7.7e-4]
+    worst = Dict("V" => 0.0, "I" => 0.0)
+    for (name, kw, text) in SPICE_WAVES, (kind, scale) in (("V", 1.0), ("I", 1e-3)),
+        tend in moments
+        c = Circuit()
+        if kind == "V"
+            place!(c, "in", WaveVoltageSource(; kw...))
+            place!(c, "r", Resistor(R))
+            place!(c, "c", Capacitor(C))
+            join!(c, "in.p", "r.p")
+            join!(c, "r.n", "c.p")
+            ground!(c, "in.n", "c.n")
+        else
+            small = (; kw...,
+                (k => getfield(kw, k) * scale
+                for k in (:offset, :amplitude, :values) if haskey(kw, k))...)
+            place!(c, "in", WaveCurrentSource(; small...))
+            place!(c, "r", Resistor(R))
+            place!(c, "c", Capacitor(C))
+            join!(c, "in.n", "r.p", "c.p")
+            ground!(c, "in.p", "r.n", "c.n")
+        end
+        r = simulate(["c" => CircuitBlock(c; outputs = "c.voltage")], [], tend)
+        lines = kind == "V" ? "V1 1 0 $(text(1.0))\nR1 1 2 1k\nC1 2 0 100n IC=0" :
+                "I1 0 2 $(text(1e-3))\nR1 2 0 1k\nC1 2 0 100n IC=0"
+        out = NgSpice.transient(lines, ["2"]; tstop = tend, step = "0.02u",
+            options = "reltol=1e-6 abstol=1e-13 vntol=1e-9 method=trap")
+        e = abs(last(r, "c.c_voltage") - out[2][end]) / 6
+        e > 1e-5 &&
+            println("      $name, $kind, $tend: ", last(r, "c.c_voltage"), " against ", out[2][end])
+        worst[kind] = max(worst[kind], e)
+    end
+    record("N08", "seven waves of a voltage source, relative", worst["V"], 1e-5)
+    record("N08", "seven waves of a current source, relative", worst["I"], 1e-5)
 end

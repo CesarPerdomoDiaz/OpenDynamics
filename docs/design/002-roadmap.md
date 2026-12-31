@@ -4,7 +4,7 @@
 
 **Yardstick.** The blocks of Simscape Electrical R2026b, [compared one by one](003-coverage.md) with ours.
 <!-- coverage:summary -->
-**294 of its 435 blocks are covered today.** We have 24 more in a simpler form, and 36 can be put together from existing blocks. Another 7 are finished in the library package and wait for their place in the program.
+**294 of its 435 blocks are covered today.** We have 24 more in a simpler form, and 36 can be put together from existing blocks. Another 19 are finished in the library package and wait for their place in the program.
 <!-- /coverage:summary -->
 
 Written on 30 December 2026. It replaces the limits of the [first development plan](004-first-plan.md), which left out switching converters and three-phase transients.
@@ -157,7 +157,7 @@ Thermal parts and optional heat terminals on parts that lose power, magnetic cir
 Bipolar, field-effect and insulated-gate transistors with their stored charges, operational amplifiers, logic and timers, light-emitting and photodiodes, and the usual sources and parts of circuit simulators.
 
 <!-- coverage:done-8 -->
-**Done so far:** 17 of 60 blocks are covered, and 2 more are there in a simpler form. Types: `Comparator`, `OperationalAmplifier`, `TransconductanceAmplifier`, `PushPullOutput`, `LogicGate`, `LogicMemory`.
+**Done so far:** 17 of 60 blocks are covered, and 2 more are there in a simpler form. Another 12 are finished in the package. Types: `Comparator`, `OperationalAmplifier`, `TransconductanceAmplifier`, `PushPullOutput`, `LogicGate`, `LogicMemory`, `WaveVoltageSource`, `WaveCurrentSource`.
 <!-- /coverage:done-8 -->
 
 **In the engine:** an implicit solver that uses the sparse structure of larger circuits, and a start from the operating point.
