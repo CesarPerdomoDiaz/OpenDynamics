@@ -5,9 +5,12 @@
     c = circuit(
         [
             "box" => Mass(m, v0), "meter" => MotionMeter(), "floor" =>
-                LinearFriction(c_, F, 1.0, 1.0)],
-        ["box.a meter.a", "meter.b floor.a"], "floor.b")
-    r = run(c, ("box.speed", "meter.position", "meter.work", "floor.force"), stop)
+                LinearFriction(c_, F, 1.0, 1.0),
+            "ground" => Frame()], ["box.a meter.a", "meter.b floor.a", "floor.b ground.a"])
+    r = run(
+        c, ("box.speed", "meter.position", "meter.work", "floor.force", "ground.force"),
+        stop)
+    @test r["c.ground_force"] ≈ r["c.floor_force"]
     ends = m / c_ * log(1 + c_ * v0 / F)
     way = (m * v0 - F * ends) / c_
     record("HM10", "box on the floor, moment at which it rests, in seconds",

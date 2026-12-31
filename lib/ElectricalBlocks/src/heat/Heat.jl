@@ -14,8 +14,8 @@ include("meters.jl")
 
 publish!(
     HeatCapacity, HeatResistance, CauerLadder, FosterLadder, HeatSink, HeatingResistor,
-    HeatSource, TemperatureSource, HeatMeter, Inertia, TorsionSpring, RotaryFriction, Clutch,
+    HeatSource, TemperatureSource, HeatMeter, Housing, Inertia, TorsionSpring, RotaryFriction, Clutch,
     Gear, RackDrive, TorqueSource, SpeedSource, RotationMeter, Mass, LinearSpring,
-    LinearFriction, LinearStop, ForceSource, VelocitySource, MotionMeter)
+    LinearFriction, LinearStop, ForceSource, VelocitySource, MotionMeter, Frame)
 
 end
