@@ -1,5 +1,5 @@
 {
- "reportRevision": "343514e",
+ "reportRevision": "a0d9386",
  "measured": {
   "A04": [
    {
@@ -277,7 +277,7 @@
   "BA06": [
    {
     "id": "BA06",
-    "check": "slopes of 86 blocks with states against differences",
+    "check": "slopes of 88 blocks with states against differences",
     "value": 9.917890897481555e-06,
     "limit": 1e-05,
     "pass": true
@@ -1668,6 +1668,133 @@
     "pass": true
    }
   ],
+  "E38": [
+   {
+    "id": "E38",
+    "check": "diode behind a resistor, 1 nA to 100 A",
+    "value": 9.347798091141613e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "E38",
+    "check": "coil in a resistor that a signal sets",
+    "value": 1.156186257844638e-12,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "E38",
+    "check": "energy balance",
+    "value": 6.958350466482577e-13,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "E38",
+    "check": "coil discharged by a varistor",
+    "value": 8.637535131583718e-14,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "E38",
+    "check": "energy balance",
+    "value": 5.917445077703217e-14,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "E38",
+    "check": "potentiometer with a load, V",
+    "value": 1.3322676295501878e-15,
+    "limit": 1e-11,
+    "pass": true
+   }
+  ],
+  "E39": [
+   {
+    "id": "E39",
+    "check": "lamp, temperature after 20 ms",
+    "value": 1.227240531420648e-12,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "E39",
+    "check": "its energy balance",
+    "value": 9.015933075918065e-17,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "E40": [
+   {
+    "id": "E40",
+    "check": "1,500 random circuits with laws, not solved or wrong",
+    "value": 0.0,
+    "limit": 0.0,
+    "pass": true
+   },
+   {
+    "id": "E40",
+    "check": "laws of all parts",
+    "value": 1.470526117440414e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "E40",
+    "check": "the same with other last digits, not solved or wrong",
+    "value": 0.0,
+    "limit": 0.0,
+    "pass": true
+   },
+   {
+    "id": "E40",
+    "check": "laws of all parts",
+    "value": 1.5187597918151045e-10,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "E41": [
+   {
+    "id": "E41",
+    "check": "derivatives through laws, against differences",
+    "value": 5.5958778503884085e-08,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "E41",
+    "check": "dependences through laws that are missing",
+    "value": 0.0,
+    "limit": 0.0,
+    "pass": true
+   },
+   {
+    "id": "E41",
+    "check": "slope of a curve against differences",
+    "value": 5.752953669002636e-06,
+    "limit": 0.0001,
+    "pass": true
+   },
+   {
+    "id": "E41",
+    "check": "switch turned by a voltage, error of its edges in seconds",
+    "value": 6.872809613089892e-13,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "E41",
+    "check": "switch turned by a current, error of its edges in seconds",
+    "value": 6.877779595848565e-13,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
   "EL01": [
    {
     "id": "EL01",
@@ -2113,6 +2240,40 @@
     "pass": true
    }
   ],
+  "EL24": [
+   {
+    "id": "EL24",
+    "check": "networks from S-parameters against their circuits",
+    "value": 2.0879673219672242e-15,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "EL24",
+    "check": "energy balance",
+    "value": 2.8575128757465754e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "EL25": [
+   {
+    "id": "EL25",
+    "check": "largest wave out of a fit that gives energy, against 20001 frequencies",
+    "value": 3.20991366820067e-08,
+    "limit": 1e-06,
+    "pass": true
+   }
+  ],
+  "EL26": [
+   {
+    "id": "EL26",
+    "check": "photodiode in fast surroundings, at rest",
+    "value": 1.691060624864349e-10,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
   "EL27": [
    {
     "id": "EL27",
@@ -2230,6 +2391,13 @@
     "limit": 1e-09,
     "pass": true,
     "value": 3.469446951953614e-18
+   },
+   {
+    "check": "voltage right after a load has gone off, against the formula",
+    "id": "GD05",
+    "limit": 1e-09,
+    "pass": true,
+    "value": 0.0
    }
   ],
   "GR01": [
@@ -4656,13 +4824,167 @@
     "pass": true
    }
   ],
+  "HM32": [
+   {
+    "id": "HM32",
+    "check": "thermocouple, voltage at a load",
+    "value": 3.6979080631589246e-16,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "HM33": [
+   {
+    "id": "HM33",
+    "check": "Peltier element, temperature of the cold face",
+    "value": 5.0379700411440353e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "HM33",
+    "check": "electric power against the two heats",
+    "value": 4.4001146474817174e-16,
+    "limit": 1e-12,
+    "pass": true
+   },
+   {
+    "id": "HM33",
+    "check": "heat into the sink at the end",
+    "value": 2.737570523181354e-05,
+    "limit": 0.001,
+    "pass": true
+   },
+   {
+    "id": "HM33",
+    "check": "balance",
+    "value": 6.774183605159968e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM34": [
+   {
+    "id": "HM34",
+    "check": "accelerometer at a sudden acceleration",
+    "value": 9.132380741339183e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM34",
+    "check": "voltage at a load",
+    "value": 2.1123241910800821e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM34",
+    "check": "balance",
+    "value": 4.583076580131325e-13,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM35": [
+   {
+    "id": "HM35",
+    "check": "gyro at a sudden rotation, voltage at a load",
+    "value": 5.079554032946058e-11,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "HM36": [
+   {
+    "id": "HM36",
+    "check": "quarter bridge of strain gauges against four resistors",
+    "value": 8.920877474727362e-06,
+    "limit": 2e-05,
+    "pass": true
+   },
+   {
+    "id": "HM36",
+    "check": "half bridge of strain gauges against four resistors",
+    "value": 5.626360155552845e-08,
+    "limit": 2e-05,
+    "pass": true
+   },
+   {
+    "id": "HM36",
+    "check": "full bridge of strain gauges against four resistors",
+    "value": 1.1481704476068444e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "HM36",
+    "check": "example of the lecture notes, in mV",
+    "value": 0.0005105296361043177,
+    "limit": 0.005,
+    "pass": true
+   },
+   {
+    "id": "HM36",
+    "check": "pressure transducer",
+    "value": 3.5000002895912985e-10,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM37": [
+   {
+    "id": "HM37",
+    "check": "proximity sensor that closes, both moments, in seconds",
+    "value": 2.252074915443103e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM37",
+    "check": "proximity sensor that opens, both moments, in seconds",
+    "value": 2.252074915443103e-11,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "HM38": [
+   {
+    "id": "HM38",
+    "check": "motor put together from windings and a rotor, against the machine: speed",
+    "value": 9.322526783762388e-12,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM38",
+    "check": "torque",
+    "value": 1.25836833157608e-11,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM38",
+    "check": "current",
+    "value": 1.8321133701654568e-11,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM38",
+    "check": "balance",
+    "value": 3.5142114498001256e-13,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
   "LB01": [
    {
-    "check": "141 blocks against the package, worst: PermanentMagnetTableMachine",
+    "check": "143 blocks against the package, worst: SwitchedReluctanceMachine",
     "id": "LB01",
     "limit": 1e-07,
     "pass": true,
-    "value": 8.682984359116953e-09
+    "value": 8.066827377983536e-09
    }
   ],
   "LB02": [
@@ -4806,7 +5128,7 @@
   ],
   "LB20": [
    {
-    "check": "141 blocks with terminals against the package, worst: VoltageControlledOscillator",
+    "check": "162 blocks with terminals against the package, worst: VoltageControlledOscillator",
     "id": "LB20",
     "limit": 1e-07,
     "pass": true,
@@ -7003,6 +7325,105 @@
     "pass": true
    }
   ],
+  "MD53": [
+   {
+    "id": "MD53",
+    "check": "three flux linkages and back to the currents at 400 points",
+    "value": 5.447494307494102e-15,
+    "limit": 1e-11,
+    "pass": true
+   },
+   {
+    "id": "MD53",
+    "check": "currents against the change of the energy, also beyond the table",
+    "value": 1.743811615450285e-06,
+    "limit": 1e-05,
+    "pass": true
+   }
+  ],
+  "MD54": [
+   {
+    "id": "MD54",
+    "check": "synchronous machine from tables, smallest table, against phases",
+    "value": 7.549300124181694e-10,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD54",
+    "check": "its energy balance",
+    "value": 6.7577361259117255e-12,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD54",
+    "check": "synchronous machine from tables, all currents, with magnets, against phases",
+    "value": 6.045527863140585e-10,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD54",
+    "check": "its energy balance",
+    "value": 9.85698554149103e-13,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "MD55": [
+   {
+    "id": "MD55",
+    "check": "currents of flux linkages that are turned together",
+    "value": 8.389518707375063e-15,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD55",
+    "check": "currents against the change of the energy, also beyond the table",
+    "value": 7.31670624948717e-10,
+    "limit": 1e-05,
+    "pass": true
+   }
+  ],
+  "MD56": [
+   {
+    "id": "MD56",
+    "check": "induction machine from tables, cage, against phases",
+    "value": 6.026730715542386e-10,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD56",
+    "check": "its energy balance",
+    "value": 5.304682652845029e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD56",
+    "check": "induction machine from tables, slip rings, against phases",
+    "value": 3.787267805599967e-09,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD56",
+    "check": "its energy balance",
+    "value": 2.643506467568336e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD56",
+    "check": "table of straight lines against constant inductances",
+    "value": 1.739773024705741e-15,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
   "N01": [
    {
     "id": "N01",
@@ -7981,6 +8402,75 @@
     "id": "PE44",
     "check": "energy balance",
     "value": 2.2316343108716375e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "PE45": [
+   {
+    "id": "PE45",
+    "check": "moments of the controlled switches, s",
+    "value": 5.421010862427522e-20,
+    "limit": 1e-12,
+    "pass": true
+   },
+   {
+    "id": "PE45",
+    "check": "voltage of the load",
+    "value": 0.0,
+    "limit": 1e-12,
+    "pass": true
+   },
+   {
+    "id": "PE45",
+    "check": "energy balance",
+    "value": 5.578870698741407e-17,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "PE46": [
+   {
+    "id": "PE46",
+    "check": "current limiter in front of a resistor",
+    "value": 1.89999949107289e-09,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "PE46",
+    "check": "energy balance",
+    "value": 6.954004331069842e-18,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "PE46",
+    "check": "current limiter in front of a coil",
+    "value": 1.89999949107289e-09,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "PE46",
+    "check": "energy balance",
+    "value": 1.4841276688077565e-10,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "PE47": [
+   {
+    "id": "PE47",
+    "check": "cable with three wires",
+    "value": 1.955571567180403e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "PE47",
+    "check": "energy balance",
+    "value": 4.260697739148028e-12,
     "limit": 1e-09,
     "pass": true
    }
@@ -9002,6 +9492,34 @@
     "check": "answer to a step of the load against the linear loop, relative",
     "value": 0.0029331730622433297,
     "limit": 0.05,
+    "pass": true
+   },
+   {
+    "id": "SC55",
+    "check": "slope the default controller expects, against the default turbine",
+    "value": 0.18633538311252773,
+    "limit": 0.2,
+    "pass": true
+   },
+   {
+    "id": "SC55",
+    "check": "gust with the defaults: highest speed above the rated one",
+    "value": 0.07200711890748934,
+    "limit": 0.1,
+    "pass": true
+   },
+   {
+    "id": "SC55",
+    "check": "gust with the defaults: speed from 10 s after it",
+    "value": 0.000671567405761353,
+    "limit": 0.01,
+    "pass": true
+   },
+   {
+    "id": "SC55",
+    "check": "gust with the defaults: pitch at the end, rad",
+    "value": 2.8574524548186098e-06,
+    "limit": 0.002,
     "pass": true
    }
   ],
@@ -10064,6 +10582,11 @@
    "pass": true
   },
   {
+   "file": "circuits",
+   "title": "a newcomer is helped: a ground at a click, a plot without a scope, and no invisible wires",
+   "pass": true
+  },
+  {
    "file": "drives",
    "title": "draw a motor on the grid with a fan, wire it, run it and see it speed up",
    "pass": true
@@ -10183,7 +10706,7 @@
   {
    "name": "the official client connects",
    "pass": true,
-   "detail": "4.8 s"
+   "detail": "15.7 s"
   },
   {
    "name": "it accepts the tool list",
@@ -10193,17 +10716,17 @@
   {
    "name": "it reads the guide",
    "pass": true,
-   "detail": "4.8 s"
+   "detail": "15.7 s"
   },
   {
    "name": "the example of the guide builds",
    "pass": true,
-   "detail": "4.9 s"
+   "detail": "16.2 s"
   },
   {
    "name": "and passes its checks",
    "pass": true,
-   "detail": "5.1 s"
+   "detail": "16.5 s"
   },
   {
    "name": "a mistake comes back as advice",
@@ -10213,7 +10736,7 @@
   {
    "name": "verifications follow each other quickly",
    "pass": true,
-   "detail": "2.8 ms each"
+   "detail": "15.6 ms each"
   },
   {
    "name": "twenty requests at once get their own answers",

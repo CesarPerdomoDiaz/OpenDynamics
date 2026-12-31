@@ -2,6 +2,7 @@
 #   python docs/make_validation.py
 # The packages in lib/ and the comparison with ngspice write their values if EVIDENCE names the folder build/evidence.
 # Nothing here is typed in by hand except the requirement texts: a missing result shows as "not run".
+from datetime import date
 import json, pathlib, re, subprocess
 ROOT = pathlib.Path(__file__).resolve().parent.parent; EV = ROOT / "build" / "evidence"
 CASES = [
@@ -51,7 +52,7 @@ for n, (logs, cmd) in SUITES.items():
 L.append(f"| browser | `node test/all.mjs` in `editor` | {'pass' if browser and all(b['pass'] for b in browser) else '**FAIL**' if browser else 'not run'}, {sum(b['pass'] for b in browser)} of {len(browser)} tests |")
 pk = EV / "package.json"; pack = json.loads(pk.read_text(encoding="utf8")) if pk.exists() else []
 for q in pack: q["detail"] = re.sub(r"(?:[A-Za-z]:)?[\\/][^|]*?(?=[\\/]build[\\/])", "…", q["detail"])       # no personal folders in a published report
-L.append(f"| clean install, Windows | `node test/package.mjs <folder>` in `editor` | {('pass' if all(q['pass'] for q in pack) else '**FAIL**') + f', {sum(q['pass'] for q in pack)} of {len(pack)} checks' if pack else 'not run'} |")
+L.append(f"| clean install, Windows | `node test/package.mjs <folder>` in `editor` | {('pass' if all(q['pass'] for q in pack) else '**FAIL**') + f', {sum(q['pass'] for q in pack)} of {len(pack)} checks, run on {date.fromtimestamp(pk.stat().st_mtime)}' if pack else 'not run'} |")
 L += ["", "## Required cases", "", "| ID | Requirement | Check | Measured | Limit | |", "|---|---|---|---:|---:|---|"]
 for i, what, gui, _ in CASES:
     rows = [(e["check"], num(e["value"]), num(e["limit"]), e["pass"]) for e in rec.get(i, [])]
