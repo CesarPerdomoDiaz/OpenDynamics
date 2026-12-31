@@ -42,6 +42,8 @@ const order = [
   'Transformers',
   'Loads and impedances',
   'Storage with terminals',
+  'Amplifiers',
+  'Logic circuits',
   'Motors',
   'Motion',
   'Heat',
