@@ -54,7 +54,7 @@ function load_flow(; buses, lines, generators, slack = 1, loads = zeros(0, 3),
     end
     branches_right(GridNetwork, lines)
     slack in generators[:, 1] || problem("there is no generator at the slack bus $slack.")
-    y, ties = zeros(ComplexF64, n, n), Tuple{Int, Int}[]
+    y, ties = Entries(), Tuple{Int, Int}[]
     for (from, to, r, x, charging, ratio, shift) in eachrow(lines)
         join!(y, Int(from), Int(to), branch(r, x, charging, ratio, shift))
         push!(ties, (from, to))
@@ -62,15 +62,8 @@ function load_flow(; buses, lines, generators, slack = 1, loads = zeros(0, 3),
     for (bus, g, b) in eachrow(shunts)
         y[Int(bus), Int(bus)] += complex(g, b)
     end
-    joined = Set(slack)
-    while true
-        more = [q[2] for (a, b) in ties
-                for q in ((a, b), (b, a))
-                if q[1] in joined && !(q[2] in joined)]
-        isempty(more) && break
-        union!(joined, more)
-    end
-    alone = setdiff(1:n, joined)
+    island = islands(n, sort!([ties; reverse.(ties)]), fill(false, n))
+    alone = findall(!=(island[slack]), island)
     isempty(alone) ||
         problem("no line joins bus $(first(alone)) to the slack bus $slack.")
     # what is asked of each bus: loads, and generators with their power
@@ -91,8 +84,10 @@ function load_flow(; buses, lines, generators, slack = 1, loads = zeros(0, 3),
     at(k) = findall(==(k), generators[:, 1])
     v = [isnan(q) ? 1.0 : q for q in target] .* cis(deg2rad(angle))
     holding = [k for k in 1:n if !isnan(target[k])]
+    others = setdiff(holding, slack)
+    range = Dict(k => (sum(generators[at(k), 4]), sum(generators[at(k), 5])) for k in others)
     limit = Dict{Int, Float64}()               # reactive power of the buses that have let go
-    steps, worst = 0, Inf
+    steps, worst, y = 0, Inf, Admittances(y, n)
     for _ in 1:(2n + 10)
         ask = copy(wanted)
         for (k, q) in limit
@@ -102,22 +97,28 @@ function load_flow(; buses, lines, generators, slack = 1, loads = zeros(0, 3),
             y, v, ask, slack, setdiff(holding, keys(limit)), tolerance, most)
         steps += used
         # the generators at a bus share its limits
-        changed, q = false, imag.(v .* conj.(y * v)) .- imag.(wanted)
-        for k in setdiff(holding, slack)
-            low, high = sum(generators[at(k), 4]), sum(generators[at(k), 5])
+        changed, q = false, imag.(v .* conj.(currents_into(y, v))) .- imag.(wanted)
+        far, back = 1e-9, 0
+        for k in others
+            low, high = range[k]
             if !haskey(limit, k)
                 low - 1e-9 <= q[k] <= high + 1e-9 && continue
                 limit[k], changed = clamp(q[k], low, high), true
-            elseif (limit[k] == high && abs(v[k]) > target[k] + 1e-9) ||
-                   (limit[k] == low && low < high && abs(v[k]) < target[k] - 1e-9)
-                # the voltage would be on the other side: it can hold it again
-                delete!(limit, k)
-                v[k] *= target[k] / abs(v[k])
-                changed = true
+            elseif low < high
+                # is the voltage on the other side, so that it could be held again?
+                over = (limit[k] == high ? 1 : -1) * (abs(v[k]) - target[k])
+                over > far && ((far, back) = (over, k))
             end
         end
         changed && continue
-        given = v .* conj.(y * v) .- wanted       # what the generators add to their active power
+        # Limits come first. When all are kept, the bus that is farthest off holds its voltage again,
+        # and only this one, because it moves all others.
+        if back > 0
+            delete!(limit, back)
+            v[back] *= target[back] / abs(v[back])
+            continue
+        end
+        given = v .* conj.(currents_into(y, v)) .- wanted       # what the generators add to their active power
         power = zeros(ComplexF64, size(generators, 1))
         for k in holding, (j, g) in enumerate(at(k))
 
@@ -137,39 +138,61 @@ function load_flow(; buses, lines, generators, slack = 1, loads = zeros(0, 3),
     end
     problem("the limits of the reactive power find no rest.", "Widen the limits of one generator.")
 end
+"The admittances of a network, bus by bus, and the order in which its buses are eliminated."
+struct Admittances
+    order::Elimination
+    entries::Vector{Tuple{Int, Int, ComplexF64}}
+end
+function Admittances(y::Entries, n)
+    foreach(k -> y[k, k] += 0, 1:n)
+    list = sort!([(k..., v) for (k, v) in y.values]; by = q -> q[1:2])
+    return Admittances(Elimination(n, keys(y.values)), list)
+end
+function currents_into(y::Admittances, v)
+    i = zero(v)
+    foreach(((a, b, q),) -> i[a] += q * v[b], y.entries)
+    return i
+end
 """
-Newton's method for the voltages. The unknowns are the angles of all buses but the slack bus, and
-the voltages of the buses that hold none.
+Newton's method for the voltages. The unknowns of a bus are its angle and the size of its voltage,
+relative to what it is. The slack bus keeps both, and a bus that holds its voltage keeps the second.
 """
 function newton(y, start, wanted, slack, holding, tolerance, most)
     n, v = length(start), copy(start)
-    angles, sizes = setdiff(1:n, slack), setdiff(1:n, [slack; holding])
+    held = falses(n)
+    held[holding] .= true
     worst, before, bus = Inf, Inf, 0
+    factors, spare = fill((0.0, 0.0, 0.0, 0.0), length(y.order)), zeros(ComplexF64, n)
     for step in 0:most
-        i = y * v
+        i = currents_into(y, v)
         gap = wanted .- v .* conj.(i)
-        f = [real.(gap[angles]); imag.(gap[sizes])]
-        worst, k = isempty(f) ? (0.0, 1) : findmax(abs, f)
-        bus = isempty(f) ? slack : [angles; sizes][k]
+        gap[slack] = 0
+        for k in holding
+            gap[k] = real(gap[k])
+        end
+        worst, bus = findmax(q -> max(abs(real(q)), abs(imag(q))), gap)
         # done, or as good as rounding allows
         worst <= tolerance && return v, step, worst
         before / 2 < worst <= 1e3 * tolerance && return v, step, worst
         before = worst
         isfinite(worst) && step < most || break
-        # derivatives of the power for the angles and, relative to them, for the voltages
-        a = diagm(v) * conj.(y * diagm(v))
-        d = diagm(v .* conj.(i))
-        by_angle, by_size = im * (d - a), d + a
-        jacobian = [real.(by_angle[angles, angles]) real.(by_size[angles, sizes]);
-                    imag.(by_angle[sizes, angles]) imag.(by_size[sizes, sizes])]
-        factors = lu(jacobian; check = false)
-        issuccess(factors) || break
-        move = factors \ f
-        turn, grow = zeros(n), zeros(n)
-        turn[angles], grow[sizes] = move[eachindex(angles)], move[(length(angles) + 1):end]
+        # how the power of a bus moves with the angles and, relative to them, with the voltages
+        fill!(factors, (0.0, 0.0, 0.0, 0.0))
+        for (a, b, q) in y.entries
+            moved = v[a] * conj(q * v[b])
+            by_angle, by_size = -im * moved, moved
+            a == b && ((by_angle, by_size) = (by_angle + im * v[a] * conj(i[a]), by_size + v[a] * conj(i[a])))
+            place = between(y.order, a, b)
+            own = a == b ? 1.0 : 0.0
+            factors[place] = a == slack ? (own, 0.0, 0.0, own) :
+                             held[a] ? (real(by_angle), real(by_size), 0.0, own) :
+                             (real(by_angle), real(by_size), imag(by_angle), imag(by_size))
+        end
+        move = substitute!(gap, spare, eliminate!(factors, y.order), y.order)
+        all(isfinite, move) || break
         # not more than a fifth of the voltage at once
-        part = min(1.0, 0.2 / max(maximum(abs, grow; init = 0.0), 0.2))
-        v = v .* (1 .+ part * grow) .* cis.(part * turn)
+        part = min(1.0, 0.2 / max(maximum(abs ∘ imag, move), 0.2))
+        v = v .* (1 .+ part * imag.(move)) .* cis.(part * real.(move))
     end
     problem(
         "it finds no solution. At bus $bus, $(round(worst; sigdigits = 3)) of the power is missing.",
