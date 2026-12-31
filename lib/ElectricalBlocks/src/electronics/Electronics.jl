@@ -4,6 +4,7 @@ Electronics: transistors, amplifiers, logic and the usual parts of circuit simul
 module Electronics
 
 include("../names.jl")
+using LinearAlgebra: eigvals, opnorm
 using ..Assemblies
 using ..Converters: Enclosed, settings_inside
 include("amplifiers.jl")
@@ -12,6 +13,7 @@ include("timers.jl")
 include("multiplier.jl")
 include("optics.jl")
 include("devices.jl")
+include("ports.jl")
 
 # What is inside has the settings that are its fields, and the texts of the block around it.
 for (outer, inner) in (
@@ -27,6 +29,6 @@ publish!(
     OperationalAmplifier, TransconductanceAmplifier, PushPullOutput, AnalogMultiplier,
     Comparator, LogicGate, LogicMemory, ThresholdTimer, VoltageControlledOscillator,
     Crystal, TemperatureResistor, LightEmittingDiode, Photodiode, Optocoupler,
-    GateThyristor)
+    GateThyristor, ScatteringNetwork)
 
 end

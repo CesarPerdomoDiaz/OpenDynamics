@@ -2,7 +2,7 @@ area,group,simscape_electrical_block,status,our_blocks,difference,stage,library_
 Connectors and References,Connections,Electrical Reference,covered,electrical.ground,,0,
 Connectors and References,Connections,PS Three-Element Demux,covered,control.demux,,0,
 Connectors and References,Connections,Busbar (DC),covered,library.dc_busbar,,3,DCBusbar
-Connectors and References,Connections,Cable and Connectors,missing,,,4,
+Connectors and References,Connections,Cable and Connectors,missing,,,4,WiredCable
 Connectors and References,Connections,Busbar,buildable,library.three_phase_meter,a wire is one; the meter shows what flows,4,
 Connectors and References,Connections,Delta Reference (Three-Phase),buildable,library.earthing_transformer,gives a network without a neutral a point to earth,4,
 Connectors and References,Connections,Floating Neutral (Three-Phase),buildable,electrical.phase_splitter library.open_end,the three wires of a splitter joined,4,
@@ -112,7 +112,7 @@ Passive,Basic,Nonlinear Inductor,missing,,,1,
 Passive,Basic,Nonlinear Reluctance,missing,,,7,
 Passive,Basic,Passive Harmonic Filter (Three-Phase),covered,library.harmonic_filter,,4,HarmonicFilter
 Passive,Basic,Potentiometer,missing,,,1,
-Passive,Basic,S-Parameter Rational Fit,missing,,,8,
+Passive,Basic,S-Parameter Rational Fit,missing,,,8,ScatteringNetwork
 Passive,Basic,Variable Capacitor,missing,,,1,
 Passive,Basic,Variable Inductor,missing,,,1,
 Passive,Basic,Varistor,missing,,,1,
@@ -147,7 +147,7 @@ Passive,Transformers,Three-Winding Mutual Inductor,covered,library.coupled_windi
 Passive,Transformers,Three-Winding Nonlinear Transformer,missing,,,3,
 Passive,Transformers,Three-Winding Transformer (Three-Phase),covered,library.three_winding_transformer,,4,ThreeWindingTransformer
 Passive,Transformers,Zigzag-Delta-Wye Transformer,covered,library.three_winding_transformer library.phase_shifting_transformer,,4,ThreeWindingTransformer PhaseShiftingTransformer
-Semiconductors and Converters,Semiconductors,Current Limiter,missing,,,3,
+Semiconductors and Converters,Semiconductors,Current Limiter,missing,,,3,CurrentLimiter
 Semiconductors and Converters,Semiconductors,Diode,covered,library.ideal_diode,,1,IdealDiode
 Semiconductors and Converters,Semiconductors,Gate Driver,covered,library.gate_driver,,3,GateDriver
 Semiconductors and Converters,Semiconductors,GTO,covered,library.gated_valve,,3,GatedValve
@@ -285,8 +285,8 @@ Additional Components (SPICE),SPICE and cosimulation,PVCCS2,buildable,electrical
 Additional Components (SPICE),SPICE and cosimulation,PVCVS,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1,
 Additional Components (SPICE),SPICE and cosimulation,PVCVS2,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1,
 Additional Components (SPICE),SPICE and cosimulation,SIMetrix Cosimulation Interface,missing,,,-,
-Additional Components (SPICE),SPICE and cosimulation,Current-Controlled Switch,missing,,,1,
-Additional Components (SPICE),SPICE and cosimulation,Voltage-Controlled Switch,missing,,,1,
+Additional Components (SPICE),SPICE and cosimulation,Current-Controlled Switch,missing,,,1,CurrentControlledSwitch
+Additional Components (SPICE),SPICE and cosimulation,Voltage-Controlled Switch,missing,,,1,VoltageControlledSwitch
 Additional Components (SPICE),SPICE and cosimulation,SPICE Diode,missing,,,8,
 Additional Components (SPICE),SPICE and cosimulation,SPICE NIGBT,missing,,,8,
 Additional Components (SPICE),SPICE and cosimulation,SPICE NJFET,missing,,,8,

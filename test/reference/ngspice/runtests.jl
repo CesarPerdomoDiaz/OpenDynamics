@@ -6,7 +6,7 @@ const PACKAGE = joinpath(@__DIR__, "../../../lib/ElectricalBlocks")
 include(joinpath(PACKAGE, "src/ElectricalBlocks.jl"))
 using .ElectricalBlocks
 using .ElectricalBlocks.Circuits
-using .ElectricalBlocks: Circuits
+using .ElectricalBlocks: Circuits, inports
 include(joinpath(PACKAGE, "test/record.jl"))
 include(joinpath(PACKAGE, "test/circuits/run.jl"))
 
@@ -414,4 +414,41 @@ end
     record("EL23", "crystal near its resonance, 50 periods",
         max(abs(out[2][end] - last(s, "c.q_voltage")) / maximum(abs, out[2]),
             abs(out[3][end] - last(s, "c.q_motion_current")) / maximum(abs, out[3])), 1e-4)
+end
+@testset "controlled switches" begin
+    # A sine closes and opens the switch, which charges a capacitor beside a resistor. The run ends
+    # while the switch is closed, and while it is open.
+    E, R, C, r, open_, mid, half = 10.0, 100.0, 2e-7, 5.0, 1e5, 0.8, 0.3
+    worst = 0.0
+    for (T, source, control) in (
+            (VoltageControlledSwitch, VoltageSource(), "S1 1 2 3 0 M1\nVc 3 0"),
+            (CurrentControlledSwitch, CurrentSource(), "W1 1 2 Vm M1\nIc 0 3")),
+        tend in (2.2e-4, 2.7e-4)
+
+        b = T(; threshold = mid, hysteresis = 2half, resistance = r, open_resistance = open_)
+        c = Circuit()
+        foreach(((name, b),) -> place!(c, name, b),
+            ["in" => source, "k" => b, "rail" => SupplyRail(voltage = E),
+                "load" => Resistor(R), "cap" => Capacitor(C)])
+        first_, second = source isa CurrentSource ? ("n", "p") : ("p", "n")
+        foreach(q -> join!(c, split(q)...),
+            ["in.$first_ k.control_p", "rail.v k.p", "k.n load.p cap.p"])
+        ground!(c, "in.$second", "k.control_n", "load.n", "cap.n")
+        block = CircuitBlock(c; outputs = "cap.voltage")
+        s = Runs.simulate(["c" => block], [], tend; maxstep = 2e-6,
+            inputs = ["c." * inports(block)[1].name => t -> 3sin(2pi * 1e4 * t)])
+        kind, unit = T === VoltageControlledSwitch ? ("SW", "V") : ("CSW", "I")
+        out = NgSpice.transient(
+            """
+            V1 1 0 DC $E
+            $control SIN(0 3 1e4)
+            $(unit == "I" ? "Vm 3 0 DC 0" : "R3 3 0 1k")
+            R1 2 0 $R
+            C1 2 0 $C IC=0
+            .model M1 $kind(RON=$(1 / (1 / r + 1 / open_)) ROFF=$open_ $(unit)T=$mid $(unit)H=$half)""",
+            ["2"]; tstop = tend, step = "2n",
+            options = "reltol=1e-6 abstol=1e-11 vntol=1e-8 method=trap")
+        worst = max(worst, abs(out[2][end] - last(s, "c.cap_voltage")) / E)
+    end
+    record("EL27", "switches controlled by a voltage and a current", worst, 1e-4)
 end
