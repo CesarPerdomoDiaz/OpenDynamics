@@ -941,7 +941,7 @@ put("electrical/motor-on-the-grid",
         add_block!(m, "gear", "shaft.gear"; name = "Gear 9 : 1", b = 0.002, at = (850, 90))
         add_block!(m, "trolley", "ev.vehicle"; name = "Trolley, 800 kg", m = 800.0,
             r = 0.2, Jw = 0.5, CdA = 1.5, Crr = 0.015, at = (1010, 90))
-        add_block!(m, "earth", "electrical.ground"; name = "Earth", at = (420, 230))
+        add_block!(m, "earth", "electrical.ground"; name = "Earth", at = (450, 230))
         scope!(m, "currents", "Currents of the motor", 480, 260, "meter.current")
         scope!(m, "torque", "Torque", 740, 260, "motor.torque")
         scope!(m, "speed", "Speed of the trolley", 1190, 100, "trolley.v")
