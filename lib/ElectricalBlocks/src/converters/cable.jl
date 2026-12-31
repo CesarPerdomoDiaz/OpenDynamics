@@ -13,7 +13,8 @@ end
 function settings(::Type{<:WiredCable})
     [
         Setting("wires", :whole, 2; help = "Number of wires", smallest = 1, largest = 32),
-        Setting("length", :number, 1.0; unit = "m", help = "Length of the cable", POSITIVE...),
+        Setting(
+            "length", :number, 1.0; unit = "m", help = "Length of the cable", POSITIVE...),
         Setting("resistance", :number, 0.02; unit = "Ω/m", NONNEGATIVE...,
             help = "Resistance of each wire per metre, may be 0"),
         Setting("inductance", :number, 0.0; unit = "H/m", NONNEGATIVE...,
@@ -48,7 +49,9 @@ function parts(b::WiredCable)
     return q.list
 end
 function measures(b::WiredCable)
-    ["voltage" => ([at(b, "voltage$k") for k in 1:(b.wires)], :v,
+    [
+        "voltage" => ([at(b, "voltage$k") for k in 1:(b.wires)], :v,
             "Voltage of each wire from side a to side b"),
-        "current" => (collect(1:(b.wires)), :i, "Current of each wire from side a to side b")]
+        "current" =>
+            (collect(1:(b.wires)), :i, "Current of each wire from side a to side b")]
 end

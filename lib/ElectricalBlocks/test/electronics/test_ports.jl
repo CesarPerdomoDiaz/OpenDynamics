@@ -6,9 +6,11 @@ Two resistors with coils that meet at a capacitor, and a resistor across each po
 in the form x' = A x + B a, b = C x + D a, worked out by hand: the states are both currents of the
 coils and the voltage of the capacitor.
 """
-function filter_by_hand(; r = (10.0, 20.0), L = (1e-3, 2e-3), Cm = 1e-6, Rm = 1e3, g = 1 / 500)
+function filter_by_hand(;
+        r = (10.0, 20.0), L = (1e-3, 2e-3), Cm = 1e-6, Rm = 1e3, g = 1 / 500)
     k = 1 / (1 + RHO * g)                 # v = k (2 √Z a − Z i)
-    A = [-(r[1] + k * RHO)/L[1] 0 -1/L[1]; 0 -(r[2] + k * RHO)/L[2] -1/L[2]; 1/Cm 1/Cm -1/(Rm * Cm)]
+    A = [-(r[1] + k * RHO)/L[1] 0 -1/L[1]; 0 -(r[2] + k * RHO)/L[2] -1/L[2];
+         1/Cm 1/Cm -1/(Rm * Cm)]
     B = 2k * sqrt(RHO) * [1/L[1] 0; 0 1/L[2]; 0 0]
     # b = (v − Z (i + g v)) / (2 √Z)
     out = (1 - RHO * g) / 2sqrt(RHO)
@@ -21,7 +23,8 @@ function fit(A, B, C, D)
     e = eigen(complex(A))
     left = inv(e.vectors)
     ks = [k for k in eachindex(e.values) if imag(e.values[k]) >= -1e-9 * abs(e.values[k])]
-    residues = [vec(transpose((C * e.vectors[:, k]) * transpose(transpose(B) * left[k, :])))
+    residues = [vec(transpose((C * e.vectors[:, k]) *
+                              transpose(transpose(B) * left[k, :])))
                 for k in ks]
     single = [abs(imag(e.values[k])) <= 1e-9 * abs(e.values[k]) for k in ks]
     im_(z, one_) = one_ ? 0.0 : imag(z)
@@ -38,9 +41,12 @@ end
     filter_ = ["r1" => Resistor(10.0), "l1" => Inductor(1e-3), "r2" => Resistor(20.0),
         "l2" => Inductor(2e-3), "cap" => Capacitor(1e-6), "leak" => Resistor(1e3),
         "g1" => Resistor(500.0), "g2" => Resistor(500.0)]
-    cases = ((ScatteringNetwork(), halves, ["A r1.p", "B r2.p", "r1.n r2.n cap.p"], "cap.n", 5e-3),
+    cases = (
+        (ScatteringNetwork(), halves,
+            ["A r1.p", "B r2.p", "r1.n r2.n cap.p"], "cap.n", 5e-3),
         (ScatteringNetwork(; fit(filter_by_hand()...)...), filter_,
-            ["A r1.p g1.p", "B r2.p g2.p", "r1.n l1.a", "r2.n l2.a", "l1.b l2.b cap.p leak.p"],
+            ["A r1.p g1.p", "B r2.p g2.p", "r1.n l1.a",
+                "r2.n l2.a", "l1.b l2.b cap.p leak.p"],
             "cap.n leak.n g1.n g2.n", 1e-3))
     for (b, own, joints, ground, stop) in cases
         # Both side by side at equal sources: a step behind 75 Ω and a sine behind 20 Ω
@@ -52,8 +58,9 @@ end
              "ru1.n s.p1"; "rw1.n s.p2"; put.(joints)],
             "u1.n w1.n u2.n w2.n s.n1 s.n2 $ground")
         s = simulate(
-            ["c" => CircuitBlock(c; outputs = ("s.current", "s.voltage", "ru1.current",
-                "ru2.current", "rw1.current", "rw2.current"))], [], stop;
+            ["c" => CircuitBlock(c;
+                outputs = ("s.current", "s.voltage", "ru1.current",
+                    "ru2.current", "rw1.current", "rw2.current"))], [], stop;
             maxstep = stop / 200,
             inputs = [["c.u$(k)_voltage" => t -> 10.0 for k in 1:2];
                       ["c.w$(k)_voltage" => t -> 5sin(2pi * 3e3 * t) for k in 1:2]])
@@ -92,7 +99,8 @@ end
         named = parse(Float64, match(r"gives energy: at (\S+) Hz", text)[1])
         @test isapprox(2pi * named, w; rtol = 0.01) || max(2pi * named, w) <= grid[1]
     end
-    record("EL25", "largest wave out of a fit that gives energy, against 20001 frequencies",
+    record(
+        "EL25", "largest wave out of a fit that gives energy, against 20001 frequencies",
         worst, 1e-6)
     # A narrow peak between two frequencies of any coarse look: one pole near 1 MHz
     f, half = 1.234567e6, 50.0

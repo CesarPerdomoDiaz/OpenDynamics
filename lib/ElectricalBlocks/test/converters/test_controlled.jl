@@ -39,8 +39,10 @@
     # Between both thresholds the switch begins as it was told to.
     for begins in ("open", "closed")
         c = circuit(
-            ["in" => SupplyRail(voltage = 1.0), "k" => VoltageControlledSwitch(;
-                    threshold = 1.0, hysteresis = 0.5, begins), "load" => Resistor(1.0)],
+            ["in" => SupplyRail(voltage = 1.0),
+                "k" => VoltageControlledSwitch(;
+                    threshold = 1.0, hysteresis = 0.5, begins),
+                "load" => Resistor(1.0)],
             ["in.v k.control_p k.p", "k.n load.p"], "k.control_n load.n")
         s = simulate(["c" => CircuitBlock(c; outputs = "load.voltage")], [], 1e-3)
         @test (last(s, "c.load_voltage") > 0.5) == (begins == "closed")
@@ -65,7 +67,8 @@ end
     # With a coil the current rises to one limit, waits there, and runs to the other one.
     E, L, turn_, stop = 50.0, 0.02, 2e-3, 5e-3
     c = circuit(
-        ["in" => VoltageSource(), "l" => limiter, "r" => Resistor(R), "coil" => Inductor(L)],
+        ["in" => VoltageSource(), "l" => limiter,
+            "r" => Resistor(R), "coil" => Inductor(L)],
         ["in.p l.p", "l.n r.p", "r.n coil.a"], "in.n coil.b")
     # The voltage is asked for as well, so that the circuit reads the limits. Without it the
     # current that is shown was too small while the limiter holds the current of the coil.
@@ -93,7 +96,8 @@ end
                 ["r$k" => Resistor(loads[k]) for k in 1:3]...],
             ["rail.p w.a1 w.a2 w.a3", "w.b1 r1.p", "w.b2 r2.p", "w.b3 r3.p"],
             "rail.n r1.n r2.n r3.n")
-        s = simulate(["c" => CircuitBlock(c; outputs = ("w.current", "w.voltage"))], [], 2e-5;
+        s = simulate(
+            ["c" => CircuitBlock(c; outputs = ("w.current", "w.voltage"))], [], 2e-5;
             inputs = ["c.rail_voltage" => t -> E])
         for k in 1:3, j in 3:length(s.t)
 

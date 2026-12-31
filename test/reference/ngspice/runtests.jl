@@ -353,6 +353,7 @@ end
         end
     end
 end
+
 # The small simulator of the package's own tests. It loads the package by name, which this
 # environment does not know.
 module Runs
@@ -452,6 +453,7 @@ end
         worst = max(worst, abs(out[2][end] - last(s, "c.cap_voltage")) / E)
     end
     record("EL27", "switches controlled by a voltage and a current", worst, 1e-4)
+end
 
 # ---------------------------------------------------------------- sources that make their waves themselves
 

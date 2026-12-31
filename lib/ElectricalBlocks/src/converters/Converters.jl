@@ -30,7 +30,8 @@ for (outer, inner) in (
     (Electrolyser, SplittingReaction), (SolarArray, CellCurrent), (Fuse, FuseHeat),
     (RelaySwitch, RelayContact), (ControlledLoad, LoadCurrent),
     (SupplyRail, RailVoltage), (VoltageControlledSwitch, ThresholdContact),
-    (CurrentLimiter, LimitCurrents), (AverageDCConverter, MeanCell), (AverageBridge, MeanLegs))
+    (CurrentLimiter, LimitCurrents), (AverageDCConverter, MeanCell), (
+    AverageBridge, MeanLegs))
     @eval settings(::Type{$inner}) = settings_inside($outer, $inner)
     @eval about(::Type{$inner}) = about($outer)
 end

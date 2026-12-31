@@ -6,7 +6,9 @@ struct ThresholdContact <: DueBlock
     hysteresis::Float64
     begins::String
 end
-inports(::ThresholdContact) = [Port("control"; help = "The voltage or current that controls it")]
+function inports(::ThresholdContact)
+    [Port("control"; help = "The voltage or current that controls it")]
+end
 outports(::ThresholdContact) = [Port("closed"; help = "1 while the switch is closed")]
 feedthrough(::ThresholdContact) = [false]
 # States: closed, and the sign of a `DueBlock`. The discrete state is the time of the start.

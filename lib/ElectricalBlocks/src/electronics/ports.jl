@@ -18,7 +18,8 @@ struct PortStates <: SignalBlock
     conductance::Matrix{Float64}        # Y, for the parts of the network
 end
 function settings(::Type{PortStates})
-    [Setting(name, :table, zeros(1, 1); help) for (name, help) in (
+    [Setting(name, :table, zeros(1, 1); help)
+     for (name, help) in (
         "rates" => "Rate of each state from each state",
         "from_voltage" => "Rate of each state from the voltage of each port",
         "to_current" => "Current into each port from each state",
@@ -49,7 +50,9 @@ end
 
 "The power that the ports give to the sources. What is stored and what is heat cannot be told apart."
 function balance(b::PortStates, x, z, u, t)
-    power = sum(j -> u[1][j] * sum(k -> b.to_current[j, k] * x[k], axes(b.to_current, 2); init = zero(eltype(x))),
+    power = sum(
+        j -> u[1][j] *
+             sum(k -> b.to_current[j, k] * x[k], axes(b.to_current, 2); init = zero(eltype(x))),
         axes(b.to_current, 1))
     return (; supplied = power, lost = power, stored = zero(power))
 end
@@ -98,7 +101,8 @@ function gain_of_waves(A, B, C, D; limit = 1 + 1e-6)
     scale = maximum(abs, A)
     a, b = A / scale, B / scale
     R, S = D' * D - limit^2 * one_, D * D' - limit^2 * one_
-    M = [a-b * (R \ (D' * C)) -limit*b * (R \ b'); limit*C' * (S \ C) -a'+C' * D * (R \ b')]
+    M = [a-b * (R \ (D' * C)) -limit * b * (R \ b');
+         limit * C' * (S \ C) -a'+C' * D * (R \ b')]
     # Eigenvalues that are not quite imaginary do no harm here: they only add a look.
     marks = sort!([0.0; abs.(imag.(eigvals(M)))])
     push!(marks, 2marks[end] + 1)
@@ -155,13 +159,16 @@ function ScatteringNetwork(ports, Z, real_, imaginary, residues_real, residues_i
     found = gain_of_waves(A, B, C, D)
     if found !== nothing
         w, size_ = found
-        where_ = isfinite(w) ? "at $(round(w / 2pi; sigdigits = 4)) Hz" : "at very high frequencies"
-        no("the fit gives energy: $where_ the outgoing waves can be $(round(size_; sigdigits = 6)) times as large as the incoming ones.",
+        where_ = isfinite(w) ? "at $(round(w / 2pi; sigdigits = 4)) Hz" :
+                 "at very high frequencies"
+        no(
+            "the fit gives energy: $where_ the outgoing waves can be $(round(size_; sigdigits = 6)) times as large as the incoming ones.",
             "Use a fit that is made passive. Then no run with it can grow without end.")
     end
     one_ = one(D)
     abs(minimum(abs, eigvals(one_ + D))) > 1e-9 ||
-        no("at very high frequencies a port is a short circuit, and then its current is not given by voltages.",
+        no(
+            "at very high frequencies a port is a short circuit, and then its current is not given by voltages.",
             "Put a small resistance into the fit.")
     Y = (one_ - D) / (one_ + D) / Z
     # b = C x + D a and v = √Z (a + b) give a = (I + D)⁻¹ (v / √Z − C x)
@@ -205,14 +212,16 @@ function parts(b::ScatteringNetwork)
         add!(q, Circuits.currentsource("source$j", a, c; input = j))
         Y[j, j] > 0 && add!(q, Circuits.resistor("own$j", a, c, 1 / Y[j, j]))
         for k in 1:n
-            k == j || iszero(Y[j, k]) || add!(q,
-                Circuits.voltage_to_current("from$(j)_$k", a, c, 2k - 1, 2k, Y[j, k]))
+            k == j || iszero(Y[j, k]) ||
+                add!(q,
+                    Circuits.voltage_to_current("from$(j)_$k", a, c, 2k - 1, 2k, Y[j, k]))
         end
     end
     return q.list
 end
 function measures(b::ScatteringNetwork)
-    ["voltage" => ([at(b, "source$k") for k in 1:(b.ports)], :v,
+    [
+        "voltage" => ([at(b, "source$k") for k in 1:(b.ports)], :v,
             "Voltage of each port from p to n"),
         "current" => (collect(1:(b.ports)), :i, "Current into the terminal p of each port")]
 end
