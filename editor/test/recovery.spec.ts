@@ -107,6 +107,7 @@ test('G03: a diagram from last time is in view again', async ({ page }) => {
     })
   })
   await page.waitForTimeout(1500)
+  await page.goto('/icon.svg') // the same address again would not load the page anew
   await start(page, true)
   await expect(page.getByText('Your unsaved diagram from last time was restored.')).toBeVisible()
   await expect(page.getByTestId('block-far')).toBeInViewport()
