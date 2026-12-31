@@ -17,7 +17,8 @@ end
 islibrary(dd::BlockDef) = dd.library !== nothing
 
 # Groups of the package that would be mixed up with groups of our own.
-const PART_GROUPS = Dict("Sources" => "Sources with terminals", "Measurements" => "Meters")
+const PART_GROUPS = Dict("Sources" => "Sources with terminals", "Measurements" => "Meters",
+    "Storage" => "Storage with terminals", "Loads" => "Loads and impedances")
 const LIBRARY_GROUPS = Dict("Machines" => "Machines with signals",
     "Control" => "Machine control", "Circuits" => "Circuits as blocks",
     "Storage" => "Storage with signals", "Loads" => "Loads with signals")
