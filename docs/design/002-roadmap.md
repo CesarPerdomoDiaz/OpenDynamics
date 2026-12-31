@@ -4,7 +4,7 @@
 
 **Yardstick.** The blocks of Simscape Electrical R2026b, [compared one by one](003-coverage.md) with ours.
 <!-- coverage:summary -->
-**236 of its 435 blocks are covered today.** We have 37 more in a simpler form, and 41 can be put together from existing blocks. Another 4 are finished in the library package and wait for their place in the program.
+**236 of its 435 blocks are covered today.** We have 37 more in a simpler form, and 41 can be put together from existing blocks. Another 11 are finished in the library package and wait for their place in the program.
 <!-- /coverage:summary -->
 
 Written on 30 December 2026. It replaces the limits of the [first development plan](004-first-plan.md), which left out switching converters and three-phase transients.
@@ -101,7 +101,7 @@ Pulse generators for two and three levels and for several phases, transforms bet
 Switches, breakers with and without arc, relays and fuses; thyristor, GTO, IGBT and MOSFET as ideal valves; buck, boost, buck-boost, choppers and H-bridges with their averaged twins; battery, solar cell, supercapacitor, fuel cell and electrolyser with real terminals; the DC machine in a circuit; single-phase lines and transformers, with saturation.
 
 <!-- coverage:done-3 -->
-**Done so far:** 49 of 63 blocks are covered, and 5 more are there in a simpler form. Types: `PulseWidthModulator`, `VoltageSource`, `ControlledLoad`, `Supercapacitor`, `SectionedLine`, `CoupledLinePair`, `SinglePhaseTransformer`, `TapChangingTransformer`, `GateDriver`, `GatedValve`, `HalfBridge`, `IdealThyristor`, `AverageDCConverter`, `AverageBridge`, `DCConverter`, `FullBridge`, `OneQuadrantChopper`, `AsymmetricBridge`, `PowerSensor`, `ProgrammedSignal`, `Battery`, `TableBattery`, `SolarArray`, `FuelCell`, `CurrentSource`, `Electrolyser`, `Breaker`, `PositionSwitch`, `Fuse`, `RelaySwitch`, `Fault`, `DCConverterController`.
+**Done so far:** 49 of 63 blocks are covered, and 5 more are there in a simpler form. Types: `DCMotor`, `PulseWidthModulator`, `VoltageSource`, `ControlledLoad`, `Supercapacitor`, `SectionedLine`, `CoupledLinePair`, `SinglePhaseTransformer`, `TapChangingTransformer`, `GateDriver`, `GatedValve`, `HalfBridge`, `IdealThyristor`, `AverageDCConverter`, `AverageBridge`, `DCConverter`, `FullBridge`, `OneQuadrantChopper`, `AsymmetricBridge`, `PowerSensor`, `ProgrammedSignal`, `Battery`, `TableBattery`, `SolarArray`, `FuelCell`, `CurrentSource`, `Electrolyser`, `Breaker`, `PositionSwitch`, `Fuse`, `RelaySwitch`, `Fault`, `DCConverterController`.
 <!-- /coverage:done-3 -->
 
 **In the engine:** plots that show ripple honestly. Where the signal is faster than the plot, a band from the smallest to the largest value is drawn instead of a slow wave that does not exist.
@@ -123,7 +123,7 @@ A three-phase wire with a conductor per phase, neutral points, coupled lines, tr
 Saturation, iron loss and measured flux tables for the present machines; brushless DC, switched reluctance, stepper, single-phase and multi-phase machines; encoders and resolvers; six-step, hysteresis, direct-torque and voltage-frequency control, and field-oriented control of machines with a field winding.
 
 <!-- coverage:done-5 -->
-**Done so far:** 29 of 63 blocks are covered, and 7 more are there in a simpler form. Types: `InductionMachine`, `MachineMeasurement`, `SlipMeasurement`, `PermanentMagnetMachine`, `BrushlessMachine`, `HybridExcitationMachine`, `SynchronousReluctanceMachine`, `IncrementalEncoder`, `HallSensors`, `InductivePositionSensor`, `Resolver`, `SixStepCommutation`, `BrushlessCurrentController`, `PulseWidthModulator`, `SpeedController`, `DCCurrentController`, `DCVoltageController`, `HysteresisControl`, `InductionControl`, `CurrentController`, `ScalarControl`, `DirectTorqueControl`, `DirectTorqueVectorControl`, `RotorFluxObserver`, `ResolverConverter`, `QuadratureDecoder`, `SynchronousControl`, `CurrentReference`, `TorqueEstimator`, `VoltageLimiter`, `FieldCurrentController`, `FieldCurrentReference`, `FieldWindingControl`.
+**Done so far:** 29 of 63 blocks are covered, and 7 more are there in a simpler form. Another 7 are finished in the package. Types: `InductionMachine`, `InductionMotor`, `MachineMeasurement`, `SlipMeasurement`, `DCMotor`, `PermanentMagnetMachine`, `PermanentMagnetMotor`, `BrushlessMachine`, `BrushlessMotor`, `HybridExcitationMachine`, `SynchronousReluctanceMachine`, `IncrementalEncoder`, `HallSensors`, `InductivePositionSensor`, `Resolver`, `SixStepCommutation`, `BrushlessCurrentController`, `PulseWidthModulator`, `SpeedController`, `DCCurrentController`, `DCVoltageController`, `HysteresisControl`, `InductionControl`, `CurrentController`, `ScalarControl`, `DirectTorqueControl`, `DirectTorqueVectorControl`, `RotorFluxObserver`, `ResolverConverter`, `QuadratureDecoder`, `SynchronousControl`, `CurrentReference`, `TorqueEstimator`, `VoltageLimiter`, `FieldCurrentController`, `FieldCurrentReference`, `FieldWindingControl`.
 <!-- /coverage:done-5 -->
 
 **Checks:** every machine in two separately written forms, in phase and in rotating quantities, within 10⁻⁶. Torque equal to the change of magnetic energy with position. No-load and locked-rotor points of machines with published data, where such data can be used.
