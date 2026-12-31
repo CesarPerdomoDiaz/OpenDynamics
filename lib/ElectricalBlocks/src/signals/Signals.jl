@@ -4,7 +4,6 @@ Signals and control: pulses, transforms, filters, measurements and controllers.
 module Signals
 
 include("../names.jl")
-include("due.jl")
 include("pulses.jl")
 include("bridges.jl")
 include("thyristors.jl")

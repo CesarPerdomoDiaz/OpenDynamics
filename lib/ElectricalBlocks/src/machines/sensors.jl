@@ -13,7 +13,7 @@ const TURNS_ON = Port("angle"; unit = "rad", help = "Angle of the shaft")
 # ---------------------------------------------------------------- encoder
 
 "Two pulse trains a quarter of a line apart, and one pulse in each turn."
-struct IncrementalEncoder <: SignalBlock
+struct IncrementalEncoder <: DueBlock
     lines::Int
     offset::Float64
     largest_step::Float64
@@ -37,9 +37,9 @@ function outports(::IncrementalEncoder)
     [Port("a"; help = "Channel a, 1 or 0"), Port("b"; help = "Channel b, 1 or 0"),
         Port("index"; help = "1 for one quarter of a pulse in each turn")]
 end
-# The state is the number of the present quarter of a line, counted over all turns.
+# The first state is the number of the present quarter of a line, counted over all turns.
 quarter(b::IncrementalEncoder, u) = floor((u[1][] - b.offset) * 2b.lines / pi)
-initial_continuous(::IncrementalEncoder) = [0.0]
+initial_continuous(::IncrementalEncoder) = [0.0, 1.0]
 start!(x, z, b::IncrementalEncoder, u, t) = (x[1] = quarter(b, u); nothing)
 function outputs!(y, b::IncrementalEncoder, x, z, u, t)
     n = tally(x[1])
@@ -48,12 +48,8 @@ function outputs!(y, b::IncrementalEncoder, x, z, u, t)
     y[3][] = mod(n, 4b.lines) == 0
     return nothing
 end
-condition_count(::IncrementalEncoder) = 1
-function conditions!(on, b::IncrementalEncoder, x, z, u, t)
-    on[1] = quarter(b, u) != tally(x[1])
-    return nothing
-end
-event!(x, b::IncrementalEncoder, k, on, z, u, t) = (x[1] = quarter(b, u); nothing)
+is_due(b::IncrementalEncoder, x, z, u, t) = quarter(b, u) != tally(x[1])
+handle!(x, b::IncrementalEncoder, z, u, t) = (x[1] = quarter(b, u); nothing)
 largest_step(b::IncrementalEncoder) = limit_of(b)
 
 """
@@ -221,14 +217,16 @@ end
 initial_continuous(::HallSensors) = zeros(3)
 start!(x, z, b::HallSensors, u, t) = (foreach(k -> x[k] = sees(b, k, u), 1:3); nothing)
 outputs!(y, ::HallSensors, x, z, u, t) = (foreach(k -> y[1][k] = tally(x[k]), 1:3); nothing)
-condition_count(::HallSensors) = 3
+# Two conditions for each sensor: it has to go on, and it has to go off.
+condition_count(::HallSensors) = 6
 function conditions!(on, b::HallSensors, x, z, u, t)
     for k in 1:3
-        on[k] = sees(b, k, u) != (tally(x[k]) == 1)
+        north, shown = sees(b, k, u), tally(x[k]) == 1
+        on[k], on[3 + k] = north && !shown, shown && !north
     end
     return nothing
 end
-event!(x, b::HallSensors, k, on, z, u, t) = (x[k] = sees(b, k, u); nothing)
+event!(x, b::HallSensors, k, on, z, u, t) = (x[mod1(k, 3)] = sees(b, mod1(k, 3), u); nothing)
 largest_step(b::HallSensors) = limit_of(b)
 
 """

@@ -19,6 +19,7 @@ include("interface.jl")
 include("settings.jl")
 include("conventions.jl")
 include("sampled.jl")
+include("due.jl")
 include("check.jl")
 export blocks, check, Refusal
 

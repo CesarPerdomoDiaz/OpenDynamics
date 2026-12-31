@@ -26,6 +26,8 @@ Test what every simulator relies on, and explain the first thing that is wrong i
 - `start!` and `outputs!` read no input without feedthrough.
 - Every output and rate is written, with a finite number. Nothing else is changed.
 - An event that is reported twice changes nothing the second time.
+- If the inputs change several times at one instant, because other blocks have events too, nothing
+  that is due stays hidden behind a condition that held before.
 - Small changes of all states, as implicit solvers make them, do no harm, and states that are no
   numbers, as a step leaves them that has to be repeated, do not end the run with an error.
 - Between events no memory is allocated.
@@ -125,7 +127,46 @@ function check(@nospecialize(b::SignalBlock); inputs = nothing, t = 0.0)
         bytes == 0 ||
             fail("it allocates memory between events: $(bytes ÷ 100) bytes for one evaluation")
     end
+    n > 0 && checkinstant(b, cases, t, fail)
     return true
+end
+"""
+A simulator calls `event!` only for a condition that differs from what it saw when it last looked.
+Between two looks at the same instant other blocks may have changed the inputs. So the inputs go
+from one case to a second and a third one here, and afterwards nothing may be due any more.
+"""
+function checkinstant(@nospecialize(b), @nospecialize(cases), start, @nospecialize(fail))
+    n = condition_count(b)
+    on, seen = fill(false, n), fill(false, n)
+    function look!(x, z, u, t)
+        before = copy(x)
+        conditions!(on, b, x, z, u, t)
+        foreach(k -> on[k] == seen[k] || event!(x, b, k, on[k], z, u, t), 1:n)
+        seen .= on
+        return isequal(x, before)
+    end
+    rest!(x, z, u, t) = any(_ -> look!(x, z, u, t), 1:10) || fail("its events do not come to rest")
+    for one in cases, two in cases, three in cases
+        (one === two || two === three) && continue
+        x0, z = initial_continuous(b), initial_discrete(b)
+        start!(x0, z, b, one, start)
+        conditions!(on, b, x0, z, one, start)
+        atstart, soon = copy(on), start + 1e-3
+        edge = next_edge(b, x0, z, one, soon)
+        # just after the start, and at the instant of an edge of its own
+        for t in (soon, edge < start + 1 ? max(edge, soon) : soon)
+            x = copy(x0)
+            seen .= atstart
+            rest!(x, z, one, t)
+            look!(x, z, two, t)
+            rest!(x, z, three, t)
+            before = copy(x)
+            conditions!(on, b, x, z, three, t)
+            foreach(k -> event!(x, b, k, on[k], z, three, t), 1:n)
+            isequal(x, before) ||
+                fail("if its inputs change twice at the same instant, something stays due and no condition shows it, so a simulator never calls `event!` for it. Give it a condition for each direction, or make it a `DueBlock`")
+        end
+    end
 end
 "An output may not change with an input on which it does not depend, whatever stands there."
 function checkdependence(
