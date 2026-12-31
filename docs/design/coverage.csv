@@ -2,7 +2,7 @@ area,group,simscape_electrical_block,status,our_blocks,difference,stage,library_
 Connectors and References,Connections,Electrical Reference,covered,electrical.ground,,0,
 Connectors and References,Connections,PS Three-Element Demux,covered,control.demux,,0,
 Connectors and References,Connections,Busbar (DC),covered,library.dc_busbar,,3,DCBusbar
-Connectors and References,Connections,Cable and Connectors,missing,,,4,WiredCable
+Connectors and References,Connections,Cable and Connectors,covered,library.wired_cable,,4,WiredCable
 Connectors and References,Connections,Busbar,buildable,library.three_phase_meter,a wire is one; the meter shows what flows,4,
 Connectors and References,Connections,Delta Reference (Three-Phase),buildable,library.earthing_transformer,gives a network without a neutral a point to earth,4,
 Connectors and References,Connections,Floating Neutral (Three-Phase),buildable,electrical.phase_splitter library.open_end,the three wires of a splitter joined,4,
@@ -112,7 +112,7 @@ Passive,Basic,Nonlinear Inductor,missing,,,1,
 Passive,Basic,Nonlinear Reluctance,missing,,,7,
 Passive,Basic,Passive Harmonic Filter (Three-Phase),covered,library.harmonic_filter,,4,HarmonicFilter
 Passive,Basic,Potentiometer,covered,library.potentiometer,,1,Potentiometer
-Passive,Basic,S-Parameter Rational Fit,missing,,,8,ScatteringNetwork
+Passive,Basic,S-Parameter Rational Fit,covered,library.scattering_network,,8,ScatteringNetwork
 Passive,Basic,Variable Capacitor,missing,,,1,
 Passive,Basic,Variable Inductor,missing,,,1,
 Passive,Basic,Varistor,covered,library.varistor,,1,Varistor
@@ -147,7 +147,7 @@ Passive,Transformers,Three-Winding Mutual Inductor,covered,library.coupled_windi
 Passive,Transformers,Three-Winding Nonlinear Transformer,missing,,,3,
 Passive,Transformers,Three-Winding Transformer (Three-Phase),covered,library.three_winding_transformer,,4,ThreeWindingTransformer
 Passive,Transformers,Zigzag-Delta-Wye Transformer,covered,library.three_winding_transformer library.phase_shifting_transformer,,4,ThreeWindingTransformer PhaseShiftingTransformer
-Semiconductors and Converters,Semiconductors,Current Limiter,missing,,,3,CurrentLimiter
+Semiconductors and Converters,Semiconductors,Current Limiter,covered,library.current_limiter,,3,CurrentLimiter
 Semiconductors and Converters,Semiconductors,Diode,covered,library.ideal_diode,,1,IdealDiode
 Semiconductors and Converters,Semiconductors,Gate Driver,covered,library.gate_driver,,3,GateDriver
 Semiconductors and Converters,Semiconductors,GTO,covered,library.gated_valve,,3,GatedValve
@@ -220,7 +220,7 @@ Sensors and Transducers,Encoders and Transducers,Photodiode,covered,library.phot
 Sensors and Transducers,Encoders and Transducers,Pressure Transducer,covered,library.pressure_transducer,,7,PressureTransducer
 Sensors and Transducers,Encoders and Transducers,PTC Thermistor,missing,,,7,
 Sensors and Transducers,Encoders and Transducers,Resolver,partly,library.resolver,"voltages and currents are signals, not terminals",5,Resolver
-Sensors and Transducers,Encoders and Transducers,Strain Gauge,partly,library.strain_bridge,only together with its bridge: a single resistance that changes during a run waits for the circuit core,7,StrainBridge
+Sensors and Transducers,Encoders and Transducers,Strain Gauge,covered,library.strain_bridge,,7,StrainBridge
 Sensors and Transducers,Encoders and Transducers,Thermistor,missing,,,7,
 Sensors and Transducers,Encoders and Transducers,Thermocouple,covered,library.thermocouple,,7,Thermocouple
 Sources,Sources,Voltage Source,covered,electrical.voltage_source,with any signal block,0,VoltageSource
@@ -287,7 +287,7 @@ Additional Components (SPICE),SPICE and cosimulation,PVCVS2,covered,library.poly
 Additional Components (SPICE),SPICE and cosimulation,SIMetrix Cosimulation Interface,missing,,,-,
 Additional Components (SPICE),SPICE and cosimulation,Current-Controlled Switch,covered,library.current_controlled_switch,,1,CurrentControlledSwitch
 Additional Components (SPICE),SPICE and cosimulation,Voltage-Controlled Switch,covered,library.voltage_controlled_switch,,1,VoltageControlledSwitch
-Additional Components (SPICE),SPICE and cosimulation,SPICE Diode,partly,library.exponential_diode,the exponential law and the series resistance; without stored charge and breakdown,8,ExponentialDiode
+Additional Components (SPICE),SPICE and cosimulation,SPICE Diode,covered,library.exponential_diode,,8,ExponentialDiode
 Additional Components (SPICE),SPICE and cosimulation,SPICE NIGBT,missing,,,8,
 Additional Components (SPICE),SPICE and cosimulation,SPICE NJFET,missing,,,8,
 Additional Components (SPICE),SPICE and cosimulation,SPICE NMOS,missing,,,8,

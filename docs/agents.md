@@ -286,6 +286,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - conductance: S
 - conductance per length: S/m
 - current: A, kA, mA
+- current per power: A/W
 - current per temperature: A/K
 - density: kg/m³
 - droop: W/V, kW/V
@@ -295,6 +296,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - flux linkage: Wb
 - force: N
 - frequency: Hz, kHz
+- frequency per voltage: Hz/V
 - heat capacity: J/K
 - heat transfer coefficient: W/(m²·K)
 - inductance: H, mH, µH
@@ -308,6 +310,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - mass: kg
 - melting integral: A²·s
 - power: MW, W, kW, mW
+- power per current: W/A
 - pressure: Pa
 - rate: 1/s
 - rate of frequency: Hz/s
@@ -320,6 +323,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - strain per field: m/V
 - temperature: °C
 - temperature coefficient: 1/K
+- temperature coefficient of second order: 1/K²
 - thermal conductance: W/K
 - thermal conductivity: W/(m·K)
 - thermal resistance: K/W
@@ -395,6 +399,8 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 **Controlled sources**
 - library.current_controlled_current_source: Current-controlled current source. The current from p through the source to n follows the current through the control terminals, which are joined like by a wire.
 - library.current_controlled_voltage_source: Current-controlled voltage source. The voltage from p to n follows the current through the control terminals, which are joined like by a wire.
+- library.polynomial_current_source: Polynomial current source. Its current is a polynomial of one or two voltages or currents elsewhere in the circuit
+- library.polynomial_voltage_source: Polynomial voltage source. Its voltage is a polynomial of one or two voltages or currents elsewhere in the circuit
 - library.voltage_controlled_current_source: Voltage-controlled current source. The current from p through the source to n follows the voltage between the control terminals, which carry no current.
 - library.voltage_controlled_voltage_source: Voltage-controlled voltage source. The voltage from p to n follows the voltage between the control terminals, which carry no current.
 
@@ -622,11 +628,13 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.brushless_machine: Brushless DC machine. A machine with magnets whose induced voltage is a trapezoid, fed in six steps
 - library.hybrid_excitation_machine: Machine with magnets and field winding. A synchronous machine whose field winding strengthens or weakens the flux of its magnets
 - library.induction_machine: Induction machine. An asynchronous machine with a cage or a wound rotor
+- library.induction_table_machine: Induction machine from tables. An asynchronous machine with a cage or a wound rotor whose main flux and rotor leakage flux were calculated or measured
 - library.permanent_magnet_machine: Permanent-magnet machine. A synchronous machine with magnets in the rotor and sinusoidal flux
 - library.permanent_magnet_table_machine: Permanent-magnet machine from tables. A permanent-magnet or reluctance machine whose flux linkages were calculated or measured, with saturation, cross-coupling and, with several angles, the ripple of the torque
 - library.switched_reluctance_machine: Switched reluctance machine. A machine with teeth on stator and rotor, whose phases are fed one after the other
 - library.synchronous_machine: Synchronous machine. A synchronous machine with a field winding, for generators and large drives
 - library.synchronous_reluctance_machine: Synchronous reluctance machine. A synchronous machine without magnets or a winding in the rotor
+- library.synchronous_table_machine: Synchronous machine from tables. A synchronous machine with a field winding whose flux linkages were calculated or measured over the currents d, q and field, with saturation and cross-coupling of all three
 - library.wind_turbine: Wind turbine. Torque and power of the rotor of a wind turbine
 
 **Magnetism**
@@ -713,6 +721,12 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - control.relay: Relay. Switches on above one threshold and off below a lower one
 - control.saturation: Saturation. Limits its input to a range
 
+**Nonlinear parts**
+- library.curve_resistor: Resistor from a curve. Its current is a smooth curve through points that were measured
+- library.exponential_diode: Exponential diode. A diode with the exponential law of a junction, and the resistance of its material in series
+- library.incandescent_lamp: Incandescent lamp. A filament whose resistance grows with its temperature
+- library.varistor: Varistor. Conducts little below its voltage and very much above it, in both directions alike
+
 **Passive parts**
 - library.capacitor: Capacitor. Stores charge
 - library.coupled_inductors: Coupled inductors. Two windings that share a part of their flux
@@ -720,9 +734,11 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.gyrator: Gyrator. The voltage of each side is proportional to the current of the other
 - library.ideal_transformer: Ideal transformer. Changes voltage and current by a fixed ratio, without losses and without any magnetising current
 - library.inductor: Inductor. Stores magnetic flux
+- library.potentiometer: Potentiometer. A resistor with a contact that slides from a to b
 - library.resistor: Resistor. Voltage and current are proportional.
 - library.scattering_network: Network from S-parameters. A linear network with several ports, such as a filter, a plug or a board, given by a sum of poles that was fitted to its S-parameters
 - library.temperature_resistor: Resistor with temperature. A resistor whose value depends on a temperature that is given as a setting, by a linear and a quadratic coefficient.
+- library.variable_resistor: Variable resistor. A resistor whose resistance is a signal
 
 **Plants**
 - control.cart_pole: Cart and Pole. A pole with a point mass at its tip, hinged on a cart that a force pushes

@@ -3,7 +3,7 @@
 The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Electrical R2026b, read on 30 December 2026, against the blocks of OpenDynamics Studio. The numbers and tables come from one list, [coverage.csv](coverage.csv).
 
 <!-- coverage:result -->
-**Of 435 blocks, 360 are covered, 22 partly, 13 can be put together from blocks we have, and 40 are missing.**
+**Of 435 blocks, 365 are covered, 20 partly, 13 can be put together from blocks we have, and 37 are missing.**
 <!-- /coverage:result -->
 
 ![Bars for each area, divided into covered, partly, buildable and missing](../images/coverage.svg)
@@ -11,19 +11,19 @@ The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Elec
 <!-- coverage:areas -->
 | Area | Blocks | Covered | Partly | Buildable | Missing |
 |---|--:|--:|--:|--:|--:|
-| Connectors and References | 14 | 5 | 0 | 7 | 2 |
+| Connectors and References | 14 | 6 | 0 | 7 | 1 |
 | Electromechanical | 59 | 43 | 14 | 0 | 2 |
 | Integrated Circuits | 21 | 21 | 0 | 0 | 0 |
-| Passive | 54 | 44 | 1 | 0 | 9 |
-| Semiconductors and Converters | 52 | 32 | 2 | 5 | 13 |
-| Sensors and Transducers | 24 | 19 | 2 | 1 | 2 |
+| Passive | 54 | 45 | 1 | 0 | 8 |
+| Semiconductors and Converters | 52 | 33 | 2 | 5 | 12 |
+| Sensors and Transducers | 24 | 20 | 1 | 1 | 2 |
 | Sources | 20 | 19 | 1 | 0 | 0 |
 | Switches and Breakers | 13 | 12 | 0 | 0 | 1 |
 | Utilities | 3 | 2 | 0 | 0 | 1 |
 | DQ0 Components | 4 | 2 | 1 | 0 | 1 |
-| Additional Components (SPICE) | 32 | 23 | 1 | 0 | 8 |
+| Additional Components (SPICE) | 32 | 24 | 0 | 0 | 8 |
 | Control | 139 | 138 | 0 | 0 | 1 |
-| **Total** | **435** | **360** | **22** | **13** | **40** |
+| **Total** | **435** | **365** | **20** | **13** | **37** |
 <!-- /coverage:areas -->
 
 - **Covered:** one of our blocks does the same job in ordinary use. Options such as thermal terminals may be absent.
@@ -63,7 +63,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Electrical Reference | covered | `electrical.ground` |  |  |
 | PS Three-Element Demux | covered | `control.demux` |  |  |
 | Busbar (DC) | covered | `library.dc_busbar` |  | 3 |
-| Cable and Connectors | missing |  |  | 4 |
+| Cable and Connectors | covered | `library.wired_cable` |  | 4 |
 | Busbar | buildable | `library.three_phase_meter` | a wire is one; the meter shows what flows | 4 |
 | Delta Reference (Three-Phase) | buildable | `library.earthing_transformer` | gives a network without a neutral a point to earth | 4 |
 | Floating Neutral (Three-Phase) | buildable | `electrical.phase_splitter`, `library.open_end` | the three wires of a splitter joined | 4 |
@@ -211,7 +211,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Nonlinear Reluctance | missing |  |  | 7 |
 | Passive Harmonic Filter (Three-Phase) | covered | `library.harmonic_filter` |  | 4 |
 | Potentiometer | covered | `library.potentiometer` |  | 1 |
-| S-Parameter Rational Fit | missing |  |  | 8 |
+| S-Parameter Rational Fit | covered | `library.scattering_network` |  | 8 |
 | Variable Capacitor, Variable Inductor | missing |  |  | 1 |
 | Varistor | covered | `library.varistor` |  | 1 |
 | Winding | covered | `library.winding` |  | 7 |
@@ -267,7 +267,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| Current Limiter | missing |  |  | 3 |
+| Current Limiter | covered | `library.current_limiter` |  | 3 |
 | Diode | covered | `library.ideal_diode` |  | 1 |
 | Gate Driver | covered | `library.gate_driver` |  | 3 |
 | GTO | covered | `library.gated_valve` |  | 3 |
@@ -342,7 +342,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Pressure Transducer | covered | `library.pressure_transducer` |  | 7 |
 | PTC Thermistor | missing |  |  | 7 |
 | Resolver | partly | `library.resolver` | voltages and currents are signals, not terminals | 5 |
-| Strain Gauge | partly | `library.strain_bridge` | only together with its bridge: a single resistance that changes during a run waits for the circuit core | 7 |
+| Strain Gauge | covered | `library.strain_bridge` |  | 7 |
 | Thermistor | missing |  |  | 7 |
 | Thermocouple | covered | `library.thermocouple` |  | 7 |
 
@@ -417,7 +417,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | SIMetrix Cosimulation Interface | missing |  |  | - |
 | Current-Controlled Switch | covered | `library.current_controlled_switch` |  | 1 |
 | Voltage-Controlled Switch | covered | `library.voltage_controlled_switch` |  | 1 |
-| SPICE Diode | partly | `library.exponential_diode` | the exponential law and the series resistance; without stored charge and breakdown | 8 |
+| SPICE Diode | covered | `library.exponential_diode` |  | 8 |
 | SPICE NIGBT, SPICE NJFET, SPICE NMOS, SPICE NPN, SPICE PJFET, SPICE PMOS, SPICE PNP | missing |  |  | 8 |
 
 ### Control

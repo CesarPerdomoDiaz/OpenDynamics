@@ -1,7 +1,7 @@
 <!-- Written by docs/make_blocks.jl. Change the help of the block instead. -->
 # Block reference
 
-The 398 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 115 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
+The 421 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 115 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
 
 | Group | Blocks |
 |---|---|
@@ -25,7 +25,7 @@ The 398 built-in blocks. Those of the [electrical library](#electrical-library) 
 | [Microgrid](#microgrid) | DC Bus, Energy Management |
 | [Power devices](#power-devices) | Reversible Drive, Signed Generator, Dispatchable Generator, Grid Connection, Load, PV Generator, PV Array |
 | [Storage](#storage) | Battery, Battery Cell, Bidirectional Converter, Energy Store, Supercapacitor, Supercapacitor Cell |
-| [Electrical library](#electrical-library) | Passive parts, Controlled sources, Sources with terminals, Valves, Connections, Circuits as blocks, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Machines with signals, Shafts and loads, Machine measurements, Machine control, Motors, Bridges, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Lines, Converters, Switches, Transformers, Storage with terminals, Storage with signals, Protection, Loads and impedances, Meters, Heat, Motion, Magnetism, Actuators, Amplifiers, Logic circuits, Light |
+| [Electrical library](#electrical-library) | Passive parts, Controlled sources, Sources with terminals, Valves, Connections, Circuits as blocks, Nonlinear parts, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Machines with signals, Shafts and loads, Machine measurements, Machine control, Motors, Bridges, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Lines, Converters, Switches, Transformers, Storage with terminals, Storage with signals, Protection, Loads and impedances, Meters, Heat, Motion, Magnetism, Actuators, Sensors, Amplifiers, Logic circuits, Light |
 
 ## Sources
 
@@ -1721,8 +1721,11 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Coupled inductors](../lib/ElectricalBlocks/BLOCKS.md#coupled-inductors) | `library.coupled_inductors` | Two windings that share a part of their flux. The dots are at a1 and a2. |
 | [Ideal transformer](../lib/ElectricalBlocks/BLOCKS.md#ideal-transformer) | `library.ideal_transformer` | Changes voltage and current by a fixed ratio, without losses and without any magnetising current. Beside an inductor it becomes a real one. |
 | [Gyrator](../lib/ElectricalBlocks/BLOCKS.md#gyrator) | `library.gyrator` | The voltage of each side is proportional to the current of the other. It loses nothing. A capacitor behind it acts as an inductor. |
+| [Variable resistor](../lib/ElectricalBlocks/BLOCKS.md#variable-resistor) | `library.variable_resistor` | A resistor whose resistance is a signal. It may be zero, and it may change at any time. |
+| [Potentiometer](../lib/ElectricalBlocks/BLOCKS.md#potentiometer) | `library.potentiometer` | A resistor with a contact that slides from a to b. Its place is a signal. |
 | [Crystal](../lib/ElectricalBlocks/BLOCKS.md#crystal) | `library.crystal` | A quartz crystal as a resistor, a coil and a capacitor in series, with a capacitor beside them. It swings for as many periods as its quality says, so a run needs many steps. Other resonances and the influence of temperature are left out. |
 | [Resistor with temperature](../lib/ElectricalBlocks/BLOCKS.md#resistor-with-temperature) | `library.temperature_resistor` | A resistor whose value depends on a temperature that is given as a setting, by a linear and a quadratic coefficient. |
+| [Network from S-parameters](../lib/ElectricalBlocks/BLOCKS.md#network-from-s-parameters) | `library.scattering_network` | A linear network with several ports, such as a filter, a plug or a board, given by a sum of poles that was fitted to its S-parameters. A fit that gives energy at some frequency is refused. The energy that it stores is counted as heat. The example is two resistors of 30 Ω with a capacitor of 25 µF between them. |
 
 ### Controlled sources
 
@@ -1732,6 +1735,8 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Voltage-controlled current source](../lib/ElectricalBlocks/BLOCKS.md#voltage-controlled-current-source) | `library.voltage_controlled_current_source` | The current from p through the source to n follows the voltage between the control terminals, which carry no current. |
 | [Current-controlled voltage source](../lib/ElectricalBlocks/BLOCKS.md#current-controlled-voltage-source) | `library.current_controlled_voltage_source` | The voltage from p to n follows the current through the control terminals, which are joined like by a wire. |
 | [Current-controlled current source](../lib/ElectricalBlocks/BLOCKS.md#current-controlled-current-source) | `library.current_controlled_current_source` | The current from p through the source to n follows the current through the control terminals, which are joined like by a wire. |
+| [Polynomial voltage source](../lib/ElectricalBlocks/BLOCKS.md#polynomial-voltage-source) | `library.polynomial_voltage_source` | Its voltage is a polynomial of one or two voltages or currents elsewhere in the circuit. It may stand in a loop. |
+| [Polynomial current source](../lib/ElectricalBlocks/BLOCKS.md#polynomial-current-source) | `library.polynomial_current_source` | Its current is a polynomial of one or two voltages or currents elsewhere in the circuit. It may stand in a loop. |
 
 ### Sources with terminals
 
@@ -1772,6 +1777,15 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | Block | Type | |
 |---|---|---|
 | [Circuit](../lib/ElectricalBlocks/BLOCKS.md#circuit) | `library.circuit_block` | A circuit with ideal switches, diodes and thyristors as one block. |
+
+### Nonlinear parts
+
+| Block | Type | |
+|---|---|---|
+| [Varistor](../lib/ElectricalBlocks/BLOCKS.md#varistor) | `library.varistor` | Conducts little below its voltage and very much above it, in both directions alike. It limits overvoltages. |
+| [Exponential diode](../lib/ElectricalBlocks/BLOCKS.md#exponential-diode) | `library.exponential_diode` | A diode with the exponential law of a junction, and the resistance of its material in series. It stores no charge. |
+| [Resistor from a curve](../lib/ElectricalBlocks/BLOCKS.md#resistor-from-a-curve) | `library.curve_resistor` | Its current is a smooth curve through points that were measured. Beyond the last points it goes on straight. |
+| [Incandescent lamp](../lib/ElectricalBlocks/BLOCKS.md#incandescent-lamp) | `library.incandescent_lamp` | A filament whose resistance grows with its temperature. Cold, it takes many times the current that it takes when it glows. |
 
 ### Pulses
 
@@ -1870,8 +1884,10 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Permanent-magnet machine](../lib/ElectricalBlocks/BLOCKS.md#permanent-magnet-machine) | `library.permanent_magnet_machine` | A synchronous machine with magnets in the rotor and sinusoidal flux. Different inductances in d and q describe buried magnets. Iron loss and a temperature of the copper are options. Saturation is left out; the machine from tables has it. |
 | [Synchronous reluctance machine](../lib/ElectricalBlocks/BLOCKS.md#synchronous-reluctance-machine) | `library.synchronous_reluctance_machine` | A synchronous machine without magnets or a winding in the rotor. Its torque comes from the difference between the inductances in d and q. Iron loss and a temperature of the copper are options. Saturation, which matters in real ones, is left out; the machine from tables has it. |
 | [Machine with magnets and field winding](../lib/ElectricalBlocks/BLOCKS.md#machine-with-magnets-and-field-winding) | `library.hybrid_excitation_machine` | A synchronous machine whose field winding strengthens or weakens the flux of its magnets. All quantities of the field winding are its own, not referred to the stator. Iron loss and a temperature of the copper are options, saturation is left out. |
-| [Permanent-magnet machine from tables](../lib/ElectricalBlocks/BLOCKS.md#permanent-magnet-machine-from-tables) | `library.permanent_magnet_table_machine` | A permanent-magnet or reluctance machine whose flux linkages were calculated or measured, with saturation, cross-coupling and, with several angles, the ripple of the torque. A table that no machine can have is refused, with the place. Beyond the table it goes on with the smallest inductance in it. |
+| [Permanent-magnet machine from tables](../lib/ElectricalBlocks/BLOCKS.md#permanent-magnet-machine-from-tables) | `library.permanent_magnet_table_machine` | A permanent-magnet or reluctance machine whose flux linkages were calculated or measured, with saturation, cross-coupling and, with several angles, the ripple of the torque. A table that no machine can have is refused, with the place. Beyond the table it goes on with the smallest inductance in it. Between two points of the table everything is smooth; at the points the inductance can jump a little, the less the closer they are. |
 | [Synchronous machine](../lib/ElectricalBlocks/BLOCKS.md#synchronous-machine) | `library.synchronous_machine` | A synchronous machine with a field winding, for generators and large drives. It has one stator winding with three phases, or two of them for six phases. Damper windings, saturation of the main flux, iron loss and a temperature of the stator winding are options. The quantities of the field winding are its own, not referred to the stator. |
+| [Synchronous machine from tables](../lib/ElectricalBlocks/BLOCKS.md#synchronous-machine-from-tables) | `library.synchronous_table_machine` | A synchronous machine with a field winding whose flux linkages were calculated or measured over the currents d, q and field, with saturation and cross-coupling of all three. Tables that no machine can have are refused, with the place. Beyond the table it goes on with the smallest inductances in it. Between two points of the table everything is smooth; at the points the inductance can jump a little, the less the closer they are. The change with the angle and damper windings are left out. |
+| [Induction machine from tables](../lib/ElectricalBlocks/BLOCKS.md#induction-machine-from-tables) | `library.induction_table_machine` | An asynchronous machine with a cage or a wound rotor whose main flux and rotor leakage flux were calculated or measured. Both can saturate and weaken each other, as in machines with closed or skewed slots of the rotor. The tables count the sizes of the currents, so the machine is right at every slip and in every transient. The leakage of the stator is constant. Beyond the tables only a constant inductance is left. Between two points of the table everything is smooth; at the points the inductance can jump a little, the less the closer they are. The crowding of the current in deep rotor bars is left out. |
 | [Brushless DC machine](../lib/ElectricalBlocks/BLOCKS.md#brushless-dc-machine) | `library.brushless_machine` | A machine with magnets whose induced voltage is a trapezoid, fed in six steps. Saturation and iron loss are left out. |
 | [Switched reluctance machine](../lib/ElectricalBlocks/BLOCKS.md#switched-reluctance-machine) | `library.switched_reluctance_machine` | A machine with teeth on stator and rotor, whose phases are fed one after the other. Its flux saturates and comes from a formula or a table. The phases do not influence each other; iron loss is left out. |
 
@@ -2027,6 +2043,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Overhead line that depends on the frequency](../lib/ElectricalBlocks/BLOCKS.md#overhead-line-that-depends-on-the-frequency) | `library.overhead_line` | A long overhead line from the places of its wires, with the skin effect and the return through the ground. Both raise the resistance and lower the inductance at high frequencies, so a steep wave is worn down as on a real line. The waves themselves are the states, so there is no delay and no fixed step. Seen from outside the line is its characteristic impedance with a voltage behind it, so it can be joined to a source, a switch or another line directly. It never gives energy that it did not get. |
 | [Line or cable](../lib/ElectricalBlocks/BLOCKS.md#line-or-cable) | `library.sectioned_line` | A line for one phase, or a cable for direct current, from a to b with the return n. Resistance and inductance are those of both conductors together. It is made of sections and good for frequencies at which a section is much shorter than a wave. |
 | [Pair of coupled lines](../lib/ElectricalBlocks/BLOCKS.md#pair-of-coupled-lines) | `library.coupled_line_pair` | Two equal conductors with a common return n. The first leads from a1 to b1, the second from a2 to b2. A current or voltage of one acts on the other. It is made of sections and good for frequencies at which a section is much shorter than a wave. |
+| [Cable with plugs](../lib/ElectricalBlocks/BLOCKS.md#cable-with-plugs) | `library.wired_cable` | Joins the terminals a1, a2 and so on to b1, b2 and so on, each through a wire and two contacts. The wires do not act on each other, and there is no capacitance between them. The blocks for lines have both. |
 | [Three-phase impedance](../lib/ElectricalBlocks/BLOCKS.md#three-phase-impedance) | `library.three_phase_impedance` | Resistance and inductance of three equal phases, given for balanced currents and for a current to earth. It stands for a short line or for the inside of a grid. The mutual resistance is that of the common return, a third of the difference between zero and positive sequence. It is the same at all frequencies. |
 | [Three-phase line or cable](../lib/ElectricalBlocks/BLOCKS.md#three-phase-line-or-cable) | `library.three_phase_line` | A transposed line from side 1 to side 2, with earth or the screens at the terminal n. It is made of sections and good for frequencies at which a section is much shorter than a wave. The mutual resistance is that of the common return, a third of the difference between zero and positive sequence. It is the same at all frequencies. |
 | [Line with several conductors](../lib/ElectricalBlocks/BLOCKS.md#line-with-several-conductors) | `library.multiconductor_line` | One to twelve conductors with a common return at n, such as phases with a neutral or two circuits on one tower. The conductors are called a, b, c, d and so on, and lead from a1 to a2, b1 to b2. They may all be different. It is made of sections and good for frequencies at which a section is much shorter than a wave. |
@@ -2056,6 +2073,8 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Gates of a position](../lib/ElectricalBlocks/BLOCKS.md#gates-of-a-position) | `library.position_gates` | Turns on the gate whose number is nearest to the input. At 0, or beyond the last position, all gates are off. |
 | [Circuit breaker](../lib/ElectricalBlocks/BLOCKS.md#circuit-breaker) | `library.breaker` | Closed while its gate is on. When the gate goes off, it opens at the next moment at which its current is zero, as the arc in a breaker ends there. The voltage of the arc is left out, so it cannot interrupt a direct current. |
 | [Fault](../lib/ElectricalBlocks/BLOCKS.md#fault) | `library.fault` | Joins two points through a resistance while its gate is on. For a fault to earth, connect b to the reference. |
+| [Switch controlled by a voltage](../lib/ElectricalBlocks/BLOCKS.md#switch-controlled-by-a-voltage) | `library.voltage_controlled_switch` | Closes when the voltage from control_p to control_n rises above the threshold, and opens when it falls below. The control takes no current. An ideal open switch cannot carry the current of a coil, so that needs another path. |
+| [Switch controlled by a current](../lib/ElectricalBlocks/BLOCKS.md#switch-controlled-by-a-current) | `library.current_controlled_switch` | Closes when the current from control_p to control_n rises above the threshold, and opens when it falls below. Both control terminals are joined like by a wire. An ideal open switch cannot carry the current of a coil, so that needs another path. |
 | [Three-phase switch](../lib/ElectricalBlocks/BLOCKS.md#three-phase-switch) | `library.three_phase_switch` | Joins side 1 and side 2 while its gate is on. It opens at once, so the current of a coil needs another path then. To open at the zero of the current, take the three-phase breaker. |
 | [Three-phase breaker](../lib/ElectricalBlocks/BLOCKS.md#three-phase-breaker) | `library.three_phase_breaker` | Closed while its gate is on. When the gate goes off, each pole opens at the next zero of its own current, as the arc in a breaker ends there. The voltage of the arc is left out, so it cannot interrupt a direct current. |
 | [Three-phase fault](../lib/ElectricalBlocks/BLOCKS.md#three-phase-fault) | `library.three_phase_fault` | Joins the chosen phases with each other while its gate is on, and with n if the fault reaches earth. All seven choices of phases are possible; one phase alone needs earth. |
@@ -2092,6 +2111,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 |---|---|---|
 | [Fuse](../lib/ElectricalBlocks/BLOCKS.md#fuse) | `library.fuse` | Melts when the integral of its squared current reaches a limit, and stays open for ever. The voltage of the arc is left out. |
 | [Relay](../lib/ElectricalBlocks/BLOCKS.md#relay) | `library.relay_switch` | A coil between p and n that moves contacts. Pole a joins its terminal a to a1 while the relay is pulled and to a2 while it rests, pole b does the same with b1 and b2, and so on. The contacts change after the times of the relay, without bouncing. If the coil lets go before the contact has moved, nothing happens. The relay is at rest at the start. |
+| [Current limiter](../lib/ElectricalBlocks/BLOCKS.md#current-limiter) | `library.current_limiter` | Behaves like a small resistor until its current reaches a limit. Then the current stays at the limit, whatever the voltage is, and the limiter turns the rest of the power into heat. A coil in series that carries more at the start is refused. |
 
 ### Loads and impedances
 
@@ -2160,6 +2180,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Source of flux](../lib/ElectricalBlocks/BLOCKS.md#source-of-flux) | `library.flux_source` | The input is the rate of the flux out of the north end: a single turn whose voltage is known. With the input 0 the flux keeps its value. |
 | [Magnetic meter](../lib/ElectricalBlocks/BLOCKS.md#magnetic-meter) | `library.magnetic_meter` | Measures the flux from a to b, its rate, and the magnetomotive force against the magnetic ground. The flux is summed up from its rate, so it needs the right value at the start. |
 | [Magnetic ground](../lib/ElectricalBlocks/BLOCKS.md#magnetic-ground) | `library.magnetic_ground` | The point from which magnetomotive forces are counted. Every magnetic circuit needs one, anywhere. No flux goes through it. |
+| [Rotor with magnets](../lib/ElectricalBlocks/BLOCKS.md#rotor-with-magnets) | `library.magnet_rotor` | A round rotor with magnets and the air gap around it. Join a winding to each pole of the stator, the other ends of the windings to each other, and the result is a motor. The rotor has no inertia of its own. At the start the flux is the one that the magnets drive through iron without reluctance. |
 
 ### Actuators
 
@@ -2172,6 +2193,18 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Piezo bender](../lib/ElectricalBlocks/BLOCKS.md#piezo-bender) | `library.piezo_bender` | Held at one end, it bends with the voltage and moves its tip far, but with little force. The tip moves against the holder: b against a. Its mass, hysteresis and creep are left out. From the material, the capacitance is that of the plates, without the small part that bending adds or takes. |
 | [Piezo actuator that turns](../lib/ElectricalBlocks/BLOCKS.md#piezo-actuator-that-turns) | `library.piezo_rotor` | Turns b against a by a small angle in proportion to the voltage, such as a tilting table. A motor that walks round in many small steps is something else. |
 | [Linear motor with magnets](../lib/ElectricalBlocks/BLOCKS.md#linear-motor-with-magnets) | `library.linear_motor` | A synchronous motor with magnets that moves in a line. Its magnets lie on the surface, so its inductance does not depend on the position. Saturation, cogging and the ends of the motor are left out. |
+
+### Sensors
+
+| Block | Type | |
+|---|---|---|
+| [Thermocouple](../lib/ElectricalBlocks/BLOCKS.md#thermocouple) | `library.thermocouple` | Gives a small voltage between its hot and its cold end. It takes no heat. How slowly it follows depends on its surroundings: join a heat capacity and a resistance to heat. |
+| [Peltier element](../lib/ElectricalBlocks/BLOCKS.md#peltier-element) | `library.peltier_element` | A current from p to n takes heat from the face "cold" and gives it to the face "hot", together with its loss. Backwards it pumps the other way. With two temperatures and a load it is a generator. Its values do not change with the temperature. |
+| [Accelerometer](../lib/ElectricalBlocks/BLOCKS.md#accelerometer) | `library.accelerometer` | Gives a voltage in proportion to the acceleration of what it sits on. Gravity is not part of it. The supply of its electronics is left out. |
+| [Gyro](../lib/ElectricalBlocks/BLOCKS.md#gyro) | `library.rate_gyro` | Gives a voltage in proportion to the speed with which it turns. It takes no torque. The supply of its electronics is left out. |
+| [Proximity sensor](../lib/ElectricalBlocks/BLOCKS.md#proximity-sensor) | `library.proximity_sensor` | Switches between p and n when the target a comes near the sensor b, without touching it. It answers at once. The distance is counted from the speeds, beginning with the one at the start. |
+| [Strain gauges in a bridge](../lib/ElectricalBlocks/BLOCKS.md#strain-gauges-in-a-bridge) | `library.strain_bridge` | Gives a small voltage between out_p and out_n in proportion to its supply and to the strain, which is the input. The bridge itself keeps its four equal resistors, and what the gauges change is a voltage in its output. That is right up to the square of the change. |
+| [Pressure transducer](../lib/ElectricalBlocks/BLOCKS.md#pressure-transducer) | `library.pressure_transducer` | A membrane with four strain gauges in a full bridge. It gives a small voltage between out_p and out_n in proportion to its supply and to the pressure, which is the input. The bridge itself keeps its four equal resistors, and what the gauges change is a voltage in its output. That is right up to the square of the change. |
 
 ### Amplifiers
 
