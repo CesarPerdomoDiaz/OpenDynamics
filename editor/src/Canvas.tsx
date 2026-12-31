@@ -62,6 +62,9 @@ const BlockView = memo(function BlockView({ data, selected }: NodeProps<BlockNod
       circuit &&
       Object.values(shape.spots).filter((q) => q.port.kind !== 'signal').length >
         (kind === 'terminal' ? 1 : 2)
+  // the only shaft, or the only place for heat, is told by its colour
+  const alone = (k: string) =>
+    k !== 'electrical' && Object.values(shape.spots).filter((q) => q.port.kind === k).length === 1
   const crowdedBelow = (kind === 'physical' || kind === 'element') && at('bottom') > 0 && !at('top')
   const cls = [
     'blk',
@@ -75,6 +78,7 @@ const BlockView = memo(function BlockView({ data, selected }: NodeProps<BlockNod
     crowdedBelow && 'name-above',
     role === 'ems' && 'ems',
     circuit && 'part',
+    kind === 'terminal' && named && 'labelled',
     data.mark && `mark-${data.mark}`,
   ]
     .filter(Boolean)
@@ -125,8 +129,9 @@ const BlockView = memo(function BlockView({ data, selected }: NodeProps<BlockNod
             s.port.label &&
             role !== 'bus' &&
             kind !== 'element' &&
-            (s.port.kind === 'signal' || (named && !s.port.label.startsWith('abc'))) &&
-            (named ||
+            (s.port.kind === 'signal' || (named && !s.port.label.startsWith('abc') && !alone(s.port.kind))) &&
+            ((named && kind !== 'terminal') ||
+              (named && s.port.kind !== 'signal') ||
               Object.values(shape.spots).filter((q) => q.port.kind === 'signal' && q.dir === s.dir).length >
                 1 ||
               kind === 'subsystem' ||

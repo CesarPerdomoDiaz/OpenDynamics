@@ -17,7 +17,9 @@ end
 islibrary(dd::BlockDef) = dd.library !== nothing
 
 # Groups of the package that would be mixed up with groups of our own.
-const PART_GROUPS = Dict("Sources" => "Sources with terminals", "Measurements" => "Meters")
+const PART_GROUPS = Dict("Sources" => "Sources with terminals", "Measurements" => "Meters",
+    "Storage" => "Storage with terminals", "Loads" => "Loads and impedances",
+    "Logic" => "Logic circuits")
 const LIBRARY_GROUPS = Dict("Machines" => "Machines with signals",
     "Control" => "Machine control", "Circuits" => "Circuits as blocks",
     "Storage" => "Storage with signals", "Loads" => "Loads with signals")
@@ -145,24 +147,27 @@ function phasesof(pin::Symbol)
     return Symbol("a", k), Symbol("b", k), Symbol("c", k)
 end
 """
-Which terminals stand on the right. One pin of three phases counts like a terminal. Sides are numbered in the package;
-otherwise the supply is on the left and what is made of it on the right.
+Which terminals stand on the right. One pin of three phases counts like a terminal. Sides are numbered in the package.
+Between rails and phases, what the package names first is what goes in: `begins` is its first terminal. Otherwise the
+supply is on the left and what is made of it on the right.
 """
-function rightside(ends, group)
+function rightside(ends, group, begins)
     three = any(startswith("abc"), ends)
     length(ends) == 1 && return three && group == "Sources" ? ends : String[]
     length(ends) == 2 && !three && return ends[2:2]
     group == "Lines" && !three && return filter(q -> !startswith(q, "a"), ends)
     if three
-        count(startswith("abc"), ends) == 1 &&
-            return group == "Sources" ? filter(startswith("abc"), ends) : String[]
-        return filter(q -> !endswith(q, "1"), ends)
+        phases = filter(startswith("abc"), ends)
+        length(phases) > 1 && return filter(q -> !endswith(q, "1"), ends)
+        "p" in ends && return begins == "a" ? setdiff(ends, phases) : phases
+        return group == "Sources" ? phases : String[]
     end
+    "control_p" in ends && return ["p", "n"]         # what a controlled source listens to goes in
     any(endswith("2"), ends) && !("a" in ends) && return filter(endswith("2"), ends)
     left = "p" in ends ? ("p", "n") : "in" in ends ? ("in", "n") : ("a",)
     return filter(q -> !(q in left), ends)
 end
-const PIN_LABELS = Dict("p" => "+", "n" => "−")
+const PIN_LABELS = Dict("p" => "+", "n" => "−", "control_p" => "c+", "control_n" => "c−")
 
 """
 Pins, signals and measured values of a block with terminals. Three phases are one pin; the single ones exist beside it
@@ -173,7 +178,12 @@ function partports(b, group)
     bundles(EB.terminals(b))
     single = Set(String(q) for s in sides for q in phasesof(Symbol(s)))
     pins = [sides; filter(q -> !(q in single), ends)]
-    right = rightside(pins, group)
+    # What a block turns electricity into comes out on the right: a shaft, heat, or the rod of a rack.
+    first_ = kinds[ends[1]]
+    other = filter(q -> get(kinds, q, first_) !== first_, pins)
+    same = filter(q -> !(q in other), pins)
+    moves = any(q -> kinds[q] in (:rotation, :translation), other)
+    right = [moves ? String[] : rightside(same, group, ends[1]); other]
     pin(q) = q in sides ?
              Port(; name = Symbol(q), label = rstrip("abc " * q[4:end]), kind = :phases,
         doc = "Three phases, a, b and c. The single ones can be shown") :

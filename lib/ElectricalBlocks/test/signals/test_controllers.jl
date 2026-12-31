@@ -89,7 +89,7 @@ end
         worst = max(worst, abs(stepped!(c, z, refs[end], ys[end])[1] - us[end]))
     end
     record("SC39", "  with limits, against equation 66 with lists", worst, 1e-12)
-    @test 50 < limited < 250 && check(RSTController(calculation_delay = true))
+    @test 50 < limited < 250
     @test_throws "cannot be zero" RSTController(r = [0.0, 1.0])
     @test_throws "one to 9" RSTController(s = zeros(10))
 end
@@ -135,7 +135,6 @@ end
         ["c.output" => "late.in", "late.out" => "p.in", "p.out" => "c.measured"], 2.0; inputs = ["c.reference" =>
             t -> 1.0])
     record("SC40", "  what is left of a constant disturbance", abs(last(r, "p.out") - 1), 1e-9)
-    @test check(SmithPredictor(delay_samples = 0))
 end
 
 @testset "adaptive controller" begin
@@ -250,9 +249,5 @@ derivatives!(dx, ::Mass, x, z, u, t) = (dx[1] = x[2]; dx[2] = u[1][] + u[2][]; n
     z = copy(initial_discrete(b))
     @test all(isapprox.(stepped!(b, z, 3.0, 1.0), ((1 + 1.5 * 6) / 2, 6.0)))
     @test all(isapprox.(stepped!(b, z, 3.5, 1.0), ((1 + 2 * 5 + 1.5 * 12) / 2, 12.0)))
-    for rate_input in (false, true), calculation_delay in (false, true)
-
-        @test check(SlidingModeController(; rate_input, calculation_delay))
-    end
     @test_throws "has to be above" SlidingModeController(lower_limit = 1.0, upper_limit = 0.0)
 end

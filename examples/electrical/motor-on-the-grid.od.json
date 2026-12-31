@@ -1,0 +1,196 @@
+{
+  "blocks": {
+    "breaker": {
+      "name": "Breaker",
+      "type": "library.three_phase_breaker",
+      "version": 1
+    },
+    "currents": {
+      "name": "Currents of the motor",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "earth": {
+      "name": "Earth",
+      "type": "electrical.ground",
+      "version": 1
+    },
+    "gate": {
+      "name": "Close at 0.1 s",
+      "params": { "time": 0.1 },
+      "type": "control.step",
+      "version": 1
+    },
+    "gear": {
+      "name": "Gear 9 : 1",
+      "params": { "b": 0.002 },
+      "type": "shaft.gear",
+      "version": 1
+    },
+    "grid": {
+      "name": "Grid",
+      "params": { "inductance": 0.0001, "resistance": 0.05 },
+      "type": "library.three_phase_voltage_source",
+      "version": 1
+    },
+    "meter": {
+      "name": "Meter",
+      "type": "library.three_phase_meter",
+      "version": 1
+    },
+    "motor": {
+      "name": "Induction motor",
+      "params": {
+        "inertia": 0.05,
+        "leakage_inductance": 0.004,
+        "magnetising_inductance": 0.12,
+        "pole_pairs": 2,
+        "resistance": 0.8,
+        "rotor_leakage_inductance": 0.004,
+        "rotor_resistance": 0.6,
+        "viscous_friction": 0
+      },
+      "type": "library.induction_motor",
+      "version": 1
+    },
+    "speed": {
+      "name": "Speed of the trolley",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "torque": {
+      "name": "Torque",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "trolley": {
+      "name": "Trolley, 800 kg",
+      "params": {
+        "CdA": 1.5,
+        "Crr": 0.015,
+        "Jw": 0.5,
+        "m": 800,
+        "r": 0.2
+      },
+      "type": "ev.vehicle",
+      "version": 1
+    },
+    "wave": {
+      "name": "400 V, 50 Hz",
+      "params": { "amplitude": 326.6, "frequency": 50 },
+      "type": "library.three_phase_sine",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "id": "current at the start",
+        "kind": "reach",
+        "limit": 60,
+        "signal": "meter.current[1]"
+      },
+      {
+        "from": 2.3,
+        "id": "current while running",
+        "kind": "magnitude",
+        "limit": 15,
+        "signal": "meter.current[1]"
+      },
+      {
+        "id": "speed",
+        "kind": "final",
+        "signal": "trolley.v",
+        "target": 3.4,
+        "tolerance": 0.1
+      },
+      { "id": "balance", "kind": "energy_balance" }
+    ]
+  },
+  "description": "A breaker connects a motor to the grid at 0.1 s. The motor has one wire for each phase and a terminal for its shaft. Gear and trolley are the older mechanical blocks. The current at the start is several times the one while running, and the torque swings around zero before the motor gains speed.",
+  "experiment": {
+    "abstol": 1.0e-6,
+    "mode": "dynamic",
+    "outputInterval": 0.001,
+    "reltol": 1.0e-7,
+    "seed": 1,
+    "solver": "auto",
+    "tStart": 0,
+    "tStop": 2.5
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "motor-on-the-grid",
+  "layout": {
+    "breaker": { "x": 340, "y": 100 },
+    "currents": { "x": 480, "y": 260 },
+    "earth": { "x": 450, "y": 230 },
+    "gate": { "x": 330, "y": -10 },
+    "gear": { "x": 850, "y": 90 },
+    "grid": { "x": 180, "y": 100 },
+    "meter": { "x": 500, "y": 100 },
+    "motor": {
+      "shown": ["torque"],
+      "x": 670,
+      "y": 90
+    },
+    "speed": { "x": 1190, "y": 100 },
+    "torque": { "x": 740, "y": 260 },
+    "trolley": { "x": 1010, "y": 90 },
+    "wave": { "x": 0, "y": 100 }
+  },
+  "name": "An induction motor starts a loaded trolley",
+  "wires": {
+    "breaker-abc2--meter-abc1": {
+      "from": { "block": "breaker", "port": "abc2" },
+      "to": { "block": "meter", "port": "abc1" }
+    },
+    "gate-y--breaker-gate": {
+      "from": { "block": "gate", "port": "y" },
+      "to": { "block": "breaker", "port": "gate" }
+    },
+    "gear-b--trolley-shaft": {
+      "from": { "block": "gear", "port": "b" },
+      "to": { "block": "trolley", "port": "shaft" }
+    },
+    "grid-abc--breaker-abc1": {
+      "from": { "block": "grid", "port": "abc" },
+      "to": { "block": "breaker", "port": "abc1" }
+    },
+    "grid-n--earth-p": {
+      "from": { "block": "grid", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "meter-abc2--motor-abc": {
+      "from": { "block": "meter", "port": "abc2" },
+      "to": { "block": "motor", "port": "abc" }
+    },
+    "meter-current--currents-u1": {
+      "from": { "block": "meter", "port": "current" },
+      "to": { "block": "currents", "port": "u1" }
+    },
+    "meter-n--earth-p": {
+      "from": { "block": "meter", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "motor-shaft--gear-a": {
+      "from": { "block": "motor", "port": "shaft" },
+      "to": { "block": "gear", "port": "a" }
+    },
+    "motor-torque--torque-u1": {
+      "from": { "block": "motor", "port": "torque" },
+      "to": { "block": "torque", "port": "u1" }
+    },
+    "trolley-v--speed-u1": {
+      "from": { "block": "trolley", "port": "v" },
+      "to": { "block": "speed", "port": "u1" }
+    },
+    "wave-phases--grid-voltage": {
+      "from": { "block": "wave", "port": "phases" },
+      "to": { "block": "grid", "port": "voltage" }
+    }
+  }
+}

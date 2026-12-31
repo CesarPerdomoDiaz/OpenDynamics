@@ -39,21 +39,26 @@ function physicalerror!(flat, code, message, insts; hint = "")
         Diagnostic(:error, code, message; block = insts[1].path,
             related = [i.path for i in insts[2:end]], hint))
 end
+function pinkind(flat, r)
+    i = flat.byid[r[1]]
+    return only(q.kind for q in (i.ins..., i.outs...) if q.name === r[2])
+end
 function netsof(flat, netlist, kind)
-    [net
-     for net in netlist
-     if any(q -> q.name === net[1][2] && q.kind === kind,
-        (flat.byid[net[1][1]].ins..., flat.byid[net[1][1]].outs...))]
+    [net for net in netlist if any(r -> pinkind(flat, r) === kind, net)]
 end
 hastrait(i, k) = haskey(i.def.traits, k)
 trait(i, k) = i.def.traits[k](i.prm)
 
 # ---------------------------------------------------------------- shafts
 
+# If such a shaft is wired to one of the electrical library, both are the same shaft. The older parts then become one
+# body in the circuit of the library (JOINED), which finds their common speed. SHAFT is left with adding up torques.
+
 function buildshafts!(flat::Flat, netlist)
     nets = netsof(flat, netlist, :shaft)
     isempty(nets) && return
     netof = Dict{PortRef, Int}(r => k for (k, net) in enumerate(nets) for r in net)
+    outside = [any(r -> pinkind(flat, r) in CIRCUIT_KINDS, net) for net in nets]
     gears = [i for i in flat.insts if hastrait(i, :gear)]
     ends = Dict(g.path =>
                     (netof[(g.path, :a)], netof[(g.path, :b)], Float64(trait(g, :gear)))
@@ -86,13 +91,17 @@ function buildshafts!(flat::Flat, netlist)
                 hint = "Remove one gear, or make the ratios around the ring multiply to 1.");
             continue)
         members = [(; inst = flat.byid[r[1]], port = r[2], net = n) for n in sort!(group)
-                   for r in nets[n]]
+                   for r in nets[n] if pinkind(flat, r) === :shaft]
+        joints = filter(n -> outside[n], sort(group))
+        if !isempty(joints)            # speeds are counted from the first joint
+            factor[group] ./= factor[joints[1]]
+        end
         inertia = sum(
             (trait(q.inst, :inertia) * factor[q.net]^2
             for q in members
             if hastrait(q.inst, :inertia) && !(hastrait(q.inst, :gear) && q.port === :b));
             init = 0.0)
-        if !(inertia > 0)
+        if !(inertia > 0) && isempty(joints)
             physicalerror!(flat,
                 "no-inertia",
                 "The shaft of $(join(unique(q.inst.name for q in members), ", ")) has no inertia, so its speed is not determined.",
@@ -119,7 +128,7 @@ function buildshafts!(flat::Flat, netlist)
             "shaft#" * members[1].inst.path, "Shaft (" * members[1].inst.name * ")", SHAFT,
             Dict{Symbol, Any}(
                 :J => inertia, :w0 => w0, :torque => [factor[q.net] for q in members],
-                :speed => [factor[n] for n in used]))
+                :speed => [factor[n] for n in used], :joined => !isempty(joints)))
         push!(flat.insts, inst)
         flat.byid[inst.path] = inst
         flat.names[inst.path] = inst.name
@@ -129,23 +138,50 @@ function buildshafts!(flat::Flat, netlist)
                 inst.path, Symbol("w#", findfirst(==(q.net), used)))
             q.inst.prm[Symbol(q.port, :_w0)] = w0 * factor[q.net]
         end
+        isempty(joints) || joinshaft!(
+            flat, inst, members, factor, [nets[n] for n in joints], factor[joints])
     end
     sort!(flat.insts; by = i -> i.path)
 end
 
+"Put the parts of `shaft` as one body into the circuit of the library that they are wired to."
+function joinshaft!(flat, shaft, members, factor, nets, speeds)
+    body = Inst("body#" * shaft.path, shaft.name, JOINED,
+        Dict{Symbol, Any}(:J => shaft.prm[:J], :w0 => shaft.prm[:w0], :speeds => speeds,
+            :starts => [(q.inst.prm, Symbol(q.port, :_w0), factor[q.net]) for q in members]))
+    push!(flat.insts, body)
+    flat.byid[body.path] = body
+    flat.names[body.path] = body.name
+    for (k, net) in enumerate(nets)
+        push!(net, (body.path, Symbol("s", k)))
+    end
+    flat.driver[(body.path, :torque)] = (shaft.path, :torque)
+    flat.driver[(shaft.path, :speed)] = (body.path, :speed)
+end
+
 const SHAFT = BlockDef(type = "core.shaft", title = "Shaft", category = "Internal",
     ports = prm -> (
-        [port(Symbol("t#", j); hidden = true, unit = "N·m")
-         for j in eachindex(prm[:torque])],
-        [port(Symbol("w#", j); hidden = true, unit = "rad/s")
-         for j in eachindex(prm[:speed])]),
+        [[port(Symbol("t#", j); hidden = true, unit = "N·m")
+          for j in eachindex(prm[:torque])];
+         prm[:joined] ? [port(:speed; hidden = true, unit = "rad/s")] : Port[]],
+        [[port(Symbol("w#", j); hidden = true, unit = "rad/s")
+          for j in eachindex(prm[:speed])];
+         prm[:joined] ? [port(:torque; hidden = true, unit = "N·m")] : Port[]]),
     runtime = prm -> [:J => [prm[:J]], :torque => prm[:torque], :speed => prm[:speed]],
-    nx = b -> 1, x0 = b -> [b.prm[:w0]], xnom = b -> [max(100.0, abs(b.prm[:w0]))],
-    out = (b, q) -> Any[:($(p(b, :speed, parse(Int, String(q)[3:end]))) * $(x(b)))],
-    deriv = b -> Any[:($(addall(Any[:($(p(b, :torque, j)) * $(u(b, Symbol("t#", j))))
-                                    for j in eachindex(b.prm[:torque])])) / $(p(b, :J)))],
-    stores = b -> Pair{String, Any}["kinetic" => :(0.5 * $(p(b, :J)) * $(x(b)) * $(x(b)))],
+    nx = b -> b.prm[:joined] ? 0 : 1, x0 = b -> b.prm[:joined] ? Float64[] : [b.prm[:w0]],
+    xnom = b -> b.prm[:joined] ? Float64[] : [max(100.0, abs(b.prm[:w0]))],
+    out = (b, q) -> Any[q === :torque ? shafttorque(b) :
+                        :($(p(b, :speed, parse(Int, String(q)[3:end]))) *
+                          $(shaftspeed(b)))],
+    deriv = b -> b.prm[:joined] ? Any[] : Any[:($(shafttorque(b)) / $(p(b, :J)))],
+    stores = b -> b.prm[:joined] ? Pair{String, Any}[] :
+                  Pair{String, Any}["kinetic" => :(0.5 * $(p(b, :J)) * $(x(b)) * $(x(b)))],
     equations = b -> ["ΣJ·dω/dt = Σ torque"])
+shaftspeed(b) = b.prm[:joined] ? u(b, :speed) : x(b)
+function shafttorque(b)
+    addall(Any[:($(p(b, :torque, j)) * $(u(b, Symbol("t#", j))))
+               for j in eachindex(b.prm[:torque])])
+end
 
 # ---------------------------------------------------------------- three-phase networks
 

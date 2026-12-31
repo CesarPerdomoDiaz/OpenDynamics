@@ -78,12 +78,13 @@ end
         catch e
             sprint(showerror, e)
         end
-        # a circuit, a microgrid with two stores, a motor with a sampled controller, one with pulses, and two circuits
-        # with switches, the second with three phases
+        # a circuit, a microgrid with two stores, a motor with a sampled controller, one with pulses, two circuits
+        # with switches, the second with three phases, and a motor with terminals
         for (f, stop) in ("control/rc-circuit" => 0.2, "labs/lab2-solution" => 0.2,
             "control/motor-speed" => 0.2,
             "electrical/pulsed-drive" => 1e-3, "electrical/buck-converter" => 5e-5,
-            "electrical/inverter-with-valves" => 5e-4)
+            "electrical/inverter-with-valves" => 5e-4,
+            "electrical/motor-on-the-grid" => 5e-3)
             m = loadmodel(joinpath(@__DIR__, "..", "examples", f * ".od.json"))
             m.experiment["tStop"] = stop
             Worker.summary("w", 1, simulate(m))

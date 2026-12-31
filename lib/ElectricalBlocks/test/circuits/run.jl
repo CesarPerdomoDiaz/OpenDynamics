@@ -93,6 +93,9 @@ function travel(c::Network, s::Waves, @nospecialize(gates), instants, tend;
         a = copy(g)
         holds(wn, gate)
         gw, gn = trip.G * w, trip.G * wn
+        # A slope below its rounding error says nothing. A circuit at rest with a time constant of
+        # a picosecond would seem to move, and the steps would become shorter without end.
+        noise = 8eps() * (abs.(trip.G) * max.(abs.(w), abs.(wn)))
         for (j, k) in enumerate(c.valves)
             p = c.parts[k]
             p.kind === :S && continue
@@ -101,7 +104,10 @@ function travel(c::Network, s::Waves, @nospecialize(gates), instants, tend;
             slope(y) = f * (dot(view(q.C, row, :), view(y, 1:nx)) +
                         dot(view(q.D, row, 1:ns), split(y)[2]))
             sa, sb = slope(gw), slope(gn)
-            sa < 0 < sb || continue
+            e = dot(abs.(view(q.C, row, :)), view(noise, 1:nx)) +
+                dot(abs.(view(q.D, row, 1:ns)), abs.(U) *
+                                                view(noise, (nx + 1):length(noise)))
+            sa < -e && e < sb || continue
             at = (g[j] - a[j] - sb * h) / (sa - sb)        # where the tangents meet
             a[j] + sa * at < 0 && return true
         end

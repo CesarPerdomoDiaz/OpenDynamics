@@ -18,6 +18,7 @@ import {
   removeItems,
   setParam,
 } from './doc'
+import { drawing } from './Symbol'
 import { detour, divergence, route, routeAll, shapeOf } from './route'
 import type { BlockType, Doc, PortDef, Terminals } from './types'
 
@@ -256,5 +257,16 @@ describe('routing while a block is dragged', () => {
         full = routeAll(g, d, '', shapes, roles, pos)
       expect(part.map(a)).toEqual(full.map(a))
     }
+  })
+})
+
+describe('drawings', () => {
+  it('exist for every block of the electrical library', () => {
+    const all = JSON.parse(readFileSync('public/catalog.json', 'utf8')) as BlockType[]
+    const without = all
+      .filter((b) => b.type.startsWith('library.'))
+      .filter((b) => !drawing('library.', b.symbol))
+      .map((b) => `${b.type}: ${b.symbol}`)
+    expect(without).toEqual([])
   })
 })

@@ -165,8 +165,6 @@ Object.assign(art, {
   pedals: big('M9 6l6 26h10L19 6zM12 17h9M14 25h9M31 6v30h9V6zM31 14h9M31 21h9M31 28h9M4 43h40'),
 })
 
-Object.assign(art, librarySymbols)
-
 const superscript = (n: number) => (n === 1 ? '' : <sup>{n}</sup>)
 function Poly({ v, s }: { v: number[]; s: string }) {
   const c = v.slice(v.findIndex((x) => x !== 0))
@@ -203,10 +201,15 @@ const short = (v: Json): string => {
   return String(v)
 }
 
+/** The drawing with this name. The library may use a name that an older block has as well, such as "relay". */
+export const drawing = (type: string, name: string): ReactNode =>
+  (type.startsWith('library.') && librarySymbols[name]) || art[name]
+
 export function BlockSymbol({ block, def }: { block: Block; def?: BlockType }) {
   if (!def) return <span className="sym-text">?</span>
   const s = def.symbol
-  if (art[s]) return art[s]
+  const drawn = drawing(block.type, s)
+  if (drawn) return drawn
   if (s.startsWith('value:'))
     return <span className="sym-text">{short(paramValue(block, def, s.slice(6)))}</span>
   if (s.startsWith('text:')) return <span className="sym-text">{s.slice(5)}</span>
