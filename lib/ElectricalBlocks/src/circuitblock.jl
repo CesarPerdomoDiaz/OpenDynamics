@@ -1,7 +1,8 @@
 # A whole circuit as one signal block.
 #
-# Its continuous states are those of the network, then the memory of the network, which changes
-# only at events, then those of the behaviours of its blocks. Its discrete states are the time of
+# Its continuous states are those of the network, then the memory of the network and whose turn it
+# is among its two conditions, which change only at events, then those of the behaviours of its
+# blocks. Its discrete states are the time of
 # the start and those of the behaviours. How behaviours work is in behaviours.jl.
 
 """
@@ -127,7 +128,7 @@ function largest_step(b::CircuitBlock)
 end
 function initial_continuous(b::CircuitBlock)
     return reduce(vcat, (initial_continuous(w.block) for w in b.units);
-        init = [Circuits.initialstates(b.network); Circuits.initialmemory(b.network)])
+        init = [Circuits.initialstates(b.network); Circuits.initialmemory(b.network); 0.0])
 end
 function initial_discrete(b::CircuitBlock)
     return reduce(vcat, (initial_discrete(w.block) for w in b.units); init = [0.0])
@@ -159,6 +160,8 @@ function divided(b::CircuitBlock, x)
     n = Circuits.nstates(b.network)
     return view(x, 1:n), view(x, (n + 1):(n + Circuits.nmemory(b.network)))
 end
+"The place of the state that says which of the two conditions has its turn."
+turnplace(b) = Circuits.nstates(b.network) + Circuits.nmemory(b.network) + 1
 const Plain = CircuitBlock{Tuple{}}       # without any behaviour, the functions are simple
 
 function outputs!(y, b::Plain, x, z, u, t)
@@ -184,7 +187,7 @@ end
 
 function derivatives!(dx, b::CircuitBlock, x, z, u, t)
     states, memory = divided(b, x)
-    for i in (length(states) + 1):(length(states) + length(memory))
+    for i in (length(states) + 1):turnplace(b)
         dx[i] = 0
     end
     if isempty(b.units)
@@ -198,53 +201,72 @@ function derivatives!(dx, b::CircuitBlock, x, z, u, t)
     return giveback!(b, s)
 end
 
-# One condition for each valve: should it conduct? The next one holds from just after the start.
-# A simulator takes conditions that hold at the start as handled, and a gate may be on by then.
-# After these come the conditions of the behaviours.
-function condition_count(b::CircuitBlock)
-    return Circuits.nvalves(b.network) + 1 + sum(w -> length(w.on), b.units; init = 0)
+# Two conditions say that the valves have to find a new position. They take turns: after each event
+# that was due, the other one speaks. A simulator calls only for a condition that has changed since
+# it last looked, and at one instant several blocks can have an event. If this circuit is due once
+# more by then, the simulator sees that the other condition holds, and calls again.
+#
+# Nothing is due before the start is over. A simulator takes what holds at the start as handled,
+# and a gate may be on by then. After these two come the conditions of the behaviours.
+condition_count(b::CircuitBlock) = 2 + sum(w -> length(w.on), b.units; init = 0)
+function announce!(on, b, x, due)
+    first_ = iseven(tally(x[turnplace(b)]))
+    on[1], on[2] = due && first_, due && !first_
+    return nothing
+end
+function passturn!(x, b)
+    x[turnplace(b)] = iseven(tally(x[turnplace(b)])) ? 1 : 0
+    return nothing
+end
+function conditions!(on, b::Plain, x, z, u, t)
+    states, memory = divided(b, x)
+    due = t > z[1] && Circuits.needs(
+        b.network, states, memory, Picked(u, b.sources), Picked(u, b.gates))
+    return announce!(on, b, x, due)
 end
 function conditions!(on, b::CircuitBlock, x, z, u, t)
     states, memory = divided(b, x)
-    on[Circuits.nvalves(b.network) + 1] = t > z[1]
-    if isempty(b.units)
-        Circuits.conducts!(
-            on, b.network, states, memory, Picked(u, b.sources), Picked(u, b.gates))
-        return nothing
-    end
     s, q = borrow(b, x, u), Circuits.position(b.network, memory)
     sense!(s, b, q, x, z, u, t, true)
-    Circuits.conducts!(on, b.network, states, memory, s.sources, s.gates)
+    due = t > z[1] && Circuits.needs(b.network, states, memory, s.sources, s.gates)
+    announce!(on, b, x, due)
     each_conditions!(on, b.units, s, x, z, t)
     return giveback!(b, s)
 end
 
 function event!(x, b::Plain, k, on, z, u, t)
     states, memory = divided(b, x)
-    Circuits.commutate!(states, memory, b.network, Picked(u, b.sources), Picked(u, b.gates))
-    return nothing
+    v, gates = Picked(u, b.sources), Picked(u, b.gates)
+    Circuits.needs(b.network, states, memory, v, gates) || return nothing
+    Circuits.commutate!(states, memory, b.network, v, gates)
+    return passturn!(x, b)
 end
-# A behaviour changes first, then the valves find their position. That can change what the
-# behaviours see, so both take turns until they rest.
+# The behaviours change first, one after the other, each with what the one before has left. Then the
+# valves find their position. That can change what the behaviours see, so all take turns until
+# nothing changes any more. A behaviour is asked for each of its conditions, not only for one that
+# has changed, because it could have changed and come back unseen. A call for which nothing is left
+# to do changes nothing.
 function event!(x, b::CircuitBlock, k, on, z, u, t)
     states, memory = divided(b, x)
-    s, n = borrow(b, x, u), condition_count(b)
-    was, now = fill(false, n), fill(false, n)
-    look() = sense!(s, b, Circuits.position(b.network, memory), x, z, u, t, true)
-    look()
-    each_event!(x, b.units, s, k:k, on, z, t)
-    look()
-    each_conditions!(was, b.units, s, x, z, t)
+    s, now, before = borrow(b, x, u), fill(false, condition_count(b)), similar(x)
+    look!() = sense!(s, b, Circuits.position(b.network, memory), x, z, u, t, true)
+    due() = Circuits.needs(b.network, states, memory, s.sources, s.gates)
+    look!()
+    handled = due()
     for _ in 1:10
-        Circuits.commutate!(states, memory, b.network, s.sources, s.gates)
-        look()
-        each_conditions!(now, b.units, s, x, z, t)
-        now == was && return giveback!(b, s)
-        for j in findall(now .!= was)
+        before .= x
+        for j in 3:length(now)
+            each_conditions!(now, b.units, s, x, z, t)
             each_event!(x, b.units, s, j:j, now[j], z, t)
+            look!()
         end
-        look()
-        each_conditions!(was, b.units, s, x, z, t)
+        if due()
+            Circuits.commutate!(states, memory, b.network, s.sources, s.gates)
+            look!()
+        end
+        isequal(x, before) || continue
+        handled && passturn!(x, b)
+        return giveback!(b, s)
     end
     throw(Refusal(:undecided,
         "The valves and what $(join((w.name for w in b.units), ", ")) $(length(b.units) == 1 ? "does" : "do") keep changing each other at t = $t.",
