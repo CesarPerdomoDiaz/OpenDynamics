@@ -316,3 +316,40 @@ end
     record("N05", "voltage limiter without any capacitor",
         max(abs(y[2] / v[end] - 1), abs(x[1] / i[end] - 1)), 1e-5)
 end
+
+# ---------------------------------------------------------------- blocks of the electronics
+
+"The parts of a circuit made of blocks. Each diode gets a resistance, because ngspice needs one."
+function flat(blocks, joints, ground)
+    c = Circuit()
+    foreach(((name, b),) -> place!(c, name, b), blocks)
+    foreach(q -> join!(c, split(q)...), joints)
+    ground!(c, split(ground)...)
+    return map(ElectricalBlocks.network(c)[1].parts) do p
+        p.kind === :D ? diode(p.name, p.a, p.b; r = 1.0, p.vf) : p
+    end
+end
+@testset "amplifiers at their limit" begin
+    # An inverting amplifier with a gain of 10 and 1 MHz, fed with 3 V. It is at its limit for most
+    # of the time. Once with fixed limits, once between two supplies.
+    joints = ["in.p r1.p", "r1.n amp.in_n r2.p", "r2.n amp.out load.p"]
+    rest = ["in" => VoltageSource(), "r1" => Resistor(1e3), "r2" => Resistor(1e4),
+        "load" => Resistor(2e3)]
+    w = 2pi * 1e4
+    for (supply, extra, wires, more, offset) in (("fixed", [], String[], "", Float64[]),
+        ("terminals", ["plus" => VoltageSource(), "minus" => VoltageSource()],
+            ["plus.p amp.p", "minus.p amp.n"], " plus.n minus.n", [12.0, -12.0]))
+        ps = flat(
+            [rest; "amp" => OperationalAmplifier(; gain = 1e4, supply); extra],
+            [joints; wires], "in.n amp.in_p load.n" * more)
+        n = length(offset)
+        s = Waves([0.0; offset], [3.0; zeros(n)], [w; zeros(n)], zeros(n + 1))
+        # Only the end of a run is compared. At the limit the voltages follow from the rails alone,
+        # so two runs end just after the amplifier has left it, and in the middle of the swing.
+        for (tend, place) in
+            ((1.45e-4, "after leaving it"), (1.5e-4, "in the swing"), (1.7e-4, "at it"))
+            e, changes = difference(ps, s, Vector{Float64}[], tend; step = "0.01u")
+            record("EL20", "amplifier and its limit, $supply, $place, $changes changes", e, 1e-5)
+        end
+    end
+end

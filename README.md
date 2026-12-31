@@ -44,7 +44,7 @@ Today it covers motor drives, electric vehicles, three-phase and DC networks, an
 The yardstick is the block list of Simscape Electrical, a commercial library.
 
 <!-- coverage:summary -->
-**192 of its 435 blocks are covered today.** We have 46 more in a simpler form, and 39 can be put together from existing blocks. Another 59 are finished in the library package and wait for their place in the program.
+**192 of its 435 blocks are covered today.** We have 46 more in a simpler form, and 39 can be put together from existing blocks. Another 79 are finished in the library package and wait for their place in the program.
 <!-- /coverage:summary -->
 
 [![Bars for each area, divided into covered, partly, buildable and missing](docs/images/coverage.svg)](docs/design/003-coverage.md)
@@ -54,12 +54,12 @@ The yardstick is the block list of Simscape Electrical, a commercial library.
 |:-:|---|---|--:|--:|--:|
 | 1 | Circuit solver | Circuits with switches, diodes and nonlinear parts | 22 | 5 | 0 |
 | 2 | Signals and control | Pulse generators, transforms, filters and measurements | 60 | 59 | 0 |
-| 3 | Power electronics | Converters, thyristors, relays, batteries and solar cells in a circuit | 63 | 33 | 18 |
+| 3 | Power electronics | Converters, thyristors, relays, batteries and solar cells in a circuit | 63 | 33 | 21 |
 | 4 | Three-phase networks and converters | Three phases one by one: faults, unbalance, harmonics, rectifiers and inverters | 57 | 24 | 11 |
 | 5 | Machines and drives | Saturation, brushless DC, stepper and switched reluctance machines, and their control | 63 | 24 | 12 |
 | 6 | Power stations and grids | Exciters, governors, load flow and long lines | 49 | 17 | 18 |
 | 7 | Heat, magnetism and motion | Heat sinks, magnetic circuits, gears and loads | 30 | 0 | 0 |
-| 8 | Electronics | Transistors, amplifiers and logic | 60 | 0 | 0 |
+| 8 | Electronics | Transistors, amplifiers and logic | 60 | 0 | 17 |
 <!-- /coverage:progress -->
 
 The [roadmap](docs/design/002-roadmap.md) gives every block its stage and says how each is checked. A [study](docs/studies/switching/README.md) has shown that the method for stage 1 works. The library is a [package of its own](lib/ElectricalBlocks/README.md) with a [list of all blocks](lib/ElectricalBlocks/BLOCKS.md) and a [plain interface](docs/design/005-library-interface.md), so that other block-diagram simulators in Julia can use it too. Its signal blocks work [in the program](docs/guide/electricalLibrary.md). Blocks with terminals, drawn as circuits, are the next step.

@@ -19,13 +19,14 @@ include("solar.jl")
 include("protection.jl")
 include("loads.jl")
 include("averaged.jl")
+include("rails.jl")
 
 # What is inside has the settings that are its fields, and the texts of the block around it.
 for (outer, inner) in (
     (Battery, BatteryCharge), (Supercapacitor, BranchVoltages), (FuelCell, FuelReaction),
     (Electrolyser, SplittingReaction), (SolarArray, CellCurrent), (Fuse, FuseHeat),
     (RelaySwitch, RelayContact), (ControlledLoad, LoadCurrent),
-    (AverageDCConverter, MeanCell), (AverageBridge, MeanLegs))
+    (SupplyRail, RailVoltage), (AverageDCConverter, MeanCell), (AverageBridge, MeanLegs))
     @eval settings(::Type{$inner}) = settings_inside($outer, $inner)
     @eval about(::Type{$inner}) = about($outer)
 end
@@ -35,6 +36,7 @@ publish!(
     PositionSwitch, PositionGates, Breaker, Fault, SectionedLine, CoupledLinePair,
     SinglePhaseTransformer, TapChangingTransformer, GateDriver, ProgrammedSignal, Battery,
     TableBattery, Supercapacitor, FuelCell, Electrolyser, SolarArray, Fuse, RelaySwitch,
-    ControlledLoad, AverageDCConverter, AverageBridge, PowerSensor)
+    ControlledLoad, AverageDCConverter, AverageBridge, PowerSensor, SupplyRail,
+    DCBusbar)
 
 end
