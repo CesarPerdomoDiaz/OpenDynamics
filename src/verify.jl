@@ -591,7 +591,7 @@ const DENSE = 4
 
 function refinedsettings(ex, r)
     haskey(r.meta, "dtmax") || return nothing        # interval energy balance: nothing to refine
-    get(ex, "solver", "tsit5") in ("rk4", "euler") &&
+    get(ex, "solver", "auto") in ("rk4", "euler") &&
         return merge(ex, Dict{String, Any}("dt" => r.meta["dt"] / 2))
     return merge(ex,
         Dict{String, Any}("reltol" => max(1e-12, r.meta["reltol"] * 1e-2),

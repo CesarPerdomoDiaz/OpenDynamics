@@ -84,7 +84,7 @@
     "outputInterval": 0.05,
     "reltol": 1.0e-6,
     "seed": 1,
-    "solver": "rodas5p",
+    "solver": "auto",
     "tStart": 0,
     "tStop": 120
   },

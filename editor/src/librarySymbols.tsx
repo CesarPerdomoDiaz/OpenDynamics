@@ -1,7 +1,7 @@
 // Drawings for the blocks of the electrical library, by the names that its package gives them. A name without a
 // drawing shows the title of the block.
 import type { ReactNode } from 'react'
-import { Frac, line, machine, round } from './drawing'
+import { Frac, big, line, machine, round } from './drawing'
 
 const text = (s: ReactNode) => <span className="sym-text">{s}</span>
 const small = (s: ReactNode) => <span className="sym-text small">{s}</span>
@@ -13,6 +13,15 @@ const from = (a: string, b: string) =>
       <i>{a}</i> → <i>{b}</i>
     </>,
   )
+
+/** A source inside a diamond, and what it listens to: a voltage or a current. */
+const controlled = (d: string, by: 'V' | 'I') =>
+  line(
+    `M12 3l6 9-6 9-6-9zM12 0v3M12 21v3${d}`,
+    <path d={by === 'V' ? 'M0 6h2M1 5v2M0 18h2' : 'M1 4v16M-.500 14L1 16.500 2.500 14'} className="faint" />,
+  )
+/** A converter described by the mean values over its pulses. */
+const mean = (d: string) => line(`M3 4h18v16H3zM3 20L21 4${d}`, <path d="M8 1.500h8" className="faint" />)
 
 export const librarySymbols: Record<string, ReactNode> = {
   // pulses
@@ -65,6 +74,13 @@ export const librarySymbols: Record<string, ReactNode> = {
   shaft: line(
     'M1 10h6v4H1zM7 5h10v14H7zM17 10h6v4h-6z',
     <path d="M9.500 5v14M14.500 5v14" className="faint" />,
+  ),
+  dc_motor: big(
+    round(24, 24, 21) + round(24, 24, 11),
+    <>
+      <path d="M8.500 18v12M39.500 18v12" className="heavy" />
+      <path d="M13 24h-3M38 24h-3M24 13v22M14.500 18.500l19 11M14.500 29.500l19-11" className="faint" />
+    </>,
   ),
   brushless: machine(<path d="M14 24l2.500-5h4l5 10h4l4.500-5" />),
   hybrid_excitation: machine(
@@ -340,6 +356,190 @@ export const librarySymbols: Record<string, ReactNode> = {
     'M2 6h6l7-3.500M17 6h5M2 12.500h6l7-3.500M17 12.500h5M2 19h6l7-3.500M17 19h5M15.500 4.800l2.500 2.500M18 4.800l-2.500 2.500M15.500 11.300l2.500 2.500M18 11.300l-2.500 2.500M15.500 17.800l2.500 2.500M18 17.800l-2.500 2.500',
   ),
   three_phase_fault: line('M3 5h18M3 9h18M3 13h18M14 3l-4.500 9h5L10 21.500M9 19l1 2.500 2.500-1'),
+  // controlled sources and gyrator
+  voltage_controlled_voltage: controlled('M12 9v3M10.500 10.500h3M10.500 15.500h3', 'V'),
+  voltage_controlled_current: controlled('M12 8v8M10 14l2 2.300 2-2.300', 'V'),
+  current_controlled_voltage: controlled('M12 9v3M10.500 10.500h3M10.500 15.500h3', 'I'),
+  current_controlled_current: controlled('M12 8v8M10 14l2 2.300 2-2.300', 'I'),
+  gyrator: line('M2 5h6M2 19h6M8 5a7 7 0 010 14M22 5h-6M22 19h-6M16 5a7 7 0 000 14'),
+  // bridges for three phases, modules in series, and mean values
+  three_phase_bridge: line(
+    'M2 2h20M2 22h20' +
+      [5, 12, 19].map((x) => `M${x} 2v3l-2.500 4.500M${x} 10v4l-2.500 4.500M${x} 19v3`).join(''),
+  ),
+  three_level_bridge: line(
+    'M3 3h18M3 21h18M8 3v3l-3 4M8 10.500v3l-3 4M8 18v3',
+    <>
+      <path d="M12 12h9M12 8.500v7" />
+      <path d="M8 12h4M14.500 5.500h4M14.500 18.500h4" className="faint" />
+    </>,
+  ),
+  vienna_rectifier: line(
+    'M2 3h20M2 21h20M12 3v2.500M9 9.500h6L12 5.500zM9 5.500h6M12 9.500v5M9 18.500h6l-3-4zM9 14.500h6M12 18.500V21M2 12h10M12 12h3l4-2.500M19.500 12H22',
+  ),
+  diode_rectifier: line(
+    'M3 3h18M3 21h18M12 3v2.500M9 9.500h6L12 5.500zM9 5.500h6M12 9.500v5M9 18.500h6l-3-4zM9 14.500h6M12 18.500V21M2 12h10',
+  ),
+  thyristor_bridge: line(
+    'M3 3h18M3 21h18M12 3v2.500M9 9.500h6L12 5.500zM9 5.500h6M12 9.500v5M9 18.500h6l-3-4zM9 14.500h6M12 18.500V21M2 12h10M12 5.500l4.500 2.500H19M12 14.500l4.500 2.500H19',
+  ),
+  modules: line('M7 2h10v5H7zM7 9.500h10v5H7zM7 17h10v5H7zM12 0v2M12 7v2.500M12 14.500V17M12 22v2'),
+  modular_arm: line(
+    'M12 0v2M7 2h10v5H7zM12 7v2M7 14h10v5H7zM12 19c-2.500 0-2.500 2.300 0 2.300V24',
+    <path d="M12 9.500v4" strokeDasharray="1.200 1.200" className="faint" />,
+  ),
+  modular_leg: line('M4 1h16M4 23h16M12 1v2M8 3h8v5H8zM12 8v8M8 16h8v5H8zM12 21v2M12 12h10'),
+  modular_converter: line(
+    'M2 1.500h20M2 22.500h20' +
+      [5, 12, 19]
+        .map(
+          (x) =>
+            `M${x} 1.500V4M${x - 2.5} 4h5v4.500h-5zM${x} 8.500v7M${x - 2.5} 15.500h5V20h-5zM${x} 20v2.500`,
+        )
+        .join(''),
+  ),
+  average_dc_converter: mean('M6 8h5M6 10.200h5M13.500 16.500h5M13.500 14.300h5'),
+  average_bridge: mean('M6 8h5M6 10.200h5M12.800 15.500c1-3 2-3 3 0s2 3 3 0'),
+  average_rectifier: mean('M5 9.200c1-3 2-3 3 0s2 3 3 0M13.500 16.500h5M13.500 14.300h5'),
+  // controllers of converters
+  dc_converter_controller: line(
+    'M2 7h20v10H2zM8 7V4M16 7V4M5 14v-4h3v4h3v-4h1.500v4h3',
+    <path d="M17 12h3.500" className="faint" />,
+  ),
+  rectifier_controller: line(
+    'M2 13c2-9 5-9 7 0M9 13c2-9 5-9 7 0M16 13c1.500-7 4-9 6-4',
+    <path d="M4.500 17v4M11.500 17v4M18.500 17v4M2 21h20" />,
+  ),
+  cycloconverter_controller: line(
+    'M1.500 12C4 4 9 4 12 12s8 8 10.500 0',
+    <path
+      d="M1.500 12l1.500-5 1 3 1.500-6 1 4 1.500-3 1.200 4 1.300-1.500 1.500 6 1.500 2 1-1 1.500 5 1-3 1.500 4 1-5 1.500 2.500 1.500-5"
+      className="faint"
+    />,
+  ),
+  thyristor_voltage_controller: line(
+    'M2 12h3V5.500c2 .5 3.500 3 4.500 6.500h5v6.500c2-.5 3.500-3 4.500-6.500h3',
+    <path d="M2 12c2.500-9 5-9 7.500 0s7 9 9.500 0" className="faint" />,
+  ),
+  // position of a rotor
+  encoder: line(
+    round(8, 12, 6.5) + round(8, 12, 1.2) + 'M16 10V6h3v4h3V6M16 18v-4h1.500v4h3v-4H22',
+    <path
+      d="M8 5.500V8M8 16v2.500M1.500 12H4M12 12h2.500M3.400 7.400l1.800 1.800M10.800 14.800l1.800 1.800M3.400 16.600l1.800-1.800M10.800 9.200l1.800-1.800"
+      className="faint"
+    />,
+  ),
+  decoder: line(
+    'M2 9V5h3v4h3V5M2 19v-4h1.500v4h3v-4H8M11 12h3M12.500 10.500L14 12l-1.500 1.500M17 18V6M17 18h6M17 18l5-8',
+  ),
+  hall_sensors: machine(
+    <>
+      <path
+        d="M22 11.500h4v4h-4zM11.200 29.500l3.500-2 2 3.500-3.500 2zM36.800 29.500l-3.500-2-2 3.500 3.500 2z"
+        className="heavy"
+      />
+      <path d="M20 28v-8l8 8v-8" />
+    </>,
+  ),
+  position_sensor: line(
+    round(12, 12, 9.5) + 'M12 12l6-5',
+    <>
+      <path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500" className="faint" />
+      <circle cx="12" cy="12" r="1.500" className="solid" />
+    </>,
+  ),
+  resolver: line(
+    round(12, 12, 10.5) + 'M9 12c0-2 2-2 2 0 0-2 2-2 2 0 0-2 2-2 2 0',
+    <path
+      d="M12 4.500c-1.800 0-1.800 1.500 0 1.500-1.800 0-1.800 1.500 0 1.500M16 17c0 1.800 1.500 1.800 1.500 0"
+      className="faint"
+    />,
+  ),
+  resolver_converter: line(
+    'M2 9c1.500-6 3-6 4.500 0S9.500 15 11 9M2 18c1.500-5 4-5 9 0M13 13h3M14.500 11.500L16 13l-1.500 1.500M18 18V7M18 18h5M18 18l4.500-7',
+  ),
+  power_sensor: line(
+    round(12, 12, 8.5) + 'M1 12h2.500M20.500 12H23M12 20.500V23M7.500 9l2 6 2.500-6 2.500 6 2-6',
+  ),
+  // a relay with its coil and contacts
+  relay: line(
+    'M3 6h6v12H3zM3 15l6-6M6 2v4M6 18v4M13 19h2l6-8M13 5h3',
+    <path d="M9 12h7.500" className="faint" />,
+  ),
+  // heat
+  heat_capacity: line(
+    'M4 7h16v13H4zM8 17c-2-2 2-3 0-5.500M12 17c-2-2 2-3 0-5.500M16 17c-2-2 2-3 0-5.500',
+    <path d="M12 7V2" />,
+  ),
+  heat_resistance: line(
+    'M1 12h3M20 12h3M4 5h16v14H4z',
+    <path d="M7 5v14M10 5v14M13 5v14M16 5v14" className="faint" />,
+  ),
+  cauer_ladder: line(
+    'M1 6h3M4 4h5v4H4zM9 6h5M14 4h5v4h-5zM19 6h4M11.500 6v7M8.500 13h6M8.500 15.500h6M11.500 15.500V21M21 6v7M18.500 13h5M18.500 15.500h5M21 15.500V21M9 21h14',
+  ),
+  foster_ladder: line(
+    'M1 9h2M3 7h6v4H3zM9 9h6M15 7h6v4h-6zM21 9h2M2 9v8h3M7 17h3V9M5 14.500v5M7 14.500v5M14 9v8h3M19 17h3V9M17 14.500v5M19 14.500v5',
+  ),
+  heat_sink: line(
+    'M3 20h18M3 16h18v4H3zM5 16V6M9 16V6M12 16V6M15 16V6M19 16V6',
+    <path d="M7 4c-1-1 1-1.500 0-3M12 4c-1-1 1-1.500 0-3M17 4c-1-1 1-1.500 0-3" className="faint" />,
+  ),
+  heating_resistor: line(
+    'M1 16h4M5 13h14v6H5zM19 16h4M8 10.500c-1.500-1.500 1.500-3 0-5M12 10.500c-1.500-1.500 1.500-3 0-5M16 10.500c-1.500-1.500 1.500-3 0-5',
+  ),
+  heat_source: line(
+    round(12, 12, 8.5) +
+      'M12 16.500c-3 0-4-2.500-2.500-4.500.8 1 1.500.8 1.500 0 0-1.500 0-3 1.500-4.500.3 2.500 3 3.500 3 6 0 1.800-1.500 3-3.500 3',
+  ),
+  temperature_source: line(
+    'M10 14V4.500a2 2 0 014 0V14a4 4 0 11-4 0z',
+    <path d="M12 17V9M16.500 6H19M16.500 9H19M16.500 12H19" className="faint" />,
+  ),
+  heat_meter: line(
+    round(12, 12, 8.5) + 'M10.500 13V8a1.500 1.500 0 013 0v5a2.500 2.500 0 11-3 0M1 12h2.500M20.500 12H23',
+  ),
+  // turning and moving in a line
+  inertia: line('M1 12h6M7 4h10v16H7zM17 12h6', <path d="M10 4v16M14 4v16" className="faint" />),
+  torsion_spring: line('M1 12h4M19 12h4M5 5v14M19 5v14M5 12l2-4 2.500 8 2.500-8 2.500 8 2.500-8 2 4'),
+  rotary_friction: line(
+    'M1 10h22M1 14h22M6 7.500h12M6 16.500h12',
+    <path
+      d="M7 7.500L9 5M11 7.500L13 5M15 7.500L17 5M7 19l2-2.500M11 19l2-2.500M15 19l2-2.500"
+      className="faint"
+    />,
+  ),
+  clutch: line('M1 12h8M9 4v16M13 4v16M13 12h10M17 5l-3 2M17 5v3M17 19l-3-2M17 19v-3'),
+  rack_drive: line(
+    round(12, 8, 5.5) +
+      round(12, 8, 1) +
+      'M2 21h20M2 17h2l1.200-2h2l1.300 2h2l1.200-2h1.600l1.200 2h2l1.300-2h2l1.200 2h1',
+  ),
+  torque_source: line(
+    'M12 12h.1M5 16a8 8 0 1114 0M19 16l-3.500-.8M19 16l1-3.500',
+    <path d="M1 12h2" className="faint" />,
+  ),
+  speed_source: line(
+    round(12, 12, 8.5) +
+      'M8 9.500c-1.500 3-.5 5.500 1.500 5.500 1.500 0 2.500-1.500 2.500-3 0 1.500 1 3 2.500 3 2 0 3-2.500 1.500-5.500M1 12h2.500M20.500 12H23',
+  ),
+  rotation_meter: line(
+    'M3.500 15a8.500 8.500 0 0117 0M12 15l4-5.500M1 19h22',
+    <path d="M12 6.500V8M6 9l1.200 1M18 9l-1.200 1" className="faint" />,
+  ),
+  mass: line('M4 5h16v12H4zM2 20h20M20 11h3', <path d="M7 17v3M17 17v3" className="faint" />),
+  linear_spring: line('M1 12h3l1.500-5 3 10 3-10 3 10 3-10 1.500 5h4'),
+  linear_friction: line(
+    'M5 6h14v8H5zM1 10h4M19 10h4M2 16.500h20',
+    <path d="M4 16.500L2 20M9 16.500L7 20M14 16.500L12 20M19 16.500L17 20" className="faint" />,
+  ),
+  linear_stop: line(
+    'M1 12h8M9 7v10M15 4v16',
+    <path d="M15 6l4-2M15 10l4-2M15 14l4-2M15 18l4-2" className="faint" />,
+  ),
+  force_source: line('M2 12h13M11 7.500l5 4.500-5 4.500M19 4v16'),
+  velocity_source: line(round(12, 12, 8.5) + 'M8 8.500l4 7.500 4-7.500M1 12h2.500M20.500 12H23'),
+  motion_meter: line('M2 8h20v8H2zM6 8v4M10 8v3M14 8v4M18 8v3M12 21v-3M10.500 19.500L12 18l1.500 1.500'),
   // a circuit as one block
   circuit: line(
     'M5 8V5h4l1-2 2 4 2-4 1 2h4v14H5v-3M5 8a4 4 0 100 8 4 4 0 000-8',

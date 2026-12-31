@@ -14,7 +14,6 @@
   --pin: #5b3fa6;
   --ac: #1f6fb5;
   --shaft: #1f8a4c;
-  --rotation: #5f8a12;
   --translation: #8a6416;
   --heat: #c23b22;
   --magnetic: #a8327e;
@@ -52,7 +51,6 @@
   --pin: #b3a0f2;
   --ac: #6db3f2;
   --shaft: #5ecb8c;
-  --rotation: #a9cf5a;
   --translation: #d9b566;
   --heat: #ff8d73;
   --magnetic: #ee8fca;
@@ -404,6 +402,21 @@ kbd {
   line-height: 1.2;
   position: relative;
   overflow-wrap: anywhere;
+}
+/* results of a search, one below the other with a sentence about each */
+.items.found {
+  grid-template-columns: 1fr;
+}
+.found .item {
+  flex-direction: row;
+  gap: 9px;
+  text-align: left;
+  font-size: 12px;
+}
+.found small {
+  display: block;
+  color: var(--ink-2);
+  font-size: 11px;
 }
 .item:hover {
   background: var(--accent-soft);
@@ -870,7 +883,7 @@ kbd {
   border-color: var(--wire) !important;
 }
 .port.rotation {
-  border-color: var(--rotation) !important;
+  border-color: var(--shaft) !important;
 }
 .port.translation {
   border-color: var(--translation) !important;
@@ -966,11 +979,11 @@ kbd {
   r: 5px;
 }
 .wire.rotation .wire-line {
-  stroke: var(--rotation);
+  stroke: var(--shaft);
   stroke-width: 2.5;
 }
 .wire.rotation .junction {
-  fill: var(--rotation);
+  fill: var(--shaft);
 }
 .wire.translation .wire-line {
   stroke: var(--translation);
@@ -1040,7 +1053,7 @@ kbd {
 }
 .quick {
   position: absolute;
-  width: 260px;
+  width: 320px;
   background: var(--paper);
   border: 1px solid var(--line-2);
   border-radius: 8px;
@@ -1061,6 +1074,7 @@ kbd {
   border: 0;
   background: none;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   padding: 4px 7px;
 }
@@ -1069,6 +1083,13 @@ kbd {
 }
 .quick small {
   color: var(--ink-2);
+}
+.quick .says {
+  flex-basis: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
 }
 
 .inspector {
@@ -1585,30 +1606,40 @@ dialog::backdrop {
   background: rgb(10 25 28 / 0.35);
 }
 .files {
+  overflow: auto;
+}
+.files h3 {
+  margin: 14px 6px 2px;
+  font-size: 13px;
+}
+.files ul {
   list-style: none;
   margin: 0;
   padding: 0;
-  overflow: auto;
 }
 .files button {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
   width: 100%;
   text-align: left;
   border: 0;
-  border-bottom: 1px solid var(--line);
   border-radius: 0;
   background: none;
-  padding: 8px 6px;
+  padding: 5px 6px;
 }
 .files button:hover {
   background: var(--accent-soft);
 }
+.files strong {
+  flex: none;
+  font-weight: 500;
+}
 .files span {
   color: var(--ink-2);
-  margin-left: 10px;
-}
-.files p {
-  margin: 2px 0 0;
-  color: var(--ink-2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .toasts {
   position: fixed;
@@ -2360,6 +2391,11 @@ circle.measured {
   stroke: var(--ink-2);
   stroke-width: 1.2;
 }
+/* a block that hangs from several pins has their labels above its drawing */
+.shape-terminal.labelled .face {
+  padding-top: 14px;
+}
+
 /* ---- machines, three-phase parts and shafts */
 .sym.big {
   width: 60px;
