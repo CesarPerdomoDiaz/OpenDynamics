@@ -202,6 +202,7 @@ Blocks whose type begins with library. come from the package ElectricalBlocks: p
 - Measured values are outputs of the blocks, internal ones too: connect "coil.current" to a scope or a controller. A direct loop arises only if the value depends at once on what the controller sets.
 - Some have terminals for a shaft, for motion in a line, for heat or for magnetic flux. Join equal kinds. A shaft of the library also joins the shaft of the older blocks: shaft.gear, shaft.load, ev.vehicle and so on. Everything on one shaft has to start at the same speed; 0 at an older part means "not given".
 - Leave the solver on "auto". It changes to an implicit one by itself when a circuit has very fast parts, and the run says when.
+- Grids for studies with phasors: grid.bus, grid.line, grid.transformer, grid.load, grid.shunt and grid.source, and the machines library.round_rotor_machine, library.salient_pole_machine and others with their pin "bus". Join everything to buses, never to each other. Impedances are in per unit on 100 MVA. Give each machine rating, start_active_power and start_voltage, and set balances = true at one of them or add a grid.source. load_flow shows the start. Every run begins at rest: exciters and governors wired to a machine take their start values from the load flow. Wire m.terminal_voltage to e.terminal_voltage, e.field_voltage to m.field_voltage, m.speed to g.speed and g.power to m.mechanical, and m.field_current to e.field_current if the exciter has it. Faults and outages are settings of the bus, line, load or machine.
 - library.circuit_block is a circuit written as text, as one block.
 - linearize, "stable", phase_margin and gain_margin work with controllers of the library, but not with modulators and measurements over a period: those change at times of their own. Dispatch mode leaves library blocks out, as it does all signal blocks, and says so.
 
@@ -245,7 +246,7 @@ A model is named with or without its ending: `loop` means loop.od.json in the cu
 - opendynamics call: list the operations with their arguments. `opendynamics call verify '{"model": "loop"}'` runs one.
 - opendynamics blocks WORDS: search. opendynamics describe TYPE: ports, parameters with units and defaults, equations.
 - opendynamics edit MODEL edits.json --create: apply a list of edits. `-` reads them from standard input, --dry-run only shows the outcome.
-- opendynamics show MODEL, check MODEL, equations MODEL
+- opendynamics show MODEL, check MODEL, equations MODEL, loadflow MODEL
 - opendynamics run MODEL --set gain.K=4 --stop 20 --csv out.csv --signals plant.y
 - opendynamics verify MODEL, strength MODEL, explain MODEL CHECK, sweep MODEL --over gain.K=1,2,4, tune MODEL --range gain.K=0.1,10
 - opendynamics limits MODEL --over gain.K=0.1,50: the values for which every check passes
@@ -454,6 +455,15 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.load_controller: Load controller. Brings the electrical power back to its set value within minutes
 - library.steam_governor: Governor with droop. The simplest governor: the valve follows the speed with a droop, and a steam turbine with a reheater follows the valve
 - library.steam_turbine_governor: Governor and steam turbine. A valve with limits on its speed and its way, and a steam turbine of up to four stages on one or two shafts
+
+**Grids with phasors**
+- grid.bus: Bus. A place in a grid with one voltage
+- grid.line: Line. A line or cable between two buses, with half of its charging at each end
+- grid.load: Grid Load. What a town or a plant takes
+- grid.settings: Grid Settings. What holds for all grids with phasors in the model
+- grid.shunt: Shunt. A capacitor bank or a reactor at a bus
+- grid.source: Stiff Grid. The rest of a large grid: a voltage that nothing changes
+- grid.transformer: Grid Transformer. A transformer between two buses, with a tap and a phase shift on side a.
 
 **Lines**
 - library.coupled_line_pair: Pair of coupled lines. Two equal conductors with a common return n

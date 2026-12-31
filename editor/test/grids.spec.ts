@@ -27,11 +27,11 @@ test('the nine buses show their load flow, follow a change, and name the bus tha
 
 test('draw a small grid by hand', async ({ page }) => {
   await start(page)
-  const bus = await drop(page, 'grid.bus', 200, 200),
-    town = await drop(page, 'grid.bus', 200, 380),
-    line = await drop(page, 'grid.line', 660, 290),
-    stiff = await drop(page, 'grid.source', 300, 90),
-    load = await drop(page, 'grid.load', 300, 450)
+  const bus = await drop(page, 'grid.bus', 120, 130),
+    town = await drop(page, 'grid.bus', 120, 270),
+    line = await drop(page, 'grid.line', 600, 190),
+    stiff = await drop(page, 'grid.source', 220, 30),
+    load = await drop(page, 'grid.load', 220, 320)
   await wire(page, [line, 'a'], [bus, 'bus'])
   await wire(page, [line, 'b'], [town, 'bus'])
   await wire(page, [stiff, 'bus'], [bus, 'bus'])

@@ -5252,7 +5252,7 @@
         "max": null,
         "min": null,
         "name": "kind",
-        "options": ["signal", "power", "electrical", "phases", "shaft", "ac", "rotation", "translation", "heat", "magnetic"],
+        "options": ["signal", "power", "electrical", "phases", "shaft", "ac", "grid", "rotation", "translation", "heat", "magnetic"],
         "unit": ""
       }
     ],
@@ -5329,7 +5329,7 @@
         "max": null,
         "min": null,
         "name": "kind",
-        "options": ["signal", "power", "electrical", "phases", "shaft", "ac", "rotation", "translation", "heat", "magnetic"],
+        "options": ["signal", "power", "electrical", "phases", "shaft", "ac", "grid", "rotation", "translation", "heat", "magnetic"],
         "unit": ""
       }
     ],
@@ -6339,11 +6339,11 @@
   },
   {
     "category": "Electrical",
-    "doc": "The reference potential. Each separate circuit needs one.",
+    "doc": "The reference potential. Each separate circuit needs one. It also holds what moves: joined to a shaft or to something that moves in a line, it is a wall that stands still.",
     "inputs": [
       {
         "doc": "",
-        "kind": "electrical",
+        "kind": "any",
         "label": "",
         "name": "p",
         "optional": false,
@@ -7276,6 +7276,780 @@
     "version": 1
   },
   {
+    "category": "Grids with phasors",
+    "doc": "A place in a grid with one voltage. Join lines, transformers, machines and loads to it. The load flow shows its voltage.",
+    "inputs": [
+      {
+        "doc": "Join it to a bus",
+        "kind": "grid",
+        "label": "bus",
+        "name": "bus",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Its size",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "v",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Against axes that turn with the rated frequency",
+        "kind": "signal",
+        "label": "angle",
+        "name": "angle",
+        "optional": false,
+        "probe": true,
+        "unit": "deg",
+        "width": 1
+      },
+      {
+        "doc": "Voltage of the negative sequence, during faults of one or two phases",
+        "kind": "signal",
+        "label": "negative sequence",
+        "name": "v2",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "signal",
+        "label": "zero sequence",
+        "name": "v0",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": "none",
+        "doc": "Between which conductors. For anything but three phases, each machine and line needs its values for unbalanced faults.",
+        "group": "Short circuit",
+        "kind": "enum",
+        "label": "Short circuit",
+        "max": null,
+        "min": null,
+        "name": "fault",
+        "options": ["none", "three phases", "one phase to ground", "two phases", "two phases to ground"],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "Seconds from the start of the run",
+        "group": "Short circuit",
+        "kind": "real",
+        "label": "Begins",
+        "max": null,
+        "min": 0,
+        "name": "fault_from",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 1.1,
+        "doc": "Seconds from the start of the run",
+        "group": "Short circuit",
+        "kind": "real",
+        "label": "Ends",
+        "max": null,
+        "min": 0,
+        "name": "fault_to",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Short circuit",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "fault_R",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Short circuit",
+        "kind": "real",
+        "label": "Reactance",
+        "max": null,
+        "min": 0,
+        "name": "fault_X",
+        "options": [],
+        "unit": "pu"
+      }
+    ],
+    "role": "bus",
+    "shape": "bus",
+    "symbol": "",
+    "title": "Bus",
+    "type": "grid.bus",
+    "version": 1
+  },
+  {
+    "category": "Grids with phasors",
+    "doc": "A line or cable between two buses, with half of its charging at each end. A short circuit can lie along it, and it can be open for a time.",
+    "inputs": [
+      {
+        "doc": "Join it to a bus",
+        "kind": "grid",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Join it to a bus",
+        "kind": "grid",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.01,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": null,
+        "name": "R",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0.1,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Reactance",
+        "max": null,
+        "min": null,
+        "name": "X",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0,
+        "doc": "Susceptance of the whole line",
+        "group": "",
+        "kind": "real",
+        "label": "Charging",
+        "max": null,
+        "min": null,
+        "name": "B",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": "none",
+        "doc": "Between which conductors. For anything but three phases, each machine and line needs its values for unbalanced faults.",
+        "group": "Short circuit",
+        "kind": "enum",
+        "label": "Short circuit",
+        "max": null,
+        "min": null,
+        "name": "fault",
+        "options": ["none", "three phases", "one phase to ground", "two phases", "two phases to ground"],
+        "unit": ""
+      },
+      {
+        "default": 0.5,
+        "doc": "As a part of the length, from the first end",
+        "group": "Short circuit",
+        "kind": "real",
+        "label": "Place",
+        "max": 0.999999,
+        "min": 1.0e-6,
+        "name": "place",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "Seconds from the start of the run",
+        "group": "Short circuit",
+        "kind": "real",
+        "label": "Begins",
+        "max": null,
+        "min": 0,
+        "name": "fault_from",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 1.1,
+        "doc": "Seconds from the start of the run",
+        "group": "Short circuit",
+        "kind": "real",
+        "label": "Ends",
+        "max": null,
+        "min": 0,
+        "name": "fault_to",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Short circuit",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "fault_R",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Short circuit",
+        "kind": "real",
+        "label": "Reactance",
+        "max": null,
+        "min": 0,
+        "name": "fault_X",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": false,
+        "doc": "",
+        "group": "Open for a time",
+        "kind": "bool",
+        "label": "Open for a time",
+        "max": null,
+        "min": null,
+        "name": "out",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "",
+        "group": "Open for a time",
+        "kind": "real",
+        "label": "From",
+        "max": null,
+        "min": 0,
+        "name": "out_from",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0,
+        "doc": "0 means until the end of the run",
+        "group": "Open for a time",
+        "kind": "real",
+        "label": "To",
+        "max": null,
+        "min": 0,
+        "name": "out_to",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Zero sequence",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "R0",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0,
+        "doc": "Needed for faults to ground, often two to four times that of the line",
+        "group": "Zero sequence",
+        "kind": "real",
+        "label": "Reactance",
+        "max": null,
+        "min": 0,
+        "name": "X0",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Zero sequence",
+        "kind": "real",
+        "label": "Charging",
+        "max": null,
+        "min": 0,
+        "name": "B0",
+        "options": [],
+        "unit": "pu"
+      }
+    ],
+    "role": "grid",
+    "shape": "element",
+    "symbol": "gridline",
+    "title": "Line",
+    "type": "grid.line",
+    "version": 1
+  },
+  {
+    "category": "Grids with phasors",
+    "doc": "What a town or a plant takes. The load flow uses its power as it stands. In the run, the part without a constant current or power is an impedance.",
+    "inputs": [
+      {
+        "doc": "Join it to a bus",
+        "kind": "grid",
+        "label": "bus",
+        "name": "bus",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [],
+    "params": [
+      {
+        "default": 50,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Active power",
+        "max": null,
+        "min": null,
+        "name": "P",
+        "options": [],
+        "unit": "MW"
+      },
+      {
+        "default": 15,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Reactive power",
+        "max": null,
+        "min": null,
+        "name": "Q",
+        "options": [],
+        "unit": "Mvar"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Share with constant current",
+        "max": 1,
+        "min": 0,
+        "name": "current",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Share with constant power",
+        "max": 1,
+        "min": 0,
+        "name": "power",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": false,
+        "doc": "",
+        "group": "Off for a time",
+        "kind": "bool",
+        "label": "Off for a time",
+        "max": null,
+        "min": null,
+        "name": "out",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "",
+        "group": "Off for a time",
+        "kind": "real",
+        "label": "From",
+        "max": null,
+        "min": 0,
+        "name": "out_from",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0,
+        "doc": "0 means until the end of the run",
+        "group": "Off for a time",
+        "kind": "real",
+        "label": "To",
+        "max": null,
+        "min": 0,
+        "name": "out_to",
+        "options": [],
+        "unit": "s"
+      }
+    ],
+    "role": "grid",
+    "shape": "terminal",
+    "symbol": "gridload",
+    "title": "Grid Load",
+    "type": "grid.load",
+    "version": 1
+  },
+  {
+    "category": "Grids with phasors",
+    "doc": "What holds for all grids with phasors in the model. Without this block, the base is 100 MVA.",
+    "inputs": [],
+    "origin": "OpenDynamics",
+    "outputs": [],
+    "params": [
+      {
+        "default": 100,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Base power",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "base",
+        "options": [],
+        "unit": "MVA"
+      },
+      {
+        "default": 0.7,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Loads act as impedances below",
+        "max": null,
+        "min": 0.1,
+        "name": "lowest",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": false,
+        "doc": "Then they carry current in faults to ground",
+        "group": "",
+        "kind": "bool",
+        "label": "Neutrals of loads and shunts are grounded",
+        "max": null,
+        "min": null,
+        "name": "grounded",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "grid",
+    "shape": "rect",
+    "symbol": "text:pu",
+    "title": "Grid Settings",
+    "type": "grid.settings",
+    "version": 1
+  },
+  {
+    "category": "Grids with phasors",
+    "doc": "A capacitor bank or a reactor at a bus. Its power grows with the square of the voltage.",
+    "inputs": [
+      {
+        "doc": "Join it to a bus",
+        "kind": "grid",
+        "label": "bus",
+        "name": "bus",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [],
+    "params": [
+      {
+        "default": 20,
+        "doc": "Given at rated voltage. Above 0 a capacitor, below 0 a reactor",
+        "group": "",
+        "kind": "real",
+        "label": "Reactive power",
+        "max": null,
+        "min": null,
+        "name": "Q",
+        "options": [],
+        "unit": "Mvar"
+      },
+      {
+        "default": 0,
+        "doc": "At rated voltage",
+        "group": "",
+        "kind": "real",
+        "label": "Losses",
+        "max": null,
+        "min": null,
+        "name": "P",
+        "options": [],
+        "unit": "MW"
+      }
+    ],
+    "role": "grid",
+    "shape": "terminal",
+    "symbol": "gridshunt",
+    "title": "Shunt",
+    "type": "grid.shunt",
+    "version": 1
+  },
+  {
+    "category": "Grids with phasors",
+    "doc": "The rest of a large grid: a voltage that nothing changes. It gives or takes whatever the others leave.",
+    "inputs": [
+      {
+        "doc": "Join it to a bus",
+        "kind": "grid",
+        "label": "bus",
+        "name": "bus",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [],
+    "params": [
+      {
+        "default": 1,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Voltage",
+        "max": null,
+        "min": 0.001,
+        "name": "V",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0,
+        "doc": "Counts only for the first stiff grid of a network. The load flow finds the others",
+        "group": "",
+        "kind": "real",
+        "label": "Angle",
+        "max": null,
+        "min": null,
+        "name": "angle",
+        "options": [],
+        "unit": "deg"
+      },
+      {
+        "default": 0,
+        "doc": "What a second stiff grid gives. The first one balances the network",
+        "group": "",
+        "kind": "real",
+        "label": "Active power",
+        "max": null,
+        "min": null,
+        "name": "P",
+        "options": [],
+        "unit": "MW"
+      }
+    ],
+    "role": "grid",
+    "shape": "terminal",
+    "symbol": "gridsource",
+    "title": "Stiff Grid",
+    "type": "grid.source",
+    "version": 1
+  },
+  {
+    "category": "Grids with phasors",
+    "doc": "A transformer between two buses, with a tap and a phase shift on side a.",
+    "inputs": [
+      {
+        "doc": "Join it to a bus",
+        "kind": "grid",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Join it to a bus",
+        "kind": "grid",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": null,
+        "name": "R",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0.1,
+        "doc": "",
+        "group": "",
+        "kind": "real",
+        "label": "Reactance",
+        "max": null,
+        "min": null,
+        "name": "X",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 1,
+        "doc": "Voltage of a per voltage of b without load, both in per unit",
+        "group": "",
+        "kind": "real",
+        "label": "Tap ratio at a",
+        "max": null,
+        "min": 1.0e-6,
+        "name": "ratio",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "Of side a ahead of side b",
+        "group": "",
+        "kind": "real",
+        "label": "Phase shift",
+        "max": null,
+        "min": null,
+        "name": "shift",
+        "options": [],
+        "unit": "deg"
+      },
+      {
+        "default": false,
+        "doc": "",
+        "group": "Open for a time",
+        "kind": "bool",
+        "label": "Open for a time",
+        "max": null,
+        "min": null,
+        "name": "out",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "",
+        "group": "Open for a time",
+        "kind": "real",
+        "label": "From",
+        "max": null,
+        "min": 0,
+        "name": "out_from",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0,
+        "doc": "0 means until the end of the run",
+        "group": "Open for a time",
+        "kind": "real",
+        "label": "To",
+        "max": null,
+        "min": 0,
+        "name": "out_to",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": "YNd",
+        "doc": "Which stars are grounded, side a first. Only faults to ground need it.",
+        "group": "Zero sequence",
+        "kind": "enum",
+        "label": "Windings",
+        "max": null,
+        "min": null,
+        "name": "connection",
+        "options": ["YNyn", "YNd", "dYN", "none"],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Zero sequence",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "R0",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0,
+        "doc": "With 0 for both, those of the transformer count",
+        "group": "Zero sequence",
+        "kind": "real",
+        "label": "Reactance",
+        "max": null,
+        "min": 0,
+        "name": "X0",
+        "options": [],
+        "unit": "pu"
+      }
+    ],
+    "role": "grid",
+    "shape": "element",
+    "symbol": "gridtransformer",
+    "title": "Grid Transformer",
+    "type": "grid.transformer",
+    "version": 1
+  },
+  {
     "category": "Exciters",
     "doc": "An alternator feeds the field through diodes, often without brushes. In its form of 2016 it is an exciter of type AC1C, which also limits voltage and current of the exciter's field. With a second stage that reads this current it is one of type AC2C, and with a feedback from the regulator one of type AC5C. In its form of 1981 it is one of type AC1.",
     "inputs": [
@@ -7294,7 +8068,7 @@
         "kind": "signal",
         "label": "reference",
         "name": "reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -7304,7 +8078,7 @@
         "kind": "signal",
         "label": "stabiliser",
         "name": "stabiliser",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -7757,7 +8531,7 @@
         "kind": "signal",
         "label": "reference",
         "name": "reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -7767,7 +8541,7 @@
         "kind": "signal",
         "label": "stabiliser",
         "name": "stabiliser",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -8004,7 +8778,7 @@
         "kind": "signal",
         "label": "reference",
         "name": "reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -8014,7 +8788,7 @@
         "kind": "signal",
         "label": "stabiliser",
         "name": "stabiliser",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -8599,7 +9373,7 @@
         "kind": "signal",
         "label": "reference",
         "name": "reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -8609,7 +9383,7 @@
         "kind": "signal",
         "label": "stabiliser",
         "name": "stabiliser",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -9230,7 +10004,7 @@
         "kind": "signal",
         "label": "reference",
         "name": "reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -9240,7 +10014,7 @@
         "kind": "signal",
         "label": "stabiliser",
         "name": "stabiliser",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -9741,7 +10515,7 @@
         "kind": "signal",
         "label": "reference",
         "name": "reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -9751,7 +10525,7 @@
         "kind": "signal",
         "label": "stabiliser",
         "name": "stabiliser",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -10432,7 +11206,7 @@
         "kind": "signal",
         "label": "reference",
         "name": "reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -10442,7 +11216,7 @@
         "kind": "signal",
         "label": "stabiliser",
         "name": "stabiliser",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -10907,7 +11681,7 @@
         "kind": "signal",
         "label": "reference",
         "name": "reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -10917,7 +11691,7 @@
         "kind": "signal",
         "label": "stabiliser",
         "name": "stabiliser",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -13828,21 +14602,11 @@
     "doc": "The simplest synchronous machine: a constant voltage behind a reactance, and the inertia of the shaft. Good for the first swing. It does not read the field voltage.",
     "inputs": [
       {
-        "doc": "From the network: voltage at the terminals and current out of them, real and imaginary each",
-        "kind": "signal",
-        "label": "stator",
-        "name": "stator",
-        "optional": false,
-        "probe": false,
-        "unit": "pu",
-        "width": 4
-      },
-      {
         "doc": "From the exciter",
         "kind": "signal",
         "label": "field voltage",
         "name": "field_voltage",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -13852,23 +14616,33 @@
         "kind": "signal",
         "label": "mechanical",
         "name": "mechanical",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
+      },
+      {
+        "doc": "From the network: voltage at the terminals and current out of them, real and imaginary each",
+        "kind": "signal",
+        "label": "stator",
+        "name": "stator",
+        "optional": true,
+        "probe": true,
+        "unit": "pu",
+        "width": 4
       }
     ],
     "origin": "OpenDynamics",
     "outputs": [
       {
-        "doc": "For the network and the meter: voltage behind the stator (real, imaginary), angle of the rotor, two numbers for the field current",
-        "kind": "signal",
-        "label": "rotor",
-        "name": "rotor",
+        "doc": "Join it to a bus",
+        "kind": "grid",
+        "label": "bus",
+        "name": "bus",
         "optional": false,
         "probe": false,
-        "unit": "pu",
-        "width": 5
+        "unit": "",
+        "width": 1
       },
       {
         "doc": "Speed less the rated speed",
@@ -13878,6 +14652,96 @@
         "optional": false,
         "probe": false,
         "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "For the network and the meter: voltage behind the stator (real, imaginary), angle of the rotor, two numbers for the field current",
+        "kind": "signal",
+        "label": "rotor",
+        "name": "rotor",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 5
+      },
+      {
+        "doc": "Field current. One gives the rated voltage without load and saturation",
+        "kind": "signal",
+        "label": "field current",
+        "name": "field_current",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Voltage at the terminals",
+        "kind": "signal",
+        "label": "terminal voltage",
+        "name": "terminal_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Stator current",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Active power out of the machine",
+        "kind": "signal",
+        "label": "active power",
+        "name": "active_power",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Reactive power out of the machine",
+        "kind": "signal",
+        "label": "reactive power",
+        "name": "reactive_power",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Part of the current in phase with the voltage",
+        "kind": "signal",
+        "label": "active current",
+        "name": "active_current",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Part of the current that lags by a quarter period",
+        "kind": "signal",
+        "label": "reactive current",
+        "name": "reactive_current",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "From the terminal voltage to the q axis of the rotor",
+        "kind": "signal",
+        "label": "load angle",
+        "name": "load_angle",
+        "optional": false,
+        "probe": true,
+        "unit": "rad",
         "width": 1
       }
     ],
@@ -14013,10 +14877,142 @@
         "name": "start_reactive_power",
         "options": [],
         "unit": "pu"
+      },
+      {
+        "default": 100,
+        "doc": "All per unit values of the machine refer to it",
+        "group": "In a drawn grid",
+        "kind": "real",
+        "label": "Rating",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "rating",
+        "options": [],
+        "unit": "MVA"
+      },
+      {
+        "default": false,
+        "doc": "In the load flow it gives what the others leave, and its start angle counts. One machine does that if there is no stiff grid. All others give their start active power and hold their start voltage.",
+        "group": "In a drawn grid",
+        "kind": "bool",
+        "label": "Balances the grid",
+        "max": null,
+        "min": null,
+        "name": "balances",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "At a limit the machine lets go of its voltage. With 0 for both limits there is none",
+        "group": "In a drawn grid",
+        "kind": "real",
+        "label": "Lowest reactive power",
+        "max": null,
+        "min": null,
+        "name": "lowest_Q",
+        "options": [],
+        "unit": "Mvar"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "In a drawn grid",
+        "kind": "real",
+        "label": "Highest reactive power",
+        "max": null,
+        "min": null,
+        "name": "highest_Q",
+        "options": [],
+        "unit": "Mvar"
+      },
+      {
+        "default": false,
+        "doc": "",
+        "group": "Off for a time",
+        "kind": "bool",
+        "label": "Off for a time",
+        "max": null,
+        "min": null,
+        "name": "out",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "",
+        "group": "Off for a time",
+        "kind": "real",
+        "label": "From",
+        "max": null,
+        "min": 0,
+        "name": "out_from",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0,
+        "doc": "0 means until the end of the run",
+        "group": "Off for a time",
+        "kind": "real",
+        "label": "To",
+        "max": null,
+        "min": 0,
+        "name": "out_to",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Unbalanced faults",
+        "kind": "real",
+        "label": "Negative sequence resistance",
+        "max": null,
+        "min": 0,
+        "name": "R2",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0,
+        "doc": "With 0, the mean of the subtransient reactances of both axes. A machine without these needs a value",
+        "group": "Unbalanced faults",
+        "kind": "real",
+        "label": "Negative sequence reactance",
+        "max": null,
+        "min": 0,
+        "name": "X2",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Unbalanced faults",
+        "kind": "real",
+        "label": "Zero sequence resistance",
+        "max": null,
+        "min": 0,
+        "name": "R0",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0,
+        "doc": "With 0, the neutral is not grounded",
+        "group": "Unbalanced faults",
+        "kind": "real",
+        "label": "Zero sequence reactance",
+        "max": null,
+        "min": 0,
+        "name": "X0",
+        "options": [],
+        "unit": "pu"
       }
     ],
-    "role": "block",
-    "shape": "rect",
+    "role": "gridmachine",
+    "shape": "physical",
     "symbol": "synchronous_machine",
     "title": "Classical machine",
     "type": "library.classical_machine",
@@ -16096,7 +17092,7 @@
         "kind": "signal",
         "label": "reference",
         "name": "reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -16106,7 +17102,7 @@
         "kind": "signal",
         "label": "stabiliser",
         "name": "stabiliser",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -16429,7 +17425,7 @@
         "kind": "signal",
         "label": "reference",
         "name": "reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -16439,7 +17435,7 @@
         "kind": "signal",
         "label": "stabiliser",
         "name": "stabiliser",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -21979,7 +22975,7 @@
         "kind": "signal",
         "label": "load reference",
         "name": "load_reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -24019,7 +25015,7 @@
         "kind": "signal",
         "label": "load setting",
         "name": "load_setting",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -28408,21 +29404,11 @@
     "doc": "A synchronous machine for steam and gas turbines: field and damper in the d axis, two windings in the q axis, and saturation of both axes. A machine of type GENROU, or GENROE with the power law, after the descriptions in its sources.",
     "inputs": [
       {
-        "doc": "From the network: voltage at the terminals and current out of them, real and imaginary each",
-        "kind": "signal",
-        "label": "stator",
-        "name": "stator",
-        "optional": false,
-        "probe": false,
-        "unit": "pu",
-        "width": 4
-      },
-      {
         "doc": "From the exciter",
         "kind": "signal",
         "label": "field voltage",
         "name": "field_voltage",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -28432,23 +29418,33 @@
         "kind": "signal",
         "label": "mechanical",
         "name": "mechanical",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
+      },
+      {
+        "doc": "From the network: voltage at the terminals and current out of them, real and imaginary each",
+        "kind": "signal",
+        "label": "stator",
+        "name": "stator",
+        "optional": true,
+        "probe": true,
+        "unit": "pu",
+        "width": 4
       }
     ],
     "origin": "OpenDynamics",
     "outputs": [
       {
-        "doc": "For the network and the meter: voltage behind the stator (real, imaginary), angle of the rotor, two numbers for the field current",
-        "kind": "signal",
-        "label": "rotor",
-        "name": "rotor",
+        "doc": "Join it to a bus",
+        "kind": "grid",
+        "label": "bus",
+        "name": "bus",
         "optional": false,
         "probe": false,
-        "unit": "pu",
-        "width": 5
+        "unit": "",
+        "width": 1
       },
       {
         "doc": "Speed less the rated speed",
@@ -28458,6 +29454,96 @@
         "optional": false,
         "probe": false,
         "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "For the network and the meter: voltage behind the stator (real, imaginary), angle of the rotor, two numbers for the field current",
+        "kind": "signal",
+        "label": "rotor",
+        "name": "rotor",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 5
+      },
+      {
+        "doc": "Field current. One gives the rated voltage without load and saturation",
+        "kind": "signal",
+        "label": "field current",
+        "name": "field_current",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Voltage at the terminals",
+        "kind": "signal",
+        "label": "terminal voltage",
+        "name": "terminal_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Stator current",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Active power out of the machine",
+        "kind": "signal",
+        "label": "active power",
+        "name": "active_power",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Reactive power out of the machine",
+        "kind": "signal",
+        "label": "reactive power",
+        "name": "reactive_power",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Part of the current in phase with the voltage",
+        "kind": "signal",
+        "label": "active current",
+        "name": "active_current",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Part of the current that lags by a quarter period",
+        "kind": "signal",
+        "label": "reactive current",
+        "name": "reactive_current",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "From the terminal voltage to the q axis of the rotor",
+        "kind": "signal",
+        "label": "load angle",
+        "name": "load_angle",
+        "optional": false,
+        "probe": true,
+        "unit": "rad",
         "width": 1
       }
     ],
@@ -28737,10 +29823,142 @@
         "name": "start_reactive_power",
         "options": [],
         "unit": "pu"
+      },
+      {
+        "default": 100,
+        "doc": "All per unit values of the machine refer to it",
+        "group": "In a drawn grid",
+        "kind": "real",
+        "label": "Rating",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "rating",
+        "options": [],
+        "unit": "MVA"
+      },
+      {
+        "default": false,
+        "doc": "In the load flow it gives what the others leave, and its start angle counts. One machine does that if there is no stiff grid. All others give their start active power and hold their start voltage.",
+        "group": "In a drawn grid",
+        "kind": "bool",
+        "label": "Balances the grid",
+        "max": null,
+        "min": null,
+        "name": "balances",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "At a limit the machine lets go of its voltage. With 0 for both limits there is none",
+        "group": "In a drawn grid",
+        "kind": "real",
+        "label": "Lowest reactive power",
+        "max": null,
+        "min": null,
+        "name": "lowest_Q",
+        "options": [],
+        "unit": "Mvar"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "In a drawn grid",
+        "kind": "real",
+        "label": "Highest reactive power",
+        "max": null,
+        "min": null,
+        "name": "highest_Q",
+        "options": [],
+        "unit": "Mvar"
+      },
+      {
+        "default": false,
+        "doc": "",
+        "group": "Off for a time",
+        "kind": "bool",
+        "label": "Off for a time",
+        "max": null,
+        "min": null,
+        "name": "out",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "",
+        "group": "Off for a time",
+        "kind": "real",
+        "label": "From",
+        "max": null,
+        "min": 0,
+        "name": "out_from",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0,
+        "doc": "0 means until the end of the run",
+        "group": "Off for a time",
+        "kind": "real",
+        "label": "To",
+        "max": null,
+        "min": 0,
+        "name": "out_to",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Unbalanced faults",
+        "kind": "real",
+        "label": "Negative sequence resistance",
+        "max": null,
+        "min": 0,
+        "name": "R2",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0,
+        "doc": "With 0, the mean of the subtransient reactances of both axes. A machine without these needs a value",
+        "group": "Unbalanced faults",
+        "kind": "real",
+        "label": "Negative sequence reactance",
+        "max": null,
+        "min": 0,
+        "name": "X2",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Unbalanced faults",
+        "kind": "real",
+        "label": "Zero sequence resistance",
+        "max": null,
+        "min": 0,
+        "name": "R0",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0,
+        "doc": "With 0, the neutral is not grounded",
+        "group": "Unbalanced faults",
+        "kind": "real",
+        "label": "Zero sequence reactance",
+        "max": null,
+        "min": 0,
+        "name": "X0",
+        "options": [],
+        "unit": "pu"
       }
     ],
-    "role": "block",
-    "shape": "rect",
+    "role": "gridmachine",
+    "shape": "physical",
     "symbol": "synchronous_machine",
     "title": "Machine with round rotor",
     "type": "library.round_rotor_machine",
@@ -28894,21 +30112,11 @@
     "doc": "A synchronous machine for water turbines: field and damper in the d axis, a damper in the q axis, and saturation of the d axis. A machine of type GENSAL, or GENSAE with the power law, after the descriptions in its sources.",
     "inputs": [
       {
-        "doc": "From the network: voltage at the terminals and current out of them, real and imaginary each",
-        "kind": "signal",
-        "label": "stator",
-        "name": "stator",
-        "optional": false,
-        "probe": false,
-        "unit": "pu",
-        "width": 4
-      },
-      {
         "doc": "From the exciter",
         "kind": "signal",
         "label": "field voltage",
         "name": "field_voltage",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -28918,23 +30126,33 @@
         "kind": "signal",
         "label": "mechanical",
         "name": "mechanical",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
+      },
+      {
+        "doc": "From the network: voltage at the terminals and current out of them, real and imaginary each",
+        "kind": "signal",
+        "label": "stator",
+        "name": "stator",
+        "optional": true,
+        "probe": true,
+        "unit": "pu",
+        "width": 4
       }
     ],
     "origin": "OpenDynamics",
     "outputs": [
       {
-        "doc": "For the network and the meter: voltage behind the stator (real, imaginary), angle of the rotor, two numbers for the field current",
-        "kind": "signal",
-        "label": "rotor",
-        "name": "rotor",
+        "doc": "Join it to a bus",
+        "kind": "grid",
+        "label": "bus",
+        "name": "bus",
         "optional": false,
         "probe": false,
-        "unit": "pu",
-        "width": 5
+        "unit": "",
+        "width": 1
       },
       {
         "doc": "Speed less the rated speed",
@@ -28944,6 +30162,96 @@
         "optional": false,
         "probe": false,
         "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "For the network and the meter: voltage behind the stator (real, imaginary), angle of the rotor, two numbers for the field current",
+        "kind": "signal",
+        "label": "rotor",
+        "name": "rotor",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 5
+      },
+      {
+        "doc": "Field current. One gives the rated voltage without load and saturation",
+        "kind": "signal",
+        "label": "field current",
+        "name": "field_current",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Voltage at the terminals",
+        "kind": "signal",
+        "label": "terminal voltage",
+        "name": "terminal_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Stator current",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Active power out of the machine",
+        "kind": "signal",
+        "label": "active power",
+        "name": "active_power",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Reactive power out of the machine",
+        "kind": "signal",
+        "label": "reactive power",
+        "name": "reactive_power",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Part of the current in phase with the voltage",
+        "kind": "signal",
+        "label": "active current",
+        "name": "active_current",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Part of the current that lags by a quarter period",
+        "kind": "signal",
+        "label": "reactive current",
+        "name": "reactive_current",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "From the terminal voltage to the q axis of the rotor",
+        "kind": "signal",
+        "label": "load angle",
+        "name": "load_angle",
+        "optional": false,
+        "probe": true,
+        "unit": "rad",
         "width": 1
       }
     ],
@@ -29211,10 +30519,142 @@
         "name": "start_reactive_power",
         "options": [],
         "unit": "pu"
+      },
+      {
+        "default": 100,
+        "doc": "All per unit values of the machine refer to it",
+        "group": "In a drawn grid",
+        "kind": "real",
+        "label": "Rating",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "rating",
+        "options": [],
+        "unit": "MVA"
+      },
+      {
+        "default": false,
+        "doc": "In the load flow it gives what the others leave, and its start angle counts. One machine does that if there is no stiff grid. All others give their start active power and hold their start voltage.",
+        "group": "In a drawn grid",
+        "kind": "bool",
+        "label": "Balances the grid",
+        "max": null,
+        "min": null,
+        "name": "balances",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "At a limit the machine lets go of its voltage. With 0 for both limits there is none",
+        "group": "In a drawn grid",
+        "kind": "real",
+        "label": "Lowest reactive power",
+        "max": null,
+        "min": null,
+        "name": "lowest_Q",
+        "options": [],
+        "unit": "Mvar"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "In a drawn grid",
+        "kind": "real",
+        "label": "Highest reactive power",
+        "max": null,
+        "min": null,
+        "name": "highest_Q",
+        "options": [],
+        "unit": "Mvar"
+      },
+      {
+        "default": false,
+        "doc": "",
+        "group": "Off for a time",
+        "kind": "bool",
+        "label": "Off for a time",
+        "max": null,
+        "min": null,
+        "name": "out",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "",
+        "group": "Off for a time",
+        "kind": "real",
+        "label": "From",
+        "max": null,
+        "min": 0,
+        "name": "out_from",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0,
+        "doc": "0 means until the end of the run",
+        "group": "Off for a time",
+        "kind": "real",
+        "label": "To",
+        "max": null,
+        "min": 0,
+        "name": "out_to",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Unbalanced faults",
+        "kind": "real",
+        "label": "Negative sequence resistance",
+        "max": null,
+        "min": 0,
+        "name": "R2",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0,
+        "doc": "With 0, the mean of the subtransient reactances of both axes. A machine without these needs a value",
+        "group": "Unbalanced faults",
+        "kind": "real",
+        "label": "Negative sequence reactance",
+        "max": null,
+        "min": 0,
+        "name": "X2",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Unbalanced faults",
+        "kind": "real",
+        "label": "Zero sequence resistance",
+        "max": null,
+        "min": 0,
+        "name": "R0",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0,
+        "doc": "With 0, the neutral is not grounded",
+        "group": "Unbalanced faults",
+        "kind": "real",
+        "label": "Zero sequence reactance",
+        "max": null,
+        "min": 0,
+        "name": "X0",
+        "options": [],
+        "unit": "pu"
       }
     ],
-    "role": "block",
-    "shape": "rect",
+    "role": "gridmachine",
+    "shape": "physical",
     "symbol": "synchronous_machine",
     "title": "Machine with salient poles",
     "type": "library.salient_pole_machine",
@@ -31192,7 +32632,7 @@
         "kind": "signal",
         "label": "reference",
         "name": "reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -31202,7 +32642,7 @@
         "kind": "signal",
         "label": "stabiliser",
         "name": "stabiliser",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -32041,7 +33481,7 @@
         "kind": "signal",
         "label": "reference",
         "name": "reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -32051,7 +33491,7 @@
         "kind": "signal",
         "label": "stabiliser",
         "name": "stabiliser",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -32408,7 +33848,7 @@
         "kind": "signal",
         "label": "reference",
         "name": "reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -32418,7 +33858,7 @@
         "kind": "signal",
         "label": "stabiliser",
         "name": "stabiliser",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -32811,7 +34251,7 @@
         "kind": "signal",
         "label": "reference",
         "name": "reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -32821,7 +34261,7 @@
         "kind": "signal",
         "label": "stabiliser",
         "name": "stabiliser",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -33178,7 +34618,7 @@
         "kind": "signal",
         "label": "reference",
         "name": "reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -33188,7 +34628,7 @@
         "kind": "signal",
         "label": "stabiliser",
         "name": "stabiliser",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -33605,7 +35045,7 @@
         "kind": "signal",
         "label": "reference",
         "name": "reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -33615,7 +35055,7 @@
         "kind": "signal",
         "label": "stabiliser",
         "name": "stabiliser",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -34056,7 +35496,7 @@
         "kind": "signal",
         "label": "reference",
         "name": "reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -34066,7 +35506,7 @@
         "kind": "signal",
         "label": "stabiliser",
         "name": "stabiliser",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -34507,7 +35947,7 @@
         "kind": "signal",
         "label": "reference",
         "name": "reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -34517,7 +35957,7 @@
         "kind": "signal",
         "label": "stabiliser",
         "name": "stabiliser",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -34742,7 +36182,7 @@
         "kind": "signal",
         "label": "reference",
         "name": "reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -34752,7 +36192,7 @@
         "kind": "signal",
         "label": "stabiliser",
         "name": "stabiliser",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -35027,7 +36467,7 @@
         "kind": "signal",
         "label": "reference",
         "name": "reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -35037,7 +36477,7 @@
         "kind": "signal",
         "label": "stabiliser",
         "name": "stabiliser",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -35394,7 +36834,7 @@
         "kind": "signal",
         "label": "load reference",
         "name": "load_reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -35537,7 +36977,7 @@
         "kind": "signal",
         "label": "load reference",
         "name": "load_reference",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -39893,21 +41333,11 @@
     "doc": "A synchronous machine whose rotor has a field winding and one winding in the q axis, or the field winding alone. Both axes may have different transient reactances. Without saturation.",
     "inputs": [
       {
-        "doc": "From the network: voltage at the terminals and current out of them, real and imaginary each",
-        "kind": "signal",
-        "label": "stator",
-        "name": "stator",
-        "optional": false,
-        "probe": false,
-        "unit": "pu",
-        "width": 4
-      },
-      {
         "doc": "From the exciter",
         "kind": "signal",
         "label": "field voltage",
         "name": "field_voltage",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
@@ -39917,23 +41347,33 @@
         "kind": "signal",
         "label": "mechanical",
         "name": "mechanical",
-        "optional": false,
+        "optional": true,
         "probe": false,
         "unit": "pu",
         "width": 1
+      },
+      {
+        "doc": "From the network: voltage at the terminals and current out of them, real and imaginary each",
+        "kind": "signal",
+        "label": "stator",
+        "name": "stator",
+        "optional": true,
+        "probe": true,
+        "unit": "pu",
+        "width": 4
       }
     ],
     "origin": "OpenDynamics",
     "outputs": [
       {
-        "doc": "For the network and the meter: voltage behind the stator (real, imaginary), angle of the rotor, two numbers for the field current",
-        "kind": "signal",
-        "label": "rotor",
-        "name": "rotor",
+        "doc": "Join it to a bus",
+        "kind": "grid",
+        "label": "bus",
+        "name": "bus",
         "optional": false,
         "probe": false,
-        "unit": "pu",
-        "width": 5
+        "unit": "",
+        "width": 1
       },
       {
         "doc": "Speed less the rated speed",
@@ -39943,6 +41383,96 @@
         "optional": false,
         "probe": false,
         "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "For the network and the meter: voltage behind the stator (real, imaginary), angle of the rotor, two numbers for the field current",
+        "kind": "signal",
+        "label": "rotor",
+        "name": "rotor",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 5
+      },
+      {
+        "doc": "Field current. One gives the rated voltage without load and saturation",
+        "kind": "signal",
+        "label": "field current",
+        "name": "field_current",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Voltage at the terminals",
+        "kind": "signal",
+        "label": "terminal voltage",
+        "name": "terminal_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Stator current",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Active power out of the machine",
+        "kind": "signal",
+        "label": "active power",
+        "name": "active_power",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Reactive power out of the machine",
+        "kind": "signal",
+        "label": "reactive power",
+        "name": "reactive_power",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Part of the current in phase with the voltage",
+        "kind": "signal",
+        "label": "active current",
+        "name": "active_current",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "Part of the current that lags by a quarter period",
+        "kind": "signal",
+        "label": "reactive current",
+        "name": "reactive_current",
+        "optional": false,
+        "probe": true,
+        "unit": "pu",
+        "width": 1
+      },
+      {
+        "doc": "From the terminal voltage to the q axis of the rotor",
+        "kind": "signal",
+        "label": "load angle",
+        "name": "load_angle",
+        "optional": false,
+        "probe": true,
+        "unit": "rad",
         "width": 1
       }
     ],
@@ -40150,10 +41680,142 @@
         "name": "start_reactive_power",
         "options": [],
         "unit": "pu"
+      },
+      {
+        "default": 100,
+        "doc": "All per unit values of the machine refer to it",
+        "group": "In a drawn grid",
+        "kind": "real",
+        "label": "Rating",
+        "max": null,
+        "min": 1.0e-9,
+        "name": "rating",
+        "options": [],
+        "unit": "MVA"
+      },
+      {
+        "default": false,
+        "doc": "In the load flow it gives what the others leave, and its start angle counts. One machine does that if there is no stiff grid. All others give their start active power and hold their start voltage.",
+        "group": "In a drawn grid",
+        "kind": "bool",
+        "label": "Balances the grid",
+        "max": null,
+        "min": null,
+        "name": "balances",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "At a limit the machine lets go of its voltage. With 0 for both limits there is none",
+        "group": "In a drawn grid",
+        "kind": "real",
+        "label": "Lowest reactive power",
+        "max": null,
+        "min": null,
+        "name": "lowest_Q",
+        "options": [],
+        "unit": "Mvar"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "In a drawn grid",
+        "kind": "real",
+        "label": "Highest reactive power",
+        "max": null,
+        "min": null,
+        "name": "highest_Q",
+        "options": [],
+        "unit": "Mvar"
+      },
+      {
+        "default": false,
+        "doc": "",
+        "group": "Off for a time",
+        "kind": "bool",
+        "label": "Off for a time",
+        "max": null,
+        "min": null,
+        "name": "out",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "",
+        "group": "Off for a time",
+        "kind": "real",
+        "label": "From",
+        "max": null,
+        "min": 0,
+        "name": "out_from",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0,
+        "doc": "0 means until the end of the run",
+        "group": "Off for a time",
+        "kind": "real",
+        "label": "To",
+        "max": null,
+        "min": 0,
+        "name": "out_to",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Unbalanced faults",
+        "kind": "real",
+        "label": "Negative sequence resistance",
+        "max": null,
+        "min": 0,
+        "name": "R2",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0,
+        "doc": "With 0, the mean of the subtransient reactances of both axes. A machine without these needs a value",
+        "group": "Unbalanced faults",
+        "kind": "real",
+        "label": "Negative sequence reactance",
+        "max": null,
+        "min": 0,
+        "name": "X2",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0,
+        "doc": "",
+        "group": "Unbalanced faults",
+        "kind": "real",
+        "label": "Zero sequence resistance",
+        "max": null,
+        "min": 0,
+        "name": "R0",
+        "options": [],
+        "unit": "pu"
+      },
+      {
+        "default": 0,
+        "doc": "With 0, the neutral is not grounded",
+        "group": "Unbalanced faults",
+        "kind": "real",
+        "label": "Zero sequence reactance",
+        "max": null,
+        "min": 0,
+        "name": "X0",
+        "options": [],
+        "unit": "pu"
       }
     ],
-    "role": "block",
-    "shape": "rect",
+    "role": "gridmachine",
+    "shape": "physical",
     "symbol": "synchronous_machine",
     "title": "Machine with transient windings",
     "type": "library.transient_machine",

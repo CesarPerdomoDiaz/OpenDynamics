@@ -1,7 +1,7 @@
 <!-- Written by docs/make_blocks.jl. Change the help of the block instead. -->
 # Block reference
 
-The 292 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 108 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
+The 299 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 115 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
 
 | Group | Blocks |
 |---|---|
@@ -20,6 +20,7 @@ The 292 built-in blocks. Those of the [electrical library](#electrical-library) 
 | [Machines](#machines) | DC Machine, Induction Machine, Permanent-Magnet Machine, Synchronous Reluctance Machine, Synchronous Machine, Wound-Rotor Machine |
 | [Drives](#drives) | Field-Oriented Controller, Induction Motor Controller, Inverter, Electric Drive (system level) |
 | [Rotation](#rotation) | Flexible Shaft, Gear, Inertia, Mechanical Load, Speed Sensor, Torque Source, Wind Turbine |
+| [Grids with phasors](#grids-with-phasors) | Bus, Line, Grid Load, Grid Settings, Shunt, Stiff Grid, Grid Transformer |
 | [Vehicle](#vehicle) | Traction Battery, Drive Cycle, Driver, Vehicle Body |
 | [Microgrid](#microgrid) | DC Bus, Energy Management |
 | [Power devices](#power-devices) | Reversible Drive, Signed Generator, Dispatchable Generator, Grid Connection, Load, PV Generator, PV Array |
@@ -758,7 +759,7 @@ Outputs: `y`
 | Setting | Name | Default | Unit | Meaning |
 |---|---|---|---|---|
 | Label | `label` | port |  |  |
-| Kind | `kind` | signal |  | one of: signal, power, electrical, phases, shaft, ac, rotation, translation, heat, magnetic. |
+| Kind | `kind` | signal |  | one of: signal, power, electrical, phases, shaft, ac, grid, rotation, translation, heat, magnetic. |
 
 ### Note
 
@@ -777,7 +778,7 @@ Inputs: `u`
 | Setting | Name | Default | Unit | Meaning |
 |---|---|---|---|---|
 | Label | `label` | port |  |  |
-| Kind | `kind` | signal |  | one of: signal, power, electrical, phases, shaft, ac, rotation, translation, heat, magnetic. |
+| Kind | `kind` | signal |  | one of: signal, power, electrical, phases, shaft, ac, grid, rotation, translation, heat, magnetic. |
 
 ### Subsystem
 
@@ -813,7 +814,7 @@ Outputs: `n`, `v` [V], `i` [A]
 
 ### Ground
 
-`electrical.ground` · The reference potential. Each separate circuit needs one.
+`electrical.ground` · The reference potential. Each separate circuit needs one. It also holds what moves: joined to a shaft or to something that moves in a line, it is a wall that stands still.
 
 Inputs: `p`
 
@@ -1228,6 +1229,117 @@ Outputs: `shaft`, `p` [W], `cp` [1], `tip` [1]
 | Air density | `rho` | 1.225 | kg/m³ |  |
 | Inertia | `J` | 5000 | kg·m² |  |
 | Initial speed | `w0` | 0 | rad/s |  |
+
+## Grids with phasors
+
+### Bus
+
+`grid.bus` · A place in a grid with one voltage. Join lines, transformers, machines and loads to it. The load flow shows its voltage.
+
+Inputs: `bus`  
+Outputs: `v` [pu], `angle` [deg], `v2` [pu], `v0` [pu]
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Short circuit | `fault` | none |  | one of: none, three phases, one phase to ground, two phases, two phases to ground. Between which conductors. For anything but three phases, each machine and line needs its values for unbalanced faults. |
+| Begins | `fault_from` | 1 | s | Seconds from the start of the run |
+| Ends | `fault_to` | 1.1 | s | Seconds from the start of the run |
+| Resistance | `fault_R` | 0 | pu |  |
+| Reactance | `fault_X` | 0 | pu |  |
+
+### Grid Load
+
+`grid.load` · What a town or a plant takes. The load flow uses its power as it stands. In the run, the part without a constant current or power is an impedance.
+
+Inputs: `bus`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Active power | `P` | 50 | MW |  |
+| Reactive power | `Q` | 15 | Mvar |  |
+| Share with constant current | `current` | 0 |  |  |
+| Share with constant power | `power` | 0 |  |  |
+| Off for a time | `out` | false |  |  |
+| From | `out_from` | 1 | s |  |
+| To | `out_to` | 0 | s | 0 means until the end of the run |
+
+### Grid Settings
+
+`grid.settings` · What holds for all grids with phasors in the model. Without this block, the base is 100 MVA.
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Base power | `base` | 100 | MVA |  |
+| Loads act as impedances below | `lowest` | 0.7 | pu |  |
+| Neutrals of loads and shunts are grounded | `grounded` | false |  | Then they carry current in faults to ground |
+
+### Grid Transformer
+
+`grid.transformer` · A transformer between two buses, with a tap and a phase shift on side a.
+
+Inputs: `a`  
+Outputs: `b`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Resistance | `R` | 0 | pu |  |
+| Reactance | `X` | 0.1 | pu |  |
+| Tap ratio at a | `ratio` | 1 |  | Voltage of a per voltage of b without load, both in per unit |
+| Phase shift | `shift` | 0 | deg | Of side a ahead of side b |
+| Open for a time | `out` | false |  |  |
+| From | `out_from` | 1 | s |  |
+| To | `out_to` | 0 | s | 0 means until the end of the run |
+| Windings | `connection` | YNd |  | one of: YNyn, YNd, dYN, none. Which stars are grounded, side a first. Only faults to ground need it. |
+| Resistance | `R0` | 0 | pu |  |
+| Reactance | `X0` | 0 | pu | With 0 for both, those of the transformer count |
+
+### Line
+
+`grid.line` · A line or cable between two buses, with half of its charging at each end. A short circuit can lie along it, and it can be open for a time.
+
+Inputs: `a`  
+Outputs: `b`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Resistance | `R` | 0.01 | pu |  |
+| Reactance | `X` | 0.1 | pu |  |
+| Charging | `B` | 0 | pu | Susceptance of the whole line |
+| Short circuit | `fault` | none |  | one of: none, three phases, one phase to ground, two phases, two phases to ground. Between which conductors. For anything but three phases, each machine and line needs its values for unbalanced faults. |
+| Place | `place` | 0.5 |  | As a part of the length, from the first end |
+| Begins | `fault_from` | 1 | s | Seconds from the start of the run |
+| Ends | `fault_to` | 1.1 | s | Seconds from the start of the run |
+| Resistance | `fault_R` | 0 | pu |  |
+| Reactance | `fault_X` | 0 | pu |  |
+| Open for a time | `out` | false |  |  |
+| From | `out_from` | 1 | s |  |
+| To | `out_to` | 0 | s | 0 means until the end of the run |
+| Resistance | `R0` | 0 | pu |  |
+| Reactance | `X0` | 0 | pu | Needed for faults to ground, often two to four times that of the line |
+| Charging | `B0` | 0 | pu |  |
+
+### Shunt
+
+`grid.shunt` · A capacitor bank or a reactor at a bus. Its power grows with the square of the voltage.
+
+Inputs: `bus`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Reactive power | `Q` | 20 | Mvar | Given at rated voltage. Above 0 a capacitor, below 0 a reactor |
+| Losses | `P` | 0 | MW | At rated voltage |
+
+### Stiff Grid
+
+`grid.source` · The rest of a large grid: a voltage that nothing changes. It gives or takes whatever the others leave.
+
+Inputs: `bus`
+
+| Setting | Name | Default | Unit | Meaning |
+|---|---|---|---|---|
+| Voltage | `V` | 1 | pu |  |
+| Angle | `angle` | 0 | deg | Counts only for the first stiff grid of a network. The load flow finds the others |
+| Active power | `P` | 0 | MW | What a second stiff grid gives. The first one balances the network |
 
 ## Vehicle
 

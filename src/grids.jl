@@ -382,7 +382,7 @@ function loadflow(m::Model)
     for i in flat.insts
         i.def === GRID || continue
         f, base = i.prm[:flow], i.prm[:base]
-        power(s) = Dict("P" => base * real(s), "Q" => base * imag(s))
+        power(s) = Dict{String, Any}("P" => base * real(s), "Q" => base * imag(s))
         for (path, v) in zip(i.prm[:buses], f.voltage)
             isempty(path) || (found["buses"][path] = Dict("v" => abs(v), "angle" => rad2deg(angle(v))))
         end
