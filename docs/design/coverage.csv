@@ -298,10 +298,10 @@ Additional Components (SPICE),SPICE and cosimulation,SPICE PNP,missing,,,8,
 Control,BLDC Control,BLDC Commutation Logic,covered,library.six_step_commutation,,5,SixStepCommutation
 Control,BLDC Control,BLDC Current Controller,covered,library.brushless_current_controller,,5,BrushlessCurrentController
 Control,BLDC Control,BLDC Current Controller with PWM Generation,covered,library.brushless_current_controller library.pulse_width_modulator library.six_step_commutation,,5,BrushlessCurrentController PulseWidthModulator SixStepCommutation
-Control,Converter Control,DC-DC Voltage Controller,buildable,control.pid,,3,
-Control,Converter Control,Bridge Cycloconverter Voltage Controller (Three-Phase),missing,,,4,
-Control,Converter Control,PFC Rectifier Controller (Three-Phase),missing,,,4,
-Control,Converter Control,Thyristor Rectifier Voltage Controller (Three-Phase),missing,,,4,
+Control,Converter Control,DC-DC Voltage Controller,buildable,control.pid,,3,DCConverterController
+Control,Converter Control,Bridge Cycloconverter Voltage Controller (Three-Phase),missing,,,4,CycloconverterController
+Control,Converter Control,PFC Rectifier Controller (Three-Phase),missing,,,4,RectifierController
+Control,Converter Control,Thyristor Rectifier Voltage Controller (Three-Phase),missing,,,4,ThyristorVoltageController
 Control,General Control,PI Controller (Discrete or Continuous),covered,control.pid control.discrete_pid,,0,
 Control,General Control,PI Controller with Integral Anti-Windup (Discrete or Continuous),covered,control.pid control.discrete_pid,,0,
 Control,General Control,State-Feedback Controller,covered,control.state_feedback,,0,

@@ -10,7 +10,7 @@
 # crossings in neighbouring halves cannot hide each other, however long the steps are.
 
 "Pulses for pairs of valves that take turns. Natural sampling and dead time are the same for all."
-abstract type PairModulator <: SignalBlock end
+abstract type PairModulator <: DueBlock end
 
 # What a type has to say: how many pairs it has, how much later the period of pair q begins, as
 # a part of one, and the duty cycle of its upper valve for these references.
@@ -45,7 +45,9 @@ const HALF, DUTY, UPPER, READY, WAITS = 1:5
 at(q, what) = 5(q - 1) + what
 flag(x, q, what) = x[at(q, what)] > 0.5
 half(x, q) = round(x[at(q, HALF)])
-initial_continuous(b::PairModulator) = repeat([-1.0, 0.0, 0.0, 0.0, 1.0], pairs_of(b))
+function initial_continuous(b::PairModulator)
+    [repeat([-1.0, 0.0, 0.0, 0.0, 1.0], pairs_of(b)); 1.0]
+end
 initial_discrete(::PairModulator) = [0.0]
 feedthrough(::PairModulator) = [false]
 function largest_step(b::PairModulator)
@@ -91,18 +93,13 @@ function start!(x, z, b::PairModulator, u, t)
     z[1] = t
     return nothing
 end
-condition_count(::PairModulator) = 1
-function conditions!(on, b::PairModulator, x, z, u, t)
-    on[1] = false
-    t > z[1] || return nothing
+function is_due(b::PairModulator, x, z, u, t)
+    t > z[1] || return false
     for q in 1:pairs_of(b)
-        if t >= nextchange(b, x, q) ||
-           b.sampling == "natural" && above(b, q, u, t) != flag(x, q, UPPER)
-            on[1] = true
-            return nothing
-        end
+        (t >= nextchange(b, x, q) ||
+         b.sampling == "natural" && above(b, q, u, t) != flag(x, q, UPPER)) && return true
     end
-    return nothing
+    return false
 end
 function next_edge(b::PairModulator, x, z, u, t)
     e = Inf
@@ -111,8 +108,7 @@ function next_edge(b::PairModulator, x, z, u, t)
     end
     return max(e, nextfloat(z[1]))
 end
-function event!(x, b::PairModulator, k, on, z, u, t)
-    t > z[1] || return nothing
+function handle!(x, b::PairModulator, z, u, t)
     for q in 1:pairs_of(b)
         before, changed = flag(x, q, UPPER), t
         while (due = nextcommand(b, x, q)) <= t

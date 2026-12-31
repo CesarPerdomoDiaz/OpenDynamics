@@ -360,9 +360,13 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - control.pid: PID Controller. Continuous PID in parallel form with a filtered derivative, output limits and anti-windup
 - control.state_feedback: State Feedback. u = Kr·r − K x
 - library.adaptive_controller: Adaptive controller with reference model. output = gain * reference - feedback * measured + offset
+- library.cycloconverter_controller: Voltage controller for a cycloconverter. Makes three voltages of low frequency from a grid, with a bridge for each direction of each current
+- library.dc_converter_controller: Voltage controller for a DC converter. Finds the duty cycle for a wanted output voltage, through a loop for the current of the coil
+- library.rectifier_controller: Controller for a rectifier with a power factor of one. Keeps the direct voltage of a bridge with six valves and takes sines in phase with the voltage from the grid
 - library.rst_controller: RST controller. R output = T reference - S measured, with polynomials in the delay of one sample
 - library.sliding_mode_controller: Sliding mode controller. output = (known + slope * rate + switching_gain * sign(s)) / plant_gain, with s = rate + slope * error, where rate is that of the error
 - library.smith_predictor: Smith predictor. A controller with a proportional and an integral part for a plant that answers only after a delay
+- library.thyristor_voltage_controller: Voltage controller for a thyristor bridge. Turns the wanted mean voltage of a bridge with six pulses into the firing angle for the thyristor pulses
 
 **Converters**
 - library.dc_converter: DC converter. A buck, boost or buck-boost converter with its coil and output capacitor
