@@ -26,7 +26,7 @@ for f in EV.glob("*.json"):
     d = json.loads(f.read_text(encoding="utf8"))
     if isinstance(d, list) and d and "id" in d[0]: rec[f.stem] = d
 CASES += [(i, "ElectricalBlocks: " + rec[i][0]["check"], None, "") for i in sorted(rec) if re.fullmatch(r"(BA|SC|MD|GR|PE|TP|HM|EL)\d\d", i)]      # the libraries of the package name their cases themselves
-CASES += [(i, "The electrical library in the program: " + rec[i][0]["check"], None, "") for i in sorted(rec) if re.fullmatch(r"LB\d\d", i)]
+CASES += [(i, "The electrical library in the program: " + rec[i][0]["check"], None, "") for i in sorted(rec) if re.fullmatch(r"(LB|GD)\d\d", i)]
 browser = []
 def walk(s, file):
     for t in s.get("specs", []): browser.append({"file": file, "title": t["title"], "pass": t["ok"]})
