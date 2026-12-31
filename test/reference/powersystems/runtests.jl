@@ -181,7 +181,9 @@ function ours(flow, controlled)
                     "m$k.mechanical" => t -> points[k].start_power])
         end
     end
-    list = Grids.modes(blocks, wires; inputs = [k => f(0.0) for (k, f) in inputs])
+    at_start = [k => f(0.0) for (k, f) in inputs]
+    list = Grids.modes(blocks, wires; inputs = at_start)
+    values = eigvals(Grids.linear_model(blocks, wires; inputs = at_start).A)
     # a step ends at every time at which the other program gives a value
     return list,
     Small.simulate(
@@ -202,7 +204,7 @@ end
     flow = Grids.load_flow(; buses = 9, NINE.lines, NINE.loads, NINE.generators)
     for (id, controlled, name) in (("PS01", false, "machines alone"),
         ("PS02", true, "machines with exciters and governors"))
-        them, (list, us) = theirs(flow, controlled), ours(flow, controlled)
+        them, (list, values, us) = theirs(flow, controlled), ours(flow, controlled)
         angles = [at_times(us, "m$k.rotor", them.t; element = 3)[1] for k in 1:3]
         counts = at_times(us, "m1.speed", them.t)[2]
         apart = [them.angles[k][counts] - them.angles[1][counts] for k in 2:3]
@@ -217,10 +219,11 @@ end
         record(id, "  angles between the rotors, in rad",
             maximum(maximum(abs, angles[k + 1] - angles[1] - apart[k]) for k in 1:2), 1e-4)
         # Each program finds the modes of the system at rest from its own equations. The angles count
-        # from different axes, so what stands still, near zero, is left out.
-        theirs_ = filter(v -> abs(v) > 0.01 && imag(v) >= 0, them.values)
-        found = filter(v -> abs(v) > 0.01, [m.value for m in list])
-        println("      $(length(found)) modes here and $(length(theirs_)) there; swings: ",
+        # from different axes, so what stands still, near zero, is left out. All eigenvalues are
+        # counted one by one: of two that are almost equal, rounding can make a pair.
+        theirs_, found = (filter(v -> abs(v) > 0.01, q) for q in (them.values, values))
+        println(
+            "      $(length(found)) eigenvalues here and $(length(theirs_)) there; swings: ",
             join(Grids.swings(list), ", "))
         @test length(found) == length(theirs_)
         record(id, "  modes, relative to each",
