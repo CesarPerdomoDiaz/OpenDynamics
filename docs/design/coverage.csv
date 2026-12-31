@@ -132,10 +132,10 @@ Passive,RLC Assemblies,Delta-Connected Variable Load,partly,ac.load,"balanced, s
 Passive,RLC Assemblies,Wye-Connected Variable Load,partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,
 Passive,RLC Assemblies,Wye-Connected Variable Load (lagging),partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,
 Passive,RLC Assemblies,RLC (Three-Phase),covered,library.three_phase_rlc,,4,ThreePhaseRLC
-Passive,Thermal,Cauer Thermal Model,buildable,control.first_order electrical.capacitor,by the analogy of heat and current,7,
-Passive,Thermal,Foster Thermal Model,buildable,control.first_order electrical.capacitor,by the analogy of heat and current,7,
-Passive,Thermal,Heatsink,missing,,,7,
-Passive,Thermal,Thermal Resistor,missing,,,7,
+Passive,Thermal,Cauer Thermal Model,buildable,control.first_order electrical.capacitor,by the analogy of heat and current,7,CauerLadder
+Passive,Thermal,Foster Thermal Model,buildable,control.first_order electrical.capacitor,by the analogy of heat and current,7,FosterLadder
+Passive,Thermal,Heatsink,missing,,,7,HeatSink
+Passive,Thermal,Thermal Resistor,missing,,,7,HeatingResistor
 Passive,Transformers,Two-Winding Transformer (Three-Phase),covered,library.three_phase_transformer,,4,ThreePhaseTransformer
 Passive,Transformers,Center-Tapped Transformer,covered,library.single_phase_transformer,,3,SinglePhaseTransformer
 Passive,Transformers,Earthing Transformer,covered,library.earthing_transformer,,4,EarthingTransformer
