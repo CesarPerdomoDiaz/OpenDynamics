@@ -21755,7 +21755,7 @@
   },
   {
     "category": "Machines with signals",
-    "doc": "A synchronous machine whose field winding strengthens or weakens the flux of its magnets. All quantities of the field winding are its own, not referred to the stator. Saturation and iron loss are left out.",
+    "doc": "A synchronous machine whose field winding strengthens or weakens the flux of its magnets. All quantities of the field winding are its own, not referred to the stator. Iron loss and a temperature of the copper are options, saturation is left out.",
     "inputs": [
       {
         "doc": "Voltages of the terminals a, b, c against a common point",
@@ -21951,6 +21951,78 @@
         "name": "connection",
         "options": ["star", "star with neutral", "delta"],
         "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "Resistance beside the induced voltage of a phase, in which the iron loss arises. 0 for no iron loss",
+        "group": "",
+        "kind": "real",
+        "label": "Iron resistance",
+        "max": null,
+        "min": 0,
+        "name": "iron_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 50,
+        "doc": "Frequency at which the iron resistance has this value",
+        "group": "",
+        "kind": "real",
+        "label": "Iron frequency",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "iron_frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": 0,
+        "doc": "Part of the iron loss at that frequency which comes from hysteresis and grows with the frequency. The rest, from eddy currents, grows with its square",
+        "group": "",
+        "kind": "real",
+        "label": "Hysteresis share",
+        "max": 1,
+        "min": 0,
+        "name": "hysteresis_share",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": false,
+        "doc": "Read the temperature of the copper from an input, and give copper and iron loss as outputs",
+        "group": "",
+        "kind": "bool",
+        "label": "Temperature input",
+        "max": null,
+        "min": null,
+        "name": "temperature_input",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.0039,
+        "doc": "How much more resistance the stator winding has for each kelvin, as a part of its value",
+        "group": "",
+        "kind": "real",
+        "label": "Temperature coefficient",
+        "max": null,
+        "min": 0,
+        "name": "temperature_coefficient",
+        "options": [],
+        "unit": "1/K"
+      },
+      {
+        "default": 293.15,
+        "doc": "Temperature at which the resistance has the given value",
+        "group": "",
+        "kind": "real",
+        "label": "Reference temperature",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "reference_temperature",
+        "options": [],
+        "unit": "K"
       }
     ],
     "role": "block",
@@ -22984,7 +23056,7 @@
   },
   {
     "category": "Machines with signals",
-    "doc": "An asynchronous machine with a cage or a wound rotor. Its main flux can saturate. Iron loss and the crowding of the current in deep rotor bars are left out.",
+    "doc": "An asynchronous machine with a cage or a wound rotor. Its main flux can saturate, along a curve that was measured or calculated. Iron loss, placed beside the flux linkage of the rotor, and a temperature of the stator winding are options. The crowding of the current in deep rotor bars is left out.",
     "inputs": [
       {
         "doc": "Voltages of the terminals a, b, c against a common point",
@@ -23192,6 +23264,90 @@
         "name": "connection",
         "options": ["star", "star with neutral", "delta"],
         "unit": ""
+      },
+      {
+        "default": "straight",
+        "doc": "How the points of the saturation curve are joined: by straight lines, or by a curve without corners",
+        "group": "",
+        "kind": "enum",
+        "label": "Saturation shape",
+        "max": null,
+        "min": null,
+        "name": "saturation_shape",
+        "options": ["straight", "smooth"],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "Resistance beside the induced voltage of a phase, in which the iron loss arises. 0 for no iron loss",
+        "group": "",
+        "kind": "real",
+        "label": "Iron resistance",
+        "max": null,
+        "min": 0,
+        "name": "iron_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 50,
+        "doc": "Frequency at which the iron resistance has this value",
+        "group": "",
+        "kind": "real",
+        "label": "Iron frequency",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "iron_frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": 0,
+        "doc": "Part of the iron loss at that frequency which comes from hysteresis and grows with the frequency. The rest, from eddy currents, grows with its square",
+        "group": "",
+        "kind": "real",
+        "label": "Hysteresis share",
+        "max": 1,
+        "min": 0,
+        "name": "hysteresis_share",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": false,
+        "doc": "Read the temperature of the copper from an input, and give copper and iron loss as outputs",
+        "group": "",
+        "kind": "bool",
+        "label": "Temperature input",
+        "max": null,
+        "min": null,
+        "name": "temperature_input",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.0039,
+        "doc": "How much more resistance the stator winding has for each kelvin, as a part of its value",
+        "group": "",
+        "kind": "real",
+        "label": "Temperature coefficient",
+        "max": null,
+        "min": 0,
+        "name": "temperature_coefficient",
+        "options": [],
+        "unit": "1/K"
+      },
+      {
+        "default": 293.15,
+        "doc": "Temperature at which the resistance has the given value",
+        "group": "",
+        "kind": "real",
+        "label": "Reference temperature",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "reference_temperature",
+        "options": [],
+        "unit": "K"
       }
     ],
     "role": "block",
@@ -25782,7 +25938,7 @@
   },
   {
     "category": "Machines with signals",
-    "doc": "A synchronous machine with magnets in the rotor and sinusoidal flux. Different inductances in d and q describe buried magnets. Saturation and iron loss are left out.",
+    "doc": "A synchronous machine with magnets in the rotor and sinusoidal flux. Different inductances in d and q describe buried magnets. Iron loss and a temperature of the copper are options. Saturation is left out; the machine from tables has it.",
     "inputs": [
       {
         "doc": "Voltages of the terminals a, b, c against a common point",
@@ -25922,6 +26078,78 @@
         "name": "connection",
         "options": ["star", "star with neutral", "delta"],
         "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "Resistance beside the induced voltage of a phase, in which the iron loss arises. 0 for no iron loss",
+        "group": "",
+        "kind": "real",
+        "label": "Iron resistance",
+        "max": null,
+        "min": 0,
+        "name": "iron_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 50,
+        "doc": "Frequency at which the iron resistance has this value",
+        "group": "",
+        "kind": "real",
+        "label": "Iron frequency",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "iron_frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": 0,
+        "doc": "Part of the iron loss at that frequency which comes from hysteresis and grows with the frequency. The rest, from eddy currents, grows with its square",
+        "group": "",
+        "kind": "real",
+        "label": "Hysteresis share",
+        "max": 1,
+        "min": 0,
+        "name": "hysteresis_share",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": false,
+        "doc": "Read the temperature of the copper from an input, and give copper and iron loss as outputs",
+        "group": "",
+        "kind": "bool",
+        "label": "Temperature input",
+        "max": null,
+        "min": null,
+        "name": "temperature_input",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.0039,
+        "doc": "How much more resistance the stator winding has for each kelvin, as a part of its value",
+        "group": "",
+        "kind": "real",
+        "label": "Temperature coefficient",
+        "max": null,
+        "min": 0,
+        "name": "temperature_coefficient",
+        "options": [],
+        "unit": "1/K"
+      },
+      {
+        "default": 293.15,
+        "doc": "Temperature at which the resistance has the given value",
+        "group": "",
+        "kind": "real",
+        "label": "Reference temperature",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "reference_temperature",
+        "options": [],
+        "unit": "K"
       }
     ],
     "role": "block",
@@ -26224,6 +26452,303 @@
     "symbol": "pmsm",
     "title": "Permanent-magnet motor",
     "type": "library.permanent_magnet_motor",
+    "version": 1
+  },
+  {
+    "category": "Machines with signals",
+    "doc": "A permanent-magnet or reluctance machine whose flux linkages were calculated or measured, with saturation, cross-coupling and, with several angles, the ripple of the torque. A table that no machine can have is refused, with the place. Beyond the table it goes on with the smallest inductance in it.",
+    "inputs": [
+      {
+        "doc": "Voltages of the terminals a, b, c against a common point",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 3
+      },
+      {
+        "doc": "Angle of the shaft",
+        "kind": "signal",
+        "label": "angle",
+        "name": "angle",
+        "optional": false,
+        "probe": false,
+        "unit": "rad",
+        "width": 1
+      },
+      {
+        "doc": "Speed of the shaft",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Currents into the terminals a, b, c",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Torque on the rotor, positive drives forward",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": false,
+        "unit": "N*m",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.02,
+        "doc": "Resistance of one phase of the stator",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": [-200, -150, -100, -50, 0, 50],
+        "doc": "Currents d of the table, rising, with zero among them",
+        "group": "",
+        "kind": "vector",
+        "label": "Current d",
+        "max": null,
+        "min": null,
+        "name": "current_d",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": [0, 40, 80, 120, 160, 200],
+        "doc": "Currents q of the table, rising. If they begin at zero, the other half is the mirror image",
+        "group": "",
+        "kind": "vector",
+        "label": "Current q",
+        "max": null,
+        "min": null,
+        "name": "current_q",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": [
+          [-0.131363, -0.127625, -0.118488, -0.107688, -0.097596, -0.089006],
+          [-0.083397, -0.080232, -0.073061, -0.065411, -0.058875, -0.053671],
+          [-0.015, -0.015, -0.015, -0.015, -0.015, -0.015],
+          [0.053397, 0.050232, 0.043061, 0.035411, 0.028875, 0.023671],
+          [0.101363, 0.097625, 0.088488, 0.077688, 0.067596, 0.059006],
+          [0.131138, 0.128066, 0.120065, 0.109669, 0.099005, 0.089201]
+        ],
+        "doc": "Flux linkage d: a row for each current d and a column for each current q. With several angles, one block of rows after the other",
+        "group": "",
+        "kind": "matrix",
+        "label": "Flux d",
+        "max": null,
+        "min": null,
+        "name": "flux_d",
+        "options": [],
+        "unit": "V*s"
+      },
+      {
+        "default": [
+          [0, 0.052473, 0.096247, 0.128946, 0.152712, 0.170444],
+          [0, 0.060965, 0.108274, 0.140561, 0.162527, 0.178384],
+          [0, 0.065028, 0.113593, 0.145327, 0.166335, 0.181346],
+          [0, 0.060965, 0.108274, 0.140561, 0.162527, 0.178384],
+          [0, 0.052473, 0.096247, 0.128946, 0.152712, 0.170444],
+          [0, 0.044262, 0.083446, 0.115271, 0.140158, 0.159641]
+        ],
+        "doc": "Flux linkage q in the same places",
+        "group": "",
+        "kind": "matrix",
+        "label": "Flux q",
+        "max": null,
+        "min": null,
+        "name": "flux_q",
+        "options": [],
+        "unit": "V*s"
+      },
+      {
+        "default": 1,
+        "doc": "Number of angles in the table, odd and evenly spread over one period of the angle. 1 for a flux that is the same for all angles",
+        "group": "",
+        "kind": "int",
+        "label": "Angles",
+        "max": 99,
+        "min": 1,
+        "name": "angles",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 6,
+        "doc": "How often the table repeats in one electrical turn",
+        "group": "",
+        "kind": "int",
+        "label": "Angle periods",
+        "max": null,
+        "min": 1,
+        "name": "angle_periods",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": [],
+        "doc": "Torque in the same places, if it was calculated or measured as well. An empty table means the torque that fits to the flux linkages. On average over the angles both have to agree. Only this table can hold the torque without any current, because the flux linkages do not show it",
+        "group": "",
+        "kind": "matrix",
+        "label": "Torque",
+        "max": null,
+        "min": null,
+        "name": "torque",
+        "options": [],
+        "unit": "N*m"
+      },
+      {
+        "default": 0.1,
+        "doc": "How well the tables have to fit together: the largest contradiction between flux d and flux q as a part of the inductance, and between torque and flux as a part of the largest torque",
+        "group": "",
+        "kind": "real",
+        "label": "Allowed mismatch",
+        "max": null,
+        "min": 0,
+        "name": "allowed_mismatch",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.0001,
+        "doc": "Inductance for a current that is the same in all phases. It counts with a neutral or in delta",
+        "group": "",
+        "kind": "real",
+        "label": "Zero inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "zero_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 4,
+        "doc": "Pairs of poles",
+        "group": "",
+        "kind": "int",
+        "label": "Pole pairs",
+        "max": null,
+        "min": 1,
+        "name": "pole_pairs",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": "star",
+        "doc": "Connection of the windings. With a neutral, voltages count against it",
+        "group": "",
+        "kind": "enum",
+        "label": "Connection",
+        "max": null,
+        "min": null,
+        "name": "connection",
+        "options": ["star", "star with neutral", "delta"],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "Resistance beside the induced voltage of a phase, in which the iron loss arises. 0 for no iron loss",
+        "group": "",
+        "kind": "real",
+        "label": "Iron resistance",
+        "max": null,
+        "min": 0,
+        "name": "iron_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 50,
+        "doc": "Frequency at which the iron resistance has this value",
+        "group": "",
+        "kind": "real",
+        "label": "Iron frequency",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "iron_frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": 0,
+        "doc": "Part of the iron loss at that frequency which comes from hysteresis and grows with the frequency. The rest, from eddy currents, grows with its square",
+        "group": "",
+        "kind": "real",
+        "label": "Hysteresis share",
+        "max": 1,
+        "min": 0,
+        "name": "hysteresis_share",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": false,
+        "doc": "Read the temperature of the copper from an input, and give copper and iron loss as outputs",
+        "group": "",
+        "kind": "bool",
+        "label": "Temperature input",
+        "max": null,
+        "min": null,
+        "name": "temperature_input",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.0039,
+        "doc": "How much more resistance the stator winding has for each kelvin, as a part of its value",
+        "group": "",
+        "kind": "real",
+        "label": "Temperature coefficient",
+        "max": null,
+        "min": 0,
+        "name": "temperature_coefficient",
+        "options": [],
+        "unit": "1/K"
+      },
+      {
+        "default": 293.15,
+        "doc": "Temperature at which the resistance has the given value",
+        "group": "",
+        "kind": "real",
+        "label": "Reference temperature",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "reference_temperature",
+        "options": [],
+        "unit": "K"
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "pmsm",
+    "title": "Permanent-magnet machine from tables",
+    "type": "library.permanent_magnet_table_machine",
     "version": 1
   },
   {
@@ -38287,7 +38812,418 @@
   },
   {
     "category": "Machines with signals",
-    "doc": "A synchronous machine without magnets or a winding in the rotor. Its torque comes from the difference between the inductances in d and q. Saturation, which matters in real ones, is left out.",
+    "doc": "A synchronous machine with a field winding, for generators and large drives. It has one stator winding with three phases, or two of them for six phases. Damper windings, saturation of the main flux, iron loss and a temperature of the stator winding are options. The quantities of the field winding are its own, not referred to the stator.",
+    "inputs": [
+      {
+        "doc": "Voltages of the terminals a, b, c against a common point",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 3
+      },
+      {
+        "doc": "Angle of the shaft",
+        "kind": "signal",
+        "label": "angle",
+        "name": "angle",
+        "optional": false,
+        "probe": false,
+        "unit": "rad",
+        "width": 1
+      },
+      {
+        "doc": "Speed of the shaft",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "Voltage of the field winding",
+        "kind": "signal",
+        "label": "field voltage",
+        "name": "field_voltage",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Currents into the terminals a, b, c",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Torque on the rotor, positive drives forward",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": false,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Current into the field winding",
+        "kind": "signal",
+        "label": "field current",
+        "name": "field_current",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 1,
+        "doc": "Number of windings with three phases in the stator: 1, or 2 for six phases",
+        "group": "",
+        "kind": "int",
+        "label": "Stars",
+        "max": 2,
+        "min": 1,
+        "name": "stars",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.5235987755982988,
+        "doc": "Electrical angle by which the second winding lies ahead of the first",
+        "group": "",
+        "kind": "real",
+        "label": "Star shift",
+        "max": null,
+        "min": null,
+        "name": "star_shift",
+        "options": [],
+        "unit": "rad"
+      },
+      {
+        "default": 0.3,
+        "doc": "Resistance of one phase of the stator",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.003,
+        "doc": "Leakage inductance of one phase of the stator",
+        "group": "",
+        "kind": "real",
+        "label": "Leakage inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "leakage_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0,
+        "doc": "Leakage flux linkage d or q of one star per ampere d or q in either star, on top of the leakage inductance. It counts with two stars",
+        "group": "",
+        "kind": "real",
+        "label": "Mutual leakage inductance",
+        "max": null,
+        "min": 0,
+        "name": "mutual_leakage_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.002,
+        "doc": "Inductance for a current that is the same in all phases. It counts with a neutral or in delta",
+        "group": "",
+        "kind": "real",
+        "label": "Zero inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "zero_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.08,
+        "doc": "Main flux linkage per magnetising current in d, without saturation",
+        "group": "",
+        "kind": "real",
+        "label": "Magnetising inductance d",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "magnetising_inductance_d",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.04,
+        "doc": "Main flux linkage per magnetising current in q, without saturation",
+        "group": "",
+        "kind": "real",
+        "label": "Magnetising inductance q",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "magnetising_inductance_q",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": [],
+        "doc": "Magnetising currents in d of the saturation curve, peak values of one phase, rising. An empty list means no saturation",
+        "group": "",
+        "kind": "vector",
+        "label": "Saturation current",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "saturation_current",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": [],
+        "doc": "Main flux linkages that belong to them, peak values of one phase, rising. A curve without corners joins the points. It replaces the inductance in d, and that in q keeps its ratio to it",
+        "group": "",
+        "kind": "vector",
+        "label": "Saturation flux",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "saturation_flux",
+        "options": [],
+        "unit": "V*s"
+      },
+      {
+        "default": 5,
+        "doc": "Current in d, as a peak value of the stator, that magnetises as much as one ampere in the field winding",
+        "group": "",
+        "kind": "real",
+        "label": "Field ratio",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "field_ratio",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 2,
+        "doc": "Resistance of the field winding",
+        "group": "",
+        "kind": "real",
+        "label": "Field resistance",
+        "max": null,
+        "min": 0,
+        "name": "field_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.4,
+        "doc": "Leakage inductance of the field winding",
+        "group": "",
+        "kind": "real",
+        "label": "Field leakage inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "field_leakage_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0,
+        "doc": "Current in the field winding at the start, with all other currents zero",
+        "group": "",
+        "kind": "real",
+        "label": "Initial field current",
+        "max": null,
+        "min": null,
+        "name": "initial_field_current",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": true,
+        "doc": "Damper windings in the rotor",
+        "group": "",
+        "kind": "bool",
+        "label": "Dampers",
+        "max": null,
+        "min": null,
+        "name": "dampers",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "Resistance of the damper winding d, referred to the stator",
+        "group": "",
+        "kind": "real",
+        "label": "Damper resistance d",
+        "max": null,
+        "min": 0,
+        "name": "damper_resistance_d",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.004,
+        "doc": "Leakage inductance of the damper winding d, referred to the stator",
+        "group": "",
+        "kind": "real",
+        "label": "Damper leakage inductance d",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "damper_leakage_inductance_d",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 1,
+        "doc": "Resistance of the damper winding q, referred to the stator",
+        "group": "",
+        "kind": "real",
+        "label": "Damper resistance q",
+        "max": null,
+        "min": 0,
+        "name": "damper_resistance_q",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.004,
+        "doc": "Leakage inductance of the damper winding q, referred to the stator",
+        "group": "",
+        "kind": "real",
+        "label": "Damper leakage inductance q",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "damper_leakage_inductance_q",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 2,
+        "doc": "Pairs of poles",
+        "group": "",
+        "kind": "int",
+        "label": "Pole pairs",
+        "max": null,
+        "min": 1,
+        "name": "pole_pairs",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": "star",
+        "doc": "Connection of the windings. With a neutral, voltages count against it",
+        "group": "",
+        "kind": "enum",
+        "label": "Connection",
+        "max": null,
+        "min": null,
+        "name": "connection",
+        "options": ["star", "star with neutral", "delta"],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "Resistance beside the induced voltage of a phase, in which the iron loss arises. 0 for no iron loss",
+        "group": "",
+        "kind": "real",
+        "label": "Iron resistance",
+        "max": null,
+        "min": 0,
+        "name": "iron_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 50,
+        "doc": "Frequency at which the iron resistance has this value",
+        "group": "",
+        "kind": "real",
+        "label": "Iron frequency",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "iron_frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": 0,
+        "doc": "Part of the iron loss at that frequency which comes from hysteresis and grows with the frequency. The rest, from eddy currents, grows with its square",
+        "group": "",
+        "kind": "real",
+        "label": "Hysteresis share",
+        "max": 1,
+        "min": 0,
+        "name": "hysteresis_share",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": false,
+        "doc": "Read the temperature of the copper from an input, and give copper and iron loss as outputs",
+        "group": "",
+        "kind": "bool",
+        "label": "Temperature input",
+        "max": null,
+        "min": null,
+        "name": "temperature_input",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.0039,
+        "doc": "How much more resistance the stator winding has for each kelvin, as a part of its value",
+        "group": "",
+        "kind": "real",
+        "label": "Temperature coefficient",
+        "max": null,
+        "min": 0,
+        "name": "temperature_coefficient",
+        "options": [],
+        "unit": "1/K"
+      },
+      {
+        "default": 293.15,
+        "doc": "Temperature at which the resistance has the given value",
+        "group": "",
+        "kind": "real",
+        "label": "Reference temperature",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "reference_temperature",
+        "options": [],
+        "unit": "K"
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "synchronous",
+    "title": "Synchronous machine",
+    "type": "library.synchronous_machine",
+    "version": 1
+  },
+  {
+    "category": "Machines with signals",
+    "doc": "A synchronous machine without magnets or a winding in the rotor. Its torque comes from the difference between the inductances in d and q. Iron loss and a temperature of the copper are options. Saturation, which matters in real ones, is left out; the machine from tables has it.",
     "inputs": [
       {
         "doc": "Voltages of the terminals a, b, c against a common point",
@@ -38415,6 +39351,78 @@
         "name": "connection",
         "options": ["star", "star with neutral", "delta"],
         "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "Resistance beside the induced voltage of a phase, in which the iron loss arises. 0 for no iron loss",
+        "group": "",
+        "kind": "real",
+        "label": "Iron resistance",
+        "max": null,
+        "min": 0,
+        "name": "iron_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 50,
+        "doc": "Frequency at which the iron resistance has this value",
+        "group": "",
+        "kind": "real",
+        "label": "Iron frequency",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "iron_frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": 0,
+        "doc": "Part of the iron loss at that frequency which comes from hysteresis and grows with the frequency. The rest, from eddy currents, grows with its square",
+        "group": "",
+        "kind": "real",
+        "label": "Hysteresis share",
+        "max": 1,
+        "min": 0,
+        "name": "hysteresis_share",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": false,
+        "doc": "Read the temperature of the copper from an input, and give copper and iron loss as outputs",
+        "group": "",
+        "kind": "bool",
+        "label": "Temperature input",
+        "max": null,
+        "min": null,
+        "name": "temperature_input",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.0039,
+        "doc": "How much more resistance the stator winding has for each kelvin, as a part of its value",
+        "group": "",
+        "kind": "real",
+        "label": "Temperature coefficient",
+        "max": null,
+        "min": 0,
+        "name": "temperature_coefficient",
+        "options": [],
+        "unit": "1/K"
+      },
+      {
+        "default": 293.15,
+        "doc": "Temperature at which the resistance has the given value",
+        "group": "",
+        "kind": "real",
+        "label": "Reference temperature",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "reference_temperature",
+        "options": [],
+        "unit": "K"
       }
     ],
     "role": "block",
