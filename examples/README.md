@@ -31,7 +31,10 @@ Open them in the editor under *File › Examples…*, or run one from a terminal
 | [A solar plant rides through a fault](electrical/solar-plant-with-fault.od.json) | The search for the best point, and support for the grid in a voltage dip |
 | [Following a weak grid](electrical/phase-locked-loop.od.json) | A phase-locked loop and measurements while one phase drops |
 | [A generator that stops swinging](electrical/exciter-and-stabiliser.od.json) | Exciter, stabiliser and governor with their limits |
+| [A stepper motor turns a load by half a turn](electrical/stepper-motor.od.json) | Step pulses, the driver with its valves, and the angle under load |
 | [A blinking light with a timer](electrical/timer-oscillator.od.json) | Two thresholds, a capacitor, and a period that does not depend on the supply |
+| [A wind turbine in a gust](electrical/wind-turbine.od.json) | The most from weak wind, and blades that turn away in strong wind |
+| [Two converters keep an island alive](electrical/island.od.json) | Two converters without a grid share a load by the frequency alone |
 
 | Microgrids | Shows |
 |---|---|

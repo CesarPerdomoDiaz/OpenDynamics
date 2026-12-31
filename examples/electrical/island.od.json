@@ -1,0 +1,363 @@
+{
+  "blocks": {
+    "control_one": {
+      "name": "Control, 20 kW",
+      "params": {
+        "inertia_constant": 0.5,
+        "rated_power": 20000,
+        "sampling_frequency": 2000,
+        "virtual_resistance": 0.1
+      },
+      "type": "library.grid_forming_controller",
+      "version": 1
+    },
+    "control_two": {
+      "name": "Control, 10 kW",
+      "params": {
+        "inertia_constant": 0.5,
+        "rated_power": 10000,
+        "sampling_frequency": 2000,
+        "virtual_resistance": 0.2
+      },
+      "type": "library.grid_forming_controller",
+      "version": 1
+    },
+    "currents": {
+      "name": "Currents to the loads",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "earth": {
+      "name": "Ground",
+      "type": "electrical.ground",
+      "version": 1
+    },
+    "frequencies": {
+      "name": "Frequencies",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "load": {
+      "name": "Load, 12 kW",
+      "params": {
+        "active_power": [12000],
+        "inductive_power": [4000]
+      },
+      "type": "library.three_phase_rated_load",
+      "version": 1
+    },
+    "meter": {
+      "name": "Meter",
+      "params": { "neutral": false },
+      "type": "library.three_phase_meter",
+      "version": 1
+    },
+    "more": {
+      "name": "Load, 9 kW",
+      "params": {
+        "active_power": [9000],
+        "inductive_power": [3000]
+      },
+      "type": "library.three_phase_rated_load",
+      "version": 1
+    },
+    "one": {
+      "name": "Converter, 20 kW",
+      "params": {
+        "inductance": 0.002,
+        "resistance": 0.05,
+        "supply_capacitance": 0
+      },
+      "type": "library.average_bridge",
+      "version": 1
+    },
+    "powers": {
+      "name": "Powers",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "rms": {
+      "name": "RMS values",
+      "params": { "channels": 3, "frequency_input": true },
+      "type": "library.rms_measurement",
+      "version": 1
+    },
+    "set": {
+      "name": "No set power",
+      "params": { "value": 0 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "supply": {
+      "name": "Direct voltage",
+      "params": { "steady": true },
+      "type": "library.voltage_source",
+      "version": 1
+    },
+    "switch": {
+      "name": "Switch",
+      "type": "library.three_phase_switch",
+      "version": 1
+    },
+    "two": {
+      "name": "Converter, 10 kW",
+      "params": {
+        "inductance": 0.002,
+        "resistance": 0.05,
+        "supply_capacitance": 0
+      },
+      "type": "library.average_bridge",
+      "version": 1
+    },
+    "value": {
+      "name": "700 V",
+      "params": { "unit": "V", "value": 700 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "voltages": {
+      "name": "Line voltages, RMS",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "when": {
+      "name": "On at 0.5 s",
+      "params": { "time": 0.5 },
+      "type": "control.step",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "from": 0.05,
+        "id": "shared",
+        "kind": "settling",
+        "limit": 0.35,
+        "signal": "control_one.active / control_two.active",
+        "target": 2,
+        "title": "20 kW and 10 kW share the first load as 2 to 1",
+        "to": 0.499,
+        "tolerance": 0.02
+      },
+      {
+        "from": 0.5,
+        "id": "shared again",
+        "kind": "settling",
+        "limit": 0.35,
+        "signal": "control_one.active / control_two.active",
+        "target": 2,
+        "title": "They share the larger load in the same way",
+        "tolerance": 0.02
+      },
+      {
+        "id": "frequency",
+        "kind": "final",
+        "signal": "control_one.frequency",
+        "target": 49.62,
+        "title": "2 % of 50 Hz for the full 30 kW: 49.62 Hz with the first load",
+        "to": 0.499,
+        "tolerance": 0.005
+      },
+      {
+        "id": "lower frequency",
+        "kind": "final",
+        "signal": "control_two.frequency",
+        "target": 49.355,
+        "title": "49.355 Hz with both loads, the same at the other converter",
+        "tolerance": 0.005
+      },
+      {
+        "from": 0.1,
+        "id": "voltage",
+        "kind": "between",
+        "lower": 380,
+        "signal": "rms.rms[1]",
+        "title": "The voltage stays within 5 % below 400 V",
+        "upper": 400
+      },
+      {
+        "id": "last voltage",
+        "kind": "final",
+        "signal": "rms.rms[1]",
+        "target": 382.8,
+        "title": "The voltage that droops and coils leave with both loads",
+        "tolerance": 0.5
+      },
+      { "id": "balance", "kind": "energy_balance" }
+    ]
+  },
+  "description": "No grid is there: a converter of 20 kW and one of 10 kW make the voltage of the island together. They do not talk to each other. The frequency falls a little with the power that each one gives, and because it is the same everywhere, the power is shared as 2 to 1. At 0.5 s a second load is switched on.",
+  "experiment": {
+    "abstol": 1.0e-5,
+    "mode": "dynamic",
+    "outputInterval": 0.0005,
+    "reltol": 1.0e-6,
+    "seed": 1,
+    "solver": "auto",
+    "tStart": 0,
+    "tStop": 1
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "island",
+  "layout": {
+    "control_one": { "x": 180, "y": -40 },
+    "control_two": { "x": 180, "y": 360 },
+    "currents": { "x": 1280, "y": 240 },
+    "earth": { "x": 400, "y": 290 },
+    "frequencies": { "x": 1280, "y": 40 },
+    "load": { "x": 900, "y": 100 },
+    "meter": { "x": 690, "y": 200 },
+    "more": { "x": 1050, "y": 250 },
+    "one": {
+      "shown": ["current", "supply_voltage"],
+      "x": 470,
+      "y": 0
+    },
+    "powers": { "x": 1280, "y": -60 },
+    "rms": { "x": 900, "y": -60 },
+    "set": { "x": -10, "y": 210 },
+    "supply": {
+      "flip": true,
+      "x": 310,
+      "y": 200
+    },
+    "switch": { "x": 880, "y": 250 },
+    "two": {
+      "shown": ["current", "supply_voltage"],
+      "x": 470,
+      "y": 400
+    },
+    "value": { "x": 170, "y": 130 },
+    "voltages": { "x": 1280, "y": 140 },
+    "when": { "x": 740, "y": 80 }
+  },
+  "name": "Two converters keep an island alive",
+  "wires": {
+    "control_one-active--powers-u1": {
+      "from": { "block": "control_one", "port": "active" },
+      "to": { "block": "powers", "port": "u1" }
+    },
+    "control_one-frequency--frequencies-u1": {
+      "from": { "block": "control_one", "port": "frequency" },
+      "to": { "block": "frequencies", "port": "u1" }
+    },
+    "control_one-frequency--rms-frequency": {
+      "from": { "block": "control_one", "port": "frequency" },
+      "to": { "block": "rms", "port": "frequency" }
+    },
+    "control_one-reference--one-reference": {
+      "from": { "block": "control_one", "port": "reference" },
+      "to": { "block": "one", "port": "reference" }
+    },
+    "control_two-active--powers-u2": {
+      "from": { "block": "control_two", "port": "active" },
+      "to": { "block": "powers", "port": "u2" }
+    },
+    "control_two-frequency--frequencies-u2": {
+      "from": { "block": "control_two", "port": "frequency" },
+      "to": { "block": "frequencies", "port": "u2" }
+    },
+    "control_two-reference--two-reference": {
+      "from": { "block": "control_two", "port": "reference" },
+      "to": { "block": "two", "port": "reference" }
+    },
+    "meter-abc2--load-abc": {
+      "from": { "block": "meter", "port": "abc2" },
+      "to": { "block": "load", "port": "abc" }
+    },
+    "meter-abc2--switch-abc1": {
+      "from": { "block": "meter", "port": "abc2" },
+      "to": { "block": "switch", "port": "abc1" }
+    },
+    "meter-current--currents-u1": {
+      "from": { "block": "meter", "port": "current" },
+      "to": { "block": "currents", "port": "u1" }
+    },
+    "meter-line_voltage--rms-signal": {
+      "from": { "block": "meter", "port": "line_voltage" },
+      "to": { "block": "rms", "port": "signal" }
+    },
+    "one-abc--meter-abc1": {
+      "from": { "block": "one", "port": "abc" },
+      "to": { "block": "meter", "port": "abc1" }
+    },
+    "one-current--control_one-current": {
+      "from": { "block": "one", "port": "current" },
+      "to": { "block": "control_one", "port": "current" }
+    },
+    "one-supply_voltage--control_one-direct_voltage": {
+      "from": { "block": "one", "port": "supply_voltage" },
+      "to": { "block": "control_one", "port": "direct_voltage" }
+    },
+    "rms-rms--voltages-u1": {
+      "from": { "block": "rms", "port": "rms" },
+      "to": { "block": "voltages", "port": "u1" }
+    },
+    "set-y--control_one-power_reference": {
+      "from": { "block": "set", "port": "y" },
+      "to": { "block": "control_one", "port": "power_reference" }
+    },
+    "set-y--control_one-reactive_reference": {
+      "from": { "block": "set", "port": "y" },
+      "to": { "block": "control_one", "port": "reactive_reference" }
+    },
+    "set-y--control_two-power_reference": {
+      "from": { "block": "set", "port": "y" },
+      "to": { "block": "control_two", "port": "power_reference" }
+    },
+    "set-y--control_two-reactive_reference": {
+      "from": { "block": "set", "port": "y" },
+      "to": { "block": "control_two", "port": "reactive_reference" }
+    },
+    "supply-n--earth-p": {
+      "from": { "block": "supply", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "supply-n--one-n": {
+      "from": { "block": "supply", "port": "n" },
+      "to": { "block": "one", "port": "n" }
+    },
+    "supply-n--two-n": {
+      "from": { "block": "supply", "port": "n" },
+      "to": { "block": "two", "port": "n" }
+    },
+    "supply-p--one-p": {
+      "from": { "block": "supply", "port": "p" },
+      "to": { "block": "one", "port": "p" }
+    },
+    "supply-p--two-p": {
+      "from": { "block": "supply", "port": "p" },
+      "to": { "block": "two", "port": "p" }
+    },
+    "switch-abc2--more-abc": {
+      "from": { "block": "switch", "port": "abc2" },
+      "to": { "block": "more", "port": "abc" }
+    },
+    "two-abc--meter-abc1": {
+      "from": { "block": "two", "port": "abc" },
+      "to": { "block": "meter", "port": "abc1" }
+    },
+    "two-current--control_two-current": {
+      "from": { "block": "two", "port": "current" },
+      "to": { "block": "control_two", "port": "current" }
+    },
+    "two-supply_voltage--control_two-direct_voltage": {
+      "from": { "block": "two", "port": "supply_voltage" },
+      "to": { "block": "control_two", "port": "direct_voltage" }
+    },
+    "value-y--supply-voltage": {
+      "from": { "block": "value", "port": "y" },
+      "to": { "block": "supply", "port": "voltage" }
+    },
+    "when-y--switch-gate": {
+      "from": { "block": "when", "port": "y" },
+      "to": { "block": "switch", "port": "gate" }
+    }
+  }
+}
