@@ -239,7 +239,8 @@ those of the library are the same thing.
 function joinable(a, b)
     turning(k) = k in (:rotation, :shaft)
     (a === b || turning(a) && turning(b)) && return true
-    return :any in (a, b) && all(q -> (q in CIRCUIT_KINDS && q !== :phases) || turning(q), (a, b))
+    return :any in (a, b) &&
+           all(q -> (q in CIRCUIT_KINDS && q !== :phases) || turning(q), (a, b))
 end
 """
 Wires with three phases join a to a, b to b and c to c. Below the pins with three phases, every block has its single ones,

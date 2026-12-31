@@ -57,7 +57,9 @@ const OPTIONS = Dict("run" => ["--set", "--stop", "--csv", "--quiet", "--signals
     "tune" => ["--range", "--minimize", "--maximize", "--evaluations", "--seed"], "batch" =>
         String[], "lock" => String[], "blocks" => String[],
     "describe" => String[], "show" => ["--focus"],
-    "loadflow" => String[], "edit" => ["--create", "--dry-run", "--base"], "diff" => String[], "equations" =>
+    "loadflow" => String[], "edit" => ["--create", "--dry-run", "--base"], "diff" =>
+        String[],
+    "equations" =>
         String[], "arrange" => String[],
     "export" => ["--force"], "circuit" => ["--block", "--force"], "migrate" => String[],
     "bundle" => String[], "unbundle" => String[],
@@ -430,7 +432,9 @@ function command(cmd, plain, options, json, out, err)
     elseif cmd == "loadflow"
         need(1, "model")
         f = checkedflow(loadmodel(modelfile(plain[1])))
-        json ? println(out, mcpjson(Dict{String, Any}("ok" => true, "command" => cmd, "result" => f))) :
+        json ?
+        println(out, mcpjson(Dict{String, Any}("ok" => true, "command" => cmd, "result" =>
+            f))) :
         printflow(out, f)
         return 0
     elseif cmd == "arrange"
@@ -579,7 +583,8 @@ function printflow(out, f)
     end
     println(out, "\n", rpad("into the line, MW and Mvar", 30), "at a", " "^17, "at b")
     for (path, v) in sort!(collect(f["branches"]); by = first)
-        println(out, rpad(path, 24), (number(v[q][p]) for q in ("a", "b") for p in ("P", "Q"))...)
+        println(out, rpad(path, 24), (number(v[q][p]) for q in ("a", "b")
+        for p in ("P", "Q"))...)
     end
     println(out, "\n", rpad("given, MW and Mvar", 24))
     for (path, v) in sort!(collect(f["generators"]); by = first)

@@ -329,7 +329,8 @@ function convertparam(q::ParamSpec, raw, unit, basedir)
         raw isa AbstractMatrix && return Float64.(raw) .* factor
         raw isa AbstractVector ||
             throw(ArgumentError("expected a matrix written as a list of rows"))
-        isempty(raw) && return zeros(0, q.default isa AbstractMatrix ? size(q.default, 2) : 0)
+        isempty(raw) &&
+            return zeros(0, q.default isa AbstractMatrix ? size(q.default, 2) : 0)
         rows = [r isa AbstractVector ? Float64[tofloat(e) for e in r] : [tofloat(r)]
                 for r in raw]
         all(r -> length(r) == length(rows[1]), rows) ||

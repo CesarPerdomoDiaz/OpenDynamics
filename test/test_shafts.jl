@@ -227,7 +227,9 @@ end
         join!(m, "motor.shaft" => "spring.a", "spring.b" => "wall.p")
     end
     r = good(simulate(m))
-    record("LB34", "twist of a spring at a wall", abs(r["spring.twist"][end] - 0.5 * 24 / 30), 1e-8)
+    record(
+        "LB34", "twist of a spring at a wall", abs(r["spring.twist"][end] -
+                                                   0.5 * 24 / 30), 1e-8)
     @test all(iszero, r["motor.speed"][1:1]) && r.ledger["relativeResidual"] < 1e-8
 end
 

@@ -921,11 +921,13 @@ put("electrical/buck-converter",
         m
     end)
 "A power station as a subsystem: a machine with exciter, governor and, if wanted, a stabiliser."
-function station!(m, id, name, x, y; machine, exciter, governor, power = "power", flip = false,
+function station!(
+        m, id, name, x, y; machine, exciter, governor, power = "power", flip = false,
         stabiliser = false, machine_settings, exciter_settings = (;))
     add_block!(m, id, "core.subsystem"; name, at = (x, y))
     flip && flip!(m, id)
-    put!(part, type, title, at; prm...) = add_block!(m, "$id/$part", type; name = title, at, prm...)
+    put!(part, type, title, at; prm...) = add_block!(
+        m, "$id/$part", type; name = title, at, prm...)
     put!("m", "library.$machine", "Machine", (420, 100); machine_settings...)
     show!(m, "$id/m", "terminal_voltage", "field_current", "active_power")
     put!("e", "library.$exciter", "Exciter", (180, 60); exciter_settings...)
@@ -949,16 +951,20 @@ end
 put("electrical/nine-bus-grid",
     let m = Model("Three power stations and nine buses")
         m.description = "A well-known small grid for studies with phasors. The load flow finds the voltages, and all machines and controllers start at rest. At 1 s, a short circuit at bus 7 lasts for 83 ms, then the line to bus 5 opens. The stations swing against each other and stay in step. Make the fault longer, up to 0.3 s, and see when they no longer do."
-        bus!(k, x, y, w; prm...) = (add_block!(m, "bus$k", "grid.bus"; name = "Bus $k", at = (x, y), prm...);
+        bus!(k, x, y, w; prm...) = (
+            add_block!(m, "bus$k", "grid.bus"; name = "Bus $k", at = (x, y), prm...);
             wide!(m, "bus$k", w))
-        for (k, x, y, w) in ((2, 180, 120, 80), (8, 660, 120, 100), (9, 900, 120, 140), (3, 1160, 120, 80),
+        for (k, x, y, w) in ((2, 180, 120, 80), (8, 660, 120, 100), (9, 900, 120, 140), (
+            3, 1160, 120, 80),
             (5, 380, 330, 170), (6, 890, 330, 170), (4, 600, 520, 260), (1, 640, 690, 180))
             bus!(k, x, y, w)
         end
         bus!(7, 380, 120, 140; fault = "three phases", fault_from = 1.0, fault_to = 1.083)
-        line!(id, name, a, b, at, R, X, B; prm...) = (add_block!(m, id, "grid.line"; name, R, X, B, at, prm...);
+        line!(id, name, a, b, at, R, X, B; prm...) = (
+            add_block!(m, id, "grid.line"; name, R, X, B, at, prm...);
             wire!(m, "$id.a" => "bus$a.bus", "$id.b" => "bus$b.bus"))
-        line!("line75", "Line 7–5", 7, 5, (410, 200), 0.032, 0.161, 0.306; out = true, out_from = 1.083)
+        line!("line75", "Line 7–5", 7, 5, (410, 200), 0.032,
+            0.161, 0.306; out = true, out_from = 1.083)
         line!("line78", "Line 7–8", 7, 8, (550, 110), 0.0085, 0.0576, 0.149)
         line!("line89", "Line 8–9", 8, 9, (790, 110), 0.0119, 0.1008, 0.209)
         line!("line96", "Line 9–6", 9, 6, (930, 200), 0.039, 0.1738, 0.358)
@@ -966,35 +972,47 @@ put("electrical/nine-bus-grid",
         line!("line64", "Line 6–4", 6, 4, (810, 420), 0.017, 0.092, 0.158)
         flip!(m, "line64")
         for (id, name, a, b, at, X) in (("t1", "Transformer 1", 4, 1, (680, 600), 0.0576),
-            ("t2", "Transformer 2", 2, 7, (280, 110), 0.0625), ("t3", "Transformer 3", 9, 3, (1060, 110), 0.0586))
+            ("t2", "Transformer 2", 2, 7, (280, 110), 0.0625), (
+            "t3", "Transformer 3", 9, 3, (1060, 110), 0.0586))
             add_block!(m, id, "grid.transformer"; name, X, at)
             wire!(m, "$id.a" => "bus$a.bus", "$id.b" => "bus$b.bus")
         end
         for (id, name, k, at, P, Q) in (("load5", "Load A", 5, (400, 390), 125.0, 50.0),
-            ("load6", "Load B", 6, (960, 390), 90.0, 30.0), ("load8", "Load C", 8, (670, 190), 100.0, 35.0))
+            ("load6", "Load B", 6, (960, 390), 90.0, 30.0), (
+            "load8", "Load C", 8, (670, 190), 100.0, 35.0))
             add_block!(m, id, "grid.load"; name, P, Q, current = 0.3, power = 0.2, at)
             connect!(m, "$id.bus" => "bus$k.bus")
         end
-        station!(m, "station1", "Hydro station", 440, 660; machine = "salient_pole_machine",
-            exciter = "static_exciter", governor = "hydro_governor", exciter_settings = (; upper = 8.0),
-            machine_settings = (; rating = 250.0, inertia = 9.0, q_subtransient_reactance = 0.25,
+        station!(
+            m, "station1", "Hydro station", 440, 660; machine = "salient_pole_machine",
+            exciter = "static_exciter", governor = "hydro_governor", exciter_settings = (;
+                upper = 8.0),
+            machine_settings = (;
+                rating = 250.0, inertia = 9.0, q_subtransient_reactance = 0.25,
                 start_voltage = 1.04, balances = true))
         station!(m, "station2", "Coal station", 0, 90; machine = "round_rotor_machine",
             exciter = "dc_exciter", governor = "steam_turbine_governor", power = "first_power", stabiliser = true,
-            machine_settings = (; rating = 200.0, start_active_power = 0.815, start_voltage = 1.025))
-        station!(m, "station3", "Gas station", 1290, 90; machine = "transient_machine", flip = true,
+            machine_settings = (;
+                rating = 200.0, start_active_power = 0.815, start_voltage = 1.025))
+        station!(m, "station3", "Gas station", 1290, 90;
+            machine = "transient_machine", flip = true,
             exciter = "source_controlled_exciter", governor = "steam_governor",
-            machine_settings = (; rating = 120.0, start_active_power = 0.85 / 1.2, start_voltage = 1.025))
+            machine_settings = (;
+                rating = 120.0, start_active_power = 0.85 / 1.2, start_voltage = 1.025))
         wire!(m, "station1.bus" => "bus1.bus", "station2.bus" => "bus2.bus", "station3.bus" => "bus3.bus")
-        scope!(m, "speeds", "Speeds", 210, 720, "station1.speed", "station2.speed", "station3.speed")
+        scope!(m, "speeds", "Speeds", 210, 720, "station1.speed",
+            "station2.speed", "station3.speed")
         scope!(m, "voltages", "Voltages", 1160, 330, "bus5.v", "bus7.v")
         show!(m, "bus5", "v")
         show!(m, "bus7", "v")
         experiment!(m; tStop = 10, outputInterval = 0.01)
         demand!(m,
-            (id = "at rest", kind = "variation", signal = "bus5.v", limit = 1e-6, to = 0.99),
-            (id = "in step", kind = "magnitude", signal = "station2.speed - station3.speed", limit = 0.02),
-            (id = "voltage comes back", kind = "minimum", signal = "bus5.v", limit = 0.9, from = 3))
+            (id = "at rest", kind = "variation",
+                signal = "bus5.v", limit = 1e-6, to = 0.99),
+            (id = "in step", kind = "magnitude",
+                signal = "station2.speed - station3.speed", limit = 0.02),
+            (id = "voltage comes back", kind = "minimum",
+                signal = "bus5.v", limit = 0.9, from = 3))
         m
     end)
 put("electrical/motor-on-the-grid",

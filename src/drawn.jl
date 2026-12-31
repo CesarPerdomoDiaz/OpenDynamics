@@ -149,6 +149,7 @@ function drawcircuit!(flat::Flat, parts, grounds, nets, nodeof)
             related = [i.path for i in insts[2:end]], hint))
     openpins!(flat, parts, nets, nodeof) && return nothing
     for g in grounds, r in nets[nodeof[(g.path, :p)]]
+
         pinkind(flat, r) === :heat || continue
         refuse!("$(g.name) at $(flat.names[r[1]]) would hold it at the temperature 0 K.",
             "For a constant temperature, use the block Surroundings.", [g, flat.byid[r[1]]])

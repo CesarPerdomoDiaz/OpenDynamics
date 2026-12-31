@@ -8,7 +8,8 @@ using OpenDynamics
 
 const GROUPS = ["Sources", "Math", "Logic", "Nonlinear", "Continuous", "Discrete",
     "Controllers", "Plants", "Displays", "Structure", "Electrical", "Three-Phase",
-    "Machines", "Drives", "Rotation", "Grids with phasors", "Vehicle", "Microgrid", "Power devices", "Storage"]
+    "Machines", "Drives", "Rotation", "Grids with phasors",
+    "Vehicle", "Microgrid", "Power devices", "Storage"]
 anchor(s) = replace(lowercase(s), " " => "-")
 cell(s) = replace(string(s), "|" => "\\|", "\n" => " ")
 function default(q)
