@@ -11328,6 +11328,189 @@
     "version": 1
   },
   {
+    "category": "Sensors",
+    "doc": "Gives a voltage in proportion to the acceleration of what it sits on. Gravity is not part of it. The supply of its electronics is left out.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "translation",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Force of the spring on the inner mass",
+        "kind": "signal",
+        "label": "spring force",
+        "name": "spring_force",
+        "optional": false,
+        "probe": true,
+        "unit": "N",
+        "width": 1
+      },
+      {
+        "doc": "Current out of p",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Voltage of the output without a load",
+        "kind": "signal",
+        "label": "sensor voltage",
+        "name": "sensor_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Acceleration that it reads",
+        "kind": "signal",
+        "label": "reading",
+        "name": "reading",
+        "optional": false,
+        "probe": true,
+        "unit": "m/s²",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 1.0e-6,
+        "doc": "Mass inside that swings. The sensor takes this force from what it sits on",
+        "group": "",
+        "kind": "real",
+        "label": "Inner mass",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inner_mass",
+        "options": [],
+        "unit": "kg"
+      },
+      {
+        "default": 0.02,
+        "doc": "Output voltage per reading",
+        "group": "",
+        "kind": "real",
+        "label": "Sensitivity",
+        "max": null,
+        "min": null,
+        "name": "sensitivity",
+        "options": [],
+        "unit": "V/(m/s²)"
+      },
+      {
+        "default": 2.5,
+        "doc": "Output voltage at rest",
+        "group": "",
+        "kind": "real",
+        "label": "Offset",
+        "max": null,
+        "min": null,
+        "name": "offset",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 2,
+        "doc": "The output stays within this distance from its value at rest",
+        "group": "",
+        "kind": "real",
+        "label": "Largest swing",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "largest_swing",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 100,
+        "doc": "Resistance in the output",
+        "group": "",
+        "kind": "real",
+        "label": "Output resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "output_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 1000,
+        "doc": "Frequency at which its inner mass would swing",
+        "group": "",
+        "kind": "real",
+        "label": "Natural frequency",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "natural_frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": 0.7,
+        "doc": "Damping of this swing. From 1 on it does not swing any more",
+        "group": "",
+        "kind": "real",
+        "label": "Damping ratio",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "damping_ratio",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "Speed of the inner mass at the start, the same as that of what it sits on",
+        "group": "",
+        "kind": "real",
+        "label": "Start speed",
+        "max": null,
+        "min": null,
+        "name": "start_speed",
+        "options": [],
+        "unit": "m/s"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "accelerometer",
+    "title": "Accelerometer",
+    "type": "library.accelerometer",
+    "version": 1
+  },
+  {
     "category": "Controllers",
     "doc": "output = gain * reference - feedback * measured + offset. The gains change until the plant follows the reference like the model. For plants that behave like the first order and whose output rises with the input. Nothing is adjusted while the output is at a limit.",
     "inputs": [
@@ -28151,6 +28334,193 @@
   },
   {
     "category": "Magnetism",
+    "doc": "A round rotor with magnets and the air gap around it. Join a winding to each pole of the stator, the other ends of the windings to each other, and the result is a motor. The rotor has no inertia of its own. At the start the flux is the one that the magnets drive through iron without reluctance.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "magnetic",
+        "label": "pole1",
+        "name": "pole1",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "magnetic",
+        "label": "pole2",
+        "name": "pole2",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "magnetic",
+        "label": "pole3",
+        "name": "pole3",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Speed of the shaft",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "Magnetomotive force of the gap under each pole",
+        "kind": "signal",
+        "label": "gap mmf",
+        "name": "gap_mmf",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Rate of the flux from each pole into the rotor",
+        "kind": "signal",
+        "label": "flux rate",
+        "name": "flux_rate",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 3
+      },
+      {
+        "doc": "Magnetomotive force of the magnets under each pole",
+        "kind": "signal",
+        "label": "rotor mmf",
+        "name": "rotor_mmf",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Torque on the rotor",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Angle of the shaft, not reduced to one turn",
+        "kind": "signal",
+        "label": "angle",
+        "name": "angle",
+        "optional": false,
+        "probe": true,
+        "unit": "rad",
+        "width": 1
+      },
+      {
+        "doc": "Flux from each pole into the rotor",
+        "kind": "signal",
+        "label": "flux",
+        "name": "flux",
+        "optional": false,
+        "probe": true,
+        "unit": "V*s",
+        "width": 3
+      }
+    ],
+    "params": [
+      {
+        "default": 3,
+        "doc": "Poles of the stator, evenly around the rotor",
+        "group": "",
+        "kind": "int",
+        "label": "Poles",
+        "max": 12,
+        "min": 2,
+        "name": "poles",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "Pairs of poles of the rotor",
+        "group": "",
+        "kind": "int",
+        "label": "Pole pairs",
+        "max": null,
+        "min": 1,
+        "name": "pole_pairs",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 500,
+        "doc": "Largest magnetomotive force of the magnets",
+        "group": "",
+        "kind": "real",
+        "label": "Magnet mmf",
+        "max": null,
+        "min": 0,
+        "name": "magnet_mmf",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": 1000000,
+        "doc": "Reluctance of the gap under one pole of the stator, with that of the magnets",
+        "group": "",
+        "kind": "real",
+        "label": "Gap reluctance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "gap_reluctance",
+        "options": [],
+        "unit": "1/H"
+      },
+      {
+        "default": 0,
+        "doc": "Angle at the start. At 0 a north pole of the rotor stands under pole 1",
+        "group": "",
+        "kind": "real",
+        "label": "Start angle",
+        "max": null,
+        "min": null,
+        "name": "start_angle",
+        "options": [],
+        "unit": "rad"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "magnet_rotor",
+    "title": "Rotor with magnets",
+    "type": "library.magnet_rotor",
+    "version": 1
+  },
+  {
+    "category": "Magnetism",
     "doc": "The point from which magnetomotive forces are counted. Every magnetic circuit needs one, anywhere. No flux goes through it.",
     "inputs": [
       {
@@ -30829,6 +31199,173 @@
     "version": 1
   },
   {
+    "category": "Sensors",
+    "doc": "A current from p to n takes heat from the face \"cold\" and gives it to the face \"hot\", together with its loss. Backwards it pumps the other way. With two temperatures and a load it is a generator. Its values do not change with the temperature.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "heat",
+        "label": "hot",
+        "name": "hot",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "heat",
+        "label": "cold",
+        "name": "cold",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Current from p to n",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Temperature of the hot face",
+        "kind": "signal",
+        "label": "hot temperature",
+        "name": "hot_temperature",
+        "optional": false,
+        "probe": true,
+        "unit": "K",
+        "width": 1
+      },
+      {
+        "doc": "Temperature of the cold face",
+        "kind": "signal",
+        "label": "cold temperature",
+        "name": "cold_temperature",
+        "optional": false,
+        "probe": true,
+        "unit": "K",
+        "width": 1
+      },
+      {
+        "doc": "Heat flow that the current takes from the cold face, less half of its loss",
+        "kind": "signal",
+        "label": "heat taken",
+        "name": "heat_taken",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "Heat flow that the current gives to the hot face, with half of its loss",
+        "kind": "signal",
+        "label": "heat given",
+        "name": "heat_given",
+        "optional": false,
+        "probe": true,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.05,
+        "doc": "Voltage per kelvin between the faces, of all pairs together",
+        "group": "",
+        "kind": "real",
+        "label": "Seebeck",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "seebeck",
+        "options": [],
+        "unit": "V/K"
+      },
+      {
+        "default": 2,
+        "doc": "Electric resistance between p and n",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.5,
+        "doc": "Heat flow from face to face per kelvin, without a current",
+        "group": "",
+        "kind": "real",
+        "label": "Conductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "conductance",
+        "options": [],
+        "unit": "W/K"
+      },
+      {
+        "default": 10,
+        "doc": "Heat capacity of each of the two faces",
+        "group": "",
+        "kind": "real",
+        "label": "Face capacity",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "face_capacity",
+        "options": [],
+        "unit": "J/K"
+      },
+      {
+        "default": 300,
+        "doc": "Temperature at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Start temperature",
+        "max": null,
+        "min": 0,
+        "name": "start_temperature",
+        "options": [],
+        "unit": "K"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "peltier_element",
+    "title": "Peltier element",
+    "type": "library.peltier_element",
+    "version": 1
+  },
+  {
     "category": "Magnetism",
     "doc": "Drives flux out of its north pole. It is a source of magnetomotive force with its own reluctance in a row. It cannot lose its magnetism.",
     "inputs": [
@@ -33041,6 +33578,175 @@
     "version": 1
   },
   {
+    "category": "Sensors",
+    "doc": "A membrane with four strain gauges in a full bridge. It gives a small voltage between out_p and out_n in proportion to its supply and to the pressure, which is the input. The bridge itself keeps its four equal resistors, and what the gauges change is a voltage in its output. That is right up to the square of the change.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Pressure on the membrane",
+        "kind": "signal",
+        "label": "signal",
+        "name": "signal",
+        "optional": false,
+        "probe": false,
+        "unit": "Pa",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "out p",
+        "name": "out_p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "out n",
+        "name": "out_n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage of the bridge",
+        "kind": "signal",
+        "label": "inner voltage",
+        "name": "inner_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current of the supply",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Voltage of the bridge output without a load",
+        "kind": "signal",
+        "label": "bridge voltage",
+        "name": "bridge_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 1000000,
+        "doc": "Pressure at which it gives the rated output",
+        "group": "",
+        "kind": "real",
+        "label": "Rated pressure",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "rated_pressure",
+        "options": [],
+        "unit": "Pa"
+      },
+      {
+        "default": 0.02,
+        "doc": "Output per supply at this pressure",
+        "group": "",
+        "kind": "real",
+        "label": "Rated output",
+        "max": null,
+        "min": null,
+        "name": "rated_output",
+        "options": [],
+        "unit": "V/V"
+      },
+      {
+        "default": 0,
+        "doc": "Output per supply without pressure",
+        "group": "",
+        "kind": "real",
+        "label": "Offset",
+        "max": null,
+        "min": null,
+        "name": "offset",
+        "options": [],
+        "unit": "V/V"
+      },
+      {
+        "default": 350,
+        "doc": "Resistance of each of the four resistors, and so of the bridge from both sides",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 1,
+        "doc": "Resistance of the wires of the supply",
+        "group": "",
+        "kind": "real",
+        "label": "Lead resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "lead_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 1.0e-5,
+        "doc": "Capacitor beside the bridge, at its supply",
+        "group": "",
+        "kind": "real",
+        "label": "Input capacitance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "input_capacitance",
+        "options": [],
+        "unit": "F"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "pressure_transducer",
+    "title": "Pressure transducer",
+    "type": "library.pressure_transducer",
+    "version": 1
+  },
+  {
     "category": "Sources",
     "doc": "Steps, ramps, pulses, or any line through points. A pulse with slopes needs four points and a period. Before the first point the first value holds, after the last point the last one. In front of a voltage or current source it makes a programmable source.",
     "inputs": [],
@@ -33362,6 +34068,163 @@
     "symbol": "programmed_three_phase",
     "title": "Programmed three-phase wave",
     "type": "library.programmed_three_phase",
+    "version": 1
+  },
+  {
+    "category": "Sensors",
+    "doc": "Switches between p and n when the target a comes near the sensor b, without touching it. It answers at once. The distance is counted from the speeds, beginning with the one at the start.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "translation",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "translation",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Speed of a less that of b",
+        "kind": "signal",
+        "label": "difference",
+        "name": "difference",
+        "optional": false,
+        "probe": true,
+        "unit": "m/s",
+        "width": 1
+      },
+      {
+        "doc": "Current from p to n",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "1 while the output is closed, else 0",
+        "kind": "signal",
+        "label": "closed",
+        "name": "closed",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Distance of a from b",
+        "kind": "signal",
+        "label": "distance",
+        "name": "distance",
+        "optional": false,
+        "probe": true,
+        "unit": "m",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.005,
+        "doc": "Distance at which it notices something that comes nearer. For metals other than steel it is shorter",
+        "group": "",
+        "kind": "real",
+        "label": "Switching distance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "switching_distance",
+        "options": [],
+        "unit": "m"
+      },
+      {
+        "default": 0.1,
+        "doc": "How much further something has to go away again, as a part of the switching distance",
+        "group": "",
+        "kind": "real",
+        "label": "Hysteresis",
+        "max": null,
+        "min": 0,
+        "name": "hysteresis",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": "closes",
+        "doc": "What the output does when something is near",
+        "group": "",
+        "kind": "enum",
+        "label": "Contact",
+        "max": null,
+        "min": null,
+        "name": "contact",
+        "options": ["closes", "opens"],
+        "unit": ""
+      },
+      {
+        "default": 0.02,
+        "doc": "Distance of a from b at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Start distance",
+        "max": null,
+        "min": null,
+        "name": "start_distance",
+        "options": [],
+        "unit": "m"
+      },
+      {
+        "default": 1,
+        "doc": "Resistance of the output while it is closed",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "proximity_sensor",
+    "title": "Proximity sensor",
+    "type": "library.proximity_sensor",
     "version": 1
   },
   {
@@ -33740,6 +34603,165 @@
     "symbol": "rack_drive",
     "title": "Rack, wheel or screw",
     "type": "library.rack_drive",
+    "version": 1
+  },
+  {
+    "category": "Sensors",
+    "doc": "Gives a voltage in proportion to the speed with which it turns. It takes no torque. The supply of its electronics is left out.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Speed of rotation",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "Current out of p",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Voltage of the output without a load",
+        "kind": "signal",
+        "label": "sensor voltage",
+        "name": "sensor_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Speed that it reads",
+        "kind": "signal",
+        "label": "reading",
+        "name": "reading",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.2,
+        "doc": "Output voltage per reading",
+        "group": "",
+        "kind": "real",
+        "label": "Sensitivity",
+        "max": null,
+        "min": null,
+        "name": "sensitivity",
+        "options": [],
+        "unit": "V/(rad/s)"
+      },
+      {
+        "default": 2.5,
+        "doc": "Output voltage at rest",
+        "group": "",
+        "kind": "real",
+        "label": "Offset",
+        "max": null,
+        "min": null,
+        "name": "offset",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 2,
+        "doc": "The output stays within this distance from its value at rest",
+        "group": "",
+        "kind": "real",
+        "label": "Largest swing",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "largest_swing",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 100,
+        "doc": "Resistance in the output",
+        "group": "",
+        "kind": "real",
+        "label": "Output resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "output_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 1000,
+        "doc": "Frequency at which its inner mass would swing",
+        "group": "",
+        "kind": "real",
+        "label": "Natural frequency",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "natural_frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": 0.7,
+        "doc": "Damping of this swing. From 1 on it does not swing any more",
+        "group": "",
+        "kind": "real",
+        "label": "Damping ratio",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "damping_ratio",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "rate_gyro",
+    "title": "Gyro",
+    "type": "library.rate_gyro",
     "version": 1
   },
   {
@@ -46300,6 +47322,175 @@
     "version": 1
   },
   {
+    "category": "Sensors",
+    "doc": "Gives a small voltage between out_p and out_n in proportion to its supply and to the strain, which is the input. The bridge itself keeps its four equal resistors, and what the gauges change is a voltage in its output. That is right up to the square of the change.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Strain: change of the length per length, positive when stretched",
+        "kind": "signal",
+        "label": "signal",
+        "name": "signal",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "out p",
+        "name": "out_p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "out n",
+        "name": "out_n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage of the bridge",
+        "kind": "signal",
+        "label": "inner voltage",
+        "name": "inner_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current of the supply",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Voltage of the bridge output without a load",
+        "kind": "signal",
+        "label": "bridge voltage",
+        "name": "bridge_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": "quarter bridge",
+        "doc": "Quarter: one gauge. Half: two, one is stretched and the other pressed. Full: four, two of each",
+        "group": "",
+        "kind": "enum",
+        "label": "Arrangement",
+        "max": null,
+        "min": null,
+        "name": "arrangement",
+        "options": ["quarter bridge", "half bridge", "full bridge"],
+        "unit": ""
+      },
+      {
+        "default": 2,
+        "doc": "Relative change of the resistance of a gauge per strain",
+        "group": "",
+        "kind": "real",
+        "label": "Gauge factor",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "gauge_factor",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "Output per supply without any strain, because the resistors are not quite equal",
+        "group": "",
+        "kind": "real",
+        "label": "Offset",
+        "max": null,
+        "min": null,
+        "name": "offset",
+        "options": [],
+        "unit": "V/V"
+      },
+      {
+        "default": 350,
+        "doc": "Resistance of each of the four resistors, and so of the bridge from both sides",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 1,
+        "doc": "Resistance of the wires of the supply",
+        "group": "",
+        "kind": "real",
+        "label": "Lead resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "lead_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 1.0e-5,
+        "doc": "Capacitor beside the bridge, at its supply",
+        "group": "",
+        "kind": "real",
+        "label": "Input capacitance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "input_capacitance",
+        "options": [],
+        "unit": "F"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "strain_bridge",
+    "title": "Strain gauges in a bridge",
+    "type": "library.strain_bridge",
+    "version": 1
+  },
+  {
     "category": "Storage with terminals",
     "doc": "A double-layer capacitor whose charge moves on into slow branches, so its voltage changes after the current has ended.",
     "inputs": [
@@ -47689,6 +48880,139 @@
     "symbol": "temperature_source",
     "title": "Surroundings",
     "type": "library.temperature_source",
+    "version": 1
+  },
+  {
+    "category": "Sensors",
+    "doc": "Gives a small voltage between its hot and its cold end. It takes no heat. How slowly it follows depends on its surroundings: join a heat capacity and a resistance to heat.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "heat",
+        "label": "hot",
+        "name": "hot",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "heat",
+        "label": "cold",
+        "name": "cold",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Temperature of the hot end",
+        "kind": "signal",
+        "label": "hot temperature",
+        "name": "hot_temperature",
+        "optional": false,
+        "probe": true,
+        "unit": "K",
+        "width": 1
+      },
+      {
+        "doc": "Temperature of the cold end",
+        "kind": "signal",
+        "label": "cold temperature",
+        "name": "cold_temperature",
+        "optional": false,
+        "probe": true,
+        "unit": "K",
+        "width": 1
+      },
+      {
+        "doc": "Current into p",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Voltage of the wires without a current",
+        "kind": "signal",
+        "label": "seebeck voltage",
+        "name": "seebeck_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 4.0e-5,
+        "doc": "Voltage per kelvin at 273.15 K, the difference of the two wires",
+        "group": "",
+        "kind": "real",
+        "label": "Sensitivity",
+        "max": null,
+        "min": null,
+        "name": "sensitivity",
+        "options": [],
+        "unit": "V/K"
+      },
+      {
+        "default": 0,
+        "doc": "How much the sensitivity grows per kelvin",
+        "group": "",
+        "kind": "real",
+        "label": "Sensitivity slope",
+        "max": null,
+        "min": null,
+        "name": "sensitivity_slope",
+        "options": [],
+        "unit": "V/K²"
+      },
+      {
+        "default": 5,
+        "doc": "Resistance of the wires",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "thermocouple",
+    "title": "Thermocouple",
+    "type": "library.thermocouple",
     "version": 1
   },
   {

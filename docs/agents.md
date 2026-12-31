@@ -268,7 +268,7 @@ You cannot change it directly. propose_change offers edits with a reason. The pe
 
 A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is converted. Wires between different units of the same quantity need a control.convert block; different quantities are refused.
 
-- plain numbers: %, 1, pu
+- plain numbers: %, 1, V/V, pu
 - absolute temperature: K
 - acceleration: m/s²
 - amount per time: mol/s
@@ -319,6 +319,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - strain per field: m/V
 - temperature: °C
 - temperature coefficient: 1/K
+- thermal conductance: W/K
 - thermal conductivity: W/(m·K)
 - thermal resistance: K/W
 - time: d, h, min, ms, s, us
@@ -329,6 +330,10 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - velocity: km/h, m/s
 - viscous friction: N·m·s/rad
 - voltage: V, kV, mV
+- voltage per acceleration: V/(m/s²)
+- voltage per speed: V/(rad/s)
+- voltage per temperature: V/K
+- voltage per temperature squared: V/K²
 
 # What this does not do
 
@@ -600,6 +605,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 **Magnetism**
 - library.eddy_currents: Eddy currents. Slows down a changing flux and turns its power into heat, like a shorted turn around the core
 - library.flux_source: Source of flux. The input is the rate of the flux out of the north end: a single turn whose voltage is known
+- library.magnet_rotor: Rotor with magnets. A round rotor with magnets and the air gap around it
 - library.magnetic_ground: Magnetic ground. The point from which magnetomotive forces are counted
 - library.magnetic_meter: Magnetic meter. Measures the flux from a to b, its rate, and the magnetomotive force against the magnetic ground
 - library.mmf_source: Source of magnetomotive force. The input is the magnetomotive force that drives flux out of the north end: a winding whose current is known.
@@ -723,6 +729,15 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - shaft.sensor: Speed Sensor. Reads the speed of a shaft without loading it.
 - shaft.torque: Torque Source. Puts a torque given by a signal on the shaft
 - shaft.wind_turbine: Wind Turbine. A rotor in the wind
+
+**Sensors**
+- library.accelerometer: Accelerometer. Gives a voltage in proportion to the acceleration of what it sits on
+- library.peltier_element: Peltier element. A current from p to n takes heat from the face "cold" and gives it to the face "hot", together with its loss
+- library.pressure_transducer: Pressure transducer. A membrane with four strain gauges in a full bridge
+- library.proximity_sensor: Proximity sensor. Switches between p and n when the target a comes near the sensor b, without touching it
+- library.rate_gyro: Gyro. Gives a voltage in proportion to the speed with which it turns
+- library.strain_bridge: Strain gauges in a bridge. Gives a small voltage between out_p and out_n in proportion to its supply and to the strain, which is the input
+- library.thermocouple: Thermocouple. Gives a small voltage between its hot and its cold end
 
 **Shafts and loads**
 - library.shaft: Shaft. A stiff turning mass with friction

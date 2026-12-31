@@ -1,7 +1,7 @@
 <!-- Written by docs/make_blocks.jl. Change the help of the block instead. -->
 # Block reference
 
-The 372 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 108 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
+The 380 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 108 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
 
 | Group | Blocks |
 |---|---|
@@ -24,7 +24,7 @@ The 372 built-in blocks. Those of the [electrical library](#electrical-library) 
 | [Microgrid](#microgrid) | DC Bus, Energy Management |
 | [Power devices](#power-devices) | Reversible Drive, Signed Generator, Dispatchable Generator, Grid Connection, Load, PV Generator, PV Array |
 | [Storage](#storage) | Battery, Battery Cell, Bidirectional Converter, Energy Store, Supercapacitor, Supercapacitor Cell |
-| [Electrical library](#electrical-library) | Passive parts, Controlled sources, Sources with terminals, Valves, Connections, Circuits as blocks, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Shafts and loads, Machines with signals, Machine measurements, Machine control, Motors, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Lines, Bridges, Converters, Switches, Transformers, Storage with terminals, Storage with signals, Protection, Loads and impedances, Meters, Heat, Motion, Magnetism, Actuators, Amplifiers, Logic circuits |
+| [Electrical library](#electrical-library) | Passive parts, Controlled sources, Sources with terminals, Valves, Connections, Circuits as blocks, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Shafts and loads, Machines with signals, Machine measurements, Machine control, Motors, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Lines, Bridges, Converters, Switches, Transformers, Storage with terminals, Storage with signals, Protection, Loads and impedances, Meters, Heat, Motion, Magnetism, Actuators, Sensors, Amplifiers, Logic circuits |
 
 ## Sources
 
@@ -2034,6 +2034,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Source of flux](../lib/ElectricalBlocks/BLOCKS.md#source-of-flux) | `library.flux_source` | The input is the rate of the flux out of the north end: a single turn whose voltage is known. With the input 0 the flux keeps its value. |
 | [Magnetic meter](../lib/ElectricalBlocks/BLOCKS.md#magnetic-meter) | `library.magnetic_meter` | Measures the flux from a to b, its rate, and the magnetomotive force against the magnetic ground. The flux is summed up from its rate, so it needs the right value at the start. |
 | [Magnetic ground](../lib/ElectricalBlocks/BLOCKS.md#magnetic-ground) | `library.magnetic_ground` | The point from which magnetomotive forces are counted. Every magnetic circuit needs one, anywhere. No flux goes through it. |
+| [Rotor with magnets](../lib/ElectricalBlocks/BLOCKS.md#rotor-with-magnets) | `library.magnet_rotor` | A round rotor with magnets and the air gap around it. Join a winding to each pole of the stator, the other ends of the windings to each other, and the result is a motor. The rotor has no inertia of its own. At the start the flux is the one that the magnets drive through iron without reluctance. |
 
 ### Actuators
 
@@ -2046,6 +2047,18 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Piezo bender](../lib/ElectricalBlocks/BLOCKS.md#piezo-bender) | `library.piezo_bender` | Held at one end, it bends with the voltage and moves its tip far, but with little force. The tip moves against the holder: b against a. Its mass, hysteresis and creep are left out. From the material, the capacitance is that of the plates, without the small part that bending adds or takes. |
 | [Piezo actuator that turns](../lib/ElectricalBlocks/BLOCKS.md#piezo-actuator-that-turns) | `library.piezo_rotor` | Turns b against a by a small angle in proportion to the voltage, such as a tilting table. A motor that walks round in many small steps is something else. |
 | [Linear motor with magnets](../lib/ElectricalBlocks/BLOCKS.md#linear-motor-with-magnets) | `library.linear_motor` | A synchronous motor with magnets that moves in a line. Its magnets lie on the surface, so its inductance does not depend on the position. Saturation, cogging and the ends of the motor are left out. |
+
+### Sensors
+
+| Block | Type | |
+|---|---|---|
+| [Thermocouple](../lib/ElectricalBlocks/BLOCKS.md#thermocouple) | `library.thermocouple` | Gives a small voltage between its hot and its cold end. It takes no heat. How slowly it follows depends on its surroundings: join a heat capacity and a resistance to heat. |
+| [Peltier element](../lib/ElectricalBlocks/BLOCKS.md#peltier-element) | `library.peltier_element` | A current from p to n takes heat from the face "cold" and gives it to the face "hot", together with its loss. Backwards it pumps the other way. With two temperatures and a load it is a generator. Its values do not change with the temperature. |
+| [Accelerometer](../lib/ElectricalBlocks/BLOCKS.md#accelerometer) | `library.accelerometer` | Gives a voltage in proportion to the acceleration of what it sits on. Gravity is not part of it. The supply of its electronics is left out. |
+| [Gyro](../lib/ElectricalBlocks/BLOCKS.md#gyro) | `library.rate_gyro` | Gives a voltage in proportion to the speed with which it turns. It takes no torque. The supply of its electronics is left out. |
+| [Proximity sensor](../lib/ElectricalBlocks/BLOCKS.md#proximity-sensor) | `library.proximity_sensor` | Switches between p and n when the target a comes near the sensor b, without touching it. It answers at once. The distance is counted from the speeds, beginning with the one at the start. |
+| [Strain gauges in a bridge](../lib/ElectricalBlocks/BLOCKS.md#strain-gauges-in-a-bridge) | `library.strain_bridge` | Gives a small voltage between out_p and out_n in proportion to its supply and to the strain, which is the input. The bridge itself keeps its four equal resistors, and what the gauges change is a voltage in its output. That is right up to the square of the change. |
+| [Pressure transducer](../lib/ElectricalBlocks/BLOCKS.md#pressure-transducer) | `library.pressure_transducer` | A membrane with four strain gauges in a full bridge. It gives a small voltage between out_p and out_n in proportion to its supply and to the pressure, which is the input. The bridge itself keeps its four equal resistors, and what the gauges change is a voltage in its output. That is right up to the square of the change. |
 
 ### Amplifiers
 

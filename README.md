@@ -48,7 +48,7 @@ Today it covers motor drives, electric vehicles, three-phase and DC networks, an
 The yardstick is the block list of Simscape Electrical, a commercial library.
 
 <!-- coverage:summary -->
-**320 of its 435 blocks are covered today.** We have 27 more in a simpler form, and 23 can be put together from existing blocks.
+**328 of its 435 blocks are covered today.** We have 28 more in a simpler form, and 23 can be put together from existing blocks.
 <!-- /coverage:summary -->
 
 [![Bars for each area, divided into covered, partly, buildable and missing](docs/images/coverage.svg)](docs/design/003-coverage.md)
@@ -62,7 +62,7 @@ The yardstick is the block list of Simscape Electrical, a commercial library.
 | 4 | Three-phase networks and converters | Three phases one by one: faults, unbalance, harmonics, rectifiers and inverters | 57 | 44 | 2 |
 | 5 | Machines and drives | Saturation, brushless DC, stepper and switched reluctance machines, and their control | 63 | 48 | 9 |
 | 6 | Power stations and grids | Exciters, governors, load flow and long lines | 49 | 37 | 11 |
-| 7 | Heat, magnetism and motion | Heat sinks, magnetic circuits, gears and loads | 30 | 13 | 1 |
+| 7 | Heat, magnetism and motion | Heat sinks, magnetic circuits, gears and loads | 30 | 21 | 2 |
 | 8 | Electronics | Transistors, amplifiers and logic | 60 | 29 | 2 |
 <!-- /coverage:progress -->
 

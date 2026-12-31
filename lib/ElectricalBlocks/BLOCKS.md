@@ -1,6 +1,6 @@
 # Blocks of ElectricalBlocks
 
-Written by `docs/make_library.jl` from the package itself. 264 blocks so far. Inputs and outputs are shown for the default settings; some settings add more. How to use one: `BridgeModulator(frequency = 20e3)` makes it, and the [interface](../../docs/design/005-library-interface.md) says what a simulator does with it.
+Written by `docs/make_library.jl` from the package itself. 272 blocks so far. Inputs and outputs are shown for the default settings; some settings add more. How to use one: `BridgeModulator(frequency = 20e3)` makes it, and the [interface](../../docs/design/005-library-interface.md) says what a simulator does with it.
 
 | Library | Blocks |
 |---|---|
@@ -10,7 +10,7 @@ Written by `docs/make_library.jl` from the package itself. 264 blocks so far. In
 | [Power stations and grids](#power-stations-and-grids) | [Lead-lag](#lead-lag), [Washout](#washout), [Limited integrator](#limited-integrator), [Value gate](#value-gate), [Exciter saturation](#exciter-saturation), [Exciter with DC machine](#exciter-with-dc-machine), [Exciter with DC machine and PID regulator](#exciter-with-dc-machine-and-pid-regulator), [Exciter with alternator and diodes](#exciter-with-alternator-and-diodes), [Exciter with alternator and PID regulator](#exciter-with-alternator-and-pid-regulator), [Exciter with alternator and regulator of its field current](#exciter-with-alternator-and-regulator-of-its-field-current), [Exciter with alternator that feeds its regulator](#exciter-with-alternator-that-feeds-its-regulator), [Exciter with alternator and thyristors](#exciter-with-alternator-and-thyristors), [Exciter with alternator and regulator fed from the terminals](#exciter-with-alternator-and-regulator-fed-from-the-terminals), [Exciter with alternator and power stage](#exciter-with-alternator-and-power-stage), [Exciter with alternator and three regulators](#exciter-with-alternator-and-three-regulators), [Static exciter](#static-exciter), [Static exciter with two regulators](#static-exciter-with-two-regulators), [Static exciter with three paths](#static-exciter-with-three-paths), [Static exciter with limiter of the field current](#static-exciter-with-limiter-of-the-field-current), [Static exciter with regulator of the field current](#static-exciter-with-regulator-of-the-field-current), [Static exciter with compound source](#static-exciter-with-compound-source), [Static exciter with loop of the field voltage](#static-exciter-with-loop-of-the-field-voltage), [Static exciter with limited reference](#static-exciter-with-limited-reference), [Static exciter with differential part](#static-exciter-with-differential-part), [Static exciter with path for the stabiliser](#static-exciter-with-path-for-the-stabiliser), [Stabiliser with one input](#stabiliser-with-one-input), [Stabiliser with two inputs](#stabiliser-with-two-inputs), [Governor with droop](#governor-with-droop), [Governor and steam turbine](#governor-and-steam-turbine), [Governor and water turbine](#governor-and-water-turbine), [Load controller](#load-controller), [Classical machine](#classical-machine), [Machine with transient windings](#machine-with-transient-windings), [Machine with round rotor](#machine-with-round-rotor), [Machine with salient poles](#machine-with-salient-poles), [Machine with saturated reactances](#machine-with-saturated-reactances), [Several machines with round rotor](#several-machines-with-round-rotor), [Meter of a grid machine](#meter-of-a-grid-machine), [Network in phasors](#network-in-phasors), [Line with travelling waves](#line-with-travelling-waves), [Overhead line that depends on the frequency](#overhead-line-that-depends-on-the-frequency), [Load flow source](#load-flow-source), [Simple generator with droop](#simple-generator-with-droop), [Mechanical power](#mechanical-power), [Scale of a field winding](#scale-of-a-field-winding) |
 | [Power electronics](#power-electronics) | [IGBT, MOSFET or GTO](#igbt-mosfet-or-gto), [Half bridge](#half-bridge), [Full bridge](#full-bridge), [Asymmetric half bridge](#asymmetric-half-bridge), [Chopper for one quadrant](#chopper-for-one-quadrant), [DC converter](#dc-converter), [Switch with positions](#switch-with-positions), [Gates of a position](#gates-of-a-position), [Circuit breaker](#circuit-breaker), [Fault](#fault), [Line or cable](#line-or-cable), [Pair of coupled lines](#pair-of-coupled-lines), [Transformer](#transformer), [Transformer with taps](#transformer-with-taps), [Gate driver](#gate-driver), [Programmed signal](#programmed-signal), [Battery](#battery), [Battery from tables](#battery-from-tables), [Supercapacitor](#supercapacitor), [Fuel cell](#fuel-cell), [Electrolyser](#electrolyser), [Solar cells](#solar-cells), [Fuse](#fuse), [Relay](#relay), [Load with constant power or current](#load-with-constant-power-or-current), [DC converter, mean values](#dc-converter-mean-values), [Bridge, mean values](#bridge-mean-values), [Power sensor](#power-sensor), [Supply rail](#supply-rail), [Busbar for direct current](#busbar-for-direct-current) |
 | [Three-phase networks and converters](#three-phase-networks-and-converters) | [Three-phase voltage source](#three-phase-voltage-source), [Three-phase current source](#three-phase-current-source), [Three-phase meter](#three-phase-meter), [Three-phase RLC](#three-phase-rlc), [Three-phase load](#three-phase-load), [Three-phase load by its power](#three-phase-load-by-its-power), [Harmonic filter](#harmonic-filter), [Three-phase impedance](#three-phase-impedance), [Three-phase line or cable](#three-phase-line-or-cable), [Three-phase transformer](#three-phase-transformer), [Earthing transformer](#earthing-transformer), [Three-phase switch](#three-phase-switch), [Three-phase breaker](#three-phase-breaker), [Three-phase fault](#three-phase-fault), [Three-phase bridge](#three-phase-bridge), [Three-phase bridge with three levels](#three-phase-bridge-with-three-levels), [Vienna rectifier](#vienna-rectifier), [Three-phase diode rectifier](#three-phase-diode-rectifier), [Three-phase thyristor bridge](#three-phase-thyristor-bridge), [Arm of modules](#arm-of-modules), [Leg of modules](#leg-of-modules), [Modular multilevel converter](#modular-multilevel-converter), [Three-phase rectifier, mean values](#three-phase-rectifier-mean-values), [Three-phase transformer with three windings](#three-phase-transformer-with-three-windings), [Phase-shifting transformer](#phase-shifting-transformer), [Coupled windings](#coupled-windings), [Line with several conductors](#line-with-several-conductors), [Three-phase load that follows signals](#three-phase-load-that-follows-signals) |
-| [Heat, magnetism and motion](#heat-magnetism-and-motion) | [Heat capacity](#heat-capacity), [Resistance to heat](#resistance-to-heat), [Layers of a chip (Cauer)](#layers-of-a-chip-cauer), [Layers of a chip (Foster)](#layers-of-a-chip-foster), [Heat sink](#heat-sink), [Resistor with heat](#resistor-with-heat), [Source of heat](#source-of-heat), [Surroundings](#surroundings), [Meter for heat](#meter-for-heat), [Housing](#housing), [Inertia](#inertia), [Spring of a shaft](#spring-of-a-shaft), [Friction or damper of a shaft](#friction-or-damper-of-a-shaft), [Clutch or brake](#clutch-or-brake), [Gear](#gear), [Rack, wheel or screw](#rack-wheel-or-screw), [Source of torque](#source-of-torque), [Shaft with a given speed](#shaft-with-a-given-speed), [Meter of a shaft](#meter-of-a-shaft), [Mass](#mass), [Spring](#spring), [Friction or damper](#friction-or-damper), [Stop](#stop), [Source of force](#source-of-force), [Motion with a given speed](#motion-with-a-given-speed), [Meter of motion in a line](#meter-of-motion-in-a-line), [Frame](#frame), [Winding on a core](#winding-on-a-core), [Core or air gap](#core-or-air-gap), [Permanent magnet](#permanent-magnet), [Eddy currents](#eddy-currents), [Source of magnetomotive force](#source-of-magnetomotive-force), [Source of flux](#source-of-flux), [Magnetic meter](#magnetic-meter), [Magnetic ground](#magnetic-ground), [Solenoid](#solenoid), [Actuator that turns](#actuator-that-turns), [Actuator in a line](#actuator-in-a-line), [Piezo stack](#piezo-stack), [Piezo bender](#piezo-bender), [Piezo actuator that turns](#piezo-actuator-that-turns), [Linear motor with magnets](#linear-motor-with-magnets) |
+| [Heat, magnetism and motion](#heat-magnetism-and-motion) | [Heat capacity](#heat-capacity), [Resistance to heat](#resistance-to-heat), [Layers of a chip (Cauer)](#layers-of-a-chip-cauer), [Layers of a chip (Foster)](#layers-of-a-chip-foster), [Heat sink](#heat-sink), [Resistor with heat](#resistor-with-heat), [Source of heat](#source-of-heat), [Surroundings](#surroundings), [Meter for heat](#meter-for-heat), [Housing](#housing), [Inertia](#inertia), [Spring of a shaft](#spring-of-a-shaft), [Friction or damper of a shaft](#friction-or-damper-of-a-shaft), [Clutch or brake](#clutch-or-brake), [Gear](#gear), [Rack, wheel or screw](#rack-wheel-or-screw), [Source of torque](#source-of-torque), [Shaft with a given speed](#shaft-with-a-given-speed), [Meter of a shaft](#meter-of-a-shaft), [Mass](#mass), [Spring](#spring), [Friction or damper](#friction-or-damper), [Stop](#stop), [Source of force](#source-of-force), [Motion with a given speed](#motion-with-a-given-speed), [Meter of motion in a line](#meter-of-motion-in-a-line), [Frame](#frame), [Winding on a core](#winding-on-a-core), [Core or air gap](#core-or-air-gap), [Permanent magnet](#permanent-magnet), [Eddy currents](#eddy-currents), [Source of magnetomotive force](#source-of-magnetomotive-force), [Source of flux](#source-of-flux), [Magnetic meter](#magnetic-meter), [Magnetic ground](#magnetic-ground), [Solenoid](#solenoid), [Actuator that turns](#actuator-that-turns), [Actuator in a line](#actuator-in-a-line), [Piezo stack](#piezo-stack), [Piezo bender](#piezo-bender), [Piezo actuator that turns](#piezo-actuator-that-turns), [Linear motor with magnets](#linear-motor-with-magnets), [Rotor with magnets](#rotor-with-magnets), [Thermocouple](#thermocouple), [Peltier element](#peltier-element), [Accelerometer](#accelerometer), [Gyro](#gyro), [Proximity sensor](#proximity-sensor), [Strain gauges in a bridge](#strain-gauges-in-a-bridge), [Pressure transducer](#pressure-transducer) |
 | [Electronics](#electronics) | [Operational amplifier](#operational-amplifier), [Transconductance amplifier](#transconductance-amplifier), [Push-pull output](#push-pull-output), [Comparator](#comparator), [Logic gate](#logic-gate), [Latch or flip-flop](#latch-or-flip-flop) |
 
 ## Circuits
@@ -5519,6 +5519,24 @@ Written by `docs/make_library.jl` from the package itself. 264 blocks so far. In
 
 *Source:* Definition: magnetomotive force = 0
 
+#### Rotor with magnets
+
+`MagnetRotor`. A round rotor with magnets and the air gap around it. Join a winding to each pole of the stator, the other ends of the windings to each other, and the result is a motor. The rotor has no inertia of its own. At the start the flux is the one that the magnets drive through iron without reluctance.
+
+**Terminals:** pole1, pole2, pole3, shaft
+
+**Measured:** `speed` (Speed of the shaft), `gap_mmf` (Magnetomotive force of the gap under each pole), `flux_rate` (Rate of the flux from each pole into the rotor)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `poles` | 3 |  | Poles of the stator, evenly around the rotor |
+| `pole_pairs` | 1 |  | Pairs of poles of the rotor |
+| `magnet_mmf` | 500.0 | A | Largest magnetomotive force of the magnets |
+| `gap_reluctance` | 1.0e6 | 1/H | Reluctance of the gap under one pole of the stator, with that of the magnets |
+| `start_angle` | 0.0 | rad | Angle at the start. At 0 a north pole of the rotor stands under pole 1 |
+
+*Source:* Derived here from the energy of a magnetic field with several windings, torque = −∂W/∂θ at constant flux: J. L. Kirtley Jr., class notes 1 of 6.685: Electromagnetic Forces, section 3.1, MIT OpenCourseWare. The field of the magnets is a cosine around the rotor
+
 ### Actuators
 
 #### Solenoid
@@ -5686,6 +5704,142 @@ Written by `docs/make_library.jl` from the package itself. 264 blocks so far. In
 | `start_speed` | 0.0 | m/s | Speed at the start |
 
 *Source:* Thrust 3π/(2·pole pitch)·(flux d·current q − flux q·current d): Y. Zhou and others, End Effect Analysis of a Slot-Less Long-Stator Permanent Magnet Linear Synchronous Motor, Symmetry 13 (2021) 1939, equation 14. Here it is written for the three windings, with a sinusoidal flux
+
+### Sensors
+
+#### Thermocouple
+
+`Thermocouple`. Gives a small voltage between its hot and its cold end. It takes no heat. How slowly it follows depends on its surroundings: join a heat capacity and a resistance to heat.
+
+**Terminals:** p, n, hot, cold
+
+**Measured:** `hot_temperature` (Temperature of the hot end), `cold_temperature` (Temperature of the cold end), `current` (Current into p)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `sensitivity` | 4.0e-5 | V/K | Voltage per kelvin at 273.15 K, the difference of the two wires |
+| `sensitivity_slope` | 0.0 | V/K² | How much the sensitivity grows per kelvin |
+| `resistance` | 5.0 | Ω | Resistance of the wires |
+
+*Source:* V = ∫ (S of the first wire − S of the second) dT from the cold to the hot end, printed under "Thermocouple" in Wikipedia. Here S is a straight line over the temperature
+
+#### Peltier element
+
+`PeltierElement`. A current from p to n takes heat from the face "cold" and gives it to the face "hot", together with its loss. Backwards it pumps the other way. With two temperatures and a load it is a generator. Its values do not change with the temperature.
+
+**Terminals:** p, n, hot, cold
+
+**Measured:** `current` (Current from p to n), `hot_temperature` (Temperature of the hot face), `cold_temperature` (Temperature of the cold face)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `seebeck` | 0.05 | V/K | Voltage per kelvin between the faces, of all pairs together |
+| `resistance` | 2.0 | Ω | Electric resistance between p and n |
+| `conductance` | 0.5 | W/K | Heat flow from face to face per kelvin, without a current |
+| `face_capacity` | 10.0 | J/K | Heat capacity of each of the two faces |
+| `start_temperature` | 300.0 | K | Temperature at the start |
+
+*Source:* D. Mitrani and others, Lumped and Distributed Parameter SPICE Models of TE Devices, arXiv:0801.1037, equations 1 to 4
+
+#### Accelerometer
+
+`Accelerometer`. Gives a voltage in proportion to the acceleration of what it sits on. Gravity is not part of it. The supply of its electronics is left out.
+
+**Terminals:** a, p, n
+
+**Measured:** `spring_force` (Force of the spring on the inner mass), `current` (Current out of p)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `inner_mass` | 1.0e-6 | kg | Mass inside that swings. The sensor takes this force from what it sits on |
+| `sensitivity` | 0.02 | V/(m/s²) | Output voltage per reading |
+| `offset` | 2.5 | V | Output voltage at rest |
+| `largest_swing` | 2.0 | V | The output stays within this distance from its value at rest |
+| `output_resistance` | 100.0 | Ω | Resistance in the output |
+| `natural_frequency` | 1000.0 | Hz | Frequency at which its inner mass would swing |
+| `damping_ratio` | 0.7 |  | Damping of this swing. From 1 on it does not swing any more |
+| `start_speed` | 0.0 | m/s | Speed of the inner mass at the start, the same as that of what it sits on |
+
+*Source:* Newton's second law for a mass on a spring with a damper: at rest against the housing, the force of the spring is mass · acceleration. The principle is described under "Accelerometer" in Wikipedia
+
+#### Gyro
+
+`RateGyro`. Gives a voltage in proportion to the speed with which it turns. It takes no torque. The supply of its electronics is left out.
+
+**Terminals:** a, p, n
+
+**Measured:** `speed` (Speed of rotation), `current` (Current out of p)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `sensitivity` | 0.2 | V/(rad/s) | Output voltage per reading |
+| `offset` | 2.5 | V | Output voltage at rest |
+| `largest_swing` | 2.0 | V | The output stays within this distance from its value at rest |
+| `output_resistance` | 100.0 | Ω | Resistance in the output |
+| `natural_frequency` | 1000.0 | Hz | Frequency at which its inner mass would swing |
+| `damping_ratio` | 0.7 |  | Damping of this swing. From 1 on it does not swing any more |
+
+*Source:* The Coriolis force on a mass that vibrates, and so its deflection, is proportional to the speed of rotation: "Vibrating structure gyroscope" in Wikipedia, Theory of operation. Here the deflection follows like a mass on a spring with a damper
+
+#### Proximity sensor
+
+`ProximitySensor`. Switches between p and n when the target a comes near the sensor b, without touching it. It answers at once. The distance is counted from the speeds, beginning with the one at the start.
+
+**Terminals:** a, b, p, n
+
+**Measured:** `difference` (Speed of a less that of b), `current` (Current from p to n)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `switching_distance` | 0.005 | m | Distance at which it notices something that comes nearer. For metals other than steel it is shorter |
+| `hysteresis` | 0.1 |  | How much further something has to go away again, as a part of the switching distance |
+| `contact` | closes |  | What the output does when something is near. One of: closes, opens. |
+| `start_distance` | 0.02 | m | Distance of a from b at the start |
+| `resistance` | 1.0 | Ω | Resistance of the output while it is closed |
+
+*Source:* Switching distance and hysteresis, the distance between the two switch points, usually 5 to 10 %: Pepperl+Fuchs, knowledge base for inductive sensors, key technical data
+
+#### Strain gauges in a bridge
+
+`StrainBridge`. Gives a small voltage between out_p and out_n in proportion to its supply and to the strain, which is the input. The bridge itself keeps its four equal resistors, and what the gauges change is a voltage in its output. That is right up to the square of the change.
+
+**Terminals:** p, n, out_p, out_n
+
+**Inputs:** `signal`
+
+**Measured:** `inner_voltage` (Voltage of the bridge), `current` (Current of the supply)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `arrangement` | quarter bridge |  | Quarter: one gauge. Half: two, one is stretched and the other pressed. Full: four, two of each. One of: quarter bridge, half bridge, full bridge. |
+| `gauge_factor` | 2.0 |  | Relative change of the resistance of a gauge per strain |
+| `offset` | 0.0 | V/V | Output per supply without any strain, because the resistors are not quite equal |
+| `resistance` | 350.0 | Ω | Resistance of each of the four resistors, and so of the bridge from both sides |
+| `lead_resistance` | 1.0 | Ω | Resistance of the wires of the supply |
+| `input_capacitance` | 1.0e-5 | F | Capacitor beside the bridge, at its supply |
+
+*Source:* J. M. Cimbala, Stress, Strain, and Strain Gages, lecture notes, Penn State University, 2013: the exact output of a bridge, Vs·(R3·R1 − R4·R2)/((R2 + R3)·(R1 + R4)), with one, two or four gauges
+
+#### Pressure transducer
+
+`PressureTransducer`. A membrane with four strain gauges in a full bridge. It gives a small voltage between out_p and out_n in proportion to its supply and to the pressure, which is the input. The bridge itself keeps its four equal resistors, and what the gauges change is a voltage in its output. That is right up to the square of the change.
+
+**Terminals:** p, n, out_p, out_n
+
+**Inputs:** `signal` in Pa
+
+**Measured:** `inner_voltage` (Voltage of the bridge), `current` (Current of the supply)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `rated_pressure` | 1.0e6 | Pa | Pressure at which it gives the rated output |
+| `rated_output` | 0.02 | V/V | Output per supply at this pressure |
+| `offset` | 0.0 | V/V | Output per supply without pressure |
+| `resistance` | 350.0 | Ω | Resistance of each of the four resistors, and so of the bridge from both sides |
+| `lead_resistance` | 1.0 | Ω | Resistance of the wires of the supply |
+| `input_capacitance` | 1.0e-5 | F | Capacitor beside the bridge, at its supply |
+
+*Source:* J. M. Cimbala, Stress, Strain, and Strain Gages, lecture notes, Penn State University, 2013: the exact output of a bridge, Vs·(R3·R1 − R4·R2)/((R2 + R3)·(R1 + R4)), with one, two or four gauges
 
 
 ## Electronics

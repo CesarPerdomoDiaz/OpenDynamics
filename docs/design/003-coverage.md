@@ -3,7 +3,7 @@
 The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Electrical R2026b, read on 30 December 2026, against the blocks of OpenDynamics Studio. The numbers and tables come from one list, [coverage.csv](coverage.csv).
 
 <!-- coverage:result -->
-**Of 435 blocks, 320 are covered, 27 partly, 23 can be put together from blocks we have, and 65 are missing.**
+**Of 435 blocks, 328 are covered, 28 partly, 23 can be put together from blocks we have, and 56 are missing.**
 <!-- /coverage:result -->
 
 ![Bars for each area, divided into covered, partly, buildable and missing](../images/coverage.svg)
@@ -12,18 +12,18 @@ The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Elec
 | Area | Blocks | Covered | Partly | Buildable | Missing |
 |---|--:|--:|--:|--:|--:|
 | Connectors and References | 14 | 5 | 0 | 7 | 2 |
-| Electromechanical | 59 | 31 | 19 | 0 | 9 |
+| Electromechanical | 59 | 33 | 19 | 0 | 7 |
 | Integrated Circuits | 21 | 18 | 1 | 1 | 1 |
 | Passive | 54 | 40 | 1 | 1 | 12 |
 | Semiconductors and Converters | 52 | 30 | 2 | 5 | 15 |
-| Sensors and Transducers | 24 | 11 | 1 | 1 | 11 |
+| Sensors and Transducers | 24 | 17 | 2 | 1 | 4 |
 | Sources | 20 | 19 | 1 | 0 | 0 |
 | Switches and Breakers | 13 | 12 | 0 | 0 | 1 |
 | Utilities | 3 | 2 | 0 | 0 | 1 |
 | DQ0 Components | 4 | 2 | 1 | 0 | 1 |
 | Additional Components (SPICE) | 32 | 12 | 1 | 8 | 11 |
 | Control | 139 | 138 | 0 | 0 | 1 |
-| **Total** | **435** | **320** | **27** | **23** | **65** |
+| **Total** | **435** | **328** | **28** | **23** | **56** |
 <!-- /coverage:areas -->
 
 - **Covered:** one of our blocks does the same job in ordinary use. Options such as thermal terminals may be absent.
@@ -84,7 +84,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Motor & Drive (System Level) | covered | `drive.motor` | losses by a formula, no efficiency map |  |
 | Wind Turbine (Mechanical) | covered | `shaft.wind_turbine` |  |  |
 | Simplified Generator | covered | `library.droop_generator` |  | 6 |
-| Magnetic Rotor, Rotating Air Gap | missing |  |  | 7 |
+| Magnetic Rotor, Rotating Air Gap | covered | `library.magnet_rotor` |  | 7 |
 
 **Asynchronous**
 
@@ -319,11 +319,11 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Power Sensor (Three-Phase) | covered | `library.three_phase_meter`, `library.power_measurement`, `library.instantaneous_power` |  | 4 |
 | Power Sensor | covered | `library.power_sensor` |  | 3 |
 | PS Sensor | buildable | `control.gain`, `control.lookup` |  | 2 |
-| Accelerometer | missing |  |  | 7 |
+| Accelerometer | covered | `library.accelerometer` |  | 7 |
 | Current and Voltage Sensor (Three-Phase) | covered | `library.three_phase_meter` |  | 4 |
-| Gyro | missing |  |  | 7 |
+| Gyro | covered | `library.rate_gyro` |  | 7 |
 | Line Voltage Sensor (Three-Phase), Phase Voltage Sensor (Three-Phase) | covered | `library.three_phase_meter` |  | 4 |
-| Proximity Sensor | missing |  |  | 7 |
+| Proximity Sensor | covered | `library.proximity_sensor` |  | 7 |
 
 **Encoders and Transducers**
 
@@ -333,11 +333,14 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Hall-Effect Rotary Encoder | covered | `library.hall_sensors` |  | 5 |
 | Inductive Rotor Position Sensor | covered | `library.inductive_position_sensor` |  | 5 |
 | Light-Emitting Diode | missing |  |  | 8 |
-| Peltier Device | missing |  |  | 7 |
+| Peltier Device | covered | `library.peltier_element` |  | 7 |
 | Photodiode | missing |  |  | 8 |
-| Pressure Transducer, PTC Thermistor | missing |  |  | 7 |
+| Pressure Transducer | covered | `library.pressure_transducer` |  | 7 |
+| PTC Thermistor | missing |  |  | 7 |
 | Resolver | partly | `library.resolver` | voltages and currents are signals, not terminals | 5 |
-| Strain Gauge, Thermistor, Thermocouple | missing |  |  | 7 |
+| Strain Gauge | partly | `library.strain_bridge` | only together with its bridge: a single resistance that changes during a run waits for the circuit core | 7 |
+| Thermistor | missing |  |  | 7 |
+| Thermocouple | covered | `library.thermocouple` |  | 7 |
 
 ### Sources
 
