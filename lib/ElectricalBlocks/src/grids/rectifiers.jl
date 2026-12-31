@@ -262,8 +262,8 @@ function settings(::Type{<:StaticExciterReference})
 end
 function about(::Type{<:StaticExciterReference})
     About("Static exciter with limited reference"; group = "Exciters",
-        help = "A thyristor bridge at the terminals. The limiters change the reference of the voltage, which has limits of its own, and a slow feedback of the field voltage replaces an integral. An exciter of type ST7C, after the description in its source.",
-        source = "$STEPSS, after one description only", symbol = "exciter")
+        help = "A thyristor bridge at the terminals. The limiters change the reference of the voltage, which has limits of its own, and a slow feedback of the field voltage replaces an integral. An exciter of type ST7C, after the descriptions in its sources. In both, the feedback lowers the limits behind the gain; with K_L = K_H = 1 the upper one is then below many usual operating points.",
+        source = "$STEPSS; compared with the model of the open program Dynawo (RTE, MPL 2.0), which is wired in the same way", symbol = "exciter")
 end
 function make(T::Type{<:StaticExciterReference}, given...)
     p = named(T, given)

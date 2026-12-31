@@ -83,8 +83,8 @@ const WHAT = [(0.5, (;)), (1.05, (; shorted = Dict(7 => complex(Inf)))),
     (5.1, (; closed = (1:9) .!= 5)), (7.05, (; on = [true, true, false])), (8.0, (;))]
 "Rotors that stand somewhere, so that no axis is special."
 const STANDING = [
-    [1.05cos(0.1), 1.05sin(0.1), 0.3, 0, 0], [1.1cos(0.4), 1.1sin(0.4), 1.0, 0, 0],
-    [1.02cos(0.3), 1.02sin(0.3), 0.8, 0, 0]]
+    [1.05cos(0.1), 1.05sin(0.1), 0.3, 0, 0, 0], [1.1cos(0.4), 1.1sin(0.4), 1.0, 0, 0, 0],
+    [1.02cos(0.3), 1.02sin(0.3), 0.8, 0, 0, 0]]
 
 @testset "network" begin
     f = flow_of(NINE)
@@ -132,7 +132,7 @@ const STANDING = [
     # a machine that is off shows its inner voltage and no current, and a part of the network
     # that is cut off has no voltage
     _, r = shown(b, STANDING, 7.05)
-    @test last(r, "n.stator_3") == [STANDING[3][1:2]; 0; 0]
+    @test last(r, "n.stator_3") == [STANDING[3][1:2]; 0; 0; 0]
     b = GridNetwork(f, alike; open_lines = [1 0 9; 3 0 9])
     @test last(shown(b, STANDING, 1.0)[2], "n.voltage")[5] == 0
 

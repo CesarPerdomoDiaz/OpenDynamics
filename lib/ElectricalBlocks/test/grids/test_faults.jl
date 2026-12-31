@@ -179,7 +179,7 @@ end
         lines = [1.0 2 0 0.3 0 1 0], stiff = zeros(0, 3), machines = [1.0 1 0 0.2 0.2],
         loads = [2.0 0.8 0.1 1 0 0], zero_lines = [0 0.9 0], sequence_machines = [0 0.2 0 0
                                                                                   ])
-    rotor = [[1.1, 0, 0, 0, 0]]
+    rotor = [[1.1, 0, 0, 0, 0, 0]]
     before = shown(GridNetwork(; free...), rotor, 0.5)[1]
     v, v2, v0 = sequences(
         GridNetwork(; free..., bus_faults = [2.0 0 1 0 0],
