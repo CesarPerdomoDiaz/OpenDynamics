@@ -1,15 +1,15 @@
 # Blocks of ElectricalBlocks
 
-Written by `docs/make_library.jl` from the package itself. 142 blocks so far. Inputs and outputs are shown for the default settings; some settings add more. How to use one: `BridgeModulator(frequency = 20e3)` makes it, and the [interface](../../docs/design/005-library-interface.md) says what a simulator does with it.
+Written by `docs/make_library.jl` from the package itself. 180 blocks so far. Inputs and outputs are shown for the default settings; some settings add more. How to use one: `BridgeModulator(frequency = 20e3)` makes it, and the [interface](../../docs/design/005-library-interface.md) says what a simulator does with it.
 
 | Library | Blocks |
 |---|---|
-| [Circuits](#circuits) | [Resistor](#resistor), [Capacitor](#capacitor), [Inductor](#inductor), [Coupled inductors](#coupled-inductors), [Ideal transformer](#ideal-transformer), [Voltage source](#voltage-source), [Current source](#current-source), [Ideal switch](#ideal-switch), [Ideal diode](#ideal-diode), [Ideal thyristor](#ideal-thyristor), [Open end](#open-end), [Circuit](#circuit) |
-| [Signals and control](#signals-and-control) | [Pulse-width modulator](#pulse-width-modulator), [Bridge modulator](#bridge-modulator), [Modulator for modules in series](#modulator-for-modules-in-series), [Modulation wave](#modulation-wave), [Thyristor pulses](#thyristor-pulses), [Clarke transform](#clarke-transform), [Park transform](#park-transform), [Rotation of axes](#rotation-of-axes), [Symmetrical components](#symmetrical-components), [Transform for five and six phases](#transform-for-five-and-six-phases), [Moving average](#moving-average), [RMS value](#rms-value), [Harmonics](#harmonics), [Total harmonic distortion](#total-harmonic-distortion), [Power over a period](#power-over-a-period), [Power of the instant](#power-of-the-instant), [Sequences of three phases](#sequences-of-three-phases), [Phase-locked loop](#phase-locked-loop), [Three-phase sine](#three-phase-sine), [Programmed three-phase wave](#programmed-three-phase-wave), [Stairs](#stairs), [Sample and hold](#sample-and-hold), [Set-reset flip-flop](#set-reset-flip-flop), [Shift register](#shift-register), [Counter](#counter), [Change detector](#change-detector), [Monostable flip-flop](#monostable-flip-flop), [On-off delay](#on-off-delay), [Low-pass filter with variable time constant](#low-pass-filter-with-variable-time-constant), [Sampled low-pass filter with variable time constant](#sampled-low-pass-filter-with-variable-time-constant), [Second-order filter with variable frequency](#second-order-filter-with-variable-frequency), [Wrapped integrator](#wrapped-integrator), [Sampled wrapped integrator](#sampled-wrapped-integrator), [RST controller](#rst-controller), [Smith predictor](#smith-predictor), [Adaptive controller with reference model](#adaptive-controller-with-reference-model), [Sliding mode controller](#sliding-mode-controller) |
-| [Machines and drives](#machines-and-drives) | [Shaft](#shaft), [Induction machine](#induction-machine), [Permanent-magnet machine](#permanent-magnet-machine), [Synchronous reluctance machine](#synchronous-reluctance-machine), [Machine with magnets and field winding](#machine-with-magnets-and-field-winding), [Brushless DC machine](#brushless-dc-machine), [Machine measurement](#machine-measurement), [Slip measurement](#slip-measurement), [Current controller](#current-controller), [Voltage limiter](#voltage-limiter), [Current references](#current-references), [Speed controller](#speed-controller), [Control of a synchronous machine](#control-of-a-synchronous-machine), [Torque estimator](#torque-estimator), [Rotor flux observer](#rotor-flux-observer), [Control of an induction machine](#control-of-an-induction-machine), [Voltage and frequency control](#voltage-and-frequency-control), [Six-step commutation](#six-step-commutation), [Hysteresis current control](#hysteresis-current-control), [Current controller with field winding](#current-controller-with-field-winding), [Current references with field winding](#current-references-with-field-winding), [Control of a machine with field winding](#control-of-a-machine-with-field-winding), [Brushless current controller](#brushless-current-controller), [DC current controller](#dc-current-controller), [DC voltage controller](#dc-voltage-controller), [Direct torque control](#direct-torque-control), [Direct torque control with space vectors](#direct-torque-control-with-space-vectors) |
-| [Power stations and grids](#power-stations-and-grids) | [Lead-lag](#lead-lag), [Washout](#washout), [Limited integrator](#limited-integrator), [Value gate](#value-gate), [Exciter saturation](#exciter-saturation), [Exciter with DC machine](#exciter-with-dc-machine), [Exciter with DC machine and PID regulator](#exciter-with-dc-machine-and-pid-regulator), [Exciter with alternator and diodes](#exciter-with-alternator-and-diodes), [Exciter with alternator and PID regulator](#exciter-with-alternator-and-pid-regulator), [Exciter with alternator and regulator of its field current](#exciter-with-alternator-and-regulator-of-its-field-current), [Static exciter](#static-exciter), [Static exciter with two regulators](#static-exciter-with-two-regulators), [Static exciter with three paths](#static-exciter-with-three-paths), [Static exciter with limiter of the field current](#static-exciter-with-limiter-of-the-field-current), [Static exciter with regulator of the field current](#static-exciter-with-regulator-of-the-field-current), [Stabiliser with one input](#stabiliser-with-one-input), [Stabiliser with two inputs](#stabiliser-with-two-inputs), [Governor with droop](#governor-with-droop), [Governor and steam turbine](#governor-and-steam-turbine), [Governor and water turbine](#governor-and-water-turbine), [Load controller](#load-controller), [Classical machine](#classical-machine), [Machine with transient windings](#machine-with-transient-windings), [Machine with round rotor](#machine-with-round-rotor), [Machine with salient poles](#machine-with-salient-poles), [Meter of a grid machine](#meter-of-a-grid-machine), [Network in phasors](#network-in-phasors) |
-| [Power electronics](#power-electronics) | [IGBT, MOSFET or GTO](#igbt-mosfet-or-gto), [Half bridge](#half-bridge), [Full bridge](#full-bridge), [Asymmetric half bridge](#asymmetric-half-bridge), [Chopper for one quadrant](#chopper-for-one-quadrant), [DC converter](#dc-converter), [Switch with positions](#switch-with-positions), [Gates of a position](#gates-of-a-position), [Circuit breaker](#circuit-breaker), [Fault](#fault), [Line or cable](#line-or-cable), [Pair of coupled lines](#pair-of-coupled-lines), [Transformer](#transformer), [Transformer with taps](#transformer-with-taps), [Gate driver](#gate-driver), [Programmed signal](#programmed-signal), [Battery](#battery), [Battery from tables](#battery-from-tables), [Supercapacitor](#supercapacitor), [Fuel cell](#fuel-cell), [Electrolyser](#electrolyser), [Solar cells](#solar-cells), [Fuse](#fuse), [Contacts of a relay](#contacts-of-a-relay), [Load with constant power or current](#load-with-constant-power-or-current) |
-| [Three-phase networks and converters](#three-phase-networks-and-converters) | [Three-phase voltage source](#three-phase-voltage-source), [Three-phase current source](#three-phase-current-source), [Three-phase meter](#three-phase-meter), [Three-phase RLC](#three-phase-rlc), [Three-phase load](#three-phase-load), [Three-phase load by its power](#three-phase-load-by-its-power), [Harmonic filter](#harmonic-filter), [Three-phase impedance](#three-phase-impedance), [Three-phase line or cable](#three-phase-line-or-cable), [Three-phase transformer](#three-phase-transformer), [Earthing transformer](#earthing-transformer), [Three-phase switch](#three-phase-switch), [Three-phase breaker](#three-phase-breaker), [Three-phase fault](#three-phase-fault) |
+| [Circuits](#circuits) | [Resistor](#resistor), [Capacitor](#capacitor), [Inductor](#inductor), [Coupled inductors](#coupled-inductors), [Ideal transformer](#ideal-transformer), [Gyrator](#gyrator), [Voltage-controlled voltage source](#voltage-controlled-voltage-source), [Voltage-controlled current source](#voltage-controlled-current-source), [Current-controlled voltage source](#current-controlled-voltage-source), [Current-controlled current source](#current-controlled-current-source), [Voltage source](#voltage-source), [Current source](#current-source), [Ideal switch](#ideal-switch), [Ideal diode](#ideal-diode), [Ideal thyristor](#ideal-thyristor), [Open end](#open-end), [Circuit](#circuit) |
+| [Signals and control](#signals-and-control) | [Pulse-width modulator](#pulse-width-modulator), [Bridge modulator](#bridge-modulator), [Modulator for modules in series](#modulator-for-modules-in-series), [Modulation wave](#modulation-wave), [Thyristor pulses](#thyristor-pulses), [Clarke transform](#clarke-transform), [Park transform](#park-transform), [Rotation of axes](#rotation-of-axes), [Symmetrical components](#symmetrical-components), [Transform for five and six phases](#transform-for-five-and-six-phases), [Moving average](#moving-average), [RMS value](#rms-value), [Harmonics](#harmonics), [Total harmonic distortion](#total-harmonic-distortion), [Power over a period](#power-over-a-period), [Power of the instant](#power-of-the-instant), [Sequences of three phases](#sequences-of-three-phases), [Phase-locked loop](#phase-locked-loop), [Three-phase sine](#three-phase-sine), [Programmed three-phase wave](#programmed-three-phase-wave), [Stairs](#stairs), [Sample and hold](#sample-and-hold), [Set-reset flip-flop](#set-reset-flip-flop), [Shift register](#shift-register), [Counter](#counter), [Change detector](#change-detector), [Monostable flip-flop](#monostable-flip-flop), [On-off delay](#on-off-delay), [Low-pass filter with variable time constant](#low-pass-filter-with-variable-time-constant), [Sampled low-pass filter with variable time constant](#sampled-low-pass-filter-with-variable-time-constant), [Second-order filter with variable frequency](#second-order-filter-with-variable-frequency), [Wrapped integrator](#wrapped-integrator), [Sampled wrapped integrator](#sampled-wrapped-integrator), [RST controller](#rst-controller), [Smith predictor](#smith-predictor), [Adaptive controller with reference model](#adaptive-controller-with-reference-model), [Sliding mode controller](#sliding-mode-controller), [Voltage controller for a DC converter](#voltage-controller-for-a-dc-converter), [Voltage controller for a thyristor bridge](#voltage-controller-for-a-thyristor-bridge), [Voltage controller for a cycloconverter](#voltage-controller-for-a-cycloconverter), [Controller for a rectifier with a power factor of one](#controller-for-a-rectifier-with-a-power-factor-of-one) |
+| [Machines and drives](#machines-and-drives) | [Shaft](#shaft), [Induction machine](#induction-machine), [Permanent-magnet machine](#permanent-magnet-machine), [Synchronous reluctance machine](#synchronous-reluctance-machine), [Machine with magnets and field winding](#machine-with-magnets-and-field-winding), [Brushless DC machine](#brushless-dc-machine), [Machine measurement](#machine-measurement), [Slip measurement](#slip-measurement), [Current controller](#current-controller), [Voltage limiter](#voltage-limiter), [Current references](#current-references), [Speed controller](#speed-controller), [Control of a synchronous machine](#control-of-a-synchronous-machine), [Torque estimator](#torque-estimator), [Rotor flux observer](#rotor-flux-observer), [Control of an induction machine](#control-of-an-induction-machine), [Voltage and frequency control](#voltage-and-frequency-control), [Six-step commutation](#six-step-commutation), [Hysteresis current control](#hysteresis-current-control), [Current controller with field winding](#current-controller-with-field-winding), [Current references with field winding](#current-references-with-field-winding), [Control of a machine with field winding](#control-of-a-machine-with-field-winding), [Brushless current controller](#brushless-current-controller), [DC current controller](#dc-current-controller), [DC voltage controller](#dc-voltage-controller), [Direct torque control](#direct-torque-control), [Direct torque control with space vectors](#direct-torque-control-with-space-vectors), [Incremental encoder](#incremental-encoder), [Quadrature decoder](#quadrature-decoder), [Hall sensors](#hall-sensors), [Hall decoder](#hall-decoder), [Inductive position sensor](#inductive-position-sensor), [Resolver](#resolver), [Resolver converter](#resolver-converter) |
+| [Power stations and grids](#power-stations-and-grids) | [Lead-lag](#lead-lag), [Washout](#washout), [Limited integrator](#limited-integrator), [Value gate](#value-gate), [Exciter saturation](#exciter-saturation), [Exciter with DC machine](#exciter-with-dc-machine), [Exciter with DC machine and PID regulator](#exciter-with-dc-machine-and-pid-regulator), [Exciter with alternator and diodes](#exciter-with-alternator-and-diodes), [Exciter with alternator and PID regulator](#exciter-with-alternator-and-pid-regulator), [Exciter with alternator and regulator of its field current](#exciter-with-alternator-and-regulator-of-its-field-current), [Exciter with alternator that feeds its regulator](#exciter-with-alternator-that-feeds-its-regulator), [Exciter with alternator and thyristors](#exciter-with-alternator-and-thyristors), [Exciter with alternator and regulator fed from the terminals](#exciter-with-alternator-and-regulator-fed-from-the-terminals), [Exciter with alternator and power stage](#exciter-with-alternator-and-power-stage), [Exciter with alternator and three regulators](#exciter-with-alternator-and-three-regulators), [Static exciter](#static-exciter), [Static exciter with two regulators](#static-exciter-with-two-regulators), [Static exciter with three paths](#static-exciter-with-three-paths), [Static exciter with limiter of the field current](#static-exciter-with-limiter-of-the-field-current), [Static exciter with regulator of the field current](#static-exciter-with-regulator-of-the-field-current), [Static exciter with compound source](#static-exciter-with-compound-source), [Static exciter with loop of the field voltage](#static-exciter-with-loop-of-the-field-voltage), [Static exciter with limited reference](#static-exciter-with-limited-reference), [Static exciter with differential part](#static-exciter-with-differential-part), [Static exciter with path for the stabiliser](#static-exciter-with-path-for-the-stabiliser), [Stabiliser with one input](#stabiliser-with-one-input), [Stabiliser with two inputs](#stabiliser-with-two-inputs), [Governor with droop](#governor-with-droop), [Governor and steam turbine](#governor-and-steam-turbine), [Governor and water turbine](#governor-and-water-turbine), [Load controller](#load-controller), [Classical machine](#classical-machine), [Machine with transient windings](#machine-with-transient-windings), [Machine with round rotor](#machine-with-round-rotor), [Machine with salient poles](#machine-with-salient-poles), [Meter of a grid machine](#meter-of-a-grid-machine), [Network in phasors](#network-in-phasors) |
+| [Power electronics](#power-electronics) | [IGBT, MOSFET or GTO](#igbt-mosfet-or-gto), [Half bridge](#half-bridge), [Full bridge](#full-bridge), [Asymmetric half bridge](#asymmetric-half-bridge), [Chopper for one quadrant](#chopper-for-one-quadrant), [DC converter](#dc-converter), [Switch with positions](#switch-with-positions), [Gates of a position](#gates-of-a-position), [Circuit breaker](#circuit-breaker), [Fault](#fault), [Line or cable](#line-or-cable), [Pair of coupled lines](#pair-of-coupled-lines), [Transformer](#transformer), [Transformer with taps](#transformer-with-taps), [Gate driver](#gate-driver), [Programmed signal](#programmed-signal), [Battery](#battery), [Battery from tables](#battery-from-tables), [Supercapacitor](#supercapacitor), [Fuel cell](#fuel-cell), [Electrolyser](#electrolyser), [Solar cells](#solar-cells), [Fuse](#fuse), [Relay](#relay), [Load with constant power or current](#load-with-constant-power-or-current), [DC converter, mean values](#dc-converter-mean-values), [Bridge, mean values](#bridge-mean-values), [Power sensor](#power-sensor) |
+| [Three-phase networks and converters](#three-phase-networks-and-converters) | [Three-phase voltage source](#three-phase-voltage-source), [Three-phase current source](#three-phase-current-source), [Three-phase meter](#three-phase-meter), [Three-phase RLC](#three-phase-rlc), [Three-phase load](#three-phase-load), [Three-phase load by its power](#three-phase-load-by-its-power), [Harmonic filter](#harmonic-filter), [Three-phase impedance](#three-phase-impedance), [Three-phase line or cable](#three-phase-line-or-cable), [Three-phase transformer](#three-phase-transformer), [Earthing transformer](#earthing-transformer), [Three-phase switch](#three-phase-switch), [Three-phase breaker](#three-phase-breaker), [Three-phase fault](#three-phase-fault), [Three-phase bridge](#three-phase-bridge), [Three-phase bridge with three levels](#three-phase-bridge-with-three-levels), [Vienna rectifier](#vienna-rectifier), [Three-phase diode rectifier](#three-phase-diode-rectifier), [Three-phase thyristor bridge](#three-phase-thyristor-bridge), [Arm of modules](#arm-of-modules), [Leg of modules](#leg-of-modules), [Modular multilevel converter](#modular-multilevel-converter), [Three-phase rectifier, mean values](#three-phase-rectifier-mean-values) |
 
 ## Circuits
 
@@ -90,6 +90,78 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `ratio` | 1.0 |  | Voltage between p1 and n1 per voltage between p2 and n2 |
 
 *Source:* v1 = n·v2 and i2 = −n·i1
+
+#### Gyrator
+
+`Gyrator`. The voltage of each side is proportional to the current of the other. It loses nothing. A capacitor behind it acts as an inductor.
+
+**Terminals:** p1, n1, p2, n2
+
+**Measured:** `voltage1`, `current1`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `resistance` | 1.0 | Ω | Voltage from p1 to n1 per current from p2 to n2 |
+
+*Source:* B. D. H. Tellegen, The gyrator, a new electric network element, Philips Research Reports 3 (1948): v1 = r·i2 and v2 = −r·i1
+
+### Controlled sources
+
+#### Voltage-controlled voltage source
+
+`VoltageControlledVoltageSource`. The voltage from p to n follows the voltage between the control terminals, which carry no current.
+
+**Terminals:** p, n, control_p, control_n
+
+**Measured:** `voltage`, `current`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `gain` | 1.0 |  | Voltage from p to n per voltage from control_p to control_n |
+
+*Source:* L. W. Nagel, SPICE2: A Computer Program to Simulate Semiconductor Circuits, 1975: linear dependent sources
+
+#### Voltage-controlled current source
+
+`VoltageControlledCurrentSource`. The current from p through the source to n follows the voltage between the control terminals, which carry no current.
+
+**Terminals:** p, n, control_p, control_n
+
+**Measured:** `voltage`, `current`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `gain` | 1.0 | S | Current from p to n per voltage from control_p to control_n |
+
+*Source:* L. W. Nagel, SPICE2: A Computer Program to Simulate Semiconductor Circuits, 1975: linear dependent sources
+
+#### Current-controlled voltage source
+
+`CurrentControlledVoltageSource`. The voltage from p to n follows the current through the control terminals, which are joined like by a wire.
+
+**Terminals:** p, n, control_p, control_n
+
+**Measured:** `voltage`, `current`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `gain` | 1.0 | Ω | Voltage from p to n per current from control_p to control_n |
+
+*Source:* L. W. Nagel, SPICE2: A Computer Program to Simulate Semiconductor Circuits, 1975: linear dependent sources
+
+#### Current-controlled current source
+
+`CurrentControlledCurrentSource`. The current from p through the source to n follows the current through the control terminals, which are joined like by a wire.
+
+**Terminals:** p, n, control_p, control_n
+
+**Measured:** `voltage`, `current`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `gain` | 1.0 |  | Current from p to n per current from control_p to control_n |
+
+*Source:* L. W. Nagel, SPICE2: A Computer Program to Simulate Semiconductor Circuits, 1975: linear dependent sources
 
 ### Sources
 
@@ -299,6 +371,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `double` | true |  | Each valve gets a second pulse when the next one is fired. A bridge needs it to begin, and when its current has gaps |
 | `shift` | 0.5235987755982988 | rad | How far the voltages of the second bridge lag behind those of the first |
 | `largest_step` | 0.002 | s | Longest step of the solver. It has to be shorter than a third of a period of the grid, because an angle that has gone much further cannot be told from one that went back |
+| `enable_input` | false |  | An input switches all pulses on and off, for example to change between two bridges |
 
 *Source:* N. Mohan, T. M. Undeland, W. P. Robbins, Power Electronics, chapter 6
 
@@ -863,6 +936,88 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 
 *Source:* D. Giaouris, Robust and Adaptive Control Systems, course EEE8115, Newcastle University, chapter 5, equations 7 to 12. The boundary layer is the same law with a steep line in place of the jump
 
+#### Voltage controller for a DC converter
+
+`DCConverterController`. Finds the duty cycle for a wanted output voltage, through a loop for the current of the coil. It should read once in each period of the pulses, at their beginning, with pulses in the centre: there the current has its mean value. For a buck-boost converter the output voltage and its reference are negative.
+
+**Inputs:** `voltage_reference` in V, `output_voltage` in V, `coil_current` in A, `input_voltage` in V
+
+**Outputs:** `duty`, `current_reference` in A
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `converter` | buck |  | Kind of the converter. One of: buck, boost, buck-boost. |
+| `inductance` | 0.0001 | H | Inductance of its coil |
+| `capacitance` | 0.0001 | F | Capacitance at its output |
+| `current_bandwidth` | 10000.0 | rad/s | How fast the current of the coil follows. At most about a third of the sampling frequency |
+| `voltage_bandwidth` | 1000.0 | rad/s | How fast the voltage follows, about a tenth of the bandwidth of the current. A boost or buck-boost converter needs less: when it has to give more, its output falls first |
+| `current_limit` | 20.0 | A | Largest wanted current of the coil. The ripple comes on top |
+| `both_directions` | false |  | The current may also flow back, in a converter with two valves |
+| `largest_duty` | 0.95 |  | Largest duty cycle |
+| `sampling_frequency` | 20000.0 | Hz | How often per second the block reads its inputs |
+
+*Source:* Averaged equations: L. Corradini, D. Maksimović, P. Mattavelli, R. Zane, Digital Control of High-Frequency Switched-Mode Power Converters, chapter 1. Bandwidth as a setting: S. Lechat Sanjuan, Voltage Oriented Control of Three-Phase Boost PWM Converters, master thesis, Chalmers University of Technology, 2010, section 3.4
+
+#### Voltage controller for a thyristor bridge
+
+`ThyristorVoltageController`. Turns the wanted mean voltage of a bridge with six pulses into the firing angle for the thyristor pulses. The drop by overlap is added in advance, and an integral part removes the rest. A negative voltage makes the bridge an inverter.
+
+**Inputs:** `voltage_reference` in V, `current` in A, `grid_amplitude` in V, `grid_frequency` in Hz, `voltage` in V
+
+**Outputs:** `firing` in rad
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `grid_inductance` | 0.001 | H | Inductance of each phase of the grid. While a current changes from valve to valve it costs voltage |
+| `integral_gain` | 20.0 | 1/s | How fast the measured voltage corrects what the formula does not know. 0: the formula alone, and the voltage is not read |
+| `smallest_firing` | 0.1 | rad | Smallest firing angle, so that the voltage across a valve is positive when it is fired |
+| `largest_firing` | 2.6 | rad | Largest firing angle. Below π by enough for a current to change its valve and for the valve to recover, or the bridge fails as an inverter |
+| `sampling_frequency` | 5000.0 | Hz | How often per second the block reads its inputs |
+
+*Source:* Mean voltage with overlap: Wikipedia, HVDC converter, section on the line-commutated six-pulse bridge
+
+#### Voltage controller for a cycloconverter
+
+`CycloconverterController`. Makes three voltages of low frequency from a grid, with a bridge for each direction of each current. Only one bridge of a phase has pulses, so no current circulates between them. When its current has ended, the other one takes over after a pause: at once if the wanted voltage has the other sign, otherwise after a sixth of a period without a current. The wanted frequency should stay below about a third of that of the grid.
+
+**Inputs:** `voltage_reference` (3) in V, `current` (3) in A, `grid_amplitude` in V, `grid_frequency` in Hz
+
+**Outputs:** `firing` (6) in rad, `enable` (6)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `grid_inductance` | 0.001 | H | Inductance of each phase of the grid. While a current changes from valve to valve it costs voltage |
+| `zero_current` | 0.1 | A | A smaller current counts as none |
+| `pause` | 0.001 | s | Time without pulses before the other bridge takes over. It has to be longer than the valves need to recover, or both bridges short the grid |
+| `smallest_firing` | 0.1 | rad | Smallest firing angle, so that the voltage across a valve is positive when it is fired |
+| `largest_firing` | 2.6 | rad | Largest firing angle. Below π by enough for a current to change its valve and for the valve to recover, or the bridge fails as an inverter |
+| `sampling_frequency` | 5000.0 | Hz | How often per second the block reads its inputs |
+
+*Source:* Firing angles from the comparison with cosine waves, with opposite commands for both bridges: E. M. Langham, S. Hrynkiewicz, Cycloconverters and methods of operating them, EP 0030468 A1 (1981). Mean voltage with overlap: Wikipedia, HVDC converter, section on the line-commutated six-pulse bridge. The rule for the change of the bridge is our own
+
+#### Controller for a rectifier with a power factor of one
+
+`RectifierController`. Keeps the direct voltage of a bridge with six valves and takes sines in phase with the voltage from the grid. Power can flow back. The bridge can only raise the voltage: the direct voltage has to be above the peak value between two phases, also at the start.
+
+**Inputs:** `voltage_reference` in V, `direct_voltage` in V, `current` (3) in A, `grid_voltage` (3) in V, `angle` in rad, `grid_frequency` in Hz
+
+**Outputs:** `reference` (3), `current_dq` (2) in A, `current_reference` (2) in A
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `inductance` | 0.005 | H | Inductance between grid and rectifier in each phase |
+| `resistance` | 0.1 | Ω | Resistance of each phase |
+| `capacitance` | 0.001 | F | Capacitance at the direct voltage |
+| `current_bandwidth` | 1000.0 | rad/s | How fast the currents follow, at most about a tenth of 2π times the sampling frequency |
+| `voltage_bandwidth` | 100.0 | rad/s | How fast the direct voltage follows, about a tenth of the bandwidth of the currents |
+| `current_limit` | 50.0 | A | Largest current vector: the peak value of one phase |
+| `reactive_current` | 0.0 | A | Peak value of a current a quarter turn ahead of the voltage. 0 for a power factor of one |
+| `voltage_limit` | 1.1547005383792517 |  | Longest voltage vector, 1 for half the direct voltage. A modulator without common mode allows 1, one with space vectors or a third harmonic 1.1547 |
+| `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
+| `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
+
+*Source:* S. Lechat Sanjuan, Voltage Oriented Control of Three-Phase Boost PWM Converters, master thesis, Chalmers University of Technology, 2010, sections 3.4 and 3.5, with the exact sampled model of a coil
+
 
 ## Machines and drives
 
@@ -1026,6 +1181,127 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 
 *Source:* D. W. Novotny, T. A. Lipo, Vector Control and Dynamics of AC Drives, chapter on field orientation: slip speed = rotor resistance * torque / (3/2 pole pairs * rotor flux squared)
 
+#### Incremental encoder
+
+`IncrementalEncoder`. Two channels, a and b, with a number of pulses in each turn. When the shaft turns forward, a leads b by a quarter of a pulse. The index is on for one quarter of a pulse in each turn.
+
+**Inputs:** `angle` in rad
+
+**Outputs:** `a`, `b`, `index`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `lines` | 1024 |  | Pulses of each channel in one turn. Counting all edges gives four times as many steps |
+| `offset` | 0.0 | rad | Angle of the shaft at which the index pulse begins |
+| `largest_step` | 0.0 | s | Longest step of the solver, 0 for no limit. A shaft that turns back within one step can cross an edge twice, which a long step does not see |
+
+*Source:* Signals of both channels: Freescale Semiconductor, Encoder Position and Speed Sensing Utilizing the Quad Timer on the MC56F827xx DSCs, application note AN4813, 2013
+
+#### Quadrature decoder
+
+`QuadratureDecoder`. Counts all four edges of each pulse of an incremental encoder, up or down. The angle counts from where the shaft stood at the start until the index comes, and is right from then on. The speed is the way between the last edges of two samples by the exact time between them, so it is good at high and at low speed.
+
+**Inputs:** `a`, `b`, `index`
+
+**Outputs:** `angle` in rad, `speed` in rad/s, `found`, `lost`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `lines` | 1024 |  | Pulses of each channel in one turn |
+| `offset` | 0.0 | rad | Angle at which the index begins |
+| `sampling_frequency` | 10000.0 | Hz | How often per second the speed is calculated |
+
+*Source:* Edges by the time between them: Freescale Semiconductor, Encoder Position and Speed Sensing Utilizing the Quad Timer on the MC56F827xx DSCs, application note AN4813, 2013. Counting of all edges: D. Collins, How are encoders used for speed measurement?, motioncontroltips.com
+
+#### Hall sensors
+
+`HallSensors`. Three switches that are on while a north pole of the rotor is nearer than a quarter of an electrical turn. Together they tell in which sixth of an electrical turn the rotor stands.
+
+**Inputs:** `angle` in rad
+
+**Outputs:** `hall` (3)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `pole_pairs` | 4 |  | Pairs of poles |
+| `misplacement` | 0.0, 0.0, 0.0 | rad | By which electrical angle each of the three sensors sits too far forward |
+| `largest_step` | 0.0 | s | Longest step of the solver, 0 for no limit. A shaft that turns back within one step can cross an edge twice, which a long step does not see |
+
+*Source:* Freescale Semiconductor, BLDC Motor Control with Hall Effect Sensors Using the 9S08MP, application note AN4058, 2010. Here each sensor sits at the axis of its phase, so that no table is needed
+
+#### Hall decoder
+
+`HallDecoder`. Angle and speed of a shaft from three Hall sensors. The speed is a sixth of an electrical turn by the time that it took. Until two edges in the same direction have been seen, the angle is the middle of the present sixth. The angle is right within one pair of poles, but which pair it is stays unknown.
+
+**Inputs:** `hall` (3)
+
+**Outputs:** `angle` in rad, `speed` in rad/s, `valid`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `pole_pairs` | 4 |  | Pairs of poles |
+
+*Source:* Speed from the length of a pulse: Freescale Semiconductor, BLDC Motor Control with Hall Effect Sensors Using the 9S08MP, application note AN4058, 2010
+
+#### Inductive position sensor
+
+`InductivePositionSensor`. Sine and cosine of the angle of a shaft, without the high frequency that carries them inside the sensor. Unequal amplitudes, offsets and a wrong distance of the coils can be set. The resolver converter turns the signals into an angle.
+
+**Inputs:** `angle` in rad
+
+**Outputs:** `sine` in V, `cosine` in V
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `periods` | 4 |  | Periods of sine and cosine in one turn of the shaft: the number of lobes of the target. Often the same as the pairs of poles |
+| `amplitude` | 1.0 | V | Amplitude of both signals |
+| `mismatch` | 0.0 |  | By which part the sine is larger than the cosine |
+| `sine_offset` | 0.0 | V | Constant part of the sine signal |
+| `cosine_offset` | 0.0 | V | Constant part of the cosine signal |
+| `phase_error` | 0.0 | rad | By which electrical angle the two coils are further apart than a quarter period |
+| `filter_time` | 0.0 | s | Time constant with which the electronics smooth the signals, 0 for none |
+
+*Source:* Y. Liu, Inductive Sensing Design for Position Sensing in Traction Inverter, Texas Instruments, application brief SNOAAB1, 2024. Offsets and phase error: H. Qin, Z. Wu, Angle Tracking Observer with Improved Accuracy for Resolver-to-Digital Conversion, Symmetry 11 (2019) 1347
+
+#### Resolver
+
+`Resolver`. A turning transformer. Its primary winding is fed with a high frequency, and the voltages of the two secondary windings follow the sine and the cosine of the angle. A turning shaft adds a small voltage a quarter period later.
+
+**Inputs:** `excitation` in V, `angle` in rad, `speed` in rad/s
+
+**Outputs:** `sine` in V, `cosine` in V, `current` in A
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `periods` | 1 |  | Periods of sine and cosine in one turn of the shaft |
+| `ratio` | 0.5 |  | Largest voltage of a secondary winding by the voltage that the inductance of the primary one sees |
+| `resistance` | 50.0 | Ω | Resistance of the primary winding. With the inductance it shifts the signals in time |
+| `inductance` | 0.005 | H | Inductance of the primary winding |
+
+*Source:* Signals: H. Qin, Z. Wu, Angle Tracking Observer with Improved Accuracy for Resolver-to-Digital Conversion, Symmetry 11 (2019) 1347. Resistance and the voltage from the speed follow from Faraday's law, derived here
+
+#### Resolver converter
+
+`ResolverConverter`. Angle and speed of a shaft from the sine and cosine signals of a resolver or another sensor. At a constant speed there is no lag; with a resolver, the high frequency leaves an error of about damping * natural_frequency * speed / (2 (2π excitation_frequency)^2), mostly some millionths of a turn. With more than one period in a turn, it does not know which period it is in and takes the one nearest to its first angle.
+
+**Inputs:** `sine` in V, `cosine` in V
+
+**Outputs:** `angle` in rad, `speed` in rad/s, `excitation` in V
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `signals` | modulated |  | Modulated: a resolver, fed with the high frequency from here. Demodulated: a sensor that gives sine and cosine themselves. One of: modulated, demodulated. |
+| `periods` | 1 |  | Periods of sine and cosine in one turn of the shaft |
+| `signal_amplitude` | 2.0 | V | Largest voltage of the sine and cosine signals. A wrong value makes the loop faster or slower, but not wrong |
+| `excitation_amplitude` | 4.0 | V | Amplitude of the voltage for the primary winding |
+| `excitation_frequency` | 10000.0 | Hz | Its frequency |
+| `delay_angle` | 0.0 | rad | By which phase angle of the high frequency the signals come early. The angle whose tangent is resistance by reactance of the primary winding |
+| `natural_frequency` | 2000.0 | rad/s | How fast the loop is. While the shaft gets faster, the electrical angle lags by periods * acceleration / natural_frequency^2, and the speed by 2 * damping / natural_frequency. It has to stay well below the high frequency |
+| `damping` | 0.7 |  | Damping of the loop, 1 for no oscillation |
+| `initial_angle` | 0.0 | rad | Angle of the shaft with which the loop begins |
+
+*Source:* Error signal and loop of the second type: H. Qin, Z. Wu, Angle Tracking Observer with Improved Accuracy for Resolver-to-Digital Conversion, Symmetry 11 (2019) 1347. The high frequency is removed by a product with itself, derived here
+
 ### Control
 
 #### Current controller
@@ -1051,7 +1327,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
 | `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
 
-*Source:* L. Harnefors, H.-P. Nee, Model-Based Current Control of AC Machines Using the Internal Model Control Method, IEEE Transactions on Industry Applications 34 (1998), pages 133-141, here with the exact sampled model of a winding. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739
+*Source:* L. Harnefors, H.-P. Nee, Model-Based Current Control of AC Machines Using the Internal Model Control Method, IEEE Transactions on Industry Applications 34 (1998), pages 133-141, here with the exact sampled model of a winding. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739. Only the details of this paper were looked up; its rule is cited from memory
 
 #### Voltage limiter
 
@@ -1088,7 +1364,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `voltage_reserve` | 0.05 |  | Part of the voltage that is kept for the current controller. The field is weakened when the rest is used up |
 | `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
 
-*Source:* S. Morimoto, Y. Takeda, T. Hirasa, K. Taniguchi, Expansion of Operating Limits for Permanent Magnet Motor by Current Vector Control Considering Inverter Capacity, IEEE Transactions on Industry Applications 26 (1990), pages 866-871. The points are calculated exactly at each sample
+*Source:* S. Morimoto, Y. Takeda, T. Hirasa, K. Taniguchi, Expansion of Operating Limits for Permanent Magnet Motor by Current Vector Control Considering Inverter Capacity, IEEE Transactions on Industry Applications 26 (1990), pages 866-871. Only a summary of its abstract was read; the limits are cited from memory. The points are calculated exactly at each sample
 
 #### Speed controller
 
@@ -1105,7 +1381,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `torque_limit` | 50.0 | N*m | Largest torque in both directions |
 | `sampling_frequency` | 1000.0 | Hz | How often per second the block reads its inputs |
 
-*Source:* K. J. Åström, B. Wittenmark, Computer-Controlled Systems, on digital PID controllers. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739
+*Source:* K. J. Åström, B. Wittenmark, Computer-Controlled Systems, on digital PID controllers. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739. Only the details of this paper were looked up; its rule is cited from memory
 
 #### Control of a synchronous machine
 
@@ -1131,7 +1407,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
 | `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
 
-*Source:* S. Morimoto, Y. Takeda, T. Hirasa, K. Taniguchi, Expansion of Operating Limits for Permanent Magnet Motor by Current Vector Control Considering Inverter Capacity, IEEE Transactions on Industry Applications 26 (1990), pages 866-871. L. Harnefors, H.-P. Nee, Model-Based Current Control of AC Machines Using the Internal Model Control Method, IEEE Transactions on Industry Applications 34 (1998), pages 133-141, here with the exact sampled model of a winding. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739
+*Source:* S. Morimoto, Y. Takeda, T. Hirasa, K. Taniguchi, Expansion of Operating Limits for Permanent Magnet Motor by Current Vector Control Considering Inverter Capacity, IEEE Transactions on Industry Applications 26 (1990), pages 866-871. Only a summary of its abstract was read; the limits are cited from memory. L. Harnefors, H.-P. Nee, Model-Based Current Control of AC Machines Using the Internal Model Control Method, IEEE Transactions on Industry Applications 34 (1998), pages 133-141, here with the exact sampled model of a winding. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739. Only the details of this paper were looked up; its rule is cited from memory
 
 #### Torque estimator
 
@@ -1198,7 +1474,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
 | `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
 
-*Source:* D. W. Novotny, T. A. Lipo, Vector Control and Dynamics of AC Drives, chapters on field orientation. L. Harnefors, H.-P. Nee, Model-Based Current Control of AC Machines Using the Internal Model Control Method, IEEE Transactions on Industry Applications 34 (1998), pages 133-141, here with the exact sampled model of a winding. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739
+*Source:* D. W. Novotny, T. A. Lipo, Vector Control and Dynamics of AC Drives, chapters on field orientation. L. Harnefors, H.-P. Nee, Model-Based Current Control of AC Machines Using the Internal Model Control Method, IEEE Transactions on Industry Applications 34 (1998), pages 133-141, here with the exact sampled model of a winding. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739. Only the details of this paper were looked up; its rule is cited from memory
 
 #### Voltage and frequency control
 
@@ -1277,7 +1553,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
 | `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
 
-*Source:* Derived here from the equations of the machine, solved exactly for one period: P. C. Krause, O. Wasynczuk, S. D. Sudhoff, S. Pekarek, Analysis of Electric Machinery and Drive Systems, chapter on synchronous machines, cited from memory. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739
+*Source:* Derived here from the equations of the machine, solved exactly for one period: P. C. Krause, O. Wasynczuk, S. D. Sudhoff, S. Pekarek, Analysis of Electric Machinery and Drive Systems, chapter on synchronous machines, cited from memory. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739. Only the details of this paper were looked up; its rule is cited from memory
 
 #### Current references with field winding
 
@@ -1303,7 +1579,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `voltage_reserve` | 0.05 |  | Part of the voltage that is kept for the current controller. The field is weakened when the rest is used up |
 | `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
 
-*Source:* The point with the least heat is derived here and calculated exactly at each sample. Limits of current and voltage: S. Morimoto, Y. Takeda, T. Hirasa, K. Taniguchi, Expansion of Operating Limits for Permanent Magnet Motor by Current Vector Control Considering Inverter Capacity, IEEE Transactions on Industry Applications 26 (1990), pages 866-871
+*Source:* The point with the least heat is derived here and calculated exactly at each sample. Limits of current and voltage: S. Morimoto, Y. Takeda, T. Hirasa, K. Taniguchi, Expansion of Operating Limits for Permanent Magnet Motor by Current Vector Control Considering Inverter Capacity, IEEE Transactions on Industry Applications 26 (1990), pages 866-871. Only a summary of its abstract was read; the limits are cited from memory
 
 #### Control of a machine with field winding
 
@@ -1336,7 +1612,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
 | `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
 
-*Source:* The point with the least heat is derived here and calculated exactly at each sample. Limits of current and voltage: S. Morimoto, Y. Takeda, T. Hirasa, K. Taniguchi, Expansion of Operating Limits for Permanent Magnet Motor by Current Vector Control Considering Inverter Capacity, IEEE Transactions on Industry Applications 26 (1990), pages 866-871. Derived here from the equations of the machine, solved exactly for one period: P. C. Krause, O. Wasynczuk, S. D. Sudhoff, S. Pekarek, Analysis of Electric Machinery and Drive Systems, chapter on synchronous machines, cited from memory. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739
+*Source:* The point with the least heat is derived here and calculated exactly at each sample. Limits of current and voltage: S. Morimoto, Y. Takeda, T. Hirasa, K. Taniguchi, Expansion of Operating Limits for Permanent Magnet Motor by Current Vector Control Considering Inverter Capacity, IEEE Transactions on Industry Applications 26 (1990), pages 866-871. Only a summary of its abstract was read; the limits are cited from memory. Derived here from the equations of the machine, solved exactly for one period: P. C. Krause, O. Wasynczuk, S. D. Sudhoff, S. Pekarek, Analysis of Electric Machinery and Drive Systems, chapter on synchronous machines, cited from memory. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739. Only the details of this paper were looked up; its rule is cited from memory
 
 #### Brushless current controller
 
@@ -1358,7 +1634,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
 | `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
 
-*Source:* Average voltage of both kinds of chopping, and braking: Freescale Semiconductor, BLDC Motor Control with Hall Effect Sensors Using the 9S08MP, application note AN4058. Regulator for the exact sampled model of a coil, derived here. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739
+*Source:* Average voltage of both kinds of chopping, and braking: Freescale Semiconductor, BLDC Motor Control with Hall Effect Sensors Using the 9S08MP, application note AN4058. Regulator for the exact sampled model of a coil, derived here. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739. Only the details of this paper were looked up; its rule is cited from memory
 
 #### DC current controller
 
@@ -1378,7 +1654,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
 | `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
 
-*Source:* Regulator for the exact sampled model of a coil, derived here. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739
+*Source:* Regulator for the exact sampled model of a coil, derived here. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739. Only the details of this paper were looked up; its rule is cited from memory
 
 #### DC voltage controller
 
@@ -1397,7 +1673,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `highest_current` | 50.0 | A | Largest current |
 | `sampling_frequency` | 1000.0 | Hz | How often per second the block reads its inputs |
 
-*Source:* Charge of a capacitor in one period, derived here. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739
+*Source:* Charge of a capacitor in one period, derived here. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739. Only the details of this paper were looked up; its rule is cited from memory
 
 #### Direct torque control
 
@@ -1478,7 +1754,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `upper` | 1.0 |  | Upper limit, if there is one |
 | `initial` | 0.0 |  | Output at the start |
 
-*Source:* P. Kundur, Power System Stability and Control, chapter 8
+*Source:* Documentation of the open programs PowerSimulationsDynamics.jl and GridKit, whose controllers are made of these pieces
 
 #### Washout
 
@@ -1496,7 +1772,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `lower` | -0.1 |  | Lower limit, if there is one |
 | `upper` | 0.1 |  | Upper limit, if there is one |
 
-*Source:* P. Kundur, Power System Stability and Control, chapter 8
+*Source:* Documentation of the open programs PowerSimulationsDynamics.jl and GridKit, whose controllers are made of these pieces
 
 #### Limited integrator
 
@@ -1514,7 +1790,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `upper` | 1.0 |  | Upper limit, if there is one |
 | `initial` | 0.0 |  | Output at the start |
 
-*Source:* P. Kundur, Power System Stability and Control, chapter 8
+*Source:* Documentation of the open programs PowerSimulationsDynamics.jl and GridKit, whose controllers are made of these pieces
 
 #### Value gate
 
@@ -1529,7 +1805,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `inputs` | 2 |  | Number of inputs |
 | `takes` | highest |  | Which value goes on. One of: highest, lowest. |
 
-*Source:* P. Kundur, Power System Stability and Control, chapter 8
+*Source:* Documentation of the open programs PowerSimulationsDynamics.jl and GridKit, whose controllers are made of these pieces
 
 #### Exciter saturation
 
@@ -1547,7 +1823,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `voltage_2` | 4.0 | pu | Voltage of the second point |
 | `factor_2` | 0.3 |  | Saturation factor at the second point |
 
-*Source:* P. W. Sauer, M. A. Pai, Power System Dynamics and Stability, chapter 4, and the documentation of the open programs PowerSimulationsDynamics.jl and GridKit
+*Source:* Documentation of the open programs PowerSimulationsDynamics.jl and GridKit; T. J. Overbye, open lectures of ECEN 667, Texas A&M University, 2021, lecture 11
 
 ### Exciters
 
@@ -1636,7 +1912,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 
 #### Exciter with alternator and diodes
 
-`ACExciter`. An alternator feeds the field through diodes, often without brushes. Its field current is the damping feedback. In its form of 2016 it is an exciter of type AC1C, which also limits voltage and current of the exciter's field; in that of 1981 one of type AC1.
+`ACExciter`. An alternator feeds the field through diodes, often without brushes. In its form of 2016 it is an exciter of type AC1C, which also limits voltage and current of the exciter's field. With a second stage that reads this current it is one of type AC2C, and with a feedback from the regulator one of type AC5C. In its form of 1981 it is one of type AC1.
 
 **Inputs:** `terminal_voltage` in pu, `reference` in pu, `stabiliser` in pu, `field_current` in pu
 
@@ -1652,6 +1928,8 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `time` | 0.02 | s | Lag of the amplifier, T_A |
 | `lower` | -10.0 | pu | Lowest output of the regulator |
 | `upper` | 10.0 | pu | Highest output of the regulator |
+| `second_gain` | 1.0 | pu | Gain of a second stage, K_B |
+| `current_feedback` | 0.0 | pu | Part of the exciter's field current that the second stage reads, K_H |
 | `lowest_drive` | -8.0 | pu | Lowest field voltage of the exciter |
 | `highest_drive` | 8.0 | pu | Highest field voltage of the exciter |
 | `exciter_constant` | 1.0 | pu | Resistance of the field circuit, K_E |
@@ -1665,8 +1943,11 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `factor_1` | 0.1 |  | Saturation factor at the first point |
 | `voltage_2` | 5.0 | pu | Voltage of the second point |
 | `factor_2` | 0.3 |  | Saturation factor at the second point |
+| `feedback_from` | field current |  | What the damping feedback reads: the field current of the exciter, or the output of the regulator. One of: field current, regulator. |
 | `feedback_gain` | 0.03 | pu | Gain of the damping feedback, K_F |
 | `feedback_time` | 1.0 | s | Time of the damping feedback, T_F |
+| `feedback_lead_time` | 0.0 | s | Lead in this feedback, T_F3 |
+| `feedback_lag_time` | 0.0 | s | Second lag in this feedback, T_F2 |
 | `underexcitation` | none |  | Input for an underexcitation limiter: added to the voltage error, or a gate behind the regulator. At a gate the higher value goes on. One of: none, sum, output gate. |
 | `overexcitation` | none |  | Input for an overexcitation limiter: added to the voltage error, or a gate behind the regulator. In a sum it is negative to lower the voltage, at a gate the lower value goes on. One of: none, sum, output gate. |
 | `start_field_voltage` | 2.0 | pu | Field voltage at the start |
@@ -1774,6 +2055,250 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `stabiliser_place` | error |  | The stabiliser is added to the voltage error, or late: after the gate of the underexcitation limiter. One of: error, late. |
 | `underexcitation` | none |  | Input for an underexcitation limiter: added to the voltage error, or a gate at the regulator, or a gate behind the regulator. At a gate the higher value goes on. One of: none, sum, gate, output gate. |
 | `overexcitation` | none |  | Input for an overexcitation limiter: added to the voltage error, or a gate at the regulator, or a gate behind the regulator, or a gate behind the inner regulator. In a sum it is negative to lower the voltage, at a gate the lower value goes on. One of: none, sum, gate, output gate, last gate. |
+| `start_field_voltage` | 2.0 | pu | Field voltage at the start |
+| `start_terminal_voltage` | 1.0 | pu | Terminal voltage at the start |
+| `start_field_current` | 2.0 | pu | Field current at the start |
+| `start_active_current` | 0.8 | pu | Active stator current at the start |
+| `start_reactive_current` | 0.3 | pu | Reactive stator current at the start |
+
+*Source:* STEPSS documentation, P. Aristidou and T. Van Cutsem, Cyprus University of Technology, CC BY 4.0, after one description only
+
+#### Exciter with alternator that feeds its regulator
+
+`ACExciterSelfFed`. An alternator with diodes. The regulator takes its power from the field voltage itself, so the drive of the exciter is a product of both. An exciter of type AC3C, after the description in its source.
+
+**Inputs:** `terminal_voltage` in pu, `reference` in pu, `stabiliser` in pu, `field_current` in pu
+
+**Outputs:** `field_voltage` in pu
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `filter_time` | 0.0 | s | Lag of the voltage measurement, T_R |
+| `proportional_gain` | 1.0 | pu | Proportional gain, K_P |
+| `integral_gain` | 0.0 | 1/s | Integral gain, K_I |
+| `derivative_gain` | 0.0 | s | Derivative gain, K_D |
+| `derivative_time` | 0.1 | s | Lag of the derivative, T_D |
+| `regulator_lower` | -5.0 | pu | Lowest output of the voltage regulator |
+| `regulator_upper` | 5.0 | pu | Highest output of the voltage regulator |
+| `lead_time` | 0.0 | s | Lead of the regulator, T_C |
+| `lag_time` | 0.0 | s | Lag of the regulator, T_B |
+| `gain` | 40.0 | pu | Gain of the regulator, K_A |
+| `time` | 0.02 | s | Lag of the amplifier, T_A |
+| `lower` | -1.0 | pu | Lowest output of the regulator |
+| `upper` | 1.0 | pu | Highest output of the regulator |
+| `own_supply` | 4.0 | pu | Voltage of the regulator's supply, as a multiple of the field voltage, K_R |
+| `exciter_constant` | 1.0 | pu | Resistance of the field circuit, K_E |
+| `exciter_time` | 1.0 | s | Time of the exciter, T_E |
+| `lowest_voltage` | 0.0 | pu | Lowest voltage of the exciter |
+| `highest_field_current` | 20.0 | pu | Highest field current of the exciter |
+| `commutation` | 0.2 | pu | Voltage the diodes lose with the field current, K_C |
+| `demagnetisation` | 0.4 | pu | How strongly the field current weakens the alternator, K_D |
+| `saturation` | quadratic |  | Curve through the two points: S = B (E - A)², E S = B (E - A)², or S = A exp(B E). One of: quadratic, scaled quadratic, exponential. |
+| `voltage_1` | 4.0 | pu | Voltage of the first point |
+| `factor_1` | 0.1 |  | Saturation factor at the first point |
+| `voltage_2` | 5.0 | pu | Voltage of the second point |
+| `factor_2` | 0.3 |  | Saturation factor at the second point |
+| `feedback_gain` | 0.1 | pu | Gain of the damping feedback, K_F |
+| `feedback_time` | 1.0 | s | Time of the damping feedback, T_F |
+| `bend_voltage` | 2.5 | pu | Field voltage at which the gain of the feedback changes, E_FDN |
+| `gain_beyond` | 0.05 | pu | Gain of the feedback above this voltage, K_N |
+| `underexcitation` | none |  | Input for an underexcitation limiter: added to the voltage error, or a gate behind the regulator. At a gate the higher value goes on. One of: none, sum, output gate. |
+| `overexcitation` | none |  | Input for an overexcitation limiter: added to the voltage error, or a gate behind the regulator. In a sum it is negative to lower the voltage, at a gate the lower value goes on. One of: none, sum, output gate. |
+| `start_field_voltage` | 2.0 | pu | Field voltage at the start |
+| `start_terminal_voltage` | 1.0 | pu | Terminal voltage at the start |
+| `start_field_current` | 2.0 | pu | Field current at the start |
+
+*Source:* STEPSS documentation, P. Aristidou and T. Van Cutsem, Cyprus University of Technology, CC BY 4.0, after one description only
+
+#### Exciter with alternator and thyristors
+
+`ACExciterControlled`. An alternator with a constant voltage feeds the field through a controlled rectifier. Its ceiling does not depend on the terminals. An exciter of type AC4C, after the description in its source.
+
+**Inputs:** `terminal_voltage` in pu, `reference` in pu, `stabiliser` in pu, `field_current` in pu
+
+**Outputs:** `field_voltage` in pu
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `filter_time` | 0.0 | s | Lag of the voltage measurement, T_R |
+| `lowest_error` | -0.2 | pu | Lowest voltage error that counts |
+| `highest_error` | 0.2 | pu | Highest voltage error that counts |
+| `lead_time` | 0.0 | s | Lead of the regulator, T_C |
+| `lag_time` | 0.0 | s | Lag of the regulator, T_B |
+| `gain` | 200.0 | pu | Gain of the regulator, K_A |
+| `time` | 0.02 | s | Lag of the rectifier, T_A |
+| `lower` | -5.0 | pu | Lowest field voltage |
+| `upper` | 6.0 | pu | Highest field voltage without field current |
+| `commutation` | 0.05 | pu | Voltage the rectifier loses with the field current, K_C |
+| `underexcitation` | none |  | Input for an underexcitation limiter: added to the voltage error, or a gate at the regulator. At a gate the higher value goes on. One of: none, sum, gate. |
+| `overexcitation` | none |  | Input for an overexcitation limiter: added to the voltage error, or a gate at the regulator. In a sum it is negative to lower the voltage, at a gate the lower value goes on. One of: none, sum, gate. |
+| `start_field_voltage` | 2.0 | pu | Field voltage at the start |
+| `start_terminal_voltage` | 1.0 | pu | Terminal voltage at the start |
+| `start_field_current` | 2.0 | pu | Field current at the start |
+
+*Source:* STEPSS documentation, P. Aristidou and T. Van Cutsem, Cyprus University of Technology, CC BY 4.0, after one description only
+
+#### Exciter with alternator and regulator fed from the terminals
+
+`ACExciterTerminalFed`. An alternator with diodes. The electronic regulator lives on the terminal voltage, so its limits fall with it, and a limiter of the exciter's field current takes away from its output. An exciter of type AC6C, after the description in its source.
+
+**Inputs:** `terminal_voltage` in pu, `reference` in pu, `stabiliser` in pu, `field_current` in pu
+
+**Outputs:** `field_voltage` in pu
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `filter_time` | 0.0 | s | Lag of the voltage measurement, T_R |
+| `gain` | 400.0 | pu | Gain of the regulator, K_A |
+| `lead_time` | 0.1 | s | Lead of the first stage, T_K |
+| `time` | 0.05 | s | Lag of the first stage, T_A |
+| `second_lead_time` | 2.0 | s | Lead of the second stage, T_C |
+| `second_lag_time` | 8.0 | s | Lag of the second stage, T_B |
+| `lower` | -60.0 | pu | Lowest output of the second stage |
+| `upper` | 60.0 | pu | Highest output of the second stage |
+| `lowest_drive` | -30.0 | pu | Lowest field voltage of the exciter at the rated terminal voltage |
+| `highest_drive` | 40.0 | pu | Highest field voltage of the exciter at the rated terminal voltage |
+| `limiter_reference` | 15.0 | pu | Field current of the exciter above which its limiter works, V_FELIM |
+| `limiter_gain` | 50.0 | pu | Gain of this limiter, K_H |
+| `limiter_lead_time` | 0.02 | s | Lead of this limiter, T_J |
+| `limiter_lag_time` | 0.1 | s | Lag of this limiter, T_H |
+| `limiter_highest` | 60.0 | pu | Most that this limiter takes away |
+| `exciter_constant` | 1.0 | pu | Resistance of the field circuit, K_E |
+| `exciter_time` | 1.0 | s | Time of the exciter, T_E |
+| `lowest_voltage` | 0.0 | pu | Lowest voltage of the exciter |
+| `highest_field_current` | 20.0 | pu | Highest field current of the exciter |
+| `commutation` | 0.2 | pu | Voltage the diodes lose with the field current, K_C |
+| `demagnetisation` | 0.4 | pu | How strongly the field current weakens the alternator, K_D |
+| `saturation` | quadratic |  | Curve through the two points: S = B (E - A)², E S = B (E - A)², or S = A exp(B E). One of: quadratic, scaled quadratic, exponential. |
+| `voltage_1` | 4.0 | pu | Voltage of the first point |
+| `factor_1` | 0.1 |  | Saturation factor at the first point |
+| `voltage_2` | 5.0 | pu | Voltage of the second point |
+| `factor_2` | 0.3 |  | Saturation factor at the second point |
+| `underexcitation` | none |  | Input for an underexcitation limiter: added to the voltage error, or a gate behind the regulator. At a gate the higher value goes on. One of: none, sum, output gate. |
+| `overexcitation` | none |  | Input for an overexcitation limiter: added to the voltage error, or a gate behind the regulator. In a sum it is negative to lower the voltage, at a gate the lower value goes on. One of: none, sum, output gate. |
+| `start_field_voltage` | 2.0 | pu | Field voltage at the start |
+| `start_terminal_voltage` | 1.0 | pu | Terminal voltage at the start |
+| `start_field_current` | 2.0 | pu | Field current at the start |
+
+*Source:* STEPSS documentation, P. Aristidou and T. Van Cutsem, Cyprus University of Technology, CC BY 4.0, after one description only
+
+#### Exciter with alternator and power stage
+
+`ACExciterPowerStage`. An alternator with diodes. A voltage regulator gives the reference for a regulator of the exciter's field current, which drives a thyristor bridge or a chopper. A second source may add voltage from the stator current. An exciter of type AC9C, after the description in its source; only the narrow transitions of the chopper are an addition.
+
+**Inputs:** `terminal_voltage` in pu, `reference` in pu, `stabiliser` in pu, `field_current` in pu
+
+**Outputs:** `field_voltage` in pu
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `filter_time` | 0.0 | s | Lag of the voltage measurement, T_R |
+| `proportional_gain` | 10.0 | pu | Proportional gain, K_P |
+| `integral_gain` | 10.0 | 1/s | Integral gain, K_I |
+| `derivative_gain` | 0.0 | s | Derivative gain, K_D |
+| `derivative_time` | 0.05 | s | Lag of the derivative, T_D |
+| `regulator_lower` | 0.0 | pu | Lowest output of the voltage regulator |
+| `regulator_upper` | 5.0 | pu | Highest output of the voltage regulator |
+| `current_feedback` | 0.2 | pu | Part of the exciter's field current that the inner regulator reads, K_F |
+| `current_time` | 0.01 | s | Lag of this measurement, T_F |
+| `inner_proportional_gain` | 5.0 | pu | Proportional gain of the inner regulator |
+| `inner_integral_gain` | 0.0 | 1/s | Integral gain of the inner regulator |
+| `inner_lower` | -1.0 | pu | Lowest output of the inner regulator |
+| `inner_upper` | 1.0 | pu | Highest output of the inner regulator |
+| `gain` | 20.0 | pu | Gain of the regulator, K_A |
+| `time` | 0.005 | s | Lag of the amplifier, T_A |
+| `lower` | -20.0 | pu | Lowest output of the regulator |
+| `upper` | 20.0 | pu | Highest output of the regulator |
+| `power_stage` | thyristors |  | Thyristors give the voltage of the amplifier. A chopper gives it, nothing, or the voltage of its freewheeling path reversed. One of: thyristors, chopper. |
+| `on_above` | 0.0 | pu | Chopper: output of the inner regulator from which it gives voltage, V_LIM1 |
+| `reversed_below` | -0.1 | pu | Chopper: output below which its voltage is reversed, V_LIM2 |
+| `transition` | 0.01 | pu | Chopper: range below each level over which its voltage goes to the next one. The source describes a jump, which could repeat without end |
+| `freewheel_gain` | 0.4 | pu | Chopper: reversed voltage as a part of the exciter's field current, K_FW |
+| `freewheel_lowest` | 0.0 | pu | Chopper: lowest reversed voltage |
+| `freewheel_highest` | 10.0 | pu | Chopper: highest reversed voltage |
+| `source` | terminals |  | The rectifier is fed from the terminals of the machine, or from a constant voltage. One of: terminals, independent. |
+| `voltage_gain` | 1.0 | pu | Source voltage from the terminal voltage, or the constant one, K_P |
+| `voltage_angle` | 0.0 | deg | Angle of this part |
+| `current_gain` | 0.0 | pu | Source voltage from the stator current, K_I |
+| `source_reactance` | 0.0 | pu | Reactance of the source, X_L |
+| `source_commutation` | 0.0 | pu | Voltage the rectifier loses with its current |
+| `highest_supply` | 2.0 | pu | Highest voltage behind the rectifier |
+| `second_gain` | 0.0 | pu | Voltage of a second source for the stator current, which is added |
+| `second_commutation` | 0.0 | pu | Voltage its rectifier loses with its current |
+| `second_highest` | 1.0 | pu | Highest voltage of the second source |
+| `exciter_constant` | 1.0 | pu | Resistance of the field circuit, K_E |
+| `exciter_time` | 1.0 | s | Time of the exciter, T_E |
+| `lowest_voltage` | 0.0 | pu | Lowest voltage of the exciter |
+| `highest_field_current` | 20.0 | pu | Highest field current of the exciter |
+| `commutation` | 0.2 | pu | Voltage the diodes lose with the field current, K_C |
+| `demagnetisation` | 0.4 | pu | How strongly the field current weakens the alternator, K_D |
+| `saturation` | quadratic |  | Curve through the two points: S = B (E - A)², E S = B (E - A)², or S = A exp(B E). One of: quadratic, scaled quadratic, exponential. |
+| `voltage_1` | 4.0 | pu | Voltage of the first point |
+| `factor_1` | 0.1 |  | Saturation factor at the first point |
+| `voltage_2` | 5.0 | pu | Voltage of the second point |
+| `factor_2` | 0.3 |  | Saturation factor at the second point |
+| `underexcitation` | none |  | Input for an underexcitation limiter: added to the voltage error, or a gate at the regulator. At a gate the higher value goes on. One of: none, sum, gate. |
+| `overexcitation` | none |  | Input for an overexcitation limiter: added to the voltage error, or a gate at the regulator. In a sum it is negative to lower the voltage, at a gate the lower value goes on. One of: none, sum, gate. |
+| `start_field_voltage` | 2.0 | pu | Field voltage at the start |
+| `start_terminal_voltage` | 1.0 | pu | Terminal voltage at the start |
+| `start_field_current` | 2.0 | pu | Field current at the start |
+| `start_active_current` | 0.8 | pu | Active stator current at the start |
+| `start_reactive_current` | 0.3 | pu | Reactive stator current at the start |
+
+*Source:* STEPSS documentation, P. Aristidou and T. Van Cutsem, Cyprus University of Technology, CC BY 4.0, after one description only
+
+#### Exciter with alternator and three regulators
+
+`ACExciterPaths`. An alternator with diodes. Voltage regulator, limiters and stabiliser each have a regulator of their own, and the one in charge drives the exciter. A second source can help while the terminal voltage is low. An exciter of type AC11C, after the description in its source; only the narrow range in which the second source comes in is an addition.
+
+**Inputs:** `terminal_voltage` in pu, `reference` in pu, `stabiliser` in pu, `field_current` in pu
+
+**Outputs:** `field_voltage` in pu
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `filter_time` | 0.0 | s | Lag of the voltage measurement, T_R |
+| `gain` | 20.0 | pu | Gain of the voltage regulator, K_PA |
+| `integral_time` | 2.0 | s | Integral time of the voltage regulator, T_IA |
+| `under_gain` | 20.0 | pu | Gain of the regulator for underexcitation, K_PU |
+| `under_integral_time` | 2.0 | s | Integral time of this regulator, T_IU |
+| `over_gain` | 20.0 | pu | Gain of the regulator for overexcitation, K_PO |
+| `over_integral_time` | 2.0 | s | Integral time of this regulator, T_IO |
+| `derivative_gain` | 4.0 |  | How much more fast changes count in the first two regulators and in the stabiliser's path, K_B |
+| `derivative_time` | 0.5 | s | Time of this part, T_B |
+| `regulator_lower` | -10.0 | pu | Lowest output of the voltage regulator |
+| `regulator_upper` | 10.0 | pu | Highest output of the voltage regulator |
+| `stabiliser_lower` | -3.0 | pu | Lowest output of the stabiliser's own path |
+| `stabiliser_upper` | 3.0 | pu | Highest output of the stabiliser's own path |
+| `lower` | 0.0 | pu | Lowest sum of regulator and stabiliser |
+| `upper` | 10.0 | pu | Highest sum of regulator and stabiliser |
+| `source` | terminals |  | The rectifier is fed from the terminals of the machine, or from a constant voltage. One of: terminals, independent. |
+| `voltage_gain` | 1.0 | pu | Source voltage from the terminal voltage, or the constant one, K_P |
+| `voltage_angle` | 0.0 | deg | Angle of this part |
+| `current_gain` | 0.0 | pu | Source voltage from the stator current, K_I |
+| `source_reactance` | 0.0 | pu | Reactance of the source, X_L |
+| `source_commutation` | 0.0 | pu | Voltage the rectifier loses with its current |
+| `highest_supply` | 2.0 | pu | Highest voltage behind the rectifier |
+| `second_gain` | 0.0 | pu | Voltage of a second source for the stator current, which is added |
+| `second_constant` | 0.0 | pu | Constant part of the second source, K_BOOST |
+| `second_commutation` | 0.0 | pu | Voltage its rectifier loses with its current |
+| `second_highest` | 1.0 | pu | Highest voltage of the second source |
+| `second_below` | 0.0 | pu | Terminal voltage below which the second source is added, V_BOOST. Zero leaves it out |
+| `second_range` | 0.01 | pu | Range below this voltage over which the second source comes in. The source describes a switch, which could work without end |
+| `exciter_constant` | 1.0 | pu | Resistance of the field circuit, K_E |
+| `exciter_time` | 1.0 | s | Time of the exciter, T_E |
+| `lowest_voltage` | 0.0 | pu | Lowest voltage of the exciter |
+| `highest_field_current` | 20.0 | pu | Highest field current of the exciter |
+| `commutation` | 0.2 | pu | Voltage the diodes lose with the field current, K_C |
+| `demagnetisation` | 0.4 | pu | How strongly the field current weakens the alternator, K_D |
+| `saturation` | quadratic |  | Curve through the two points: S = B (E - A)², E S = B (E - A)², or S = A exp(B E). One of: quadratic, scaled quadratic, exponential. |
+| `voltage_1` | 4.0 | pu | Voltage of the first point |
+| `factor_1` | 0.1 |  | Saturation factor at the first point |
+| `voltage_2` | 5.0 | pu | Voltage of the second point |
+| `factor_2` | 0.3 |  | Saturation factor at the second point |
+| `stabiliser_place` | error |  | The stabiliser is added to the voltage error, or has a regulator of its own whose output is added, always or only while a limiter has taken over at the first gates. One of: error, own path while a limiter acts, own path. |
+| `underexcitation` | none |  | Input for an underexcitation limiter: added to the voltage error, or a gate at the regulator, or a gate behind the regulator. At a gate the higher value goes on. One of: none, sum, gate, output gate. |
+| `overexcitation` | none |  | Input for an overexcitation limiter: added to the voltage error, or a gate at the regulator, or a gate behind the regulator. In a sum it is negative to lower the voltage, at a gate the lower value goes on. One of: none, sum, gate, output gate. |
 | `start_field_voltage` | 2.0 | pu | Field voltage at the start |
 | `start_terminal_voltage` | 1.0 | pu | Terminal voltage at the start |
 | `start_field_current` | 2.0 | pu | Field current at the start |
@@ -1979,6 +2504,200 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 
 *Source:* STEPSS documentation, P. Aristidou and T. Van Cutsem, Cyprus University of Technology, CC BY 4.0; documentation of the open program PowerSimulationsDynamics.jl, without the second source and the limiters
 
+#### Static exciter with compound source
+
+`StaticExciterCompound`. The rectifier is fed from terminal voltage and stator current together, and the regulator controls how much of it reaches the field. The field voltage never becomes negative. An exciter of type ST2C, after the description in its source.
+
+**Inputs:** `terminal_voltage` in pu, `reference` in pu, `stabiliser` in pu, `field_current` in pu
+
+**Outputs:** `field_voltage` in pu
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `filter_time` | 0.0 | s | Lag of the voltage measurement, T_R |
+| `proportional_gain` | 1.0 | pu | Proportional gain of the voltage regulator, K_PR |
+| `integral_gain` | 0.0 | 1/s | Integral gain of the voltage regulator, K_IR |
+| `regulator_lower` | -1.0 | pu | Lowest output of the voltage regulator |
+| `regulator_upper` | 1.0 | pu | Highest output of the voltage regulator |
+| `gain` | 100.0 | pu | Gain of the regulator, K_A |
+| `time` | 0.1 | s | Lag of the amplifier, T_A |
+| `lower` | 0.0 | pu | Lowest output of the regulator |
+| `upper` | 1.0 | pu | Highest output of the regulator |
+| `source` | terminals |  | The rectifier is fed from the terminals of the machine, or from a constant voltage. One of: terminals, independent. |
+| `voltage_gain` | 5.0 | pu | Source voltage from the terminal voltage, or the constant one, K_P |
+| `voltage_angle` | 0.0 | deg | Angle of this part |
+| `current_gain` | 0.0 | pu | Source voltage from the stator current, K_I |
+| `source_reactance` | 0.0 | pu | Reactance of the source, X_L |
+| `commutation` | 0.5 | pu | Voltage the rectifier loses with its current |
+| `highest_supply` | 8.0 | pu | Highest voltage behind the rectifier |
+| `exciter_constant` | 1.0 | pu | Part of the field voltage that the source has to make up for, K_E |
+| `exciter_time` | 0.5 | s | Time of the exciter, T_E |
+| `highest_voltage` | 6.0 | pu | Highest field voltage |
+| `feedback_gain` | 0.05 | pu | Gain of the damping feedback, K_F |
+| `feedback_time` | 1.0 | s | Time of the damping feedback, T_F |
+| `underexcitation` | none |  | Input for an underexcitation limiter: added to the voltage error, or a gate at the regulator. At a gate the higher value goes on. One of: none, sum, gate. |
+| `overexcitation` | none |  | Input for an overexcitation limiter: added to the voltage error, or a gate at the regulator. In a sum it is negative to lower the voltage, at a gate the lower value goes on. One of: none, sum, gate. |
+| `start_field_voltage` | 2.0 | pu | Field voltage at the start |
+| `start_terminal_voltage` | 1.0 | pu | Terminal voltage at the start |
+| `start_field_current` | 2.0 | pu | Field current at the start |
+| `start_active_current` | 0.8 | pu | Active stator current at the start |
+| `start_reactive_current` | 0.3 | pu | Reactive stator current at the start |
+
+*Source:* STEPSS documentation, P. Aristidou and T. Van Cutsem, Cyprus University of Technology, CC BY 4.0, after one description only
+
+#### Static exciter with loop of the field voltage
+
+`StaticExciterFieldVoltage`. A controlled rectifier behind a source made of terminal voltage and stator current. The voltage regulator gives the reference for a loop that holds the field voltage. An exciter of type ST3C, after the description in its source.
+
+**Inputs:** `terminal_voltage` in pu, `reference` in pu, `stabiliser` in pu, `field_current` in pu
+
+**Outputs:** `field_voltage` in pu
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `filter_time` | 0.0 | s | Lag of the voltage measurement, T_R |
+| `lowest_error` | -0.2 | pu | Lowest voltage error that counts |
+| `highest_error` | 0.2 | pu | Highest voltage error that counts |
+| `proportional_gain` | 1.0 | pu | Proportional gain of the voltage regulator, K_PR |
+| `integral_gain` | 0.0 | 1/s | Integral gain of the voltage regulator, K_IR |
+| `regulator_lower` | -1.0 | pu | Lowest output of the voltage regulator |
+| `regulator_upper` | 1.0 | pu | Highest output of the voltage regulator |
+| `lead_time` | 0.0 | s | Lead of the regulator, T_C |
+| `lag_time` | 0.0 | s | Lag of the regulator, T_B |
+| `gain` | 200.0 | pu | Gain behind the regulator, K_A |
+| `lower` | -10.0 | pu | Lowest reference of the inner loop |
+| `upper` | 10.0 | pu | Highest reference of the inner loop |
+| `inner_gain` | 8.0 | pu | Gain of the inner loop, K_M |
+| `time` | 0.4 | s | Lag of the inner loop, T_M |
+| `bridge_lower` | 0.0 | pu | Lowest signal of the rectifier |
+| `bridge_upper` | 1.0 | pu | Highest signal of the rectifier |
+| `inner_feedback` | 1.0 | pu | Part of the field voltage that the inner loop reads, K_G |
+| `highest_feedback` | 6.0 | pu | Highest value of this feedback |
+| `source` | terminals |  | The rectifier is fed from the terminals of the machine, or from a constant voltage. One of: terminals, independent. |
+| `voltage_gain` | 6.0 | pu | Source voltage from the terminal voltage, or the constant one, K_P |
+| `voltage_angle` | 0.0 | deg | Angle of this part |
+| `current_gain` | 0.0 | pu | Source voltage from the stator current, K_I |
+| `source_reactance` | 0.0 | pu | Reactance of the source, X_L |
+| `commutation` | 0.2 | pu | Voltage the rectifier loses with its current |
+| `highest_supply` | 8.0 | pu | Highest voltage behind the rectifier |
+| `underexcitation` | none |  | Input for an underexcitation limiter: added to the voltage error, or a gate at the regulator. At a gate the higher value goes on. One of: none, sum, gate. |
+| `overexcitation` | none |  | Input for an overexcitation limiter: added to the voltage error, or a gate at the regulator. In a sum it is negative to lower the voltage, at a gate the lower value goes on. One of: none, sum, gate. |
+| `start_field_voltage` | 2.0 | pu | Field voltage at the start |
+| `start_terminal_voltage` | 1.0 | pu | Terminal voltage at the start |
+| `start_field_current` | 2.0 | pu | Field current at the start |
+| `start_active_current` | 0.8 | pu | Active stator current at the start |
+| `start_reactive_current` | 0.3 | pu | Reactive stator current at the start |
+
+*Source:* STEPSS documentation, P. Aristidou and T. Van Cutsem, Cyprus University of Technology, CC BY 4.0, after one description only
+
+#### Static exciter with limited reference
+
+`StaticExciterReference`. A thyristor bridge at the terminals. The limiters change the reference of the voltage, which has limits of its own, and a slow feedback of the field voltage replaces an integral. An exciter of type ST7C, after the description in its source.
+
+**Inputs:** `terminal_voltage` in pu, `reference` in pu, `stabiliser` in pu
+
+**Outputs:** `field_voltage` in pu
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `filter_time` | 0.0 | s | Lag of the voltage measurement, T_R |
+| `voltage_lead_time` | 0.0 | s | Lead of the measured voltage, T_G |
+| `voltage_lag_time` | 0.0 | s | Lag of the measured voltage, T_F |
+| `lowest_reference` | 0.8 | pu | Lowest reference of the voltage |
+| `highest_reference` | 1.2 | pu | Highest reference of the voltage |
+| `gain` | 40.0 | pu | Gain of the regulator, K_PA |
+| `lead_time` | 0.0 | s | Lead of the regulator, T_C |
+| `lag_time` | 0.0 | s | Lag of the regulator, T_B |
+| `lower` | -4.0 | pu | Lowest field voltage at the rated terminal voltage |
+| `upper` | 5.0 | pu | Highest field voltage at the rated terminal voltage |
+| `feedback_gain` | 1.0 | pu | Part of the field voltage that is fed back, K_IA |
+| `feedback_time` | 3.0 | s | Lag of this feedback, T_IA |
+| `low_share` | 0.2 | pu | Part of the feedback in the lower limit behind the gain, K_H |
+| `high_share` | 0.2 | pu | Part of the feedback in the upper limit behind the gain, K_L |
+| `time` | 0.01 | s | Lag of the rectifier, T_A. It may be zero |
+| `underexcitation` | none |  | Input for an underexcitation limiter: added to the voltage error, or a gate at the regulator, or a gate behind the regulator. At a gate the higher value goes on. One of: none, sum, gate, output gate. |
+| `overexcitation` | none |  | Input for an overexcitation limiter: added to the voltage error, or a gate at the regulator, or a gate behind the regulator. In a sum it is negative to lower the voltage, at a gate the lower value goes on. One of: none, sum, gate, output gate. |
+| `start_field_voltage` | 2.0 | pu | Field voltage at the start |
+| `start_terminal_voltage` | 1.0 | pu | Terminal voltage at the start |
+
+*Source:* STEPSS documentation, P. Aristidou and T. Van Cutsem, Cyprus University of Technology, CC BY 4.0, after one description only
+
+#### Static exciter with differential part
+
+`StaticExciterDifferential`. A controlled rectifier. Fast changes of the terminal voltage act on it directly, outside a dead band. Its integral is a feedback of its own limited output, so it never runs away. An exciter of type ST9C, after the description in its source; the change between the two integral times is sharp.
+
+**Inputs:** `terminal_voltage` in pu, `reference` in pu, `stabiliser` in pu, `field_current` in pu
+
+**Outputs:** `field_voltage` in pu
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `filter_time` | 0.0 | s | Lag of the voltage measurement, T_R |
+| `derivative_gain` | 0.02 | s | How strongly the rate of the voltage counts, T_CD |
+| `derivative_time` | 0.02 | s | Lag of this rate, T_BD |
+| `deadband` | 0.05 | pu | Rate that is ignored, to each side, Z_A |
+| `gain` | 10.0 | pu | Gain of the regulator, K_A |
+| `integral_time` | 2.0 | s | Integral time of the regulator, T_A |
+| `under_integral_time` | 2.0 | s | Integral time while the underexcitation limiter has taken over, T_AUEL |
+| `lower` | -0.8 | pu | Lowest output of the regulator |
+| `upper` | 1.0 | pu | Highest output of the regulator |
+| `bridge_gain` | 1.0 | pu | Gain of the rectifier, K_AS |
+| `time` | 0.005 | s | Lag of the rectifier, T_AS |
+| `source` | terminals |  | The rectifier is fed from the terminals of the machine, or from a constant voltage. One of: terminals, independent. |
+| `voltage_gain` | 6.0 | pu | Source voltage from the terminal voltage, or the constant one, K_P |
+| `voltage_angle` | 0.0 | deg | Angle of this part |
+| `current_gain` | 0.0 | pu | Source voltage from the stator current, K_I |
+| `source_reactance` | 0.0 | pu | Reactance of the source, X_L |
+| `commutation` | 0.1 | pu | Voltage the rectifier loses with its current |
+| `highest_supply` | 8.0 | pu | Highest voltage behind the rectifier |
+| `underexcitation` | none |  | Input for an underexcitation limiter: added to the voltage error, or a gate at the regulator. At a gate the higher value goes on. One of: none, sum, gate. |
+| `overexcitation` | none |  | Input for an overexcitation limiter: added to the voltage error, or a gate at the regulator. In a sum it is negative to lower the voltage, at a gate the lower value goes on. One of: none, sum, gate. |
+| `start_field_voltage` | 2.0 | pu | Field voltage at the start |
+| `start_terminal_voltage` | 1.0 | pu | Terminal voltage at the start |
+| `start_field_current` | 2.0 | pu | Field current at the start |
+| `start_active_current` | 0.8 | pu | Active stator current at the start |
+| `start_reactive_current` | 0.3 | pu | Reactive stator current at the start |
+
+*Source:* STEPSS documentation, P. Aristidou and T. Van Cutsem, Cyprus University of Technology, CC BY 4.0, after one description only
+
+#### Static exciter with path for the stabiliser
+
+`StaticExciterStages`. A controlled rectifier. Voltage regulator, limiters and stabiliser each have two stages of lead and lag, and the stabiliser can go on working while a limiter is in charge. An exciter of type ST10C, after the description in its source.
+
+**Inputs:** `terminal_voltage` in pu, `reference` in pu, `stabiliser` in pu, `field_current` in pu
+
+**Outputs:** `field_voltage` in pu
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `filter_time` | 0.0 | s | Lag of the voltage measurement, T_R |
+| `gain` | 400.0 | pu | Gain of the regulator, K_R |
+| `regulator_times` | 1.0, 5.0, 0.5, 0.1 | s | Two stages of the voltage regulator and of the stabiliser's path: first lead, first lag, second lead, second lag |
+| `under_times` | 1.0, 5.0, 0.5, 0.1 | s | Two stages while the underexcitation limiter has taken over: first lead, first lag, second lead, second lag |
+| `over_times` | 1.0, 5.0, 0.5, 0.1 | s | Two stages while the overexcitation limiter has taken over: first lead, first lag, second lead, second lag |
+| `stabiliser_lower` | -3.0 | pu | Lowest output of the stabiliser's own path |
+| `stabiliser_upper` | 3.0 | pu | Highest output of the stabiliser's own path |
+| `lower` | -5.0 | pu | Lowest signal of the rectifier |
+| `upper` | 6.0 | pu | Highest signal of the rectifier |
+| `time` | 0.005 | s | Lag of the rectifier, T_1 |
+| `source` | terminals |  | The rectifier is fed from the terminals of the machine, or from a constant voltage. One of: terminals, independent. |
+| `voltage_gain` | 1.0 | pu | Source voltage from the terminal voltage, or the constant one, K_P |
+| `voltage_angle` | 0.0 | deg | Angle of this part |
+| `current_gain` | 0.0 | pu | Source voltage from the stator current, K_I |
+| `source_reactance` | 0.0 | pu | Reactance of the source, X_L |
+| `commutation` | 0.05 | pu | Voltage the rectifier loses with its current |
+| `highest_supply` | 2.0 | pu | Highest voltage behind the rectifier |
+| `stabiliser_place` | error |  | The stabiliser is added to the voltage error, or has a regulator of its own whose output is added, always or only while a limiter has taken over at the first gates. One of: error, own path while a limiter acts, own path. |
+| `underexcitation` | none |  | Input for an underexcitation limiter: added to the voltage error, or a gate at the regulator, or a gate behind the regulator. At a gate the higher value goes on. One of: none, sum, gate, output gate. |
+| `overexcitation` | none |  | Input for an overexcitation limiter: added to the voltage error, or a gate at the regulator, or a gate behind the regulator. In a sum it is negative to lower the voltage, at a gate the lower value goes on. One of: none, sum, gate, output gate. |
+| `start_field_voltage` | 2.0 | pu | Field voltage at the start |
+| `start_terminal_voltage` | 1.0 | pu | Terminal voltage at the start |
+| `start_field_current` | 2.0 | pu | Field current at the start |
+| `start_active_current` | 0.8 | pu | Active stator current at the start |
+| `start_reactive_current` | 0.3 | pu | Reactive stator current at the start |
+
+*Source:* STEPSS documentation, P. Aristidou and T. Van Cutsem, Cyprus University of Technology, CC BY 4.0, after one description only
+
 ### Stabilisers
 
 #### Stabiliser with one input
@@ -2007,11 +2726,11 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `lower` | -0.1 | pu | Lowest output |
 | `upper` | 0.1 | pu | Highest output |
 
-*Source:* P. Kundur, Power System Stability and Control, chapter 12, and the documentation of the open programs GridKit and PowerSimulationsDynamics.jl
+*Source:* Documentation of the open programs GridKit and PowerSimulationsDynamics.jl
 
 #### Stabiliser with two inputs
 
-`DualStabiliser`. Finds the change of speed from speed and electrical power together. So it neither sees the twisting of the shaft nor reacts to a change of the turbine power. A stabiliser of type PSS2C, after the description in its source; with three stages and without the switch it is one of type PSS2B.
+`DualStabiliser`. Finds the change of speed from speed and electrical power together. So it neither sees the twisting of the shaft nor reacts to a change of the turbine power. A stabiliser of type PSS2C, after the description in its source; with three stages and without the switch it is one of type PSS2B, and with integrators one of type PSS7C.
 
 **Inputs:** `first` in pu, `second` in pu
 
@@ -2034,8 +2753,12 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `ramp_lags` | 5 |  | Lags in each stage of this filter, M |
 | `ramp_stages` | 1 |  | Stages of this filter, N. Zero leaves it out |
 | `gain` | 10.0 | pu | Gain of the stabiliser, K_S1 |
+| `compensation` | lead and lag |  | How the phase is corrected: by four stages of lead and lag, or by a chain of integrators whose sum is fed back. One of: lead and lag, integrators. |
 | `leads` | 0.2, 0.2, 0.0, 0.0 | s | Leads of the four stages |
 | `lags` | 0.02, 0.02, 0.0, 0.0 | s | Lags of the four stages. A stage without times does nothing |
+| `direct_gain` | 25.0 | pu | What passes the integrators at once, K_0 |
+| `integrator_times` | 0.05, 0.05, 0.0, 0.0 | s | Times of the four integrators. Zero at the third or the fourth ends the chain before it |
+| `integrator_gains` | 10.0, 1.0, 1.0, 1.0 | pu | Part of each integrator in the output, K_1 to K_4 |
 | `lower` | -0.1 | pu | Lowest output |
 | `upper` | 0.1 | pu | Highest output |
 | `switched` | false |  | The stabiliser works only while the machine gives enough power, an input of its own |
@@ -2065,7 +2788,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `damping` | 0.0 | pu | Power the turbine loses with speed |
 | `start_power` | 0.8 | pu | Mechanical power at the start |
 
-*Source:* Documentation of the open programs PowerSimulationsDynamics.jl and GridKit; P. Kundur, Power System Stability and Control, chapter 9
+*Source:* Documentation of the open programs PowerSimulationsDynamics.jl and GridKit
 
 #### Governor and steam turbine
 
@@ -2121,7 +2844,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `torque_gate` | 1.0 | pu | Change of torque for a change of gate, a23 |
 | `start_power` | 0.8 | pu | Mechanical power at the start |
 
-*Source:* IEEE Committee Report, Dynamic Models for Steam and Hydro Turbines in Power System Studies, IEEE Transactions PAS-92, 1973, as shown in T. J. Overbye, open lectures of ECEN 667, Texas A&M University, 2021, lecture 13; P. Kundur, Power System Stability and Control, chapter 9
+*Source:* IEEE Committee Report, Dynamic Models for Steam and Hydro Turbines in Power System Studies, IEEE Transactions PAS-92, 1973, as shown in T. J. Overbye, open lectures of ECEN 667, Texas A&M University, 2021, lecture 13
 
 #### Load controller
 
@@ -2168,7 +2891,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `start_active_power` | 0.8 | pu | Active power at the start |
 | `start_reactive_power` | 0.3 | pu | Reactive power at the start |
 
-*Source:* Documentation of the open program PowerSimulationsDynamics.jl; P. Kundur, Power System Stability and Control
+*Source:* Documentation of the open program PowerSimulationsDynamics.jl
 
 #### Machine with transient windings
 
@@ -2198,7 +2921,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `start_active_power` | 0.8 | pu | Active power at the start |
 | `start_reactive_power` | 0.3 | pu | Reactive power at the start |
 
-*Source:* Documentation of the open program PowerSimulationsDynamics.jl, machine with one winding in each axis; P. W. Sauer, M. A. Pai, Power System Dynamics and Stability, chapter 5
+*Source:* Documentation of the open program PowerSimulationsDynamics.jl, machine with one winding in each axis
 
 #### Machine with round rotor
 
@@ -2285,11 +3008,11 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 
 #### Network in phasors
 
-`GridNetwork`. Lines, transformers with taps, shunts and loads, and all machines with their stators. It finds the voltages of all buses at each instant. Faults and outages begin and end at given times. The frequency counts as rated in all reactances.
+`GridNetwork`. Lines, transformers with taps, shunts and loads, and all machines with their stators. It finds the voltages of all buses at each instant. Faults of one, two or three phases and outages begin and end at given times. The frequency counts as rated in all reactances.
 
 **Inputs:** `machine_1` (5) in pu
 
-**Outputs:** `stator_1` (4) in pu, `voltage` (2) in pu, `real_voltage` (2) in pu, `imaginary_voltage` (2) in pu
+**Outputs:** `stator_1` (4) in pu, `voltage` (2) in pu, `real_voltage` (2) in pu, `imaginary_voltage` (2) in pu, `negative_voltage` (2) in pu, `zero_voltage` (2) in pu
 
 | Setting | Default | Unit | |
 |---|---|---|---|
@@ -2300,13 +3023,19 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `shunts` | table |  | Coils, capacitors and resistances to ground. Columns: bus, conductance, susceptance |
 | `loads` | table |  | Loads. What has no constant current or power is an impedance. Columns: bus, active power, reactive power, voltage at which it takes them, share with constant current, share with constant power |
 | `lowest_voltage` | 0.7 | pu | Below this voltage, loads with constant current or power act as impedances. A load that asks for more than the lines can carry pulls the voltage down to there |
-| `bus_faults` | table |  | Short circuits of all three phases at a bus. Without resistance and reactance the voltage is zero. Columns: bus, begin, end, resistance, reactance |
-| `line_faults` | table |  | Short circuits of all three phases along a line. Columns: line, place as a part of its length, begin, end, resistance, reactance |
+| `bus_faults` | table |  | Short circuits at a bus. Without resistance and reactance it is direct. Columns: bus, begin, end, resistance, reactance |
+| `bus_fault_kinds` | none |  | Kind of each of these faults: three phases, one phase to ground, two phases, two phases to ground. An empty list means three phases. The resistance and the reactance lie between phase and ground, between the two phases, or from both together to ground |
+| `line_faults` | table |  | Short circuits along a line. Columns: line, place as a part of its length, begin, end, resistance, reactance |
+| `line_fault_kinds` | none |  | Kind of each of these faults, as for a bus |
 | `open_lines` | table |  | Lines that are open for a time. Columns: number, begin, end |
 | `lost_loads` | table |  | Loads that are off for a time. Columns: number, begin, end |
 | `lost_machines` | table |  | Machines that are off for a time. Columns: number, begin, end |
+| `connections` | none |  | How the zero sequence passes each line or transformer, for faults to ground: line, YNyn for a transformer with both stars grounded, YNd or dYN for a grounded star on the first or the second side and a delta on the other, none for all others. An empty list means lines |
+| `zero_lines` | table |  | Values of the zero sequence for each line or transformer, for faults to ground. They contain three times the impedance of a neutral. Columns: resistance, reactance, charging |
+| `sequence_machines` | table |  | Impedances of each machine on its own rating, for faults of one or two phases. Without a reactance of the zero sequence its neutral is not grounded. Columns: resistance and, reactance of the negative sequence, resistance and, reactance of the zero sequence |
+| `grounded_loads` | false |  | Loads and shunts are stars with a grounded neutral. Otherwise they carry no zero sequence |
 
-*Source:* Documentation of the open program PowerSimulationsDynamics.jl, network model; F. Milano, Power System Modelling and Scripting
+*Source:* Documentation of the open program PowerSimulationsDynamics.jl, network model; for faults of one and two phases J. L. Kirtley Jr., Introduction to Power Systems, class notes chapter 4, MIT OpenCourseWare 6.061, 2011
 
 
 ## Power electronics
@@ -2457,6 +3186,50 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `snubber_resistance` | 10.0 | Ω | Resistor in series with the capacitor beside a valve |
 
 *Source:* R. W. Erickson, D. Maksimović, Fundamentals of Power Electronics: steady state, and chapter 5 for interrupted current; N. Mohan, T. M. Undeland, W. P. Robbins, Power Electronics, chapter 7
+
+#### DC converter, mean values
+
+`AverageDCConverter`. A buck, boost or buck-boost converter as it behaves on average over the pulses, for long runs and for the design of controllers. It takes the duty cycle, not gates, and shows no ripple. Gaps in the current of the coil are included.
+
+**Terminals:** in, n, out
+
+**Measured:** `input_voltage` (Voltage from in to n), `output_voltage` (Voltage from out to n), `coil_current` (Current of the coil, positive when power flows from in to out)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `kind` | buck |  | Buck: lowers the voltage. Boost: raises it. Buck-boost: both, and the output is negative. One of: buck, boost, buck-boost. |
+| `second` | diode |  | What carries the current of the coil while the first valve is off. A diode: power flows from in to out, and the current may have gaps. A valve: power flows in both directions. One of: diode, valve. |
+| `inductance` | 0.0001 | H | Inductance of the coil |
+| `coil_resistance` | 0.0 | Ω | Resistance of the coil, may be 0 |
+| `capacitance` | 0.0001 | F | Capacitance at the output |
+| `supply_capacitance` | 0.0001 | F | Capacitor across the supply, 0 for none. With a resistance or a coil in the supply it has to be there, with an ideal source it has to be 0 or the source "steady" |
+| `frequency` | 50000.0 | Hz | Pulses per second. It decides from which current on there are gaps |
+| `resistance` | 0.0 | Ω | Resistance of whichever valve conducts, may be 0 |
+| `forward_voltage` | 0.0 | V | Voltage over the first valve while it conducts |
+| `diode_voltage` | 0.0 | V | Voltage over the diode while it conducts |
+| `start_current` | 0.0 | A | Current of the coil at the start, positive when power flows from in to out |
+| `start_voltage` | 0.0 | V | Voltage of the output at the start, negative for a buck-boost converter |
+| `start_supply_voltage` | 0.0 | V | Voltage of the capacitor across the supply at the start |
+
+*Source:* G. Spiazzi, Modeling approaches for switching converters, lecture at the University of Padova: switching cell, and full-order model with gaps in the current
+
+#### Bridge, mean values
+
+`AverageBridge`. A voltage source converter as it behaves on average over the pulses, for long runs and for the design of controllers. It takes the references of the modulator, not gates. Between p and n the legs draw as much power as they give to a, b, c. Dead time and a bridge with all gates off are not described.
+
+**Terminals:** p, n, a, b, c
+
+**Measured:** `supply_voltage` (Voltage from p to n), `current` (Current out of the terminals a, b, c, …)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `phases` | 3 |  | Legs of the bridge. 1 is a chopper for two quadrants, 2 one for four quadrants or an inverter for one phase, 3 a converter for three phases |
+| `inductance` | 0.001 | H | Coil in series with each leg, 0 for none. Then the load has to have one, because the bridge has to know its currents |
+| `resistance` | 0.0 | Ω | Resistance of a leg and its coil together, may be 0 |
+| `supply_capacitance` | 0.001 | F | Capacitor across the supply, 0 for none. With a resistance or a coil in the supply it has to be there, with an ideal source it has to be 0 or the source "steady" |
+| `start_supply_voltage` | 0.0 | V | Voltage of the capacitor across the supply at the start |
+
+*Source:* C. Arghir, T. Jouini, F. Dörfler, Grid-forming Control for Power Converters based on Matching of Synchronous Machines, arXiv:1706.09495, equations 3: the bridge without losses
 
 ### Switches
 
@@ -2652,11 +3425,11 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 
 #### Fuel cell
 
-`FuelCell`. A stack of hydrogen fuel cells at a fixed temperature and pressure, with the losses of activation, resistance and gas supply, and the charge layer that holds the voltage for a moment. In a circuit it is a voltage source in series with a resistor, both given by its outputs, and a diode that keeps the current from flowing back.
+`FuelCell`. A stack of hydrogen fuel cells at a fixed temperature and pressure, with the losses of activation, resistance and gas supply, and the charge layer that holds the voltage for a moment.
 
-**Inputs:** `current` in A
+**Terminals:** p, n
 
-**Outputs:** `voltage` in V, `resistance` in Ω, `hydrogen` in mol/s
+**Measured:** `voltage` (Voltage from p to n), `current` (Current into p: positive while it takes power, negative while it gives power)
 
 | Setting | Default | Unit | |
 |---|---|---|---|
@@ -2664,8 +3437,9 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `ideal_voltage` | 1.2 | V | Voltage of a cell without any losses. For hydrogen and oxygen at 25 °C and standard pressure it is 1.229 V |
 | `activation_voltage` | 0.05 | V | Slope of the overvoltage over the logarithm of a large current |
 | `exchange_current` | 0.05 | A | Current from which on the overvoltage grows with the logarithm |
-| `resistance` | 0.002 | Ω | Resistance of a cell, handed on to the output "resistance" |
+| `resistance` | 0.002 | Ω | Resistance of a cell, may be 0 |
 | `layer_capacitance` | 2.0 | F | Capacitance of the charge layer of a cell |
+| `one_way` | true |  | An ideal diode in series keeps the current from flowing back |
 | `limiting_current` | 100.0 | A | Largest lasting current, because no more gas reaches the electrodes |
 | `concentration_voltage` | 0.03 | V | How the voltage falls near this current: by this times −ln(1 − i / limit) |
 
@@ -2673,11 +3447,11 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 
 #### Solar cells
 
-`SolarArray`. The current of a module or a field of equal modules in equal light, from its voltage, the light and the temperature. In a circuit it is a current source beside a capacitor, because the current depends at once on the voltage.
+`SolarArray`. The current of a module or a field of equal modules in equal light, from its voltage, the light and the temperature. A capacitor lies across the terminals.
 
-**Inputs:** `voltage` in V, `light` in W/m², `temperature` in K
+**Terminals:** p, n
 
-**Outputs:** `current` in A
+**Measured:** `voltage` (Voltage from p to n), `current` (Current out of p)
 
 | Setting | Default | Unit | |
 |---|---|---|---|
@@ -2694,6 +3468,8 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `reference_temperature` | 298.15 | K | Temperature of the cells at which they hold |
 | `modules_in_series` | 1 |  | Modules in a row |
 | `strings` | 1 |  | Equal rows side by side |
+| `capacitance` | 1.0e-5 | F | Capacitor across the terminals. The current of the cells depends at once on their voltage, so the voltage has to come from somewhere |
+| `start_voltage` | 0.0 | V | Voltage of this capacitor at the start |
 
 *Source:* pvlib python, user guide on single diode models and calcparams_desoto (BSD licence), which name W. De Soto and others, Solar Energy 80 (2006) 78, and A. Jain, A. Kapoor (2004)
 
@@ -2701,11 +3477,11 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 
 #### Battery
 
-`Battery`. A battery whose open voltage follows a formula: it falls fast at first, then slowly, and fast again near the end. Temperature, ageing and self-discharge are left out. In a circuit it is a voltage source in series with a resistor, both given by its outputs.
+`Battery`. A battery whose open voltage follows a formula: it falls fast at first, then slowly, and fast again near the end. Temperature, ageing and self-discharge are left out.
 
-**Inputs:** `current` in A
+**Terminals:** p, n
 
-**Outputs:** `voltage` in V, `resistance` in Ω, `level`, `limit`
+**Measured:** `voltage` (Voltage from p to n), `current` (Current into p: positive while it takes power, negative while it gives power)
 
 | Setting | Default | Unit | |
 |---|---|---|---|
@@ -2714,7 +3490,7 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `fall` | 0.02 | V | How the open voltage falls: by this times (1 − s) / s at the charge level s |
 | `extra_voltage` | 0.4 | V | Extra voltage of a full cell that fades at the beginning of the discharge |
 | `extra_rate` | 5.0 |  | How fast it fades: it falls to 5 % after 3 / rate of the capacity |
-| `resistance` | 0.02 | Ω | Resistance of a cell, handed on to the output "resistance" |
+| `resistance` | 0.02 | Ω | Resistance of a cell, may be 0 |
 | `pair_resistances` | 0.01 | Ω | Resistor of each resistor-capacitor pair of a cell, 0 to 3 of them |
 | `pair_capacitances` | 2000.0 | F | Capacitor of each pair |
 | `empty_level` | 0.05 |  | Charge level at which the battery counts as empty. Full is 1 |
@@ -2751,11 +3527,11 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 
 #### Supercapacitor
 
-`Supercapacitor`. A double-layer capacitor whose charge moves on into slow branches, so its voltage changes after the current has ended. In a circuit it is a voltage source in series with a resistor, both given by its outputs. This resistor is that of all branches in parallel.
+`Supercapacitor`. A double-layer capacitor whose charge moves on into slow branches, so its voltage changes after the current has ended.
 
-**Inputs:** `current` in A
+**Terminals:** p, n
 
-**Outputs:** `voltage` in V, `resistance` in Ω, `limit`
+**Measured:** `voltage` (Voltage from p to n), `current` (Current into p: positive while it takes power, negative while it gives power)
 
 | Setting | Default | Unit | |
 |---|---|---|---|
@@ -2774,11 +3550,11 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 
 #### Electrolyser
 
-`Electrolyser`. A stack of cells that make hydrogen from water, at a fixed temperature and pressure, with the losses of activation and resistance, and the charge layer. In a circuit it is a voltage source in series with a resistor, both given by its outputs, and a diode that keeps the current from flowing back.
+`Electrolyser`. A stack of cells that make hydrogen from water, at a fixed temperature and pressure, with the losses of activation and resistance, and the charge layer.
 
-**Inputs:** `current` in A
+**Terminals:** p, n
 
-**Outputs:** `voltage` in V, `resistance` in Ω, `hydrogen` in mol/s
+**Measured:** `voltage` (Voltage from p to n), `current` (Current into p: positive while it takes power, negative while it gives power)
 
 | Setting | Default | Unit | |
 |---|---|---|---|
@@ -2786,8 +3562,9 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `ideal_voltage` | 1.2 | V | Voltage of a cell without any losses. For hydrogen and oxygen at 25 °C and standard pressure it is 1.229 V |
 | `activation_voltage` | 0.06 | V | Slope of the overvoltage over the logarithm of a large current |
 | `exchange_current` | 0.01 | A | Current from which on the overvoltage grows with the logarithm |
-| `resistance` | 0.002 | Ω | Resistance of a cell, handed on to the output "resistance" |
+| `resistance` | 0.002 | Ω | Resistance of a cell, may be 0 |
 | `layer_capacitance` | 5.0 | F | Capacitance of the charge layer of a cell |
+| `one_way` | true |  | An ideal diode in series keeps the current from flowing back |
 
 *Source:* V. Liso and others, Modelling and Experimental Analysis of a Polymer Electrolyte Membrane Water Electrolysis Cell at Different Operating Temperatures, Energies 11 (2018) 3273, equations 27 to 36
 
@@ -2795,26 +3572,28 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 
 #### Fuse
 
-`Fuse`. The gate goes off for ever when the fuse has melted. With a breaker behind it the current ends at its next zero, with an ideal switch at once. The voltage of the arc is left out.
+`Fuse`. Melts when the integral of its squared current reaches a limit, and stays open for ever. The voltage of the arc is left out.
 
-**Inputs:** `current` in A
+**Terminals:** a, b
 
-**Outputs:** `gate`, `heat`
+**Measured:** `voltage` (Voltage from a to b), `current` (Current from a to b)
 
 | Setting | Default | Unit | |
 |---|---|---|---|
 | `melting_integral` | 100.0 | A²·s | Integral of the squared current that melts the fuse when it is fast |
 | `holding_current` | 10.0 | A | Largest current that the fuse carries for ever, because it cools as fast as it is heated. 0: it never cools |
+| `resistance` | 0.001 | Ω | Resistance of the fuse, may be 0 |
+| `opens` | at once |  | How a contact ends its current. At once needs another path for the current of any coil. At zero waits until the current passes zero, as an arc does with alternating current, and never ends a direct current. One of: at once, at zero. |
 
 *Source:* DigiKey, Fuse I²t rating, melting point, and interrupt rating: melting integral. Cooling: heat balance of a body with one temperature
 
-#### Contacts of a relay
+#### Relay
 
-`RelayContact`. Two gates for contacts that take turns: the first is closed while the relay is pulled, the second while it rests. They change after the times of the relay, without bouncing. If the coil lets go before the contact has moved, nothing happens. The relay is at rest at the start.
+`RelaySwitch`. A coil between p and n that moves contacts. Pole a joins its terminal a to a1 while the relay is pulled and to a2 while it rests, pole b does the same with b1 and b2, and so on. The contacts change after the times of the relay, without bouncing. If the coil lets go before the contact has moved, nothing happens. The relay is at rest at the start.
 
-**Inputs:** `current` in A
+**Terminals:** p, n, a, a1, a2
 
-**Outputs:** `gates` (2)
+**Measured:** `voltage` (Voltage of the coil from p to n), `current` (Current of the coil from p to n), `current_a1` (Current from a to a1), `current_a2` (Current from a to a2)
 
 | Setting | Default | Unit | |
 |---|---|---|---|
@@ -2823,6 +3602,12 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `operate_time` | 0.01 | s | From the pull until the first contact is closed |
 | `release_time` | 0.005 | s | From letting go until the second contact is closed |
 | `travel_time` | 0.001 | s | Part of these times in which both contacts are open |
+| `coil_resistance` | 200.0 | Ω | Resistance of the coil, may be 0 |
+| `coil_inductance` | 0.5 | H | Inductance of the coil, the same in all positions |
+| `poles` | 1 |  | Circuits that are switched together |
+| `contacts` | both |  | Which contacts each pole has: one that closes when the relay is pulled, one that opens then, or both. One of: both, closing, opening. |
+| `contact_resistance` | 0.0 | Ω | Resistance of a closed contact, may be 0 |
+| `opens` | at once |  | How a contact ends its current. At once needs another path for the current of any coil. At zero waits until the current passes zero, as an arc does with alternating current, and never ends a direct current. One of: at once, at zero. |
 
 *Source:* Matsushita Electric Works, Relay Technical Information, Definition of Relay Terminology: pick-up, drop-out, operate and release time
 
@@ -2830,19 +3615,33 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 
 #### Load with constant power or current
 
-`ControlledLoad`. The current of a load that takes the power or the current that the input asks for. Below its lowest voltage it becomes the resistor that takes the same there. In a circuit it is a current source beside a capacitor.
+`ControlledLoad`. The current of a load that takes the power or the current that the input asks for. Below its lowest voltage it becomes the resistor that takes the same there.
 
-**Inputs:** `voltage` in V, `demand` in W
+**Terminals:** p, n
 
-**Outputs:** `current` in A
+**Measured:** `voltage` (Voltage from p to n), `current` (Current into p)
 
 | Setting | Default | Unit | |
 |---|---|---|---|
 | `kind` | constant power |  | What the input "demand" sets. One of: constant power, constant current. |
 | `lowest_voltage` | 10.0 | V | Below this voltage the load acts as a resistor |
-| `response_time` | 0.0 | s | Time constant with which the current follows, 0 for none. Without one the current depends at once on the voltage, and a circuit needs a capacitor there |
+| `response_time` | 0.0 | s | Time constant with which the current follows, 0 for none |
+| `capacitance` | 0.0001 | F | Capacitor across the terminals, 0 for none. Without a response time the current depends at once on the voltage, and then a capacitor has to be here or beside the load |
+| `start_voltage` | 0.0 | V | Voltage of this capacitor at the start |
 
 *Source:* EPRI, OpenDSS documentation, Load Models That Nearly Always Converge: a straight line below the lowest voltage
+
+### Measurements
+
+#### Power sensor
+
+`PowerSensor`. Measures voltage, current and power without changing the circuit. The current flows from a to b, the voltage is measured from there to n.
+
+**Terminals:** a, b, n
+
+**Measured:** `voltage` (Voltage from a to n), `current` (Current from a to b)
+
+*Source:* Power is voltage times current
 
 
 ## Three-phase networks and converters
@@ -3115,3 +3914,198 @@ Written by `docs/make_library.jl` from the package itself. 142 blocks so far. In
 | `clears` | at zero |  | When the fault ends after its gate has gone off: in each phase when its current passes zero, as an arc does, or at once. At once needs another path for the current of any coil. One of: at zero, at once. |
 
 *Source:* J. J. Grainger, W. D. Stevenson, Power System Analysis: unsymmetrical faults through impedances
+
+### Converters
+
+#### Three-phase bridge
+
+`ThreePhaseBridge`. Six valves between the rails p and n: an inverter, or a rectifier that can also give energy back. The currents count into a, b, c, so an inverter that feeds a load shows them with a minus. If both gates of a leg are on, the supply is shorted.
+
+**Terminals:** p, n, a, b, c
+
+**Inputs:** `gates` (6)
+
+**Measured:** `voltage` (Voltages of the terminals a, b, c against n), `current` (Current into the terminals a, b, c), `supply_current` (Current into the terminal p)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `valve` | MOSFET |  | What a gate that is on allows. MOSFET: current in both directions, with a diode beside it. IGBT: current forwards only, with a diode beside it. GTO: current forwards only, without a diode. One of: MOSFET, IGBT, GTO. |
+| `resistance` | 0.0 | Ω | Resistance of a valve while it conducts, may be 0 |
+| `forward_voltage` | 0.0 | V | Voltage from which an IGBT or a GTO conducts. A MOSFET has none |
+| `diode_voltage` | 0.0 | V | Voltage from which a diode conducts |
+| `diode_resistance` | 0.0 | Ω | Resistance of a diode while it conducts, may be 0 |
+| `snubber_capacitance` | 0.0 | F | Capacitor beside each valve, in series with a resistor, 0 for none |
+| `snubber_resistance` | 10.0 | Ω | Resistor in series with the capacitor beside a valve |
+
+*Source:* N. Mohan, T. M. Undeland, W. P. Robbins, Power Electronics: inverters for three phases
+
+#### Three-phase bridge with three levels
+
+`ThreeLevelBridge`. Joins each phase to the upper rail p, the middle m or the lower rail n. For p the first two gates of a phase are on, for m the two in the middle, for n the last two. The currents count into a, b, c, so an inverter that feeds a load shows them with a minus.
+
+**Terminals:** p, m, n, a, b, c
+
+**Inputs:** `gates` (12)
+
+**Measured:** `voltage` (Voltages of the terminals a, b, c against m), `current` (Current into the terminals a, b, c), `supply_current` (Current into the terminal p)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `kind` | diodes to the middle |  | Diodes: four valves in a row between the rails, each for half the voltage, and two diodes to the middle. Valves: two valves between the rails for the whole voltage, and two others back to back lead to the middle. The gates are the same. One of: diodes to the middle, valves to the middle. |
+| `valve` | MOSFET |  | What a gate that is on allows. MOSFET: current in both directions, with a diode beside it. IGBT: current forwards only, with a diode beside it. GTO: current forwards only, without a diode. One of: MOSFET, IGBT, GTO. |
+| `resistance` | 0.0 | Ω | Resistance of a valve while it conducts, may be 0 |
+| `forward_voltage` | 0.0 | V | Voltage from which an IGBT or a GTO conducts. A MOSFET has none |
+| `diode_voltage` | 0.0 | V | Voltage from which a diode conducts |
+| `diode_resistance` | 0.0 | Ω | Resistance of a diode while it conducts, may be 0 |
+| `snubber_capacitance` | 0.0 | F | Capacitor beside each valve, in series with a resistor, 0 for none |
+| `snubber_resistance` | 10.0 | Ω | Resistor in series with the capacitor beside a valve |
+
+*Source:* A. Nabae, I. Takahashi, H. Akagi, A New Neutral-Point-Clamped PWM Inverter, IEEE Transactions on Industry Applications IA-17 (1981) 5: the kind with diodes. With valves: Kirchhoff's laws for the same three levels
+
+#### Vienna rectifier
+
+`ViennaRectifier`. Six diodes and one switch in each phase. While the switch is on, the phase is joined to the middle m and the current of its coil grows. When it is off, the coil drives its current through a diode into p or out of n. Power flows only into the output.
+
+**Terminals:** p, m, n, a, b, c
+
+**Inputs:** `gates` (3)
+
+**Measured:** `voltage` (Voltages of the terminals a, b, c against m), `current` (Current into the terminals a, b, c), `supply_current` (Current into the terminal p)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `resistance` | 0.0 | Ω | Resistance of a switch while it conducts, may be 0 |
+| `diode_voltage` | 0.0 | V | Voltage from which a diode conducts |
+| `diode_resistance` | 0.0 | Ω | Resistance of a diode while it conducts, may be 0 |
+
+*Source:* J. W. Kolar, F. C. Zach, A Novel Three-Phase Utility Interface Minimizing Line Current Harmonics of High-Power Telecommunications Rectifier Modules, INTELEC 1994
+
+#### Three-phase diode rectifier
+
+`DiodeRectifier`. Six diodes from the phases a, b, c to the output p and n. The voltage has six pulses in each period. At voltage sources without any resistance or coil, give the diodes a small resistance.
+
+**Terminals:** a, b, c, p, n
+
+**Measured:** `voltage` (Voltage from p to n), `current` (Current into the terminals a, b, c), `output_current` (Current out of the terminal p)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `diode_voltage` | 0.0 | V | Voltage from which a diode conducts |
+| `diode_resistance` | 0.0 | Ω | Resistance of a diode while it conducts, may be 0 |
+| `snubber_capacitance` | 0.0 | F | Capacitor beside each valve, in series with a resistor, 0 for none |
+| `snubber_resistance` | 10.0 | Ω | Resistor in series with the capacitor beside a valve |
+
+*Source:* N. Mohan, T. M. Undeland, W. P. Robbins, Power Electronics: diode rectifiers for three phases
+
+#### Three-phase thyristor bridge
+
+`ThyristorBridge`. Six thyristors from the phases a, b, c to the output p and n. The current flows out of p only. With a firing angle above a quarter turn the voltage is negative, and power goes back into the grid.
+
+**Terminals:** a, b, c, p, n
+
+**Inputs:** `gates` (6)
+
+**Measured:** `voltage` (Voltage from p to n), `current` (Current into the terminals a, b, c), `output_current` (Current out of the terminal p)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `resistance` | 0.0 | Ω | Resistance of a thyristor while it conducts, may be 0 |
+| `forward_voltage` | 0.0 | V | Voltage from which a thyristor conducts |
+| `snubber_capacitance` | 0.0 | F | Capacitor beside each valve, in series with a resistor, 0 for none |
+| `snubber_resistance` | 10.0 | Ω | Resistor in series with the capacitor beside a valve |
+
+*Source:* N. Mohan, T. M. Undeland, W. P. Robbins, Power Electronics: thyristor converters for three phases
+
+#### Arm of modules
+
+`ModularArm`. Modules in series from p to n, each with a capacitor and two or four valves, and a coil. The modulator for modules in series gives the gates. Nothing here keeps the capacitors at the same voltage, that is the task of a controller.
+
+**Terminals:** p, n
+
+**Inputs:** `gates` (8)
+
+**Measured:** `arm_current` (Currents of the arms from the upper to the lower end: arm), `arm_voltage` (Voltages of the modules of each arm together, without its coil: arm)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `modules` | 4 |  | Modules in each arm |
+| `module_type` | half bridge |  | Half bridge: two valves, the module gives the voltage of its capacitor or nothing. Full bridge: four valves, it can also give the voltage with the other sign and block a fault on the direct side. One of: half bridge, full bridge. |
+| `capacitance` | 0.005 | F | Capacitor of a module |
+| `start_voltage` | 200.0 | V | Voltage of each capacitor at the start |
+| `forward_voltage` | 0.0 | V | Voltage from which valves and diodes conduct. Both have the same |
+| `short_resistance` | 0.01 | Ω | Resistance of a leg whose two gates are on at once. It empties the capacitor of the module |
+| `resistance` | 0.0 | Ω | Resistance of a valve or a diode while it conducts, the same for both, may be 0 |
+| `arm_inductance` | 0.002 | H | Coil in each arm |
+| `arm_resistance` | 0.01 | Ω | Resistance of that coil, may be 0 |
+
+*Source:* M. Liu, Z. Li, X. Yang, A Universal Mathematical Model of Modular Multilevel Converter with Half-Bridge, Energies 13 (2020) 4464, equations 1 and 2 for modules with one gate on. Legs without a gate follow from the direction in which their diodes conduct
+
+#### Leg of modules
+
+`ModularLeg`. An arm of modules from p to the phase a, and one from a to n. The gates of the upper arm come first. The modulator for modules in series gives the gates. Nothing here keeps the capacitors at the same voltage, that is the task of a controller.
+
+**Terminals:** p, n, a
+
+**Inputs:** `gates` (16)
+
+**Measured:** `arm_current` (Currents of the arms from the upper to the lower end: upper, lower), `arm_voltage` (Voltages of the modules of each arm together, without its coil: upper, lower)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `modules` | 4 |  | Modules in each arm |
+| `module_type` | half bridge |  | Half bridge: two valves, the module gives the voltage of its capacitor or nothing. Full bridge: four valves, it can also give the voltage with the other sign and block a fault on the direct side. One of: half bridge, full bridge. |
+| `capacitance` | 0.005 | F | Capacitor of a module |
+| `start_voltage` | 200.0 | V | Voltage of each capacitor at the start |
+| `forward_voltage` | 0.0 | V | Voltage from which valves and diodes conduct. Both have the same |
+| `short_resistance` | 0.01 | Ω | Resistance of a leg whose two gates are on at once. It empties the capacitor of the module |
+| `resistance` | 0.0 | Ω | Resistance of a valve or a diode while it conducts, the same for both, may be 0 |
+| `arm_inductance` | 0.002 | H | Coil in each arm |
+| `arm_resistance` | 0.01 | Ω | Resistance of that coil, may be 0 |
+
+*Source:* M. Liu, Z. Li, X. Yang, A Universal Mathematical Model of Modular Multilevel Converter with Half-Bridge, Energies 13 (2020) 4464, equations 1 and 2 for modules with one gate on. Legs without a gate follow from the direction in which their diodes conduct
+
+#### Modular multilevel converter
+
+`ModularConverter`. Three legs of modules between p and n, with the phases a, b, c. The arms are in the order upper a, lower a, upper b, and so on. The modulator for modules in series gives the gates. Nothing here keeps the capacitors at the same voltage, that is the task of a controller.
+
+**Terminals:** p, n, a, b, c
+
+**Inputs:** `gates` (48)
+
+**Measured:** `arm_current` (Currents of the arms from the upper to the lower end: upper_a, lower_a, upper_b, lower_b, upper_c, lower_c), `arm_voltage` (Voltages of the modules of each arm together, without its coil: upper_a, lower_a, upper_b, lower_b, upper_c, lower_c)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `modules` | 4 |  | Modules in each arm |
+| `module_type` | half bridge |  | Half bridge: two valves, the module gives the voltage of its capacitor or nothing. Full bridge: four valves, it can also give the voltage with the other sign and block a fault on the direct side. One of: half bridge, full bridge. |
+| `capacitance` | 0.005 | F | Capacitor of a module |
+| `start_voltage` | 200.0 | V | Voltage of each capacitor at the start |
+| `forward_voltage` | 0.0 | V | Voltage from which valves and diodes conduct. Both have the same |
+| `short_resistance` | 0.01 | Ω | Resistance of a leg whose two gates are on at once. It empties the capacitor of the module |
+| `resistance` | 0.0 | Ω | Resistance of a valve or a diode while it conducts, the same for both, may be 0 |
+| `arm_inductance` | 0.002 | H | Coil in each arm |
+| `arm_resistance` | 0.01 | Ω | Resistance of that coil, may be 0 |
+
+*Source:* M. Liu, Z. Li, X. Yang, A Universal Mathematical Model of Modular Multilevel Converter with Half-Bridge, Energies 13 (2020) 4464, equations 1 and 2 for modules with one gate on. Legs without a gate follow from the direction in which their diodes conduct
+
+#### Three-phase rectifier, mean values
+
+`AverageRectifier`. A bridge with six thyristors or diodes without ripple and harmonics. The direct voltage is the mean value with overlap, and the alternating currents are sines. It is good for changes much slower than a period, for a current that has no gaps, and for an overlap below a sixth of a period. Both sides are joined only by their power, so the direct side needs a point at the reference of its own.
+
+**Terminals:** a, b, c, p, n
+
+**Inputs:** `firing` in rad
+
+**Measured:** `voltage` (Voltage from p to n), `current` (Current into the terminals a, b, c), `output_current` (Current out of the terminal p), `line_voltage` (Voltages between the phases: a to b, b to c, c to a)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `valves` | thyristors |  | Thyristors have a firing angle as input. Diodes are thyristors with the angle zero. One of: thyristors, diodes. |
+| `commutation_inductance` | 0.001 | H | Inductance of each phase in front of the valves, may be 0. It delays the change from one valve to the next, which costs voltage. It is part of this block, so do not put it into the circuit again |
+| `frequency` | 50.0 | Hz | Frequency of the grid |
+| `resistance` | 0.01 | Ω | Resistance of a valve while it conducts, may be 0. The direct current passes two of them |
+| `forward_voltage` | 0.0 | V | Voltage from which a valve conducts |
+| `output_inductance` | 0.001 | H | Coil at the output p. 0 leaves it out; then the circuit needs a coil there, so that the current cannot jump |
+| `filter_capacitance` | 1.0e-5 | F | Capacitor between each two phases, which carries what the averages leave out. 0 leaves it out; then the circuit needs capacitors or voltage sources without impedance there |
+
+*Source:* Article "HVDC converter" of Wikipedia (CC BY-SA 4.0) for the mean voltage with overlap. The alternating current is the fundamental of blocks of a third of a period, 2√3/π times the direct current, and lags so far that both sides have the same power

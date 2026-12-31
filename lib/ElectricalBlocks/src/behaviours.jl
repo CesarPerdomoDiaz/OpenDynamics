@@ -172,8 +172,8 @@ the circuit depends at once on which of its inputs, and which sources the output
 has the rows of each output. One below zero is an output of a behaviour.
 """
 function ordered(c, net, sources, before, rows, inputs)
-    n0 = Circuits.nstates(net) + Circuits.nmemory(net)
-    found, ins, nx, nz, non = [], 0, n0, 1, Circuits.nvalves(net) + 1
+    n0 = Circuits.nstates(net) + Circuits.nmemory(net) + 1      # one says whose turn it is
+    found, ins, nx, nz, non = [], 0, n0, 1, 2          # two conditions belong to the valves
     for (name, b, (parts_, ports, outs)) in zip(c.names, c.blocks, before)
         w = behaviour(b)
         w === nothing && continue

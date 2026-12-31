@@ -8,7 +8,8 @@
     share = (1 .+ clamp.(reference, -1, 1)) / 2
     c = circuit(
         ["supply" => VoltageSource(), "wire" => Resistor(Rs),
-            "bridge" => AverageBridge(3, L, R, C, v0),
+            "bridge" => AverageBridge(inductance = L, resistance = R,
+                supply_capacitance = C, start_supply_voltage = v0),
             "load" => ThreePhaseLoad(resistance = [Rl], inductance = [0.0])],
         ["supply.p wire.p", "wire.n bridge.p", "bridge.abc load.abc"], "supply.n bridge.n")
     s = simulate(
@@ -44,8 +45,8 @@
     s = simulate(
         ["m" => BridgeModulator(frequency = 20e3, sampling = "natural"),
             "a" => CircuitBlock(grid(ThreePhaseBridge(), 4e-3); both...),
-            "b" =>
-                CircuitBlock(grid(AverageBridge(3, 1e-3, 0.0, 0.0, 0.0), 3e-3); both...)],
+            "b" => CircuitBlock(
+                grid(AverageBridge(inductance = 1e-3, supply_capacitance = 0.0), 3e-3); both...)],
         ["m.gates" => "a.bridge_gates"], 0.02;
         inputs = [given; "m.reference" => wave; "b.bridge_reference" => wave])
     # a coil moves by at most Vdc/L times a quarter of a period of the pulses
