@@ -14394,6 +14394,171 @@
     "version": 1
   },
   {
+    "category": "Transformers",
+    "doc": "One to twelve windings with a mutual inductance between any two. Winding k lies between pk and nk, with its dot at pk. The currents count into the p terminals.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "p1",
+        "name": "p1",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "n1",
+        "name": "n1",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "p3",
+        "name": "p3",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "n3",
+        "name": "n3",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "p2",
+        "name": "p2",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "n2",
+        "name": "n2",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from p1 to n1",
+        "kind": "signal",
+        "label": "voltage1",
+        "name": "voltage1",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from p2 to n2",
+        "kind": "signal",
+        "label": "voltage2",
+        "name": "voltage2",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from p3 to n3",
+        "kind": "signal",
+        "label": "voltage3",
+        "name": "voltage3",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current into p1",
+        "kind": "signal",
+        "label": "current1",
+        "name": "current1",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Current into p2",
+        "kind": "signal",
+        "label": "current2",
+        "name": "current2",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Current into p3",
+        "kind": "signal",
+        "label": "current3",
+        "name": "current3",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": [
+          [0.001, 0.0008, 0.0006],
+          [0.0008, 0.001, 0.0006],
+          [0.0006, 0.0006, 0.001]
+        ],
+        "doc": "One row and one column for each winding. On the diagonal the inductance of a winding alone, elsewhere the mutual inductance of two, below zero if their dots are at opposite ends",
+        "group": "",
+        "kind": "matrix",
+        "label": "Inductance",
+        "max": null,
+        "min": null,
+        "name": "inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": [0.01, 0.01, 0.01],
+        "doc": "Resistance of each winding, may be 0",
+        "group": "",
+        "kind": "vector",
+        "label": "Resistances",
+        "max": null,
+        "min": 0,
+        "name": "resistances",
+        "options": [],
+        "unit": "Ω"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "coupled_windings",
+    "title": "Coupled windings",
+    "type": "library.coupled_windings",
+    "version": 1
+  },
+  {
     "category": "Controlled sources",
     "doc": "The current from p through the source to n follows the current through the control terminals, which are joined like by a wire.",
     "inputs": [
@@ -24517,6 +24682,260 @@
     "version": 1
   },
   {
+    "category": "Lines",
+    "doc": "One to twelve conductors with a common return at n, such as phases with a neutral or two circuits on one tower. The conductors are called a, b, c, d and so on, and lead from a1 to a2, b1 to b2. They may all be different. It is made of sections and good for frequencies at which a section is much shorter than a wave.",
+    "inputs": [
+      {
+        "doc": "Three phases, a, b and c. The single ones can be shown",
+        "kind": "phases",
+        "label": "abc 1",
+        "name": "abc1",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a1",
+        "name": "a1",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "b1",
+        "name": "b1",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c1",
+        "name": "c1",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "d1",
+        "name": "d1",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Three phases, a, b and c. The single ones can be shown",
+        "kind": "phases",
+        "label": "abc 2",
+        "name": "abc2",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a2",
+        "name": "a2",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "b2",
+        "name": "b2",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c2",
+        "name": "c2",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "d2",
+        "name": "d2",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "n",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltages of side 1 against n",
+        "kind": "signal",
+        "label": "voltage1",
+        "name": "voltage1",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 4
+      },
+      {
+        "doc": "Voltages of side 2 against n",
+        "kind": "signal",
+        "label": "voltage2",
+        "name": "voltage2",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 4
+      },
+      {
+        "doc": "Currents into the terminals of side 1",
+        "kind": "signal",
+        "label": "current1",
+        "name": "current1",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 4
+      },
+      {
+        "doc": "Currents into the terminals of side 2",
+        "kind": "signal",
+        "label": "current2",
+        "name": "current2",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 4
+      }
+    ],
+    "params": [
+      {
+        "default": 10000,
+        "doc": "Length",
+        "group": "",
+        "kind": "real",
+        "label": "Length",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "length",
+        "options": [],
+        "unit": "m"
+      },
+      {
+        "default": 3,
+        "doc": "Number of equal sections. Twice as many leave a quarter of the error, but are twice as fast to swing",
+        "group": "",
+        "kind": "int",
+        "label": "Sections",
+        "max": 100,
+        "min": 1,
+        "name": "sections",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": "capacitors",
+        "doc": "What stands at both ends. Capacitors: a switch may open there, but a voltage source needs a resistance or a coil in between. Coils: a voltage source may be joined directly, but a switch there cannot interrupt the current",
+        "group": "",
+        "kind": "enum",
+        "label": "Ends",
+        "max": null,
+        "min": null,
+        "name": "ends",
+        "options": ["capacitors", "coils"],
+        "unit": ""
+      },
+      {
+        "default": [
+          [0.0003, 0.0001, 0.0001, 0.0001],
+          [0.0001, 0.0003, 0.0001, 0.0001],
+          [0.0001, 0.0001, 0.0003, 0.0001],
+          [0.0001, 0.0001, 0.0001, 0.0003]
+        ],
+        "doc": "Resistance per metre. One row and one column for each conductor. On the diagonal that of a conductor and of the return together, elsewhere that of the common return",
+        "group": "",
+        "kind": "matrix",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω/m"
+      },
+      {
+        "default": [
+          [1.6e-6, 6.0e-7, 6.0e-7, 6.0e-7],
+          [6.0e-7, 1.6e-6, 6.0e-7, 6.0e-7],
+          [6.0e-7, 6.0e-7, 1.6e-6, 6.0e-7],
+          [6.0e-7, 6.0e-7, 6.0e-7, 1.6e-6]
+        ],
+        "doc": "Inductance per metre. One row and one column for each conductor. On the diagonal that of a conductor with the return, elsewhere the mutual inductance of two",
+        "group": "",
+        "kind": "matrix",
+        "label": "Inductance",
+        "max": null,
+        "min": null,
+        "name": "inductance",
+        "options": [],
+        "unit": "H/m"
+      },
+      {
+        "default": [
+          [1.0e-11, -2.0e-12, -2.0e-12, -2.0e-12],
+          [-2.0e-12, 1.0e-11, -2.0e-12, -2.0e-12],
+          [-2.0e-12, -2.0e-12, 1.0e-11, -2.0e-12],
+          [-2.0e-12, -2.0e-12, -2.0e-12, 1.0e-11]
+        ],
+        "doc": "Capacitance per metre. One row and one column for each conductor. On the diagonal the sum of all capacitances of a conductor, elsewhere the capacitance between two of them with a minus. All values 0 leave it out, and the line then needs no sections",
+        "group": "",
+        "kind": "matrix",
+        "label": "Capacitance",
+        "max": null,
+        "min": null,
+        "name": "capacitance",
+        "options": [],
+        "unit": "F/m"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "multiconductor_line",
+    "title": "Line with several conductors",
+    "type": "library.multiconductor_line",
+    "version": 1
+  },
+  {
     "category": "Transforms",
     "doc": "Splits the phases into a first plane, which carries the fundamental, a second plane for the harmonics that do not mix with it, and zero components; or back. With the angle zero the axes stand still.",
     "inputs": [
@@ -25231,6 +25650,287 @@
     "symbol": "pll",
     "title": "Phase-locked loop",
     "type": "library.phase_locked_loop",
+    "version": 1
+  },
+  {
+    "category": "Transformers",
+    "doc": "Side 2 is ahead of side 1 by any angle. Each of its phases has two windings in series on two limbs, and their numbers of turns make the angle, as in a zigzag with unequal halves. Several of them feed rectifiers with 18, 24 or more pulses, or drive power through one of two parallel lines.",
+    "inputs": [
+      {
+        "doc": "Three phases, a, b and c. The single ones can be shown",
+        "kind": "phases",
+        "label": "abc 1",
+        "name": "abc1",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a1",
+        "name": "a1",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "b1",
+        "name": "b1",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c1",
+        "name": "c1",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Three phases, a, b and c. The single ones can be shown",
+        "kind": "phases",
+        "label": "abc 2",
+        "name": "abc2",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a2",
+        "name": "a2",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "b2",
+        "name": "b2",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c2",
+        "name": "c2",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Current into the terminals a1, b1, c1",
+        "kind": "signal",
+        "label": "current1",
+        "name": "current1",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Current into the terminals a2, b2, c2",
+        "kind": "signal",
+        "label": "current2",
+        "name": "current2",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Voltages that the flux in the limbs causes in the coils of side 1",
+        "kind": "signal",
+        "label": "core voltage",
+        "name": "core_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 3
+      },
+      {
+        "doc": "Magnetising currents of the limbs, in the coils of side 1",
+        "kind": "signal",
+        "label": "magnetising current",
+        "name": "magnetising_current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      }
+    ],
+    "params": [
+      {
+        "default": "delta",
+        "doc": "Connection of side 1. With neutral it has a terminal n1",
+        "group": "",
+        "kind": "enum",
+        "label": "Connection1",
+        "max": null,
+        "min": null,
+        "name": "connection1",
+        "options": ["star", "star with neutral", "delta", "zigzag", "zigzag with neutral"],
+        "unit": ""
+      },
+      {
+        "default": false,
+        "doc": "Gives side 2 a terminal n2, the common point of its phases",
+        "group": "",
+        "kind": "bool",
+        "label": "Neutral2",
+        "max": null,
+        "min": null,
+        "name": "neutral2",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.2617993877991494,
+        "doc": "Angle by which side 2 is ahead of side 1. Below zero it lags",
+        "group": "",
+        "kind": "real",
+        "label": "Shift",
+        "max": 3.141592653589793,
+        "min": -3.141592653589793,
+        "name": "shift",
+        "options": [],
+        "unit": "rad"
+      },
+      {
+        "default": 400,
+        "doc": "Rated voltage between two phases of side 1",
+        "group": "",
+        "kind": "real",
+        "label": "Voltage1",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "voltage1",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 400,
+        "doc": "Voltage between two phases of side 2 without load. Only the ratio of both counts",
+        "group": "",
+        "kind": "real",
+        "label": "Voltage2",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "voltage2",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 0.02,
+        "doc": "Resistance of one phase of side 1: in delta between two terminals, in zigzag both halves together. May be 0",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance1",
+        "max": null,
+        "min": 0,
+        "name": "resistance1",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.0002,
+        "doc": "Leakage inductance of one phase of side 1: in delta between two terminals, in zigzag both halves together. May be 0",
+        "group": "",
+        "kind": "real",
+        "label": "Leakage1",
+        "max": null,
+        "min": 0,
+        "name": "leakage1",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.02,
+        "doc": "Resistance of one phase of side 2, both windings together. May be 0",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance2",
+        "max": null,
+        "min": 0,
+        "name": "resistance2",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.0002,
+        "doc": "Leakage inductance of one phase of side 2, both windings together. May be 0",
+        "group": "",
+        "kind": "real",
+        "label": "Leakage2",
+        "max": null,
+        "min": 0,
+        "name": "leakage2",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 2,
+        "doc": "Inductance that one phase of side 1 shows for balanced voltages without load: in delta between two terminals, else from a terminal to the neutral",
+        "group": "",
+        "kind": "real",
+        "label": "Magnetising inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "magnetising_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0,
+        "doc": "The same for a flux that is equal in all three limbs. In a core with three limbs it returns through the air, and the value is much smaller. 0 stands for the same value, as with three separate cores",
+        "group": "",
+        "kind": "real",
+        "label": "Zero magnetising inductance",
+        "max": null,
+        "min": 0,
+        "name": "zero_magnetising_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0,
+        "doc": "Resistance beside the magnetising inductance for the losses in the core, 0 leaves them out",
+        "group": "",
+        "kind": "real",
+        "label": "Core resistance",
+        "max": null,
+        "min": 0,
+        "name": "core_resistance",
+        "options": [],
+        "unit": "Ω"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "phase_shifting_transformer",
+    "title": "Phase-shifting transformer",
+    "type": "library.phase_shifting_transformer",
     "version": 1
   },
   {
@@ -38118,6 +38818,241 @@
     "version": 1
   },
   {
+    "category": "Loads and impedances",
+    "doc": "Takes the active and reactive power that its inputs ask for, with constant power, constant current or constant impedance. Each branch of the star or delta looks at its own voltage, so it also fits unequal phases. It reacts within about a period and is meant for the fundamental, not for harmonics. At the start it finds the voltage first and takes little. In a star without neutral, unequal powers move the common point, and the voltages of the branches can differ a lot.",
+    "inputs": [
+      {
+        "doc": "Three phases, a, b and c. The single ones can be shown",
+        "kind": "phases",
+        "label": "abc",
+        "name": "abc",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c",
+        "name": "c",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Active power that all three branches together should take at rated voltage. Below 0 it gives",
+        "kind": "signal",
+        "label": "active power",
+        "name": "active_power",
+        "optional": false,
+        "probe": false,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "Reactive power that all three branches together should take at rated voltage, positive if the current lags",
+        "kind": "signal",
+        "label": "reactive power",
+        "name": "reactive_power",
+        "optional": false,
+        "probe": false,
+        "unit": "var",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Current into the terminals a, b, c",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Voltages of the branches from a, b and c to the common point",
+        "kind": "signal",
+        "label": "branch voltage",
+        "name": "branch_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 3
+      },
+      {
+        "doc": "Currents of the branches from a, b and c to the common point",
+        "kind": "signal",
+        "label": "branch current",
+        "name": "branch_current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Currents of the branches without those of the filters",
+        "kind": "signal",
+        "label": "demand current",
+        "name": "demand_current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "RMS values that the load sees at its branches",
+        "kind": "signal",
+        "label": "rms voltage",
+        "name": "rms_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 3
+      }
+    ],
+    "params": [
+      {
+        "default": "star",
+        "doc": "Star with the common point inside, star with it at the terminal n, or delta: branches from a to b, b to c and c to a",
+        "group": "",
+        "kind": "enum",
+        "label": "Connection",
+        "max": null,
+        "min": null,
+        "name": "connection",
+        "options": ["star", "star with neutral", "delta"],
+        "unit": ""
+      },
+      {
+        "default": "constant power",
+        "doc": "How the power changes with the voltage: not at all, in proportion, or with its square. The inputs give the power at rated voltage",
+        "group": "",
+        "kind": "enum",
+        "label": "Kind",
+        "max": null,
+        "min": null,
+        "name": "kind",
+        "options": ["constant power", "constant current", "constant impedance"],
+        "unit": ""
+      },
+      {
+        "default": "together",
+        "doc": "One number for all three branches together, which they share equally, or one for each branch",
+        "group": "",
+        "kind": "enum",
+        "label": "Powers",
+        "max": null,
+        "min": null,
+        "name": "powers",
+        "options": ["together", "one by one"],
+        "unit": ""
+      },
+      {
+        "default": 400,
+        "doc": "Rated voltage between two phases, RMS value",
+        "group": "",
+        "kind": "real",
+        "label": "Voltage",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "voltage",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 200,
+        "doc": "Below this voltage between two phases, RMS value, a branch with constant power or current becomes the impedance that takes the same there",
+        "group": "",
+        "kind": "real",
+        "label": "Lowest voltage",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "lowest_voltage",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 50,
+        "doc": "Rated frequency",
+        "group": "",
+        "kind": "real",
+        "label": "Frequency",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": 1.4,
+        "doc": "Width of the filter that finds amplitude and phase of the voltage: a smaller value suppresses harmonics better and reacts later",
+        "group": "",
+        "kind": "real",
+        "label": "Filter gain",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "filter_gain",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1.0e-6,
+        "doc": "Capacitor in each branch, beside the current. Where the grid has a coil, the current needs this path. 0 leaves it out",
+        "group": "",
+        "kind": "real",
+        "label": "Filter capacitance",
+        "max": null,
+        "min": 0,
+        "name": "filter_capacitance",
+        "options": [],
+        "unit": "F"
+      },
+      {
+        "default": 30,
+        "doc": "Resistor in series with this capacitor. It damps the oscillation with the coil of the grid",
+        "group": "",
+        "kind": "real",
+        "label": "Filter resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "filter_resistance",
+        "options": [],
+        "unit": "Ω"
+      }
+    ],
+    "role": "part",
+    "shape": "terminal",
+    "symbol": "three_phase_variable_load",
+    "title": "Three-phase load that follows signals",
+    "type": "library.three_phase_variable_load",
+    "version": 1
+  },
+  {
     "category": "Sources with terminals",
     "doc": "Three voltages against the neutral n, each behind a resistance and an inductance. Any waveform can be given, also an unbalanced one. For a grid with other values for a fault to earth, set both to 0 and put a three-phase impedance in front.",
     "inputs": [
@@ -38236,6 +39171,417 @@
     "symbol": "three_phase_voltage",
     "title": "Three-phase voltage source",
     "type": "library.three_phase_voltage_source",
+    "version": 1
+  },
+  {
+    "category": "Transformers",
+    "doc": "Three windings for each phase on one core, each in star, delta or zigzag and with a clock number of its own. With a star and a delta of the same voltage it feeds two rectifiers whose ripples fill each other's gaps. The leakage inductances are those of the equivalent star, which follows from three short-circuit tests. The core does not saturate.",
+    "inputs": [
+      {
+        "doc": "Three phases, a, b and c. The single ones can be shown",
+        "kind": "phases",
+        "label": "abc 1",
+        "name": "abc1",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a1",
+        "name": "a1",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "b1",
+        "name": "b1",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c1",
+        "name": "c1",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "n1",
+        "name": "n1",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Three phases, a, b and c. The single ones can be shown",
+        "kind": "phases",
+        "label": "abc 2",
+        "name": "abc2",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a2",
+        "name": "a2",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "b2",
+        "name": "b2",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c2",
+        "name": "c2",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Three phases, a, b and c. The single ones can be shown",
+        "kind": "phases",
+        "label": "abc 3",
+        "name": "abc3",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a3",
+        "name": "a3",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "b3",
+        "name": "b3",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c3",
+        "name": "c3",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "n2",
+        "name": "n2",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Current into the terminals a1, b1, c1",
+        "kind": "signal",
+        "label": "current1",
+        "name": "current1",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Current into the terminals a2, b2, c2",
+        "kind": "signal",
+        "label": "current2",
+        "name": "current2",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Current into the terminals a3, b3, c3",
+        "kind": "signal",
+        "label": "current3",
+        "name": "current3",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Voltages that the flux in the limbs causes in the coils of side 1",
+        "kind": "signal",
+        "label": "core voltage",
+        "name": "core_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 3
+      },
+      {
+        "doc": "Magnetising currents of the limbs, in the coils of side 1",
+        "kind": "signal",
+        "label": "magnetising current",
+        "name": "magnetising_current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      }
+    ],
+    "params": [
+      {
+        "default": "star with neutral",
+        "doc": "Connection of side 1. With neutral it has a terminal n1",
+        "group": "",
+        "kind": "enum",
+        "label": "Connection1",
+        "max": null,
+        "min": null,
+        "name": "connection1",
+        "options": ["star", "star with neutral", "delta", "zigzag", "zigzag with neutral"],
+        "unit": ""
+      },
+      {
+        "default": "star with neutral",
+        "doc": "Connection of side 2. With neutral it has a terminal n2",
+        "group": "",
+        "kind": "enum",
+        "label": "Connection2",
+        "max": null,
+        "min": null,
+        "name": "connection2",
+        "options": ["star", "star with neutral", "delta", "zigzag", "zigzag with neutral"],
+        "unit": ""
+      },
+      {
+        "default": "delta",
+        "doc": "Connection of side 3. With neutral it has a terminal n3",
+        "group": "",
+        "kind": "enum",
+        "label": "Connection3",
+        "max": null,
+        "min": null,
+        "name": "connection3",
+        "options": ["star", "star with neutral", "delta", "zigzag", "zigzag with neutral"],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "Clock number of side 2: it lags side 1 by this number times 30°. Even for star and star, delta and delta, or delta and zigzag, odd for the others",
+        "group": "",
+        "kind": "int",
+        "label": "Clock2",
+        "max": 11,
+        "min": 0,
+        "name": "clock2",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 11,
+        "doc": "Clock number of side 3: it lags side 1 by this number times 30°. Even for star and star, delta and delta, or delta and zigzag, odd for the others",
+        "group": "",
+        "kind": "int",
+        "label": "Clock3",
+        "max": 11,
+        "min": 0,
+        "name": "clock3",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 100000,
+        "doc": "Voltage between two phases of side 1 without load. Only the ratios count",
+        "group": "",
+        "kind": "real",
+        "label": "Voltage1",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "voltage1",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 20000,
+        "doc": "Voltage between two phases of side 2 without load. Only the ratios count",
+        "group": "",
+        "kind": "real",
+        "label": "Voltage2",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "voltage2",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 10000,
+        "doc": "Voltage between two phases of side 3 without load. Only the ratios count",
+        "group": "",
+        "kind": "real",
+        "label": "Voltage3",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "voltage3",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 1,
+        "doc": "Resistance of one phase of side 1: in delta between two terminals, in zigzag both halves together. May be 0",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance1",
+        "max": null,
+        "min": 0,
+        "name": "resistance1",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.05,
+        "doc": "Resistance of one phase of side 2: in delta between two terminals, in zigzag both halves together. May be 0",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance2",
+        "max": null,
+        "min": 0,
+        "name": "resistance2",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.05,
+        "doc": "Resistance of one phase of side 3: in delta between two terminals, in zigzag both halves together. May be 0",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance3",
+        "max": null,
+        "min": 0,
+        "name": "resistance3",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.1,
+        "doc": "Leakage inductance of one phase of side 1: in delta between two terminals, in zigzag both halves together. May be 0",
+        "group": "",
+        "kind": "real",
+        "label": "Leakage1",
+        "max": null,
+        "min": 0,
+        "name": "leakage1",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.002,
+        "doc": "Leakage inductance of one phase of side 2: in delta between two terminals, in zigzag both halves together. May be 0",
+        "group": "",
+        "kind": "real",
+        "label": "Leakage2",
+        "max": null,
+        "min": 0,
+        "name": "leakage2",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.003,
+        "doc": "Leakage inductance of one phase of side 3: in delta between two terminals, in zigzag both halves together. May be 0",
+        "group": "",
+        "kind": "real",
+        "label": "Leakage3",
+        "max": null,
+        "min": 0,
+        "name": "leakage3",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 1000,
+        "doc": "Inductance that one phase of side 1 shows for balanced voltages without load: in delta between two terminals, else from a terminal to the neutral",
+        "group": "",
+        "kind": "real",
+        "label": "Magnetising inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "magnetising_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0,
+        "doc": "The same for a flux that is equal in all three limbs. In a core with three limbs it returns through the air, and the value is much smaller. 0 stands for the same value, as with three separate cores",
+        "group": "",
+        "kind": "real",
+        "label": "Zero magnetising inductance",
+        "max": null,
+        "min": 0,
+        "name": "zero_magnetising_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 1000000,
+        "doc": "Resistance beside the magnetising inductance for the losses in the core, 0 leaves them out",
+        "group": "",
+        "kind": "real",
+        "label": "Core resistance",
+        "max": null,
+        "min": 0,
+        "name": "core_resistance",
+        "options": [],
+        "unit": "Ω"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "three_winding_transformer",
+    "title": "Three-phase transformer with three windings",
+    "type": "library.three_winding_transformer",
     "version": 1
   },
   {

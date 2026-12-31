@@ -4,7 +4,7 @@
 
 **Yardstick.** The blocks of Simscape Electrical R2026b, [compared one by one](003-coverage.md) with ours.
 <!-- coverage:summary -->
-**236 of its 435 blocks are covered today.** We have 37 more in a simpler form, and 41 can be put together from existing blocks.
+**236 of its 435 blocks are covered today.** We have 37 more in a simpler form, and 41 can be put together from existing blocks. Another 6 are finished in the library package and wait for their place in the program.
 <!-- /coverage:summary -->
 
 Written on 30 December 2026. It replaces the limits of the [first development plan](004-first-plan.md), which left out switching converters and three-phase transients.
@@ -61,7 +61,7 @@ The order follows what depends on what. Stages 2, 5 and 6 begin with blocks that
 Switches, diodes and nonlinear parts become parts of a circuit. **Done so far:** the package [ElectricalBlocks](../../lib/ElectricalBlocks/README.md) with the circuit core and the thyristor, circuits as one signal block with settings and text files, and the comparison with ngspice in the automatic tests. Gyrators and controlled sources work inside loops, and small circuits keep their accuracy beside large ones. The adapter for OpenDynamics Studio takes all blocks, and circuits can be drawn. Parts whose value is a signal and parts with a curved law are next.
 
 <!-- coverage:done-1 -->
-**Done so far:** 5 of 22 blocks are covered. Types: `OpenEnd`, `CoupledInductors`, `IdealDiode`, `IdealSwitch`.
+**Done so far:** 5 of 22 blocks are covered. Another 1 are finished in the package. Types: `OpenEnd`, `CoupledInductors`, `CoupledWindings`, `IdealDiode`, `IdealSwitch`.
 <!-- /coverage:done-1 -->
 
 | Work | |
@@ -113,7 +113,7 @@ Switches, breakers with and without arc, relays and fuses; thyristor, GTO, IGBT 
 A three-phase wire with a conductor per phase, neutral points, coupled lines, transformers with their vector groups, breakers, all kinds of faults, sensors, two-level, three-level and modular multilevel converters, diode and thyristor rectifiers.
 
 <!-- coverage:done-4 -->
-**Done so far:** 34 of 57 blocks are covered, and 7 more are there in a simpler form. Types: `HarmonicFilter`, `ThreePhaseLine`, `ThreePhaseImpedance`, `ThreePhaseLoad`, `ThreePhaseRatedLoad`, `ThreePhaseRLC`, `ThreePhaseTransformer`, `EarthingTransformer`, `AverageBridge`, `AverageRectifier`, `ThreePhaseBridge`, `ModularArm`, `ModularLeg`, `ModularConverter`, `DiodeRectifier`, `ThyristorBridge`, `ThreeLevelBridge`, `ViennaRectifier`, `ThreePhaseMeter`, `PowerMeasurement`, `InstantaneousPower`, `ThreePhaseSine`, `ThreePhaseVoltageSource`, `ProgrammedThreePhase`, `ThreePhaseCurrentSource`, `ThreePhaseBreaker`, `PositionSwitch`, `ThreePhaseSwitch`, `ThreePhaseFault`, `CycloconverterController`, `RectifierController`, `ThyristorVoltageController`.
+**Done so far:** 34 of 57 blocks are covered, and 7 more are there in a simpler form. Another 5 are finished in the package. Types: `ThreePhaseVariableLoad`, `HarmonicFilter`, `ThreePhaseLine`, `ThreePhaseImpedance`, `MulticonductorLine`, `ThreePhaseLoad`, `ThreePhaseRatedLoad`, `ThreePhaseRLC`, `ThreePhaseTransformer`, `EarthingTransformer`, `PhaseShiftingTransformer`, `ThreeWindingTransformer`, `AverageBridge`, `AverageRectifier`, `ThreePhaseBridge`, `ModularArm`, `ModularLeg`, `ModularConverter`, `DiodeRectifier`, `ThyristorBridge`, `ThreeLevelBridge`, `ViennaRectifier`, `ThreePhaseMeter`, `PowerMeasurement`, `InstantaneousPower`, `ThreePhaseSine`, `ThreePhaseVoltageSource`, `ProgrammedThreePhase`, `ThreePhaseCurrentSource`, `ThreePhaseBreaker`, `PositionSwitch`, `ThreePhaseSwitch`, `ThreePhaseFault`, `CycloconverterController`, `RectifierController`, `ThyristorVoltageController`.
 <!-- /coverage:done-4 -->
 
 **Checks:** single-phase, two-phase and three-phase faults against symmetrical components. Phase shift of every vector group. Harmonics of 6-pulse and 12-pulse rectifiers and of two-level and three-level inverters against their formulas. A balanced system must agree with the present network within 10⁻⁶.

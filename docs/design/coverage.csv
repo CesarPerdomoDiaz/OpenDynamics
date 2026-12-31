@@ -96,14 +96,14 @@ Integrated Circuits,Logic,CMOS Buffer,missing,,,8,
 Passive,Basic,Resistor,covered,electrical.resistor,,0,Resistor
 Passive,Basic,Capacitor,covered,electrical.capacitor,,0,Capacitor
 Passive,Basic,Inductor,covered,electrical.inductor,,0,Inductor
-Passive,Basic,Constant Power Load (Three-Phase),partly,ac.load,does not turn into an impedance at low voltage,4,
+Passive,Basic,Constant Power Load (Three-Phase),partly,ac.load,does not turn into an impedance at low voltage,4,ThreePhaseVariableLoad
 Passive,Basic,Constant Power Load,covered,library.controlled_load,,3,ControlledLoad
 Passive,Basic,Dynamic Load,covered,library.controlled_load,,3,ControlledLoad
-Passive,Basic,Dynamic Load (Three-Phase),partly,ac.load,active and reactive power scale together,4,
+Passive,Basic,Dynamic Load (Three-Phase),partly,ac.load,active and reactive power scale together,4,ThreePhaseVariableLoad
 Passive,Basic,Supercapacitor,covered,library.supercapacitor,,3,Supercapacitor
 Passive,Basic,Constant Current Load,covered,library.controlled_load,,3,ControlledLoad
 Passive,Basic,Crystal,buildable,electrical.resistor electrical.inductor electrical.capacitor,,8,
-Passive,Basic,Constant Current Load (Three-Phase),missing,,,4,
+Passive,Basic,Constant Current Load (Three-Phase),missing,,,4,ThreePhaseVariableLoad
 Passive,Basic,Diffusion Resistor,missing,,,8,
 Passive,Basic,Eddy Current,missing,,,7,
 Passive,Basic,Incandescent Lamp,missing,,,3,
@@ -123,14 +123,14 @@ Passive,Lines,DC Cable,covered,library.sectioned_line,,3,SectionedLine
 Passive,Lines,Transmission Line,covered,library.sectioned_line,,3,SectionedLine
 Passive,Lines,Coupled Lines (Pair),covered,library.coupled_line_pair,,3,CoupledLinePair
 Passive,Lines,Coupled Lines (Three-Phase),covered,library.three_phase_impedance,,4,ThreePhaseImpedance
-Passive,Lines,Multiphase Coupled Lines,missing,,,4,
+Passive,Lines,Multiphase Coupled Lines,missing,,,4,MulticonductorLine
 Passive,Lines,Frequency-Dependent Overhead Line (Three-Phase),missing,,,6,
 Passive,Lines,Multiphase Distributed Parameter Line,missing,,,6,
 Passive,RLC Assemblies,Delta-Connected Load,covered,library.three_phase_load library.three_phase_rated_load,,4,ThreePhaseLoad ThreePhaseRatedLoad
 Passive,RLC Assemblies,Wye-Connected Load,covered,library.three_phase_load library.three_phase_rated_load,,4,ThreePhaseLoad ThreePhaseRatedLoad
-Passive,RLC Assemblies,Delta-Connected Variable Load,partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,
-Passive,RLC Assemblies,Wye-Connected Variable Load,partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,
-Passive,RLC Assemblies,Wye-Connected Variable Load (lagging),partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,
+Passive,RLC Assemblies,Delta-Connected Variable Load,partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,ThreePhaseVariableLoad
+Passive,RLC Assemblies,Wye-Connected Variable Load,partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,ThreePhaseVariableLoad
+Passive,RLC Assemblies,Wye-Connected Variable Load (lagging),partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,ThreePhaseVariableLoad
 Passive,RLC Assemblies,RLC (Three-Phase),covered,library.three_phase_rlc,,4,ThreePhaseRLC
 Passive,Thermal,Cauer Thermal Model,buildable,control.first_order electrical.capacitor,by the analogy of heat and current,7,
 Passive,Thermal,Foster Thermal Model,buildable,control.first_order electrical.capacitor,by the analogy of heat and current,7,
@@ -141,12 +141,12 @@ Passive,Transformers,Center-Tapped Transformer,covered,library.single_phase_tran
 Passive,Transformers,Earthing Transformer,covered,library.earthing_transformer,,4,EarthingTransformer
 Passive,Transformers,Mutual Inductor,covered,library.coupled_inductors,,1,CoupledInductors
 Passive,Transformers,Nonlinear Transformer,missing,,,3,
-Passive,Transformers,Phase-Shifting Transformer,missing,,,4,
+Passive,Transformers,Phase-Shifting Transformer,missing,,,4,PhaseShiftingTransformer
 Passive,Transformers,Tap-Changing Transformer,covered,library.tap_changing_transformer,,3,TapChangingTransformer
-Passive,Transformers,Three-Winding Mutual Inductor,missing,,,1,
+Passive,Transformers,Three-Winding Mutual Inductor,missing,,,1,CoupledWindings
 Passive,Transformers,Three-Winding Nonlinear Transformer,missing,,,3,
-Passive,Transformers,Three-Winding Transformer (Three-Phase),missing,,,4,
-Passive,Transformers,Zigzag-Delta-Wye Transformer,missing,,,4,
+Passive,Transformers,Three-Winding Transformer (Three-Phase),missing,,,4,ThreeWindingTransformer
+Passive,Transformers,Zigzag-Delta-Wye Transformer,missing,,,4,ThreeWindingTransformer PhaseShiftingTransformer
 Semiconductors and Converters,Semiconductors,Current Limiter,missing,,,3,
 Semiconductors and Converters,Semiconductors,Diode,covered,library.ideal_diode,,1,IdealDiode
 Semiconductors and Converters,Semiconductors,Gate Driver,covered,library.gate_driver,,3,GateDriver
