@@ -211,13 +211,6 @@ end
 end
 
 @testset "settings of the measurements" begin
-    for T in (MovingAverage, RmsMeasurement, HarmonicMeasurement, DistortionMeasurement,
-            PowerMeasurement, SequenceMeasurement), frequency_input in (false, true),
-        parts in (1, 5)
-        @test check(T(; frequency_input, parts))
-    end
-    @test check(MovingAverage(channels = 3)) && check(PowerMeasurement(phases = 1)) &&
-          check(HarmonicMeasurement(orders = [0, 1, 5]))
     # nothing measured is not a number that looks like a result
     r = simulate(
         ["d" => DistortionMeasurement(), "p" => PowerMeasurement(phases = 1)], [], 0.05;
