@@ -23,6 +23,7 @@ Open them in the editor under *File › Examples…*, or run one from a terminal
 |---|---|
 | [A buck converter with a switch and a diode](electrical/buck-converter.od.json) | The ripple of its current, and where it touches zero |
 | [An inverter made of three half bridges](electrical/inverter-with-valves.od.json) | Six transistors with diodes, dead time and a load in star |
+| [Three power stations and nine buses](electrical/nine-bus-grid.od.json) | A load flow on the diagram, and a short circuit that the stations survive |
 | [An induction motor starts a loaded trolley](electrical/motor-on-the-grid.od.json) | A motor with terminals and a shaft, joined with the older gear and vehicle |
 | [A short circuit behind a transformer](electrical/grid-with-fault.od.json) | A fault in one phase, and a breaker that opens at zero current |
 | [A drive with every pulse of its inverter](electrical/pulsed-drive.od.json) | Space-vector pulses, real current ripple, two controllers |

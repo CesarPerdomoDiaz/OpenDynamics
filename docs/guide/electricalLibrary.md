@@ -15,6 +15,7 @@ Some have signals as inputs and outputs, such as a controller. Others have termi
 | *A buck converter with a switch and a diode* | The smallest converter, with the ripple of its current |
 | *An inverter made of three half bridges* | Six transistors with their diodes, a dead time, and a load in star |
 | *A short circuit behind a transformer* | Cable, transformer, breaker and an earth fault in one phase |
+| *Three power stations and nine buses* | A grid with phasors: load flow, a short circuit, and stations that swing against each other |
 | *A generator that stops swinging* | An exciter reaches its limit, and a stabiliser damps the swings |
 
 They are under *File › Examples…*, in the folder `electrical`.
@@ -86,6 +87,8 @@ Terminals for shafts, for motion in a line, for heat and for magnetic flux are w
 
 The example *An induction motor starts a loaded trolley* shows it.
 
+**A wall.** The *Ground* holds a shaft or something that moves in a line. A brake is a clutch with one side at the Ground, and a spring can end there.
+
 What is on one shaft has to start at one speed. An older part with the initial speed 0 follows the others. A part of the library starts exactly at the speed it says, also at 0, and the program reports a contradiction.
 
 ### A circuit as text
@@ -109,6 +112,28 @@ ground supply.n freewheel.anode output.n load.n
 Under *Outputs*, name the values you need, such as `load.voltage, coil.current`. The block then has an input for each source and each gate.
 
 **From a drawing to text.** *File › Export circuit as text* writes a drawn circuit in this form, and *Export circuit as Julia script* writes a script that needs only the package. With several circuits in a model, select a block of the one you mean. On the command line it is `opendynamics circuit model.od.json converter.circuit`, or a file name with `.jl` for the script. The first lines say which signal of the drawing belongs to which input. Older sources, sensors and resistors are written as blocks of the package. Older shaft parts cannot be written.
+
+## Grids with phasors
+
+![Three power stations, nine buses and their load flow](../images/nine-bus-grid.png)
+
+A grid with many machines swings within seconds. For that, sizes and angles of the voltages are enough, and a run of ten seconds takes a moment. The blocks are in the group *Grids with phasors*, and the machines under *Machines for grids*. The example *Three power stations and nine buses* shows all of them.
+
+1. Put a **Bus** where parts of the grid meet. Lines, transformers, loads and machines are joined to buses, never to each other.
+2. Set the impedances in per unit. The base is 100 MVA. A block **Grid Settings** changes it.
+3. Give each machine its rating, its start active power and its start voltage. One machine, or a **Stiff Grid**, has to balance the rest.
+
+**The load flow is always there.** The program finds it again after each change and shows it at the blocks: voltage and angle at the buses, power at the lines, and an arrow for its direction. The button *Load flow* hides and shows it. If there is no solution, the program names the bus where most power is missing.
+
+**Every run begins at rest.** Machines get what the load flow asks of them. Exciters, governors and stabilisers get the start values that hold the machine there, so their own start values do not count. A machine without an exciter or a governor keeps its field voltage or its power.
+
+**Measured values** of a machine, such as its terminal voltage and field current, are ticked under *Measurements on the block* and wired to the exciter. An input such as *reference* or *stabiliser* counts as zero if nothing is wired to it.
+
+**Short circuits, open lines and lost loads** are settings of the bus, line, load or machine, with the time when they begin and end. Faults of one or two phases need the values for the zero and the negative sequence. The program says which are missing.
+
+A power station fits well into a subsystem with a port of the kind *grid*.
+
+These grids cannot be joined with the circuits above. They know no waveforms and no harmonics.
 
 ## What works with these blocks
 

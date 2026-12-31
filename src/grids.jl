@@ -41,7 +41,7 @@ const MACHINEPARAMS = let study = "In a drawn grid", odd = "Unbalanced faults"
         outparams("Off for a time")...,
         param(:R2, 0.0; label = "Negative sequence resistance", unit = "pu", min = 0.0, group = odd),
         param(:X2, 0.0; label = "Negative sequence reactance", unit = "pu", min = 0.0, group = odd,
-            doc = "With 0, the mean of the reactances that the machine shows in both axes"),
+            doc = "With 0, the mean of the subtransient reactances of both axes. A machine without these needs a value"),
         param(:R0, 0.0; label = "Zero sequence resistance", unit = "pu", min = 0.0, group = odd),
         param(:X0, 0.0; label = "Zero sequence reactance", unit = "pu", min = 0.0, group = odd,
             doc = "With 0, the neutral is not grounded")]
@@ -237,6 +237,13 @@ function onegrid!(flat, members, nets, study)
     alonglines = faulty(filter(i -> gridrole(i) === :line, lines))
     kinds = [i.prm[:fault] for i in [onbuses; alonglines]]
     odd = any(!=(EB.Grids.KINDS[1]), kinds)
+    # only subtransient reactances of both axes say something about the negative sequence
+    unknown = filter(i -> odd && i.prm[:X2] == 0 && !haskey(i.prm, :subtransient_reactance), machines)
+    if !isempty(unknown)
+        return physicalerror!(flat, "no-negative-sequence",
+            "A fault of one or two phases needs the negative sequence reactance of $(join([i.name for i in unknown], ", ")).",
+            unknown; hint = "Set it at the machine, under \"Unbalanced faults\".")
+    end
     function zero_(i)
         gridrole(i) === :line && return (i.prm[:R0], i.prm[:X0], i.prm[:B0])
         i.prm[:connection] == "none" && return (0.0, 0.0, 0.0)

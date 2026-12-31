@@ -200,8 +200,23 @@ end
     # a ground fault needs the zero sequence of the line, and the line is named
     d = only(faultsof(small(; plant = (; fault = "one phase to ground"))))
     @test occursin("Long line", d.message)
+    # a machine without subtransient values says nothing about its negative sequence
+    m = small(; plant = (; fault = "two phases"))
+    add_block!(m, "n", "library.classical_machine"; name = "Old machine")
+    connect!(m, "n.bus" => "one.bus")
+    @test only(faultsof(m)).block == "n"
     # a machine that nothing is joined to
     m = Model("alone")
     add_block!(m, "m", "library.classical_machine")
     @test only(faultsof(m)).code == "missing-input"
+end
+
+@testset "the load flow for agents and in a terminal" begin
+    dir = mktempdir()
+    savemodel(joinpath(dir, "small.od.json"), small())
+    ok, r = GD.calltool(GD.Service(dir), "load_flow", Dict("model" => "small"))
+    @test ok && r["generators"]["m"]["P"] ≈ 60 && r["balances"] == ["stiff"]
+    out = IOBuffer()
+    @test GD.main(["loadflow", joinpath(dir, "small.od.json")]; out) == 0
+    @test occursin("balances", String(take!(out)))
 end
