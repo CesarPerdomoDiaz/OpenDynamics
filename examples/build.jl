@@ -1200,7 +1200,8 @@ put("electrical/direct-voltage-link",
         end
         foreach(q -> flip!(m, q),
             (
-                "wave2", "grid2", "station1", "arms2", "pulses2", "power2", "meter1", "meter2"))
+                "wave2", "grid2", "station1", "arms2", "both2", "pulses2", "power2", "meter1",
+                "meter2"))
         # station 1: the current follows the wanted power
         add_block!(m, "plan", "library.programmed_signal"; name = "Wanted power",
             times = [0.0, 0.01, 0.03, 0.1, 0.13], values = [0.0, 0.0, 4e6, 4e6, -4e6], at = (

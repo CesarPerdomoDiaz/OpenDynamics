@@ -16639,7 +16639,7 @@
     "doc": "The current from p through the source to n follows the current through the control terminals, which are joined like by a wire.",
     "inputs": [
       {
-        "doc": "",
+        "doc": "Control p",
         "kind": "electrical",
         "label": "c+",
         "name": "control_p",
@@ -16649,7 +16649,7 @@
         "width": 1
       },
       {
-        "doc": "",
+        "doc": "Control n",
         "kind": "electrical",
         "label": "c−",
         "name": "control_n",
@@ -16728,7 +16728,7 @@
     "doc": "The voltage from p to n follows the current through the control terminals, which are joined like by a wire.",
     "inputs": [
       {
-        "doc": "",
+        "doc": "Control p",
         "kind": "electrical",
         "label": "c+",
         "name": "control_p",
@@ -16738,7 +16738,7 @@
         "width": 1
       },
       {
-        "doc": "",
+        "doc": "Control n",
         "kind": "electrical",
         "label": "c−",
         "name": "control_n",
@@ -23374,13 +23374,11 @@
   {
     "category": "Valves",
     "doc": "Blocks until a current into its gate fires it, and then conducts from anode to cathode without the gate, until its current is too small. The gate behaves like a diode to the cathode. Firing by a steep or a high voltage, the recovery time and the influence of the temperature are left out.",
-    "inputs": [],
-    "origin": "OpenDynamics",
-    "outputs": [
+    "inputs": [
       {
-        "doc": "",
+        "doc": "Anode",
         "kind": "electrical",
-        "label": "anode",
+        "label": "A",
         "name": "anode",
         "optional": false,
         "probe": false,
@@ -23388,20 +23386,23 @@
         "width": 1
       },
       {
-        "doc": "",
+        "doc": "Gate",
         "kind": "electrical",
-        "label": "cathode",
-        "name": "cathode",
+        "label": "G",
+        "name": "gate",
         "optional": false,
         "probe": false,
         "unit": "",
         "width": 1
-      },
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
       {
-        "doc": "",
+        "doc": "Cathode",
         "kind": "electrical",
-        "label": "gate",
-        "name": "gate",
+        "label": "K",
+        "name": "cathode",
         "optional": false,
         "probe": false,
         "unit": "",
@@ -32830,13 +32831,11 @@
   {
     "category": "Light",
     "doc": "Carries a signal between two circuits that are not joined. The current of the transistor follows that of the diode, until the circuit around it allows no more. The transistor blocks a voltage backwards. The capacitance between both sides is left out.",
-    "inputs": [],
-    "origin": "OpenDynamics",
-    "outputs": [
+    "inputs": [
       {
-        "doc": "",
+        "doc": "Anode",
         "kind": "electrical",
-        "label": "anode",
+        "label": "A",
         "name": "anode",
         "optional": false,
         "probe": false,
@@ -32844,19 +32843,22 @@
         "width": 1
       },
       {
-        "doc": "",
+        "doc": "Cathode",
         "kind": "electrical",
-        "label": "cathode",
+        "label": "K",
         "name": "cathode",
         "optional": false,
         "probe": false,
         "unit": "",
         "width": 1
-      },
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
       {
-        "doc": "",
+        "doc": "Collector",
         "kind": "electrical",
-        "label": "collector",
+        "label": "C",
         "name": "collector",
         "optional": false,
         "probe": false,
@@ -32864,9 +32866,9 @@
         "width": 1
       },
       {
-        "doc": "",
+        "doc": "Emitter",
         "kind": "electrical",
-        "label": "emitter",
+        "label": "E",
         "name": "emitter",
         "optional": false,
         "probe": false,
@@ -56508,9 +56510,9 @@
         "width": 1
       },
       {
-        "doc": "",
+        "doc": "Control",
         "kind": "electrical",
-        "label": "control",
+        "label": "ctrl",
         "name": "control",
         "optional": false,
         "probe": false,
@@ -58699,7 +58701,7 @@
     "doc": "The current from p through the source to n follows the voltage between the control terminals, which carry no current.",
     "inputs": [
       {
-        "doc": "",
+        "doc": "Control p",
         "kind": "electrical",
         "label": "c+",
         "name": "control_p",
@@ -58709,7 +58711,7 @@
         "width": 1
       },
       {
-        "doc": "",
+        "doc": "Control n",
         "kind": "electrical",
         "label": "c−",
         "name": "control_n",
@@ -58973,7 +58975,7 @@
     "doc": "The voltage from p to n follows the voltage between the control terminals, which carry no current.",
     "inputs": [
       {
-        "doc": "",
+        "doc": "Control p",
         "kind": "electrical",
         "label": "c+",
         "name": "control_p",
@@ -58983,7 +58985,7 @@
         "width": 1
       },
       {
-        "doc": "",
+        "doc": "Control n",
         "kind": "electrical",
         "label": "c−",
         "name": "control_n",

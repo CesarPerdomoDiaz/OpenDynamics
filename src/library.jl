@@ -171,11 +171,23 @@ function rightside(ends, group, begins)
         return group == "Sources" ? phases : String[]
     end
     "control_p" in ends && return ["p", "n"]         # what a controlled source listens to goes in
+    # the current of a valve goes in on the left, and the light of an optocoupler, too
+    "anode" in ends && return "collector" in ends ? ["collector", "emitter"] : ["cathode"]
     any(endswith("2"), ends) && !("a" in ends) && return filter(endswith("2"), ends)
     left = "p" in ends ? ("p", "n") : "in" in ends ? ("in", "n") : ("a",)
     return filter(q -> !(q in left), ends)
 end
 const PIN_LABELS = Dict("p" => "+", "n" => "−", "control_p" => "c+", "control_n" => "c−")
+"The letters that valves have in a circuit diagram. The full name is shown when somebody points at the pin."
+const PIN_LETTERS = Dict("anode" => "A", "cathode" => "K", "gate" => "G", "base" => "B",
+    "collector" => "C", "emitter" => "E", "drain" => "D", "source" => "S")
+
+function pinlabel(q, ends)
+    length(ends) > 2 && any(in(("anode", "collector", "drain")), ends) &&
+        haskey(PIN_LETTERS, q) && return PIN_LETTERS[q]
+    q == "control" && return "ctrl"
+    return "p" in ends ? get(PIN_LABELS, q, plainwords(q)) : plainwords(q)
+end
 
 """
 Pins, signals and measured values of a block with terminals. Three phases are one pin; the single ones exist beside it
@@ -195,10 +207,10 @@ function partports(b, group)
     pin(q) = q in sides ?
              Port(; name = Symbol(q), label = rstrip("abc " * q[4:end]), kind = :phases,
         doc = "Three phases, a, b and c. The single ones can be shown") :
-             Port(; name = Symbol(q),
-        label = "p" in ends ? get(PIN_LABELS, q, plainwords(q)) : plainwords(q),
-        kind = PIN_KINDS[kinds[q]],
-        probe = q in single)
+             Port(; name = Symbol(q), label = pinlabel(q, ends),
+        kind = PIN_KINDS[kinds[q]], probe = q in single,
+        doc = pinlabel(q, ends) in (plainwords(q), "+", "−") ? "" :
+              uppercasefirst(plainwords(q)))
     under(q) = q in sides ? [q; String.(collect(phasesof(Symbol(q))))] : [q]
     side(list) = Port[pin(p) for q in list for p in under(q)]
     values_ = [measured(b, m) for m in EB.measures(b)]
