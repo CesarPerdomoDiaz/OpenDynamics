@@ -243,6 +243,11 @@ end
     d = only(problems(m))
     @test occursin("The supply", d.message) && occursin("reference", d.message) &&
           d.block in ("supply", "load")
+    @test d.code == "no-reference"
+    # a wrong name of a port gets a suggestion
+    m = simple()
+    m.graph.wires["w9"] = OpenDynamics.Wire("w9", ("load", "curent"), ("supply", "voltage"), Dict{String, Any}())
+    @test any(d -> d.code == "unknown-port" && occursin("Did you mean current?", d.hint), problems(m))
     m = simple()
     add_block!(m, "coil", "library.inductor"; name = "A coil")
     connect!(m, "coil.a" => "load.p")

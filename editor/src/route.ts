@@ -27,6 +27,17 @@ export const visible = (t: Terminals | undefined, place?: Place): Terminals => {
 /** Wires that end anywhere on the bar of a bus. */
 export const onBar = (k: Kind) => k === 'power' || k === 'grid'
 
+/** A block is as wide as the names of its ports need, up to a limit. src/layout.jl counts the same way. */
+export const LETTER = 5.4
+function rectWidth(inputs: PortDef[], outputs: PortDef[]) {
+  const longest = (ports: PortDef[]) => Math.max(0, ...ports.map((p) => p.label.length)),
+    [a, b] = [inputs.length > 1, outputs.length > 1]
+  const room = (free: number, sides: number, least: number, most: number, n: number) =>
+    Math.min(most, Math.max(least, 10 * Math.ceil((free + sides * LETTER * n) / 10)))
+  if (a && b) return room(60, 2, 160, 300, Math.max(longest(inputs), longest(outputs)))
+  return a || b ? room(50, 1, 130, 220, longest(a ? inputs : outputs)) : 80
+}
+
 export function shapeOf(shape: string, role: string, term: Terminals | undefined, place?: Place): Shape {
   const { inputs, outputs } = visible(term, place)
   const spots: Record<string, Spot> = {}
@@ -128,9 +139,7 @@ export function shapeOf(shape: string, role: string, term: Terminals | undefined
     w = 140
     h = tall(80)
   } else if (shape === 'note') return { w: place?.w ?? 220, h: 60, spots }
-  else if (outputs.length > 1 && inputs.length > 1)
-    w = 160 // labels on both sides of the symbol
-  else if (outputs.length > 1 || inputs.length > 1) w = 130
+  else w = rectWidth(inputs, outputs)
   column(inputs, 'in', w, h)
   column(outputs, 'out', w, h)
   return { w, h, spots }

@@ -420,6 +420,10 @@ kbd {
   color: var(--ink-2);
   font-size: 11px;
 }
+.found small.where {
+  float: right;
+  margin-left: 6px;
+}
 .item:hover {
   background: var(--accent-soft);
   border-color: transparent !important;

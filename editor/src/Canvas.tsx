@@ -21,7 +21,7 @@ import {
 } from '@xyflow/react'
 import { allTerminals, currentRun, useStore } from './store'
 import { connectionProblem, graphAt, join, leafOf, moveBlocks, portInfo, setPlace } from './doc'
-import { onBar, pathData, routeAll, shapeOf, type Drawn, type Pt, type Shape } from './route'
+import { LETTER, onBar, pathData, routeAll, shapeOf, type Drawn, type Pt, type Shape } from './route'
 import { BlockSymbol, paramValue } from './Symbol'
 import type { Block, BlockType, End } from './types'
 import { QuickAdd } from './Palette'
@@ -90,7 +90,12 @@ const BlockView = memo(function BlockView({ data, selected }: NodeProps<BlockNod
     .filter(Boolean)
     .join(' ')
   const labelled = kind !== 'sum' && kind !== 'bar' && kind !== 'scope',
-    chars = role === 'device' || role === 'ems' ? 10 : kind === 'rect' && left && right ? 9 : 14
+    chars =
+      role === 'device' || role === 'ems'
+        ? 10
+        : kind === 'rect'
+          ? Math.floor(left && right ? (shape.w - 60) / 2 / LETTER : (shape.w - 50) / LETTER)
+          : 14
   return (
     <div
       className={cls}
@@ -242,24 +247,29 @@ export function Canvas() {
       }
     return m
   }, [diagnostics])
-  const shapes = useMemo(
-    () =>
-      Object.fromEntries(
-        Object.entries(g.blocks).map(([id, b]) => {
-          const def = types[b.type]
-          return [
-            id,
-            shapeOf(
-              def?.shape ?? 'rect',
-              def?.role ?? 'block',
-              term[join(path, id)],
-              doc.layout[join(path, id)],
-            ),
-          ]
-        }),
-      ),
-    [g, types, term, doc.layout, path],
-  )
+  const shapes = useMemo(() => {
+    // a measured value with a wire is drawn, whether it is ticked or not
+    const wired: Record<string, string[]> = {}
+    for (const w of Object.values(g.wires))
+      for (const e of [w.from, w.to]) (wired[e.block] ??= []).push(e.port)
+    return Object.fromEntries(
+      Object.entries(g.blocks).map(([id, b]) => {
+        const def = types[b.type],
+          place = doc.layout[join(path, id)]
+        return [
+          id,
+          shapeOf(
+            def?.shape ?? 'rect',
+            def?.role ?? 'block',
+            term[join(path, id)],
+            wired[id]
+              ? { ...(place ?? { x: 0, y: 0 }), shown: [...(place?.shown ?? []), ...wired[id]] }
+              : place,
+          ),
+        ]
+      }),
+    )
+  }, [g, types, term, doc.layout, path])
   const roles = useMemo(
     () => Object.fromEntries(Object.entries(g.blocks).map(([id, b]) => [id, types[b.type]?.role ?? 'block'])),
     [g, types],

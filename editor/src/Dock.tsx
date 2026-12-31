@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { currentRun, useStore, type Tab } from './store'
-import { blockAt, formatNumber, graphAt, join, mathKey } from './doc'
+import { blockAt, formatNumber, graphAt, join, mathKey, parentOf } from './doc'
 import { linesFor, TimePlot, type Range } from './Plot'
 import { engine } from './api'
 import { AnalysisPanel } from './Analysis'
@@ -120,13 +120,23 @@ function Scopes({ height }: { height: number }) {
     path = useStore((s) => s.path)
   const run = useStore(currentRun)
   const scopes: Record<string, string[]> = run?.meta.scopes ?? {}
-  const ids = Object.keys(scopes)
+  // as on the canvas, from top to bottom and then from left to right
+  const at = (s: string) => doc.layout[s] ?? { x: 0, y: 0 }
+  const ids = Object.keys(scopes).sort(
+    (a, b) => parentOf(a).localeCompare(parentOf(b)) || at(a).y - at(b).y || at(a).x - at(b).x,
+  )
   const [pick, setPick] = useState<string | null>(null)
   const sel = selected.length === 1 ? join(path, selected[0]) : ''
   useEffect(() => {
     if (scopes[sel]) setPick(sel)
   }, [sel])
   const id = pick && scopes[pick] ? pick : ids[0]
+  // the outputs of the selected block, those first that are not measured inside
+  const given = (run?.signals ?? [])
+    .filter((s) => sel && s.name.startsWith(sel + '.'))
+    .sort((a, b) => Number(a.probe) - Number(b.probe))
+    .slice(0, 8)
+    .map((s) => s.name)
   if (!run)
     return (
       <div className="blank">
@@ -141,7 +151,17 @@ function Scopes({ height }: { height: number }) {
     return (
       <div className="blank">
         <p>This diagram has no scope.</p>
-        <p className="quiet">Add a Scope block, or pick any signal in the Signals tab.</p>
+        <p className="quiet">
+          Add a Scope block, pick any signal in the Signals tab, or select a block to plot what it gives.
+        </p>
+        {given.length > 0 && (
+          <button
+            data-testid="plot-selected"
+            onClick={() => useStore.getState().set({ picked: given, tab: 'signals' })}
+          >
+            Plot {blockAt(doc, sel)?.name ?? sel}
+          </button>
+        )}
       </div>
     )
   return (
@@ -250,6 +270,9 @@ export function Problems() {
           <div>
             <p>{d.message}</p>
             {d.hint && <p className="quiet">{d.hint}</p>}
+            {d.code === 'no-reference' && (
+              <button onClick={() => useStore.getState().addGround(d.block)}>Add a Ground</button>
+            )}
             {[...new Set([d.block, ...d.related])].filter(Boolean).map((b) => (
               <button key={b} className="link" onClick={() => useStore.getState().locate(b)}>
                 {nm(b)}

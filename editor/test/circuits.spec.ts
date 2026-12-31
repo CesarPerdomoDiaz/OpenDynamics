@@ -57,3 +57,33 @@ test('a drawn converter: other values, and an open pin is explained', async ({ p
     .poll(() => studio(page, `s.diagnostics.map(d => d.message).join(' ')`), { timeout: 30_000 })
     .toContain('is not connected')
 })
+
+test('a newcomer is helped: a ground at a click, a plot without a scope, and no invisible wires', async ({
+  page,
+}) => {
+  await start(page)
+  const value = await drop(page, 'control.constant', 120, 120),
+    supply = await drop(page, 'library.voltage_source', 300, 220),
+    load = await drop(page, 'library.resistor', 520, 220)
+  await wire(page, [value, 'y'], [supply, 'voltage'])
+  await wire(page, [supply, 'p'], [load, 'n'])
+  await wire(page, [supply, 'n'], [load, 'p'])
+  await page.getByTestId('tab-problems').click()
+  await page.getByRole('button', { name: 'Add a Ground' }).click()
+  await expect
+    .poll(() => studio(page, 's.checkedRevision === s.revision && !s.diagnostics.length'), {
+      timeout: 30_000,
+    })
+    .toBe(true)
+  await run(page)
+  await page.getByTestId(`block-${load}`).click()
+  await page.getByTestId('tab-scopes').click()
+  await page.getByTestId('plot-selected').click()
+  expect(await studio(page, 's.picked')).toContain(`${load}.current`)
+  // a wire from a measured value that nobody has ticked
+  await page.evaluate((load) => {
+    const s = (window as any).studio.state()
+    s.add('control.gain', 700, 300, {}, { block: load, port: 'current' })
+  }, load)
+  await expect(port(page, load, 'current')).toBeVisible()
+})

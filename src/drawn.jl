@@ -179,7 +179,8 @@ function drawcircuit!(flat::Flat, parts, grounds, nets, nodeof)
         e isa EB.Refusal || rethrow()
         said = [spoken[w.match]
                 for w in eachmatch(r"[A-Za-z]\w*", e.reason) if haskey(spoken, w.match)]
-        refuse!(readable(e.reason, shown), readable(e.hint, shown), unique([said; parts]))
+        refuse!(readable(e.reason, shown), readable(e.hint, shown), unique([said; parts]);
+            code = isempty(grounds) && e.code === :floating ? "no-reference" : "circuit")
         return nothing
     end
     ins, outs = libraryports(circuit)

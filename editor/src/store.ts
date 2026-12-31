@@ -80,6 +80,8 @@ interface Actions {
   load: (d: Doc, file: FileRef | null) => void
   select: (blocks: string[], wires?: string[]) => void
   enter: (path: string) => void
+  /** Put a Ground below a block and join it to its negative pin. */
+  addGround: (block: string) => void
   add: (type: string, x: number, y: number, params?: Record<string, Json>, wire?: End) => string | null
   connect: (a: End, b: End) => void
   removeSelected: () => void
@@ -366,6 +368,25 @@ export const useStore = create<State & Actions>((set, get) => {
       s.commit(d)
       set({ selected: [id], selectedWires: [] })
       return id
+    },
+    addGround: (block) => {
+      if (get().path !== D.parentOf(block)) get().enter(D.parentOf(block))
+      const s = get(),
+        id = D.leafOf(block),
+        term = allTerminals(s)[block],
+        pins = [...(term?.inputs ?? []), ...(term?.outputs ?? [])].filter(
+          (p) => p.kind === 'electrical' && !p.probe,
+        ),
+        pin = pins.find((p) => p.name === 'n') ?? pins.at(-1),
+        place = s.doc.layout[block]
+      if (pin)
+        s.add(
+          'electrical.ground',
+          (place?.x ?? 0) + 60,
+          (place?.y ?? 0) + 110,
+          {},
+          { block: id, port: pin.name },
+        )
     },
     connect: (a, b) => {
       const s = get()

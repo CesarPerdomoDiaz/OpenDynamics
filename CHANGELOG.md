@@ -6,6 +6,7 @@
 - A [study](docs/studies/switching/README.md) of circuits with ideal switches and diodes, the basis of the first stage
 - [ElectricalBlocks](lib/ElectricalBlocks/README.md), a package of its own for this and other simulators: circuits with ideal switches, diodes and thyristors, put together by names, saved as text and used as one block. A block can have a behaviour of its own, such as a fuse that melts. Gyrators and controlled sources work inside loops, and small circuits keep their accuracy beside large ones
 - Circuits with ideal switches, diodes and three phases can be drawn: valves, bridges, converters, lines, transformers, breakers and faults of the package have pins on the canvas. Three phases are one thick wire. Three examples show a buck converter, an inverter and a fault behind a transformer
+- Small things in the editor: blocks are as wide as the names of their ports need, a measured value with a wire is always drawn, scopes come in the order of the canvas, a missing Ground can be added with a click, and the selected block can be plotted without a scope
 - Grids for studies with phasors can be drawn: buses, lines, transformers, loads and machines with their controllers. The load flow stands on the diagram and is found again after each change. Every run begins at rest
 - The Ground holds shafts and what moves in a line as well
 - Shafts, motion in a line, heat and magnetic flux have wires on the canvas. Motors of the package drive the older gears, loads and vehicles
