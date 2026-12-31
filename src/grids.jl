@@ -368,7 +368,8 @@ function onegrid!(flat, members, nets, study)
                 base))
         # there are as many voltages as buses, and as many currents as lines
         i.ins = [q.kind === :grid ? q :
-                 again(q; width = q.name in (:all_real, :all_imaginary) ? length(nets) : length(lines))
+                 again(q; width = q.name in (:all_real, :all_imaginary) ? length(nets) :
+                                  length(lines))
                  for q in i.ins]
         for (to, from) in zip(BRANCHVALUES,
             (:real_voltage, :imaginary_voltage, :real_from_current,

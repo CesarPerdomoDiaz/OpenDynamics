@@ -391,9 +391,9 @@
       "type": "grid.transformer",
       "version": 1
     },
-    "voltages": {
-      "name": "Voltages",
-      "params": { "n": 2 },
+    "voltage": {
+      "name": "Voltage at bus 5",
+      "params": { "n": 1 },
       "type": "control.scope",
       "version": 1
     }
@@ -469,7 +469,6 @@
       "y": 330
     },
     "bus7": {
-      "shown": ["v"],
       "w": 140,
       "x": 380,
       "y": 120
@@ -521,7 +520,7 @@
     "station2/speed": { "x": 610, "y": 220 },
     "station3": {
       "flip": true,
-      "x": 1290,
+      "x": 1330,
       "y": 90
     },
     "station3/bus": { "x": 610, "y": 120 },
@@ -536,17 +535,13 @@
     "t1": { "x": 680, "y": 600 },
     "t2": { "x": 280, "y": 110 },
     "t3": { "x": 1060, "y": 110 },
-    "voltages": { "x": 1160, "y": 330 }
+    "voltage": { "x": 640, "y": 310 }
   },
   "name": "Three power stations and nine buses",
   "wires": {
-    "bus5-v--voltages-u1": {
+    "bus5-v--voltage-u1": {
       "from": { "block": "bus5", "port": "v" },
-      "to": { "block": "voltages", "port": "u1" }
-    },
-    "bus7-v--voltages-u2": {
-      "from": { "block": "bus7", "port": "v" },
-      "to": { "block": "voltages", "port": "u2" }
+      "to": { "block": "voltage", "port": "u1" }
     },
     "line54-a--bus5-bus": {
       "from": { "block": "line54", "port": "a" },

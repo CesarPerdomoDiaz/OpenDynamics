@@ -23,7 +23,11 @@ Today it covers motor drives, electric vehicles, three-phase and DC networks, an
 </tr>
 <tr>
 <td><img src="docs/images/grid-with-fault.png" alt="Grid, cable, transformer, breaker, meter and load, drawn with one thick wire for three phases, and the current of a phase that touches earth"></td>
-<td><b>Networks, phase by phase.</b> Lines, cables, transformers in every connection, breakers, and faults of one, two or three phases. Exciters, governors and stabilisers of power stations. All of this comes from the new <a href="docs/guide/electricalLibrary.md">electrical library</a>.</td>
+<td><b>Networks, phase by phase.</b> Lines, cables, transformers in every connection, breakers, and faults of one, two or three phases. All of this comes from the new <a href="docs/guide/electricalLibrary.md">electrical library</a>.</td>
+</tr>
+<tr>
+<td><img src="docs/images/nine-bus-grid.png" alt="Three power stations and three loads at nine buses, with the voltage of each bus and the power of each line, and the speeds of the stations after a short circuit"></td>
+<td><b>Power stations that swing against each other.</b> Grids with phasors: buses, lines, transformers, loads and machines with their exciters, governors and stabilisers. The load flow stands on the diagram and follows every change. Every run begins at rest, and faults and outages have their times.</td>
 </tr>
 <tr>
 <td><img src="docs/images/microgrid.png" alt="A solar array, a village, a battery and a generator set on a DC bus, with their power over a day below"></td>
@@ -48,7 +52,7 @@ Today it covers motor drives, electric vehicles, three-phase and DC networks, an
 The yardstick is the block list of Simscape Electrical, a commercial library.
 
 <!-- coverage:summary -->
-**294 of its 435 blocks are covered today.** We have 24 more in a simpler form, and 36 can be put together from existing blocks.
+**294 of its 435 blocks are covered today.** We have 24 more in a simpler form, and 36 can be put together from existing blocks. Another 7 are finished in the library package and wait for their place in the program.
 <!-- /coverage:summary -->
 
 [![Bars for each area, divided into covered, partly, buildable and missing](docs/images/coverage.svg)](docs/design/003-coverage.md)
