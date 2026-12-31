@@ -90,6 +90,35 @@ derivatives!(dx, b::Rotor, x, z, u, t) = (dx[1] = (u[1][] - u[2][]) / b.inertia;
           stepped!(c, z, 1.9 * 1.5)[1] <= 0.14 / 100 + 1e-12
     list = [stepped!(c, z, 1.9 * 1.5)[1] for _ in 1:200]
     @test all(<=(0.14 / 100 + 1e-12), diff(list)) && list[end] > 0.2
+
+    # Turbine and controller with nothing but their defaults, at the constant torque of 2 MW.
+    # The defaults have to fit together. First the slope that the controller expects, from 12 to
+    # 16 m/s, which are 3 to 20 degrees. Below 2 degrees the formula of the turbine has a ripple
+    # that no straight line follows, and above 16 m/s the slope grows faster than the line.
+    expected(q) = c.sensitivity * (1 + q / c.doubling_pitch)
+    falls(v, q) = (power(v, W, q - 1e-5) - power(v, W, q + 1e-5)) / 2e-5
+    record("SC55", "  slope the default controller expects, against the default turbine",
+        maximum(12.0:0.5:16.0) do v
+            q = balance_pitch(v, P)
+            abs(expected(q) / falls(v, q) - 1)
+        end, 0.2)
+    # Then a gust from 14 to 19 m/s and back, within 2 s and 3 s
+    corners = [30.0, 32.0, 34.0, 37.0]
+    gust(t) = 14.0 + 5.0 * clamp((t - 30) / 2, 0, 1) - 5.0 * clamp((t - 34) / 3, 0, 1)
+    r = simulate(
+        [
+            "wind" => WindTurbine(), "rotor" => Rotor(c.inertia, W), "pitch" =>
+                PitchController()],
+        ["wind.torque" => "rotor.torque", "rotor.speed" => "wind.speed",
+            "rotor.speed" => "pitch.speed", "pitch.pitch" => "wind.pitch"], 60.0; stops = corners,
+        inputs = ["wind.wind_speed" => gust, "rotor.load" => t -> P / W])
+    speed = r["rotor.speed"]
+    record("SC55", "  gust with the defaults: highest speed above the rated one",
+        maximum(speed[findall(>(29.0), r.t)]) / W - 1, 0.1)
+    record("SC55", "  gust with the defaults: speed from 10 s after it",
+        maximum(k -> abs(speed[k] / W - 1), findall(>(47.0), r.t)), 0.01)
+    record("SC55", "  gust with the defaults: pitch at the end, rad",
+        abs(r["pitch.pitch"][end] - balance_pitch(14.0, P)), 2e-3)
 end
 
 @testset "power tracker" begin

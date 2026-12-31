@@ -36083,7 +36083,7 @@
         "unit": "kg*m^2"
       },
       {
-        "default": 10000000,
+        "default": 3300000,
         "doc": "By how much the power falls for each radian of pitch, at rated speed and power and at the smallest pitch",
         "group": "",
         "kind": "real",
@@ -36095,7 +36095,7 @@
         "unit": "W"
       },
       {
-        "default": 0.1,
+        "default": 0.2,
         "doc": "Pitch at which this sensitivity has doubled. The controller gets weaker in the same measure",
         "group": "",
         "kind": "real",

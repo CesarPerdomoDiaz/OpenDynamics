@@ -1195,8 +1195,8 @@ Written by `docs/make_library.jl` from the package itself. 283 blocks so far. In
 |---|---|---|---|
 | `rated_speed` | 1.9 | rad/s | Speed of the rotor that is held |
 | `inertia` | 6.0e6 | kg*m^2 | Inertia of rotor and generator, seen from the rotor |
-| `sensitivity` | 1.0e7 | W | By how much the power falls for each radian of pitch, at rated speed and power and at the smallest pitch |
-| `doubling_pitch` | 0.1 | rad | Pitch at which this sensitivity has doubled. The controller gets weaker in the same measure |
+| `sensitivity` | 3.3e6 | W | By how much the power falls for each radian of pitch, at rated speed and power and at the smallest pitch |
+| `doubling_pitch` | 0.2 | rad | Pitch at which this sensitivity has doubled. The controller gets weaker in the same measure |
 | `natural_frequency` | 0.6 | rad/s | How fast the loop is |
 | `damping` | 0.7 |  | Damping of the loop, 1 for no oscillation |
 | `smallest_pitch` | 0.0 | rad | Pitch in weak wind, where the turbine takes the most power |
