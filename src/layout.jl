@@ -44,9 +44,11 @@ function blocksize(m::Model, path, b::Block)
 end
 "Wider than usual only if names that are cut would look the same, as `lettersOf` in route.ts decides."
 function rectwidth(ps, ni, no)
-    both, names(dir) = ni > 1 && no > 1, [q.label for q in ps if q.dir === dir]
     ni > 1 || no > 1 || return 80
-    usual, sides = both ? 9 : 14, [names(dir) for (dir, n) in ((:in, ni), (:out, no)) if n > 1]
+    both = ni > 1 && no > 1
+    usual = both ? 9 : 14
+    sides = [[q.label for q in ps if q.dir === dir]
+             for (dir, n) in ((:in, ni), (:out, no)) if n > 1]
     alike(list) = !allunique(first(q, usual - 1) for q in list if length(q) > usual)
     n = any(alike, sides) ? min(22, maximum(length, Iterators.flatten(sides))) : usual
     return both ? 160 + 10ceil(Int, 1.1 * (n - 9)) : 130 + 10ceil(Int, 0.55 * (n - 14))
