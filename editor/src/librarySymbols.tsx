@@ -563,6 +563,29 @@ export const librarySymbols: Record<string, ReactNode> = {
   ),
   supply_rail: line('M12 22V9M5 9h14', <path d="M12 2v4.500M9.700 4.250h4.600" className="faint" />),
   busbar: line('M6 12v7M12 12v7M18 12v7M12 4v8', <path d="M2.500 12h19" className="heavy" />),
+  timer: line(
+    'M5 3h14v18H5zM1 8h4M1 16h4M19 12h4',
+    <path d={round(12, 12, 4.5) + 'M12 9.200V12l2 1.300'} className="faint" />,
+  ),
+  voltage_controlled_oscillator: line(
+    round(12, 12, 8.5) + 'M7 12c1.700-5 3.300-5 5 0s3.300 5 5 0M1 12h2.500M20.500 12H23',
+    <path d="M3.500 22L20.500 2.500M16.500 2.700l4-.200-.100 4" className="faint" />,
+  ),
+  crystal: line('M1 12h6M17 12h6M7 6v12M17 6v12M10 5h4v14h-4z'),
+  analog_multiplier: line('M5 3h8l6 9-6 9H5zM1 8h4M1 16h4M19 12h4M8 9l6 6M14 9l-6 6'),
+  gate_thyristor: line('M1 12h22M8 7v10l8-5zM16 7v10M16 14.500l3 3V22'),
+  light_emitting_diode: line(
+    'M1 14h22M8 9v10l8-5zM16 9v10',
+    <path d="M11 6l3.500-3.500M12 2.500h2.500V5M16 7l3.500-3.500M17 3.500h2.500V6" className="faint" />,
+  ),
+  photodiode: line(
+    'M1 14h22M8 9v10l8-5zM16 9v10',
+    <path d="M14.500 2.500L11 6M11 3.500V6h2.500M19.500 3.500L16 7M16 4.500V7h2.500" className="faint" />,
+  ),
+  optocoupler: line(
+    'M3 3h18v18H3zM0 7h7v3.500M0 17h7v-3.500M4.800 10.500h4.400L7 13.500zM4.800 13.500h4.400M15 8.500v7M15 10.500l3-3.500h6M15 13.500l3 3.500h6',
+    <path d="M10.500 10.800H13M12 9.800l1 1-1 1M10.500 13.500H13M12 12.500l1 1-1 1" className="faint" />,
+  ),
   // conductors and transformers of any number
   coupled_windings: line(
     [3.5, 10.5, 17.5].map((x) => `M${x} 3v1.500${'c4.200 0 4.200 3.750 0 3.750 '.repeat(4)}V21`).join(''),
@@ -589,6 +612,36 @@ export const librarySymbols: Record<string, ReactNode> = {
   ),
   impedance_scan: line('M4.500 17c4 0 5-1.500 7-11 2 9.500 3 11 9 11', axes),
   solar_plant_controller: small('MPP'),
+  wind_turbine: line(
+    'M12 9.500V1.500M12 9.500l7 4M12 9.500l-7 4',
+    <>
+      <path d="M11.500 11.500L10.500 23h3l-1-11.500" className="faint" />
+      <circle cx="12" cy="9.500" r="1.300" className="solid" />
+    </>,
+  ),
+  pitch_controller: line(
+    'M5 19C6 12 12 6 19 5c-1 7-7 13-14 14z',
+    <path d="M14.500 20.500a10 10 0 006-6M18.300 15.700l2.200-1.200 1.200 2.200" className="faint" />,
+  ),
+  power_tracker: line(
+    'M4 20C9 18 11 6 14.500 6c3 0 3.500 8 4.500 14',
+    <>
+      {axes}
+      <circle cx="14.500" cy="6" r="1.500" className="solid" />
+      <path d="M8 9l2.500-3M10.500 9V6H7.500" className="faint" />
+    </>,
+  ),
+  islanding_detection: line(
+    'M2 7v10M2 12h4M6 12l5-4.500M11 12h1.500M22.500 12a5 5 0 11-10 0 5 5 0 0110 0z',
+    <path d="M15 12c.800-2.500 1.700-2.500 2.500 0s1.700 2.500 2.500 0" className="faint" />,
+  ),
+  grid_forming_controller: line(
+    'M6 5l13 6',
+    <>
+      {axes}
+      <path d="M7 16c1-3 2-3 3 0s2 3 3 0 2-3 3 0 2 3 3 0" />
+    </>,
+  ),
   // machines
   single_phase_induction: machine(
     <>

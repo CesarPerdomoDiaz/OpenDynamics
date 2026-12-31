@@ -32,6 +32,7 @@ const art: Record<string, ReactNode> = {
   isource: line('M1 12h4M19 12h4M12 5a7 7 0 100 14 7 7 0 000-14M16 12H8l3-2.500M8 12l3 2.500'),
   voltmeter: line('M1 12h4M19 12h4M12 5a7 7 0 100 14 7 7 0 000-14M9 9l3 6 3-6'),
   ammeter: line('M1 12h4M19 12h4M12 5a7 7 0 100 14 7 7 0 000-14M9 15l3-6 3 6M10 13h4'),
+  wall: line('M12 2v7M3 9h18M8 9l-4 6M13.500 9l-4 6M19 9l-4 6'),
   ground: line('M12 2v7M4 9h16M7.500 13.500h9M10.500 18h3'),
   battery: line('M4 7h15v10H4zM19 10h2v4h-2M8 10v4M6 12h4M13 12h3'),
   supercap: line('M4 12h5M9 5v14M13 5c3 4 3 10 0 14M14.500 12H20'),
@@ -150,6 +151,11 @@ Object.assign(art, {
       <path d="M29 27l3.500-6 3.500 6z" className="faint" />
     </>,
   ),
+  gridline: line('M0 12h5M5 8.500h14v7H5zM19 12h5'),
+  gridtransformer: line(round(8.5, 12, 6) + round(15.5, 12, 6) + 'M0 12h2.500M21.500 12H24'),
+  gridload: line('M12 1v13M6.500 13h11L12 21z'),
+  gridshunt: line('M12 1v8M4.500 9h15M4.500 13h15M12 13v6M8 19h8M10 22h4'),
+  gridsource: line('M12 0v5M3 5h18v16H3zM3 12l7-7M3 19L17 5M9 21L21 9M16 21l5-5'),
   acload: big(
     'M24 1v6M12 7h24M12 7v5M24 7v5M36 7v5M9 12h6v16H9zM21 12h6v16h-6zM33 12h6v16h-6zM12 28v8h24v-8M24 28v14M18 42h12',
   ),

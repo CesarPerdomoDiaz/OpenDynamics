@@ -81,7 +81,7 @@ states(w::Waves) = (DEGREE + 1) * w.n * w.sections * (2 + w.branches)
 """
 The modes of a line: T with T⁻¹ L T⁻ᵀ = Tᵀ C T = diag(s). The characteristic impedance is T Tᵀ.
 """
-function modes(L, C)
+function line_modes(L, C)
     U = cholesky(Symmetric(C)).U
     s2, Q = eigen(Symmetric(U * L * U'))
     # a sign that does not depend on the program that finds the modes
@@ -93,7 +93,7 @@ function modes(L, C)
 end
 
 function Waves(R, L, C, length_, sections, more = Matrix{Float64}[], rates = Float64[])
-    T, s = modes(L, C)
+    T, s = line_modes(L, C)
     n, h, branches = length(s), length_ / sections, length(rates)
     S = inv(T)
     inside(m) = Matrix(Symmetric(S * m * S'))

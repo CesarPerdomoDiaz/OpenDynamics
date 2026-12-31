@@ -909,7 +909,7 @@ register_block!(BlockDef(;
 const BOUNDARY = [param(:label, "port"; kind = :string, label = "Label"),
     param(:kind, "signal"; kind = :enum,
         options = ["signal", "power", "electrical", "phases", "shaft",
-            "ac", "rotation", "translation", "heat", "magnetic"],
+            "ac", "grid", "rotation", "translation", "heat", "magnetic"],
         label = "Kind", structural = true)]
 register_block!(BlockDef(; type = "core.subsystem",
     title = "Subsystem",
@@ -986,8 +986,8 @@ let cat = "Electrical",
         ParamSpec[]; sensor = :i, eq = ["v = 0"])
     register_block!(BlockDef(; type = "electrical.ground", title = "Ground",
         category = cat, shape = "ground", symbol = "ground", role = :ground,
-        doc = "The reference potential. Each separate circuit needs one.",
-        ports = prm -> ([port(:p; label = "", kind = :electrical)], Port[]),
+        doc = "The reference potential. Each separate circuit needs one. It also holds what moves: joined to a shaft or to something that moves in a line, it is a wall that stands still.",
+        ports = prm -> ([port(:p; label = "", kind = :any)], Port[]),
         equations = b -> ["v = 0"]))
     register_block!(BlockDef(;
         type = "electrical.phase_splitter", title = "Phase Splitter",

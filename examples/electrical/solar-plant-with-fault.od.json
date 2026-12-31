@@ -1,0 +1,456 @@
+{
+  "blocks": {
+    "boost": {
+      "name": "Boost converter",
+      "params": {
+        "capacitance": 0.001,
+        "coil_resistance": 0.05,
+        "inductance": 0.002,
+        "kind": "boost",
+        "start_voltage": 700,
+        "supply_capacitance": 0
+      },
+      "type": "library.average_dc_converter",
+      "version": 1
+    },
+    "bridge": {
+      "name": "Bridge",
+      "params": {
+        "inductance": 0.005,
+        "resistance": 0.1,
+        "supply_capacitance": 0
+      },
+      "type": "library.average_bridge",
+      "version": 1
+    },
+    "cells": {
+      "name": "Solar cells",
+      "params": {
+        "capacitance": 0.0001,
+        "modules_in_series": 12,
+        "start_voltage": 330,
+        "strings": 3
+      },
+      "type": "library.solar_array",
+      "version": 1
+    },
+    "control": {
+      "name": "Controller of the plant",
+      "params": {
+        "array_capacitance": 0.0001,
+        "boost_inductance": 0.002,
+        "calculation_delay": true,
+        "capacitance": 0.001,
+        "inductance": 0.005,
+        "resistance": 0.1,
+        "start_voltage": 330
+      },
+      "type": "library.solar_plant_controller",
+      "version": 1
+    },
+    "currents": {
+      "name": "Currents of the plant",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "direct": {
+      "name": "Direct voltage",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "earth": {
+      "name": "Ground",
+      "type": "electrical.ground",
+      "version": 1
+    },
+    "far": {
+      "name": "Line, far part",
+      "params": {
+        "inductance": 0.0015,
+        "resistance": 0.2,
+        "zero_inductance": 0.0045,
+        "zero_resistance": 0.6
+      },
+      "type": "library.three_phase_impedance",
+      "version": 1
+    },
+    "fault": {
+      "name": "Fault",
+      "params": {
+        "earth": false,
+        "phases": "abc",
+        "resistance": 0.35
+      },
+      "type": "library.three_phase_fault",
+      "version": 1
+    },
+    "from_cells": {
+      "name": "Power of the cells",
+      "type": "control.product",
+      "version": 1
+    },
+    "grid": {
+      "name": "Grid",
+      "params": { "inductance": 0, "resistance": 0 },
+      "type": "library.three_phase_voltage_source",
+      "version": 1
+    },
+    "light": {
+      "name": "Light",
+      "params": { "unit": "W/m^2", "value": 1000 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "loop": {
+      "name": "Phase-locked loop",
+      "type": "library.phase_locked_loop",
+      "version": 1
+    },
+    "meter": {
+      "name": "Meter of the plant",
+      "type": "library.three_phase_meter",
+      "version": 1
+    },
+    "near": {
+      "name": "Line, near part",
+      "params": {
+        "inductance": 0.0002,
+        "resistance": 0.05,
+        "zero_inductance": 0.0006,
+        "zero_resistance": 0.15
+      },
+      "type": "library.three_phase_impedance",
+      "version": 1
+    },
+    "nothing": {
+      "name": "No reactive power",
+      "params": { "unit": "var", "value": 0 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "open": {
+      "name": "Star not earthed",
+      "type": "library.open_end",
+      "version": 1
+    },
+    "powers": {
+      "name": "Power of cells and grid",
+      "params": { "n": 3 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "search": {
+      "name": "Voltage of the cells",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "to_grid": {
+      "name": "Power into the grid",
+      "type": "library.instantaneous_power",
+      "version": 1
+    },
+    "voltages": {
+      "name": "Voltages at the plant",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "wanted": {
+      "name": "Wanted direct voltage",
+      "params": { "unit": "V", "value": 700 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "warm": {
+      "name": "Cells at 25 °C",
+      "params": { "unit": "K", "value": 298.15 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "wave": {
+      "name": "400 V, 50 Hz",
+      "params": { "amplitude": 325 },
+      "type": "library.three_phase_sine",
+      "version": 1
+    },
+    "when": {
+      "name": "Fault from 0.6 to 0.75 s",
+      "params": {
+        "shape": "steps",
+        "times": [0, 0.6, 0.75],
+        "values": [0, 1, 0]
+      },
+      "type": "library.programmed_signal",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "from": 0.4,
+        "id": "best point",
+        "kind": "mean",
+        "lower": 8300,
+        "signal": "from_cells.y",
+        "to": 0.6,
+        "upper": 8900
+      },
+      {
+        "id": "support",
+        "kind": "reach",
+        "limit": 2000,
+        "signal": "to_grid.reactive"
+      },
+      {
+        "id": "direct voltage",
+        "kind": "between",
+        "lower": 640,
+        "signal": "boost.output_voltage",
+        "upper": 800
+      },
+      {
+        "id": "current",
+        "kind": "magnitude",
+        "limit": 30,
+        "signal": "meter.current[1]"
+      },
+      {
+        "from": 0.92,
+        "id": "back again",
+        "kind": "mean",
+        "lower": 8000,
+        "signal": "to_grid.active",
+        "to": 1,
+        "upper": 9000
+      },
+      { "id": "balance", "kind": "energy_balance" }
+    ]
+  },
+  "description": "Solar cells of 9 kW feed a grid at the end of a line. The controller looks for the voltage at which the cells give most. From 0.6 s to 0.75 s all phases of the line touch each other: the plant stays connected, supports the voltage with reactive current, takes less from the cells, and comes back. Both converters are described by mean values, without pulses.",
+  "experiment": {
+    "abstol": 0.0001,
+    "mode": "dynamic",
+    "outputInterval": 0.0005,
+    "reltol": 1.0e-6,
+    "seed": 1,
+    "solver": "auto",
+    "tStart": 0,
+    "tStop": 1
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "solar-plant-with-fault",
+  "layout": {
+    "boost": {
+      "shown": ["coil_current", "output_voltage"],
+      "x": 290,
+      "y": 200
+    },
+    "bridge": { "x": 470, "y": 200 },
+    "cells": {
+      "shown": ["voltage", "current"],
+      "x": 120,
+      "y": 200
+    },
+    "control": { "x": 330, "y": -90 },
+    "currents": { "x": 930, "y": 400 },
+    "direct": { "x": 470, "y": 430 },
+    "earth": { "x": 300, "y": 330 },
+    "far": { "x": 1090, "y": 200 },
+    "fault": { "x": 960, "y": 310 },
+    "from_cells": { "x": 150, "y": 430 },
+    "grid": {
+      "flip": true,
+      "x": 1250,
+      "y": 200
+    },
+    "light": { "x": -20, "y": 170 },
+    "loop": {
+      "flip": true,
+      "x": 650,
+      "y": -10
+    },
+    "meter": { "x": 650, "y": 200 },
+    "near": { "x": 810, "y": 200 },
+    "nothing": { "x": 60, "y": -70 },
+    "open": { "x": 1390, "y": 320 },
+    "powers": { "x": 930, "y": 500 },
+    "search": { "x": 330, "y": 430 },
+    "to_grid": { "x": 650, "y": 430 },
+    "voltages": { "x": 760, "y": 570 },
+    "wanted": { "x": 60, "y": 30 },
+    "warm": { "x": -20, "y": 260 },
+    "wave": {
+      "flip": true,
+      "x": 1410,
+      "y": 190
+    },
+    "when": { "x": 930, "y": 70 }
+  },
+  "name": "A solar plant rides through a fault",
+  "wires": {
+    "boost-coil_current--control-array_current": {
+      "from": { "block": "boost", "port": "coil_current" },
+      "to": { "block": "control", "port": "array_current" }
+    },
+    "boost-n--earth-p": {
+      "from": { "block": "boost", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "boost-out--bridge-p": {
+      "from": { "block": "boost", "port": "out" },
+      "to": { "block": "bridge", "port": "p" }
+    },
+    "boost-output_voltage--control-direct_voltage": {
+      "from": { "block": "boost", "port": "output_voltage" },
+      "to": { "block": "control", "port": "direct_voltage" }
+    },
+    "boost-output_voltage--direct-u1": {
+      "from": { "block": "boost", "port": "output_voltage" },
+      "to": { "block": "direct", "port": "u1" }
+    },
+    "bridge-abc--meter-abc1": {
+      "from": { "block": "bridge", "port": "abc" },
+      "to": { "block": "meter", "port": "abc1" }
+    },
+    "bridge-n--earth-p": {
+      "from": { "block": "bridge", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "cells-current--from_cells-u2": {
+      "from": { "block": "cells", "port": "current" },
+      "to": { "block": "from_cells", "port": "u2" }
+    },
+    "cells-n--earth-p": {
+      "from": { "block": "cells", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "cells-p--boost-in": {
+      "from": { "block": "cells", "port": "p" },
+      "to": { "block": "boost", "port": "in" }
+    },
+    "cells-voltage--control-array_voltage": {
+      "from": { "block": "cells", "port": "voltage" },
+      "to": { "block": "control", "port": "array_voltage" }
+    },
+    "cells-voltage--from_cells-u1": {
+      "from": { "block": "cells", "port": "voltage" },
+      "to": { "block": "from_cells", "port": "u1" }
+    },
+    "cells-voltage--search-u1": {
+      "from": { "block": "cells", "port": "voltage" },
+      "to": { "block": "search", "port": "u1" }
+    },
+    "control-array_reference--search-u2": {
+      "from": { "block": "control", "port": "array_reference" },
+      "to": { "block": "search", "port": "u2" }
+    },
+    "control-duty--boost-duty": {
+      "from": { "block": "control", "port": "duty" },
+      "to": { "block": "boost", "port": "duty" }
+    },
+    "control-reference--bridge-reference": {
+      "from": { "block": "control", "port": "reference" },
+      "to": { "block": "bridge", "port": "reference" }
+    },
+    "far-abc2--grid-abc": {
+      "from": { "block": "far", "port": "abc2" },
+      "to": { "block": "grid", "port": "abc" }
+    },
+    "from_cells-y--powers-u1": {
+      "from": { "block": "from_cells", "port": "y" },
+      "to": { "block": "powers", "port": "u1" }
+    },
+    "grid-n--open-a": {
+      "from": { "block": "grid", "port": "n" },
+      "to": { "block": "open", "port": "a" }
+    },
+    "light-y--cells-light": {
+      "from": { "block": "light", "port": "y" },
+      "to": { "block": "cells", "port": "light" }
+    },
+    "loop-angle--control-angle": {
+      "from": { "block": "loop", "port": "angle" },
+      "to": { "block": "control", "port": "angle" }
+    },
+    "loop-frequency--control-grid_frequency": {
+      "from": { "block": "loop", "port": "frequency" },
+      "to": { "block": "control", "port": "grid_frequency" }
+    },
+    "meter-abc2--near-abc1": {
+      "from": { "block": "meter", "port": "abc2" },
+      "to": { "block": "near", "port": "abc1" }
+    },
+    "meter-current--control-grid_current": {
+      "from": { "block": "meter", "port": "current" },
+      "to": { "block": "control", "port": "grid_current" }
+    },
+    "meter-current--currents-u1": {
+      "from": { "block": "meter", "port": "current" },
+      "to": { "block": "currents", "port": "u1" }
+    },
+    "meter-current--to_grid-current": {
+      "from": { "block": "meter", "port": "current" },
+      "to": { "block": "to_grid", "port": "current" }
+    },
+    "meter-n--grid-n": {
+      "from": { "block": "meter", "port": "n" },
+      "to": { "block": "grid", "port": "n" }
+    },
+    "meter-voltage--control-grid_voltage": {
+      "from": { "block": "meter", "port": "voltage" },
+      "to": { "block": "control", "port": "grid_voltage" }
+    },
+    "meter-voltage--loop-voltage": {
+      "from": { "block": "meter", "port": "voltage" },
+      "to": { "block": "loop", "port": "voltage" }
+    },
+    "meter-voltage--to_grid-voltage": {
+      "from": { "block": "meter", "port": "voltage" },
+      "to": { "block": "to_grid", "port": "voltage" }
+    },
+    "meter-voltage--voltages-u1": {
+      "from": { "block": "meter", "port": "voltage" },
+      "to": { "block": "voltages", "port": "u1" }
+    },
+    "near-abc2--far-abc1": {
+      "from": { "block": "near", "port": "abc2" },
+      "to": { "block": "far", "port": "abc1" }
+    },
+    "near-abc2--fault-abc": {
+      "from": { "block": "near", "port": "abc2" },
+      "to": { "block": "fault", "port": "abc" }
+    },
+    "nothing-y--control-reactive_power": {
+      "from": { "block": "nothing", "port": "y" },
+      "to": { "block": "control", "port": "reactive_power" }
+    },
+    "to_grid-active--powers-u2": {
+      "from": { "block": "to_grid", "port": "active" },
+      "to": { "block": "powers", "port": "u2" }
+    },
+    "to_grid-reactive--powers-u3": {
+      "from": { "block": "to_grid", "port": "reactive" },
+      "to": { "block": "powers", "port": "u3" }
+    },
+    "wanted-y--control-direct_reference": {
+      "from": { "block": "wanted", "port": "y" },
+      "to": { "block": "control", "port": "direct_reference" }
+    },
+    "warm-y--cells-temperature": {
+      "from": { "block": "warm", "port": "y" },
+      "to": { "block": "cells", "port": "temperature" }
+    },
+    "wave-phases--grid-voltage": {
+      "from": { "block": "wave", "port": "phases" },
+      "to": { "block": "grid", "port": "voltage" }
+    },
+    "when-value--fault-gate": {
+      "from": { "block": "when", "port": "value" },
+      "to": { "block": "fault", "port": "gate" }
+    }
+  }
+}

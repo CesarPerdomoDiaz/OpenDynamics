@@ -920,6 +920,100 @@ put("electrical/buck-converter",
             (id = "balance", kind = "energy_balance"))
         m
     end)
+"A power station as a subsystem: a machine with exciter, governor and, if wanted, a stabiliser."
+function station!(
+        m, id, name, x, y; machine, exciter, governor, power = "power", flip = false,
+        stabiliser = false, machine_settings, exciter_settings = (;))
+    add_block!(m, id, "core.subsystem"; name, at = (x, y))
+    flip && flip!(m, id)
+    put!(part, type, title, at; prm...) = add_block!(
+        m, "$id/$part", type; name = title, at, prm...)
+    put!("m", "library.$machine", "Machine", (420, 100); machine_settings...)
+    show!(m, "$id/m", "terminal_voltage", "field_current", "active_power")
+    put!("e", "library.$exciter", "Exciter", (180, 60); exciter_settings...)
+    put!("g", "library.$governor", "Governor", (180, 230))
+    put!("bus", "core.outport", "Grid", (610, 120); kind = "grid")
+    put!("speed", "core.outport", "Speed", (610, 220))
+    within(a, b) = connect!(m, a => b; within = id)
+    within("m.bus", "bus.t")
+    within("m.speed", "speed.u")
+    within("m.terminal_voltage", "e.terminal_voltage")
+    within("e.field_voltage", "m.field_voltage")
+    within("m.speed", "g.speed")
+    within("g.$power", "m.mechanical")
+    exciter == "dc_exciter" || within("m.field_current", "e.field_current")
+    if stabiliser
+        put!("s", "library.speed_stabiliser", "Stabiliser", (10, 100))
+        within("m.speed", "s.in")
+        within("s.signal", "e.stabiliser")
+    end
+end
+put("electrical/nine-bus-grid",
+    let m = Model("Three power stations and nine buses")
+        m.description = "A well-known small grid for studies with phasors. The load flow finds the voltages, and all machines and controllers start at rest. At 1 s, a short circuit at bus 7 lasts for 83 ms, then the line to bus 5 opens. The stations swing against each other and stay in step. Make the fault longer, up to 0.3 s, and see when they no longer do."
+        bus!(k, x, y, w; prm...) = (
+            add_block!(m, "bus$k", "grid.bus"; name = "Bus $k", at = (x, y), prm...);
+            wide!(m, "bus$k", w))
+        for (k, x, y, w) in ((2, 180, 120, 80), (8, 660, 120, 100), (9, 900, 120, 140), (
+            3, 1160, 120, 80),
+            (5, 380, 330, 170), (6, 890, 330, 170), (4, 600, 520, 260), (1, 640, 690, 180))
+            bus!(k, x, y, w)
+        end
+        bus!(7, 380, 120, 140; fault = "three phases", fault_from = 1.0, fault_to = 1.083)
+        line!(id, name, a, b, at, R, X, B; prm...) = (
+            add_block!(m, id, "grid.line"; name, R, X, B, at, prm...);
+            wire!(m, "$id.a" => "bus$a.bus", "$id.b" => "bus$b.bus"))
+        line!("line75", "Line 7–5", 7, 5, (410, 200), 0.032,
+            0.161, 0.306; out = true, out_from = 1.083)
+        line!("line78", "Line 7–8", 7, 8, (550, 110), 0.0085, 0.0576, 0.149)
+        line!("line89", "Line 8–9", 8, 9, (790, 110), 0.0119, 0.1008, 0.209)
+        line!("line96", "Line 9–6", 9, 6, (930, 200), 0.039, 0.1738, 0.358)
+        line!("line54", "Line 5–4", 5, 4, (550, 420), 0.01, 0.068, 0.176)
+        line!("line64", "Line 6–4", 6, 4, (810, 420), 0.017, 0.092, 0.158)
+        flip!(m, "line64")
+        for (id, name, a, b, at, X) in (("t1", "Transformer 1", 4, 1, (680, 600), 0.0576),
+            ("t2", "Transformer 2", 2, 7, (280, 110), 0.0625), (
+            "t3", "Transformer 3", 9, 3, (1060, 110), 0.0586))
+            add_block!(m, id, "grid.transformer"; name, X, at)
+            wire!(m, "$id.a" => "bus$a.bus", "$id.b" => "bus$b.bus")
+        end
+        for (id, name, k, at, P, Q) in (("load5", "Load A", 5, (400, 390), 125.0, 50.0),
+            ("load6", "Load B", 6, (960, 390), 90.0, 30.0), (
+            "load8", "Load C", 8, (670, 190), 100.0, 35.0))
+            add_block!(m, id, "grid.load"; name, P, Q, current = 0.3, power = 0.2, at)
+            connect!(m, "$id.bus" => "bus$k.bus")
+        end
+        station!(
+            m, "station1", "Hydro station", 440, 660; machine = "salient_pole_machine",
+            exciter = "static_exciter", governor = "hydro_governor", exciter_settings = (;
+                upper = 8.0),
+            machine_settings = (;
+                rating = 250.0, inertia = 9.0, q_subtransient_reactance = 0.25,
+                start_voltage = 1.04, balances = true))
+        station!(m, "station2", "Coal station", 0, 90; machine = "round_rotor_machine",
+            exciter = "dc_exciter", governor = "steam_turbine_governor", power = "first_power", stabiliser = true,
+            machine_settings = (;
+                rating = 200.0, start_active_power = 0.815, start_voltage = 1.025))
+        station!(m, "station3", "Gas station", 1330, 90;
+            machine = "transient_machine", flip = true,
+            exciter = "source_controlled_exciter", governor = "steam_governor",
+            machine_settings = (;
+                rating = 120.0, start_active_power = 0.85 / 1.2, start_voltage = 1.025))
+        wire!(m, "station1.bus" => "bus1.bus", "station2.bus" => "bus2.bus", "station3.bus" => "bus3.bus")
+        scope!(m, "speeds", "Speeds", 210, 720, "station1.speed",
+            "station2.speed", "station3.speed")
+        scope!(m, "voltage", "Voltage at bus 5", 640, 310, "bus5.v")
+        show!(m, "bus5", "v")
+        experiment!(m; tStop = 10, outputInterval = 0.01)
+        demand!(m,
+            (id = "at rest", kind = "variation",
+                signal = "bus5.v", limit = 1e-6, to = 0.99),
+            (id = "in step", kind = "magnitude",
+                signal = "station2.speed - station3.speed", limit = 0.02),
+            (id = "voltage comes back", kind = "minimum",
+                signal = "bus5.v", limit = 0.9, from = 3))
+        m
+    end)
 put("electrical/motor-on-the-grid",
     let m = Model("An induction motor starts a loaded trolley")
         m.description = "A breaker connects a motor to the grid at 0.1 s. The motor has one wire for each phase and a terminal for its shaft. Gear and trolley are the older mechanical blocks. The current at the start is several times the one while running, and the torque swings around zero before the motor gains speed."
@@ -1054,6 +1148,569 @@ put("electrical/inverter-with-valves",
             (id = "current", kind = "magnitude", signal = "meter.current[1]", limit = 25.0),
             (id = "enough current", kind = "reach",
                 signal = "meter.current[1]", limit = 14.0),
+            (id = "balance", kind = "energy_balance"))
+        m
+    end)
+put("electrical/direct-voltage-link",
+    let m = Model("Power through a link with direct voltage")
+        V, w = 3400.0, 100pi               # peak value of a phase, and turns of the grid
+        arm, coil = 2e-3, 1e-3             # inductance of an arm and of the grid in front of it
+        m.description = "Two grids that do not run in step exchange 4 MW over a cable with 8 kV direct voltage, and after 0.1 s the power turns round. Each converter has 24 modules with a capacitor of 2 kV. Station 1 sets the power, station 2 keeps the direct voltage."
+        arms = [j == cld(i, 2) ? (isodd(i) ? -1.0 : 1.0) : 0.0 for i in 1:6, j in 1:3]
+        # What flows down through both arms of a leg and is not shared equally by the three legs only
+        # heats. A voltage against it acts like a resistance of 1 Ω, but without its losses.
+        even = [1 / 8000 * ((cld(i, 2) == cld(j, 2)) - 1 / 3) for i in 1:6, j in 1:6]
+        for (k, x, turn, from, to) in ((1, 0, 1, "station", "grid"), (
+            2, 1640, -1, "grid", "station"))
+            at(d, y) = (x + turn * d, y)
+            add_block!(
+                m, "wave$k", "library.three_phase_sine"; name = "Voltages of grid $k",
+                amplitude = V, phase = k == 1 ? 0.0 : 0.6, at = at(0, 210))
+            add_block!(m, "grid$k", "library.three_phase_voltage_source"; name = "Grid $k",
+                resistance = 0.01, inductance = coil, at = at(170, 200))
+            add_block!(m, "open$k", "library.open_end";
+                name = "Star not earthed", at = at(170, 310))
+            add_block!(m, "meter$k", "library.three_phase_meter";
+                name = "Meter $k", at = at(330, 200))
+            add_block!(m, "station$k", "library.modular_converter";
+                name = "Station $k", modules = 4,
+                capacitance = 8e-3, start_voltage = 2000.0, arm_inductance = arm,
+                arm_resistance = 0.02, at = at(520, 190))
+            add_block!(
+                m, "arms$k", "control.matrix_gain"; name = "Upper and lower arms", K = arms,
+                at = at(350, 40))
+            add_block!(
+                m, "pulses$k", "library.module_modulator"; name = "Pulses for 24 modules",
+                phases = 6, modules = 4, module_type = "half bridge", frequency = 610.0,
+                sampling = "twice", at = at(530, 40))
+            add_block!(
+                m, "power$k", "library.instantaneous_power"; name = "Power of grid $k",
+                at = at(330, 400))
+            add_block!(
+                m, "even$k", "control.matrix_gain"; name = "Same current in all legs",
+                K = even, at = at(490, -60))
+            add_block!(
+                m, "both$k", "control.sum"; name = "Sum", signs = "++",
+                at = at(k == 1 ? 445 : 405, 45))     # mirrored, its width counts
+            wire!(m, "wave$k.phases" => "grid$k.voltage", "grid$k.n" => "open$k.a",
+                "grid$k.n" => "meter$k.n", "$from$k.abc" => "meter$k.abc1",
+                "meter$k.abc2" => "$to$k.abc", "arms$k.y" => "both$k.u1", "station$k.arm_current" => "even$k.u",
+                "even$k.y" => "both$k.u2", "both$k.y" => "pulses$k.reference",
+                "pulses$k.gates" => "station$k.gates", "wave$k.phases" => "power$k.voltage",
+                "meter$k.current" => "power$k.current")
+        end
+        foreach(q -> flip!(m, q),
+            (
+                "wave2", "grid2", "station1", "arms2", "both2", "pulses2", "power2", "meter1",
+                "meter2"))
+        # station 1: the current follows the wanted power
+        add_block!(m, "plan", "library.programmed_signal"; name = "Wanted power",
+            times = [0.0, 0.01, 0.03, 0.1, 0.13], values = [0.0, 0.0, 4e6, 4e6, -4e6], at = (
+                -330, -120))
+        add_block!(
+            m, "amps", "control.matrix_gain"; name = "Current d and q for this power",
+            K = [0.0; 1 / 1.5V;;], at = (-170, -120))
+        add_block!(m, "axes", "control.expression"; name = "Axis q on the voltage",
+            expr = "u1 - pi/2", n = 1, at = (-20, 110))
+        add_block!(m, "turns", "control.constant"; name = "50 Hz",
+            value = w, unit = "rad/s", at = (-20, 20))
+        add_block!(m, "level1", "control.constant"; name = "8 kV",
+            value = 8000.0, unit = "V", at = (-20, -70))
+        add_block!(m, "control1", "library.current_controller"; name = "Current control",
+            resistance = 0.4, inductance_d = coil + arm / 2, inductance_q = coil + arm / 2,
+            magnet_flux = V / w, pole_pairs = 1, bandwidth = 500.0, voltage_limit = 1.0,
+            sampling_frequency = 4000.0, at = (150, -30))
+        # station 2: keeps the direct voltage
+        add_block!(m, "level2", "control.constant"; name = "Wanted voltage",
+            value = 8000.0, unit = "V", at = (1680, -110))
+        add_block!(m, "fifty", "control.constant"; name = "50 Hz",
+            value = 50.0, unit = "Hz", at = (1680, 60))
+        add_block!(m, "control2", "library.rectifier_controller"; name = "Voltage control",
+            resistance = 0.4, inductance = coil + arm / 2, capacitance = 2 * 6 * 8e-3 / 4,
+            current_bandwidth = 500.0, voltage_bandwidth = 150.0, current_limit = 1500.0,
+            voltage_limit = 1.0, sampling_frequency = 4000.0, at = (1450, -40))
+        foreach(q -> flip!(m, q), ("level2", "fifty", "control2"))
+        # the cable between them
+        add_block!(m, "cable", "library.inductor"; name = "Cable, coil",
+            inductance = 2e-3, at = (700, 170))
+        add_block!(m, "wire", "library.resistor"; name = "Cable, 0.2 Ω",
+            resistance = 0.2, at = (820, 170))
+        add_block!(
+            m, "sensor", "library.power_sensor"; name = "Direct side", at = (940, 170))
+        add_block!(m, "earth", "electrical.ground"; name = "Ground", at = (900, 290))
+        add_block!(m, "four", "control.selector";
+            name = "Upper arm of phase a", index = [1, 2, 3, 4],
+            width = 24, at = (660, 330))
+        scope!(m, "powers", "Power: grid 1 gets, grid 2 gives",
+            820, 460, "power1.active", "power2.active")
+        scope!(m, "direct", "Direct voltage", 1010, 340, "sensor.voltage")
+        scope!(m, "currents", "Currents of grid 1", 420, 500, "meter1.current")
+        scope!(m, "modules", "Its four capacitors", 780, 330, "four.y")
+        wire!(m, "plan.value" => "amps.u", "amps.y" => "control1.current_reference",
+            "meter1.current" => "control1.current", "wave1.angle" => "axes.u1",
+            "axes.y" => "control1.angle", "turns.y" => "control1.speed",
+            "level1.y" => "control1.supply_voltage", "control1.reference" => "arms1.u",
+            "station1.p" => "cable.a", "cable.b" => "wire.p", "wire.n" => "sensor.a",
+            "sensor.b" => "station2.p", "station1.n" => "earth.p", "station2.n" => "earth.p",
+            "sensor.n" => "earth.p", "level2.y" => "control2.voltage_reference",
+            "sensor.voltage" => "control2.direct_voltage", "meter2.current" => "control2.current",
+            "wave2.phases" => "control2.grid_voltage", "wave2.angle" => "control2.angle",
+            "fifty.y" => "control2.grid_frequency", "control2.reference" => "arms2.u",
+            "station1.capacitor_voltage" => "four.u")
+        show!(m, "station1", "capacitor_voltage", "arm_current")
+        show!(m, "station2", "arm_current")
+        experiment!(m; tStop = 0.2, outputInterval = 2e-4, reltol = 1e-6, abstol = 1e-4)
+        demand!(m,
+            # mean values over whole periods, because the pulses leave a ripple
+            (id = "power", kind = "mean", signal = "power1.active", lower = 3.9e6,
+                upper = 4.1e6, from = 0.06, to = 0.1),
+            (id = "reversed", kind = "mean", signal = "power1.active", lower = -4.2e6,
+                upper = -3.9e6, from = 0.18, to = 0.2),
+            (id = "direct voltage", kind = "mean",
+                signal = "sensor.voltage", lower = 7900.0,
+                upper = 8100.0, from = 0.06, to = 0.1),
+            (id = "capacitors", kind = "between",
+                signal = "station1.capacitor_voltage[1]",
+                lower = 1750.0, upper = 2250.0),
+            (id = "balance", kind = "energy_balance"))
+        m
+    end)
+put("electrical/drive-at-weak-grid",
+    let m = Model("A motor drive at a weak grid")
+        flux, coil = 0.2, 3e-3
+        m.description = "Six diodes, a capacitor and an inverter feed a motor of 5 kW. The diodes take their current in short blocks, and because the grid is weak, its voltage is distorted for every neighbour. At 0.1 s the load of the motor rises, and the distortion grows with it. Give the grid a tenth of its inductance and look again."
+        add_block!(m, "wave", "library.three_phase_sine"; name = "400 V, 50 Hz",
+            amplitude = 400 * sqrt(2 / 3), phase = 0.2, at = (0, 210))
+        add_block!(
+            m, "grid", "library.three_phase_voltage_source"; name = "Weak grid, 56 kVA",
+            resistance = 0.3, inductance = 9e-3, at = (160, 200))
+        add_block!(
+            m, "open", "library.open_end"; name = "Star not earthed", at = (160, 320))
+        add_block!(
+            m, "meter", "library.three_phase_meter"; name = "Where neighbours are joined",
+            at = (330, 200))
+        add_block!(m, "choke", "library.three_phase_rlc"; name = "Choke of the drive",
+            resistance = [0.05], inductance = [1e-3], at = (490, 200))
+        add_block!(m, "diodes", "library.diode_rectifier";
+            name = "Six diodes", diode_voltage = 1.0, at = (640, 200))
+        add_block!(m, "store", "library.capacitor"; name = "Capacitor", capacitance = 5e-4,
+            start_voltage = 530.0, at = (790, 220))
+        add_block!(m, "earth", "electrical.ground"; name = "Ground", at = (800, 330))
+        add_block!(m, "inverter", "library.three_phase_bridge";
+            name = "Inverter", at = (940, 200))
+        add_block!(m, "motor", "library.permanent_magnet_motor"; name = "Motor",
+            resistance = 0.2, inductance_d = coil, inductance_q = coil, magnet_flux = flux,
+            pole_pairs = 4, inertia = 0.01, initial_speed = 250.0, at = (1110, 200))
+        add_block!(m, "load", "control.step"; name = "Load, negative: it brakes",
+            time = 0.1, initial = -4.0,
+            final = -18.0, unit = "N·m", at = (1290, 60))
+        add_block!(
+            m, "brake", "library.torque_source"; name = "What it drives", at = (1290, 220))
+        flip!(m, "brake")
+        add_block!(m, "wanted", "control.constant"; name = "Wanted speed", value = 250.0,
+            unit = "rad/s", at = (500, -20))
+        add_block!(m, "outer", "library.speed_controller"; name = "Speed controller",
+            proportional_gain = 1.5, integral_time = 0.03, torque_limit = 30.0,
+            sampling_frequency = 1000.0, at = (640, -30))
+        add_block!(m, "rate", "control.rate_transition";
+            name = "1 kHz to 5 kHz", Ts = 2e-4, at = (790, -30))
+        add_block!(
+            m, "inner", "library.synchronous_control"; name = "Torque and current control",
+            resistance = 0.2, inductance_d = coil, inductance_q = coil, magnet_flux = flux,
+            pole_pairs = 4, current_limit = 40.0, voltage_limit = 1.15, bandwidth = 800.0,
+            sampling_frequency = 5000.0, calculation_delay = true, at = (930, -40))
+        add_block!(m, "pulses", "library.bridge_modulator"; name = "Pulses, 5 kHz",
+            common_mode = "space vector", frequency = 5000.0, at = (1120, -30))
+        add_block!(m, "one", "control.selector"; name = "Phase a",
+            index = [1], width = 3, at = (330, 420))
+        add_block!(
+            m, "bad", "library.distortion_measurement"; name = "Distortion of the voltage",
+            at = (450, 410))
+        scope!(m, "currents", "Currents from the grid", 330, 540, "meter.current")
+        scope!(m, "voltages", "Voltages of the neighbours", 520, 540, "meter.voltage")
+        scope!(m, "distortion", "Distortion, 0.05 is 5 %", 640, 420, "bad.distortion")
+        scope!(m, "direct", "Voltage of the capacitor", 860, 420, "store.voltage")
+        scope!(m, "speed", "Speed", 1110, 420, "motor.speed")
+        scope!(m, "motor_currents", "Currents of the motor", 1290, 420, "motor.current")
+        wire!(
+            m, "wave.phases" => "grid.voltage", "grid.n" => "open.a", "grid.n" => "meter.n",
+            "grid.abc" => "meter.abc1", "meter.abc2" => "choke.abc1", "choke.abc2" => "diodes.abc",
+            "diodes.p" => "store.p", "diodes.n" => "earth.p", "store.n" => "earth.p",
+            "store.p" => "inverter.p", "inverter.n" => "earth.p", "inverter.abc" => "motor.abc",
+            "motor.shaft" => "brake.a", "load.y" => "brake.torque",
+            "wanted.y" => "outer.speed_reference", "motor.speed" => "outer.speed",
+            "outer.torque_reference" => "rate.u", "rate.y" => "inner.torque_reference",
+            "motor.current" => "inner.current", "motor.angle" => "inner.angle",
+            "motor.speed" => "inner.speed", "store.voltage" => "inner.supply_voltage",
+            "inner.reference" => "pulses.reference", "pulses.gates" => "inverter.gates",
+            "meter.voltage" => "one.u", "one.y" => "bad.signal")
+        show!(m, "store", "voltage")
+        show!(m, "motor", "speed", "angle", "current")
+        experiment!(m; tStop = 0.24, outputInterval = 1e-4)
+        demand!(m,
+            (id = "speed", kind = "between",
+                signal = "motor.speed", lower = 235.0, upper = 255.0),
+            (id = "speed comes back", kind = "between",
+                signal = "motor.speed", lower = 249.0,
+                upper = 251.0, from = 0.22),
+            (id = "direct voltage", kind = "between",
+                signal = "store.voltage", lower = 440.0,
+                upper = 620.0),
+            (id = "motor current", kind = "magnitude",
+                signal = "motor.current[1]", limit = 30.0),
+            (id = "distorted", kind = "reach", signal = "bad.distortion", limit = 0.05),
+            (id = "balance", kind = "energy_balance"))
+        m
+    end)
+put("electrical/solar-plant-with-fault",
+    let m = Model("A solar plant rides through a fault")
+        coil, boost = 5e-3, 2e-3
+        m.description = "Solar cells of 9 kW feed a grid at the end of a line. The controller looks for the voltage at which the cells give most. From 0.6 s to 0.75 s all phases of the line touch each other: the plant stays connected, supports the voltage with reactive current, takes less from the cells, and comes back. Both converters are described by mean values, without pulses."
+        add_block!(m, "light", "control.constant"; name = "Light",
+            value = 1000.0, unit = "W/m^2", at = (-20, 170))
+        add_block!(m, "warm", "control.constant"; name = "Cells at 25 °C",
+            value = 298.15, unit = "K", at = (-20, 260))
+        add_block!(
+            m, "cells", "library.solar_array"; name = "Solar cells", modules_in_series = 12,
+            strings = 3, capacitance = 1e-4, start_voltage = 330.0, at = (120, 200))
+        add_block!(m, "boost", "library.average_dc_converter";
+            name = "Boost converter", kind = "boost",
+            inductance = boost, coil_resistance = 0.05, supply_capacitance = 0.0, capacitance = 1e-3,
+            start_voltage = 700.0, at = (290, 200))
+        add_block!(
+            m, "bridge", "library.average_bridge"; name = "Bridge", inductance = coil,
+            resistance = 0.1, supply_capacitance = 0.0, at = (470, 200))
+        add_block!(m, "earth", "electrical.ground"; name = "Ground", at = (300, 330))
+        add_block!(m, "meter", "library.three_phase_meter";
+            name = "Meter of the plant", at = (650, 200))
+        add_block!(m, "near", "library.three_phase_impedance"; name = "Line, near part",
+            resistance = 0.05, inductance = 2e-4, zero_resistance = 0.15,
+            zero_inductance = 6e-4, at = (810, 200))
+        add_block!(
+            m, "when", "library.programmed_signal"; name = "Fault from 0.6 to 0.75 s",
+            times = [0.0, 0.6, 0.75], values = [0.0, 1.0, 0.0], shape = "steps", at = (
+                930, 70))
+        add_block!(m, "fault", "library.three_phase_fault"; name = "Fault", phases = "abc",
+            earth = false, resistance = 0.35, at = (960, 310))
+        add_block!(m, "far", "library.three_phase_impedance"; name = "Line, far part",
+            resistance = 0.2, inductance = 1.5e-3, zero_resistance = 0.6,
+            zero_inductance = 4.5e-3, at = (1090, 200))
+        add_block!(m, "grid", "library.three_phase_voltage_source";
+            name = "Grid", resistance = 0.0,
+            inductance = 0.0, at = (1250, 200))
+        flip!(m, "grid")
+        add_block!(m, "wave", "library.three_phase_sine";
+            name = "400 V, 50 Hz", amplitude = 325.0, at = (1410, 190))
+        flip!(m, "wave")
+        add_block!(
+            m, "open", "library.open_end"; name = "Star not earthed", at = (1390, 320))
+        add_block!(m, "loop", "library.phase_locked_loop";
+            name = "Phase-locked loop", at = (650, -10))
+        flip!(m, "loop")
+        add_block!(m, "wanted", "control.constant"; name = "Wanted direct voltage",
+            value = 700.0, unit = "V", at = (60, 30))
+        add_block!(m, "nothing", "control.constant"; name = "No reactive power",
+            value = 0.0, unit = "var", at = (60, -70))
+        add_block!(m, "control", "library.solar_plant_controller";
+            name = "Controller of the plant",
+            boost_inductance = boost, array_capacitance = 1e-4, start_voltage = 330.0,
+            inductance = coil, resistance = 0.1, capacitance = 1e-3,
+            calculation_delay = true, at = (330, -90))
+        add_block!(m, "from_cells", "control.product";
+            name = "Power of the cells", at = (150, 430))
+        add_block!(m, "to_grid", "library.instantaneous_power";
+            name = "Power into the grid", at = (650, 430))
+        scope!(m, "powers", "Power of cells and grid", 930, 500,
+            "from_cells.y", "to_grid.active", "to_grid.reactive")
+        scope!(m, "search", "Voltage of the cells", 330, 430,
+            "cells.voltage", "control.array_reference")
+        scope!(m, "direct", "Direct voltage", 470, 430, "boost.output_voltage")
+        scope!(m, "currents", "Currents of the plant", 930, 400, "meter.current")
+        scope!(m, "voltages", "Voltages at the plant", 760, 570, "meter.voltage")
+        wire!(m, "light.y" => "cells.light",
+            "warm.y" => "cells.temperature", "cells.p" => "boost.in",
+            "cells.n" => "earth.p", "boost.n" => "earth.p", "boost.out" => "bridge.p", "bridge.n" => "earth.p",
+            "bridge.abc" => "meter.abc1", "meter.abc2" => "near.abc1", "near.abc2" => "fault.abc",
+            "near.abc2" => "far.abc1", "when.value" => "fault.gate", "far.abc2" => "grid.abc",
+            "wave.phases" => "grid.voltage", "grid.n" => "open.a", "meter.n" => "grid.n",
+            "meter.voltage" => "loop.voltage", "loop.angle" => "control.angle",
+            "loop.frequency" => "control.grid_frequency", "cells.voltage" => "control.array_voltage",
+            "boost.coil_current" => "control.array_current", "wanted.y" => "control.direct_reference",
+            "boost.output_voltage" => "control.direct_voltage", "meter.current" => "control.grid_current",
+            "meter.voltage" => "control.grid_voltage", "nothing.y" => "control.reactive_power",
+            "control.duty" => "boost.duty", "control.reference" => "bridge.reference",
+            "cells.voltage" => "from_cells.u1", "cells.current" => "from_cells.u2",
+            "meter.voltage" => "to_grid.voltage", "meter.current" => "to_grid.current")
+        show!(m, "cells", "voltage", "current")
+        show!(m, "boost", "coil_current", "output_voltage")
+        experiment!(m; tStop = 1.0, outputInterval = 5e-4, reltol = 1e-6, abstol = 1e-4)
+        demand!(m,
+            (id = "best point", kind = "mean",
+                signal = "from_cells.y", lower = 8.3e3, upper = 8.9e3,
+                from = 0.4, to = 0.6),
+            (id = "support", kind = "reach", signal = "to_grid.reactive", limit = 2.0e3),
+            (id = "direct voltage", kind = "between",
+                signal = "boost.output_voltage", lower = 640.0, upper = 800.0),
+            (id = "current", kind = "magnitude", signal = "meter.current[1]", limit = 30.0),
+            (id = "back again", kind = "mean",
+                signal = "to_grid.active", lower = 8.0e3, upper = 9.0e3,
+                from = 0.92, to = 1.0),
+            (id = "balance", kind = "energy_balance"))
+        m
+    end)
+put("electrical/timer-oscillator",
+    let m = Model("A blinking light with a timer")
+        m.description = "The capacitor is charged through both resistors and discharged through the lower one. The timer turns round at one and at two thirds of the supply, so the light is on for 0.693 (R1 + R2) C = 0.52 s and off for 0.693 R2 C = 0.33 s, whatever the supply is. Change the capacitor and count again."
+        # The timer has all pins but those of its supply on the right. Each branch has a rail and a
+        # ground of its own, so that the wires stay short.
+        add_block!(m, "supply", "library.supply_rail";
+            name = "9 V", voltage = 9.0, at = (40, 110))
+        flip!(m, "supply")
+        add_block!(m, "timer", "library.threshold_timer"; name = "Timer", at = (200, 120))
+        add_block!(m, "earth", "electrical.ground"; name = "Ground", at = (110, 300))
+        add_block!(m, "store", "library.capacitor"; name = "C, 10 µF",
+            capacitance = 1e-5, at = (420, 0))
+        add_block!(m, "earth_c", "electrical.ground"; name = "Ground", at = (560, 40))
+        add_block!(m, "lower", "library.resistor"; name = "R2, 47 kΩ",
+            resistance = 47e3, at = (420, 100))
+        add_block!(m, "upper", "library.resistor"; name = "R1, 27 kΩ",
+            resistance = 27e3, at = (600, 100))
+        flip!(m, "lower")
+        flip!(m, "upper")
+        add_block!(m, "supply_r", "library.supply_rail";
+            name = "9 V", voltage = 9.0, at = (760, 90))
+        add_block!(m, "control", "library.open_end"; name = "Not used", at = (420, 190))
+        add_block!(m, "series", "library.resistor"; name = "R3, 680 Ω",
+            resistance = 680.0, at = (420, 300))
+        add_block!(
+            m, "light", "library.light_emitting_diode"; name = "Light", at = (580, 300))
+        add_block!(m, "earth_l", "electrical.ground"; name = "Ground", at = (720, 340))
+        show!(m, "store", "voltage")
+        show!(m, "light", "current")
+        scope!(m, "voltage", "Voltage of the capacitor", 900, 0, "store.voltage")
+        scope!(m, "shine", "Current of the light", 900, 290, "light.current")
+        wire!(m, "supply.v" => "timer.p", "timer.n" => "earth.p",
+            "timer.trigger" => "store.p", "timer.threshold" => "store.p",
+            "store.n" => "earth_c.p", "store.p" => "lower.n", "lower.p" => "upper.n",
+            "timer.discharge" => "lower.p", "upper.p" => "supply_r.v",
+            "timer.reset" => "supply_r.v", "timer.control" => "control.a",
+            "timer.out" => "series.p", "series.n" => "light.anode",
+            "light.cathode" => "earth_l.p")
+        experiment!(m; tStop = 5.0, outputInterval = 2e-3)
+        # Four periods from the first time that the light goes out: 1.0986 · 0.74 s = 0.813 s
+        on, off = log(2) * 74e3 * 1e-5, log(2) * 47e3 * 1e-5
+        current = (9.0 - 1.8) / (680 + 10 + 10)
+        first_, period = log(3) * 74e3 * 1e-5, on + off
+        demand!(m,
+            (id = "share of the time with light",
+                kind = "mean", signal = "light.current",
+                from = first_, to = first_ + 4period,
+                lower = 0.995 * current * on / period, upper = 1.005 * current * on /
+                                                               period),
+            (id = "dark before the end of a period",
+                kind = "maximum", signal = "light.current",
+                limit = 1e-6, from = first_ + 3period + 0.01, to = first_ + 3period + off -
+                                                                   0.01),
+            (id = "light after it", kind = "minimum", signal = "light.current",
+                limit = 0.99current, from = first_ + 3period + off + 0.01,
+                to = first_ + 4period - 0.01),
+            (id = "thresholds", kind = "between", signal = "store.voltage",
+                lower = 2.99, upper = 6.01, from = first_),
+            (id = "balance", kind = "energy_balance"))
+        m
+    end)
+put("electrical/stepper-motor",
+    let m = Model("A stepper motor turns a load by half a turn")
+        m.description = "Each pulse moves the motor on by 1.8 degrees, so 100 pulses make half a turn. The driver counts the pulses and switches its valves so that the currents stay near 2 A. After the last pulse the motor holds its place against the load, only a little behind the exact angle. With a larger inertia or faster pulses it loses steps, which the driver does not notice."
+        add_block!(m, "pulses", "control.pulse"; name = "128 pulses/s", period = 1 / 128,
+            duty = 0.5, delay = 1 / 32, at = (0, 0))
+        add_block!(m, "end", "control.step"; name = "Stop after 100", time = 0.81,
+            initial = 1.0, final = 0.0, at = (0, 90))
+        add_block!(m, "steps", "control.product"; name = "Steps", at = (150, 40))
+        add_block!(m, "on", "control.constant"; name = "Forward and on", value = 1.0,
+            at = (150, 130))
+        add_block!(m, "value", "control.constant"; name = "24 V", value = 24.0, unit = "V",
+            at = (0, 220))
+        add_block!(m, "supply", "library.voltage_source"; name = "Supply", at = (130, 230))
+        add_block!(m, "earth", "electrical.ground"; name = "Ground", at = (200, 340))
+        add_block!(m, "driver", "library.stepper_motor_driver"; name = "Driver",
+            stepping = "one winding", peak_current = 2.0, band = 0.1, at = (330, 100))
+        add_block!(
+            m, "motor", "library.stepper_motor"; name = "Stepper motor", at = (530, 100))
+        add_block!(m, "wheel", "shaft.inertia"; name = "Load",
+            J = 1e-4, b = 0.01, at = (700, 100))
+        add_block!(m, "weight", "shaft.torque"; name = "Weight", at = (860, 100))
+        flip!(m, "weight")
+        add_block!(m, "pull", "control.constant"; name = "Pulls back", value = -0.1,
+            unit = "N·m", at = (1000, 110))
+        flip!(m, "pull")
+        show!(m, "driver", "position")
+        show!(m, "motor", "winding_current", "angle")
+        scope!(
+            m, "currents", "Currents of the windings", 480, 270, "motor.winding_current")
+        scope!(m, "angle", "Angle of the shaft", 640, 270, "motor.angle")
+        scope!(m, "count", "Pulses counted", 330, 270, "driver.position")
+        wire!(
+            m, "pulses.y" => "steps.u1", "end.y" => "steps.u2", "steps.y" => "driver.step",
+            "on.y" => "driver.direction", "on.y" => "driver.enable", "value.y" => "supply.voltage",
+            "supply.p" => "driver.p", "supply.n" => "driver.n", "supply.n" => "earth.p",
+            "driver.a1" => "motor.a1", "driver.a2" => "motor.a2", "driver.b1" => "motor.b1",
+            "driver.b2" => "motor.b2", "motor.shaft" => "wheel.shaft",
+            "wheel.shaft" => "weight.shaft", "pull.y" => "weight.tau")
+        experiment!(m; tStop = 1, outputInterval = 2e-4)
+        demand!(m,
+            (id = "all pulses counted", kind = "final", signal = "driver.position",
+                target = 100, tolerance = 0.1),
+            (id = "half a turn", kind = "final", signal = "motor.angle",
+                target = 3.1416, tolerance = 0.005),
+            (id = "current", kind = "magnitude",
+                signal = "motor.winding_current[1]", limit = 2.2),
+            (id = "balance", kind = "energy_balance"))
+        m
+    end)
+put("electrical/wind-turbine",
+    let m = Model("A wind turbine in a gust")
+        m.description = "A turbine of 2 MW turns its generator without a gear. In weak wind the torque of the generator grows with the square of the speed, which keeps the blades where they take the most from the wind. In strong wind the torque stays at its rated value and the pitch of the blades holds the speed, also in a gust of 19 m/s."
+        add_block!(m, "wind", "library.programmed_signal"; name = "Wind with a gust",
+            times = [0.0, 5.0, 10.0, 25.0, 32.0, 45.0, 47.0, 49.0, 52.0],
+            values = [8.0, 8.0, 10.0, 10.0, 14.0, 14.0, 19.0, 19.0, 14.0], at = (380, 40))
+        add_block!(m, "turbine", "library.wind_turbine"; name = "Turbine", at = (560, 40))
+        # the turbine loses 3.3 MW per radian when its blades begin to turn, and twice as much at 0.2 rad
+        add_block!(m, "pitch", "library.pitch_controller"; name = "Pitch controller",
+            sensitivity = 3.3e6, doubling_pitch = 0.2, at = (560, -80))
+        flip!(m, "pitch")
+        # at 8 m/s the best speed is 6.325 · 8 / 40 rad/s
+        add_block!(m, "shaft", "library.shaft"; name = "Rotor and generator",
+            inertia = 6e6, viscous_friction = 0.0, initial_speed = 1.265, at = (960, 50))
+        # 3.412e5 = ½ ρ π R⁵ · 0.438 / 6.325³, and 1.0526e6 N·m are 2 MW at 1.9 rad/s
+        add_block!(m, "law", "control.expression"; name = "Torque for the best speed",
+            expr = "-min(3.412e5*u1^2, 1.0526e6)", n = 1, at = (-80, 200))
+        add_block!(m, "supply", "control.constant"; name = "Direct voltage",
+            value = 1100.0, unit = "V", at = (0, 320))
+        add_block!(m, "control", "library.synchronous_control"; name = "Generator control",
+            resistance = 2e-3, inductance_d = 5.5e-4, inductance_q = 5.5e-4,
+            magnet_flux = 4.0, pole_pairs = 60, current_limit = 4000.0,
+            voltage_limit = 1.15, bandwidth = 200.0, sampling_frequency = 1000.0,
+            calculation_delay = true, at = (200, 200))
+        add_block!(m, "inverter", "control.gain"; name = "Inverter, mean values",
+            K = [550.0], unit = "V", at = (420, 210))
+        add_block!(m, "generator", "library.permanent_magnet_machine"; name = "Generator",
+            resistance = 2e-3, inductance_d = 5.5e-4, inductance_q = 5.5e-4,
+            zero_inductance = 2e-4, magnet_flux = 4.0, pole_pairs = 60, at = (560, 200))
+        add_block!(m, "brake", "control.gain"; name = "Holds back",
+            K = [-1.0], unit = "N·m", at = (790, 200))
+        add_block!(m, "power", "library.instantaneous_power";
+            name = "Electrical power", at = (760, 320))
+        scope!(m, "winds", "Wind", 1280, -80, "wind.value")
+        scope!(m, "speeds", "Speed of the rotor", 1280, 0, "shaft.speed")
+        scope!(m, "blades", "Pitch of the blades", 1280, 80, "pitch.pitch")
+        scope!(
+            m, "part", "Part taken from the wind", 1280, 160, "turbine.power_coefficient")
+        scope!(m, "powers", "Powers",
+            1280, 240, "turbine.power", "power.active")
+        wire!(m, "wind.value" => "turbine.wind_speed", "shaft.speed" => "turbine.speed",
+            "pitch.pitch" => "turbine.pitch", "shaft.speed" => "pitch.speed",
+            "turbine.torque" => "shaft.torque", "shaft.speed" => "law.u1",
+            "law.y" => "control.torque_reference", "supply.y" => "control.supply_voltage",
+            "generator.current" => "control.current", "shaft.angle" => "control.angle",
+            "shaft.speed" => "control.speed", "control.reference" => "inverter.u",
+            "inverter.y" => "generator.voltage", "shaft.angle" => "generator.angle",
+            "shaft.speed" => "generator.speed", "generator.torque" => "brake.u",
+            "brake.y" => "shaft.load", "inverter.y" => "power.voltage",
+            "generator.current" => "power.current")
+        experiment!(m; tStop = 65, outputInterval = 0.01)
+        demand!(m,
+            (id = "best part", kind = "between", signal = "turbine.power_coefficient",
+                lower = 0.435, upper = 0.4383, from = 18.0, to = 25.0,
+                title = "In weak wind the blades take the most they can, a part of 0.438"),
+            (id = "blades rest", kind = "magnitude", signal = "pitch.pitch",
+                limit = 1e-6, to = 25.0, title = "In weak wind the blades are not turned"),
+            (id = "gust", kind = "maximum", signal = "shaft.speed", limit = 2.09,
+                title = "The speed never passes its rated value by more than 10 %"),
+            (id = "speed", kind = "settling", signal = "shaft.speed", target = 1.9,
+                tolerance = 0.01, from = 52.0, limit = 10.0,
+                title = "After the gust the rated speed comes back"),
+            # solved from the formula of the turbine for 2 MW at 14 m/s and 1.9 rad/s
+            (id = "pitch", kind = "final", signal = "pitch.pitch", target = 0.2387,
+                tolerance = 0.003, title = "The pitch at which 14 m/s give just 2 MW"),
+            # 2 MW less 3/2 · 2 mΩ · (2924 A)²
+            (id = "power", kind = "mean", signal = "power.active", lower = -1.98e6,
+                upper = -1.97e6, from = 62.0,
+                title = "2 MW less the heat in the windings, 26 kW"))
+        m
+    end)
+put("electrical/island",
+    let m = Model("Two converters keep an island alive")
+        m.description = "No grid is there: a converter of 20 kW and one of 10 kW make the voltage of the island together. They do not talk to each other. The frequency falls a little with the power that each one gives, and because it is the same everywhere, the power is shared as 2 to 1. At 0.5 s a second load is switched on."
+        add_block!(m, "set", "control.constant"; name = "No set power",
+            value = 0.0, at = (-10, 210))
+        add_block!(m, "value", "control.constant"; name = "700 V",
+            value = 700.0, unit = "V", at = (170, 130))
+        add_block!(m, "supply", "library.voltage_source"; name = "Direct voltage",
+            steady = true, at = (310, 200))
+        flip!(m, "supply")
+        add_block!(m, "earth", "electrical.ground"; name = "Ground", at = (400, 290))
+        for (k, size, R, y, name) in (
+            ("one", 20e3, 0.1, 0, "20 kW"), ("two", 10e3, 0.2, 400, "10 kW"))
+            add_block!(m, "control_$k", "library.grid_forming_controller";
+                name = "Control, $name", rated_power = size, inertia_constant = 0.5,
+                virtual_resistance = R, sampling_frequency = 2000.0, at = (180, y - 40))
+            add_block!(m, k, "library.average_bridge"; name = "Converter, $name",
+                inductance = 2e-3, resistance = 0.05, supply_capacitance = 0.0, at = (
+                    470, y))
+            show!(m, k, "current", "supply_voltage")
+            wire!(m, "supply.p" => "$k.p", "supply.n" => "$k.n",
+                "control_$k.reference" => "$k.reference",
+                "$k.current" => "control_$k.current",
+                "$k.supply_voltage" => "control_$k.direct_voltage",
+                "set.y" => "control_$k.power_reference",
+                "set.y" => "control_$k.reactive_reference")
+        end
+        add_block!(m, "meter", "library.three_phase_meter"; name = "Meter",
+            neutral = false, at = (690, 200))
+        add_block!(m, "load", "library.three_phase_rated_load"; name = "Load, 12 kW",
+            active_power = [12e3], inductive_power = [4e3], at = (900, 100))
+        add_block!(m, "when", "control.step"; name = "On at 0.5 s",
+            time = 0.5, at = (740, 80))
+        add_block!(
+            m, "switch", "library.three_phase_switch"; name = "Switch", at = (880, 250))
+        add_block!(m, "more", "library.three_phase_rated_load"; name = "Load, 9 kW",
+            active_power = [9e3], inductive_power = [3e3], at = (1050, 250))
+        add_block!(m, "rms", "library.rms_measurement"; name = "RMS values",
+            channels = 3, frequency_input = true, at = (900, -60))
+        scope!(m, "powers", "Powers",
+            1280, -60, "control_one.active", "control_two.active")
+        scope!(m, "frequencies", "Frequencies", 1280, 40,
+            "control_one.frequency", "control_two.frequency")
+        scope!(m, "voltages", "Line voltages, RMS", 1280, 140, "rms.rms")
+        scope!(m, "currents", "Currents to the loads", 1280, 240, "meter.current")
+        wire!(m, "one.abc" => "meter.abc1", "two.abc" => "meter.abc1",
+            "supply.n" => "earth.p", "value.y" => "supply.voltage",
+            "meter.abc2" => "load.abc", "meter.abc2" => "switch.abc1",
+            "when.y" => "switch.gate", "switch.abc2" => "more.abc",
+            "meter.line_voltage" => "rms.signal", "control_one.frequency" => "rms.frequency")
+        experiment!(m; tStop = 1.0, outputInterval = 5e-4, reltol = 1e-6, abstol = 1e-5)
+        ratio = "control_one.active / control_two.active"
+        demand!(m,
+            (id = "shared", kind = "settling", signal = ratio, target = 2.0,
+                tolerance = 0.02, from = 0.05, to = 0.499, limit = 0.35,
+                title = "20 kW and 10 kW share the first load as 2 to 1"),
+            (id = "shared again", kind = "settling", signal = ratio, target = 2.0,
+                tolerance = 0.02, from = 0.5, limit = 0.35,
+                title = "They share the larger load in the same way"),
+            # both worked out by hand from the droops, the coils and the loads
+            (id = "frequency", kind = "final", signal = "control_one.frequency",
+                target = 49.62, tolerance = 0.005, to = 0.499,
+                title = "2 % of 50 Hz for the full 30 kW: 49.62 Hz with the first load"),
+            (id = "lower frequency", kind = "final", signal = "control_two.frequency",
+                target = 49.355, tolerance = 0.005,
+                title = "49.355 Hz with both loads, the same at the other converter"),
+            (id = "voltage", kind = "between", signal = "rms.rms[1]", lower = 380.0,
+                upper = 400.0, from = 0.1,
+                title = "The voltage stays within 5 % below 400 V"),
+            (id = "last voltage", kind = "final", signal = "rms.rms[1]",
+                target = 382.8, tolerance = 0.5,
+                title = "The voltage that droops and coils leave with both loads"),
             (id = "balance", kind = "energy_balance"))
         m
     end)

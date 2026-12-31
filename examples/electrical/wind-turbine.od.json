@@ -1,0 +1,324 @@
+{
+  "blocks": {
+    "blades": {
+      "name": "Pitch of the blades",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "brake": {
+      "name": "Holds back",
+      "params": {
+        "K": [-1],
+        "unit": "N·m"
+      },
+      "type": "control.gain",
+      "version": 1
+    },
+    "control": {
+      "name": "Generator control",
+      "params": {
+        "bandwidth": 200,
+        "calculation_delay": true,
+        "current_limit": 4000,
+        "inductance_d": 0.00055,
+        "inductance_q": 0.00055,
+        "magnet_flux": 4,
+        "pole_pairs": 60,
+        "resistance": 0.002,
+        "sampling_frequency": 1000,
+        "voltage_limit": 1.15
+      },
+      "type": "library.synchronous_control",
+      "version": 1
+    },
+    "generator": {
+      "name": "Generator",
+      "params": {
+        "inductance_d": 0.00055,
+        "inductance_q": 0.00055,
+        "magnet_flux": 4,
+        "pole_pairs": 60,
+        "resistance": 0.002,
+        "zero_inductance": 0.0002
+      },
+      "type": "library.permanent_magnet_machine",
+      "version": 1
+    },
+    "inverter": {
+      "name": "Inverter, mean values",
+      "params": {
+        "K": [550],
+        "unit": "V"
+      },
+      "type": "control.gain",
+      "version": 1
+    },
+    "law": {
+      "name": "Torque for the best speed",
+      "params": { "expr": "-min(3.412e5*u1^2, 1.0526e6)", "n": 1 },
+      "type": "control.expression",
+      "version": 1
+    },
+    "part": {
+      "name": "Part taken from the wind",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "pitch": {
+      "name": "Pitch controller",
+      "params": { "doubling_pitch": 0.2, "sensitivity": 3300000 },
+      "type": "library.pitch_controller",
+      "version": 1
+    },
+    "power": {
+      "name": "Electrical power",
+      "type": "library.instantaneous_power",
+      "version": 1
+    },
+    "powers": {
+      "name": "Powers",
+      "params": { "n": 2 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "shaft": {
+      "name": "Rotor and generator",
+      "params": {
+        "inertia": 6000000,
+        "initial_speed": 1.265,
+        "viscous_friction": 0
+      },
+      "type": "library.shaft",
+      "version": 1
+    },
+    "speeds": {
+      "name": "Speed of the rotor",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "supply": {
+      "name": "Direct voltage",
+      "params": { "unit": "V", "value": 1100 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "turbine": {
+      "name": "Turbine",
+      "type": "library.wind_turbine",
+      "version": 1
+    },
+    "wind": {
+      "name": "Wind with a gust",
+      "params": {
+        "times": [0, 5, 10, 25, 32, 45, 47, 49, 52],
+        "values": [8, 8, 10, 10, 14, 14, 19, 19, 14]
+      },
+      "type": "library.programmed_signal",
+      "version": 1
+    },
+    "winds": {
+      "name": "Wind",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "from": 18,
+        "id": "best part",
+        "kind": "between",
+        "lower": 0.435,
+        "signal": "turbine.power_coefficient",
+        "title": "In weak wind the blades take the most they can, a part of 0.438",
+        "to": 25,
+        "upper": 0.4383
+      },
+      {
+        "id": "blades rest",
+        "kind": "magnitude",
+        "limit": 1.0e-6,
+        "signal": "pitch.pitch",
+        "title": "In weak wind the blades are not turned",
+        "to": 25
+      },
+      {
+        "id": "gust",
+        "kind": "maximum",
+        "limit": 2.09,
+        "signal": "shaft.speed",
+        "title": "The speed never passes its rated value by more than 10 %"
+      },
+      {
+        "from": 52,
+        "id": "speed",
+        "kind": "settling",
+        "limit": 10,
+        "signal": "shaft.speed",
+        "target": 1.9,
+        "title": "After the gust the rated speed comes back",
+        "tolerance": 0.01
+      },
+      {
+        "id": "pitch",
+        "kind": "final",
+        "signal": "pitch.pitch",
+        "target": 0.2387,
+        "title": "The pitch at which 14 m/s give just 2 MW",
+        "tolerance": 0.003
+      },
+      {
+        "from": 62,
+        "id": "power",
+        "kind": "mean",
+        "lower": -1980000,
+        "signal": "power.active",
+        "title": "2 MW less the heat in the windings, 26 kW",
+        "upper": -1970000
+      }
+    ]
+  },
+  "description": "A turbine of 2 MW turns its generator without a gear. In weak wind the torque of the generator grows with the square of the speed, which keeps the blades where they take the most from the wind. In strong wind the torque stays at its rated value and the pitch of the blades holds the speed, also in a gust of 19 m/s.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.01,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "auto",
+    "tStart": 0,
+    "tStop": 65
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "wind-turbine",
+  "layout": {
+    "blades": { "x": 1280, "y": 80 },
+    "brake": { "x": 790, "y": 200 },
+    "control": { "x": 200, "y": 200 },
+    "generator": { "x": 560, "y": 200 },
+    "inverter": { "x": 420, "y": 210 },
+    "law": { "x": -80, "y": 200 },
+    "part": { "x": 1280, "y": 160 },
+    "pitch": {
+      "flip": true,
+      "x": 560,
+      "y": -80
+    },
+    "power": { "x": 760, "y": 320 },
+    "powers": { "x": 1280, "y": 240 },
+    "shaft": { "x": 960, "y": 50 },
+    "speeds": { "x": 1280, "y": 0 },
+    "supply": { "x": 0, "y": 320 },
+    "turbine": { "x": 560, "y": 40 },
+    "wind": { "x": 380, "y": 40 },
+    "winds": { "x": 1280, "y": -80 }
+  },
+  "name": "A wind turbine in a gust",
+  "wires": {
+    "brake-y--shaft-load": {
+      "from": { "block": "brake", "port": "y" },
+      "to": { "block": "shaft", "port": "load" }
+    },
+    "control-reference--inverter-u": {
+      "from": { "block": "control", "port": "reference" },
+      "to": { "block": "inverter", "port": "u" }
+    },
+    "generator-current--control-current": {
+      "from": { "block": "generator", "port": "current" },
+      "to": { "block": "control", "port": "current" }
+    },
+    "generator-current--power-current": {
+      "from": { "block": "generator", "port": "current" },
+      "to": { "block": "power", "port": "current" }
+    },
+    "generator-torque--brake-u": {
+      "from": { "block": "generator", "port": "torque" },
+      "to": { "block": "brake", "port": "u" }
+    },
+    "inverter-y--generator-voltage": {
+      "from": { "block": "inverter", "port": "y" },
+      "to": { "block": "generator", "port": "voltage" }
+    },
+    "inverter-y--power-voltage": {
+      "from": { "block": "inverter", "port": "y" },
+      "to": { "block": "power", "port": "voltage" }
+    },
+    "law-y--control-torque_reference": {
+      "from": { "block": "law", "port": "y" },
+      "to": { "block": "control", "port": "torque_reference" }
+    },
+    "pitch-pitch--blades-u1": {
+      "from": { "block": "pitch", "port": "pitch" },
+      "to": { "block": "blades", "port": "u1" }
+    },
+    "pitch-pitch--turbine-pitch": {
+      "from": { "block": "pitch", "port": "pitch" },
+      "to": { "block": "turbine", "port": "pitch" }
+    },
+    "power-active--powers-u2": {
+      "from": { "block": "power", "port": "active" },
+      "to": { "block": "powers", "port": "u2" }
+    },
+    "shaft-angle--control-angle": {
+      "from": { "block": "shaft", "port": "angle" },
+      "to": { "block": "control", "port": "angle" }
+    },
+    "shaft-angle--generator-angle": {
+      "from": { "block": "shaft", "port": "angle" },
+      "to": { "block": "generator", "port": "angle" }
+    },
+    "shaft-speed--control-speed": {
+      "from": { "block": "shaft", "port": "speed" },
+      "to": { "block": "control", "port": "speed" }
+    },
+    "shaft-speed--generator-speed": {
+      "from": { "block": "shaft", "port": "speed" },
+      "to": { "block": "generator", "port": "speed" }
+    },
+    "shaft-speed--law-u1": {
+      "from": { "block": "shaft", "port": "speed" },
+      "to": { "block": "law", "port": "u1" }
+    },
+    "shaft-speed--pitch-speed": {
+      "from": { "block": "shaft", "port": "speed" },
+      "to": { "block": "pitch", "port": "speed" }
+    },
+    "shaft-speed--speeds-u1": {
+      "from": { "block": "shaft", "port": "speed" },
+      "to": { "block": "speeds", "port": "u1" }
+    },
+    "shaft-speed--turbine-speed": {
+      "from": { "block": "shaft", "port": "speed" },
+      "to": { "block": "turbine", "port": "speed" }
+    },
+    "supply-y--control-supply_voltage": {
+      "from": { "block": "supply", "port": "y" },
+      "to": { "block": "control", "port": "supply_voltage" }
+    },
+    "turbine-power--powers-u1": {
+      "from": { "block": "turbine", "port": "power" },
+      "to": { "block": "powers", "port": "u1" }
+    },
+    "turbine-power_coefficient--part-u1": {
+      "from": { "block": "turbine", "port": "power_coefficient" },
+      "to": { "block": "part", "port": "u1" }
+    },
+    "turbine-torque--shaft-torque": {
+      "from": { "block": "turbine", "port": "torque" },
+      "to": { "block": "shaft", "port": "torque" }
+    },
+    "wind-value--turbine-wind_speed": {
+      "from": { "block": "wind", "port": "value" },
+      "to": { "block": "turbine", "port": "wind_speed" }
+    },
+    "wind-value--winds-u1": {
+      "from": { "block": "wind", "port": "value" },
+      "to": { "block": "winds", "port": "u1" }
+    }
+  }
+}

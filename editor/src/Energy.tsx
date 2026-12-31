@@ -48,7 +48,7 @@ export function EnergyPanel() {
   const [k, u] = scale(Math.max(L.input, L.served, L.throughput / 4))
   const f = (v: number) => formatNumber(v / k, 5),
     nm = (b: string) => {
-      const [made, path] = b.split('#') // shafts, nodes and circuits are made by the compiler and named after one of their blocks
+      const [made, path] = b.split('@')[0].split('#') // shafts, nodes and circuits are made by the compiler and named after one of their blocks
       return path
         ? `${{ shaft: 'Shaft', node: 'Node', circuit: 'Circuit' }[made] ?? made} of ${blockAt(doc, path)?.name ?? path}`
         : (blockAt(doc, b)?.name ?? b)

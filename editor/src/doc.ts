@@ -171,7 +171,7 @@ const shaft = (k: Kind) => k === 'shaft' || k === 'rotation'
 export const joinable = (a: Kind, b: Kind) =>
   a === b ||
   (shaft(a) && shaft(b)) ||
-  ((a === 'any' || b === 'any') && single.includes(a) && single.includes(b))
+  ((a === 'any' || b === 'any') && [a, b].every((k) => single.includes(k) || shaft(k)))
 export const kindName = (k: Kind) =>
   ({
     signal: 'signal',
@@ -179,6 +179,7 @@ export const kindName = (k: Kind) =>
     electrical: 'circuit pin',
     shaft: 'shaft',
     ac: 'balanced three-phase terminal',
+    grid: 'bus terminal',
     phases: 'pin with three phases',
     rotation: 'shaft',
     translation: 'terminal that moves in a line',

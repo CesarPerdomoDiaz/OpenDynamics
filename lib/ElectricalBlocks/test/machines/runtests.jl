@@ -424,6 +424,7 @@ include("sensors.jl")
 include("motors.jl")
 include("motors2.jl")
 include("magnetics.jl")
+include("drivers.jl")
 include("currenttables.jl")
 
 # after all others, because it counts the memory that is allocated
@@ -486,6 +487,12 @@ include("currenttables.jl")
     for b in (SynchronousTableMachine(; losses..., initial_field_current = 0.0),
         SynchronousTableMachine(connection = "delta"), field_table_machine(false),
         InductionTableMachine(; losses...), InductionTableMachine(rotor = "wound", connection = "delta"))
+        @test check(b)
+    end
+    for b in (SwitchedReluctanceMotor(phases = 4, rotor_poles = 6, flux_from = "table"),
+        SwitchedReluctanceMotor(resistance = 0.0),
+        ReluctanceBridge(phases = 4, valve = "IGBT", forward_voltage = 1.0),
+        StepperMotorDriver(windings = "four"), StepperMotorDriver(stepping = "micro", valve = "IGBT"))
         @test check(b)
     end
     @test check(Shaft(torques = 3, dry_friction = 0.5)) &&

@@ -1,0 +1,406 @@
+{
+  "blocks": {
+    "bad": {
+      "name": "Distortion of the voltage",
+      "type": "library.distortion_measurement",
+      "version": 1
+    },
+    "brake": {
+      "name": "What it drives",
+      "type": "library.torque_source",
+      "version": 1
+    },
+    "choke": {
+      "name": "Choke of the drive",
+      "params": {
+        "inductance": [0.001],
+        "resistance": [0.05]
+      },
+      "type": "library.three_phase_rlc",
+      "version": 1
+    },
+    "currents": {
+      "name": "Currents from the grid",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "diodes": {
+      "name": "Six diodes",
+      "params": { "diode_voltage": 1 },
+      "type": "library.diode_rectifier",
+      "version": 1
+    },
+    "direct": {
+      "name": "Voltage of the capacitor",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "distortion": {
+      "name": "Distortion, 0.05 is 5 %",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "earth": {
+      "name": "Ground",
+      "type": "electrical.ground",
+      "version": 1
+    },
+    "grid": {
+      "name": "Weak grid, 56 kVA",
+      "params": { "inductance": 0.009, "resistance": 0.3 },
+      "type": "library.three_phase_voltage_source",
+      "version": 1
+    },
+    "inner": {
+      "name": "Torque and current control",
+      "params": {
+        "bandwidth": 800,
+        "calculation_delay": true,
+        "current_limit": 40,
+        "inductance_d": 0.003,
+        "inductance_q": 0.003,
+        "magnet_flux": 0.2,
+        "pole_pairs": 4,
+        "resistance": 0.2,
+        "sampling_frequency": 5000,
+        "voltage_limit": 1.15
+      },
+      "type": "library.synchronous_control",
+      "version": 1
+    },
+    "inverter": {
+      "name": "Inverter",
+      "type": "library.three_phase_bridge",
+      "version": 1
+    },
+    "load": {
+      "name": "Load, negative: it brakes",
+      "params": {
+        "final": -18,
+        "initial": -4,
+        "time": 0.1,
+        "unit": "N·m"
+      },
+      "type": "control.step",
+      "version": 1
+    },
+    "meter": {
+      "name": "Where neighbours are joined",
+      "type": "library.three_phase_meter",
+      "version": 1
+    },
+    "motor": {
+      "name": "Motor",
+      "params": {
+        "inductance_d": 0.003,
+        "inductance_q": 0.003,
+        "inertia": 0.01,
+        "initial_speed": 250,
+        "magnet_flux": 0.2,
+        "pole_pairs": 4,
+        "resistance": 0.2
+      },
+      "type": "library.permanent_magnet_motor",
+      "version": 1
+    },
+    "motor_currents": {
+      "name": "Currents of the motor",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "one": {
+      "name": "Phase a",
+      "params": {
+        "index": [1],
+        "width": 3
+      },
+      "type": "control.selector",
+      "version": 1
+    },
+    "open": {
+      "name": "Star not earthed",
+      "type": "library.open_end",
+      "version": 1
+    },
+    "outer": {
+      "name": "Speed controller",
+      "params": {
+        "integral_time": 0.03,
+        "proportional_gain": 1.5,
+        "sampling_frequency": 1000,
+        "torque_limit": 30
+      },
+      "type": "library.speed_controller",
+      "version": 1
+    },
+    "pulses": {
+      "name": "Pulses, 5 kHz",
+      "params": { "common_mode": "space vector", "frequency": 5000 },
+      "type": "library.bridge_modulator",
+      "version": 1
+    },
+    "rate": {
+      "name": "1 kHz to 5 kHz",
+      "params": { "Ts": 0.0002 },
+      "type": "control.rate_transition",
+      "version": 1
+    },
+    "speed": {
+      "name": "Speed",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "store": {
+      "name": "Capacitor",
+      "params": { "capacitance": 0.0005, "start_voltage": 530 },
+      "type": "library.capacitor",
+      "version": 1
+    },
+    "voltages": {
+      "name": "Voltages of the neighbours",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "wanted": {
+      "name": "Wanted speed",
+      "params": { "unit": "rad/s", "value": 250 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "wave": {
+      "name": "400 V, 50 Hz",
+      "params": { "amplitude": 326.5986323710904, "phase": 0.2 },
+      "type": "library.three_phase_sine",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "id": "speed",
+        "kind": "between",
+        "lower": 235,
+        "signal": "motor.speed",
+        "upper": 255
+      },
+      {
+        "from": 0.22,
+        "id": "speed comes back",
+        "kind": "between",
+        "lower": 249,
+        "signal": "motor.speed",
+        "upper": 251
+      },
+      {
+        "id": "direct voltage",
+        "kind": "between",
+        "lower": 440,
+        "signal": "store.voltage",
+        "upper": 620
+      },
+      {
+        "id": "motor current",
+        "kind": "magnitude",
+        "limit": 30,
+        "signal": "motor.current[1]"
+      },
+      {
+        "id": "distorted",
+        "kind": "reach",
+        "limit": 0.05,
+        "signal": "bad.distortion"
+      },
+      { "id": "balance", "kind": "energy_balance" }
+    ]
+  },
+  "description": "Six diodes, a capacitor and an inverter feed a motor of 5 kW. The diodes take their current in short blocks, and because the grid is weak, its voltage is distorted for every neighbour. At 0.1 s the load of the motor rises, and the distortion grows with it. Give the grid a tenth of its inductance and look again.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.0001,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "auto",
+    "tStart": 0,
+    "tStop": 0.24
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "drive-at-weak-grid",
+  "layout": {
+    "bad": { "x": 450, "y": 410 },
+    "brake": {
+      "flip": true,
+      "x": 1290,
+      "y": 220
+    },
+    "choke": { "x": 490, "y": 200 },
+    "currents": { "x": 330, "y": 540 },
+    "diodes": { "x": 640, "y": 200 },
+    "direct": { "x": 860, "y": 420 },
+    "distortion": { "x": 640, "y": 420 },
+    "earth": { "x": 800, "y": 330 },
+    "grid": { "x": 160, "y": 200 },
+    "inner": { "x": 930, "y": -40 },
+    "inverter": { "x": 940, "y": 200 },
+    "load": { "x": 1290, "y": 60 },
+    "meter": { "x": 330, "y": 200 },
+    "motor": {
+      "shown": ["speed", "angle", "current"],
+      "x": 1110,
+      "y": 200
+    },
+    "motor_currents": { "x": 1290, "y": 420 },
+    "one": { "x": 330, "y": 420 },
+    "open": { "x": 160, "y": 320 },
+    "outer": { "x": 640, "y": -30 },
+    "pulses": { "x": 1120, "y": -30 },
+    "rate": { "x": 790, "y": -30 },
+    "speed": { "x": 1110, "y": 420 },
+    "store": {
+      "shown": ["voltage"],
+      "x": 790,
+      "y": 220
+    },
+    "voltages": { "x": 520, "y": 540 },
+    "wanted": { "x": 500, "y": -20 },
+    "wave": { "x": 0, "y": 210 }
+  },
+  "name": "A motor drive at a weak grid",
+  "wires": {
+    "bad-distortion--distortion-u1": {
+      "from": { "block": "bad", "port": "distortion" },
+      "to": { "block": "distortion", "port": "u1" }
+    },
+    "choke-abc2--diodes-abc": {
+      "from": { "block": "choke", "port": "abc2" },
+      "to": { "block": "diodes", "port": "abc" }
+    },
+    "diodes-n--earth-p": {
+      "from": { "block": "diodes", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "diodes-p--store-p": {
+      "from": { "block": "diodes", "port": "p" },
+      "to": { "block": "store", "port": "p" }
+    },
+    "grid-abc--meter-abc1": {
+      "from": { "block": "grid", "port": "abc" },
+      "to": { "block": "meter", "port": "abc1" }
+    },
+    "grid-n--meter-n": {
+      "from": { "block": "grid", "port": "n" },
+      "to": { "block": "meter", "port": "n" }
+    },
+    "grid-n--open-a": {
+      "from": { "block": "grid", "port": "n" },
+      "to": { "block": "open", "port": "a" }
+    },
+    "inner-reference--pulses-reference": {
+      "from": { "block": "inner", "port": "reference" },
+      "to": { "block": "pulses", "port": "reference" }
+    },
+    "inverter-abc--motor-abc": {
+      "from": { "block": "inverter", "port": "abc" },
+      "to": { "block": "motor", "port": "abc" }
+    },
+    "inverter-n--earth-p": {
+      "from": { "block": "inverter", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "load-y--brake-torque": {
+      "from": { "block": "load", "port": "y" },
+      "to": { "block": "brake", "port": "torque" }
+    },
+    "meter-abc2--choke-abc1": {
+      "from": { "block": "meter", "port": "abc2" },
+      "to": { "block": "choke", "port": "abc1" }
+    },
+    "meter-current--currents-u1": {
+      "from": { "block": "meter", "port": "current" },
+      "to": { "block": "currents", "port": "u1" }
+    },
+    "meter-voltage--one-u": {
+      "from": { "block": "meter", "port": "voltage" },
+      "to": { "block": "one", "port": "u" }
+    },
+    "meter-voltage--voltages-u1": {
+      "from": { "block": "meter", "port": "voltage" },
+      "to": { "block": "voltages", "port": "u1" }
+    },
+    "motor-angle--inner-angle": {
+      "from": { "block": "motor", "port": "angle" },
+      "to": { "block": "inner", "port": "angle" }
+    },
+    "motor-current--inner-current": {
+      "from": { "block": "motor", "port": "current" },
+      "to": { "block": "inner", "port": "current" }
+    },
+    "motor-current--motor_currents-u1": {
+      "from": { "block": "motor", "port": "current" },
+      "to": { "block": "motor_currents", "port": "u1" }
+    },
+    "motor-shaft--brake-a": {
+      "from": { "block": "motor", "port": "shaft" },
+      "to": { "block": "brake", "port": "a" }
+    },
+    "motor-speed--inner-speed": {
+      "from": { "block": "motor", "port": "speed" },
+      "to": { "block": "inner", "port": "speed" }
+    },
+    "motor-speed--outer-speed": {
+      "from": { "block": "motor", "port": "speed" },
+      "to": { "block": "outer", "port": "speed" }
+    },
+    "motor-speed--speed-u1": {
+      "from": { "block": "motor", "port": "speed" },
+      "to": { "block": "speed", "port": "u1" }
+    },
+    "one-y--bad-signal": {
+      "from": { "block": "one", "port": "y" },
+      "to": { "block": "bad", "port": "signal" }
+    },
+    "outer-torque_reference--rate-u": {
+      "from": { "block": "outer", "port": "torque_reference" },
+      "to": { "block": "rate", "port": "u" }
+    },
+    "pulses-gates--inverter-gates": {
+      "from": { "block": "pulses", "port": "gates" },
+      "to": { "block": "inverter", "port": "gates" }
+    },
+    "rate-y--inner-torque_reference": {
+      "from": { "block": "rate", "port": "y" },
+      "to": { "block": "inner", "port": "torque_reference" }
+    },
+    "store-n--earth-p": {
+      "from": { "block": "store", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "store-p--inverter-p": {
+      "from": { "block": "store", "port": "p" },
+      "to": { "block": "inverter", "port": "p" }
+    },
+    "store-voltage--direct-u1": {
+      "from": { "block": "store", "port": "voltage" },
+      "to": { "block": "direct", "port": "u1" }
+    },
+    "store-voltage--inner-supply_voltage": {
+      "from": { "block": "store", "port": "voltage" },
+      "to": { "block": "inner", "port": "supply_voltage" }
+    },
+    "wanted-y--outer-speed_reference": {
+      "from": { "block": "wanted", "port": "y" },
+      "to": { "block": "outer", "port": "speed_reference" }
+    },
+    "wave-phases--grid-voltage": {
+      "from": { "block": "wave", "port": "phases" },
+      "to": { "block": "grid", "port": "voltage" }
+    }
+  }
+}

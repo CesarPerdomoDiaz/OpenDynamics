@@ -4,7 +4,7 @@
 
 **Yardstick.** The blocks of Simscape Electrical R2026b, [compared one by one](003-coverage.md) with ours.
 <!-- coverage:summary -->
-**320 of its 435 blocks are covered today.** We have 27 more in a simpler form, and 23 can be put together from existing blocks. Another 5 are finished in the library package and wait for their place in the program.
+**339 of its 435 blocks are covered today.** We have 20 more in a simpler form, and 21 can be put together from existing blocks.
 <!-- /coverage:summary -->
 
 Written on 30 December 2026. It replaces the limits of the [first development plan](004-first-plan.md), which left out switching converters and three-phase transients.
@@ -18,10 +18,10 @@ Written on 30 December 2026. It replaces the limits of the [first development pl
 | 2 | [Signals and control](#stage-2-signals-and-control) | 60 | 59 | 0 | – | 112 of 435 |
 | 3 | [Power electronics](#stage-3-power-electronics) | 63 | 54 | 2 | 1, 2 | 175 of 435 |
 | 4 | [Three-phase networks and converters](#stage-4-three-phase-networks-and-converters) | 57 | 44 | 2 | 3 | 232 of 435 |
-| 5 | [Machines and drives](#stage-5-machines-and-drives) | 63 | 48 | 9 | 4 | 295 of 435 |
-| 6 | [Power stations and grids](#stage-6-power-stations-and-grids) | 49 | 37 | 11 | 2; 4 for single-phase faults | 344 of 435 |
+| 5 | [Machines and drives](#stage-5-machines-and-drives) | 63 | 52 | 10 | 4 | 295 of 435 |
+| 6 | [Power stations and grids](#stage-6-power-stations-and-grids) | 49 | 43 | 5 | 2; 4 for single-phase faults | 344 of 435 |
 | 7 | [Heat, magnetism and motion](#stage-7-heat-magnetism-and-motion) | 30 | 13 | 1 | 1 | 374 of 435 |
-| 8 | [Electronics](#stage-8-electronics) | 60 | 29 | 2 | 1 | 434 of 435 |
+| 8 | [Electronics](#stage-8-electronics) | 60 | 38 | 0 | 1 | 434 of 435 |
 <!-- /coverage:stages -->
 
 The order follows what depends on what. Stages 2, 5 and 6 begin with blocks that need no circuit: signals, control, and machines whose inputs are voltages. Stages 3 and 4 begin when a circuit can be one block. Heat and motion in stage 7 need only the parts that circuits have already; magnetism and stage 8 wait for nonlinear ones. A stage is finished when its blocks are covered and its checks pass. [Every block and its stage](#every-block-and-its-stage) is listed at the end.
@@ -123,7 +123,7 @@ A three-phase wire with a conductor per phase, neutral points, coupled lines, tr
 Saturation, iron loss and measured flux tables for the present machines; brushless DC, switched reluctance, stepper, single-phase and multi-phase machines; encoders and resolvers; six-step, hysteresis, direct-torque and voltage-frequency control, and field-oriented control of machines with a field winding.
 
 <!-- coverage:done-5 -->
-**Done so far:** 48 of 63 blocks are covered, and 9 more are there in a simpler form. Another 5 are finished in the package. Types: `InductionMachine`, `InductionMotor`, `MachineMeasurement`, `SlipMeasurement`, `InductionTableMachine`, `SinglePhaseInductionMotor`, `ServoPulseDecoder`, `DCMotor`, `SpeedController`, `DCCurrentController`, `PermanentMagnetMachine`, `PermanentMagnetMotor`, `BrushlessMachine`, `BrushlessMotor`, `PermanentMagnetTableMachine`, `HybridExcitationMachine`, `SynchronousReluctanceMachine`, `StepperMotor`, `StepperDriver`, `SwitchedReluctanceMachine`, `SynchronousTableMachine`, `SynchronousMachine`, `IncrementalEncoder`, `HallSensors`, `InductivePositionSensor`, `Resolver`, `SixStepCommutation`, `BrushlessCurrentController`, `PulseWidthModulator`, `DCVoltageController`, `HysteresisControl`, `InductionControl`, `CurrentController`, `ScalarControl`, `DirectTorqueControl`, `SinglePhaseTorqueControl`, `DirectTorqueVectorControl`, `SinglePhaseInductionControl`, `RotorFluxObserver`, `ResolverConverter`, `QuadratureDecoder`, `SynchronousControl`, `CurrentReference`, `TorqueEstimator`, `VoltageLimiter`, `FieldCurrentController`, `FieldCurrentReference`, `FieldWindingControl`, `ReluctanceCommutation`, `ReluctanceCurrentController`, `ReluctancePulses`, `ReluctanceHysteresisControl`.
+**Done so far:** 52 of 63 blocks are covered, and 10 more are there in a simpler form. Types: `InductionMachine`, `InductionMotor`, `MachineMeasurement`, `SlipMeasurement`, `InductionTableMachine`, `SinglePhaseInductionMotor`, `ServoPulseDecoder`, `DCMotor`, `SpeedController`, `DCCurrentController`, `PermanentMagnetMachine`, `PermanentMagnetMotor`, `BrushlessMachine`, `BrushlessMotor`, `PermanentMagnetTableMachine`, `HybridExcitationMachine`, `SynchronousReluctanceMachine`, `StepperMotor`, `StepperMotorDriver`, `StepperDriver`, `SwitchedReluctanceMotor`, `SwitchedReluctanceMachine`, `SynchronousTableMachine`, `SynchronousMachine`, `IncrementalEncoder`, `HallSensors`, `InductivePositionSensor`, `Resolver`, `SixStepCommutation`, `BrushlessCurrentController`, `PulseWidthModulator`, `DCVoltageController`, `HysteresisControl`, `InductionControl`, `CurrentController`, `ScalarControl`, `DirectTorqueControl`, `SinglePhaseTorqueControl`, `DirectTorqueVectorControl`, `SinglePhaseInductionControl`, `RotorFluxObserver`, `ResolverConverter`, `QuadratureDecoder`, `SynchronousControl`, `CurrentReference`, `TorqueEstimator`, `VoltageLimiter`, `FieldCurrentController`, `FieldCurrentReference`, `FieldWindingControl`, `ReluctanceCommutation`, `ReluctanceCurrentController`, `ReluctancePulses`, `ReluctanceHysteresisControl`.
 <!-- /coverage:done-5 -->
 
 **Checks:** every machine in two separately written forms, in phase and in rotating quantities, within 10⁻⁶. Torque equal to the change of magnetic energy with position. No-load and locked-rotor points of machines with published data, where such data can be used.
@@ -133,7 +133,7 @@ Saturation, iron loss and measured flux tables for the present machines; brushle
 Synchronous machine models used in grid studies, exciters, stabilisers and governors, load flow and a start from its solution, long lines on which waves travel, phasor measurement, impedance scans and solar plant control.
 
 <!-- coverage:done-6 -->
-**Done so far:** 37 of 49 blocks are covered, and 11 more are there in a simpler form. Types: `DroopGenerator`, `MechanicalPower`, `SalientPoleMachine`, `TransientMachine`, `RoundRotorMachine`, `GridMachineMeter`, `FieldWindingScale`, `SaturableMachine`, `RoundRotorMachines`, `OverheadLine`, `TravellingWaveLine`, `LoadFlowSource`, `PhasorMeasurement`, `ImpedanceScan`, `SolarPlantController`, `SteamGovernor`, `ACExciter`, `ACExciterSelfFed`, `ACExciterControlled`, `ACExciterTerminalFed`, `ACExciterFieldCurrent`, `ACExciterPID`, `ACExciterPowerStage`, `ACExciterPaths`, `DCExciter`, `DCExciterPID`, `StaticExciter`, `StaticExciterCompound`, `StaticExciterFieldVoltage`, `SourceControlledExciter`, `StaticExciterPaths`, `StaticExciterFeedforward`, `StaticExciterReference`, `StaticExciterFieldCurrent`, `StaticExciterDifferential`, `StaticExciterStages`, `SpeedStabiliser`, `DualStabiliser`, `LoadController`, `SteamTurbineGovernor`, `HydroGovernor`.
+**Done so far:** 43 of 49 blocks are covered, and 5 more are there in a simpler form. Types: `DroopGenerator`, `MechanicalPower`, `SalientPoleMachine`, `TransientMachine`, `RoundRotorMachine`, `GridMachineMeter`, `FieldWindingScale`, `SaturableMachine`, `RoundRotorMachines`, `OverheadLine`, `TravellingWaveLine`, `LoadFlowSource`, `PhasorMeasurement`, `ImpedanceScan`, `SolarPlantController`, `SteamGovernor`, `ACExciter`, `ACExciterSelfFed`, `ACExciterControlled`, `ACExciterTerminalFed`, `ACExciterFieldCurrent`, `ACExciterPID`, `ACExciterPowerStage`, `ACExciterPaths`, `DCExciter`, `DCExciterPID`, `StaticExciter`, `StaticExciterCompound`, `StaticExciterFieldVoltage`, `SourceControlledExciter`, `StaticExciterPaths`, `StaticExciterFeedforward`, `StaticExciterReference`, `StaticExciterFieldCurrent`, `StaticExciterDifferential`, `StaticExciterStages`, `SpeedStabiliser`, `DualStabiliser`, `LoadController`, `SteamTurbineGovernor`, `HydroGovernor`.
 <!-- /coverage:done-6 -->
 
 **In the engine:** an exact delay, because a wave takes time to travel along a line. The present continuous delay is an approximation.
@@ -157,7 +157,7 @@ Thermal parts and optional heat terminals on parts that lose power, magnetic cir
 Bipolar, field-effect and insulated-gate transistors with their stored charges, operational amplifiers, logic and timers, light-emitting and photodiodes, and the usual sources and parts of circuit simulators.
 
 <!-- coverage:done-8 -->
-**Done so far:** 29 of 60 blocks are covered, and 2 more are there in a simpler form. Types: `Comparator`, `OperationalAmplifier`, `TransconductanceAmplifier`, `PushPullOutput`, `LogicGate`, `LogicMemory`, `WaveVoltageSource`, `WaveCurrentSource`.
+**Done so far:** 38 of 60 blocks are covered. Types: `Comparator`, `AnalogMultiplier`, `VoltageControlledOscillator`, `OperationalAmplifier`, `TransconductanceAmplifier`, `PushPullOutput`, `ThresholdTimer`, `LogicGate`, `LogicMemory`, `Crystal`, `Optocoupler`, `GateThyristor`, `LightEmittingDiode`, `Photodiode`, `TemperatureResistor`, `WaveVoltageSource`, `WaveCurrentSource`.
 <!-- /coverage:done-8 -->
 
 **In the engine:** an implicit solver that uses the sparse structure of larger circuits, and a start from the operating point.

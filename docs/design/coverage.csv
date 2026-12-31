@@ -22,8 +22,8 @@ Electromechanical,Asynchronous,Simplified Induction Motor,covered,machine.induct
 Electromechanical,Asynchronous,Induction Machine Squirrel Cage,covered,library.induction_machine library.induction_motor,,5,InductionMachine InductionMotor
 Electromechanical,Asynchronous,Induction Machine Wound Rotor,partly,library.induction_motor library.induction_machine,"the slip rings are signals, not terminals",5,InductionMachine InductionMotor
 Electromechanical,Asynchronous,Induction Machine Measurement,covered,library.machine_measurement library.slip_measurement,,5,MachineMeasurement SlipMeasurement
-Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Squirrel Cage),missing,,,5,InductionTableMachine
-Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Wound Rotor),missing,,,5,InductionTableMachine
+Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Squirrel Cage),partly,library.induction_machine,"voltages and currents are signals, not terminals",5,InductionTableMachine
+Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Wound Rotor),partly,library.induction_machine,"voltages and currents are signals, not terminals",5,InductionTableMachine
 Electromechanical,Asynchronous,Induction Machine (Single-Phase),covered,library.single_phase_induction_motor,,5,SinglePhaseInductionMotor
 Electromechanical,Brushed Motors,DC Motor,covered,library.dc_motor,,3,DCMotor
 Electromechanical,Brushed Motors,Shunt Motor,covered,library.dc_motor,,3,DCMotor
@@ -43,7 +43,7 @@ Electromechanical,Mechatronic Actuators,Piezo Stack,covered,library.piezo_stack,
 Electromechanical,Mechatronic Actuators,Solenoid,covered,library.solenoid,,7,Solenoid
 Electromechanical,Permanent Magnet,PMSM,partly,library.permanent_magnet_motor library.permanent_magnet_machine,with terminals only for equal inductances in d and q; the form with signals has both,5,PermanentMagnetMachine PermanentMagnetMotor
 Electromechanical,Permanent Magnet,BLDC,covered,library.brushless_machine library.brushless_motor,,5,BrushlessMachine BrushlessMotor
-Electromechanical,Permanent Magnet,FEM-Parameterized PMSM,missing,,,5,PermanentMagnetTableMachine
+Electromechanical,Permanent Magnet,FEM-Parameterized PMSM,partly,library.permanent_magnet_table_machine,"voltages and currents are signals, not terminals",5,PermanentMagnetTableMachine
 Electromechanical,Permanent Magnet,Hybrid Excitation PMSM,partly,library.hybrid_excitation_machine,"voltages and currents are signals, not terminals",5,HybridExcitationMachine
 Electromechanical,Permanent Magnet,PMLSM,covered,library.linear_motor,,7,LinearMotor
 Electromechanical,Permanent Magnet,PMSM (Single-Phase),covered,library.permanent_magnet_motor,,5,PermanentMagnetMotor
@@ -53,35 +53,35 @@ Electromechanical,Permanent Magnet,"PMSM (Six-Phase, Symmetrical)",covered,libra
 Electromechanical,Permanent Magnet,PMSM (Dual-Star),covered,library.permanent_magnet_motor,,5,PermanentMagnetMotor
 Electromechanical,Reluctance and Stepper,Synchronous Reluctance Machine,partly,machine.reluctance library.synchronous_reluctance_machine,"two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals",5,SynchronousReluctanceMachine
 Electromechanical,Reluctance and Stepper,Stepper Motor,covered,library.stepper_motor,,5,StepperMotor
-Electromechanical,Reluctance and Stepper,Stepper Motor Driver,partly,library.stepper_driver,"voltages and currents are signals, not terminals",5,StepperDriver
-Electromechanical,Reluctance and Stepper,Switched Reluctance Machine,partly,library.switched_reluctance_machine,"voltages and currents are signals, not terminals",5,SwitchedReluctanceMachine
-Electromechanical,Reluctance and Stepper,Switched Reluctance Machine (Multi-Phase),partly,library.switched_reluctance_machine,"voltages and currents are signals, not terminals",5,SwitchedReluctanceMachine
+Electromechanical,Reluctance and Stepper,Stepper Motor Driver,covered,library.stepper_motor_driver library.stepper_driver,,5,StepperMotorDriver StepperDriver
+Electromechanical,Reluctance and Stepper,Switched Reluctance Machine,covered,library.switched_reluctance_motor library.switched_reluctance_machine,,5,SwitchedReluctanceMotor SwitchedReluctanceMachine
+Electromechanical,Reluctance and Stepper,Switched Reluctance Machine (Multi-Phase),covered,library.switched_reluctance_motor library.switched_reluctance_machine,,5,SwitchedReluctanceMotor SwitchedReluctanceMachine
 Electromechanical,Reluctance and Stepper,Unipolar Stepper Motor,covered,library.stepper_motor,,5,StepperMotor
-Electromechanical,Reluctance and Stepper,Unipolar Stepper Motor Driver,partly,library.stepper_driver,"voltages and currents are signals, not terminals",5,StepperDriver
+Electromechanical,Reluctance and Stepper,Unipolar Stepper Motor Driver,covered,library.stepper_motor_driver library.stepper_driver,,5,StepperMotorDriver StepperDriver
 Electromechanical,Synchronous,Simplified Synchronous Machine,covered,machine.synchronous,ours is the more detailed one,0,
 Electromechanical,Synchronous,Synchronous Machine Model 2.1,covered,machine.synchronous,"same windings, balanced in both; field voltage is a signal",0,
-Electromechanical,Synchronous,Synchronous Machine Salient Pole,partly,machine.synchronous library.salient_pole_machine,"balanced, no saturation; a second form with voltages and currents as signals",6,SalientPoleMachine
-Electromechanical,Synchronous,Synchronous Machine Model 1.0,partly,machine.synchronous library.transient_machine,other number of dampers; no saturation; a second form with voltages and currents as signals,6,TransientMachine
-Electromechanical,Synchronous,Synchronous Machine Round Rotor,partly,machine.synchronous library.round_rotor_machine,other number of dampers; no saturation; a second form with voltages and currents as signals,6,RoundRotorMachine
-Electromechanical,Synchronous,Synchronous Machine GENROU,partly,machine.synchronous library.round_rotor_machine,other number of dampers; no saturation; a second form with voltages and currents as signals,6,RoundRotorMachine
+Electromechanical,Synchronous,Synchronous Machine Salient Pole,covered,library.salient_pole_machine,,6,SalientPoleMachine
+Electromechanical,Synchronous,Synchronous Machine Model 1.0,covered,library.transient_machine,,6,TransientMachine
+Electromechanical,Synchronous,Synchronous Machine Round Rotor,covered,library.round_rotor_machine,,6,RoundRotorMachine
+Electromechanical,Synchronous,Synchronous Machine GENROU,covered,library.round_rotor_machine,,6,RoundRotorMachine
 Electromechanical,Synchronous,Synchronous Machine Measurement,partly,machine.synchronous library.grid_machine_meter,the machine shows its own values; a second form with voltages and currents as signals,6,GridMachineMeter
 Electromechanical,Synchronous,Simplified Synchronous Machine Measurement,partly,machine.synchronous library.grid_machine_meter,the machine shows its own values; a second form with voltages and currents as signals,6,GridMachineMeter
 Electromechanical,Synchronous,Synchronous Machine Field Circuit,partly,machine.synchronous library.field_winding_scale,field voltage is a signal; a second form with voltages and currents as signals,6,FieldWindingScale
-Electromechanical,Synchronous,FEM-Parameterized Synchronous Machine,missing,,,5,SynchronousTableMachine
-Electromechanical,Synchronous,Synchronous Machine GENTPJ,partly,library.saturable_machine,"voltages and currents are signals, not terminals",6,SaturableMachine
-Electromechanical,Synchronous,Synchronous Machine GENQEC,partly,library.saturable_machine,"voltages and currents are signals, not terminals",6,SaturableMachine
+Electromechanical,Synchronous,FEM-Parameterized Synchronous Machine,partly,library.synchronous_machine,"voltages and currents are signals, not terminals",5,SynchronousTableMachine
+Electromechanical,Synchronous,Synchronous Machine GENTPJ,covered,library.saturable_machine,,6,SaturableMachine
+Electromechanical,Synchronous,Synchronous Machine GENQEC,covered,library.saturable_machine,,6,SaturableMachine
 Electromechanical,Synchronous,Vectorized Synchronous Machine GENROU,partly,library.round_rotor_machines,"voltages and currents are signals, not terminals",6,RoundRotorMachines
-Electromechanical,Synchronous,Synchronous Machine (Six-Phase),missing,,,5,SynchronousMachine
+Electromechanical,Synchronous,Synchronous Machine (Six-Phase),partly,library.synchronous_machine,"voltages and currents are signals, not terminals",5,SynchronousMachine
 Integrated Circuits,General Circuits,Comparator,covered,library.comparator,,8,Comparator
-Integrated Circuits,General Circuits,Multiplier,partly,control.product,"signals only, no circuit terminals",8,
-Integrated Circuits,General Circuits,Voltage-Controlled Oscillator,buildable,control.integrator control.expression electrical.voltage_source,,8,
+Integrated Circuits,General Circuits,Multiplier,covered,library.analog_multiplier,,8,AnalogMultiplier
+Integrated Circuits,General Circuits,Voltage-Controlled Oscillator,covered,library.voltage_controlled_oscillator,,8,VoltageControlledOscillator
 Integrated Circuits,General Circuits,Band-Limited Op-Amp,covered,library.operational_amplifier,,8,OperationalAmplifier
 Integrated Circuits,General Circuits,Controlled PWM Voltage,covered,library.pulse_width_modulator library.voltage_source,,3,PulseWidthModulator VoltageSource
 Integrated Circuits,General Circuits,Finite-Gain Op-Amp,covered,library.operational_amplifier,,8,OperationalAmplifier
 Integrated Circuits,General Circuits,Fully Differential Op-Amp,covered,library.operational_amplifier,,8,OperationalAmplifier
 Integrated Circuits,General Circuits,Operational Transconductance Amplifier,covered,library.transconductance_amplifier,,8,TransconductanceAmplifier
 Integrated Circuits,General Circuits,Push-Pull Output,covered,library.push_pull_output,,8,PushPullOutput
-Integrated Circuits,General Circuits,Timer,missing,,,8,
+Integrated Circuits,General Circuits,Timer,covered,library.threshold_timer,,8,ThresholdTimer
 Integrated Circuits,Logic,CMOS AND,covered,library.logic_gate,,8,LogicGate
 Integrated Circuits,Logic,CMOS NAND,covered,library.logic_gate,,8,LogicGate
 Integrated Circuits,Logic,CMOS NOR,covered,library.logic_gate,,8,LogicGate
@@ -102,7 +102,7 @@ Passive,Basic,Dynamic Load,covered,library.controlled_load,,3,ControlledLoad
 Passive,Basic,Dynamic Load (Three-Phase),covered,library.three_phase_variable_load,,4,ThreePhaseVariableLoad
 Passive,Basic,Supercapacitor,covered,library.supercapacitor,,3,Supercapacitor
 Passive,Basic,Constant Current Load,covered,library.controlled_load,,3,ControlledLoad
-Passive,Basic,Crystal,buildable,electrical.resistor electrical.inductor electrical.capacitor,,8,
+Passive,Basic,Crystal,covered,library.crystal,,8,Crystal
 Passive,Basic,Constant Current Load (Three-Phase),covered,library.three_phase_variable_load,,4,ThreePhaseVariableLoad
 Passive,Basic,Diffusion Resistor,missing,,,8,
 Passive,Basic,Eddy Current,covered,library.eddy_currents,,7,EddyCurrents
@@ -162,7 +162,7 @@ Semiconductors and Converters,Semiconductors,N-Channel LDMOS FET,missing,,,8,
 Semiconductors and Converters,Semiconductors,N-Channel MOSFET,missing,,,8,
 Semiconductors and Converters,Semiconductors,NMOS Capacitor,missing,,,8,
 Semiconductors and Converters,Semiconductors,NPN Bipolar Transistor,missing,,,8,
-Semiconductors and Converters,Semiconductors,Optocoupler,missing,,,8,
+Semiconductors and Converters,Semiconductors,Optocoupler,covered,library.optocoupler,,8,Optocoupler
 Semiconductors and Converters,Semiconductors,P-Channel JFET,missing,,,8,
 Semiconductors and Converters,Semiconductors,P-Channel LDMOS FET,missing,,,8,
 Semiconductors and Converters,Semiconductors,P-Channel MOSFET,missing,,,8,
@@ -170,7 +170,7 @@ Semiconductors and Converters,Semiconductors,PMOS Capacitor,missing,,,8,
 Semiconductors and Converters,Semiconductors,PNP Bipolar Transistor,missing,,,8,
 Semiconductors and Converters,Semiconductors,Semiconductor Switch Selector,covered,library.gated_valve,,3,GatedValve
 Semiconductors and Converters,Semiconductors,SPICE-Imported MOSFET,missing,,,8,
-Semiconductors and Converters,Semiconductors,Thyristor,missing,,,8,
+Semiconductors and Converters,Semiconductors,Thyristor,covered,library.gate_thyristor,,8,GateThyristor
 Semiconductors and Converters,Semiconductors,Thyristor (Piecewise Linear),covered,library.ideal_thyristor,,3,IdealThyristor
 Semiconductors and Converters,Converters,Average-Value Inverter (Three-Phase),covered,drive.inverter,,0,
 Semiconductors and Converters,Converters,Average-Value Voltage Source Converter (Three-Phase),covered,drive.inverter ac.converter,no diode mode when blocked,0,
@@ -214,9 +214,9 @@ Sensors and Transducers,Sensors,Proximity Sensor,missing,,,7,
 Sensors and Transducers,Encoders and Transducers,Incremental Shaft Encoder,covered,library.incremental_encoder,,5,IncrementalEncoder
 Sensors and Transducers,Encoders and Transducers,Hall-Effect Rotary Encoder,covered,library.hall_sensors,,5,HallSensors
 Sensors and Transducers,Encoders and Transducers,Inductive Rotor Position Sensor,covered,library.inductive_position_sensor,,5,InductivePositionSensor
-Sensors and Transducers,Encoders and Transducers,Light-Emitting Diode,missing,,,8,
+Sensors and Transducers,Encoders and Transducers,Light-Emitting Diode,covered,library.light_emitting_diode,,8,LightEmittingDiode
 Sensors and Transducers,Encoders and Transducers,Peltier Device,missing,,,7,
-Sensors and Transducers,Encoders and Transducers,Photodiode,missing,,,8,
+Sensors and Transducers,Encoders and Transducers,Photodiode,covered,library.photodiode,,8,Photodiode
 Sensors and Transducers,Encoders and Transducers,Pressure Transducer,missing,,,7,
 Sensors and Transducers,Encoders and Transducers,PTC Thermistor,missing,,,7,
 Sensors and Transducers,Encoders and Transducers,Resolver,partly,library.resolver,"voltages and currents are signals, not terminals",5,Resolver
@@ -263,7 +263,7 @@ DQ0 Components,DQ0 Components,"Converter (Three-Phase, DQ0)",covered,drive.inver
 DQ0 Components,DQ0 Components,PMSM (DQ0),covered,control.pmsm,"constant inductances, no iron loss",0,
 DQ0 Components,DQ0 Components,"Dynamic Load (Three-Phase, DQ0)",partly,ac.load,active and reactive power scale together,4,
 DQ0 Components,DQ0 Components,Hybrid Excitation PMSM (DQ0),missing,,,5,
-Additional Components (SPICE),SPICE and cosimulation,SPICE Resistor,partly,electrical.resistor,no temperature,8,
+Additional Components (SPICE),SPICE and cosimulation,SPICE Resistor,covered,library.temperature_resistor,,8,TemperatureResistor
 Additional Components (SPICE),SPICE and cosimulation,DC Voltage Source,covered,library.wave_voltage_source,,8,WaveVoltageSource
 Additional Components (SPICE),SPICE and cosimulation,Exponential Voltage Source,covered,library.wave_voltage_source,,8,WaveVoltageSource
 Additional Components (SPICE),SPICE and cosimulation,Piecewise Linear Voltage Source,covered,library.wave_voltage_source,,8,WaveVoltageSource

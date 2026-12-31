@@ -1,0 +1,252 @@
+{
+  "blocks": {
+    "angle": {
+      "name": "Angle of the shaft",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "count": {
+      "name": "Pulses counted",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "currents": {
+      "name": "Currents of the windings",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "driver": {
+      "name": "Driver",
+      "params": {
+        "band": 0.1,
+        "peak_current": 2,
+        "stepping": "one winding"
+      },
+      "type": "library.stepper_motor_driver",
+      "version": 1
+    },
+    "earth": {
+      "name": "Ground",
+      "type": "electrical.ground",
+      "version": 1
+    },
+    "end": {
+      "name": "Stop after 100",
+      "params": {
+        "final": 0,
+        "initial": 1,
+        "time": 0.81
+      },
+      "type": "control.step",
+      "version": 1
+    },
+    "motor": {
+      "name": "Stepper motor",
+      "type": "library.stepper_motor",
+      "version": 1
+    },
+    "on": {
+      "name": "Forward and on",
+      "params": { "value": 1 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "pull": {
+      "name": "Pulls back",
+      "params": { "unit": "N·m", "value": -0.1 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "pulses": {
+      "name": "128 pulses/s",
+      "params": {
+        "delay": 0.03125,
+        "duty": 0.5,
+        "period": 0.0078125
+      },
+      "type": "control.pulse",
+      "version": 1
+    },
+    "steps": {
+      "name": "Steps",
+      "type": "control.product",
+      "version": 1
+    },
+    "supply": {
+      "name": "Supply",
+      "type": "library.voltage_source",
+      "version": 1
+    },
+    "value": {
+      "name": "24 V",
+      "params": { "unit": "V", "value": 24 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "weight": {
+      "name": "Weight",
+      "type": "shaft.torque",
+      "version": 1
+    },
+    "wheel": {
+      "name": "Load",
+      "params": { "J": 0.0001, "b": 0.01 },
+      "type": "shaft.inertia",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "id": "all pulses counted",
+        "kind": "final",
+        "signal": "driver.position",
+        "target": 100,
+        "tolerance": 0.1
+      },
+      {
+        "id": "half a turn",
+        "kind": "final",
+        "signal": "motor.angle",
+        "target": 3.1416,
+        "tolerance": 0.005
+      },
+      {
+        "id": "current",
+        "kind": "magnitude",
+        "limit": 2.2,
+        "signal": "motor.winding_current[1]"
+      },
+      { "id": "balance", "kind": "energy_balance" }
+    ]
+  },
+  "description": "Each pulse moves the motor on by 1.8 degrees, so 100 pulses make half a turn. The driver counts the pulses and switches its valves so that the currents stay near 2 A. After the last pulse the motor holds its place against the load, only a little behind the exact angle. With a larger inertia or faster pulses it loses steps, which the driver does not notice.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 0.0002,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "auto",
+    "tStart": 0,
+    "tStop": 1
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "stepper-motor",
+  "layout": {
+    "angle": { "x": 640, "y": 270 },
+    "count": { "x": 330, "y": 270 },
+    "currents": { "x": 480, "y": 270 },
+    "driver": {
+      "shown": ["position"],
+      "x": 330,
+      "y": 100
+    },
+    "earth": { "x": 200, "y": 340 },
+    "end": { "x": 0, "y": 90 },
+    "motor": {
+      "shown": ["winding_current", "angle"],
+      "x": 530,
+      "y": 100
+    },
+    "on": { "x": 150, "y": 130 },
+    "pull": {
+      "flip": true,
+      "x": 1000,
+      "y": 110
+    },
+    "pulses": { "x": 0, "y": 0 },
+    "steps": { "x": 150, "y": 40 },
+    "supply": { "x": 130, "y": 230 },
+    "value": { "x": 0, "y": 220 },
+    "weight": {
+      "flip": true,
+      "x": 860,
+      "y": 100
+    },
+    "wheel": { "x": 700, "y": 100 }
+  },
+  "name": "A stepper motor turns a load by half a turn",
+  "wires": {
+    "driver-a1--motor-a1": {
+      "from": { "block": "driver", "port": "a1" },
+      "to": { "block": "motor", "port": "a1" }
+    },
+    "driver-a2--motor-a2": {
+      "from": { "block": "driver", "port": "a2" },
+      "to": { "block": "motor", "port": "a2" }
+    },
+    "driver-b1--motor-b1": {
+      "from": { "block": "driver", "port": "b1" },
+      "to": { "block": "motor", "port": "b1" }
+    },
+    "driver-b2--motor-b2": {
+      "from": { "block": "driver", "port": "b2" },
+      "to": { "block": "motor", "port": "b2" }
+    },
+    "driver-position--count-u1": {
+      "from": { "block": "driver", "port": "position" },
+      "to": { "block": "count", "port": "u1" }
+    },
+    "end-y--steps-u2": {
+      "from": { "block": "end", "port": "y" },
+      "to": { "block": "steps", "port": "u2" }
+    },
+    "motor-angle--angle-u1": {
+      "from": { "block": "motor", "port": "angle" },
+      "to": { "block": "angle", "port": "u1" }
+    },
+    "motor-shaft--wheel-shaft": {
+      "from": { "block": "motor", "port": "shaft" },
+      "to": { "block": "wheel", "port": "shaft" }
+    },
+    "motor-winding_current--currents-u1": {
+      "from": { "block": "motor", "port": "winding_current" },
+      "to": { "block": "currents", "port": "u1" }
+    },
+    "on-y--driver-direction": {
+      "from": { "block": "on", "port": "y" },
+      "to": { "block": "driver", "port": "direction" }
+    },
+    "on-y--driver-enable": {
+      "from": { "block": "on", "port": "y" },
+      "to": { "block": "driver", "port": "enable" }
+    },
+    "pull-y--weight-tau": {
+      "from": { "block": "pull", "port": "y" },
+      "to": { "block": "weight", "port": "tau" }
+    },
+    "pulses-y--steps-u1": {
+      "from": { "block": "pulses", "port": "y" },
+      "to": { "block": "steps", "port": "u1" }
+    },
+    "steps-y--driver-step": {
+      "from": { "block": "steps", "port": "y" },
+      "to": { "block": "driver", "port": "step" }
+    },
+    "supply-n--driver-n": {
+      "from": { "block": "supply", "port": "n" },
+      "to": { "block": "driver", "port": "n" }
+    },
+    "supply-n--earth-p": {
+      "from": { "block": "supply", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "supply-p--driver-p": {
+      "from": { "block": "supply", "port": "p" },
+      "to": { "block": "driver", "port": "p" }
+    },
+    "value-y--supply-voltage": {
+      "from": { "block": "value", "port": "y" },
+      "to": { "block": "supply", "port": "voltage" }
+    },
+    "wheel-shaft--weight-shaft": {
+      "from": { "block": "wheel", "port": "shaft" },
+      "to": { "block": "weight", "port": "shaft" }
+    }
+  }
+}

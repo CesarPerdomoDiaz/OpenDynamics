@@ -76,8 +76,16 @@ Inputs and outputs as ports of our own. In the package an input and an output ma
 name. Here a wire names only a port, so such an output is called `name_out`.
 """
 function libraryports(b)
-    return signalports(EB.inports(b), EB.outports(b))
+    ins, outs = signalports(EB.inports(b), EB.outports(b))
+    # added to an operating point: without a wire they are zero
+    EB.about(EB.blocktype(b)).group in ("Exciters", "Governors") && (ins = map(ins) do q
+        q.name in DEVIATIONS ? again(q; optional = true) : q
+    end)
+    return ins, outs
 end
+const DEVIATIONS = (:reference, :stabiliser, :load_reference, :load_setting)
+"A port with some of its properties changed."
+again(q::Port; new...) = Port(; (f => getfield(q, f) for f in fieldnames(Port))..., new...)
 function signalports(ins, outs, taken = Set{String}(); probe = false)
     taken = union(taken, (q.name for q in ins))
     make(q, name, probe) = Port(; name = Symbol(name), label = plainwords(q.name),
@@ -163,11 +171,23 @@ function rightside(ends, group, begins)
         return group == "Sources" ? phases : String[]
     end
     "control_p" in ends && return ["p", "n"]         # what a controlled source listens to goes in
+    # the current of a valve goes in on the left, and the light of an optocoupler, too
+    "anode" in ends && return "collector" in ends ? ["collector", "emitter"] : ["cathode"]
     any(endswith("2"), ends) && !("a" in ends) && return filter(endswith("2"), ends)
     left = "p" in ends ? ("p", "n") : "in" in ends ? ("in", "n") : ("a",)
     return filter(q -> !(q in left), ends)
 end
 const PIN_LABELS = Dict("p" => "+", "n" => "−", "control_p" => "c+", "control_n" => "c−")
+"The letters that valves have in a circuit diagram. The full name is shown when somebody points at the pin."
+const PIN_LETTERS = Dict("anode" => "A", "cathode" => "K", "gate" => "G", "base" => "B",
+    "collector" => "C", "emitter" => "E", "drain" => "D", "source" => "S")
+
+function pinlabel(q, ends)
+    length(ends) > 2 && any(in(("anode", "collector", "drain")), ends) &&
+        haskey(PIN_LETTERS, q) && return PIN_LETTERS[q]
+    q == "control" && return "ctrl"
+    return "p" in ends ? get(PIN_LABELS, q, plainwords(q)) : plainwords(q)
+end
 
 """
 Pins, signals and measured values of a block with terminals. Three phases are one pin; the single ones exist beside it
@@ -187,10 +207,10 @@ function partports(b, group)
     pin(q) = q in sides ?
              Port(; name = Symbol(q), label = rstrip("abc " * q[4:end]), kind = :phases,
         doc = "Three phases, a, b and c. The single ones can be shown") :
-             Port(; name = Symbol(q),
-        label = "p" in ends ? get(PIN_LABELS, q, plainwords(q)) : plainwords(q),
-        kind = PIN_KINDS[kinds[q]],
-        probe = q in single)
+             Port(; name = Symbol(q), label = pinlabel(q, ends),
+        kind = PIN_KINDS[kinds[q]], probe = q in single,
+        doc = pinlabel(q, ends) in (plainwords(q), "+", "−") ? "" :
+              uppercasefirst(plainwords(q)))
     under(q) = q in sides ? [q; String.(collect(phasesof(Symbol(q))))] : [q]
     side(list) = Port[pin(p) for q in list for p in under(q)]
     values_ = [measured(b, m) for m in EB.measures(b)]
@@ -254,7 +274,7 @@ end
 function LibraryUnit(b::Inst)
     q = b.def.library(b.prm)
     x, z = EB.initial_continuous(q), EB.initial_discrete(q)
-    return LibraryUnit(b.name, String(split(b.path, '#')[end]),
+    return LibraryUnit(b.name, madeafter(b.path),
         get(b.prm, :shown, Dict{String, String}()), q, arrays(q, EB.inports(q)),
         arrays(q, EB.outports(q)), fill(false, EB.condition_count(q)),
         copy(z), zeros(4), x, z)
@@ -373,5 +393,6 @@ end
 end
 
 for T in EB.blocks()
+    T <: EB.Grids.GridMachine && continue           # they have a pin for a bus as well, see grids.jl
     register_block!(T <: EB.SignalBlock ? librarydef(T) : partdef(T))
 end

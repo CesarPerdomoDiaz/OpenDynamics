@@ -202,6 +202,7 @@ Blocks whose type begins with library. come from the package ElectricalBlocks: p
 - Measured values are outputs of the blocks, internal ones too: connect "coil.current" to a scope or a controller. A direct loop arises only if the value depends at once on what the controller sets.
 - Some have terminals for a shaft, for motion in a line, for heat or for magnetic flux. Join equal kinds. A shaft of the library also joins the shaft of the older blocks: shaft.gear, shaft.load, ev.vehicle and so on. Everything on one shaft has to start at the same speed; 0 at an older part means "not given".
 - Leave the solver on "auto". It changes to an implicit one by itself when a circuit has very fast parts, and the run says when.
+- Grids for studies with phasors: grid.bus, grid.line, grid.transformer, grid.load, grid.shunt and grid.source, and the machines library.round_rotor_machine, library.salient_pole_machine and others with their pin "bus". Join everything to buses, never to each other. Impedances are in per unit on 100 MVA. Give each machine rating, start_active_power and start_voltage, and set balances = true at one of them or add a grid.source. load_flow shows the start. Every run begins at rest: exciters and governors wired to a machine take their start values from the load flow. Wire m.terminal_voltage to e.terminal_voltage, e.field_voltage to m.field_voltage, m.speed to g.speed and g.power to m.mechanical, and m.field_current to e.field_current if the exciter has it. Faults and outages are settings of the bus, line, load or machine.
 - library.circuit_block is a circuit written as text, as one block.
 - linearize, "stable", phase_margin and gain_margin work with controllers of the library, but not with modulators and measurements over a period: those change at times of their own. Dispatch mode leaves library blocks out, as it does all signal blocks, and says so.
 
@@ -245,7 +246,7 @@ A model is named with or without its ending: `loop` means loop.od.json in the cu
 - opendynamics call: list the operations with their arguments. `opendynamics call verify '{"model": "loop"}'` runs one.
 - opendynamics blocks WORDS: search. opendynamics describe TYPE: ports, parameters with units and defaults, equations.
 - opendynamics edit MODEL edits.json --create: apply a list of edits. `-` reads them from standard input, --dry-run only shows the outcome.
-- opendynamics show MODEL, check MODEL, equations MODEL
+- opendynamics show MODEL, check MODEL, equations MODEL, loadflow MODEL
 - opendynamics run MODEL --set gain.K=4 --stop 20 --csv out.csv --signals plant.y
 - opendynamics verify MODEL, strength MODEL, explain MODEL CHECK, sweep MODEL --over gain.K=1,2,4, tune MODEL --range gain.K=0.1,10
 - opendynamics limits MODEL --over gain.K=0.1,50: the values for which every check passes
@@ -351,6 +352,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.solenoid: Solenoid. A coil that pulls its plunger home, whatever the direction of the current
 
 **Amplifiers**
+- library.analog_multiplier: Multiplier. Its output is the voltage from x_p to x_n times that from y_p to y_n, divided by a fixed voltage
 - library.operational_amplifier: Operational amplifier. Amplifies the voltage between its inputs
 - library.push_pull_output: Push-pull output. Two transistors that take turns: one draws the output current from the rail p, the other leads it to the rail n
 - library.transconductance_amplifier: Transconductance amplifier. Turns the voltage between its inputs into a current out of its output
@@ -360,6 +362,8 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.full_bridge: Full bridge. Four valves between the rails p and n, with the load between a and b
 - library.half_bridge: Half bridge. Two valves between the rails p and n, with the output between them
 - library.one_quadrant_chopper: Chopper for one quadrant. One valve and one diode between the rails p and n, with the output between them
+- library.reluctance_bridge: Reluctance bridge. Two valves and two diodes for each phase of a switched reluctance motor
+- library.stepper_motor_driver: Stepper motor driver. Moves a stepper motor on by one step for each pulse, and limits its currents by switching
 
 **Circuits as blocks**
 - library.circuit_block: Circuit. A circuit with ideal switches, diodes and thyristors as one block.
@@ -397,6 +401,10 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.adaptive_controller: Adaptive controller with reference model. output = gain * reference - feedback * measured + offset
 - library.cycloconverter_controller: Voltage controller for a cycloconverter. Makes three voltages of low frequency from a grid, with a bridge for each direction of each current
 - library.dc_converter_controller: Voltage controller for a DC converter. Finds the duty cycle for a wanted output voltage, through a loop for the current of the coil
+- library.grid_forming_controller: Grid-forming controller. Sets the voltage of a converter like a generator does: its frequency falls with the active power, with the inertia of a rotor that is not there, and its voltage falls with the reactive power
+- library.islanding_detection: Islanding detection. Tells a converter that the grid has been switched off and that it feeds an island: voltage, frequency or its rate of change pass a limit
+- library.pitch_controller: Pitch controller. Turns the blades of a wind turbine so that the rotor keeps its rated speed in strong wind
+- library.power_tracker: Power tracker. Finds the voltage at which solar cells give the most power and asks for it
 - library.rectifier_controller: Controller for a rectifier with a power factor of one. Keeps the direct voltage of a bridge with six valves and takes sines in phase with the voltage from the grid
 - library.rst_controller: RST controller. R output = T reference - S measured, with polynomials in the delay of one sample
 - library.sliding_mode_controller: Sliding mode controller. output = (known + slope * rate + switching_gain * sign(s)) / plant_gain, with s = rate + slope * error, where rate is that of the error
@@ -484,6 +492,15 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.steam_governor: Governor with droop. The simplest governor: the valve follows the speed with a droop, and a steam turbine with a reheater follows the valve
 - library.steam_turbine_governor: Governor and steam turbine. A valve with limits on its speed and its way, and a steam turbine of up to four stages on one or two shafts
 
+**Grids with phasors**
+- grid.bus: Bus. A place in a grid with one voltage
+- grid.line: Line. A line or cable between two buses, with half of its charging at each end
+- grid.load: Grid Load. What a town or a plant takes
+- grid.settings: Grid Settings. What holds for all grids with phasors in the model
+- grid.shunt: Shunt. A capacitor bank or a reactor at a bus
+- grid.source: Stiff Grid. The rest of a large grid: a voltage that nothing changes
+- grid.transformer: Grid Transformer. A transformer between two buses, with a tap and a phase shift on side a.
+
 **Heat**
 - library.cauer_ladder: Layers of a chip (Cauer). The way of the heat from a chip to its case, layer by layer
 - library.foster_ladder: Layers of a chip (Foster). The way of the heat from a chip to its case, from the resistances and time constants of a data sheet
@@ -494,6 +511,11 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.heat_source: Source of heat. The input is the heat flow into the terminal, such as the losses of a machine that are known as a signal.
 - library.heating_resistor: Resistor with heat. A resistor whose loss flows out of its terminal "heat" as heat
 - library.temperature_source: Surroundings. Air, water or anything else whose temperature is the input, however much heat it takes.
+
+**Light**
+- library.light_emitting_diode: Light-emitting diode. A diode with a forward voltage and a resistance, whose light is in proportion to its current
+- library.optocoupler: Optocoupler. Carries a signal between two circuits that are not joined
+- library.photodiode: Photodiode. Light sets a current free that flows from cathode to anode
 
 **Lines**
 - library.coupled_line_pair: Pair of coupled lines. Two equal conductors with a common return n
@@ -531,6 +553,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.comparator: Comparator. Its output is high while the voltage from in_p to in_n is above the threshold
 - library.logic_gate: Logic gate. A gate with voltages at its terminals
 - library.logic_memory: Latch or flip-flop. Keeps one bit
+- library.threshold_timer: Timer. The output goes high when the trigger falls below one third of the supply, and low when the threshold rises above two thirds
 
 **Machine control**
 - library.brushless_current_controller: Brushless current controller. Regulates the current that flows through the two active phases of a brushless machine
@@ -554,7 +577,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.single_phase_torque_control: Direct torque control for one phase. Switches two full bridges directly so that torque and stator flux of a motor with a main and an auxiliary winding stay within bands
 - library.six_step_commutation: Six-step commutation. Connects two of the three phases of a brushless machine to the supply, those whose induced voltage is at its flat top
 - library.speed_controller: Speed controller. A sampled regulator with a proportional and an integral part and a limit on the torque.
-- library.stepper_driver: Stepper driver. Counts step pulses up or down and switches the valves so that the currents of a stepper motor turn its field by one step for each pulse
+- library.stepper_driver: Stepper driver logic. Counts step pulses up or down and switches the valves so that the currents of a stepper motor turn its field by one step for each pulse
 - library.synchronous_control: Control of a synchronous machine. Field-oriented control of a permanent-magnet or reluctance machine
 - library.torque_estimator: Torque estimator. The torque of a permanent-magnet or reluctance machine from its measured currents.
 - library.voltage_limiter: Voltage limiter. Shortens a voltage vector d, q that is longer than the inverter can give
@@ -600,6 +623,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.synchronous_machine: Synchronous machine. A synchronous machine with a field winding, for generators and large drives
 - library.synchronous_reluctance_machine: Synchronous reluctance machine. A synchronous machine without magnets or a winding in the rotor
 - library.synchronous_table_machine: Synchronous machine from tables. A synchronous machine with a field winding whose flux linkages were calculated or measured over the currents d, q and field, with saturation and cross-coupling of all three
+- library.wind_turbine: Wind turbine. Torque and power of the rotor of a wind turbine
 
 **Magnetism**
 - library.eddy_currents: Eddy currents. Slows down a changing flux and turns its power into heat, like a shorted turn around the core
@@ -670,6 +694,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.permanent_magnet_motor: Permanent-magnet motor. A synchronous machine for circuits, with magnets on the surface of the rotor and sinusoidal flux
 - library.single_phase_induction_motor: Induction motor for one phase. An asynchronous motor with a main and an auxiliary winding, a cage, capacitors and a centrifugal switch
 - library.stepper_motor: Stepper motor. A motor whose rotor goes from step to step
+- library.switched_reluctance_motor: Switched reluctance motor. A motor for circuits with teeth on stator and rotor, whose phases are fed one after the other
 
 **Networks**
 - library.grid_network: Network in phasors. Lines, transformers with taps, shunts and loads, and all machines with their stators
@@ -686,10 +711,12 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 **Passive parts**
 - library.capacitor: Capacitor. Stores charge
 - library.coupled_inductors: Coupled inductors. Two windings that share a part of their flux
+- library.crystal: Crystal. A quartz crystal as a resistor, a coil and a capacitor in series, with a capacitor beside them
 - library.gyrator: Gyrator. The voltage of each side is proportional to the current of the other
 - library.ideal_transformer: Ideal transformer. Changes voltage and current by a fixed ratio, without losses and without any magnetising current
 - library.inductor: Inductor. Stores magnetic flux
 - library.resistor: Resistor. Voltage and current are proportional.
+- library.temperature_resistor: Resistor with temperature. A resistor whose value depends on a temperature that is given as a setting, by a linear and a quadratic coefficient.
 
 **Plants**
 - control.cart_pole: Cart and Pole. A pole with a point mass at its tip, hinged on a cart that a force pushes
@@ -756,6 +783,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.supply_rail: Supply rail. Holds its terminal at a constant voltage from the reference, whatever the current
 - library.three_phase_current_source: Three-phase current source. Three currents that flow into the terminals a, b, c and out of n, whatever the voltages
 - library.three_phase_voltage_source: Three-phase voltage source. Three voltages against the neutral n, each behind a resistance and an inductance
+- library.voltage_controlled_oscillator: Voltage-controlled oscillator. Its frequency is a straight line of the voltage at its input, between two limits
 - library.voltage_source: Voltage source. The voltage from p to n is the input, whatever the current.
 - library.wave_current_source: Current source with a wave. The current from p through the source to n follows a wave of its own, whatever the voltage: constant, damped sine, pulse, exponential, lines through points, or a sine with a swinging frequency.
 - library.wave_voltage_source: Voltage source with a wave. The voltage from p to n follows a wave of its own, whatever the current: constant, damped sine, pulse, exponential, lines through points, or a sine with a swinging frequency.
@@ -820,6 +848,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.symmetrical_components: Symmetrical components. Phasors of three phases as positive, negative and zero sequence, all referred to phase a, or back
 
 **Valves**
+- library.gate_thyristor: Thyristor with gate. Blocks until a current into its gate fires it, and then conducts from anode to cathode without the gate, until its current is too small
 - library.gated_valve: IGBT, MOSFET or GTO. A valve that its gate turns on and off
 - library.ideal_diode: Ideal diode. Conducts from anode to cathode and blocks the other way.
 - library.ideal_switch: Ideal switch. Conducts in both directions while its gate is on and is open otherwise.

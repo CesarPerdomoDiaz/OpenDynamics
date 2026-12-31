@@ -24,6 +24,9 @@ export const visible = (t: Terminals | undefined, place?: Place): Terminals => {
   return { inputs: (t?.inputs ?? []).filter(seen), outputs: (t?.outputs ?? []).filter(seen) }
 }
 
+/** Wires that end anywhere on the bar of a bus. */
+export const onBar = (k: Kind) => k === 'power' || k === 'grid'
+
 export function shapeOf(shape: string, role: string, term: Terminals | undefined, place?: Place): Shape {
   const { inputs, outputs } = visible(term, place)
   const spots: Record<string, Spot> = {}
@@ -42,7 +45,7 @@ export function shapeOf(shape: string, role: string, term: Terminals | undefined
   if (role === 'bus') {
     w = place?.w ?? 360
     h = 20
-    inputs.filter((p) => p.kind === 'power').forEach((p) => put(p, 'in', 'bottom', w / 2, h / 2))
+    inputs.filter((p) => onBar(p.kind)).forEach((p) => put(p, 'in', 'bottom', w / 2, h / 2))
     column(outputs, 'out', w, h)
     return { w, h, spots }
   }
@@ -472,9 +475,11 @@ export function routeAll(
     // an open end takes the kind of what it closes
     const kind = (pa?.port.kind === 'any' ? pb?.port.kind : pa?.port.kind) ?? pb?.port.kind ?? 'signal',
       key = source(w)
+    const bar =
+      kind === 'power' || (kind === 'grid' && [w.from.block, w.to.block].some((q) => roles[q] === 'bus'))
     const same = moved.has(key) ? undefined : old.get(id)
     if (same) {
-      if (kind !== 'power') {
+      if (!bar) {
         if (!pieces.has(same)) pieces.set(same, segments(same.pts, key))
         used.push(...pieces.get(same)!)
       }
@@ -483,23 +488,27 @@ export function routeAll(
     }
     let A = { x: oa.x + (pa?.x ?? sa.w), y: oa.y + (pa?.y ?? sa.h / 2), side: pa?.side ?? ('right' as Side) }
     let B = { x: ob.x + (pb?.x ?? 0), y: ob.y + (pb?.y ?? sb.h / 2), side: pb?.side ?? ('left' as Side) }
-    if (kind === 'power') {
+    if (bar) {
       const slide = (bus: Pt, s: Shape, end: Pt & { side: Side }) => {
-        const x = Math.min(Math.max(end.x, bus.x + 10), bus.x + s.w - 10)
+        // a line leaves its end sideways and turns to the bar, or meets the end of the bar
+        const to = end.x + (end.side === 'right' ? 20 : end.side === 'left' ? -20 : 0)
+        if (end.side === 'right' && to < bus.x) return { x: bus.x, y: bus.y + s.h / 2, side: 'left' as Side }
+        if (end.side === 'left' && to > bus.x + s.w)
+          return { x: bus.x + s.w, y: bus.y + s.h / 2, side: 'right' as Side }
+        const x = Math.min(Math.max(to, bus.x + 10), bus.x + s.w - 10)
         return { x, y: bus.y + s.h / 2, side: (end.y > bus.y ? 'bottom' : 'top') as Side }
       }
       if (roles[w.from.block] === 'bus') A = slide(oa, sa, B)
       else if (roles[w.to.block] === 'bus') B = slide(ob, sb, A)
     }
-    const straightDrop =
-      kind === 'power' && A.x === B.x && (A.side === 'top' || A.side === 'bottom') && A.side !== B.side
+    const straightDrop = bar && A.x === B.x && (A.side === 'top' || A.side === 'bottom') && A.side !== B.side
     const back = kind === 'signal' && A.side === 'right' && B.x < A.x + 30
     let pts = straightDrop ? [A, B].map(({ x, y }) => ({ x, y })) : route(A, B, boxes, back ? lane++ % 6 : 0)
-    if (kind !== 'power') {
+    if (!bar) {
       if (hits(pts, boxes)) pts = detour(A, B, boxes, used, key) ?? pts
       used.push(...segments(pts, key))
     }
-    if (kind !== 'power') bySource.set(key, [...(bySource.get(key) ?? []), res.length])
+    if (!bar) bySource.set(key, [...(bySource.get(key) ?? []), res.length])
     res.push({ id, pts, dots: [], kind, broken: !pa || !pb })
   }
   for (const group of bySource.values())

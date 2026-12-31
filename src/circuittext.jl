@@ -34,7 +34,7 @@ function inpackage(i::Inst)
         return EB.PowerSensor(), Dict("p" => "a", "n" => "n"), ("b" => "",)
     fail("not-in-package",
         "$(i.name) is made of older shaft parts, which a circuit file cannot hold.";
-        block = split(i.path, '#')[end],
+        block = madeafter(i.path),
         hint = "Use the blocks for shafts of the electrical library instead, or export the whole model as a Julia script.")
 end
 

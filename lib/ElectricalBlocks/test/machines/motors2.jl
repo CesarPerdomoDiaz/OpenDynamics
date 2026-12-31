@@ -458,9 +458,10 @@ function stepper_forms(windings)
 end
 """
 A stepper motor with its driver and its valves. It gets `pulses` forward and then a third of them
-backward. Returns how far it stands from where it should, in full steps.
+backward. Returns how far it stands from where it should, in full steps. With `twin`, the same motor
+also runs at the block that has driver and valves in one, and both are compared.
 """
-function stepping(stepping_, windings; pulses = 6, load = 0.0, per_step = 1)
+function stepping(stepping_, windings; pulses = 6, load = 0.0, per_step = 1, twin = false)
     motor = StepperMotor(;
         windings, detent_torque = 0.0, viscous_friction = 0.03, inertia = 1e-4,
         inductance = 0.01)
@@ -513,6 +514,24 @@ function stepping(stepping_, windings; pulses = 6, load = 0.0, per_step = 1)
         "p.dc_voltage" => t -> V, "p.load_torque" => t -> load, "c.step" => step,
         "c.direction" => t -> t < pulses * period_ ? 1.0 : 0.0, "c.enable" => t -> 1.0]
     windings == "four" && push!(inputs, "p.clamp_voltage" => t -> 4V)
+    if twin
+        whole = StepperMotorDriver(;
+            windings, stepping = stepping_, microsteps = 4, band = 0.15,
+            clamp_voltage = 3V)
+        taps = windings == "four" ? ("motor.a_tap", "motor.b_tap") : ()
+        q = wired(
+            ["dc" => VoltageSource(), "d" => whole,
+                "motor" => motor, "load" => ShaftLoad()],
+            [("dc.p", "d.p", taps...), ("dc.n", "d.n"), ("motor.shaft", "load.shaft"),
+                [("d.$e", "motor.$e") for e in ("a1", "a2", "b1", "b2")]...], ("dc.n",))
+        push!(blocks, "q" =>
+            CircuitBlock(q; outputs = ("motor.winding_current", "motor.angle")))
+        given = Dict(inputs)
+        append!(inputs,
+            ["q.dc_voltage" => given["p.dc_voltage"],
+                "q.load_torque" => given["p.load_torque"],
+                ["q.d_$e" => given["c.$e"] for e in ("step", "direction", "enable")]...])
+    end
     r = simulate(blocks, wires, stop; inputs, reltol = 1e-6, abstol = 1e-8, maxstep = 1e-3,
         stops = [k * period_ / 2 for k in 1:(2 * (pulses + back))])
     first_ = stepping_ == "full" ? 0.5 : 0.0            # both windings on: half a step further
@@ -520,7 +539,10 @@ function stepping(stepping_, windings; pulses = 6, load = 0.0, per_step = 1)
     I = stepping_ == "full" ? sqrt(2) : 1.0
     lag = asin(load / (0.3 * I)) / (pi / 2)
     return abs(mean_of(r, "p.motor_angle", 0.01) / (2pi / 200) - (wanted - lag)),
-    last(r, "c.position")
+    last(r, "c.position"),
+    twin ?
+    worst_of(r, ("p.motor_winding_current" => "q.motor_winding_current",
+        "p.motor_angle" => "q.motor_angle")) : 0.0, twin ? r.energy["q"] : 0.0
 end
 
 """
@@ -577,9 +599,9 @@ const REST = at_start(servo = servo,
     regulated = () -> reluctance_drive("regulator"), step = () -> max(
         reluctance_step("one valve"), reluctance_step("both valves")),
     edges = reluctance_pulses, two = () -> stepper_forms("two"), four = () -> stepper_forms("four"),
-    micro = () -> stepping("micro", "two"; per_step = 4),
+    micro = () -> stepping("micro", "two"; per_step = 4, twin = true),
     loaded = () -> stepping("full", "two"; load = 0.1),
-    taps_half = () -> stepping("half", "four"; per_step = 2))
+    taps_half = () -> stepping("half", "four"; per_step = 2, twin = true))
 found(name) = fetch(REST[name])
 
 @testset "induction motor for one phase" begin
