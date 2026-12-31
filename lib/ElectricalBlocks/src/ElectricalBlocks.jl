@@ -20,6 +20,7 @@ include("settings.jl")
 include("conventions.jl")
 include("sampled.jl")
 include("due.jl")
+include("curves.jl")
 include("check.jl")
 export blocks, check, Refusal
 
@@ -35,6 +36,7 @@ publish!(Resistor, Capacitor, Inductor, CoupledInductors, IdealTransformer, Gyra
     CurrentSource, IdealSwitch, IdealDiode, IdealThyristor, OpenEnd, CircuitBlock)
 
 include("assembly.jl")
+include("nonlinear.jl")
 include("signals/Signals.jl")
 include("machines/Machines.jl")
 include("grids/Grids.jl")

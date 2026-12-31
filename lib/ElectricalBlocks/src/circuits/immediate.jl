@@ -41,6 +41,7 @@ additions and multiplications; the default ends after some seconds however large
 Entries that are still in doubt then count as true.
 """
 function immediate(c::Network; rows = 1:(2length(c.parts)), effort = 1e10)
+    isempty(c.laws) || return throughlaws(c, rows, effort)
     g = generic(c)
     found = falses(2length(c.parts), c.inputs)
     (isempty(rows) || c.inputs == 0) && return found
@@ -86,6 +87,49 @@ function immediate(c::Network; rows = 1:(2length(c.parts)), effort = 1e10)
     # The rest is found or refuted by deciding the valves one after the other.
     for I in findall(doubt)
         found[I] = depends!(search, zeros(Int8, n), I[1], I[2])
+    end
+    return found
+end
+
+# A law passes on what a resistor would, and its answer depends on its signals. So it counts as a
+# resistor with a source of current beside it, for any change of the signals. A source that is a
+# function counts as a source of its own, which depends on whatever the quantities depend on that it
+# reads.
+function throughlaws(c, rows, effort)
+    before = c.inputs
+    parts = map(enumerate(c.parts)) do (k, p)
+        haslaw(p) || return p
+        input = before + findfirst(==(k), c.laws)
+        p.kind === :FV && return source(p.name, p.a, p.b; input)
+        p.kind === :FI && return currentsource(p.name, p.a, p.b; input)
+        return resistor(p.name, p.a, p.b, p.val)
+    end
+    for (j, k) in enumerate(c.laws)
+        p = c.parts[k]
+        p.kind === :N &&
+            push!(parts, currentsource(p.name * " answer", p.a, p.b; input = before + j))
+    end
+    g = unchecked(parts; c.coupled, steady = findall(c.steady))
+    row((k, quantity)) = 2k - (quantity === :v)
+    read = [row(q) for k in c.laws for q in c.parts[k].law.reads]
+    table = immediate(g; rows = unique([rows; read]), effort)
+    for (j, k) in enumerate(c.laws)
+        c.parts[k].kind === :N && 2k in rows && (table[2k, before + j] = true)
+    end
+    # what the answer of each law depends on, until nothing is added any more
+    needs = falses(length(c.laws), before)
+    for (j, k) in enumerate(c.laws)
+        needs[j, c.parts[k].law.signals] .= true
+    end
+    full(i) = table[i, 1:before] .| [any(table[i, before + j] && needs[j, n] for j in axes(needs, 1))
+               for n in 1:before]
+    for _ in c.laws, (j, k) in enumerate(c.laws), q in c.parts[k].law.reads
+
+        needs[j, :] .|= full(row(q))
+    end
+    found = falses(2length(c.parts), before)
+    for i in rows
+        found[i, :] = full(i)
     end
     return found
 end

@@ -53,6 +53,7 @@ mutable struct Work{T}         # mutable, because Julia then stores it without a
     const gates::Vector{T}
     const ins::Vector{T}
     const outs::Vector{T}
+    const desk::Circuits.Desk{T}     # for the laws of parts; their answers stand behind the sources
 end
 # One `Work` is kept for the next evaluation, so that none is allocated between events. If several
 # threads use a block at the same time, each finds the place empty or takes what is there.
@@ -72,9 +73,11 @@ end
 giveback!(b, s::Work{Float64}) = (@atomic b.pool.plain = s; nothing)
 giveback!(_, ::Work) = nothing
 function Work{T}(b) where {T}
-    return Work{T}(zeros(T, length(b.sources)), zeros(T, length(b.gates)),
+    return Work{T}(
+        zeros(T, length(b.sources) + length(b.network.laws)), zeros(T, length(b.gates)),
         zeros(T, sum(w -> length(w.reads), b.units; init = 0)),
-        zeros(T, sum(w -> sum(length, w.outs; init = 0), b.units; init = 0)))
+        zeros(T, sum(w -> sum(length, w.outs; init = 0), b.units; init = 0)),
+        Circuits.Desk{T}(b.network))
 end
 
 # ---------------------------------------------------------------- one evaluation
@@ -86,6 +89,7 @@ function sense!(s::Work, b, q, x, z, u, t, full)
     pick!(s.sources, full ? b.sources : b.readable, u)
     states = view(x, 1:Circuits.nstates(b.network))
     each_output!(s, b.units, b, q, states, x, z, u, t, full)
+    Circuits.answers!(s.sources, b.network, q.joint, states, s.desk)
     full || return nothing
     pick!(s.gates, b.gates, u)
     relay!(s.gates, b.gates, s.outs)
@@ -117,6 +121,9 @@ each_output!(s, ::Tuple{}, b, q, states, x, z, u, t, full) = nothing
 function each_output!(s, units::Tuple, b, q, states, x, z, u, t, full)
     w = units[1]
     if full || w.wanted
+        # What a behaviour reads at once may come through a law. It does not depend on any source
+        # that is still missing, although the answers of other laws do.
+        any(w.early) && Circuits.answers!(s.sources, b.network, q.joint, states, s.desk)
         load!(s, w, b, q, states, u, true, full)
         outputs!(Slots(s.outs, w.outs), w.block, view(x, w.x), view(z, w.z),
             Slots(s.ins, w.ins), t)
@@ -270,8 +277,9 @@ function circle(found, left, waits, net, sources, needs, drives, table)
     a = left[findfirst(q -> waits(b, q), left)]
     row, j = first((r, j) for r in needs[b] for j in drives[a] if table[r, j])
     part(k) = net.parts[k].name
-    driven = findfirst(k -> net.parts[k].kind in (:V, :I) && net.parts[k].k == j,
-        eachindex(net.parts))
+    driven = findfirst(net.parts) do p
+        return p.kind in (:V, :I) && p.k == j || p.law !== nothing && j in p.law.signals
+    end
     what = isodd(row) ? "voltage" : "current"
     return Refusal(:circle,
         "The behaviour of $(found[b].name) needs the $what of $(part(cld(row, 2))) to calculate its outputs, and that depends at once on $(part(driven)), which $(a == b ? "it" : "the behaviour of $(found[a].name)") sets.",

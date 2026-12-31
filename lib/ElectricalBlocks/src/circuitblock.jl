@@ -167,8 +167,11 @@ end
 "The place of the state that says which of the two conditions has its turn."
 turnplace(b) = Circuits.nstates(b.network) + Circuits.nmemory(b.network) + 1
 const Plain = CircuitBlock{Tuple{}}       # without any behaviour, the functions are simple
+"Is there more to calculate than sums, because parts have laws of their own?"
+lawful(b) = !isempty(b.network.laws)
 
 function outputs!(y, b::Plain, x, z, u, t)
+    lawful(b) && return outputs_of!(y, b, x, z, u, t)
     states, memory = divided(b, x)
     q, v = Circuits.position(b.network, memory), Picked(u, b.readable)
     for (i, rows) in enumerate(b.rows), (e, row) in enumerate(rows)
@@ -177,7 +180,8 @@ function outputs!(y, b::Plain, x, z, u, t)
     end
     return nothing
 end
-function outputs!(y, b::CircuitBlock, x, z, u, t)
+outputs!(y, b::CircuitBlock, x, z, u, t) = outputs_of!(y, b, x, z, u, t)
+function outputs_of!(y, b, x, z, u, t)
     states, memory = divided(b, x)
     s, q = borrow(b, x, u), Circuits.position(b.network, memory)
     sense!(s, b, q, x, z, u, t, false)
@@ -194,7 +198,7 @@ function derivatives!(dx, b::CircuitBlock, x, z, u, t)
     for i in (length(states) + 1):turnplace(b)
         dx[i] = 0
     end
-    if isempty(b.units)
+    if b isa Plain && !lawful(b)
         Circuits.derivatives!(dx, b.network, states, memory, Picked(u, b.sources))
         return nothing
     end
@@ -223,12 +227,14 @@ function passturn!(x, b)
     return nothing
 end
 function conditions!(on, b::Plain, x, z, u, t)
+    lawful(b) && return conditions_of!(on, b, x, z, u, t)
     states, memory = divided(b, x)
     due = t > z[1] && Circuits.needs(
         b.network, states, memory, Picked(u, b.sources), Picked(u, b.gates))
     return announce!(on, b, x, due)
 end
-function conditions!(on, b::CircuitBlock, x, z, u, t)
+conditions!(on, b::CircuitBlock, x, z, u, t) = conditions_of!(on, b, x, z, u, t)
+function conditions_of!(on, b, x, z, u, t)
     states, memory = divided(b, x)
     s, q = borrow(b, x, u), Circuits.position(b.network, memory)
     sense!(s, b, q, x, z, u, t, true)
@@ -239,6 +245,7 @@ function conditions!(on, b::CircuitBlock, x, z, u, t)
 end
 
 function event!(x, b::Plain, k, on, z, u, t)
+    lawful(b) && return event_of!(x, b, k, on, z, u, t)
     states, memory = divided(b, x)
     v, gates = Picked(u, b.sources), Picked(u, b.gates)
     Circuits.needs(b.network, states, memory, v, gates) || return nothing
@@ -250,7 +257,8 @@ end
 # nothing changes any more. A behaviour is asked for each of its conditions, not only for one that
 # has changed, because it could have changed and come back unseen. A call for which nothing is left
 # to do changes nothing.
-function event!(x, b::CircuitBlock, k, on, z, u, t)
+event!(x, b::CircuitBlock, k, on, z, u, t) = event_of!(x, b, k, on, z, u, t)
+function event_of!(x, b, k, on, z, u, t)
     states, memory = divided(b, x)
     s, now, before = borrow(b, x, u), fill(false, condition_count(b)), similar(x)
     look!() = sense!(s, b, Circuits.position(b.network, memory), x, z, u, t, true)
@@ -293,7 +301,7 @@ gives to the circuit what the behaviour counts as given away, so nothing counts 
 function balance(b::CircuitBlock, x, z, u, t)
     states, memory = divided(b, x)
     net, q = b.network, Circuits.position(b.network, memory)
-    isempty(b.units) && return netbalance(net, q, states, Picked(u, b.sources))
+    b isa Plain && !lawful(b) && return netbalance(net, q, states, Picked(u, b.sources))
     s = borrow(b, x, u)
     sense!(s, b, q, x, z, u, t, true)
     e = each_balance(netbalance(net, q, states, s.sources), b.units, s, x, z, t)
@@ -305,7 +313,7 @@ function netbalance(net, q, states, v)
     for (k, p) in enumerate(net.parts)
         p.kind in (:C, :L, :T, :G) && continue
         volts, amps = Circuits.branch(net, k, states, q, v)
-        p.kind in (:V, :I) || Circuits.controlled(p) ? (supplied -= volts * amps) :
+        p.kind in (:V, :I, :FV, :FI) || Circuits.controlled(p) ? (supplied -= volts * amps) :
         (lost += volts * amps)
     end
     for j in eachindex(states), i in eachindex(states)

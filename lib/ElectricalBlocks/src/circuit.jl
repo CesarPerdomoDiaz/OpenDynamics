@@ -140,8 +140,15 @@ function nodes(c::Circuit)
     return node, n
 end
 
+"The law of part `k` of a block, as the network calls it."
+struct OfBlock{B <: TerminalBlock}
+    block::B
+    k::Int
+end
+(q::OfBlock)(v, s) = law(q.block, q.k, v, s)
+
 """
-The network of a circuit, and where its sources (first list) and gates (second list) find their
+The network of a circuit, and where its sources and signals (first list) and gates (second list) find their
 values: the number of the input of the circuit, and the place in the array of that input. The
 number −1 stands for the outputs of all behaviours, one after the other. The last list says for
 each block how many parts, inputs and outputs of behaviours come before its own.
@@ -176,10 +183,19 @@ function network(c::Circuit)
                 k = findfirst(==(values[p.k]), gates)      # several valves may share a gate
                 k === nothing && (push!(gates, values[p.k]); k = length(gates))
             end
+            rule = p.law
+            if rule !== nothing
+                numbers = map(rule.signals) do n
+                    push!(sources, values[n])
+                    return length(sources)
+                end
+                rule = Circuits.Law(OfBlock(b, length(list) - before[end][1] + 1), rule.over,
+                    numbers, [(before[end][1] + j, quantity) for (j, quantity) in rule.reads])
+            end
             two = Circuits.twosided(p) ? (spot(p.c), spot(p.d)) : (0, 0)
             push!(list,
-                Part(called(p), p.kind, spot(p.a), spot(p.b), p.val; vf = p.vf, k,
-                    c = two[1], d = two[2], x0 = p.x0))
+                Part(called(p), p.kind, spot(p.a), spot(p.b), p.val, p.vf, k, two[1], two[2],
+                    p.x0, rule))
         end
         for ((i, j), M) in couplings(b)
             push!(coupled, (called(own[i]), called(own[j])) => M)

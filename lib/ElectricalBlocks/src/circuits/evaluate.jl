@@ -38,6 +38,19 @@ position(c::Network, z) = fetch!(Position, c.positions, c, z)
 position(c::Network, closed::AbstractVector{Bool}) = position(c, packed(closed))
 position(::Network, q::Position) = q
 
+"""
+The inputs with the answers of all laws behind them, as the matrices of position `q` need them.
+What is complete already stays as it is.
+"""
+function complete(c::Network, q::Position, x, u)
+    (isempty(c.laws) || length(u) == c.inputs + length(c.laws)) && return u
+    T = promote_type(Float64, eltype(x), eltype(u))
+    all_ = zeros(T, c.inputs + length(c.laws))
+    copyto!(all_, 1, u, 1, c.inputs)
+    answers!(all_, c, q.joint, x, Desk{T}(c))
+    return all_
+end
+
 # row i of X x + U [u; 1]
 @inline function rowtimes(X, U, i, x, u)
     n = size(U, 2) - 1
@@ -58,6 +71,7 @@ The change of the states in the present position.
 """
 function derivatives!(dx, c::Network, x, z, u)
     q = position(c, z)
+    u = complete(c, q, x, u)
     for i in 1:length(c.stores)
         dx[i] = rowtimes(q.A, q.B, i, x, u)
     end
@@ -71,6 +85,7 @@ Voltage and current of part `k`.
 """
 function branch(c::Network, k::Int, x, z, u)
     q = position(c, z)
+    u = complete(c, q, x, u)
     return rowtimes(q.C, q.D, 2k - 1, x, u), rowtimes(q.C, q.D, 2k, x, u)
 end
 
@@ -81,6 +96,7 @@ Voltage and current of every part: `y[2k-1]` and `y[2k]` for part `k`.
 """
 function branches!(y, c::Network, x, z, u)
     q = position(c, z)
+    u = complete(c, q, x, u)
     for i in 1:(2length(c.parts))
         y[i] = rowtimes(q.C, q.D, i, x, u)
     end
@@ -142,6 +158,7 @@ end
 "The same for all pieces."
 function largest(c::Network, x, z, u)
     q = position(c, z)
+    u = complete(c, q, x, u)
     return [Float64.(largest(c, p, q, x, z, u)) for p in c.pieces]
 end
 "The scale of valve `j` or of state `j`, from those of all pieces."
@@ -155,7 +172,9 @@ Keep the largest voltage and current of each piece so far, against which zero is
 simulator may call it after every step; [`commutate!`](@ref) does it at events.
 """
 function observe!(z, c::Network, x, u)
-    q, sizes = position(c, z), largest(c, x, z, u)
+    q = position(c, z)
+    u = complete(c, q, x, u)
+    sizes = largest(c, x, z, u)
     for (p, (volts, amps)) in zip(c.pieces, sizes)
         p.slot > 0 || continue
         for (k, second) in p.sides
@@ -201,6 +220,7 @@ thyristor when its current ends or its voltage reaches the forward voltage.
 """
 function margins!(g, c::Network, x, z, u, gates)
     q = position(c, z)
+    u = complete(c, q, x, u)
     for piece in c.pieces
         isempty(piece.valves) && continue
         sizes = largest(c, piece, q, x, z, u)
@@ -225,6 +245,7 @@ is due. It may change other valves too.
 """
 function conducts(c::Network, j::Int, x, z, u, gates)
     q = position(c, z)
+    u = complete(c, q, x, u)
     return conducts(
         c, q, largest(c, c.pieces[c.valvepiece[j]], q, x, z, u), j, x, u, gates)
 end
@@ -237,6 +258,7 @@ end
 "The answers for all valves, in the first places of `on`."
 function conducts!(on, c::Network, x, z, u, gates)
     q = position(c, z)
+    u = complete(c, q, x, u)
     for piece in c.pieces
         isempty(piece.valves) && continue
         sizes = largest(c, piece, q, x, z, u)
@@ -269,6 +291,7 @@ function needs(c::Network, x, z, u, gates)
     scales = view(z, (words(length(c.valves)) + 1):length(z))
     !isempty(scales) && all(iszero, scales) && return true
     q = position(c, z)
+    u = complete(c, q, x, u)
     for piece in c.pieces
         isempty(piece.valves) && continue
         grown(piece, x, z, u) && return true

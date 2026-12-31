@@ -237,84 +237,129 @@ end
     @test ran >= 20
 end
 
-# ---------------------------------------------------------------- diodes with the exponential law
+# ---------------------------------------------------------------- parts with a law of their own
 
-# The states are held, and the network is solved for all voltages by Newton's method in every evaluation. The time steps are the classical
-# Runge-Kutta method with a fixed step. This tries the method for smooth parts, which the core does not have yet.
-const VT = 1.380649e-23 * 300.15 / 1.602176634e-19
-const CRITICAL = VT * log(VT / (sqrt(2) * 1e-14))
-function law(v)
-    (z = min(v / VT, 200.0);
-        (1e-14 * (exp(z) - 1) + 1e-12 * v, 1e-14 / VT * exp(z) + 1e-12))
-end      # current and conductance; ngspice adds the same 1e-12 S
-# Newton's step is shortened where the exponential would run away (Nagel, SPICE2, 1975).
-function shorten(v, o)
-    v <= CRITICAL || abs(v - o) <= 2VT ? v :
-    o > 0 ? (a = 1 + (v - o) / VT; a > 0 ? o + VT * log(a) : CRITICAL) : VT * log(v / VT)
-end
-function smooth(c, diodes, voltage, tend, steps)
-    q, nx = Circuits.equations(c, Bool[]), length(c.stores)
-    D, v = [Circuits.drop(diode("", a, b), q.n) for (a, b) in diodes], zeros(length(diodes))
-    Z = reduce(vcat,
-        [c.parts[k].kind === :C ? [j == q.row[k] ? 1.0 : 0.0 for _ in 1:1, j in 1:q.n] :
-         Circuits.drop(c.parts[k], q.n) for k in c.stores])
-    function network(x, t)
-        r = q.R * [x; voltage(t); 1.0]
-        for _ in 1:200
-            J, b = copy(q.M), copy(r)
-            for (j, w) in enumerate(D)
-                i, g = law(v[j])
-                J .+= g .* (w' * w)
-                b .-= vec(w) .* (i - g * v[j])
-            end
-            y, done = J \ b, true
-            for (j, w) in enumerate(D)
-                new = shorten(dot(w, y), v[j])
-                abs(new - v[j]) > 1e-9 * max(1, abs(new)) && (done = false)
-                v[j] = new
-            end
-            done && return y
-        end
-        error("Newton's method did not end at t = $t")
-    end
-    x, h, slope = zeros(nx), tend / steps, (x, t) -> c.Einv * (Z * network(x, t))
+using .ElectricalBlocks: VOLT_PER_KELVIN
+const EB = ElectricalBlocks
+"The circuit from its start values, with the classical Runge-Kutta method and a fixed step."
+function march(c, voltage, tend, steps)
+    x, z, h = initialstates(c), initialmemory(c), tend / steps
+    rates(x, t) = derivatives!(similar(x), c, x, z, voltage(t))
+    commutate!(x, z, c, voltage(0.0), Bool[])
     for n in 0:(steps - 1)
         t = n * h
-        k1 = slope(x, t)
-        k2 = slope(x + h / 2 * k1, t + h / 2)
-        k3 = slope(x + h / 2 * k2, t + h / 2)
-        k4 = slope(x + h * k3, t + h)
+        k1 = rates(x, t)
+        k2 = rates(x + h / 2 * k1, t + h / 2)
+        k3 = rates(x + h / 2 * k2, t + h / 2)
+        k4 = rates(x + h * k3, t + h)
         x += h / 6 * (k1 + 2k2 + 2k3 + k4)
     end
-    return x, network(x, tend)
+    return x, z
 end
+# ngspice adds 1e-12 S to each junction.
+const DIODE = EB.ExponentialDiode()
+diodelaw(v, s) = ((i, g) = EB.law(DIODE, 1, v, s); (i + 1e-12v, g + 1e-12))
+exponential(name, a, b) = law(name, a, b, diodelaw; usual = 2.6)
+const MODEL = ".model D D(IS=1e-14 N=1)"
+const FINE = "reltol=1e-6 abstol=1e-11 vntol=1e-8 method=gear maxord=2"
+
 @testset "exponential diodes" begin
-    model, options = ".model D D(IS=1e-14 N=1)",
-    "reltol=1e-6 abstol=1e-11 vntol=1e-8 method=gear maxord=2"
     c = Network([source("V1", 1, 0; input = 1), resistor("R1", 1, 2, 1.0),
-        capacitor("C1", 3, 4, 100e-6),
-        resistor("R2", 3, 4, 100.0), resistor("R3", 4, 0, 1e3)])
-    x, = smooth(c, [(2, 3), (0, 3), (4, 2), (4, 0)], t -> 20sin(2pi * 50t), 0.055, 5500)
+        capacitor("C1", 3, 4, 100e-6), resistor("R2", 3, 4, 100.0), resistor("R3", 4, 0, 1e3),
+        exponential("D1", 2, 3), exponential("D2", 0, 3), exponential("D3", 4, 2), exponential("D4", 4, 0)])
+    x, = march(c, t -> [20sin(2pi * 50t)], 0.055, 5500)
     t, a, b = NgSpice.transient(
-        "V1 1 0 SIN(0 20 50)\nR1 1 2 1\nC1 3 4 100u IC=0\nR2 3 4 100\nR3 4 0 1k\nD1 2 3 D\nD2 0 3 D\nD3 4 2 D\nD4 4 0 D\n$model",
-        ["3", "4"];
-        tstop = 0.055,
-        step = "1u",
-        options)
-    record(
-        "N04", "rectifier bridge with a smoothing capacitor", abs(x[1] /
-                                                                  (a[end] - b[end]) - 1), 1e-5)
+        "V1 1 0 SIN(0 20 50)\nR1 1 2 1\nC1 3 4 100u IC=0\nR2 3 4 100\nR3 4 0 1k\nD1 2 3 D\nD2 0 3 D\nD3 4 2 D\nD4 4 0 D\n$MODEL",
+        ["3", "4"]; tstop = 0.055, step = "1u", options = FINE)
+    record("N04", "rectifier bridge with a smoothing capacitor",
+        abs(x[1] / (a[end] - b[end]) - 1), 1e-5)
     c = Network([source("V1", 1, 0; input = 1), resistor("R1", 1, 2, 1e3),
-        resistor("R2", 2, 3, 100.0), inductor("L1", 3, 0, 0.1)])
-    x, y = smooth(c, [(2, 0), (0, 2)], t -> 5sin(2pi * 200t), 0.0112, 5600)
+        resistor("R2", 2, 3, 100.0), inductor("L1", 3, 0, 0.1), exponential("D1", 2, 0),
+        exponential("D2", 0, 2)])
+    u = t -> [5sin(2pi * 200t)]
+    x, z = march(c, u, 0.0112, 5600)
     t, v, i = NgSpice.transient(
-        "V1 1 0 SIN(0 5 200)\nR1 1 2 1k\nR2 2 3 100\nL1 3 0 0.1 IC=0\nD1 2 0 D\nD2 0 2 D\n$model",
-        ["2", "l1#branch"];
-        tstop = 0.0112,
-        step = "0.2u",
-        options)
+        "V1 1 0 SIN(0 5 200)\nR1 1 2 1k\nR2 2 3 100\nL1 3 0 0.1 IC=0\nD1 2 0 D\nD2 0 2 D\n$MODEL",
+        ["2", "l1#branch"]; tstop = 0.0112, step = "0.2u", options = FINE)
     record("N05", "voltage limiter without any capacitor",
-        max(abs(y[2] / v[end] - 1), abs(x[1] / i[end] - 1)), 1e-5)
+        max(abs(branch(c, 5, x, z, u(0.0112))[1] / v[end] - 1), abs(x[1] / i[end] - 1)), 1e-5)
+end
+
+@testset "varistor, polynomial sources and a variable resistor" begin
+    zno = EB.Varistor(30.0, 1e-3, 25.0)
+    c = Network([source("V1", 1, 0; input = 1), resistor("R1", 1, 2, 10.0), inductor("L1", 2, 3, 1e-3),
+        law("Z1", 3, 0, (v, s) -> EB.law(zno, 1, v, s); usual = 30.0), capacitor("C1", 3, 0, 1e-6),
+        # two controls, with the products of both, that act back on their own circuit
+        voltage_function("E1", 4, 0, (q, s) -> EB.polynomial([0.5, 0.2, 100.0, 1e-3, 0.4, -20.0], q);
+            reads = [(5, :v), (2, :i)]),
+        resistor("R2", 4, 3, 200.0),
+        current_function("G1", 0, 3, (q, s) -> EB.polynomial([0.0, -1e-3, 0.0, -2e-6], q); reads = [(5, :v)]),
+        law("P1", 3, 0, (i, s) -> EB.ohm(s[1], i); usual = 100.0, over = :current, signals = [2])])
+    w = 2pi * 1e3
+    u = t -> [60sin(w * t), 100 + 80sin(3w * t)]
+    x, z = march(c, u, 2.3e-3, 23_000)
+    t, v, i = NgSpice.transient("""V1 1 0 SIN(0 60 1000)
+        R1 1 2 10
+        Vs 2 5 0
+        L1 5 3 1m IC=0
+        B1 3 0 I=1m*sgn(V(3))*(abs(V(3))/30)^25
+        C1 3 0 1u IC=0
+        B2 4 0 V=0.5+0.2*V(3)+100*I(Vs)+1m*V(3)*V(3)+0.4*V(3)*I(Vs)-20*I(Vs)*I(Vs)
+        R2 4 3 200
+        B3 0 3 I=-1m*V(3)-2u*V(3)*V(3)*V(3)
+        B4 3 0 I=V(3)/(100+80*sin(6283.185307179586*3*time))""", ["3", "l1#branch"];
+        tstop = 2.3e-3, step = "0.02u", options = FINE)
+    record("N08", "varistor, sources that are polynomials, variable resistor",
+        max(abs(x[2] - v[end]) / maximum(abs, v), abs(x[1] - i[end]) / maximum(abs, i)), 1e-5)
+end
+
+# The simulator of the package tests, for circuits with laws and valves together.
+include_string(@__MODULE__, replace(read(joinpath(PACKAGE, "test/host.jl"), String),
+    "using ElectricalBlocks\nconst EB = ElectricalBlocks\n" => ""))
+
+@testset "blocks with laws beside ideal switches" begin
+    # A converter whose freewheeling diode has the exponential law, and a controlled switch with a
+    # hysteresis that discharges the output when it is too high
+    c = Circuit()
+    place!(c, "supply", VoltageSource())
+    place!(c, "valve", IdealSwitch(0.02))
+    place!(c, "freewheel", ExponentialDiode(1e-12, 1.0, 0.01, 300.15))
+    place!(c, "coil", Inductor(100e-6))
+    place!(c, "output", Capacitor(20e-6))
+    place!(c, "load", Resistor(4.0))
+    place!(c, "guard", ControlledSwitch("voltage", 19.0, 17.0, 0.5))
+    place!(c, "drain", Resistor(3.0))
+    join!(c, "supply.p", "valve.a")
+    join!(c, "valve.b", "coil.a", "freewheel.cathode")
+    join!(c, "coil.b", "output.p", "load.p", "guard.a", "guard.control_p")
+    join!(c, "guard.b", "drain.p")
+    ground!(c, "supply.n", "freewheel.anode", "output.n", "load.n", "drain.n", "guard.control_n")
+    b = CircuitBlock(c; outputs = ("load.voltage", "coil.current", "guard.current"))
+    T, N, D = 2e-5, 15, 0.45
+    edges = [(k + d) * T for k in 0:(N - 1) for d in (0.05, D)]
+    r = simulate(["b" => b], [], N * T; stops = edges, maxstep = T / 50,
+        inputs = ["b.supply_voltage" => t -> 48.0,
+            "b.valve_gate" => t -> Float64(isodd(count(<=(t), edges)))])
+    points = ["0 0"]
+    for (k, t) in enumerate(edges)
+        push!(points, "$(t - 5e-12) $(1 - isodd(k))", "$(t + 5e-12) $(Int(isodd(k)))")
+    end
+    _, v, i = NgSpice.transient("""V1 1 0 DC 48
+        Vg g 0 PWL($(join(points, " ")) 1 0)
+        S1 1 2 g 0 M1
+        .model M1 SW(RON=0.02 ROFF=1e9 VT=0.5 VH=0)
+        D1 0 2 DX
+        .model DX D(IS=1e-12 N=1 RS=0.01)
+        L1 2 3 100u IC=0
+        C1 3 0 20u IC=0
+        R1 3 0 4
+        S2 3 4 3 0 M2
+        .model M2 SW(RON=0.5 ROFF=1e9 VT=18 VH=1)
+        R2 4 0 3""", ["3", "l1#branch"]; tstop = N * T, step = "2n", options = FINE)
+    turned = count(!=(0), diff(r["b.guard_current"] .> 0))
+    record("N09", "exponential diode and controlled switch in a converter, turned $turned times",
+        max(abs(last(r, "b.load_voltage") / v[end] - 1), abs(last(r, "b.coil_current") - i[end]) / maximum(i)), 1e-4)
+    @test turned >= 2
 end
 
 # ---------------------------------------------------------------- blocks of the electronics

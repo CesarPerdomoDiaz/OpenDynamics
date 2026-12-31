@@ -140,6 +140,22 @@ const QUANTITIES = Dict(
 rowof(k, quantity) = 2k - QUANTITIES[quantity][1]
 
 """
+    law(b, k, v, s) -> (value, slope)
+
+The law of part `k`, which `parts` lists with `Circuits.law`: its current at the voltage `v`, and the slope
+of the current over the voltage. If the part was listed with `over = :current`, `v` is the current
+and the value is the voltage. The value may never fall, so the slope is never negative. `s` holds the
+signals of the part, and `s[1]` is the first of them. A resistor that a signal sets:
+
+    parts(::VariableResistor) = [Circuits.law("", 1, 2; over = :current, signals = [1])]
+    law(::VariableResistor, k, i, s) = (s[1] * i, s[1])
+
+For a source that is a function (`Circuits.voltage_function`, `Circuits.current_function`), `v` is
+the tuple of the quantities that it reads, and the slopes are a tuple as well.
+"""
+function law end
+
+"""
 What the block does beyond its parts: `nothing`, or a continuous [`SignalBlock`](@ref) with states
 and events of its own, such as the charge of a battery or the heat in a fuse.
 

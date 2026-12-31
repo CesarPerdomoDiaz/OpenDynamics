@@ -31,15 +31,39 @@ function rowsize(Z, i, x, u)
     return v
 end
 
+# The inputs with the answers of the laws behind them, and what is needed to find those.
+struct Feed
+    u::Vector{Float64}
+    desk::Desk{Float64}
+    lost::Base.RefValue{Bool}            # was there no answer?
+end
+function Feed(c::Network, u)
+    all_ = zeros(c.inputs + length(c.laws))
+    copyto!(all_, 1, u, 1, c.inputs)
+    return Feed(all_, Desk{Float64}(c), Ref(false))
+end
+"Find the answers of the laws for the states x, where `joint` ties them together."
+function feed!(f::Feed, c, joint, x)
+    (isempty(c.laws) || answers!(f.u, c, joint, x, f.desk)) && return true
+    f.lost[] = true
+    f.u[(c.inputs + 1):end] .= 0             # no numbers would spoil whatever is calculated with them
+    return false
+end
+
 # The position in which every diode is right an instant later, the `i`th of INSTANTS. With one
 # step of the implicit Euler method every part acts as a resistance, so this is a linear
 # complementarity problem, which has one solution for passive parts. Diodes are exchanged until
 # it is found. `may` tells which valves open or close by themselves. If it is `strict`, a voltage
 # that would drive a current without limit counts however small it is.
-function search(c, x, u, rate, closed, may, i, sizes; strict = false)
-    u = rate === nothing ? u : u .+ INSTANTS[i] .* rate
+function search(c, x, f, rate, closed, may, i, sizes; strict = false)
+    if rate !== nothing
+        f = Feed(copy(f.u), f.desk, f.lost)
+        f.u[1:(c.inputs)] .+= INSTANTS[i] .* rate
+    end
+    u = f.u
     for iter in 1:(500 + 20length(c.valves))
         q, wrong = outlook(c, closed, i), Int[]
+        feed!(f, c, q.joint, x) || return nothing
         for j in eachindex(c.valves)
             may[j] || continue
             s, own = closed[j] ? 2 : 1, ofvalve(c, sizes, j)
@@ -105,13 +129,17 @@ end
 
 "The same as [`commutate!`](@ref), but returns new states, new memory and whether the position changed."
 function commutate(c::Network, x0, z, u, gates; rate = nothing)
-    x = Float64[q for q in x0]
-    old, sizes, fresh = position(c, z), largest(c, x, z, u),
+    x, f = Float64[q for q in x0], Feed(c, u)
+    old, u = position(c, z), f.u
+    # The old position may have no answer to new inputs. Its values are a beginning, no more.
+    feed!(f, c, old.joint, x)
+    f.lost[] = false
+    sizes, fresh = largest(c, x, z, u),
     all(iszero, view(z, (words(length(c.valves)) + 1):length(z)))
     guess, raised = copy(old.closed), false
     y = old.P * x + old.Q * [u; 1]       # what the solver drifted off the constraints ...
     drifted = !fresh && small(c, y - x, JUMP, sizes)         # ... unless an input jumped
-    drifted && (x = y)
+    drifted && (x = y; feed!(f, c, old.joint, x))
     exact = copy(x)       # with the values that raised the event at zero, where they were when it happened
     for (j, k) in enumerate(c.valves)
         p = c.parts[k]
@@ -131,12 +159,13 @@ function commutate(c::Network, x0, z, u, gates; rate = nothing)
     end
     if drifted && !raised && guess == old.closed
         x0 = Float64[q for q in x0]
+        feed!(f, c, old.joint, x0)
         if !any(wrongly(c, old, x0, u, gates, sizes))
             z = Float64[q for q in z]                    # called without a reason, or to note the scale
             any(p -> grown(p, x0, z, u), c.pieces) && observe!(z, c, x0, u)
             return x0, z, false
         end
-        return keep(c, old, x, u, sizes, false)          # the drift was the reason
+        return keep(c, old, x, f, sizes, false)          # the drift was the reason
     end
     may = map(enumerate(c.valves)) do (j, k)
         p = c.parts[k]
@@ -144,18 +173,18 @@ function commutate(c::Network, x0, z, u, gates; rate = nothing)
     end
     if raised && rate === nothing
         for from in (exact, x)
-            q, y = turn(c, old, from, u, guess, may, sizes)
-            q === nothing || return keep(c, q, y, u, sizes, true)
+            q, y = turn(c, old, from, f, guess, may, sizes)
+            q === nothing || return keep(c, q, y, f, sizes, true)
         end
     end
     q, y = place(
-        c, old, exact, u, gates, rate, guess, may, eachindex(INSTANTS), sizes, fresh)
+        c, old, exact, f, gates, rate, guess, may, eachindex(INSTANTS), sizes, fresh)
     if raised && q isa Refusal
         # Moving one diode to zero may have pushed another one beyond it. So begin with the values
         # as they are, and if need be move none on the way either.
         for (from, still) in ((x, false), (x, true), (exact, true))
             p, w = place(
-                c, old, from, u, gates, rate, guess, may, eachindex(INSTANTS), sizes,
+                c, old, from, f, gates, rate, guess, may, eachindex(INSTANTS), sizes,
                 fresh; still)
             p isa Position && ((q, y) = (p, w); break)
         end
@@ -164,12 +193,12 @@ function commutate(c::Network, x0, z, u, gates; rate = nothing)
         # Nothing would change, although a diode has left its range. So ask again with the values
         # as they are, a little beyond zero, and as near to the present as possible. If the
         # answer stays, the circuit comes back by itself.
-        p, w = place(c, old, x, u, gates, rate, guess, may, reverse(eachindex(INSTANTS)),
+        p, w = place(c, old, x, f, gates, rate, guess, may, reverse(eachindex(INSTANTS)),
             sizes, fresh)
         p isa Position && p.closed != q.closed && ((q, y) = (p, w))
     end
     q isa Refusal && throw(q)
-    return keep(c, q, y, u, sizes, fresh || q.closed != old.closed)
+    return keep(c, q, y, f, sizes, fresh || q.closed != old.closed)
 end
 # The valves that are wrong for the states as they are.
 function wrongly(c, q, x, u, gates, sizes)
@@ -180,21 +209,23 @@ function wrongly(c, q, x, u, gates, sizes)
         return v < -WRONG / 2 * own[s]
     end
 end
-function keep(c, q, y, u, sizes, changed)
+function keep(c, q, y, f, sizes, changed)
+    feed!(f, c, q.joint, y) || throw(unanswered(c, f))
     z = initialmemory(c)
     closed = packed(q.closed)
     z[eachindex(closed)] = closed
     for (p, own) in zip(c.pieces, sizes)
         p.slot > 0 && (z[p.slot:(p.slot + 1)] .= own)
     end
-    return y, observe!(z, c, y, u), changed
+    return y, observe!(z, c, y, f.u), changed
 end
 
 # Which valves are wrong at this instant in position q, after moving to zero the states y of
 # those that are wrong by less than anyone can tell?
-function wrongnow!(c, q, y, u, on, sizes)
-    wrong = fill(false, length(c.valves))
+function wrongnow!(c, q, y, f, on, sizes)
+    wrong, u = fill(false, length(c.valves)), f.u
     for pass in 1:20                     # moving one to zero may move another a little
+        feed!(f, c, q.joint, y) || return fill(true, length(c.valves))
         for (j, k) in enumerate(c.valves)
             c.parts[k].kind === :S && continue
             own = ofvalve(c, sizes, j)
@@ -210,14 +241,15 @@ end
 # Another position than the old one that holds at this instant, beginning with `closed`. Nothing
 # is asked about the next instant. A thyristor that conducted before may go off and on again on the
 # way there, even without a gate pulse, because no time passes.
-function turn(c, old, x, u, closed, may, sizes)
+function turn(c, old, x, f, closed, may, sizes)
+    u = f.u
     for _ in 1:(10 + length(closed))
         closed == old.closed && break
         q = position(c, closed)
         isempty(q.conflict) && isempty(q.moving) || break
         y = q.P * x + q.Q * [u; 1]
         small(c, y - x, 20WRONG, sizes) || break
-        wrong = wrongnow!(c, q, y, u, may, sizes)
+        wrong = wrongnow!(c, q, y, f, may, sizes)
         any(wrong) || return q, y
         closed = closed .⊻ wrong
     end
@@ -226,30 +258,36 @@ end
 
 # The position for the states x, and x on its constraints; or a refusal. With `still`, the search
 # goes on from the states as they are, without those that `wrongnow!` has moved to zero.
-function place(c, old, x, u, gates, rate, guess, may, instants, sizes, fresh; still = false)
-    input, on = [u; 1], [ready(c, j, gates) for j in eachindex(guess)]
+function place(c, old, x, f, gates, rate, guess, may, instants, sizes, fresh; still = false)
+    u = f.u
+    on = [ready(c, j, gates) for j in eachindex(guess)]
     refusal, second = nothing, nothing
     for i in instants
         from, start = x, guess
         for again in 1:3
-            closed = search(c, from, u, rate, start, may, i, sizes)
+            closed = search(c, from, f, rate, start, may, i, sizes)
             if closed === nothing
-                refusal = something(refusal, undecided(c, guess))
+                refusal = something(refusal, f.lost[] ? unanswered(c, f) : undecided(c, guess))
                 break
             end
             q = position(c, closed)
             if !isempty(q.conflict)
                 # Two sources whose voltages have just become equal, each behind a diode: which one
                 # goes on is decided by a difference that counts as nothing elsewhere.
-                q, closed = untie(c, q, from, u, rate, start, may, i, sizes)
+                q, closed = untie(c, q, from, f, rate, start, may, i, sizes)
             end
             isempty(q.conflict) || (refusal = conflict(c, q); break)
             isempty(q.moving) || (refusal = moving(c, q); break)
-            y = q.P * from + q.Q * input
+            y = q.P * from + q.Q * [u; 1]
             small(c, y - x, JUMP, sizes) ||
                 (refusal = jump(c, old, q, x, y, sizes, fresh); break)
             asis = copy(y)
-            wrong = wrongnow!(c, q, y, u, on, sizes)
+            wrong = wrongnow!(c, q, y, f, on, sizes)
+            if f.lost[]
+                refusal = something(refusal, unanswered(c, f))
+                f.lost[] = false
+                break
+            end
             if !any(wrong)
                 small(c, y - x, 20WRONG, sizes) && return q, y
                 # It moves the states noticeably: perhaps the look ahead skipped something fast.
@@ -257,7 +295,10 @@ function place(c, old, x, u, gates, rate, guess, may, instants, sizes, fresh; st
                 break
             end
             refusal = something(refusal, undecided(c, wrong))
-            still && ((y, wrong) = (asis, collect(wrongly(c, q, asis, u, gates, sizes))))
+            if still
+                feed!(f, c, q.joint, asis)
+                y, wrong = asis, collect(wrongly(c, q, asis, u, gates, sizes))
+            end
             # a thyristor whose current has ended stays open
             may = [may[j] && !(wrong[j] && latched(c, q, j, on[j])) for j in eachindex(may)]
             from, start = y, closed .⊻ wrong     # what the constraints moved, however little, may have decided it
@@ -268,8 +309,8 @@ end
 
 # A position without the loop of sources that q has: first by the smallest difference between them,
 # and if there is none by opening one diode of the loop. Any will do then, for they are equal.
-function untie(c, q, x, u, rate, start, may, i, sizes)
-    closed = search(c, x, u, rate, start, may, i, sizes; strict = true)
+function untie(c, q, x, f, rate, start, may, i, sizes)
+    closed = search(c, x, f, rate, start, may, i, sizes; strict = true)
     other = closed === nothing ? q : position(c, closed)
     isempty(other.conflict) && return other, closed
     closed = copy(q.closed)
@@ -285,6 +326,39 @@ end
 
 # ---------------------------------------------------------------- refusals
 
+function unanswered(c, f)
+    f.lost[] = false
+    for rule in c.rules, k in eachindex(rule.f)
+        part, i = c.laws[rule.number[k]], first(rule.asks[k])
+        rule.wave || continue
+        _, slope = rule.f[k](f.desk.start[i], Heard(f.u, rule.signals[k]))
+        slope < 0 || continue
+        q, unit = rule.current[k] ? ("voltage", "A") : ("current", "V")
+        return Refusal(:law,
+            "The $q of $(c.parts[part].name) falls at $(round(f.desk.start[i]; sigdigits = 4)) $unit, where it has to rise. More than one answer would be possible then.",
+            "Give the part a state that decides, such as the temperature of a lamp or the conductance of an arc.",
+            [part])
+    end
+    # the law that is farthest from its answer
+    miss(k) = maximum(i -> abs(f.desk.e[i]) / (abs(f.desk.y[i]) + abs(f.desk.c[i]) + floatmin()), k)
+    all_ = [(rule.number[k], rule.asks[k]) for rule in c.rules for k in eachindex(rule.f)]
+    worst = argmax(q -> (m = miss(q[2]); isnan(m) ? Inf : m), all_)
+    part = c.laws[worst[1]]
+    name = c.parts[part].name
+    c.parts[part].kind === :N || return Refusal(:law,
+        "No voltages and currents were found that fulfil the law of $name together with the rest of the circuit.",
+        "A source that is a function can act back on itself so that there is no answer. Reduce its gain, or put a capacitor into the loop.",
+        [part])
+    # Does it conduct so well that a voltage finds no limit, or so badly that a current does not?
+    # The waves tell: a part that blocks sends back what arrives, one that conducts its opposite.
+    blocks = f.desk.m[worst[1]] * f.desk.y[first(worst[2])] > 0
+    return Refusal(:law,
+        blocks ?
+        "$name does not let the current pass that a coil or a current source drives through it, so its voltage would have no limit." :
+        "$name conducts so well that the voltage across it would drive a current without limit.",
+        blocks ? "Give the current another path, for example a resistor beside $name." :
+        "Put a small resistor in series with $name.", [part])
+end
 function undecided(c, js)
     ks = [c.valves[j] for j in eachindex(js) if js[j]]
     return Refusal(:undecided,
@@ -294,7 +368,7 @@ function undecided(c, js)
 end
 function moving(c, q; always = false)
     ks = q.moving
-    names, sources = listed(c.parts, ks), [k for k in ks if c.parts[k].kind in (:V, :I)]
+    names, sources = listed(c.parts, ks), [k for k in ks if c.parts[k].kind in (:V, :I, :FV, :FI)]
     stored = any(k -> c.parts[k].kind === :C, ks) ? "voltage" : "current"
     how = stored == "voltage" ? "in series with it, for example a small resistor" :
           "beside it, for example a large resistor"
@@ -305,8 +379,8 @@ function moving(c, q; always = false)
 end
 function conflict(c, q; always = false)
     ks = q.conflict
-    loop = [k for k in ks if !(c.parts[k].kind in (:I, :VI, :II))]
-    sources = [k for k in loop if c.parts[k].kind in (:V, :VV, :IV)]
+    loop = [k for k in ks if !(c.parts[k].kind in (:I, :VI, :II, :FI))]
+    sources = [k for k in loop if c.parts[k].kind in (:V, :VV, :IV, :FV)]
     if !isempty(sources) || any(k -> oneway(c.parts[k]), loop)
         length(loop) == 1 && return Refusal(:conflict,
             "Both ends of $(listed(c.parts, loop)) are joined, so its voltage would drive a current without limit.",
