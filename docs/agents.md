@@ -281,6 +281,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - capacitance per length: F/m
 - capacitance per voltage: F/V
 - charge: Ah, C
+- conductance: S
 - conductance per length: S/m
 - current: A, kA, mA
 - current per temperature: A/K
@@ -288,23 +289,35 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - droop: W/V, kW/V
 - energy: J, MJ, MWh, Wh, kJ, kWh
 - energy price: 1/kWh
+- flux density: T
 - flux linkage: Wb
 - force: N
 - frequency: Hz, kHz
+- heat capacity: J/K
+- heat conductivity: W/(m·K)
+- heat transfer: W/(m²·K)
 - inductance: H, mH, µH
 - inductance per length: H/m
 - inertia: kg·m²
 - irradiance: W/m², kW/m²
 - length: km, m
 - linear friction: N·s/m
+- loss per force squared: W/N²
+- loss per torque squared: W/(N·m)²
 - mass: kg
 - melting integral: A²·s
 - power: MW, W, kW, mW
+- pressure: Pa
 - rate: 1/s
 - rate of frequency: Hz/s
 - reactive power: Mvar, kvar, var
+- reluctance: 1/H
 - resistance: MΩ, kΩ, mΩ, Ω
 - resistance per length: Ω/m
+- resistance to heat: K/W
+- resistivity: Ω·m
+- stiffness: N/m
+- strain per field: m/V
 - temperature: °C
 - temperature coefficient: 1/K
 - time: d, h, min, ms, s, us
@@ -326,6 +339,15 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - An equilibrium that exists need not be stable. Ask for stability with a "stable" check instead of deriving it by hand; a sweep over the parameter shows where it is lost.
 
 # Blocks
+
+**Actuators**
+- library.linear_actuator: Actuator in a line. An actuator that pushes and pulls, with its electronics, seen from outside
+- library.linear_motor: Linear motor with magnets. A synchronous motor with magnets that moves in a line
+- library.piezo_bender: Piezo bender. Held at one end, it bends with the voltage and moves its tip far, but with little force
+- library.piezo_rotor: Piezo actuator that turns. Turns b against a by a small angle in proportion to the voltage, such as a tilting table
+- library.piezo_stack: Piezo stack. Gets longer with the voltage and pushes a and b apart
+- library.rotary_actuator: Actuator that turns. A motor with its electronics, seen from outside
+- library.solenoid: Solenoid. A coil that pulls its plunger home, whatever the direction of the current
 
 **Bridges**
 - library.asymmetric_bridge: Asymmetric half bridge. One valve leads from p to a, the other from b to n, and two diodes return the current to the supply
@@ -454,6 +476,17 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.steam_governor: Governor with droop. The simplest governor: the valve follows the speed with a droop, and a steam turbine with a reheater follows the valve
 - library.steam_turbine_governor: Governor and steam turbine. A valve with limits on its speed and its way, and a steam turbine of up to four stages on one or two shafts
 
+**Heat**
+- library.cauer_ladder: Layers of a chip (Cauer). The way of the heat from a chip to its case, layer by layer
+- library.foster_ladder: Layers of a chip (Foster). The way of the heat from a chip to its case, from the resistances and time constants of a data sheet
+- library.heat_capacity: Heat capacity. A body that stores heat and has the same temperature everywhere.
+- library.heat_meter: Meter for heat. Measures the temperature, the heat flow from a to b, and the heat that has passed since the start
+- library.heat_resistance: Resistance to heat. The heat flow is proportional to the difference of the temperatures
+- library.heat_sink: Heat sink. Stores heat and gives it to the air, still or moved by a fan
+- library.heat_source: Source of heat. The input is the heat flow into the terminal, such as the losses of a machine that are known as a signal.
+- library.heating_resistor: Resistor with heat. A resistor whose loss flows out of its terminal "heat" as heat
+- library.temperature_source: Surroundings. Air, water or anything else whose temperature is the input, however much heat it takes.
+
 **Lines**
 - library.coupled_line_pair: Pair of coupled lines. Two equal conductors with a common return n
 - library.sectioned_line: Line or cable. A line for one phase, or a cable for direct current, from a to b with the return n
@@ -538,6 +571,16 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.permanent_magnet_machine: Permanent-magnet machine. A synchronous machine with magnets in the rotor and sinusoidal flux
 - library.synchronous_reluctance_machine: Synchronous reluctance machine. A synchronous machine without magnets or a winding in the rotor
 
+**Magnetism**
+- library.eddy_currents: Eddy currents. Slows down a changing flux and turns its power into heat, like a shorted turn around the core
+- library.flux_source: Source of flux. The input is the rate of the flux out of the north end: a single turn whose voltage is known
+- library.magnetic_ground: Magnetic ground. The point from which magnetomotive forces are counted
+- library.magnetic_meter: Magnetic meter. Measures the flux from a to b, its rate, and the magnetomotive force against the magnetic ground
+- library.mmf_source: Source of magnetomotive force. The input is the magnetomotive force that drives flux out of the north end: a winding whose current is known.
+- library.permanent_magnet: Permanent magnet. Drives flux out of its north pole
+- library.reluctance: Core or air gap. The flux is proportional to the magnetomotive force
+- library.winding: Winding on a core. Changes current into magnetomotive force and the rate of the flux into voltage
+
 **Math**
 - control.convert: Unit Conversion. Converts between units of the same quantity.
 - control.demux: Demux. Splits a vector into parts of the given sizes.
@@ -567,6 +610,26 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 **Microgrid**
 - microgrid.bus: DC Bus. A named DC bus with finite capacitance
 - microgrid.ems: Energy Management. Reads every device on its bus at each sample and shares out power
+
+**Motion**
+- library.clutch: Clutch or brake. Carries a torque by dry friction, as strong as the input presses
+- library.force_source: Source of force. The input is the force on what is joined to it, whatever its speed.
+- library.frame: Frame. Does not move, whatever force acts on it: the floor, a wall or the frame of a machine.
+- library.gear: Gear. Two shafts with a fixed ratio of their speeds
+- library.housing: Housing. Does not turn, whatever torque acts on it
+- library.inertia: Inertia. A stiff body on a shaft
+- library.linear_friction: Friction or damper. Friction between two things, or between one and a housing or frame: a part that grows with the speed, and a dry part that does not
+- library.linear_spring: Spring. A spring between two things that move in a line, with a damper beside it if wanted.
+- library.linear_stop: Stop. Limits the way of a against b between two stiff stops, and tells the position
+- library.mass: Mass. A stiff body that moves in a line
+- library.motion_meter: Meter of motion in a line. Measures speed and force, and sums up the position and the work that has passed from a to b
+- library.rack_drive: Rack, wheel or screw. Turns the motion of a shaft into motion in a line, and back, without losses or play.
+- library.rotary_friction: Friction or damper of a shaft. Friction between two things, or between one and a housing or frame: a part that grows with the speed, and a dry part that does not
+- library.rotation_meter: Meter of a shaft. Measures speed and torque, and sums up the angle and the work that has passed from a to b
+- library.speed_source: Shaft with a given speed. The input is the speed, whatever torque it takes
+- library.torque_source: Source of torque. The input is the torque on the shaft, whatever its speed
+- library.torsion_spring: Spring of a shaft. A shaft or coupling that twists under its torque, with a damper beside it if wanted.
+- library.velocity_source: Motion with a given speed. The input is the speed in a line, whatever force it takes
 
 **Networks**
 - library.grid_network: Network in phasors. Lines, transformers with taps, shunts and loads, and all machines with their stators

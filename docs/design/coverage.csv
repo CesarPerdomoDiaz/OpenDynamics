@@ -34,18 +34,18 @@ Electromechanical,Mechanical,Machine Inertia,covered,shaft.inertia,,0,
 Electromechanical,Mechanical,Machine Mechanical Power,buildable,shaft.torque control.expression,,6,
 Electromechanical,Mechatronic Actuators,FEM-Parameterized Linear Actuator,missing,,,7,
 Electromechanical,Mechatronic Actuators,FEM-Parameterized Rotary Actuator,missing,,,7,
-Electromechanical,Mechatronic Actuators,Generic Linear Actuator,missing,,,7,
-Electromechanical,Mechatronic Actuators,Generic Rotary Actuator,missing,,,7,
-Electromechanical,Mechatronic Actuators,Piezo Bender,missing,,,7,
-Electromechanical,Mechatronic Actuators,Piezo Linear Actuator,missing,,,7,
-Electromechanical,Mechatronic Actuators,Piezo Rotary Actuator,missing,,,7,
-Electromechanical,Mechatronic Actuators,Piezo Stack,missing,,,7,
-Electromechanical,Mechatronic Actuators,Solenoid,missing,,,7,
+Electromechanical,Mechatronic Actuators,Generic Linear Actuator,missing,,,7,LinearActuator
+Electromechanical,Mechatronic Actuators,Generic Rotary Actuator,missing,,,7,RotaryActuator
+Electromechanical,Mechatronic Actuators,Piezo Bender,missing,,,7,PiezoBender
+Electromechanical,Mechatronic Actuators,Piezo Linear Actuator,missing,,,7,PiezoStack
+Electromechanical,Mechatronic Actuators,Piezo Rotary Actuator,missing,,,7,PiezoRotor
+Electromechanical,Mechatronic Actuators,Piezo Stack,missing,,,7,PiezoStack
+Electromechanical,Mechatronic Actuators,Solenoid,missing,,,7,Solenoid
 Electromechanical,Permanent Magnet,PMSM,partly,machine.pmsm library.permanent_magnet_machine,"two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals",5,PermanentMagnetMachine
 Electromechanical,Permanent Magnet,BLDC,partly,library.brushless_machine,"voltages and currents are signals, not terminals",5,BrushlessMachine
 Electromechanical,Permanent Magnet,FEM-Parameterized PMSM,missing,,,5,
 Electromechanical,Permanent Magnet,Hybrid Excitation PMSM,partly,library.hybrid_excitation_machine,"voltages and currents are signals, not terminals",5,HybridExcitationMachine
-Electromechanical,Permanent Magnet,PMLSM,missing,,,7,
+Electromechanical,Permanent Magnet,PMLSM,missing,,,7,LinearMotor
 Electromechanical,Permanent Magnet,PMSM (Single-Phase),missing,,,5,
 Electromechanical,Permanent Magnet,PMSM (Four-Phase),missing,,,5,
 Electromechanical,Permanent Magnet,PMSM (Five-Phase),missing,,,5,
@@ -105,7 +105,7 @@ Passive,Basic,Constant Current Load,covered,library.controlled_load,,3,Controlle
 Passive,Basic,Crystal,buildable,electrical.resistor electrical.inductor electrical.capacitor,,8,
 Passive,Basic,Constant Current Load (Three-Phase),missing,,,4,
 Passive,Basic,Diffusion Resistor,missing,,,8,
-Passive,Basic,Eddy Current,missing,,,7,
+Passive,Basic,Eddy Current,missing,,,7,EddyCurrents
 Passive,Basic,Incandescent Lamp,missing,,,3,
 Passive,Basic,Magnetic Core,missing,,,7,
 Passive,Basic,Nonlinear Inductor,missing,,,1,
@@ -116,7 +116,7 @@ Passive,Basic,S-Parameter Rational Fit,missing,,,8,
 Passive,Basic,Variable Capacitor,missing,,,1,
 Passive,Basic,Variable Inductor,missing,,,1,
 Passive,Basic,Varistor,missing,,,1,
-Passive,Basic,Winding,missing,,,7,
+Passive,Basic,Winding,missing,,,7,Winding
 Passive,Lines,AC Cable (Three-Phase),covered,library.three_phase_line,,4,ThreePhaseLine
 Passive,Lines,Transmission Line (Three-Phase),covered,library.three_phase_line,,4,ThreePhaseLine
 Passive,Lines,DC Cable,covered,library.sectioned_line,,3,SectionedLine
