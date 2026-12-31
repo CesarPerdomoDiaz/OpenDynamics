@@ -8,12 +8,12 @@
     share = (1 .+ clamp.(reference, -1, 1)) / 2
     c = circuit(
         ["supply" => VoltageSource(), "wire" => Resistor(Rs),
-            "bridge" => AveragedConverter(L, R, C, v0),
+            "bridge" => AverageBridge(3, L, R, C, v0),
             "load" => ThreePhaseLoad(resistance = [Rl], inductance = [0.0])],
         ["supply.p wire.p", "wire.n bridge.p", "bridge.abc load.abc"], "supply.n bridge.n")
     s = simulate(
         ["c" => CircuitBlock(c; outputs = (
-            "bridge.current", "bridge.supply_voltage", "bridge.supply_current"))],
+            "bridge.current", "bridge.supply_voltage", "wire.current"))],
         [], stop;
         inputs = ["c.supply_voltage" => t -> V, "c.bridge_reference" => t -> reference])
     # x: currents out of the legs, voltage of the capacitor
@@ -21,9 +21,9 @@
     A = [-(R + Rl) / L*Matrix(1.0I, 3, 3) star/L; -share'/C -1/(Rs * C)]
     x = after(A, [zeros(3); V / (Rs * C)], [zeros(3); v0], stop)
     record("TP23", "averaged converter against a matrix exponential",
-        max(off(-last(s, "c.bridge_current"), x[1:3]),
+        max(off(last(s, "c.bridge_current"), x[1:3]),
             abs(last(s, "c.bridge_supply_voltage") / x[4] - 1),
-            abs(last(s, "c.bridge_supply_current") / ((V - x[4]) / Rs) - 1)), 1e-8)
+            abs(last(s, "c.wire_current") / ((V - x[4]) / Rs) - 1)), 1e-8)
     record("TP23", "  energy balance", s.energy["c"], 1e-9)
 
     # Against pulses: a grid is fed through coils, and what remains is the ripple.
@@ -45,11 +45,11 @@
         ["m" => BridgeModulator(frequency = 20e3, sampling = "natural"),
             "a" => CircuitBlock(grid(ThreePhaseBridge(), 4e-3); both...),
             "b" =>
-                CircuitBlock(grid(AveragedConverter(1e-3, 0.0, 0.0, 0.0), 3e-3); both...)],
+                CircuitBlock(grid(AverageBridge(3, 1e-3, 0.0, 0.0, 0.0), 3e-3); both...)],
         ["m.gates" => "a.bridge_gates"], 0.02;
         inputs = [given; "m.reference" => wave; "b.bridge_reference" => wave])
     # a coil moves by at most Vdc/L times a quarter of a period of the pulses
-    ripple = maximum(abs, s["a.bridge_current"] - s["b.bridge_current"])
+    ripple = maximum(abs, s["a.bridge_current"] + s["b.bridge_current"])      # one counts into the bridge, the other out of it
     @test maximum(abs, s["b.bridge_current"]) > 20
     record("TP23", "distance from a bridge with pulses, of the largest ripple",
         ripple / (Vdc / 4e-3 / 20e3 / 4), 1.0)
@@ -61,7 +61,7 @@ end
     function settled(valves, firing)
         c = circuit(
             ["grid" => ThreePhaseVoltageSource(0.0, 0.0),
-                "bridge" => AveragedRectifier(valves, Lc, f, r, vf, L, 0.0), "load" =>
+                "bridge" => AverageRectifier(valves, Lc, f, r, vf, L, 0.0), "load" =>
                     Resistor(R)],
             ["grid.abc bridge.abc", "bridge.p load.p"], "grid.n bridge.n load.n")
         inputs = Any["c.grid_voltage" => waves(phases(V, 0, 0), w)]
@@ -102,7 +102,7 @@ end
         inputs = [
             "c.grid_voltage" => waves(phases(V, 0, 0), w), "c.load_current" => t -> I0,
             "p.angle" => t -> w * t, "p.firing" => t -> firing])
-    averages = AveragedRectifier("thyristors", Lc, f, 0.0, 0.0, 0.0, 0.0)
+    averages = AverageRectifier("thyristors", Lc, f, 0.0, 0.0, 0.0, 0.0)
     c = circuit(
         ["grid" => ThreePhaseVoltageSource(0.0, 0.0), "bridge" => averages,
             "coil" => Inductor(1.0, I0), "load" => Resistor(1e-6)],

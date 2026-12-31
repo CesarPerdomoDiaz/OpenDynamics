@@ -1,96 +1,5 @@
-# Converters without pulses: what their voltages and currents are on average over a pulse.
-
-"""
-What a bridge does on average: voltages of its legs from the references, and the current that it
-takes from its supply.
-"""
-struct AveragedLegs <: SignalBlock end
-function about(::Type{AveragedLegs})
-    About("Averaged legs"; group = "Converters",
-        help = "The voltages of three legs and their current from the supply, without pulses.",
-        source = "$MOHAN: average model of a leg", symbol = "averaged_converter")
-end
-function inports(::AveragedLegs)
-    [
-        Port("reference"; size = (3,),
-            help = "Voltage of each phase to the middle of the supply, 1 for half the supply. Beyond -1 and 1 a leg stays at its rail"),
-        Port("supply_voltage"; unit = "V", help = "Voltage from p to n"),
-        Port("current"; size = (3,), unit = "A", help = "Currents into the legs")]
-end
-function outports(::AveragedLegs)
-    [
-        Port("leg_voltage"; size = (3,), unit = "V",
-            help = "Voltages of the legs against n, before coils and resistances"),
-        Port("leg_supply_current"; unit = "A",
-            help = "Current that the legs take from p to n, without the capacitor")]
-end
-"The part of a period in which a leg is at the upper rail."
-share(r) = (1 + clamp(r, -one(r), one(r))) / 2
-function outputs!(y, ::AveragedLegs, x, z, u, t)
-    total = zero(eltype(u[3]))
-    for k in 1:3
-        y[1][k] = share(u[1][k]) * u[2][]
-        total -= share(u[1][k]) * u[3][k]
-    end
-    y[2][] = total
-    return nothing
-end
-# The solver stops where a leg reaches its rail, because there the curve has a corner.
-condition_count(::AveragedLegs) = 3
-function conditions!(on, ::AveragedLegs, x, z, u, t)
-    foreach(k -> on[k] = abs(u[1][k]) > 1, 1:3)
-    return nothing
-end
-
-"""
-A bridge described by averages, with the coils of its phases and the capacitor of its supply.
-"""
-struct AveragedConverter <: TerminalBlock
-    inductance::Float64
-    resistance::Float64
-    capacitance::Float64
-    start_voltage::Float64
-end
-function settings(::Type{<:AveragedConverter})
-    [
-        Setting("inductance", :number, 1e-3; unit = "H",
-            help = "Coil in each phase. 0 leaves it out; then the circuit needs a coil there, so that the current cannot jump",
-            NONNEGATIVE...),
-        Setting("resistance", :number, 0.01; unit = "Ω",
-            help = "Resistance in each phase: of the coil and of the valve that conducts, may be 0",
-            NONNEGATIVE...),
-        Setting("capacitance", :number, 1e-3; unit = "F",
-            help = "Capacitor from p to n. 0 leaves it out; then the circuit needs a capacitor or a voltage source there",
-            NONNEGATIVE...),
-        Setting("start_voltage", :number, 0.0; unit = "V",
-            help = "Voltage of that capacitor at the start")]
-end
-function about(::Type{<:AveragedConverter})
-    About("Averaged three-phase converter"; group = "Converters",
-        help = "A bridge without its pulses: each leg gives the voltage that its pulses have on average. Power flows in both directions, and what goes in on one side comes out on the other, less the heat in the resistances. It is good for changes much slower than the pulses. It does not show the diodes of a bridge whose gates are all off.",
-        source = "$MOHAN: average model of a leg", symbol = "averaged_converter")
-end
-terminals(::AveragedConverter) = ["p", "n", "a", "b", "c"]
-inports(::AveragedConverter) = inports(AveragedLegs())[1:1]
-behaviour(::AveragedConverter) = AveragedLegs()
-function parts(b::AveragedConverter)
-    q = Assembly(b)
-    # the three references come first, so the outputs of the behaviour are 4 to 7
-    legs, p = bridge_meters!(q, 3:5, 1, 2)
-    voltmeter!(q, "supply", p, 2)
-    add!(q, Circuits.currentsource("legs", p, 2; input = 7))
-    b.capacitance > 0 &&
-        add!(q, Circuits.capacitor("capacitor", p, 2, b.capacitance; x0 = b.start_voltage))
-    for (k, a) in enumerate(legs)
-        x = impedance!(q, "coil_$(PHASES[k])", a, b.resistance, b.inductance)
-        add!(q, Circuits.source("leg_$(PHASES[k])", x, 2; input = 3 + k))
-    end
-    return q.list
-end
-function measures(::AveragedConverter)
-    # the voltage behind the meter at p is what the legs see
-    return [bridge_measures("n"); "supply_voltage" => (8, :v, "Voltage from p to n")]
-end
+# A rectifier without pulses: what its voltages and currents are on average. The bridge of averages for
+# valves that switch often is in converters/averaged.jl.
 
 """
 What a rectifier with six valves does on average, from its alternating voltages and its direct
@@ -114,7 +23,7 @@ const RECTIFIER_SOURCE = "Article \"HVDC converter\" of Wikipedia (CC BY-SA 4.0)
 function about(::Type{<:RectifierAverages})
     About("Averages of a rectifier"; group = "Converters",
         help = "Direct voltage and alternating currents of a bridge with six thyristors or diodes, without ripple and harmonics.",
-        source = RECTIFIER_SOURCE, symbol = "averaged_rectifier")
+        source = RECTIFIER_SOURCE, symbol = "average_rectifier")
 end
 function inports(b::RectifierAverages)
     list = [
@@ -162,7 +71,7 @@ end
 """
 A rectifier with six valves described by averages.
 """
-struct AveragedRectifier <: TerminalBlock
+struct AverageRectifier <: TerminalBlock
     valves::String
     commutation_inductance::Float64
     frequency::Float64
@@ -171,7 +80,7 @@ struct AveragedRectifier <: TerminalBlock
     output_inductance::Float64
     filter_capacitance::Float64
 end
-function settings(::Type{<:AveragedRectifier})
+function settings(::Type{<:AverageRectifier})
     [RECTIFIER_VALUES;
      Setting("resistance", :number, 0.01; unit = "Ω",
          help = "Resistance of a valve while it conducts, may be 0. The direct current passes two of them",
@@ -185,19 +94,19 @@ function settings(::Type{<:AveragedRectifier})
          help = "Capacitor between each two phases, which carries what the averages leave out. 0 leaves it out; then the circuit needs capacitors or voltage sources without impedance there",
          NONNEGATIVE...)]
 end
-function about(::Type{<:AveragedRectifier})
-    About("Averaged three-phase rectifier"; group = "Converters",
+function about(::Type{<:AverageRectifier})
+    About("Three-phase rectifier, mean values"; group = "Converters",
         help = "A bridge with six thyristors or diodes without ripple and harmonics. The direct voltage is the mean value with overlap, and the alternating currents are sines. It is good for changes much slower than a period, for a current that has no gaps, and for an overlap below a sixth of a period. Both sides are joined only by their power, so the direct side needs a point at the reference of its own.",
-        source = RECTIFIER_SOURCE, symbol = "averaged_rectifier")
+        source = RECTIFIER_SOURCE, symbol = "average_rectifier")
 end
-terminals(::AveragedRectifier) = ["a", "b", "c", "p", "n"]
-function inports(b::AveragedRectifier)
+terminals(::AverageRectifier) = ["a", "b", "c", "p", "n"]
+function inports(b::AverageRectifier)
     return b.valves == "thyristors" ? inports(behaviour(b))[1:1] : Port[]
 end
-function behaviour(b::AveragedRectifier)
+function behaviour(b::AverageRectifier)
     RectifierAverages(b.valves, b.commutation_inductance, b.frequency)
 end
-function parts(b::AveragedRectifier)
+function parts(b::AverageRectifier)
     q, before = Assembly(b), b.valves == "thyristors" ? 1 : 0
     voltmeter!(q, "voltage", 4, 5)
     legs, p = ammeters!(q, "current", 1:3), ammeter_to!(q, "output_current", 4)
@@ -221,7 +130,7 @@ function parts(b::AveragedRectifier)
     end
     return q.list
 end
-function measures(::AveragedRectifier)
+function measures(::AverageRectifier)
     [rectifier_measures();
      "line_voltage" => ([6, 7, 8], :v,
          "Voltages between the phases: a to b, b to c, c to a")]

@@ -189,6 +189,12 @@ function outputs!(y, b::MeanLegs, x, z, u, t)
     y[2][] = drawn
     return nothing
 end
+# The solver stops where a leg reaches its rail, because there the curve has a corner.
+condition_count(b::MeanLegs) = b.phases
+function conditions!(on, b::MeanLegs, x, z, u, t)
+    foreach(k -> on[k] = abs(u[3][k]) > 1, 1:(b.phases))
+    return nothing
+end
 
 """
 A half bridge, full bridge or three-phase bridge without its pulses.

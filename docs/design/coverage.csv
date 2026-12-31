@@ -174,8 +174,8 @@ Semiconductors and Converters,Semiconductors,Thyristor,missing,,,8,
 Semiconductors and Converters,Semiconductors,Thyristor (Piecewise Linear),covered,library.ideal_thyristor,,3,IdealThyristor
 Semiconductors and Converters,Converters,Average-Value Inverter (Three-Phase),covered,drive.inverter,,0,
 Semiconductors and Converters,Converters,Average-Value Voltage Source Converter (Three-Phase),covered,drive.inverter ac.converter,no diode mode when blocked,0,
-Semiconductors and Converters,Converters,AC-DC Converter (Three-Phase),partly,ac.converter,controlled and averaged; no diode rectifier,4,AveragedConverter
-Semiconductors and Converters,Converters,Average-Value Rectifier (Three-Phase),partly,ac.converter,controlled and averaged; no diode rectifier,4,AveragedRectifier
+Semiconductors and Converters,Converters,AC-DC Converter (Three-Phase),partly,ac.converter,controlled and averaged; no diode rectifier,4,AverageBridge
+Semiconductors and Converters,Converters,Average-Value Rectifier (Three-Phase),partly,ac.converter,controlled and averaged; no diode rectifier,4,AverageRectifier
 Semiconductors and Converters,Converters,Average-Value DC-DC Converter,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,AverageDCConverter
 Semiconductors and Converters,Converters,Average-Value Chopper,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,AverageBridge
 Semiconductors and Converters,Converters,Bidirectional DC-DC Converter,covered,library.dc_converter,,3,DCConverter

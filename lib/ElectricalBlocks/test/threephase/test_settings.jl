@@ -10,7 +10,7 @@
         ThreePhaseFault(earth = false),
         ThreeLevelBridge(kind = "valves to the middle", valve = "IGBT", snubber_capacitance = 1e-8),
         ModularArm(module_type = "full bridge", modules = 2, forward_voltage = 1.0),
-        AveragedRectifier(valves = "diodes"),
+        AverageRectifier(valves = "diodes"),
         ThreePhaseTransformer(connection1 = "zigzag", connection2 = "star", clock = 5,
         zero_magnetising_inductance = 1.0))
         @test check(b)

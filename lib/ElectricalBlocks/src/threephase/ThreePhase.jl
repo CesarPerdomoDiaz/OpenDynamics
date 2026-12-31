@@ -19,7 +19,7 @@ publish!(ThreePhaseVoltageSource, ThreePhaseCurrentSource, ThreePhaseMeter, Thre
     ThreePhaseLoad, ThreePhaseRatedLoad, HarmonicFilter, ThreePhaseImpedance, ThreePhaseLine,
     ThreePhaseTransformer, EarthingTransformer, ThreePhaseSwitch, ThreePhaseBreaker,
     ThreePhaseFault, ThreePhaseBridge, ThreeLevelBridge, ViennaRectifier, DiodeRectifier,
-    ThyristorBridge, ModularArm, ModularLeg, ModularConverter, AveragedConverter,
-    AveragedRectifier)
+    ThyristorBridge, ModularArm, ModularLeg, ModularConverter,
+    AverageRectifier)
 
 end
