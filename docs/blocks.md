@@ -1,7 +1,7 @@
 <!-- Written by docs/make_blocks.jl. Change the help of the block instead. -->
 # Block reference
 
-The 250 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 108 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
+The 292 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 108 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
 
 | Group | Blocks |
 |---|---|
@@ -24,7 +24,7 @@ The 250 built-in blocks. Those of the [electrical library](#electrical-library) 
 | [Microgrid](#microgrid) | DC Bus, Energy Management |
 | [Power devices](#power-devices) | Reversible Drive, Signed Generator, Dispatchable Generator, Grid Connection, Load, PV Generator, PV Array |
 | [Storage](#storage) | Battery, Battery Cell, Bidirectional Converter, Energy Store, Supercapacitor, Supercapacitor Cell |
-| [Electrical library](#electrical-library) | Passive parts, Sources with terminals, Valves, Connections, Circuits as blocks, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Shafts and loads, Machines with signals, Machine measurements, Machine control, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Bridges, Converters, Switches, Lines, Transformers, Storage with signals, Protection, Loads with signals, Meters, Loads and impedances |
+| [Electrical library](#electrical-library) | Passive parts, Controlled sources, Sources with terminals, Valves, Connections, Circuits as blocks, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Shafts and loads, Machines with signals, Machine measurements, Machine control, Motors, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Bridges, Converters, Switches, Lines, Transformers, Storage, Storage with signals, Protection, Loads, Meters, Loads and impedances |
 
 ## Sources
 
@@ -1608,6 +1608,16 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Inductor](../lib/ElectricalBlocks/BLOCKS.md#inductor) | `library.inductor` | Stores magnetic flux. Its current cannot jump, so it needs a path at any time. |
 | [Coupled inductors](../lib/ElectricalBlocks/BLOCKS.md#coupled-inductors) | `library.coupled_inductors` | Two windings that share a part of their flux. The dots are at a1 and a2. |
 | [Ideal transformer](../lib/ElectricalBlocks/BLOCKS.md#ideal-transformer) | `library.ideal_transformer` | Changes voltage and current by a fixed ratio, without losses and without any magnetising current. Beside an inductor it becomes a real one. |
+| [Gyrator](../lib/ElectricalBlocks/BLOCKS.md#gyrator) | `library.gyrator` | The voltage of each side is proportional to the current of the other. It loses nothing. A capacitor behind it acts as an inductor. |
+
+### Controlled sources
+
+| Block | Type | |
+|---|---|---|
+| [Voltage-controlled voltage source](../lib/ElectricalBlocks/BLOCKS.md#voltage-controlled-voltage-source) | `library.voltage_controlled_voltage_source` | The voltage from p to n follows the voltage between the control terminals, which carry no current. |
+| [Voltage-controlled current source](../lib/ElectricalBlocks/BLOCKS.md#voltage-controlled-current-source) | `library.voltage_controlled_current_source` | The current from p through the source to n follows the voltage between the control terminals, which carry no current. |
+| [Current-controlled voltage source](../lib/ElectricalBlocks/BLOCKS.md#current-controlled-voltage-source) | `library.current_controlled_voltage_source` | The voltage from p to n follows the current through the control terminals, which are joined like by a wire. |
+| [Current-controlled current source](../lib/ElectricalBlocks/BLOCKS.md#current-controlled-current-source) | `library.current_controlled_current_source` | The current from p through the source to n follows the current through the control terminals, which are joined like by a wire. |
 
 ### Sources with terminals
 
@@ -1615,6 +1625,8 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 |---|---|---|
 | [Voltage source](../lib/ElectricalBlocks/BLOCKS.md#voltage-source) | `library.voltage_source` | The voltage from p to n is the input, whatever the current. |
 | [Current source](../lib/ElectricalBlocks/BLOCKS.md#current-source) | `library.current_source` | The current from p through the source to n is the input, whatever the voltage. |
+| [Fuel cell](../lib/ElectricalBlocks/BLOCKS.md#fuel-cell) | `library.fuel_cell` | A stack of hydrogen fuel cells at a fixed temperature and pressure, with the losses of activation, resistance and gas supply, and the charge layer that holds the voltage for a moment. |
+| [Solar cells](../lib/ElectricalBlocks/BLOCKS.md#solar-cells) | `library.solar_array` | The current of a module or a field of equal modules in equal light, from its voltage, the light and the temperature. A capacitor lies across the terminals. |
 | [Three-phase voltage source](../lib/ElectricalBlocks/BLOCKS.md#three-phase-voltage-source) | `library.three_phase_voltage_source` | Three voltages against the neutral n, each behind a resistance and an inductance. Any waveform can be given, also an unbalanced one. For a grid with other values for a fault to earth, set both to 0 and put a three-phase impedance in front. |
 | [Three-phase current source](../lib/ElectricalBlocks/BLOCKS.md#three-phase-current-source) | `library.three_phase_current_source` | Three currents that flow into the terminals a, b, c and out of n, whatever the voltages. The currents of a machine or a load that is a signal block fit without a change of sign. For currents that feed the network, give them a minus. |
 
@@ -1681,8 +1693,6 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Programmed three-phase wave](../lib/ElectricalBlocks/BLOCKS.md#programmed-three-phase-wave) | `library.programmed_three_phase` | Three phases whose amplitude, frequency and phase go through points, in lines or steps: a voltage dip, a drifting grid, a jump of the angle. Harmonics and unequal phases can be added, also for a while only. The angle is the exact integral of the frequency. |
 | [Stairs](../lib/ElectricalBlocks/BLOCKS.md#stairs) | `library.stair_generator` | A value that rises or falls in equal steps, once or again and again. For any other list of values take the programmed signal. |
 | [Programmed signal](../lib/ElectricalBlocks/BLOCKS.md#programmed-signal) | `library.programmed_signal` | Steps, ramps, pulses, or any line through points. A pulse with slopes needs four points and a period. Before the first point the first value holds, after the last point the last one. In front of a voltage or current source it makes a programmable source. |
-| [Fuel cell](../lib/ElectricalBlocks/BLOCKS.md#fuel-cell) | `library.fuel_cell` | A stack of hydrogen fuel cells at a fixed temperature and pressure, with the losses of activation, resistance and gas supply, and the charge layer that holds the voltage for a moment. In a circuit it is a voltage source in series with a resistor, both given by its outputs, and a diode that keeps the current from flowing back. |
-| [Solar cells](../lib/ElectricalBlocks/BLOCKS.md#solar-cells) | `library.solar_array` | The current of a module or a field of equal modules in equal light, from its voltage, the light and the temperature. In a circuit it is a current source beside a capacitor, because the current depends at once on the voltage. |
 
 ### Logic and time
 
@@ -1714,6 +1724,10 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Smith predictor](../lib/ElectricalBlocks/BLOCKS.md#smith-predictor) | `library.smith_predictor` | A controller with a proportional and an integral part for a plant that answers only after a delay. It sees what the plant would show without the delay, from a model of the first order, so it can be as fast as without it. The plant has to be stable by itself. The delay is a whole number of samples; one that varies continuously is not possible. |
 | [Adaptive controller with reference model](../lib/ElectricalBlocks/BLOCKS.md#adaptive-controller-with-reference-model) | `library.adaptive_controller` | output = gain * reference - feedback * measured + offset. The gains change until the plant follows the reference like the model. For plants that behave like the first order and whose output rises with the input. Nothing is adjusted while the output is at a limit. |
 | [Sliding mode controller](../lib/ElectricalBlocks/BLOCKS.md#sliding-mode-controller) | `library.sliding_mode_controller` | output = (known + slope * rate + switching_gain * sign(s)) / plant_gain, with s = rate + slope * error, where rate is that of the error. For plants whose acceleration follows the output, such as a position. It does not need to know the disturbances, only how large they can be. |
+| [Voltage controller for a DC converter](../lib/ElectricalBlocks/BLOCKS.md#voltage-controller-for-a-dc-converter) | `library.dc_converter_controller` | Finds the duty cycle for a wanted output voltage, through a loop for the current of the coil. It should read once in each period of the pulses, at their beginning, with pulses in the centre: there the current has its mean value. For a buck-boost converter the output voltage and its reference are negative. |
+| [Voltage controller for a thyristor bridge](../lib/ElectricalBlocks/BLOCKS.md#voltage-controller-for-a-thyristor-bridge) | `library.thyristor_voltage_controller` | Turns the wanted mean voltage of a bridge with six pulses into the firing angle for the thyristor pulses. The drop by overlap is added in advance, and an integral part removes the rest. A negative voltage makes the bridge an inverter. |
+| [Voltage controller for a cycloconverter](../lib/ElectricalBlocks/BLOCKS.md#voltage-controller-for-a-cycloconverter) | `library.cycloconverter_controller` | Makes three voltages of low frequency from a grid, with a bridge for each direction of each current. Only one bridge of a phase has pulses, so no current circulates between them. When its current has ended, the other one takes over after a pause: at once if the wanted voltage has the other sign, otherwise after a sixth of a period without a current. The wanted frequency should stay below about a third of that of the grid. |
+| [Controller for a rectifier with a power factor of one](../lib/ElectricalBlocks/BLOCKS.md#controller-for-a-rectifier-with-a-power-factor-of-one) | `library.rectifier_controller` | Keeps the direct voltage of a bridge with six valves and takes sines in phase with the voltage from the grid. Power can flow back. The bridge can only raise the voltage: the direct voltage has to be above the peak value between two phases, also at the start. |
 
 ### Shafts and loads
 
@@ -1737,6 +1751,13 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 |---|---|---|
 | [Machine measurement](../lib/ElectricalBlocks/BLOCKS.md#machine-measurement) | `library.machine_measurement` | Power at the terminals and on the shaft, and voltages and currents in the axes d and q of the rotor. All values are those of the instant. For windings in delta, d and q belong to the terminals, not to the windings. |
 | [Slip measurement](../lib/ElectricalBlocks/BLOCKS.md#slip-measurement) | `library.slip_measurement` | Slip of an induction machine from the speed at which its rotor flux turns, also while voltage and speed change. Not for a rotor that is fed by a source of its own. |
+| [Incremental encoder](../lib/ElectricalBlocks/BLOCKS.md#incremental-encoder) | `library.incremental_encoder` | Two channels, a and b, with a number of pulses in each turn. When the shaft turns forward, a leads b by a quarter of a pulse. The index is on for one quarter of a pulse in each turn. |
+| [Quadrature decoder](../lib/ElectricalBlocks/BLOCKS.md#quadrature-decoder) | `library.quadrature_decoder` | Counts all four edges of each pulse of an incremental encoder, up or down. The angle counts from where the shaft stood at the start until the index comes, and is right from then on. The speed is the way between the last edges of two samples by the exact time between them, so it is good at high and at low speed. |
+| [Hall sensors](../lib/ElectricalBlocks/BLOCKS.md#hall-sensors) | `library.hall_sensors` | Three switches that are on while a north pole of the rotor is nearer than a quarter of an electrical turn. Together they tell in which sixth of an electrical turn the rotor stands. |
+| [Hall decoder](../lib/ElectricalBlocks/BLOCKS.md#hall-decoder) | `library.hall_decoder` | Angle and speed of a shaft from three Hall sensors. The speed is a sixth of an electrical turn by the time that it took. Until two edges in the same direction have been seen, the angle is the middle of the present sixth. The angle is right within one pair of poles, but which pair it is stays unknown. |
+| [Inductive position sensor](../lib/ElectricalBlocks/BLOCKS.md#inductive-position-sensor) | `library.inductive_position_sensor` | Sine and cosine of the angle of a shaft, without the high frequency that carries them inside the sensor. Unequal amplitudes, offsets and a wrong distance of the coils can be set. The resolver converter turns the signals into an angle. |
+| [Resolver](../lib/ElectricalBlocks/BLOCKS.md#resolver) | `library.resolver` | A turning transformer. Its primary winding is fed with a high frequency, and the voltages of the two secondary windings follow the sine and the cosine of the angle. A turning shaft adds a small voltage a quarter period later. |
+| [Resolver converter](../lib/ElectricalBlocks/BLOCKS.md#resolver-converter) | `library.resolver_converter` | Angle and speed of a shaft from the sine and cosine signals of a resolver or another sensor. At a constant speed there is no lag; with a resolver, the high frequency leaves an error of about damping * natural_frequency * speed / (2 (2π excitation_frequency)^2), mostly some millionths of a turn. With more than one period in a turn, it does not know which period it is in and takes the one nearest to its first angle. |
 
 ### Machine control
 
@@ -1762,6 +1783,15 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Direct torque control](../lib/ElectricalBlocks/BLOCKS.md#direct-torque-control) | `library.direct_torque_control` | Switches the valves of an inverter directly so that torque and stator flux of an induction machine stay within bands. The torque reacts at once, but it has a ripple that depends on the sampling frequency. |
 | [Direct torque control with space vectors](../lib/ElectricalBlocks/BLOCKS.md#direct-torque-control-with-space-vectors) | `library.direct_torque_vector_control` | Controls torque and stator flux of an induction machine through a modulator, with pulses of a constant frequency and little ripple. It has no regulators to tune and relies on the data of the machine. |
 
+### Motors
+
+| Block | Type | |
+|---|---|---|
+| [DC motor](../lib/ElectricalBlocks/BLOCKS.md#dc-motor) | `library.dc_motor` | A motor with a commutator, with magnets or a separate, shunt, series or compound field. With a series field it also runs on alternating current, as a universal motor. A series motor without a load runs away. Saturation, iron loss and the voltage of the brushes are left out. |
+| [Induction motor](../lib/ElectricalBlocks/BLOCKS.md#induction-motor) | `library.induction_motor` | An asynchronous machine for circuits, with a cage or a wound rotor. The slip rings of a wound rotor are signals, not terminals. Saturation, iron loss and deep rotor bars are left out; the induction machine with signals has a saturation curve. |
+| [Permanent-magnet motor](../lib/ElectricalBlocks/BLOCKS.md#permanent-magnet-motor) | `library.permanent_magnet_motor` | A synchronous machine for circuits, with magnets on the surface of the rotor and sinusoidal flux. One to six phases, or two stars of three. A single phase has no torque in some positions and does not start by itself. Saturation and iron loss are left out. |
+| [Brushless DC motor](../lib/ElectricalBlocks/BLOCKS.md#brushless-dc-motor) | `library.brushless_motor` | A machine for circuits with magnets and a trapezoidal induced voltage, fed in six steps. While a phase is off, its terminal shows the induced voltage. Saturation and iron loss are left out. |
+
 ### Control pieces
 
 | Block | Type | |
@@ -1778,21 +1808,31 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 |---|---|---|
 | [Exciter with DC machine](../lib/ElectricalBlocks/BLOCKS.md#exciter-with-dc-machine) | `library.dc_exciter` | A direct-current machine feeds the field, and a regulator with a lag feeds the field of that machine. With an independent supply it is an exciter of type DC1C, fed from the terminals one of type DC2C, after the descriptions in its sources. |
 | [Exciter with DC machine and PID regulator](../lib/ElectricalBlocks/BLOCKS.md#exciter-with-dc-machine-and-pid-regulator) | `library.dc_exciter_pid` | A direct-current machine with a newer digital regulator. In its form of 2016 it is an exciter of type DC4C: a rectifier with a source of its own stands between regulator and machine. In that of 2005 it is one of type DC4B. |
-| [Exciter with alternator and diodes](../lib/ElectricalBlocks/BLOCKS.md#exciter-with-alternator-and-diodes) | `library.ac_exciter` | An alternator feeds the field through diodes, often without brushes. Its field current is the damping feedback. In its form of 2016 it is an exciter of type AC1C, which also limits voltage and current of the exciter's field; in that of 1981 one of type AC1. |
+| [Exciter with alternator and diodes](../lib/ElectricalBlocks/BLOCKS.md#exciter-with-alternator-and-diodes) | `library.ac_exciter` | An alternator feeds the field through diodes, often without brushes. In its form of 2016 it is an exciter of type AC1C, which also limits voltage and current of the exciter's field. With a second stage that reads this current it is one of type AC2C, and with a feedback from the regulator one of type AC5C. In its form of 1981 it is one of type AC1. |
 | [Exciter with alternator and PID regulator](../lib/ElectricalBlocks/BLOCKS.md#exciter-with-alternator-and-pid-regulator) | `library.ac_exciter_pid` | An alternator with diodes. A digital regulator with three parts drives it through a rectifier with a source of its own. An exciter of type AC8C, after the description in its source; with a constant source it is close to the older AC8B. |
 | [Exciter with alternator and regulator of its field current](../lib/ElectricalBlocks/BLOCKS.md#exciter-with-alternator-and-regulator-of-its-field-current) | `library.ac_exciter_field_current` | An alternator with diodes. The voltage regulator gives the reference for an inner regulator, which reads field current and field voltage. An exciter of type AC7C, after the description in its source. |
+| [Exciter with alternator that feeds its regulator](../lib/ElectricalBlocks/BLOCKS.md#exciter-with-alternator-that-feeds-its-regulator) | `library.ac_exciter_self_fed` | An alternator with diodes. The regulator takes its power from the field voltage itself, so the drive of the exciter is a product of both. An exciter of type AC3C, after the description in its source. |
+| [Exciter with alternator and thyristors](../lib/ElectricalBlocks/BLOCKS.md#exciter-with-alternator-and-thyristors) | `library.ac_exciter_controlled` | An alternator with a constant voltage feeds the field through a controlled rectifier. Its ceiling does not depend on the terminals. An exciter of type AC4C, after the description in its source. |
+| [Exciter with alternator and regulator fed from the terminals](../lib/ElectricalBlocks/BLOCKS.md#exciter-with-alternator-and-regulator-fed-from-the-terminals) | `library.ac_exciter_terminal_fed` | An alternator with diodes. The electronic regulator lives on the terminal voltage, so its limits fall with it, and a limiter of the exciter's field current takes away from its output. An exciter of type AC6C, after the description in its source. |
+| [Exciter with alternator and power stage](../lib/ElectricalBlocks/BLOCKS.md#exciter-with-alternator-and-power-stage) | `library.ac_exciter_power_stage` | An alternator with diodes. A voltage regulator gives the reference for a regulator of the exciter's field current, which drives a thyristor bridge or a chopper. A second source may add voltage from the stator current. An exciter of type AC9C, after the description in its source; only the narrow transitions of the chopper are an addition. |
+| [Exciter with alternator and three regulators](../lib/ElectricalBlocks/BLOCKS.md#exciter-with-alternator-and-three-regulators) | `library.ac_exciter_paths` | An alternator with diodes. Voltage regulator, limiters and stabiliser each have a regulator of their own, and the one in charge drives the exciter. A second source can help while the terminal voltage is low. An exciter of type AC11C, after the description in its source; only the narrow range in which the second source comes in is an addition. |
 | [Static exciter](../lib/ElectricalBlocks/BLOCKS.md#static-exciter) | `library.static_exciter` | A thyristor bridge feeds the field from the terminals, so its highest voltage falls with theirs. In its form of 2016 it is an exciter of type ST1C, in that of 1981 one of type ST1. |
 | [Static exciter with two regulators](../lib/ElectricalBlocks/BLOCKS.md#static-exciter-with-two-regulators) | `library.source_controlled_exciter` | A controlled rectifier behind a source made of terminal voltage and stator current. An inner regulator can hold the field voltage. In its form of 2016 it is an exciter of type ST4C, in that of 2005 one of type ST4B. |
 | [Static exciter with three paths](../lib/ElectricalBlocks/BLOCKS.md#static-exciter-with-three-paths) | `library.static_exciter_paths` | A thyristor bridge at the terminals. Voltage regulator and limiters each have two stages of lead and lag of their own, and the path of the one that acts drives the bridge. An exciter of type ST5C, after the description in its source. |
 | [Static exciter with limiter of the field current](../lib/ElectricalBlocks/BLOCKS.md#static-exciter-with-limiter-of-the-field-current) | `library.static_exciter_feedforward` | A controlled rectifier. The voltage regulator acts through an inner regulator of the field voltage and past it, and a limiter of the field current takes over at a gate. An exciter of type ST6C, after the descriptions in its sources. |
 | [Static exciter with regulator of the field current](../lib/ElectricalBlocks/BLOCKS.md#static-exciter-with-regulator-of-the-field-current) | `library.static_exciter_field_current` | A controlled rectifier. The voltage regulator gives the reference for an inner regulator of the field current. A second source can add voltage from the stator current. An exciter of type ST8C, after the descriptions in its sources. |
+| [Static exciter with compound source](../lib/ElectricalBlocks/BLOCKS.md#static-exciter-with-compound-source) | `library.static_exciter_compound` | The rectifier is fed from terminal voltage and stator current together, and the regulator controls how much of it reaches the field. The field voltage never becomes negative. An exciter of type ST2C, after the description in its source. |
+| [Static exciter with loop of the field voltage](../lib/ElectricalBlocks/BLOCKS.md#static-exciter-with-loop-of-the-field-voltage) | `library.static_exciter_field_voltage` | A controlled rectifier behind a source made of terminal voltage and stator current. The voltage regulator gives the reference for a loop that holds the field voltage. An exciter of type ST3C, after the description in its source. |
+| [Static exciter with limited reference](../lib/ElectricalBlocks/BLOCKS.md#static-exciter-with-limited-reference) | `library.static_exciter_reference` | A thyristor bridge at the terminals. The limiters change the reference of the voltage, which has limits of its own, and a slow feedback of the field voltage replaces an integral. An exciter of type ST7C, after the description in its source. |
+| [Static exciter with differential part](../lib/ElectricalBlocks/BLOCKS.md#static-exciter-with-differential-part) | `library.static_exciter_differential` | A controlled rectifier. Fast changes of the terminal voltage act on it directly, outside a dead band. Its integral is a feedback of its own limited output, so it never runs away. An exciter of type ST9C, after the description in its source; the change between the two integral times is sharp. |
+| [Static exciter with path for the stabiliser](../lib/ElectricalBlocks/BLOCKS.md#static-exciter-with-path-for-the-stabiliser) | `library.static_exciter_stages` | A controlled rectifier. Voltage regulator, limiters and stabiliser each have two stages of lead and lag, and the stabiliser can go on working while a limiter is in charge. An exciter of type ST10C, after the description in its source. |
 
 ### Stabilisers
 
 | Block | Type | |
 |---|---|---|
 | [Stabiliser with one input](../lib/ElectricalBlocks/BLOCKS.md#stabiliser-with-one-input) | `library.speed_stabiliser` | Damps the swings of a machine through its exciter: a washout, a filter against twisting of the shaft, two stages of lead and lag, and limits. Its input is speed, frequency or power, as its change or as a whole. A stabiliser of type PSS1A, after the descriptions in its sources. |
-| [Stabiliser with two inputs](../lib/ElectricalBlocks/BLOCKS.md#stabiliser-with-two-inputs) | `library.dual_stabiliser` | Finds the change of speed from speed and electrical power together. So it neither sees the twisting of the shaft nor reacts to a change of the turbine power. A stabiliser of type PSS2C, after the description in its source; with three stages and without the switch it is one of type PSS2B. |
+| [Stabiliser with two inputs](../lib/ElectricalBlocks/BLOCKS.md#stabiliser-with-two-inputs) | `library.dual_stabiliser` | Finds the change of speed from speed and electrical power together. So it neither sees the twisting of the shaft nor reacts to a change of the turbine power. A stabiliser of type PSS2C, after the description in its source; with three stages and without the switch it is one of type PSS2B, and with integrators one of type PSS7C. |
 
 ### Governors
 
@@ -1817,7 +1857,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 
 | Block | Type | |
 |---|---|---|
-| [Network in phasors](../lib/ElectricalBlocks/BLOCKS.md#network-in-phasors) | `library.grid_network` | Lines, transformers with taps, shunts and loads, and all machines with their stators. It finds the voltages of all buses at each instant. Faults and outages begin and end at given times. The frequency counts as rated in all reactances. |
+| [Network in phasors](../lib/ElectricalBlocks/BLOCKS.md#network-in-phasors) | `library.grid_network` | Lines, transformers with taps, shunts and loads, and all machines with their stators. It finds the voltages of all buses at each instant. Faults of one, two or three phases and outages begin and end at given times. The frequency counts as rated in all reactances. |
 
 ### Bridges
 
@@ -1833,6 +1873,17 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | Block | Type | |
 |---|---|---|
 | [DC converter](../lib/ElectricalBlocks/BLOCKS.md#dc-converter) | `library.dc_converter` | A buck, boost or buck-boost converter with its coil and output capacitor. Input and output share the terminal n. The supply is not part of it. |
+| [DC converter, mean values](../lib/ElectricalBlocks/BLOCKS.md#dc-converter-mean-values) | `library.average_dc_converter` | A buck, boost or buck-boost converter as it behaves on average over the pulses, for long runs and for the design of controllers. It takes the duty cycle, not gates, and shows no ripple. Gaps in the current of the coil are included. |
+| [Bridge, mean values](../lib/ElectricalBlocks/BLOCKS.md#bridge-mean-values) | `library.average_bridge` | A voltage source converter as it behaves on average over the pulses, for long runs and for the design of controllers. It takes the references of the modulator, not gates. Between p and n the legs draw as much power as they give to a, b, c. Dead time and a bridge with all gates off are not described. |
+| [Three-phase bridge](../lib/ElectricalBlocks/BLOCKS.md#three-phase-bridge) | `library.three_phase_bridge` | Six valves between the rails p and n: an inverter, or a rectifier that can also give energy back. The currents count into a, b, c, so an inverter that feeds a load shows them with a minus. If both gates of a leg are on, the supply is shorted. |
+| [Three-phase bridge with three levels](../lib/ElectricalBlocks/BLOCKS.md#three-phase-bridge-with-three-levels) | `library.three_level_bridge` | Joins each phase to the upper rail p, the middle m or the lower rail n. For p the first two gates of a phase are on, for m the two in the middle, for n the last two. The currents count into a, b, c, so an inverter that feeds a load shows them with a minus. |
+| [Vienna rectifier](../lib/ElectricalBlocks/BLOCKS.md#vienna-rectifier) | `library.vienna_rectifier` | Six diodes and one switch in each phase. While the switch is on, the phase is joined to the middle m and the current of its coil grows. When it is off, the coil drives its current through a diode into p or out of n. Power flows only into the output. |
+| [Three-phase diode rectifier](../lib/ElectricalBlocks/BLOCKS.md#three-phase-diode-rectifier) | `library.diode_rectifier` | Six diodes from the phases a, b, c to the output p and n. The voltage has six pulses in each period. At voltage sources without any resistance or coil, give the diodes a small resistance. |
+| [Three-phase thyristor bridge](../lib/ElectricalBlocks/BLOCKS.md#three-phase-thyristor-bridge) | `library.thyristor_bridge` | Six thyristors from the phases a, b, c to the output p and n. The current flows out of p only. With a firing angle above a quarter turn the voltage is negative, and power goes back into the grid. |
+| [Arm of modules](../lib/ElectricalBlocks/BLOCKS.md#arm-of-modules) | `library.modular_arm` | Modules in series from p to n, each with a capacitor and two or four valves, and a coil. The modulator for modules in series gives the gates. Nothing here keeps the capacitors at the same voltage, that is the task of a controller. |
+| [Leg of modules](../lib/ElectricalBlocks/BLOCKS.md#leg-of-modules) | `library.modular_leg` | An arm of modules from p to the phase a, and one from a to n. The gates of the upper arm come first. The modulator for modules in series gives the gates. Nothing here keeps the capacitors at the same voltage, that is the task of a controller. |
+| [Modular multilevel converter](../lib/ElectricalBlocks/BLOCKS.md#modular-multilevel-converter) | `library.modular_converter` | Three legs of modules between p and n, with the phases a, b, c. The arms are in the order upper a, lower a, upper b, and so on. The modulator for modules in series gives the gates. Nothing here keeps the capacitors at the same voltage, that is the task of a controller. |
+| [Three-phase rectifier, mean values](../lib/ElectricalBlocks/BLOCKS.md#three-phase-rectifier-mean-values) | `library.average_rectifier` | A bridge with six thyristors or diodes without ripple and harmonics. The direct voltage is the mean value with overlap, and the alternating currents are sines. It is good for changes much slower than a period, for a current that has no gaps, and for an overlap below a sixth of a period. Both sides are joined only by their power, so the direct side needs a point at the reference of its own. |
 
 ### Switches
 
@@ -1864,32 +1915,38 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Three-phase transformer](../lib/ElectricalBlocks/BLOCKS.md#three-phase-transformer) | `library.three_phase_transformer` | Two windings for each phase, in star, delta or zigzag. The clock number of a vector group such as Dyn11 is a setting: if side 1 has the higher voltage, 11 is the number in that name. The shift comes from the way the windings are joined, so it is also right for unbalanced voltages and for harmonics. The core does not saturate. |
 | [Earthing transformer](../lib/ElectricalBlocks/BLOCKS.md#earthing-transformer) | `library.earthing_transformer` | Gives a network without a neutral a point n that can be earthed. Each phase has two halves on two limbs. Equal currents in all phases cancel each other on every limb, so a current to earth passes easily, while balanced voltages drive only the magnetising current. |
 
+### Storage
+
+| Block | Type | |
+|---|---|---|
+| [Battery](../lib/ElectricalBlocks/BLOCKS.md#battery) | `library.battery` | A battery whose open voltage follows a formula: it falls fast at first, then slowly, and fast again near the end. Temperature, ageing and self-discharge are left out. |
+| [Supercapacitor](../lib/ElectricalBlocks/BLOCKS.md#supercapacitor) | `library.supercapacitor` | A double-layer capacitor whose charge moves on into slow branches, so its voltage changes after the current has ended. |
+| [Electrolyser](../lib/ElectricalBlocks/BLOCKS.md#electrolyser) | `library.electrolyser` | A stack of cells that make hydrogen from water, at a fixed temperature and pressure, with the losses of activation and resistance, and the charge layer. |
+
 ### Storage with signals
 
 | Block | Type | |
 |---|---|---|
-| [Battery](../lib/ElectricalBlocks/BLOCKS.md#battery) | `library.battery` | A battery whose open voltage follows a formula: it falls fast at first, then slowly, and fast again near the end. Temperature, ageing and self-discharge are left out. In a circuit it is a voltage source in series with a resistor, both given by its outputs. |
 | [Battery from tables](../lib/ElectricalBlocks/BLOCKS.md#battery-from-tables) | `library.table_battery` | A battery whose open voltage, resistance and resistor-capacitor pairs are given at some charge levels, with straight lines in between. Temperature, ageing and self-discharge are left out. In a circuit it is a voltage source in series with a resistor, both given by its outputs. |
-| [Supercapacitor](../lib/ElectricalBlocks/BLOCKS.md#supercapacitor) | `library.supercapacitor` | A double-layer capacitor whose charge moves on into slow branches, so its voltage changes after the current has ended. In a circuit it is a voltage source in series with a resistor, both given by its outputs. This resistor is that of all branches in parallel. |
-| [Electrolyser](../lib/ElectricalBlocks/BLOCKS.md#electrolyser) | `library.electrolyser` | A stack of cells that make hydrogen from water, at a fixed temperature and pressure, with the losses of activation and resistance, and the charge layer. In a circuit it is a voltage source in series with a resistor, both given by its outputs, and a diode that keeps the current from flowing back. |
 
 ### Protection
 
 | Block | Type | |
 |---|---|---|
-| [Fuse](../lib/ElectricalBlocks/BLOCKS.md#fuse) | `library.fuse` | The gate goes off for ever when the fuse has melted. With a breaker behind it the current ends at its next zero, with an ideal switch at once. The voltage of the arc is left out. |
-| [Contacts of a relay](../lib/ElectricalBlocks/BLOCKS.md#contacts-of-a-relay) | `library.relay_contact` | Two gates for contacts that take turns: the first is closed while the relay is pulled, the second while it rests. They change after the times of the relay, without bouncing. If the coil lets go before the contact has moved, nothing happens. The relay is at rest at the start. |
+| [Fuse](../lib/ElectricalBlocks/BLOCKS.md#fuse) | `library.fuse` | Melts when the integral of its squared current reaches a limit, and stays open for ever. The voltage of the arc is left out. |
+| [Relay](../lib/ElectricalBlocks/BLOCKS.md#relay) | `library.relay_switch` | A coil between p and n that moves contacts. Pole a joins its terminal a to a1 while the relay is pulled and to a2 while it rests, pole b does the same with b1 and b2, and so on. The contacts change after the times of the relay, without bouncing. If the coil lets go before the contact has moved, nothing happens. The relay is at rest at the start. |
 
-### Loads with signals
+### Loads
 
 | Block | Type | |
 |---|---|---|
-| [Load with constant power or current](../lib/ElectricalBlocks/BLOCKS.md#load-with-constant-power-or-current) | `library.controlled_load` | The current of a load that takes the power or the current that the input asks for. Below its lowest voltage it becomes the resistor that takes the same there. In a circuit it is a current source beside a capacitor. |
+| [Load with constant power or current](../lib/ElectricalBlocks/BLOCKS.md#load-with-constant-power-or-current) | `library.controlled_load` | The current of a load that takes the power or the current that the input asks for. Below its lowest voltage it becomes the resistor that takes the same there. |
 
 ### Meters
 
 | Block | Type | |
 |---|---|---|
+| [Power sensor](../lib/ElectricalBlocks/BLOCKS.md#power-sensor) | `library.power_sensor` | Measures voltage, current and power without changing the circuit. The current flows from a to b, the voltage is measured from there to n. |
 | [Three-phase meter](../lib/ElectricalBlocks/BLOCKS.md#three-phase-meter) | `library.three_phase_meter` | Put into the wires, it measures the currents from side 1 to side 2, the voltages against n and those between the phases. It takes no power and changes nothing. With the block "Power over a period" or "Power of the instant" it becomes a power meter; the power from side 1 to side 2 is positive. |
 
 ### Loads and impedances
