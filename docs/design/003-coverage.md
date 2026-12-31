@@ -3,7 +3,7 @@
 The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Electrical R2026b, read on 30 December 2026, against the blocks of OpenDynamics Studio. The numbers and tables come from one list, [coverage.csv](coverage.csv).
 
 <!-- coverage:result -->
-**Of 435 blocks, 250 are covered, 34 partly, 39 can be put together from blocks we have, and 112 are missing.**
+**Of 435 blocks, 250 are covered, 34 partly, 42 can be put together from blocks we have, and 109 are missing.**
 <!-- /coverage:result -->
 
 ![Bars for each area, divided into covered, partly, buildable and missing](../images/coverage.svg)
@@ -11,7 +11,7 @@ The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Elec
 <!-- coverage:areas -->
 | Area | Blocks | Covered | Partly | Buildable | Missing |
 |---|--:|--:|--:|--:|--:|
-| Connectors and References | 14 | 4 | 1 | 4 | 5 |
+| Connectors and References | 14 | 4 | 1 | 7 | 2 |
 | Electromechanical | 59 | 18 | 12 | 2 | 27 |
 | Integrated Circuits | 21 | 1 | 9 | 4 | 7 |
 | Passive | 54 | 25 | 6 | 1 | 22 |
@@ -23,7 +23,7 @@ The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Elec
 | DQ0 Components | 4 | 2 | 1 | 0 | 1 |
 | Additional Components (SPICE) | 32 | 0 | 1 | 20 | 11 |
 | Control | 139 | 129 | 0 | 0 | 10 |
-| **Total** | **435** | **250** | **34** | **39** | **112** |
+| **Total** | **435** | **250** | **34** | **42** | **109** |
 <!-- /coverage:areas -->
 
 - **Covered:** one of our blocks does the same job in ordinary use. Options such as thermal terminals may be absent.
@@ -63,11 +63,13 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Electrical Reference | covered | `electrical.ground` |  |  |
 | PS Three-Element Demux | covered | `control.demux` |  |  |
 | Busbar (DC) | partly | `microgrid.bus` | a DC bus with capacitance, no load flow | 3 |
-| Cable and Connectors, Busbar, Delta Reference (Three-Phase) | missing |  |  | 4 |
+| Cable and Connectors | missing |  |  | 4 |
+| Busbar | buildable | `library.three_phase_meter` | a wire is one; the meter shows what flows | 4 |
+| Delta Reference (Three-Phase) | buildable | `library.earthing_transformer` | gives a network without a neutral a point to earth | 4 |
 | Floating Neutral (Three-Phase) | buildable | `electrical.phase_splitter`, `library.open_end` | the three wires of a splitter joined | 4 |
 | Floating Reference | missing |  |  | 1 |
 | Grounded Neutral (Three-Phase) | buildable | `electrical.phase_splitter`, `electrical.ground` | the three wires of a splitter joined and earthed | 4 |
-| Neutral Port (Three-Phase) | missing |  |  | 4 |
+| Neutral Port (Three-Phase) | buildable | `electrical.phase_splitter` | the three wires of a splitter joined and led out | 4 |
 | Open Circuit | covered | `library.open_end` |  | 1 |
 | Open Circuit (Three-Phase) | buildable | `electrical.phase_splitter`, `library.open_end` | an open end on each phase | 4 |
 | Phase Permute | buildable | `electrical.phase_splitter` | two splitters with crossed wires | 4 |

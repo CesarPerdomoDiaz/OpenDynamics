@@ -1,7 +1,7 @@
 area,group,simscape_electrical_block,status,our_blocks,difference,stage,library_block
 Connectors and References,Connections,Electrical Reference,covered,electrical.ground,,0,
 Connectors and References,Connections,PS Three-Element Demux,covered,control.demux,,0,
-Connectors and References,Connections,Busbar (DC),partly,microgrid.bus,"a DC bus with capacitance, no load flow",3,
+Connectors and References,Connections,Busbar (DC),partly,microgrid.bus,"a DC bus with capacitance, no load flow",3,DCBusbar
 Connectors and References,Connections,Cable and Connectors,missing,,,4,
 Connectors and References,Connections,Busbar,buildable,library.three_phase_meter,a wire is one; the meter shows what flows,4,
 Connectors and References,Connections,Delta Reference (Three-Phase),buildable,library.earthing_transformer,gives a network without a neutral a point to earth,4,
@@ -72,27 +72,27 @@ Electromechanical,Synchronous,Synchronous Machine GENTPJ,missing,,,6,
 Electromechanical,Synchronous,Synchronous Machine GENQEC,missing,,,6,
 Electromechanical,Synchronous,Vectorized Synchronous Machine GENROU,missing,,,6,
 Electromechanical,Synchronous,Synchronous Machine (Six-Phase),missing,,,5,
-Integrated Circuits,General Circuits,Comparator,partly,control.compare,"signals only, no circuit terminals",8,
+Integrated Circuits,General Circuits,Comparator,partly,control.compare,"signals only, no circuit terminals",8,Comparator
 Integrated Circuits,General Circuits,Multiplier,partly,control.product,"signals only, no circuit terminals",8,
 Integrated Circuits,General Circuits,Voltage-Controlled Oscillator,buildable,control.integrator control.expression electrical.voltage_source,,8,
-Integrated Circuits,General Circuits,Band-Limited Op-Amp,missing,,,8,
+Integrated Circuits,General Circuits,Band-Limited Op-Amp,missing,,,8,OperationalAmplifier
 Integrated Circuits,General Circuits,Controlled PWM Voltage,covered,library.pulse_width_modulator library.voltage_source,,3,PulseWidthModulator VoltageSource
-Integrated Circuits,General Circuits,Finite-Gain Op-Amp,missing,,,8,
-Integrated Circuits,General Circuits,Fully Differential Op-Amp,missing,,,8,
-Integrated Circuits,General Circuits,Operational Transconductance Amplifier,missing,,,8,
-Integrated Circuits,General Circuits,Push-Pull Output,missing,,,8,
+Integrated Circuits,General Circuits,Finite-Gain Op-Amp,missing,,,8,OperationalAmplifier
+Integrated Circuits,General Circuits,Fully Differential Op-Amp,missing,,,8,OperationalAmplifier
+Integrated Circuits,General Circuits,Operational Transconductance Amplifier,missing,,,8,TransconductanceAmplifier
+Integrated Circuits,General Circuits,Push-Pull Output,missing,,,8,PushPullOutput
 Integrated Circuits,General Circuits,Timer,missing,,,8,
-Integrated Circuits,Logic,CMOS AND,partly,control.logic,"signals only, no circuit terminals",8,
-Integrated Circuits,Logic,CMOS NAND,partly,control.logic,"signals only, no circuit terminals",8,
-Integrated Circuits,Logic,CMOS NOR,partly,control.logic,"signals only, no circuit terminals",8,
-Integrated Circuits,Logic,CMOS NOT,partly,control.logic,"signals only, no circuit terminals",8,
-Integrated Circuits,Logic,CMOS OR,partly,control.logic,"signals only, no circuit terminals",8,
-Integrated Circuits,Logic,CMOS XOR,partly,control.logic,"signals only, no circuit terminals",8,
-Integrated Circuits,Logic,Schmitt Trigger,partly,control.relay,"signals only, no circuit terminals",8,
-Integrated Circuits,Logic,S-R Latch,buildable,control.logic control.switch control.unit_delay,"sampled, signals only",8,
-Integrated Circuits,Logic,D Latch,buildable,control.logic control.switch control.unit_delay,"sampled, signals only",8,
-Integrated Circuits,Logic,D Flip-Flop,buildable,control.logic control.switch control.unit_delay,"sampled, signals only",8,
-Integrated Circuits,Logic,CMOS Buffer,missing,,,8,
+Integrated Circuits,Logic,CMOS AND,partly,control.logic,"signals only, no circuit terminals",8,LogicGate
+Integrated Circuits,Logic,CMOS NAND,partly,control.logic,"signals only, no circuit terminals",8,LogicGate
+Integrated Circuits,Logic,CMOS NOR,partly,control.logic,"signals only, no circuit terminals",8,LogicGate
+Integrated Circuits,Logic,CMOS NOT,partly,control.logic,"signals only, no circuit terminals",8,LogicGate
+Integrated Circuits,Logic,CMOS OR,partly,control.logic,"signals only, no circuit terminals",8,LogicGate
+Integrated Circuits,Logic,CMOS XOR,partly,control.logic,"signals only, no circuit terminals",8,LogicGate
+Integrated Circuits,Logic,Schmitt Trigger,partly,control.relay,"signals only, no circuit terminals",8,LogicGate
+Integrated Circuits,Logic,S-R Latch,buildable,control.logic control.switch control.unit_delay,"sampled, signals only",8,LogicMemory
+Integrated Circuits,Logic,D Latch,buildable,control.logic control.switch control.unit_delay,"sampled, signals only",8,LogicMemory
+Integrated Circuits,Logic,D Flip-Flop,buildable,control.logic control.switch control.unit_delay,"sampled, signals only",8,LogicMemory
+Integrated Circuits,Logic,CMOS Buffer,missing,,,8,LogicGate
 Passive,Basic,Resistor,covered,electrical.resistor,,0,Resistor
 Passive,Basic,Capacitor,covered,electrical.capacitor,,0,Capacitor
 Passive,Basic,Inductor,covered,electrical.inductor,,0,Inductor
@@ -233,8 +233,8 @@ Sources,Sources,Battery,covered,library.battery,,3,Battery
 Sources,Sources,Battery (Table-Based),partly,microgrid.battery_cell microgrid.battery ev.battery library.table_battery,on a DC bus or by signals; no temperature or ageing; a second form with voltages and currents as signals,3,TableBattery
 Sources,Sources,Solar Cell,covered,library.solar_array,,3,SolarArray
 Sources,Sources,Fuel Cell,covered,library.fuel_cell,,3,FuelCell
-Sources,Sources,Positive Supply Rail,buildable,electrical.voltage_source control.constant,,3,
-Sources,Sources,Negative Supply Rail,buildable,electrical.voltage_source control.constant,,3,
+Sources,Sources,Positive Supply Rail,buildable,electrical.voltage_source control.constant,,3,SupplyRail
+Sources,Sources,Negative Supply Rail,buildable,electrical.voltage_source control.constant,,3,SupplyRail
 Sources,Sources,Piecewise Linear Voltage Source,covered,library.programmed_signal library.voltage_source,,3,ProgrammedSignal VoltageSource
 Sources,Sources,Piecewise Linear Current Source,covered,library.programmed_signal library.current_source,,3,ProgrammedSignal CurrentSource
 Sources,Sources,Pulse Voltage Source,covered,library.programmed_signal library.voltage_source,,3,ProgrammedSignal VoltageSource
