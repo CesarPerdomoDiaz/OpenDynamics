@@ -594,7 +594,9 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.hybrid_excitation_machine: Machine with magnets and field winding. A synchronous machine whose field winding strengthens or weakens the flux of its magnets
 - library.induction_machine: Induction machine. An asynchronous machine with a cage or a wound rotor
 - library.permanent_magnet_machine: Permanent-magnet machine. A synchronous machine with magnets in the rotor and sinusoidal flux
+- library.permanent_magnet_table_machine: Permanent-magnet machine from tables. A permanent-magnet or reluctance machine whose flux linkages were calculated or measured, with saturation, cross-coupling and, with several angles, the ripple of the torque
 - library.switched_reluctance_machine: Switched reluctance machine. A machine with teeth on stator and rotor, whose phases are fed one after the other
+- library.synchronous_machine: Synchronous machine. A synchronous machine with a field winding, for generators and large drives
 - library.synchronous_reluctance_machine: Synchronous reluctance machine. A synchronous machine without magnets or a winding in the rotor
 
 **Magnetism**

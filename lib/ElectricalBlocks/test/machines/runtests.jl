@@ -13,10 +13,12 @@ const PHYSICS = ElectricalBlocks.Machines
 "Voltages as a function of time and of the angle of the shaft."
 struct Supply{F} <: SignalBlock
     voltage::F
+    terminals::Int
 end
+Supply(f) = Supply(f, 3)
 about(::Type{<:Supply}) = About("Test"; group = "Tests", help = "Test.", source = "None")
 inports(::Supply) = [Port("angle")]
-outports(::Supply) = [Port("voltage"; size = (3,))]
+outports(b::Supply) = [Port("voltage"; size = (b.terminals,))]
 outputs!(y, b::Supply, x, z, u, t) = (y[1] .= b.voltage(t, u[1][]); nothing)
 
 "Three legs of an inverter that switch at once: +V/2 or -V/2."
@@ -56,17 +58,18 @@ at_start(; tasks...) = (; (name => Threads.@spawn(f()) for (name, f) in tasks)..
 apart(a, b) = maximum(abs, a - b) / max(maximum(abs, a), maximum(abs, b))
 const TIMES_OF_CHANGE = [0.1, 0.15, 0.2]
 """
-A machine of the package and the same one in phase quantities, each on a shaft of its own. Load
-comes at 0.1 s, the supply changes at 0.15 s and becomes unbalanced at 0.2 s. Returns the
-largest difference in a current, the torque or the speed, relative to its largest value, and the
-error of the energy balance.
+A machine of the package and the same one in phase quantities, or another one, each on a shaft
+of its own. Load comes at 0.1 s, the supply changes at 0.15 s and becomes unbalanced at 0.2 s.
+Returns the largest difference in a current, the torque or the speed, relative to its largest
+value, and the error of the energy balance.
 """
 function side_by_side(b; voltage, load, inertia, second = nothing, stop = 0.25,
-        reltol = 1e-9)
+        reltol = 1e-9, other = phases(b), terminals = 3)
     blocks, wires, inputs = Pair{String, Any}[], Pair{String, String}[], Pair{String, Any}[]
-    for (n, machine) in (("1", b), ("2", phases(b)))
+    for (n, machine) in (("1", b), ("2", other))
         append!(blocks, [
-            "m$n" => machine, "s$n" => Shaft(; inertia), "v$n" => Supply(voltage)])
+            "m$n" => machine, "s$n" => Shaft(; inertia), "v$n" =>
+                Supply(voltage, terminals)])
         append!(wires,
             ["s$n.angle" => "m$n.angle", "s$n.speed" => "m$n.speed",
                 "s$n.angle" => "v$n.angle",
@@ -185,7 +188,7 @@ end
             flux = (clarke(l[1:3]...)...,
                 unpark(clarke(l[4:6]...)[1:2]..., p * angle)...)
             stator, turned, _ = PHYSICS.currents(b, flux)
-            found = PHYSICS.airgap_torque(b, flux, stator)
+            found = PHYSICS.airgap_torque(b, flux, turned)
             wanted = torque_of(model, [i; rotor], angle)
             back = unclarke(ElectricalBlocks.park(turned..., p * angle)...)
             worst = max(worst, apart([unclarke(stator...)...; back...], [i; rotor]))
@@ -420,6 +423,7 @@ include("control2.jl")
 include("sensors.jl")
 include("motors.jl")
 include("motors2.jl")
+include("magnetics.jl")
 
 # after all others, because it counts the memory that is allocated
 @testset "all settings" begin
@@ -462,6 +466,20 @@ include("motors2.jl")
         ReluctancePulses(chopping = "both valves"), StepperDriver(windings = "four", stepping = "micro"),
         SinglePhaseInductionControl(calculation_delay = true),
         SinglePhaseTorqueControl(calculation_delay = true))
+        @test check(b)
+    end
+    losses = (iron_resistance = 300.0, hysteresis_share = 0.4, temperature_input = true)
+    smooth = (; CURVE..., saturation_shape = "smooth")
+    for b in (PermanentMagnetMachine(; losses...), HybridExcitationMachine(; losses...),
+        SynchronousReluctanceMachine(; losses...), InductionMachine(; losses...),
+        InductionMachine(; losses..., smooth..., rotor = "wound"),
+        PermanentMagnetTableMachine(; losses...),
+        PermanentMagnetTableMachine(connection = "delta"), ripple_machine(true),
+        ripple_machine(false; torque = torque_table(ripple_machine(false))),
+        SynchronousMachine(; losses...), SynchronousMachine(; CURVE..., losses...),
+        SynchronousMachine(stars = 2, dampers = false, connection = "delta"),
+        SynchronousMachine(; stars = 2, mutual_leakage_inductance = 1e-3,
+        initial_field_current = 3.0, CURVE...))
         @test check(b)
     end
     @test check(Shaft(torques = 3, dry_friction = 0.5)) &&

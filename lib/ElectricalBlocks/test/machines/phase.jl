@@ -75,6 +75,25 @@ end
 "The change of the coenergy with the angle, by a step so small, and imaginary, that it is exact."
 torque_of(m, i, angle) = imag(coenergy(m, i, angle + 1e-30im)) / 1e-30
 
+"""
+Any machine at all, from its coenergy as a function of the currents of all windings and the angle.
+The flux linkages are its slopes, by imaginary steps again.
+"""
+struct CoenergyModel{F}
+    coenergy::F
+    windings::Int
+end
+coenergy(m::CoenergyModel, i, angle) = m.coenergy(i, angle)
+function flux_of(m::CoenergyModel, i, angle)
+    return [imag(m.coenergy([complex(i[j], j == k ? 1e-30 : 0.0) for j in 1:(m.windings)], angle)) /
+            1e-30 for k in 1:(m.windings)]
+end
+function slope_of(m::CoenergyModel, i, angle)
+    h = 1e-3
+    side(k, s) = flux_of(m, [i[j] + (j == k ? s * h : 0.0) for j in 1:(m.windings)], angle)
+    return reduce(hcat, ((side(k, 1) - side(k, -1)) / 2h for k in 1:(m.windings)))
+end
+
 "A machine made of such a model, with the ports of the machines of the package."
 struct PhaseMachine{M} <: SignalBlock
     model::M
@@ -84,21 +103,24 @@ struct PhaseMachine{M} <: SignalBlock
     second::Int                       # terminals at a second port: 3 slip rings, 1 field, 0
     start::Vector{Float64}
 end
-function PhaseMachine(model, resistances, loops, taps, second)
-    PhaseMachine(model, resistances, loops, taps, second,
-        loops' * flux_of(model, zeros(size(loops, 1)), 0.0))
+function PhaseMachine(
+        model, resistances, loops, taps, second; initial = zeros(size(loops, 1)))
+    PhaseMachine(
+        model, resistances, loops, taps, second, loops' * flux_of(model, initial, 0.0))
 end
+"Terminals of the stator."
+ahead(b::PhaseMachine) = size(b.taps, 2) - b.second
 function about(::Type{<:PhaseMachine})
     About("Test"; group = "Tests", help = "Test.", source = "None")
 end
 function inports(b::PhaseMachine)
-    q = [Port("voltage"; size = (3,)), Port("angle"), Port("speed")]
+    q = [Port("voltage"; size = (ahead(b),)), Port("angle"), Port("speed")]
     b.second == 3 && push!(q, Port("rotor_voltage"; size = (3,)))
     b.second == 1 && push!(q, Port("field_voltage"))
     return q
 end
 function outports(b::PhaseMachine)
-    q = [Port("current"; size = (3,)), Port("torque")]
+    q = [Port("current"; size = (ahead(b),)), Port("torque")]
     b.second == 3 && push!(q, Port("rotor_current"; size = (3,)))
     b.second == 1 && push!(q, Port("field_current"))
     return q
@@ -125,10 +147,10 @@ function winding_currents(b::PhaseMachine, linked, angle)
 end
 function outputs!(y, b::PhaseMachine, x, z, u, t)
     i = winding_currents(b, x, u[2][])
-    out = b.taps' * i
-    y[1] .= out[1:3]
+    out, n = b.taps' * i, ahead(b)
+    y[1] .= out[1:n]
     y[2][] = torque_of(b.model, i, u[2][])
-    b.second > 0 && (y[3] .= b.second == 1 ? out[4] : out[4:6])
+    b.second > 0 && (y[3] .= b.second == 1 ? out[n + 1] : out[(n + 1):end])
     return nothing
 end
 function derivatives!(dx, b::PhaseMachine, x, z, u, t)
