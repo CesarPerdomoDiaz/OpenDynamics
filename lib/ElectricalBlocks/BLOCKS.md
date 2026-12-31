@@ -1,6 +1,6 @@
 # Blocks of ElectricalBlocks
 
-Written by `docs/make_library.jl` from the package itself. 209 blocks so far. Inputs and outputs are shown for the default settings; some settings add more. How to use one: `BridgeModulator(frequency = 20e3)` makes it, and the [interface](../../docs/design/005-library-interface.md) says what a simulator does with it.
+Written by `docs/make_library.jl` from the package itself. 214 blocks so far. Inputs and outputs are shown for the default settings; some settings add more. How to use one: `BridgeModulator(frequency = 20e3)` makes it, and the [interface](../../docs/design/005-library-interface.md) says what a simulator does with it.
 
 | Library | Blocks |
 |---|---|
@@ -9,7 +9,7 @@ Written by `docs/make_library.jl` from the package itself. 209 blocks so far. In
 | [Machines and drives](#machines-and-drives) | [Shaft](#shaft), [Induction machine](#induction-machine), [Permanent-magnet machine](#permanent-magnet-machine), [Synchronous reluctance machine](#synchronous-reluctance-machine), [Machine with magnets and field winding](#machine-with-magnets-and-field-winding), [Brushless DC machine](#brushless-dc-machine), [Machine measurement](#machine-measurement), [Slip measurement](#slip-measurement), [Current controller](#current-controller), [Voltage limiter](#voltage-limiter), [Current references](#current-references), [Speed controller](#speed-controller), [Control of a synchronous machine](#control-of-a-synchronous-machine), [Torque estimator](#torque-estimator), [Rotor flux observer](#rotor-flux-observer), [Control of an induction machine](#control-of-an-induction-machine), [Voltage and frequency control](#voltage-and-frequency-control), [Six-step commutation](#six-step-commutation), [Hysteresis current control](#hysteresis-current-control), [Current controller with field winding](#current-controller-with-field-winding), [Current references with field winding](#current-references-with-field-winding), [Control of a machine with field winding](#control-of-a-machine-with-field-winding), [Brushless current controller](#brushless-current-controller), [DC current controller](#dc-current-controller), [DC voltage controller](#dc-voltage-controller), [Direct torque control](#direct-torque-control), [Direct torque control with space vectors](#direct-torque-control-with-space-vectors), [Incremental encoder](#incremental-encoder), [Quadrature decoder](#quadrature-decoder), [Hall sensors](#hall-sensors), [Hall decoder](#hall-decoder), [Inductive position sensor](#inductive-position-sensor), [Resolver](#resolver), [Resolver converter](#resolver-converter), [DC motor](#dc-motor), [Induction motor](#induction-motor), [Permanent-magnet motor](#permanent-magnet-motor), [Brushless DC motor](#brushless-dc-motor) |
 | [Power stations and grids](#power-stations-and-grids) | [Lead-lag](#lead-lag), [Washout](#washout), [Limited integrator](#limited-integrator), [Value gate](#value-gate), [Exciter saturation](#exciter-saturation), [Exciter with DC machine](#exciter-with-dc-machine), [Exciter with DC machine and PID regulator](#exciter-with-dc-machine-and-pid-regulator), [Exciter with alternator and diodes](#exciter-with-alternator-and-diodes), [Exciter with alternator and PID regulator](#exciter-with-alternator-and-pid-regulator), [Exciter with alternator and regulator of its field current](#exciter-with-alternator-and-regulator-of-its-field-current), [Exciter with alternator that feeds its regulator](#exciter-with-alternator-that-feeds-its-regulator), [Exciter with alternator and thyristors](#exciter-with-alternator-and-thyristors), [Exciter with alternator and regulator fed from the terminals](#exciter-with-alternator-and-regulator-fed-from-the-terminals), [Exciter with alternator and power stage](#exciter-with-alternator-and-power-stage), [Exciter with alternator and three regulators](#exciter-with-alternator-and-three-regulators), [Static exciter](#static-exciter), [Static exciter with two regulators](#static-exciter-with-two-regulators), [Static exciter with three paths](#static-exciter-with-three-paths), [Static exciter with limiter of the field current](#static-exciter-with-limiter-of-the-field-current), [Static exciter with regulator of the field current](#static-exciter-with-regulator-of-the-field-current), [Static exciter with compound source](#static-exciter-with-compound-source), [Static exciter with loop of the field voltage](#static-exciter-with-loop-of-the-field-voltage), [Static exciter with limited reference](#static-exciter-with-limited-reference), [Static exciter with differential part](#static-exciter-with-differential-part), [Static exciter with path for the stabiliser](#static-exciter-with-path-for-the-stabiliser), [Stabiliser with one input](#stabiliser-with-one-input), [Stabiliser with two inputs](#stabiliser-with-two-inputs), [Governor with droop](#governor-with-droop), [Governor and steam turbine](#governor-and-steam-turbine), [Governor and water turbine](#governor-and-water-turbine), [Load controller](#load-controller), [Classical machine](#classical-machine), [Machine with transient windings](#machine-with-transient-windings), [Machine with round rotor](#machine-with-round-rotor), [Machine with salient poles](#machine-with-salient-poles), [Meter of a grid machine](#meter-of-a-grid-machine), [Network in phasors](#network-in-phasors) |
 | [Power electronics](#power-electronics) | [IGBT, MOSFET or GTO](#igbt-mosfet-or-gto), [Half bridge](#half-bridge), [Full bridge](#full-bridge), [Asymmetric half bridge](#asymmetric-half-bridge), [Chopper for one quadrant](#chopper-for-one-quadrant), [DC converter](#dc-converter), [Switch with positions](#switch-with-positions), [Gates of a position](#gates-of-a-position), [Circuit breaker](#circuit-breaker), [Fault](#fault), [Line or cable](#line-or-cable), [Pair of coupled lines](#pair-of-coupled-lines), [Transformer](#transformer), [Transformer with taps](#transformer-with-taps), [Gate driver](#gate-driver), [Programmed signal](#programmed-signal), [Battery](#battery), [Battery from tables](#battery-from-tables), [Supercapacitor](#supercapacitor), [Fuel cell](#fuel-cell), [Electrolyser](#electrolyser), [Solar cells](#solar-cells), [Fuse](#fuse), [Relay](#relay), [Load with constant power or current](#load-with-constant-power-or-current), [DC converter, mean values](#dc-converter-mean-values), [Bridge, mean values](#bridge-mean-values), [Power sensor](#power-sensor) |
-| [Three-phase networks and converters](#three-phase-networks-and-converters) | [Three-phase voltage source](#three-phase-voltage-source), [Three-phase current source](#three-phase-current-source), [Three-phase meter](#three-phase-meter), [Three-phase RLC](#three-phase-rlc), [Three-phase load](#three-phase-load), [Three-phase load by its power](#three-phase-load-by-its-power), [Harmonic filter](#harmonic-filter), [Three-phase impedance](#three-phase-impedance), [Three-phase line or cable](#three-phase-line-or-cable), [Three-phase transformer](#three-phase-transformer), [Earthing transformer](#earthing-transformer), [Three-phase switch](#three-phase-switch), [Three-phase breaker](#three-phase-breaker), [Three-phase fault](#three-phase-fault), [Three-phase bridge](#three-phase-bridge), [Three-phase bridge with three levels](#three-phase-bridge-with-three-levels), [Vienna rectifier](#vienna-rectifier), [Three-phase diode rectifier](#three-phase-diode-rectifier), [Three-phase thyristor bridge](#three-phase-thyristor-bridge), [Arm of modules](#arm-of-modules), [Leg of modules](#leg-of-modules), [Modular multilevel converter](#modular-multilevel-converter), [Three-phase rectifier, mean values](#three-phase-rectifier-mean-values) |
+| [Three-phase networks and converters](#three-phase-networks-and-converters) | [Three-phase voltage source](#three-phase-voltage-source), [Three-phase current source](#three-phase-current-source), [Three-phase meter](#three-phase-meter), [Three-phase RLC](#three-phase-rlc), [Three-phase load](#three-phase-load), [Three-phase load by its power](#three-phase-load-by-its-power), [Harmonic filter](#harmonic-filter), [Three-phase impedance](#three-phase-impedance), [Three-phase line or cable](#three-phase-line-or-cable), [Three-phase transformer](#three-phase-transformer), [Earthing transformer](#earthing-transformer), [Three-phase switch](#three-phase-switch), [Three-phase breaker](#three-phase-breaker), [Three-phase fault](#three-phase-fault), [Three-phase bridge](#three-phase-bridge), [Three-phase bridge with three levels](#three-phase-bridge-with-three-levels), [Vienna rectifier](#vienna-rectifier), [Three-phase diode rectifier](#three-phase-diode-rectifier), [Three-phase thyristor bridge](#three-phase-thyristor-bridge), [Arm of modules](#arm-of-modules), [Leg of modules](#leg-of-modules), [Modular multilevel converter](#modular-multilevel-converter), [Three-phase rectifier, mean values](#three-phase-rectifier-mean-values), [Three-phase transformer with three windings](#three-phase-transformer-with-three-windings), [Phase-shifting transformer](#phase-shifting-transformer), [Coupled windings](#coupled-windings), [Line with several conductors](#line-with-several-conductors), [Three-phase load that follows signals](#three-phase-load-that-follows-signals) |
 | [Heat, magnetism and motion](#heat-magnetism-and-motion) | [Heat capacity](#heat-capacity), [Resistance to heat](#resistance-to-heat), [Layers of a chip (Cauer)](#layers-of-a-chip-cauer), [Layers of a chip (Foster)](#layers-of-a-chip-foster), [Heat sink](#heat-sink), [Resistor with heat](#resistor-with-heat), [Source of heat](#source-of-heat), [Surroundings](#surroundings), [Meter for heat](#meter-for-heat), [Inertia](#inertia), [Spring of a shaft](#spring-of-a-shaft), [Friction or damper of a shaft](#friction-or-damper-of-a-shaft), [Clutch or brake](#clutch-or-brake), [Gear](#gear), [Rack, wheel or screw](#rack-wheel-or-screw), [Source of torque](#source-of-torque), [Shaft with a given speed](#shaft-with-a-given-speed), [Meter of a shaft](#meter-of-a-shaft), [Mass](#mass), [Spring](#spring), [Friction or damper](#friction-or-damper), [Stop](#stop), [Source of force](#source-of-force), [Motion with a given speed](#motion-with-a-given-speed), [Meter of motion in a line](#meter-of-motion-in-a-line) |
 
 ## Circuits
@@ -3882,6 +3882,30 @@ Written by `docs/make_library.jl` from the package itself. 209 blocks so far. In
 
 *Source:* S. H. E. Abdel Aleem, A. F. Zobaa, Optimal C-type Filter for Harmonics Mitigation and Resonance Damping in Industrial Distribution Systems (accepted text in the archive of Brunel University), equations 1 to 4 and 9. The other two kinds follow from the same two demands: the reactive power, and no reactance at the tuned harmonic
 
+#### Three-phase load that follows signals
+
+`ThreePhaseVariableLoad`. Takes the active and reactive power that its inputs ask for, with constant power, constant current or constant impedance. Each branch of the star or delta looks at its own voltage, so it also fits unequal phases. It reacts within about a period and is meant for the fundamental, not for harmonics. At the start it finds the voltage first and takes little. In a star without neutral, unequal powers move the common point, and the voltages of the branches can differ a lot.
+
+**Terminals:** a, b, c
+
+**Inputs:** `active_power` in W, `reactive_power` in var
+
+**Measured:** `current` (Current into the terminals a, b, c), `branch_voltage` (Voltages of the branches from a, b and c to the common point), `branch_current` (Currents of the branches from a, b and c to the common point)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `connection` | star |  | Star with the common point inside, star with it at the terminal n, or delta: branches from a to b, b to c and c to a. One of: star, star with neutral, delta. |
+| `kind` | constant power |  | How the power changes with the voltage: not at all, in proportion, or with its square. The inputs give the power at rated voltage. One of: constant power, constant current, constant impedance. |
+| `powers` | together |  | One number for all three branches together, which they share equally, or one for each branch. One of: together, one by one. |
+| `voltage` | 400.0 | V | Rated voltage between two phases, RMS value |
+| `lowest_voltage` | 200.0 | V | Below this voltage between two phases, RMS value, a branch with constant power or current becomes the impedance that takes the same there |
+| `frequency` | 50.0 | Hz | Rated frequency |
+| `filter_gain` | 1.4 |  | Width of the filter that finds amplitude and phase of the voltage: a smaller value suppresses harmonics better and reacts later |
+| `filter_capacitance` | 1.0e-6 | F | Capacitor in each branch, beside the current. Where the grid has a coil, the current needs this path. 0 leaves it out |
+| `filter_resistance` | 30.0 | Ω | Resistor in series with this capacitor. It damps the oscillation with the coil of the grid |
+
+*Source:* J. J. Grainger, W. D. Stevenson, Power System Analysis: complex power. Filter: M. Ciobotaru, R. Teodorescu, F. Blaabjerg, A new single-phase PLL structure based on second order generalized integrator, PESC 2006. Low voltage: a straight line from the lowest voltage to zero, after EPRI, OpenDSS documentation, Load Models That Nearly Always Converge
+
 ### Lines
 
 #### Three-phase impedance
@@ -3922,6 +3946,25 @@ Written by `docs/make_library.jl` from the package itself. 209 blocks so far. In
 | `zero_capacitance` | 6.0e-12 | F/m | Capacitance per metre for a voltage that is the same in all phases (zero sequence), that is from one phase to earth |
 
 *Source:* J. J. Grainger, W. D. Stevenson, Power System Analysis: series impedance and capacitance of a transposed line in symmetrical components, and the equivalent circuit of a line
+
+#### Line with several conductors
+
+`MulticonductorLine`. One to twelve conductors with a common return at n, such as phases with a neutral or two circuits on one tower. The conductors are called a, b, c, d and so on, and lead from a1 to a2, b1 to b2. They may all be different. It is made of sections and good for frequencies at which a section is much shorter than a wave.
+
+**Terminals:** a1, b1, c1, d1, a2, b2, c2, d2, n
+
+**Measured:** `voltage1` (Voltages of side 1 against n), `voltage2` (Voltages of side 2 against n), `current1` (Currents into the terminals of side 1), `current2` (Currents into the terminals of side 2)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `length` | 10000.0 | m | Length |
+| `sections` | 3 |  | Number of equal sections. Twice as many leave a quarter of the error, but are twice as fast to swing |
+| `ends` | capacitors |  | What stands at both ends. Capacitors: a switch may open there, but a voltage source needs a resistance or a coil in between. Coils: a voltage source may be joined directly, but a switch there cannot interrupt the current. One of: capacitors, coils. |
+| `resistance` | table | Ω/m | Resistance per metre. One row and one column for each conductor. On the diagonal that of a conductor and of the return together, elsewhere that of the common return |
+| `inductance` | table | H/m | Inductance per metre. One row and one column for each conductor. On the diagonal that of a conductor with the return, elsewhere the mutual inductance of two |
+| `capacitance` | table | F/m | Capacitance per metre. One row and one column for each conductor. On the diagonal the sum of all capacitances of a conductor, elsewhere the capacitance between two of them with a minus. All values 0 leave it out, and the line then needs no sections |
+
+*Source:* C. R. Paul, Analysis of Multiconductor Transmission Lines: matrices per unit length
 
 ### Transformers
 
@@ -3966,6 +4009,76 @@ Written by `docs/make_library.jl` from the package itself. 209 blocks so far. In
 | `core_resistance` | 0.0 | Ω | Resistance from a terminal to n for the losses in the core at balanced voltages, 0 leaves them out |
 
 *Source:* A. E. Fitzgerald, C. Kingsley, S. D. Umans, Electric Machinery: transformers; article "Zigzag transformer" of Wikipedia (CC BY-SA 4.0, version of 18 September 2025) for the place of the halves
+
+#### Three-phase transformer with three windings
+
+`ThreeWindingTransformer`. Three windings for each phase on one core, each in star, delta or zigzag and with a clock number of its own. With a star and a delta of the same voltage it feeds two rectifiers whose ripples fill each other's gaps. The leakage inductances are those of the equivalent star, which follows from three short-circuit tests. The core does not saturate.
+
+**Terminals:** a1, b1, c1, n1, a2, b2, c2, n2, a3, b3, c3
+
+**Measured:** `current1` (Current into the terminals a1, b1, c1), `current2` (Current into the terminals a2, b2, c2), `current3` (Current into the terminals a3, b3, c3), `core_voltage` (Voltages that the flux in the limbs causes in the coils of side 1), `magnetising_current` (Magnetising currents of the limbs, in the coils of side 1)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `connection1` | star with neutral |  | Connection of side 1. With neutral it has a terminal n1. One of: star, star with neutral, delta, zigzag, zigzag with neutral. |
+| `connection2` | star with neutral |  | Connection of side 2. With neutral it has a terminal n2. One of: star, star with neutral, delta, zigzag, zigzag with neutral. |
+| `connection3` | delta |  | Connection of side 3. With neutral it has a terminal n3. One of: star, star with neutral, delta, zigzag, zigzag with neutral. |
+| `clock2` | 0 |  | Clock number of side 2: it lags side 1 by this number times 30°. Even for star and star, delta and delta, or delta and zigzag, odd for the others |
+| `clock3` | 11 |  | Clock number of side 3: it lags side 1 by this number times 30°. Even for star and star, delta and delta, or delta and zigzag, odd for the others |
+| `voltage1` | 100000.0 | V | Voltage between two phases of side 1 without load. Only the ratios count |
+| `voltage2` | 20000.0 | V | Voltage between two phases of side 2 without load. Only the ratios count |
+| `voltage3` | 10000.0 | V | Voltage between two phases of side 3 without load. Only the ratios count |
+| `resistance1` | 1.0 | Ω | Resistance of one phase of side 1: in delta between two terminals, in zigzag both halves together. May be 0 |
+| `resistance2` | 0.05 | Ω | Resistance of one phase of side 2: in delta between two terminals, in zigzag both halves together. May be 0 |
+| `resistance3` | 0.05 | Ω | Resistance of one phase of side 3: in delta between two terminals, in zigzag both halves together. May be 0 |
+| `leakage1` | 0.1 | H | Leakage inductance of one phase of side 1: in delta between two terminals, in zigzag both halves together. May be 0 |
+| `leakage2` | 0.002 | H | Leakage inductance of one phase of side 2: in delta between two terminals, in zigzag both halves together. May be 0 |
+| `leakage3` | 0.003 | H | Leakage inductance of one phase of side 3: in delta between two terminals, in zigzag both halves together. May be 0 |
+| `magnetising_inductance` | 1000.0 | H | Inductance that one phase of side 1 shows for balanced voltages without load: in delta between two terminals, else from a terminal to the neutral |
+| `zero_magnetising_inductance` | 0.0 | H | The same for a flux that is equal in all three limbs. In a core with three limbs it returns through the air, and the value is much smaller. 0 stands for the same value, as with three separate cores |
+| `core_resistance` | 1.0e6 | Ω | Resistance beside the magnetising inductance for the losses in the core, 0 leaves them out |
+
+*Source:* A. E. Fitzgerald, C. Kingsley, S. D. Umans, Electric Machinery: transformers; J. J. Grainger, W. D. Stevenson, Power System Analysis: equivalent circuit of three windings; article "Vector group" of Wikipedia (CC BY-SA 4.0, version of 30 November 2025) for the clock number
+
+#### Phase-shifting transformer
+
+`PhaseShiftingTransformer`. Side 2 is ahead of side 1 by any angle. Each of its phases has two windings in series on two limbs, and their numbers of turns make the angle, as in a zigzag with unequal halves. Several of them feed rectifiers with 18, 24 or more pulses, or drive power through one of two parallel lines.
+
+**Terminals:** a1, b1, c1, a2, b2, c2
+
+**Measured:** `current1` (Current into the terminals a1, b1, c1), `current2` (Current into the terminals a2, b2, c2), `core_voltage` (Voltages that the flux in the limbs causes in the coils of side 1), `magnetising_current` (Magnetising currents of the limbs, in the coils of side 1)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `connection1` | delta |  | Connection of side 1. With neutral it has a terminal n1. One of: star, star with neutral, delta, zigzag, zigzag with neutral. |
+| `neutral2` | false |  | Gives side 2 a terminal n2, the common point of its phases |
+| `shift` | 0.2617993877991494 | rad | Angle by which side 2 is ahead of side 1. Below zero it lags |
+| `voltage1` | 400.0 | V | Rated voltage between two phases of side 1 |
+| `voltage2` | 400.0 | V | Voltage between two phases of side 2 without load. Only the ratio of both counts |
+| `resistance1` | 0.02 | Ω | Resistance of one phase of side 1: in delta between two terminals, in zigzag both halves together. May be 0 |
+| `leakage1` | 0.0002 | H | Leakage inductance of one phase of side 1: in delta between two terminals, in zigzag both halves together. May be 0 |
+| `resistance2` | 0.02 | Ω | Resistance of one phase of side 2, both windings together. May be 0 |
+| `leakage2` | 0.0002 | H | Leakage inductance of one phase of side 2, both windings together. May be 0 |
+| `magnetising_inductance` | 2.0 | H | Inductance that one phase of side 1 shows for balanced voltages without load: in delta between two terminals, else from a terminal to the neutral |
+| `zero_magnetising_inductance` | 0.0 | H | The same for a flux that is equal in all three limbs. In a core with three limbs it returns through the air, and the value is much smaller. 0 stands for the same value, as with three separate cores |
+| `core_resistance` | 0.0 | Ω | Resistance beside the magnetising inductance for the losses in the core, 0 leaves them out |
+
+*Source:* A. E. Fitzgerald, C. Kingsley, S. D. Umans, Electric Machinery: transformers. The numbers of turns follow from the sine rule for two voltages that are 60° apart
+
+#### Coupled windings
+
+`CoupledWindings`. One to twelve windings with a mutual inductance between any two. Winding k lies between pk and nk, with its dot at pk. The currents count into the p terminals.
+
+**Terminals:** p1, n1, p2, n2, p3, n3
+
+**Measured:** `voltage1` (Voltage from p1 to n1), `voltage2` (Voltage from p2 to n2), `voltage3` (Voltage from p3 to n3), `current1` (Current into p1), `current2` (Current into p2), `current3` (Current into p3)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `inductance` | table | H | One row and one column for each winding. On the diagonal the inductance of a winding alone, elsewhere the mutual inductance of two, below zero if their dots are at opposite ends |
+| `resistances` | 0.01, 0.01, 0.01 | Ω | Resistance of each winding, may be 0 |
+
+*Source:* v = R·i + L·di/dt with a matrix L
 
 ### Switches
 
