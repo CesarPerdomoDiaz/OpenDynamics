@@ -1060,7 +1060,8 @@ put("electrical/inverter-with-valves",
 put("electrical/timer-oscillator",
     let m = Model("A blinking light with a timer")
         m.description = "The capacitor is charged through both resistors and discharged through the lower one. The timer turns round at one and at two thirds of the supply, so the light is on for 0.693 (R1 + R2) C = 0.52 s and off for 0.693 R2 C = 0.33 s, whatever the supply is. Change the capacitor and count again."
-        add_block!(m, "supply", "library.supply_rail"; name = "9 V", voltage = 9.0, at = (300, -140))
+        add_block!(m, "supply", "library.supply_rail";
+            name = "9 V", voltage = 9.0, at = (300, -140))
         add_block!(m, "upper", "library.resistor"; name = "R1, 27 kΩ",
             resistance = 27e3, at = (100, -80))
         add_block!(m, "lower", "library.resistor"; name = "R2, 47 kΩ",
@@ -1071,11 +1072,13 @@ put("electrical/timer-oscillator",
         add_block!(m, "control", "library.open_end"; name = "Not used", at = (160, 320))
         add_block!(m, "series", "library.resistor"; name = "R3, 680 Ω",
             resistance = 680.0, at = (500, 60))
-        add_block!(m, "light", "library.light_emitting_diode"; name = "Light", at = (640, 140))
+        add_block!(
+            m, "light", "library.light_emitting_diode"; name = "Light", at = (640, 140))
         add_block!(m, "earth", "electrical.ground"; name = "Ground", at = (400, 340))
         scope!(m, "voltage", "Voltage of the capacitor", 800, -60, "store.voltage")
         scope!(m, "shine", "Current of the light", 800, 140, "light.current")
-        wire!(m, "supply.v" => "timer.p", "supply.v" => "upper.p", "supply.v" => "timer.reset",
+        wire!(m, "supply.v" => "timer.p", "supply.v" => "upper.p",
+            "supply.v" => "timer.reset",
             "upper.n" => "timer.discharge", "upper.n" => "lower.p", "lower.n" => "store.p",
             "lower.n" => "timer.threshold", "lower.n" => "timer.trigger",
             "timer.control" => "control.a", "timer.out" => "series.p",
@@ -1087,11 +1090,15 @@ put("electrical/timer-oscillator",
         current = (9.0 - 1.8) / (680 + 10 + 10)
         first_, period = log(3) * 74e3 * 1e-5, on + off
         demand!(m,
-            (id = "share of the time with light", kind = "mean", signal = "light.current",
+            (id = "share of the time with light",
+                kind = "mean", signal = "light.current",
                 from = first_, to = first_ + 4period,
-                lower = 0.995 * current * on / period, upper = 1.005 * current * on / period),
-            (id = "dark before the end of a period", kind = "maximum", signal = "light.current",
-                limit = 1e-6, from = first_ + 3period + 0.01, to = first_ + 3period + off - 0.01),
+                lower = 0.995 * current * on / period, upper = 1.005 * current * on /
+                                                               period),
+            (id = "dark before the end of a period",
+                kind = "maximum", signal = "light.current",
+                limit = 1e-6, from = first_ + 3period + 0.01, to = first_ + 3period + off -
+                                                                   0.01),
             (id = "light after it", kind = "minimum", signal = "light.current",
                 limit = 0.99current, from = first_ + 3period + off + 0.01,
                 to = first_ + 4period - 0.01),

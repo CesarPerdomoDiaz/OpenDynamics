@@ -10,7 +10,8 @@
     run_(b, pulse, stop, stops; more = [], wires = joints, u = t -> V * sin(w * t)) = begin
         c = circuit([around; "cell" => b; more], wires, "in.n cell.cathode gate.p")
         simulate(["c" => CircuitBlock(c; outputs = ("cell.current", "cell.gates"))], [],
-            stop; stops, maxstep = 1e-4, inputs = ["c.in_voltage" => u,
+            stop; stops, maxstep = 1e-4,
+            inputs = ["c.in_voltage" => u,
                 "c.gate_current" => pulse])
     end
     fire = t -> 2e-3 <= t < 2.1e-3 ? 0.05 : 5e-3 <= t < 5.1e-3 ? 0.05 : 0.0
@@ -43,8 +44,9 @@
         @test stays ? isapprox(i, (E - vf) / (R + r); rtol = 1e-4) : i == 0
     end
     # Without a holding current it conducts to the end of the half wave, also with a coil.
-    s = run_(GateThyristor(forward_voltage = 0.0, resistance = 0.0), t -> 2e-3 <= t < 2.1e-3 ?
-                                                                          0.05 : 0.0,
+    s = run_(GateThyristor(forward_voltage = 0.0, resistance = 0.0),
+        t -> 2e-3 <= t < 2.1e-3 ?
+             0.05 : 0.0,
         0.032, [2e-3, 2.1e-3]; more = ["coil" => Inductor(0.05)],
         wires = ["in.p load.p", "load.n coil.a", "coil.b cell.anode", "gate.n cell.gate"])
     Z, phi, tau = hypot(R, w * 0.05), atan(w * 0.05, R), 0.05 / R
@@ -78,7 +80,8 @@ end
                 shunt_resistance = Rp, series_resistance = Rs, capacitance = C)],
         ["rail.v d.cathode", "d.anode load.p"], "load.n")
     ends, lights = [1e-5, 2e-5, 4e-5, 6e-5], [0.0, 5e-5, 2e-4, -1.0]
-    s = simulate(["c" => CircuitBlock(c; outputs = ("load.voltage", "d.photocurrent"))], [],
+    s = simulate(
+        ["c" => CircuitBlock(c; outputs = ("load.voltage", "d.photocurrent"))], [],
         ends[end]; stops = ends[1:3], inputs = ["c.d_light" => stairs(ends, lights)])
     G, worst = 1 / Rp + 1 / (RL + Rs), 0.0
     v, t0 = E, 0.0               # behind the contacts; the junction begins without a voltage
@@ -100,14 +103,16 @@ end
     worst = energy = 0.0
     for tau in (4e-6, 0.0)
         c = circuit(
-            ["in" => VoltageSource(), "rd" => Resistor(Rd), "rail" => SupplyRail(voltage = E),
+            ["in" => VoltageSource(), "rd" => Resistor(Rd),
+                "rail" => SupplyRail(voltage = E),
                 "rc" => Resistor(Rc),
                 "o" => Optocoupler(transfer_ratio = ratio, forward_voltage = vf,
                     resistance = r, saturation_voltage = low, dark_resistance = dark,
                     time_constant = tau)],
             ["in.p rd.p", "rd.n o.anode", "rail.v rc.p", "rc.n o.collector"],
             "in.n o.cathode o.emitter")
-        s = simulate(["c" => CircuitBlock(c; outputs = ("o.voltage", "o.current"))], [], 5e-5;
+        s = simulate(
+            ["c" => CircuitBlock(c; outputs = ("o.voltage", "o.current"))], [], 5e-5;
             stops = [2e-5], maxstep = 2e-7,
             inputs = ["c.in_voltage" => t -> t < 2e-5 ? U : 0.0])
         for (t, v) in zip(s.t, s["c.o_voltage"])
@@ -157,7 +162,8 @@ end
             "rc" => Resistor(4.7e3),
             "g" => LogicGate(operation = "NOT", inputs = 1, high_level = 0.7,
                 low_level = 0.3), "load" => Resistor(1e3)],
-        ["rail.v t.p t.reset a.p", "a.n b.p t.discharge", "b.n c.p t.trigger t.threshold",
+        ["rail.v t.p t.reset a.p", "a.n b.p t.discharge",
+            "b.n c.p t.trigger t.threshold",
             "t.control e.a", "t.out rd.p", "rd.n o.anode", "other.v rc.p g.p",
             "rc.n o.collector g.in1", "g.out load.p"],
         "t.n c.n o.cathode o.emitter g.n load.n")

@@ -368,7 +368,8 @@ end
             "rail" => SupplyRail(voltage = V), "a" => Resistor(Ra), "b" => Resistor(Rb),
             "c" => Capacitor(C), "e1" => OpenEnd(), "e2" => OpenEnd()])
     foreach(q -> join!(c, split(q)...),
-        ["rail.v t.p t.reset a.p", "a.n b.p t.discharge", "b.n c.p t.trigger t.threshold",
+        ["rail.v t.p t.reset a.p", "a.n b.p t.discharge",
+            "b.n c.p t.trigger t.threshold",
             "t.control e1.a", "t.out e2.a"])
     ground!(c, "t.n", "c.n")
     worst = 0.0

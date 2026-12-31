@@ -8,8 +8,9 @@ struct GateLatch <: DueBlock
     function GateLatch(trigger, holding, latching)
         latching >= holding || refuse(GateThyristor,
             "\"latching_current\" cannot be below \"holding_current\".")
-        holding > 0 || latching == 0 || refuse(GateThyristor,
-            "a \"latching_current\" needs a \"holding_current\" above 0.")
+        holding > 0 || latching == 0 ||
+            refuse(GateThyristor,
+                "a \"latching_current\" needs a \"holding_current\" above 0.")
         return new(trigger, holding, latching)
     end
 end

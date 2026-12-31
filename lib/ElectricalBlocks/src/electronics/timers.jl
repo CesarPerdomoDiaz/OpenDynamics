@@ -123,7 +123,8 @@ end
 function measures(b::Crystal)
     ["voltage" => (1, :v, "Voltage from a to b"),
         "current" => (2, :i, "Current from a to b, also that of the parallel capacitance"),
-        "motion_current" => (at(b, "motion"), :i, "Current of the coil, the motion of the quartz")]
+        "motion_current" =>
+            (at(b, "motion"), :i, "Current of the coil, the motion of the quartz")]
 end
 
 "The wave of an oscillator. Its phase is the integral of a frequency that follows a voltage."
@@ -144,7 +145,9 @@ end
 function inports(::PhaseWave)
     [Port("control_voltage"; unit = "V", help = "Voltage from in to n, which sets the frequency")]
 end
-outports(::PhaseWave) = [Port("wave"; unit = "V", help = "Voltage of the oscillator without load")]
+function outports(::PhaseWave)
+    [Port("wave"; unit = "V", help = "Voltage of the oscillator without load")]
+end
 feedthrough(::PhaseWave) = [false]
 # States: the phase within a half period, from 0 to 1/2, whether it is the first half, and the
 # sign of a `DueBlock`.

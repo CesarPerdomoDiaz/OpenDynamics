@@ -141,7 +141,8 @@ end
         b = AnalogMultiplier(; scale_voltage = U, bandwidth = 0.0, output_resistance = Ro,
             supply)
         extra = supply == "terminals" ? ["plus.current", "minus.current"] : String[]
-        s = amplifier(b, around, joints, "one.n two.n cell.x_n cell.y_p load.n"; stop = 3e-3,
+        s = amplifier(
+            b, around, joints, "one.n two.n cell.x_n cell.y_p load.n"; stop = 3e-3,
             maxstep = 2e-5, outputs = [["load.voltage"]; extra],
             inputs = ["c.one_voltage" => first_, "c.two_voltage" => second_])
         limited = false
