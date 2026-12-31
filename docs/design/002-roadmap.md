@@ -58,7 +58,7 @@ The order follows what depends on what. Stages 2, 5 and 6 begin with blocks that
 
 ## Stage 1: Circuit solver
 
-Switches, diodes and nonlinear parts become parts of a circuit. **Done so far:** the package [ElectricalBlocks](../../lib/ElectricalBlocks/README.md) with the circuit core and the thyristor, circuits as one signal block with settings and text files, and the comparison with ngspice in the automatic tests. The adapter for OpenDynamics Studio takes all blocks with signals, and so also a circuit that is written as text. Drawing circuits is next.
+Switches, diodes and nonlinear parts become parts of a circuit. **Done so far:** the package [ElectricalBlocks](../../lib/ElectricalBlocks/README.md) with the circuit core and the thyristor, circuits as one signal block with settings and text files, and the comparison with ngspice in the automatic tests. Gyrators and controlled sources work inside loops, and small circuits keep their accuracy beside large ones. The adapter for OpenDynamics Studio takes all blocks, and circuits can be drawn. Parts whose value is a signal and parts with a curved law are next.
 
 <!-- coverage:done-1 -->
 **Done so far:** 5 of 22 blocks work in the program. Types: `OpenEnd`, `CoupledInductors`, `IdealDiode`, `IdealSwitch`.
