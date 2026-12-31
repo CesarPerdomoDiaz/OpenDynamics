@@ -281,6 +281,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - capacitance per length: F/m
 - capacitance per voltage: F/V
 - charge: Ah, C
+- conductance: S
 - conductance per length: S/m
 - current: A, kA, mA
 - current per temperature: A/K
@@ -496,9 +497,6 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - control.logic: Logic. Combines conditions
 - control.minmax: Minimum or Maximum. The smallest or largest of its inputs.
 - control.switch: Switch. Passes input a while the condition is at or above the threshold, else input b
-- library.comparator: Comparator. Its output is high while the voltage from in_p to in_n is above the threshold
-- library.logic_gate: Logic gate. A gate with voltages at its terminals
-- library.logic_memory: Latch or flip-flop. Keeps one bit
 
 **Logic and time**
 - library.change_detector: Change detector. Compares a signal with its value one sample before
@@ -508,6 +506,11 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.sample_and_hold: Sample and hold. Keeps the value that a signal has when the trigger comes
 - library.set_reset_flip_flop: Set-reset flip-flop. Goes on when "set" is on, off when "reset" is on, and otherwise stays as it is
 - library.shift_register: Shift register. When "clock" goes on, every value moves on by one place and the input takes the first
+
+**Logic circuits**
+- library.comparator: Comparator. Its output is high while the voltage from in_p to in_n is above the threshold
+- library.logic_gate: Logic gate. A gate with voltages at its terminals
+- library.logic_memory: Latch or flip-flop. Keeps one bit
 
 **Machine control**
 - library.brushless_current_controller: Brushless current controller. Regulates the current that flows through the two active phases of a brushless machine

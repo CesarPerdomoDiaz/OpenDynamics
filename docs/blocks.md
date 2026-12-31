@@ -1,7 +1,7 @@
 <!-- Written by docs/make_blocks.jl. Change the help of the block instead. -->
 # Block reference
 
-The 322 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 108 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
+The 330 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 108 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
 
 | Group | Blocks |
 |---|---|
@@ -24,7 +24,7 @@ The 322 built-in blocks. Those of the [electrical library](#electrical-library) 
 | [Microgrid](#microgrid) | DC Bus, Energy Management |
 | [Power devices](#power-devices) | Reversible Drive, Signed Generator, Dispatchable Generator, Grid Connection, Load, PV Generator, PV Array |
 | [Storage](#storage) | Battery, Battery Cell, Bidirectional Converter, Energy Store, Supercapacitor, Supercapacitor Cell |
-| [Electrical library](#electrical-library) | Passive parts, Controlled sources, Sources with terminals, Valves, Connections, Circuits as blocks, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Shafts and loads, Machines with signals, Machine measurements, Machine control, Motors, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Bridges, Converters, Switches, Lines, Transformers, Storage with terminals, Storage with signals, Protection, Loads and impedances, Meters, Heat, Motion |
+| [Electrical library](#electrical-library) | Passive parts, Controlled sources, Sources with terminals, Valves, Connections, Circuits as blocks, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Shafts and loads, Machines with signals, Machine measurements, Machine control, Motors, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Bridges, Converters, Switches, Lines, Transformers, Storage with terminals, Storage with signals, Protection, Loads and impedances, Meters, Heat, Motion, Amplifiers, Logic circuits |
 
 ## Sources
 
@@ -1627,6 +1627,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Current source](../lib/ElectricalBlocks/BLOCKS.md#current-source) | `library.current_source` | The current from p through the source to n is the input, whatever the voltage. |
 | [Fuel cell](../lib/ElectricalBlocks/BLOCKS.md#fuel-cell) | `library.fuel_cell` | A stack of hydrogen fuel cells at a fixed temperature and pressure, with the losses of activation, resistance and gas supply, and the charge layer that holds the voltage for a moment. |
 | [Solar cells](../lib/ElectricalBlocks/BLOCKS.md#solar-cells) | `library.solar_array` | The current of a module or a field of equal modules in equal light, from its voltage, the light and the temperature. A capacitor lies across the terminals. |
+| [Supply rail](../lib/ElectricalBlocks/BLOCKS.md#supply-rail) | `library.supply_rail` | Holds its terminal at a constant voltage from the reference, whatever the current. It may be joined directly to a capacitor that begins at the same voltage. |
 | [Three-phase voltage source](../lib/ElectricalBlocks/BLOCKS.md#three-phase-voltage-source) | `library.three_phase_voltage_source` | Three voltages against the neutral n, each behind a resistance and an inductance. Any waveform can be given, also an unbalanced one. For a grid with other values for a fault to earth, set both to 0 and put a three-phase impedance in front. |
 | [Three-phase current source](../lib/ElectricalBlocks/BLOCKS.md#three-phase-current-source) | `library.three_phase_current_source` | Three currents that flow into the terminals a, b, c and out of n, whatever the voltages. The currents of a machine or a load that is a signal block fit without a change of sign. For currents that feed the network, give them a minus. |
 
@@ -1644,6 +1645,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | Block | Type | |
 |---|---|---|
 | [Open end](../lib/ElectricalBlocks/BLOCKS.md#open-end) | `library.open_end` | Marks a terminal that is left open on purpose. No current flows. |
+| [Busbar for direct current](../lib/ElectricalBlocks/BLOCKS.md#busbar-for-direct-current) | `library.dc_busbar` | Joins several circuits and measures the current of each. It can have a capacitor, and a resistance at each connection. |
 
 ### Circuits as blocks
 
@@ -1992,3 +1994,19 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Source of force](../lib/ElectricalBlocks/BLOCKS.md#source-of-force) | `library.force_source` | The input is the force on what is joined to it, whatever its speed. |
 | [Motion with a given speed](../lib/ElectricalBlocks/BLOCKS.md#motion-with-a-given-speed) | `library.velocity_source` | The input is the speed in a line, whatever force it takes. Join it to a mass through a spring. |
 | [Meter of motion in a line](../lib/ElectricalBlocks/BLOCKS.md#meter-of-motion-in-a-line) | `library.motion_meter` | Measures speed and force, and sums up the position and the work that has passed from a to b. For speed and position alone, leave b at an open end. |
+
+### Amplifiers
+
+| Block | Type | |
+|---|---|---|
+| [Operational amplifier](../lib/ElectricalBlocks/BLOCKS.md#operational-amplifier) | `library.operational_amplifier` | Amplifies the voltage between its inputs. Gain and bandwidth are finite, and the output stays between the rails, which it can reach. Offset, slew rate and a limit of the output current are left out. If the supply is an ideal source, mark it as steady. |
+| [Transconductance amplifier](../lib/ElectricalBlocks/BLOCKS.md#transconductance-amplifier) | `library.transconductance_amplifier` | Turns the voltage between its inputs into a current out of its output. The voltage of the output stays between the rails. The current itself has no limit. If the supply is an ideal source, mark it as steady. |
+| [Push-pull output](../lib/ElectricalBlocks/BLOCKS.md#push-pull-output) | `library.push_pull_output` | Two transistors that take turns: one draws the output current from the rail p, the other leads it to the rail n. The output follows the input, less the base voltage. For small inputs neither conducts, which is the crossover distortion of such a stage. |
+
+### Logic circuits
+
+| Block | Type | |
+|---|---|---|
+| [Comparator](../lib/ElectricalBlocks/BLOCKS.md#comparator) | `library.comparator` | Its output is high while the voltage from in_p to in_n is above the threshold. In between the two thresholds of a hysteresis it keeps its state. |
+| [Logic gate](../lib/ElectricalBlocks/BLOCKS.md#logic-gate) | `library.logic_gate` | A gate with voltages at its terminals. Its inputs are compared with parts of the supply between p and n, and its output is joined to one of the rails through a resistance. With two different levels an inverter or a buffer is a Schmitt trigger. |
+| [Latch or flip-flop](../lib/ElectricalBlocks/BLOCKS.md#latch-or-flip-flop) | `library.logic_memory` | Keeps one bit. Its terminals are q and its opposite q_not, and two inputs: s and r, d and enable, or d and clock. It begins at 0. If both inputs of an SR latch are high, both outputs are low, and it is reset if both fall at once. |

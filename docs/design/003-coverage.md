@@ -3,7 +3,7 @@
 The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Electrical R2026b, read on 30 December 2026, against the blocks of OpenDynamics Studio. The numbers and tables come from one list, [coverage.csv](coverage.csv).
 
 <!-- coverage:result -->
-**Of 435 blocks, 250 are covered, 34 partly, 42 can be put together from blocks we have, and 109 are missing.**
+**Of 435 blocks, 281 are covered, 20 partly, 37 can be put together from blocks we have, and 97 are missing.**
 <!-- /coverage:result -->
 
 ![Bars for each area, divided into covered, partly, buildable and missing](../images/coverage.svg)
@@ -11,19 +11,19 @@ The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Elec
 <!-- coverage:areas -->
 | Area | Blocks | Covered | Partly | Buildable | Missing |
 |---|--:|--:|--:|--:|--:|
-| Connectors and References | 14 | 4 | 1 | 7 | 2 |
+| Connectors and References | 14 | 5 | 0 | 7 | 2 |
 | Electromechanical | 59 | 18 | 12 | 2 | 27 |
-| Integrated Circuits | 21 | 1 | 9 | 4 | 7 |
-| Passive | 54 | 25 | 6 | 1 | 22 |
+| Integrated Circuits | 21 | 18 | 1 | 1 | 1 |
+| Passive | 54 | 36 | 1 | 1 | 16 |
 | Semiconductors and Converters | 52 | 30 | 2 | 5 | 15 |
 | Sensors and Transducers | 24 | 11 | 1 | 1 | 11 |
-| Sources | 20 | 16 | 1 | 2 | 1 |
+| Sources | 20 | 18 | 1 | 0 | 1 |
 | Switches and Breakers | 13 | 12 | 0 | 0 | 1 |
 | Utilities | 3 | 2 | 0 | 0 | 1 |
 | DQ0 Components | 4 | 2 | 1 | 0 | 1 |
 | Additional Components (SPICE) | 32 | 0 | 1 | 20 | 11 |
 | Control | 139 | 129 | 0 | 0 | 10 |
-| **Total** | **435** | **250** | **34** | **42** | **109** |
+| **Total** | **435** | **281** | **20** | **37** | **97** |
 <!-- /coverage:areas -->
 
 - **Covered:** one of our blocks does the same job in ordinary use. Options such as thermal terminals may be absent.
@@ -62,7 +62,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 |---|---|---|---|--:|
 | Electrical Reference | covered | `electrical.ground` |  |  |
 | PS Three-Element Demux | covered | `control.demux` |  |  |
-| Busbar (DC) | partly | `microgrid.bus` | a DC bus with capacitance, no load flow | 3 |
+| Busbar (DC) | covered | `library.dc_busbar` |  | 3 |
 | Cable and Connectors | missing |  |  | 4 |
 | Busbar | buildable | `library.three_phase_meter` | a wire is one; the meter shows what flows | 4 |
 | Delta Reference (Three-Phase) | buildable | `library.earthing_transformer` | gives a network without a neutral a point to earth | 4 |
@@ -156,21 +156,23 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| Comparator | partly | `control.compare` | signals only, no circuit terminals | 8 |
+| Comparator | covered | `library.comparator` |  | 8 |
 | Multiplier | partly | `control.product` | signals only, no circuit terminals | 8 |
 | Voltage-Controlled Oscillator | buildable | `control.integrator`, `control.expression`, `electrical.voltage_source` |  | 8 |
-| Band-Limited Op-Amp | missing |  |  | 8 |
+| Band-Limited Op-Amp | covered | `library.operational_amplifier` |  | 8 |
 | Controlled PWM Voltage | covered | `library.pulse_width_modulator`, `library.voltage_source` |  | 3 |
-| Finite-Gain Op-Amp, Fully Differential Op-Amp, Operational Transconductance Amplifier, Push-Pull Output, Timer | missing |  |  | 8 |
+| Finite-Gain Op-Amp, Fully Differential Op-Amp | covered | `library.operational_amplifier` |  | 8 |
+| Operational Transconductance Amplifier | covered | `library.transconductance_amplifier` |  | 8 |
+| Push-Pull Output | covered | `library.push_pull_output` |  | 8 |
+| Timer | missing |  |  | 8 |
 
 **Logic**
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| CMOS AND, CMOS NAND, CMOS NOR, CMOS NOT, CMOS OR, CMOS XOR | partly | `control.logic` | signals only, no circuit terminals | 8 |
-| Schmitt Trigger | partly | `control.relay` | signals only, no circuit terminals | 8 |
-| S-R Latch, D Latch, D Flip-Flop | buildable | `control.logic`, `control.switch`, `control.unit_delay` | sampled, signals only | 8 |
-| CMOS Buffer | missing |  |  | 8 |
+| CMOS AND, CMOS NAND, CMOS NOR, CMOS NOT, CMOS OR, CMOS XOR, Schmitt Trigger | covered | `library.logic_gate` |  | 8 |
+| S-R Latch, D Latch, D Flip-Flop | covered | `library.logic_memory` |  | 8 |
+| CMOS Buffer | covered | `library.logic_gate` |  | 8 |
 
 ### Passive
 
@@ -181,13 +183,13 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Resistor | covered | `electrical.resistor` |  |  |
 | Capacitor | covered | `electrical.capacitor` |  |  |
 | Inductor | covered | `electrical.inductor` |  |  |
-| Constant Power Load (Three-Phase) | partly | `ac.load` | does not turn into an impedance at low voltage | 4 |
+| Constant Power Load (Three-Phase) | covered | `library.three_phase_variable_load` |  | 4 |
 | Constant Power Load, Dynamic Load | covered | `library.controlled_load` |  | 3 |
-| Dynamic Load (Three-Phase) | partly | `ac.load` | active and reactive power scale together | 4 |
+| Dynamic Load (Three-Phase) | covered | `library.three_phase_variable_load` |  | 4 |
 | Supercapacitor | covered | `library.supercapacitor` |  | 3 |
 | Constant Current Load | covered | `library.controlled_load` |  | 3 |
 | Crystal | buildable | `electrical.resistor`, `electrical.inductor`, `electrical.capacitor` |  | 8 |
-| Constant Current Load (Three-Phase) | missing |  |  | 4 |
+| Constant Current Load (Three-Phase) | covered | `library.three_phase_variable_load` |  | 4 |
 | Diffusion Resistor | missing |  |  | 8 |
 | Eddy Current | missing |  |  | 7 |
 | Incandescent Lamp | missing |  |  | 3 |
@@ -208,7 +210,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | DC Cable, Transmission Line | covered | `library.sectioned_line` |  | 3 |
 | Coupled Lines (Pair) | covered | `library.coupled_line_pair` |  | 3 |
 | Coupled Lines (Three-Phase) | covered | `library.three_phase_impedance` |  | 4 |
-| Multiphase Coupled Lines | missing |  |  | 4 |
+| Multiphase Coupled Lines | covered | `library.multiconductor_line` |  | 4 |
 | Frequency-Dependent Overhead Line (Three-Phase), Multiphase Distributed Parameter Line | missing |  |  | 6 |
 
 **RLC Assemblies**
@@ -216,7 +218,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
 | Delta-Connected Load, Wye-Connected Load | covered | `library.three_phase_load`, `library.three_phase_rated_load` |  | 4 |
-| Delta-Connected Variable Load, Wye-Connected Variable Load, Wye-Connected Variable Load (lagging) | partly | `ac.load` | balanced, so star and delta are the same; only a power load varies | 4 |
+| Delta-Connected Variable Load, Wye-Connected Variable Load, Wye-Connected Variable Load (lagging) | covered | `library.three_phase_variable_load` |  | 4 |
 | RLC (Three-Phase) | covered | `library.three_phase_rlc` |  | 4 |
 
 **Thermal**
@@ -237,11 +239,12 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Earthing Transformer | covered | `library.earthing_transformer` |  | 4 |
 | Mutual Inductor | covered | `library.coupled_inductors` |  | 1 |
 | Nonlinear Transformer | missing |  |  | 3 |
-| Phase-Shifting Transformer | missing |  |  | 4 |
+| Phase-Shifting Transformer | covered | `library.phase_shifting_transformer` |  | 4 |
 | Tap-Changing Transformer | covered | `library.tap_changing_transformer` |  | 3 |
-| Three-Winding Mutual Inductor | missing |  |  | 1 |
+| Three-Winding Mutual Inductor | covered | `library.coupled_windings` |  | 1 |
 | Three-Winding Nonlinear Transformer | missing |  |  | 3 |
-| Three-Winding Transformer (Three-Phase), Zigzag-Delta-Wye Transformer | missing |  |  | 4 |
+| Three-Winding Transformer (Three-Phase) | covered | `library.three_winding_transformer` |  | 4 |
+| Zigzag-Delta-Wye Transformer | covered | `library.three_winding_transformer`, `library.phase_shifting_transformer` |  | 4 |
 
 ### Semiconductors and Converters
 
@@ -336,7 +339,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Battery (Table-Based) | partly | `microgrid.battery_cell`, `microgrid.battery`, `ev.battery`, `library.table_battery` | on a DC bus or by signals; no temperature or ageing; a second form with voltages and currents as signals | 3 |
 | Solar Cell | covered | `library.solar_array` |  | 3 |
 | Fuel Cell | covered | `library.fuel_cell` |  | 3 |
-| Positive Supply Rail, Negative Supply Rail | buildable | `electrical.voltage_source`, `control.constant` |  | 3 |
+| Positive Supply Rail, Negative Supply Rail | covered | `library.supply_rail` |  | 3 |
 | Piecewise Linear Voltage Source | covered | `library.programmed_signal`, `library.voltage_source` |  | 3 |
 | Piecewise Linear Current Source | covered | `library.programmed_signal`, `library.current_source` |  | 3 |
 | Pulse Voltage Source | covered | `library.programmed_signal`, `library.voltage_source` |  | 3 |

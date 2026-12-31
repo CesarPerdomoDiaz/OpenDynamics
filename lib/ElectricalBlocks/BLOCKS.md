@@ -1,6 +1,6 @@
 # Blocks of ElectricalBlocks
 
-Written by `docs/make_library.jl` from the package itself. 214 blocks so far. Inputs and outputs are shown for the default settings; some settings add more. How to use one: `BridgeModulator(frequency = 20e3)` makes it, and the [interface](../../docs/design/005-library-interface.md) says what a simulator does with it.
+Written by `docs/make_library.jl` from the package itself. 222 blocks so far. Inputs and outputs are shown for the default settings; some settings add more. How to use one: `BridgeModulator(frequency = 20e3)` makes it, and the [interface](../../docs/design/005-library-interface.md) says what a simulator does with it.
 
 | Library | Blocks |
 |---|---|
@@ -8,9 +8,10 @@ Written by `docs/make_library.jl` from the package itself. 214 blocks so far. In
 | [Signals and control](#signals-and-control) | [Pulse-width modulator](#pulse-width-modulator), [Bridge modulator](#bridge-modulator), [Modulator for modules in series](#modulator-for-modules-in-series), [Modulation wave](#modulation-wave), [Thyristor pulses](#thyristor-pulses), [Clarke transform](#clarke-transform), [Park transform](#park-transform), [Rotation of axes](#rotation-of-axes), [Symmetrical components](#symmetrical-components), [Transform for five and six phases](#transform-for-five-and-six-phases), [Moving average](#moving-average), [RMS value](#rms-value), [Harmonics](#harmonics), [Total harmonic distortion](#total-harmonic-distortion), [Power over a period](#power-over-a-period), [Power of the instant](#power-of-the-instant), [Sequences of three phases](#sequences-of-three-phases), [Phase-locked loop](#phase-locked-loop), [Three-phase sine](#three-phase-sine), [Programmed three-phase wave](#programmed-three-phase-wave), [Stairs](#stairs), [Sample and hold](#sample-and-hold), [Set-reset flip-flop](#set-reset-flip-flop), [Shift register](#shift-register), [Counter](#counter), [Change detector](#change-detector), [Monostable flip-flop](#monostable-flip-flop), [On-off delay](#on-off-delay), [Low-pass filter with variable time constant](#low-pass-filter-with-variable-time-constant), [Sampled low-pass filter with variable time constant](#sampled-low-pass-filter-with-variable-time-constant), [Second-order filter with variable frequency](#second-order-filter-with-variable-frequency), [Wrapped integrator](#wrapped-integrator), [Sampled wrapped integrator](#sampled-wrapped-integrator), [RST controller](#rst-controller), [Smith predictor](#smith-predictor), [Adaptive controller with reference model](#adaptive-controller-with-reference-model), [Sliding mode controller](#sliding-mode-controller), [Voltage controller for a DC converter](#voltage-controller-for-a-dc-converter), [Voltage controller for a thyristor bridge](#voltage-controller-for-a-thyristor-bridge), [Voltage controller for a cycloconverter](#voltage-controller-for-a-cycloconverter), [Controller for a rectifier with a power factor of one](#controller-for-a-rectifier-with-a-power-factor-of-one) |
 | [Machines and drives](#machines-and-drives) | [Shaft](#shaft), [Induction machine](#induction-machine), [Permanent-magnet machine](#permanent-magnet-machine), [Synchronous reluctance machine](#synchronous-reluctance-machine), [Machine with magnets and field winding](#machine-with-magnets-and-field-winding), [Brushless DC machine](#brushless-dc-machine), [Machine measurement](#machine-measurement), [Slip measurement](#slip-measurement), [Current controller](#current-controller), [Voltage limiter](#voltage-limiter), [Current references](#current-references), [Speed controller](#speed-controller), [Control of a synchronous machine](#control-of-a-synchronous-machine), [Torque estimator](#torque-estimator), [Rotor flux observer](#rotor-flux-observer), [Control of an induction machine](#control-of-an-induction-machine), [Voltage and frequency control](#voltage-and-frequency-control), [Six-step commutation](#six-step-commutation), [Hysteresis current control](#hysteresis-current-control), [Current controller with field winding](#current-controller-with-field-winding), [Current references with field winding](#current-references-with-field-winding), [Control of a machine with field winding](#control-of-a-machine-with-field-winding), [Brushless current controller](#brushless-current-controller), [DC current controller](#dc-current-controller), [DC voltage controller](#dc-voltage-controller), [Direct torque control](#direct-torque-control), [Direct torque control with space vectors](#direct-torque-control-with-space-vectors), [Incremental encoder](#incremental-encoder), [Quadrature decoder](#quadrature-decoder), [Hall sensors](#hall-sensors), [Hall decoder](#hall-decoder), [Inductive position sensor](#inductive-position-sensor), [Resolver](#resolver), [Resolver converter](#resolver-converter), [DC motor](#dc-motor), [Induction motor](#induction-motor), [Permanent-magnet motor](#permanent-magnet-motor), [Brushless DC motor](#brushless-dc-motor) |
 | [Power stations and grids](#power-stations-and-grids) | [Lead-lag](#lead-lag), [Washout](#washout), [Limited integrator](#limited-integrator), [Value gate](#value-gate), [Exciter saturation](#exciter-saturation), [Exciter with DC machine](#exciter-with-dc-machine), [Exciter with DC machine and PID regulator](#exciter-with-dc-machine-and-pid-regulator), [Exciter with alternator and diodes](#exciter-with-alternator-and-diodes), [Exciter with alternator and PID regulator](#exciter-with-alternator-and-pid-regulator), [Exciter with alternator and regulator of its field current](#exciter-with-alternator-and-regulator-of-its-field-current), [Exciter with alternator that feeds its regulator](#exciter-with-alternator-that-feeds-its-regulator), [Exciter with alternator and thyristors](#exciter-with-alternator-and-thyristors), [Exciter with alternator and regulator fed from the terminals](#exciter-with-alternator-and-regulator-fed-from-the-terminals), [Exciter with alternator and power stage](#exciter-with-alternator-and-power-stage), [Exciter with alternator and three regulators](#exciter-with-alternator-and-three-regulators), [Static exciter](#static-exciter), [Static exciter with two regulators](#static-exciter-with-two-regulators), [Static exciter with three paths](#static-exciter-with-three-paths), [Static exciter with limiter of the field current](#static-exciter-with-limiter-of-the-field-current), [Static exciter with regulator of the field current](#static-exciter-with-regulator-of-the-field-current), [Static exciter with compound source](#static-exciter-with-compound-source), [Static exciter with loop of the field voltage](#static-exciter-with-loop-of-the-field-voltage), [Static exciter with limited reference](#static-exciter-with-limited-reference), [Static exciter with differential part](#static-exciter-with-differential-part), [Static exciter with path for the stabiliser](#static-exciter-with-path-for-the-stabiliser), [Stabiliser with one input](#stabiliser-with-one-input), [Stabiliser with two inputs](#stabiliser-with-two-inputs), [Governor with droop](#governor-with-droop), [Governor and steam turbine](#governor-and-steam-turbine), [Governor and water turbine](#governor-and-water-turbine), [Load controller](#load-controller), [Classical machine](#classical-machine), [Machine with transient windings](#machine-with-transient-windings), [Machine with round rotor](#machine-with-round-rotor), [Machine with salient poles](#machine-with-salient-poles), [Meter of a grid machine](#meter-of-a-grid-machine), [Network in phasors](#network-in-phasors) |
-| [Power electronics](#power-electronics) | [IGBT, MOSFET or GTO](#igbt-mosfet-or-gto), [Half bridge](#half-bridge), [Full bridge](#full-bridge), [Asymmetric half bridge](#asymmetric-half-bridge), [Chopper for one quadrant](#chopper-for-one-quadrant), [DC converter](#dc-converter), [Switch with positions](#switch-with-positions), [Gates of a position](#gates-of-a-position), [Circuit breaker](#circuit-breaker), [Fault](#fault), [Line or cable](#line-or-cable), [Pair of coupled lines](#pair-of-coupled-lines), [Transformer](#transformer), [Transformer with taps](#transformer-with-taps), [Gate driver](#gate-driver), [Programmed signal](#programmed-signal), [Battery](#battery), [Battery from tables](#battery-from-tables), [Supercapacitor](#supercapacitor), [Fuel cell](#fuel-cell), [Electrolyser](#electrolyser), [Solar cells](#solar-cells), [Fuse](#fuse), [Relay](#relay), [Load with constant power or current](#load-with-constant-power-or-current), [DC converter, mean values](#dc-converter-mean-values), [Bridge, mean values](#bridge-mean-values), [Power sensor](#power-sensor) |
+| [Power electronics](#power-electronics) | [IGBT, MOSFET or GTO](#igbt-mosfet-or-gto), [Half bridge](#half-bridge), [Full bridge](#full-bridge), [Asymmetric half bridge](#asymmetric-half-bridge), [Chopper for one quadrant](#chopper-for-one-quadrant), [DC converter](#dc-converter), [Switch with positions](#switch-with-positions), [Gates of a position](#gates-of-a-position), [Circuit breaker](#circuit-breaker), [Fault](#fault), [Line or cable](#line-or-cable), [Pair of coupled lines](#pair-of-coupled-lines), [Transformer](#transformer), [Transformer with taps](#transformer-with-taps), [Gate driver](#gate-driver), [Programmed signal](#programmed-signal), [Battery](#battery), [Battery from tables](#battery-from-tables), [Supercapacitor](#supercapacitor), [Fuel cell](#fuel-cell), [Electrolyser](#electrolyser), [Solar cells](#solar-cells), [Fuse](#fuse), [Relay](#relay), [Load with constant power or current](#load-with-constant-power-or-current), [DC converter, mean values](#dc-converter-mean-values), [Bridge, mean values](#bridge-mean-values), [Power sensor](#power-sensor), [Supply rail](#supply-rail), [Busbar for direct current](#busbar-for-direct-current) |
 | [Three-phase networks and converters](#three-phase-networks-and-converters) | [Three-phase voltage source](#three-phase-voltage-source), [Three-phase current source](#three-phase-current-source), [Three-phase meter](#three-phase-meter), [Three-phase RLC](#three-phase-rlc), [Three-phase load](#three-phase-load), [Three-phase load by its power](#three-phase-load-by-its-power), [Harmonic filter](#harmonic-filter), [Three-phase impedance](#three-phase-impedance), [Three-phase line or cable](#three-phase-line-or-cable), [Three-phase transformer](#three-phase-transformer), [Earthing transformer](#earthing-transformer), [Three-phase switch](#three-phase-switch), [Three-phase breaker](#three-phase-breaker), [Three-phase fault](#three-phase-fault), [Three-phase bridge](#three-phase-bridge), [Three-phase bridge with three levels](#three-phase-bridge-with-three-levels), [Vienna rectifier](#vienna-rectifier), [Three-phase diode rectifier](#three-phase-diode-rectifier), [Three-phase thyristor bridge](#three-phase-thyristor-bridge), [Arm of modules](#arm-of-modules), [Leg of modules](#leg-of-modules), [Modular multilevel converter](#modular-multilevel-converter), [Three-phase rectifier, mean values](#three-phase-rectifier-mean-values), [Three-phase transformer with three windings](#three-phase-transformer-with-three-windings), [Phase-shifting transformer](#phase-shifting-transformer), [Coupled windings](#coupled-windings), [Line with several conductors](#line-with-several-conductors), [Three-phase load that follows signals](#three-phase-load-that-follows-signals) |
 | [Heat, magnetism and motion](#heat-magnetism-and-motion) | [Heat capacity](#heat-capacity), [Resistance to heat](#resistance-to-heat), [Layers of a chip (Cauer)](#layers-of-a-chip-cauer), [Layers of a chip (Foster)](#layers-of-a-chip-foster), [Heat sink](#heat-sink), [Resistor with heat](#resistor-with-heat), [Source of heat](#source-of-heat), [Surroundings](#surroundings), [Meter for heat](#meter-for-heat), [Inertia](#inertia), [Spring of a shaft](#spring-of-a-shaft), [Friction or damper of a shaft](#friction-or-damper-of-a-shaft), [Clutch or brake](#clutch-or-brake), [Gear](#gear), [Rack, wheel or screw](#rack-wheel-or-screw), [Source of torque](#source-of-torque), [Shaft with a given speed](#shaft-with-a-given-speed), [Meter of a shaft](#meter-of-a-shaft), [Mass](#mass), [Spring](#spring), [Friction or damper](#friction-or-damper), [Stop](#stop), [Source of force](#source-of-force), [Motion with a given speed](#motion-with-a-given-speed), [Meter of motion in a line](#meter-of-motion-in-a-line) |
+| [Electronics](#electronics) | [Operational amplifier](#operational-amplifier), [Transconductance amplifier](#transconductance-amplifier), [Push-pull output](#push-pull-output), [Comparator](#comparator), [Logic gate](#logic-gate), [Latch or flip-flop](#latch-or-flip-flop) |
 
 ## Circuits
 
@@ -3581,6 +3582,20 @@ Written by `docs/make_library.jl` from the package itself. 214 blocks so far. In
 
 *Source:* pvlib python, user guide on single diode models and calcparams_desoto (BSD licence), which name W. De Soto and others, Solar Energy 80 (2006) 78, and A. Jain, A. Kapoor (2004)
 
+#### Supply rail
+
+`SupplyRail`. Holds its terminal at a constant voltage from the reference, whatever the current. It may be joined directly to a capacitor that begins at the same voltage.
+
+**Terminals:** v
+
+**Measured:** `voltage` (Voltage of the rail), `current` (Current into the rail: negative while it gives power)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `voltage` | 5.0 | V | Voltage of the rail from the reference, below 0 for a negative one |
+
+*Source:* v = constant
+
 ### Storage
 
 #### Battery
@@ -3750,6 +3765,25 @@ Written by `docs/make_library.jl` from the package itself. 214 blocks so far. In
 **Measured:** `voltage` (Voltage from a to n), `current` (Current from a to b)
 
 *Source:* Power is voltage times current
+
+### Connections
+
+#### Busbar for direct current
+
+`DCBusbar`. Joins several circuits and measures the current of each. It can have a capacitor, and a resistance at each connection.
+
+**Terminals:** bar1, bar2, bar3, n
+
+**Measured:** `voltage` (Voltage from the bar to n), `current` (Current from each terminal into the bar)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `connections` | 3 |  | Number of terminals at the bar |
+| `capacitance` | 0.0 | F | Capacitor between the bar and n, 0 for none |
+| `resistance` | 0.0 | Ω | Resistance between each terminal and the bar, may be 0 |
+| `start_voltage` | 0.0 | V | Voltage of the capacitor at the start |
+
+*Source:* Kirchhoff's current law
 
 
 ## Three-phase networks and converters
@@ -4721,3 +4755,126 @@ Written by `docs/make_library.jl` from the package itself. 214 blocks so far. In
 | `start_position` | 0.0 | m | Position at the start |
 
 *Source:* Definitions: position = ∫ speed dt, work = ∫ force·speed dt
+
+
+## Electronics
+
+### Amplifiers
+
+#### Operational amplifier
+
+`OperationalAmplifier`. Amplifies the voltage between its inputs. Gain and bandwidth are finite, and the output stays between the rails, which it can reach. Offset, slew rate and a limit of the output current are left out. If the supply is an ideal source, mark it as steady.
+
+**Terminals:** in_p, in_n, out, p, n
+
+**Measured:** `input_voltage` (Voltage from in_p to in_n), `current` (Current out of the terminal out)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `gain` | 100000.0 |  | Open-loop gain for slow signals |
+| `bandwidth` | 1.0e6 | Hz | Gain times bandwidth: the frequency at which the open-loop gain has fallen to 1. 0: the gain is the same for all frequencies |
+| `input_resistance` | 1.0e7 | Ω | Resistance between the inputs |
+| `output_resistance` | 50.0 | Ω | Resistance in series with each output, may be 0 |
+| `outputs` | one |  | One output, or two that move in opposite directions around the voltage of the terminal common. One of: one, two. |
+| `supply` | terminals |  | Terminals: the rails p and n are terminals, and the output current comes from them. Fixed: the output stays between two voltages from the reference, and nobody sees where its current comes from. One of: terminals, fixed. |
+| `highest_output` | 12.0 | V | Upper limit of the output, only for a fixed supply |
+| `lowest_output` | -12.0 | V | Lower limit of the output, only for a fixed supply |
+
+*Source:* B. Baker, Operational Amplifier Macromodels: A Comparison, Burr-Brown AB-046 (1993): gain stage with resistor, capacitor and clamping diodes, output current from the supplies. Texas Instruments SLYT383: gain-bandwidth product. J. Miller, SLVA417, equation 1: two outputs
+
+#### Transconductance amplifier
+
+`TransconductanceAmplifier`. Turns the voltage between its inputs into a current out of its output. The voltage of the output stays between the rails. The current itself has no limit. If the supply is an ideal source, mark it as steady.
+
+**Terminals:** in_p, in_n, out, p, n
+
+**Measured:** `input_voltage` (Voltage from in_p to in_n), `current` (Current out of the terminal out)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `transconductance` | 0.001 | S | Current out of the output per voltage from in_p to in_n |
+| `input_resistance` | 1.0e7 | Ω | Resistance between the inputs |
+| `output_resistance` | 1.0e6 | Ω | Resistance from the output to the reference, 0 for none |
+| `supply` | terminals |  | Terminals: the rails p and n are terminals, and the output current comes from them. Fixed: the output stays between two voltages from the reference, and nobody sees where its current comes from. One of: terminals, fixed. |
+| `highest_output` | 12.0 | V | Upper limit of the output, only for a fixed supply |
+| `lowest_output` | -12.0 | V | Lower limit of the output, only for a fixed supply |
+
+*Source:* Texas Instruments, LM13700 Dual Operational Transconductance Amplifiers, data sheet, equation 3: small input voltages
+
+#### Push-pull output
+
+`PushPullOutput`. Two transistors that take turns: one draws the output current from the rail p, the other leads it to the rail n. The output follows the input, less the base voltage. For small inputs neither conducts, which is the crossover distortion of such a stage.
+
+**Terminals:** in, out, p, n
+
+**Measured:** `current` (Current out of the terminal out)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `base_voltage` | 0.6 | V | Voltage between base and emitter from which a transistor conducts |
+| `current_gain` | 100.0 |  | Collector current per base current |
+| `base_resistance` | 10.0 | Ω | Resistance between the input and both bases, may be 0 |
+
+*Source:* S. Palermo, ECEN326 Electronic Circuits, lecture 8: Output Stages and Power Amplifiers, Texas A&M University
+
+### Logic
+
+#### Comparator
+
+`Comparator`. Its output is high while the voltage from in_p to in_n is above the threshold. In between the two thresholds of a hysteresis it keeps its state.
+
+**Terminals:** in_p, in_n, out, p, n
+
+**Measured:** `difference` (Voltage from in_p to in_n), `current` (Current out of the terminal out)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `threshold` | 0.0 | V | Voltage from in_p to in_n at which the output changes |
+| `hysteresis` | 0.0 | V | How much higher the voltage for rising is than that for falling |
+| `delay` | 1.0e-7 | s | From a change of the inputs to the output. A change that is taken back within this time does not reach the output |
+| `output` | push-pull |  | Push-pull: joined to p or to n. Open collector: joined to n or to nothing, so it needs a resistor to a supply. One of: push-pull, open collector. |
+| `output_resistance` | 50.0 | Ω | Resistance between the output and the rail to which it is joined |
+| `input_resistance` | 1.0e7 | Ω | Resistance between the inputs |
+
+*Source:* Definition: a decision with two thresholds, a delay and a switch at the output
+
+#### Logic gate
+
+`LogicGate`. A gate with voltages at its terminals. Its inputs are compared with parts of the supply between p and n, and its output is joined to one of the rails through a resistance. With two different levels an inverter or a buffer is a Schmitt trigger.
+
+**Terminals:** in1, in2, out, p, n
+
+**Measured:** `inputs` (Voltage of each input from the rail n), `supply` (Voltage from p to n), `current` (Current out of the terminal out)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `operation` | NAND |  | When the output is high. XOR: for an odd number of high inputs. One of: AND, NAND, OR, NOR, XOR, XNOR, NOT, buffer. |
+| `inputs` | 2 |  | Number of inputs, 1 for NOT and buffer |
+| `high_level` | 0.5 |  | Voltage above which an input counts as high, as a part of the supply |
+| `low_level` | 0.5 |  | Voltage below which it counts as low. In between it keeps its level: a Schmitt trigger |
+| `delay` | 1.0e-8 | s | From a change of the inputs to the output. A change that is taken back within this time does not reach the output |
+| `output_resistance` | 100.0 | Ω | Resistance between the output and the rail to which it is joined |
+| `input_capacitance` | 1.0e-11 | F | Capacitance from each input to the rail n, 0 for none |
+| `input_resistance` | 0.0 | Ω | Resistance from each input to the rail n, 0 for none |
+
+*Source:* onsemi, AND9983: CMOS inverters with a threshold at half of the supply and a propagation delay, Schmitt triggers with two thresholds
+
+#### Latch or flip-flop
+
+`LogicMemory`. Keeps one bit. Its terminals are q and its opposite q_not, and two inputs: s and r, d and enable, or d and clock. It begins at 0. If both inputs of an SR latch are high, both outputs are low, and it is reset if both fall at once.
+
+**Terminals:** d, clock, q, q_not, p, n
+
+**Measured:** `inputs` (Voltage of each input from the rail n), `supply` (Voltage from p to n), `current` (Current out of q and q_not)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `kind` | D flip-flop |  | SR latch: the first input sets, the second resets. D latch: follows the first input while the second is high. D flip-flop: takes the first input when the second rises. One of: SR latch, D latch, D flip-flop. |
+| `high_level` | 0.5 |  | Voltage above which an input counts as high, as a part of the supply |
+| `low_level` | 0.5 |  | Voltage below which it counts as low. In between it keeps its level: a Schmitt trigger |
+| `delay` | 1.0e-8 | s | From a change of the inputs to the output. A change that is taken back within this time does not reach the output |
+| `output_resistance` | 100.0 | Ω | Resistance between the output and the rail to which it is joined |
+| `input_capacitance` | 1.0e-11 | F | Capacitance from each input to the rail n, 0 for none |
+| `input_resistance` | 0.0 | Ω | Resistance from each input to the rail n, 0 for none |
+
+*Source:* A. Stoytchev, CprE 281 Digital Logic, lecture 25: D Flip-Flops, Iowa State University: latch from NOR gates, gated D latch, flip-flop with a positive edge
