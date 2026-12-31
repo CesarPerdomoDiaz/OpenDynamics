@@ -212,7 +212,7 @@ What no position of the valves can cure, such as two voltage sources side by sid
 | Rectifier behind an amplifier, and 23 random circuits with controlled sources, transformers and gyrators | ngspice | 1·10⁻⁶ |
 | Diode, varistor and variable resistor alone, lamp that gets warm | exact solutions, and the heat balance calculated apart | 9·10⁻¹⁰ |
 | Every law and Kirchhoff's laws in 1,500 random circuits with valves and up to six laws | the laws of all parts | 1·10⁻¹⁰ |
-| Rectifier and limiter with exponential diodes, varistor with polynomial sources, converter with a controlled switch | ngspice | 4·10⁻⁷ |
+| Rectifier and limiter with exponential diodes, varistor with polynomial sources, converter with a controlled switch | ngspice | 3·10⁻⁷ |
 | Fuse and battery, blocks with a behaviour of their own | exact solutions | 6·10⁻¹⁰ |
 | Machine with magnets at an inverter in one circuit, in star and delta, with dead time | the signal form of the machine | 1·10⁻⁸ of full scale |
 

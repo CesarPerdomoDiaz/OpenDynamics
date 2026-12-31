@@ -325,7 +325,7 @@ include_string(@__MODULE__,
 
 @testset "blocks with laws beside ideal switches" begin
     # A converter whose freewheeling diode has the exponential law, and a controlled switch with a
-    # hysteresis that discharges the output when it is too high
+    # hysteresis that loads the output while it overshoots. The output settles near 19 V.
     c = Circuit()
     place!(c, "supply", VoltageSource())
     place!(c, "valve", IdealSwitch(0.02))
@@ -333,7 +333,7 @@ include_string(@__MODULE__,
     place!(c, "coil", Inductor(100e-6))
     place!(c, "output", Capacitor(20e-6))
     place!(c, "load", Resistor(4.0))
-    place!(c, "guard", ControlledSwitch("voltage", 15.0, 14.0, 0.5))
+    place!(c, "guard", ControlledSwitch("voltage", 22.0, 20.0, 0.5))
     place!(c, "drain", Resistor(3.0))
     join!(c, "supply.p", "valve.a")
     join!(c, "valve.b", "coil.a", "freewheel.cathode")
@@ -362,8 +362,10 @@ L1 2 3 100u IC=0
 C1 3 0 20u IC=0
 R1 3 0 4
 S2 3 4 3 0 M2
-.model M2 SW(RON=0.5 ROFF=1e9 VT=14.5 VH=0.5)
-R2 4 0 3""", ["3", "l1#branch"]; tstop = N * T, step = "2n", options = FINE)
+.model M2 SW(RON=0.5 ROFF=1e9 VT=21 VH=1)
+R2 4 0 3""", ["3", "l1#branch"]; tstop = N * T, step = "0.5n", options = FINE)
+    # ngspice turns a switch at the end of a step. With 4, 2, 1 and 0.5 ns the difference is
+    # 1.9e-5, 1.0e-5, 2.2e-6 and 7.8e-8, so its step has to be short here.
     turned = count(!=(0), diff(r["b.guard_current"] .> 0))
     record("N09",
         "exponential diode and controlled switch in a converter, turned $turned times",
