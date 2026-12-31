@@ -37,7 +37,15 @@ jobs:
       - uses: julia-actions/setup-julia@v2
         with: { version: '${{ matrix.julia }}' }
       - uses: julia-actions/cache@v2
-      - run: julia --project=lib/ElectricalBlocks -e 'using Pkg; Pkg.test()'
+      # Julia 1.13 itself sometimes crashes on Windows while circuits run side by side (access violation, exit code
+      # 3221225477). Only then the tests run once more. A failed test never gets a second try.
+      - shell: bash
+        run: |
+          run_tests() { julia --project=lib/ElectricalBlocks -e 'using Pkg; Pkg.test()' 2>&1 | tee tests.log; }
+          run_tests && exit 0
+          grep -q "exit code: 3221225477" tests.log || exit 1
+          echo "Julia itself crashed, once more"
+          run_tests
       - if: matrix.julia == '1.13'       # with one thread: with several, Julia itself sometimes crashed on Linux while it ended, after all tests had passed
         run: julia --project=test/reference/ngspice -e 'using Pkg; Pkg.instantiate()' && julia --project=test/reference/ngspice test/reference/ngspice/runtests.jl
         env: { JULIA_NUM_THREADS: '1,0' }
