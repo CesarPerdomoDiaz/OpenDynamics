@@ -233,7 +233,7 @@ struct InducedRotor <: SignalBlock
     connection::String
     initial_angle::Float64
 end
-const INDUCTION_SETTINGS = settings(InductionMachine)
+const INDUCTION_SETTINGS = without_losses(settings(InductionMachine))
 function induction_setting(name)
     INDUCTION_SETTINGS[findfirst(s -> s.name == name, INDUCTION_SETTINGS)]
 end
@@ -488,7 +488,7 @@ struct PermanentMagnetMotor <: MagnetMotor
     initial_angle::Float64
 end
 function settings(::Type{<:PermanentMagnetMotor})
-    list = settings(PermanentMagnetMachine)
+    list = without_losses(settings(PermanentMagnetMachine))
     q = findfirst(s -> s.name == "inductance_q", list)
     list[q] = inductance("inductance_q", "q", 0.5e-3)
     z = findfirst(s -> s.name == "zero_inductance", list)

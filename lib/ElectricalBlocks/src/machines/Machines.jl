@@ -7,8 +7,11 @@ include("../names.jl")
 using ..Signals: PulseWidthModulator
 include("shaft.jl")
 include("windings.jl")
+include("curves.jl")
+include("tables.jl")
 include("synchronous.jl")
 include("induction.jl")
+include("fieldmachine.jl")
 include("brushless.jl")
 include("measurements.jl")
 include("control.jl")
@@ -25,7 +28,8 @@ include("reluctance.jl")
 include("stepper.jl")
 
 publish!(Shaft, InductionMachine, PermanentMagnetMachine, SynchronousReluctanceMachine,
-    HybridExcitationMachine, BrushlessMachine, MachineMeasurement, SlipMeasurement,
+    HybridExcitationMachine, PermanentMagnetTableMachine, SynchronousMachine,
+    BrushlessMachine, MachineMeasurement, SlipMeasurement,
     CurrentController, VoltageLimiter, CurrentReference, SpeedController, SynchronousControl,
     TorqueEstimator, RotorFluxObserver, InductionControl, ScalarControl, SixStepCommutation,
     HysteresisControl, FieldCurrentController, FieldCurrentReference, FieldWindingControl,

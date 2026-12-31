@@ -22,8 +22,8 @@ Electromechanical,Asynchronous,Simplified Induction Motor,covered,machine.induct
 Electromechanical,Asynchronous,Induction Machine Squirrel Cage,partly,machine.induction library.induction_machine,"two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals",5,InductionMachine InductionMotor
 Electromechanical,Asynchronous,Induction Machine Wound Rotor,partly,machine.wound_rotor library.induction_machine,"two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals",5,InductionMachine InductionMotor
 Electromechanical,Asynchronous,Induction Machine Measurement,covered,library.machine_measurement library.slip_measurement,,5,MachineMeasurement SlipMeasurement
-Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Squirrel Cage),missing,,,5,
-Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Wound Rotor),missing,,,5,
+Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Squirrel Cage),missing,,,5,InductionMachine
+Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Wound Rotor),missing,,,5,InductionMachine
 Electromechanical,Asynchronous,Induction Machine (Single-Phase),missing,,,5,SinglePhaseInductionMotor
 Electromechanical,Brushed Motors,DC Motor,partly,machine.dc control.dc_motor,"voltage is a signal, not a circuit terminal",3,DCMotor
 Electromechanical,Brushed Motors,Shunt Motor,partly,machine.dc,"voltage is a signal, not a circuit terminal",3,DCMotor
@@ -43,7 +43,7 @@ Electromechanical,Mechatronic Actuators,Piezo Stack,missing,,,7,
 Electromechanical,Mechatronic Actuators,Solenoid,missing,,,7,
 Electromechanical,Permanent Magnet,PMSM,partly,machine.pmsm library.permanent_magnet_machine,"two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals",5,PermanentMagnetMachine PermanentMagnetMotor
 Electromechanical,Permanent Magnet,BLDC,partly,library.brushless_machine,"voltages and currents are signals, not terminals",5,BrushlessMachine BrushlessMotor
-Electromechanical,Permanent Magnet,FEM-Parameterized PMSM,missing,,,5,
+Electromechanical,Permanent Magnet,FEM-Parameterized PMSM,missing,,,5,PermanentMagnetTableMachine
 Electromechanical,Permanent Magnet,Hybrid Excitation PMSM,partly,library.hybrid_excitation_machine,"voltages and currents are signals, not terminals",5,HybridExcitationMachine
 Electromechanical,Permanent Magnet,PMLSM,missing,,,7,
 Electromechanical,Permanent Magnet,PMSM (Single-Phase),missing,,,5,PermanentMagnetMotor
@@ -67,11 +67,11 @@ Electromechanical,Synchronous,Synchronous Machine GENROU,partly,machine.synchron
 Electromechanical,Synchronous,Synchronous Machine Measurement,partly,machine.synchronous library.grid_machine_meter,the machine shows its own values; a second form with voltages and currents as signals,6,GridMachineMeter
 Electromechanical,Synchronous,Simplified Synchronous Machine Measurement,partly,machine.synchronous library.grid_machine_meter,the machine shows its own values; a second form with voltages and currents as signals,6,GridMachineMeter
 Electromechanical,Synchronous,Synchronous Machine Field Circuit,partly,machine.synchronous,field voltage is a signal,6,
-Electromechanical,Synchronous,FEM-Parameterized Synchronous Machine,missing,,,5,
+Electromechanical,Synchronous,FEM-Parameterized Synchronous Machine,missing,,,5,SynchronousMachine
 Electromechanical,Synchronous,Synchronous Machine GENTPJ,missing,,,6,
 Electromechanical,Synchronous,Synchronous Machine GENQEC,missing,,,6,
 Electromechanical,Synchronous,Vectorized Synchronous Machine GENROU,missing,,,6,
-Electromechanical,Synchronous,Synchronous Machine (Six-Phase),missing,,,5,
+Electromechanical,Synchronous,Synchronous Machine (Six-Phase),missing,,,5,SynchronousMachine
 Integrated Circuits,General Circuits,Comparator,partly,control.compare,"signals only, no circuit terminals",8,
 Integrated Circuits,General Circuits,Multiplier,partly,control.product,"signals only, no circuit terminals",8,
 Integrated Circuits,General Circuits,Voltage-Controlled Oscillator,buildable,control.integrator control.expression electrical.voltage_source,,8,
