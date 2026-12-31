@@ -38,8 +38,15 @@ if Julia has several threads, so what `f` assigns has to be its own: `local`.
 function worst_of(f, cases)
     return reduce((a, b) -> max.(a, b), fetch.([Threads.@spawn f(c...) for c in cases]))
 end
+const GRID = 2pi * 50
+"Three phases with the amplitude A."
+three(angle, A = 1.0) = [A * cos(angle - 2pi * k / 3) for k in 0:2]
 const TEXTS = About("Test"; group = "Tests", help = "Only for a test.", source = "None")
 
+# The blocks are checked first, because the check counts memory and nothing else may run beside it.
+include("test_settings.jl")
+# The long runs begin here and go on beside all other tests, if Julia has several threads.
+include("longruns.jl")
 include("test_edges.jl")
 include("test_spectra.jl")
 include("test_common_mode.jl")
@@ -49,8 +56,11 @@ include("test_transforms.jl")
 include("test_measurements.jl")
 include("test_lockedloops.jl")
 include("test_waves.jl")
+include("test_sourcewaves.jl")
 include("test_logic.jl")
 include("test_filters.jl")
 include("test_controllers.jl")
 include("test_sameinstant.jl")
 include("test_convertercontrol.jl")
+include("test_gridmeasurements.jl")
+include("test_solarcontrol.jl")

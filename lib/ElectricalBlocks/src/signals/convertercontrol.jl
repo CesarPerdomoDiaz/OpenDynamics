@@ -23,28 +23,54 @@ const IMC = "S. Lechat Sanjuan, Voltage Oriented Control of Three-Phase Boost PW
 
 # ---------------------------------------------------------------- direct voltage to direct voltage
 
+"""
+The duty cycle with which the coil of a converter gets the mean current `aim`, in the next period.
+`supply` and `out` are the size of both voltages, `i` is the current now, `volts` as from
+[`coil_loop`](@ref). Returns the duty cycle and the mean current that it leads to.
+
+Without gaps in the current the mean voltage of the coil decides. With a diode there are gaps if
+the current is small. It is then a triangle that rises with `up` and falls with `down`, and its
+mean value gives a smaller duty cycle. Where the gaps begin both are the same, so the smaller one
+is always right.
+"""
+function coil_duty(kind, diode, supply, out, i, aim, volts, L, T, largest)
+    # the voltage of the coil is `share * duty - rest`
+    share, rest = kind == "buck" ? (supply, out) :
+                  kind == "boost" ? (out, out - supply) : (supply + out, out)
+    share > 0 || return zero(share), aim
+    asked = (volts * (aim - i) + rest) / share
+    up, down = kind == "buck" ? supply - out : supply, kind == "boost" ? out - supply : out
+    if diode && up > 0 && down > 0
+        asked = min(asked, sqrt(2L * max(aim, 0.0) / (T * up * (1 + up / down))))
+    end
+    duty = clamp(asked, 0.0, largest)
+    return duty, duty == asked ? aim : i + (share * duty - rest) / volts
+end
+
 "Keeps the output voltage of a buck, boost or buck-boost converter."
 struct DCConverterController <: SampledBlock
     converter::String
+    second::String
     inductance::Float64
     capacitance::Float64
     current_bandwidth::Float64
     voltage_bandwidth::Float64
     current_limit::Float64
-    both_directions::Bool
     largest_duty::Float64
     sampling_frequency::Float64
-    function DCConverterController(converter, L, C, wi, wv, limit, both, duty, f)
+    function DCConverterController(converter, second, L, C, wi, wv, limit, duty, f)
         wv < wi || refuse(DCConverterController,
             "\"voltage_bandwidth\" has to be below \"current_bandwidth\", because the voltage is controlled through the current.",
             "A tenth of it works well.")
-        return new(converter, L, C, wi, wv, limit, both, duty, f)
+        return new(converter, second, L, C, wi, wv, limit, duty, f)
     end
 end
 function settings(::Type{<:DCConverterController})
     [
         Setting("converter", :choice, "buck"; options = ["buck", "boost", "buck-boost"],
             help = "Kind of the converter"),
+        Setting("second", :choice, "diode"; options = ["diode", "valve"],
+            help = "What carries the current while the first valve is off, as in the converter. With a diode no current flows back, and a small load leaves gaps in it"),
         Setting("inductance", :number, 1e-4; unit = "H",
             help = "Inductance of its coil", POSITIVE...),
         Setting("capacitance", :number, 1e-4; unit = "F",
@@ -54,16 +80,14 @@ function settings(::Type{<:DCConverterController})
         speed_setting("voltage_bandwidth", 1e3,
             "How fast the voltage follows, about a tenth of the bandwidth of the current. A boost or buck-boost converter needs less: when it has to give more, its output falls first"),
         Setting("current_limit", :number, 20.0; unit = "A", POSITIVE...,
-            help = "Largest wanted current of the coil. The ripple comes on top"),
-        Setting("both_directions", :flag, false;
-            help = "The current may also flow back, in a converter with two valves"),
+            help = "Largest wanted current of the coil, with two valves in both directions. The ripple comes on top"),
         Setting("largest_duty", :number, 0.95; FRACTION..., help = "Largest duty cycle"),
         sampling(20e3)]
 end
 function about(::Type{<:DCConverterController})
     About("Voltage controller for a DC converter"; group = "Controllers",
         help = "Finds the duty cycle for a wanted output voltage, through a loop for the current of the coil. It should read once in each period of the pulses, at their beginning, with pulses in the centre: there the current has its mean value. For a buck-boost converter the output voltage and its reference are negative.",
-        source = "Averaged equations: L. Corradini, D. Maksimović, P. Mattavelli, R. Zane, Digital Control of High-Frequency Switched-Mode Power Converters, chapter 1. Bandwidth as a setting: $IMC, section 3.4",
+        source = "Averaged equations: L. Corradini, D. Maksimović, P. Mattavelli, R. Zane, Digital Control of High-Frequency Switched-Mode Power Converters, chapter 1. Gaps in the current: mean value of a triangle. Bandwidth as a setting: $IMC, section 3.4",
         symbol = "dc_converter_controller")
 end
 function inports(::DCConverterController)
@@ -85,15 +109,10 @@ function sample(b::DCConverterController, z, u)
             b.converter == "boost" ? max(out / supply, 1.0) : max(1 + out / supply, 1.0)
     gain = b.capacitance * b.voltage_bandwidth
     raw = (gain * (wanted - out) + z[1]) * ratio
-    aim = clamp(raw, b.both_directions ? -b.current_limit : 0.0, b.current_limit)
+    aim = clamp(raw, b.second == "valve" ? -b.current_limit : 0.0, b.current_limit)
     volts, _ = coil_loop(b.inductance, 0.0, b.current_bandwidth, T)
-    # The voltage of the coil is `share * duty - rest`
-    share, rest = b.converter == "buck" ? (supply, out) :
-                  b.converter == "boost" ? (out, out - supply) : (supply + out, out)
-    asked = share > 0 ? (volts * (aim - i) + rest) / share : zero(share)
-    duty = clamp(asked, 0.0, b.largest_duty)
-    # the current that this duty cycle asks for
-    reached = duty == asked || share <= 0 ? aim : i + (share * duty - rest) / volts
+    duty, reached = coil_duty(b.converter, b.second == "diode", supply, out, i, aim, volts,
+        b.inductance, T, b.largest_duty)
     next = z[1] +
            T * b.voltage_bandwidth / 4 *
            (gain * (wanted - out) + (reached - raw) / ratio)
@@ -308,18 +327,21 @@ function outports(::RectifierController)
         Port("current_reference"; size = (2,), unit = "A", help = "What they should be")]
 end
 memory(::RectifierController) = zeros(3)       # power in watt, and two voltages
-function sample(b::RectifierController, z, u)
-    T, w, angle = period(b), 2pi * u[6][], u[5][]
-    direct, wanted = u[2][], u[1][]
+"""
+One sample of a bridge at the grid: its direct voltage through the currents d and q, which count
+from the grid into the bridge. `b` has the settings with the names of the rectifier, and `z` are a
+power in watt and two voltages. `lowest` and `highest` limit the current d. Returns the next `z`,
+the three references, both currents and what they should be.
+"""
+function grid_side(b, z, wanted, direct, current, grid, angle, w, lowest, highest, a_q)
+    T = period(b)
     turned_(v) = park(clarke(v[1], v[2], v[3])[1:2]..., angle)
-    (i_d, i_q), (g_d, g_q) = turned_(u[3]), turned_(u[4])
+    (i_d, i_q), (g_d, g_q) = turned_(current), turned_(grid)
     # Half the capacitance times the square of the voltage is energy, and its rate is power.
     amplitude = hypot(g_d, g_q)
     gain = b.capacitance / 2 * b.voltage_bandwidth * (wanted^2 - direct^2)
-    most = sqrt(b.current_limit^2 - b.reactive_current^2)
     raw = gain + z[1]
-    a_d = amplitude > 0 ? clamp(raw / (1.5amplitude), -most, most) : zero(raw)
-    a_q = oftype(a_d, b.reactive_current)
+    a_d = amplitude > 0 ? clamp(raw / (1.5amplitude), lowest, highest) : zero(raw)
     power = z[1] + T * b.voltage_bandwidth / 4 * (gain + 1.5amplitude * a_d - raw)
     volts, share = coil_loop(b.inductance, b.resistance, b.current_bandwidth, T)
     e_d, e_q = volts * (a_d - i_d), volts * (a_q - i_q)
@@ -334,5 +356,11 @@ function sample(b::RectifierController, z, u)
     # The bridge holds the voltage for one period, while the axes turn on.
     ahead = angle + w * T * (late(b) ? 1.5 : 0.5)
     half = direct > 0 ? 2 / direct : zero(direct)
-    return next, (unclarke(unpark(half * v_d, half * v_q, ahead)...)..., i_d, i_q, a_d, a_q)
+    return next, unclarke(unpark(half * v_d, half * v_q, ahead)...), (i_d, i_q), (a_d, a_q)
+end
+function sample(b::RectifierController, z, u)
+    most = sqrt(b.current_limit^2 - b.reactive_current^2)
+    next, m, i, a = grid_side(b, (z[1], z[2], z[3]), u[1][], u[2][], u[3], u[4], u[5][],
+        2pi * u[6][], -most, most, b.reactive_current)
+    return next, (m..., i..., a...)
 end

@@ -8,6 +8,7 @@ using ..Assemblies
 include("common.jl")
 include("sources.jl")
 include("loads.jl")
+include("variable.jl")
 include("lines.jl")
 include("transformers.jl")
 include("switches.jl")
@@ -20,6 +21,8 @@ publish!(ThreePhaseVoltageSource, ThreePhaseCurrentSource, ThreePhaseMeter, Thre
     ThreePhaseTransformer, EarthingTransformer, ThreePhaseSwitch, ThreePhaseBreaker,
     ThreePhaseFault, ThreePhaseBridge, ThreeLevelBridge, ViennaRectifier, DiodeRectifier,
     ThyristorBridge, ModularArm, ModularLeg, ModularConverter,
-    AverageRectifier)
+    AverageRectifier,
+    ThreeWindingTransformer, PhaseShiftingTransformer, CoupledWindings, MulticonductorLine,
+    ThreePhaseVariableLoad)
 
 end

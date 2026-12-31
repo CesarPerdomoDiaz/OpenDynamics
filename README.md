@@ -6,7 +6,7 @@
 
 OpenDynamics Studio is a free block-diagram simulator for electrical engineering, written in Julia. Draw machines, converters, batteries and controllers, run the model, state what it must do, and have that checked. Models can be built in the graphical editor, in Julia or from the command line, and they are saved as readable text files.
 
-Today it covers motor drives, electric vehicles, three-phase and DC networks, and control. The goal is an open electrical library as broad as the commercial ones engineers use.
+Today it covers power converters, machines and drives, electric vehicles, three-phase networks and power stations, DC microgrids, electronics, heat, motion and magnetism, and control. The goal is an open electrical library as broad as the commercial ones engineers use.
 
 ![An electric car on the urban drive cycle: diagram, settings, results and checks](docs/images/demo.gif)
 
@@ -19,11 +19,11 @@ Today it covers motor drives, electric vehicles, three-phase and DC networks, an
 </tr>
 <tr>
 <td><img src="docs/images/pulsed-drive.png" alt="Speed controller, current controller, modulator, inverter and motor, with the rippled currents of the three phases below"></td>
-<td><b>Power electronics, pulse by pulse.</b> Transistors, diodes and thyristors open and close at the exact instant. Converters, inverters and rectifiers, drawn valve by valve or as one block, with their modulators, controllers and measurements. Batteries, fuel cells and solar cells.</td>
+<td><b>Power electronics, pulse by pulse.</b> Transistors, diodes and thyristors open and close at the exact instant. Converters, inverters and rectifiers, drawn valve by valve or as one block, with their modulators, controllers and measurements. Motors with a shaft, batteries, fuel cells and solar cells, amplifiers and logic, magnetic circuits, heat and friction.</td>
 </tr>
 <tr>
 <td><img src="docs/images/grid-with-fault.png" alt="Grid, cable, transformer, breaker, meter and load, drawn with one thick wire for three phases, and the current of a phase that touches earth"></td>
-<td><b>Networks, phase by phase.</b> Lines, cables, transformers in every connection, breakers, and faults of one, two or three phases. Exciters, governors and stabilisers of power stations. All of this comes from the new <a href="docs/guide/electricalLibrary.md">electrical library</a>.</td>
+<td><b>Networks, phase by phase.</b> Lines and cables, also long ones with travelling waves, transformers in every connection, breakers, and faults of one, two or three phases. Exciters, governors and stabilisers of power stations. All of this comes from the new <a href="docs/guide/electricalLibrary.md">electrical library</a>.</td>
 </tr>
 <tr>
 <td><img src="docs/images/microgrid.png" alt="A solar array, a village, a battery and a generator set on a DC bus, with their power over a day below"></td>
@@ -48,7 +48,7 @@ Today it covers motor drives, electric vehicles, three-phase and DC networks, an
 The yardstick is the block list of Simscape Electrical, a commercial library.
 
 <!-- coverage:summary -->
-**236 of its 435 blocks are covered today.** We have 37 more in a simpler form, and 41 can be put together from existing blocks. Another 26 are finished in the library package and wait for their place in the program.
+**320 of its 435 blocks are covered today.** We have 27 more in a simpler form, and 23 can be put together from existing blocks. Another 5 are finished in the library package and wait for their place in the program.
 <!-- /coverage:summary -->
 
 [![Bars for each area, divided into covered, partly, buildable and missing](docs/images/coverage.svg)](docs/design/003-coverage.md)
@@ -56,17 +56,17 @@ The yardstick is the block list of Simscape Electrical, a commercial library.
 <!-- coverage:progress -->
 | Stage |  | What it brings | Blocks | Covered | In a simpler form |
 |:-:|---|---|--:|--:|--:|
-| 1 | Circuit solver | Circuits with switches, diodes and nonlinear parts | 22 | 5 | 0 |
+| 1 | Circuit solver | Circuits with switches, diodes and nonlinear parts | 22 | 6 | 0 |
 | 2 | Signals and control | Pulse generators, transforms, filters and measurements | 60 | 59 | 0 |
-| 3 | Power electronics | Converters, thyristors, relays, batteries and solar cells in a circuit | 63 | 49 | 5 |
-| 4 | Three-phase networks and converters | Three phases one by one: faults, unbalance, harmonics, rectifiers and inverters | 57 | 34 | 7 |
-| 5 | Machines and drives | Saturation, brushless DC, stepper and switched reluctance machines, and their control | 63 | 29 | 7 |
-| 6 | Power stations and grids | Exciters, governors, load flow and long lines | 49 | 30 | 8 |
-| 7 | Heat, magnetism and motion | Heat sinks, magnetic circuits, gears and loads | 30 | 0 | 0 |
-| 8 | Electronics | Transistors, amplifiers and logic | 60 | 0 | 10 |
+| 3 | Power electronics | Converters, thyristors, relays, batteries and solar cells in a circuit | 63 | 54 | 2 |
+| 4 | Three-phase networks and converters | Three phases one by one: faults, unbalance, harmonics, rectifiers and inverters | 57 | 44 | 2 |
+| 5 | Machines and drives | Saturation, brushless DC, stepper and switched reluctance machines, and their control | 63 | 48 | 9 |
+| 6 | Power stations and grids | Exciters, governors, load flow and long lines | 49 | 37 | 11 |
+| 7 | Heat, magnetism and motion | Heat sinks, magnetic circuits, gears and loads | 30 | 13 | 1 |
+| 8 | Electronics | Transistors, amplifiers and logic | 60 | 29 | 2 |
 <!-- /coverage:progress -->
 
-The [roadmap](docs/design/002-roadmap.md) gives every block its stage and says how each is checked. A [study](docs/studies/switching/README.md) has shown that the method for stage 1 works. The library is a [package of its own](lib/ElectricalBlocks/README.md) with a [list of all blocks](lib/ElectricalBlocks/BLOCKS.md) and a [plain interface](docs/design/005-library-interface.md), so that other block-diagram simulators in Julia can use it too. All of its blocks work [in the program](docs/guide/electricalLibrary.md): controllers and measurements with signals, converters and networks as drawn circuits. Machines with terminals, nonlinear parts, heat and electronics come next.
+The [roadmap](docs/design/002-roadmap.md) gives every block its stage and says how each is checked. A [study](docs/studies/switching/README.md) has shown that the method for stage 1 works. The library is a [package of its own](lib/ElectricalBlocks/README.md) with a [list of all blocks](lib/ElectricalBlocks/BLOCKS.md) and a [plain interface](docs/design/005-library-interface.md), so that other block-diagram simulators in Julia can use it too. All of its blocks work [in the program](docs/guide/electricalLibrary.md): controllers and measurements with signals, converters and networks as drawn circuits. Nonlinear parts, transistors and sensors come next.
 
 ## Install
 
@@ -92,7 +92,7 @@ and run `.\bin\opendynamics.cmd` on Windows or `bin/opendynamics` on Linux and m
 
 The editor opens in your browser. Choose **File › Examples…**, open *Electric car on the urban cycle* and press **Run**. The car follows the drive cycle, and the plot shows its speed. Select a block to change its data on the right, tick **Keep** next to the run and run again to compare. **Energy** shows how much braking brings back to the battery.
 
-There are 27 [examples](examples/README.md) and three [labs](examples/labs/LAB1.md) with answers. [Getting started](docs/guide/gettingStarted.md) builds a first model from an empty diagram.
+There are 29 [examples](examples/README.md) and three [labs](examples/labs/LAB1.md) with answers. [Getting started](docs/guide/gettingStarted.md) builds a first model from an empty diagram.
 
 ## Getting started with scripts
 
@@ -137,8 +137,8 @@ The [block reference](docs/blocks.md) lists all blocks with their terminals and 
 
 OpenDynamics Studio is at an early stage, and names and settings may still change. Check results yourself before you rely on them.
 
-- The machines, drives and three-phase blocks of the first version are averaged and balanced: no ripple, harmonics or faults of single phases, and no saturation, iron loss or temperature. The circuits of the electrical library know every pulse and every phase, but its machines still have signals instead of terminals, and all of its parts are linear or ideal switches. Both kinds of networks cannot be joined yet.
-- About 1,300 automatic checks of the program and 2,000 of the electrical library compare both with exact solutions, textbook circuits, separately written models and other open simulators, on Windows, Linux and macOS. Only the solar cells and the load flow are compared with published data, and nothing with our own measurements.
+- The machines, drives and three-phase blocks of the first version are averaged and balanced: no ripple, harmonics or faults of single phases, and no saturation, iron loss or temperature. The circuits of the electrical library know every pulse and every phase, but machines with buried magnets or without damping windings still have signals instead of terminals, and all of its parts are linear or ideal switches. Both kinds of networks cannot be joined yet.
+- About 1,400 automatic checks of the program and 2,700 of the electrical library compare both with exact solutions, textbook circuits, separately written models and other open simulators, on Windows, Linux and macOS. Only the solar cells and the load flow are compared with published data, and nothing with our own measurements.
 - The default machine data are plausible values, not those of a product. The control methods have not been tried on hardware.
 - The editor is tested automatically in Chrome, on Windows and Linux. Nobody has used the program by hand on Linux or macOS yet, and there is no download for macOS.
 - In two small [studies](docs/studies/README.md), agents did not solve modelling tasks better with this program than with plain Python.

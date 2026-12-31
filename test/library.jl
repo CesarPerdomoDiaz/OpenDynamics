@@ -152,14 +152,14 @@ end
 # A full battery can only be discharged, and the machines of a network have a voltage.
 const DISCHARGE = Wave(bias = -3.0, amplitude = 1.0, omega = 100pi)
 const ROTOR = [Wave(bias = v, amplitude = 0.02, omega = 4.0)
-               for v in (1.0, 0.1, 0.2, 2.0, 1.5)]
+               for v in (1.0, 0.1, 0.2, 2.0, 1.5, 0.05)]
 const SPECIAL = Dict{Any, Any}(
     (:Battery, "current") => DISCHARGE, (:TableBattery, "current") => DISCHARGE,
     (:SolarArray, "voltage") => Wave(bias = 25.0, amplitude = 10.0, omega = 200.0),
     (:SolarArray, "light") => Wave(bias = 700.0, amplitude = 300.0, omega = 90.0),
     (:SolarArray, "temperature") => Wave(bias = 300.0, amplitude = 20.0, omega = 50.0),
     (:GridNetwork, "machine_1") => ROTOR, (:GridMachineMeter, "rotor") => ROTOR,
-    (:GridMachineMeter, "stator") => ROTOR[1:4])
+    (:GridMachineMeter, "stator") => ROTOR[1:5])
 "An input that makes sense for a port, from its unit and name."
 function someinput(p)
     n = prod(p.size)

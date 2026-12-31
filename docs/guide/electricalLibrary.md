@@ -1,6 +1,6 @@
 # The electrical library
 
-At the end of the block library, under *Electrical library*, are blocks for power electronics, machines and power stations: pulse generators, three-phase waves, transforms, measurements, filters, timers and counters, controllers for converters and machines, batteries and solar cells, exciters, governors, and a network with its generators. They come from the package [ElectricalBlocks](../../lib/ElectricalBlocks/README.md), which can also be used without the editor. Its [list](../../lib/ElectricalBlocks/BLOCKS.md) says for each block what its settings mean and where its equations come from.
+At the end of the block library, under *Electrical library*, are blocks for power electronics, machines and power stations: pulse generators, three-phase waves, transforms, measurements, filters, timers and counters, controllers for converters and machines, batteries and solar cells, amplifiers and logic, shafts, heat sinks and magnetic circuits, exciters, governors, and a network with its generators. They come from the package [ElectricalBlocks](../../lib/ElectricalBlocks/README.md), which can also be used without the editor. Its [list](../../lib/ElectricalBlocks/BLOCKS.md) says for each block what its settings mean and where its equations come from.
 
 Some have signals as inputs and outputs, such as a controller. Others have terminals and are drawn as [circuits](#circuits), such as a transistor, a transformer or a breaker.
 
@@ -67,14 +67,26 @@ Wires have the colour of what they carry, and only equal ones can be joined.
 | Colour | Carries |
 |---|---|
 | Violet, thick for three phases | Voltage and current |
-| Olive green | Speed and torque of a shaft |
+| Green | Speed and torque of a shaft |
 | Ochre | Speed and force of something that moves in a line |
 | Red | Temperature and heat |
 | Pink | Magnetic flux |
 
-The blue three-phase wires and the green shafts of the older machine blocks describe a balanced network in another way. They cannot be joined with these.
+The blue three-phase wires of the older machine blocks describe a balanced network in another way. They cannot be joined with these.
 
-A circuit with very fast parts, such as a cable with capacitance or a transformer with core losses, takes a long time with the solver Tsit5. Choose **Rodas5P** for it.
+A circuit with very fast parts, such as a cable with capacitance or a transformer with core losses, needs a solver for stiff models. The solver *Automatic* finds that out by itself and changes over. *Run details* says when.
+
+### Shafts, motion and heat
+
+![A breaker connects an induction motor to the grid. Its shaft turns a gear and a trolley](../images/motor-on-the-grid.png)
+
+Terminals for shafts, for motion in a line, for heat and for magnetic flux are wired like electrical ones. A motor with both kinds of terminals joins the electrical and the mechanical side, and the program calculates both as one circuit.
+
+**The older parts fit onto these shafts.** Join a motor of the library with a *Gear*, a *Vehicle Body*, a *Wind Turbine* or a *Mechanical Load* as you would join the older machines. The older parts that turn together become one body with the sum of their inertias and torques.
+
+The example *An induction motor starts a loaded trolley* shows it.
+
+What is on one shaft has to start at one speed. An older part with the initial speed 0 follows the others. A part of the library starts exactly at the speed it says, also at 0, and the program reports a contradiction.
 
 ### A circuit as text
 
@@ -95,6 +107,8 @@ ground supply.n freewheel.anode output.n load.n
 ```
 
 Under *Outputs*, name the values you need, such as `load.voltage, coil.current`. The block then has an input for each source and each gate.
+
+**From a drawing to text.** *File › Export circuit as text* writes a drawn circuit in this form, and *Export circuit as Julia script* writes a script that needs only the package. With several circuits in a model, select a block of the one you mean. On the command line it is `opendynamics circuit model.od.json converter.circuit`, or a file name with `.jl` for the script. The first lines say which signal of the drawing belongs to which input. Older sources, sensors and resistors are written as blocks of the package. Older shaft parts cannot be written.
 
 ## What works with these blocks
 

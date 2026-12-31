@@ -154,7 +154,7 @@ Terminals of the kind shaft or ac have no direction: connect any two of the same
 - Three-phase: every network needs an ac.grid or a drive.inverter. At the end of an ac.line or ac.transformer the voltage must be held by an ac.capacitor or a resistive ac.load.
 - Signs: a machine counts power and current into itself. Positive torque accelerates. A generator therefore shows a negative p and turns faster than its field (induction) or runs ahead of it (synchronous).
 - A machine on an inverter: connect inv.i to foc.i, motor.w to foc.w, bus.v to foc.vbus, foc.v to inv.v and foc.wf to inv.wf, and the torque wanted to foc.torque. Give foc the data of the machine.
-- Minutes of driving: use drive.motor instead of inverter, machine and controller, ev.battery on a microgrid.bus of about 5 mF, and the solver rodas5p.
+- Minutes of driving: use drive.motor instead of inverter, machine and controller and ev.battery on a microgrid.bus of about 5 mF.
 
 A motor started on the grid, complete:
 
@@ -182,7 +182,8 @@ Blocks whose type begins with library. come from the package ElectricalBlocks: p
 - Others have terminals: valves, bridges, lines, transformers, breakers, sources. describe shows the kind of each: join electrical to electrical and phases to phases, in any direction and as many as you like. "phases" is a pin for a, b and c together, such as line.abc1; the single terminals line.a1, line.b1 and line.c1 exist as well. electrical.phase_splitter leads from one to the others.
 - Every circuit needs one electrical.ground, and no terminal may stay open: put a library.open_end on it. electrical.ammeter and electrical.voltmeter and the other electrical blocks fit into the same circuit.
 - Measured values are outputs of the blocks, internal ones too: connect "coil.current" to a scope or a controller. A direct loop arises only if the value depends at once on what the controller sets.
-- If a run of a circuit takes very many steps, it has very fast parts: set the solver to rodas5p.
+- Some have terminals for a shaft, for motion in a line, for heat or for magnetic flux. Join equal kinds. A shaft of the library also joins the shaft of the older blocks: shaft.gear, shaft.load, ev.vehicle and so on. Everything on one shaft has to start at the same speed; 0 at an older part means "not given".
+- Leave the solver on "auto". It changes to an implicit one by itself when a circuit has very fast parts, and the run says when.
 - library.circuit_block is a circuit written as text, as one block.
 - linearize, "stable", phase_margin and gain_margin work with controllers of the library, but not with modulators and measurements over a period: those change at times of their own. Dispatch mode leaves library blocks out, as it does all signal blocks, and says so.
 

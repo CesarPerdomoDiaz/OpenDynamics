@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { drop, example, port, run, setParam, start, studio, values, wire } from './helpers'
 
@@ -36,6 +37,13 @@ test('a drawn converter: other values, and an open pin is explained', async ({ p
   await setParam(page, 'duty', 'value', '0.6')
   await run(page)
   expect((await values(page, 'load.voltage')).last).toBeGreaterThan(13)
+  // the drawing as text, for use without the program
+  const file = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'File', exact: true }).click()
+  await page.getByText('Export circuit as text').click()
+  const text = readFileSync((await (await file).path())!, 'utf8')
+  expect(text).toContain('valve = IdealSwitch')
+  expect(text).toContain('supply_voltage [V] from supply_value.y')
   const w = await studio(
     page,
     `Object.entries(s.doc.wires).find(([, w]) => w.to.block === 'load' || w.from.block === 'load')[0]`,

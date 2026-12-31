@@ -65,7 +65,7 @@
     "outputInterval": 0.1,
     "reltol": 1.0e-7,
     "seed": 1,
-    "solver": "tsit5",
+    "solver": "auto",
     "tStart": 0,
     "tStop": 1000
   },
