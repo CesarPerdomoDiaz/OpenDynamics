@@ -185,8 +185,7 @@ function ours(flow, controlled)
     list = Grids.modes(blocks, wires; inputs = at_start)
     values = eigvals(Grids.linear_model(blocks, wires; inputs = at_start).A)
     # a step ends at every time at which the other program gives a value
-    return list,
-    Small.simulate(
+    return list, values, Small.simulate(
         blocks, wires, STOP; inputs, stops = 0.01:0.01:STOP, reltol = 1e-9,
         abstol = 1e-11)
 end
