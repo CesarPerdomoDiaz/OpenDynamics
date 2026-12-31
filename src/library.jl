@@ -173,7 +173,12 @@ function partports(b, group)
     bundles(EB.terminals(b))
     single = Set(String(q) for s in sides for q in phasesof(Symbol(s)))
     pins = [sides; filter(q -> !(q in single), ends)]
-    right = rightside(pins, group)
+    # What a block turns electricity into comes out on the right: a shaft, heat, or the rod of a rack.
+    first_ = kinds[ends[1]]
+    other = filter(q -> get(kinds, q, first_) !== first_, pins)
+    same = filter(q -> !(q in other), pins)
+    moves = any(q -> kinds[q] in (:rotation, :translation), other)
+    right = [moves ? String[] : rightside(same, group); other]
     pin(q) = q in sides ?
              Port(; name = Symbol(q), label = rstrip("abc " * q[4:end]), kind = :phases,
         doc = "Three phases, a, b and c. The single ones can be shown") :

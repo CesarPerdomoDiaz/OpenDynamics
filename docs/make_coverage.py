@@ -24,7 +24,8 @@ for r in rows:
     if r["stage"] not in ("0", "-") and int(r["stage"]) not in STAGES: problems.append(f"{n}: stage {r['stage']}")
     if r["stage"] == "0" and r["status"] != "covered": problems.append(f"{n}: stage 0 is for blocks covered before the roadmap")
 total, count = len(rows), Counter(r["status"] for r in rows)
-ready = lambda q: sum(bool(r["library_block"]) and r["status"] != "covered" for r in q)      # finished in the package, not yet in the program
+ready = lambda q: sum(bool(r["library_block"]) and r["status"] in ("missing", "buildable") for r in q)      # finished in the package, not yet entered here
+partly = lambda q: sum(r["status"] == "partly" for r in q)
 areas = list(dict.fromkeys(r["area"] for r in rows))
 by = {a: Counter(r["status"] for r in rows if r["area"] == a) for a in areas}
 
@@ -59,14 +60,14 @@ def stages():
     done, body = sum(r["stage"] == "0" for r in rows), []
     for k, name in STAGES.items():
         q = stage(k); c = sum(r["status"] == "covered" for r in q); done += len(q)
-        body.append([k, f"[{name}](#stage-{k}-{name.lower().replace(',', '').replace(' ', '-')})", len(q), c, ready(q), NEEDS[k], f"{done} of {total}"])
-    return table(["Stage", "", "Blocks", "Covered", "Only in the package", "Needs stage", "Covered when finished"], ["--:", "---", "--:", "--:", "--:", "---", "--:"], body)
-def progress(): return table(["Stage", "", "What it brings", "Blocks", "In the program", "Only in the package"], [":-:", "---", "---", "--:", "--:", "--:"], [[k, name, BRINGS[k], len(stage(k)), sum(r["status"] == "covered" for r in stage(k)), ready(stage(k))] for k, name in STAGES.items()])
+        body.append([k, f"[{name}](#stage-{k}-{name.lower().replace(',', '').replace(' ', '-')})", len(q), c, partly(q), NEEDS[k], f"{done} of {total}"])
+    return table(["Stage", "", "Blocks", "Covered", "In a simpler form", "Needs stage", "Covered when finished"], ["--:", "---", "--:", "--:", "--:", "---", "--:"], body)
+def progress(): return table(["Stage", "", "What it brings", "Blocks", "Covered", "In a simpler form"], [":-:", "---", "---", "--:", "--:", "--:"], [[k, name, BRINGS[k], len(stage(k)), sum(r["status"] == "covered" for r in stage(k)), partly(stage(k))] for k, name in STAGES.items()])
 def done(k):
     names = dict.fromkeys(b for r in stage(k) for b in r["library_block"].split())
     if not names: return "**Done so far:** nothing yet."
-    c, p = sum(r["status"] == "covered" for r in stage(k)), ready(stage(k))
-    where = f"{c} of {len(stage(k))} blocks work in the program" + (f", and {p} more are finished in the package" if p else "") if c else f"{p} of {len(stage(k))} blocks are finished in the package"
+    c, p, w = sum(r["status"] == "covered" for r in stage(k)), partly(stage(k)), ready(stage(k))
+    where = f"{c} of {len(stage(k))} blocks are covered" + (f", and {p} more are there in a simpler form" if p else "") + (f". Another {w} are finished in the package" if w else "")
     return f"**Done so far:** {where}. Types: " + ", ".join(f"`{b}`" for b in names) + "."
 def assignment():
     out = []
