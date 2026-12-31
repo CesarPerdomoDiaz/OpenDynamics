@@ -1057,4 +1057,150 @@ put("electrical/inverter-with-valves",
             (id = "balance", kind = "energy_balance"))
         m
     end)
+put("electrical/wind-turbine",
+    let m = Model("A wind turbine in a gust")
+        m.description = "A turbine of 2 MW turns its generator without a gear. In weak wind the torque of the generator grows with the square of the speed, which keeps the blades where they take the most from the wind. In strong wind the torque stays at its rated value and the pitch of the blades holds the speed, also in a gust of 19 m/s."
+        add_block!(m, "wind", "library.programmed_signal"; name = "Wind with a gust",
+            times = [0.0, 5.0, 10.0, 25.0, 32.0, 45.0, 47.0, 49.0, 52.0],
+            values = [8.0, 8.0, 10.0, 10.0, 14.0, 14.0, 19.0, 19.0, 14.0], at = (380, 40))
+        add_block!(m, "turbine", "library.wind_turbine"; name = "Turbine", at = (560, 40))
+        # the turbine loses 3.3 MW per radian when its blades begin to turn, and twice as much at 0.2 rad
+        add_block!(m, "pitch", "library.pitch_controller"; name = "Pitch controller",
+            sensitivity = 3.3e6, doubling_pitch = 0.2, at = (560, -80))
+        flip!(m, "pitch")
+        # at 8 m/s the best speed is 6.325 · 8 / 40 rad/s
+        add_block!(m, "shaft", "library.shaft"; name = "Rotor and generator",
+            inertia = 6e6, viscous_friction = 0.0, initial_speed = 1.265, at = (960, 50))
+        # 3.412e5 = ½ ρ π R⁵ · 0.438 / 6.325³, and 1.0526e6 N·m are 2 MW at 1.9 rad/s
+        add_block!(m, "law", "control.expression"; name = "Torque for the best speed",
+            expr = "-min(3.412e5*u1^2, 1.0526e6)", n = 1, at = (-80, 200))
+        add_block!(m, "supply", "control.constant"; name = "Direct voltage",
+            value = 1100.0, unit = "V", at = (0, 320))
+        add_block!(m, "control", "library.synchronous_control"; name = "Generator control",
+            resistance = 2e-3, inductance_d = 5.5e-4, inductance_q = 5.5e-4,
+            magnet_flux = 4.0, pole_pairs = 60, current_limit = 4000.0,
+            voltage_limit = 1.15, bandwidth = 200.0, sampling_frequency = 1000.0,
+            calculation_delay = true, at = (200, 200))
+        add_block!(m, "inverter", "control.gain"; name = "Inverter, mean values",
+            K = [550.0], unit = "V", at = (420, 210))
+        add_block!(m, "generator", "library.permanent_magnet_machine"; name = "Generator",
+            resistance = 2e-3, inductance_d = 5.5e-4, inductance_q = 5.5e-4,
+            zero_inductance = 2e-4, magnet_flux = 4.0, pole_pairs = 60, at = (560, 200))
+        add_block!(m, "brake", "control.gain"; name = "Holds back",
+            K = [-1.0], unit = "N·m", at = (790, 200))
+        add_block!(m, "power", "library.instantaneous_power";
+            name = "Electrical power", at = (760, 320))
+        scope!(m, "winds", "Wind", 1280, -80, "wind.value")
+        scope!(m, "speeds", "Speed of the rotor", 1280, 0, "shaft.speed")
+        scope!(m, "blades", "Pitch of the blades", 1280, 80, "pitch.pitch")
+        scope!(
+            m, "part", "Part taken from the wind", 1280, 160, "turbine.power_coefficient")
+        scope!(m, "powers", "Powers",
+            1280, 240, "turbine.power", "power.active")
+        wire!(m, "wind.value" => "turbine.wind_speed", "shaft.speed" => "turbine.speed",
+            "pitch.pitch" => "turbine.pitch", "shaft.speed" => "pitch.speed",
+            "turbine.torque" => "shaft.torque", "shaft.speed" => "law.u1",
+            "law.y" => "control.torque_reference", "supply.y" => "control.supply_voltage",
+            "generator.current" => "control.current", "shaft.angle" => "control.angle",
+            "shaft.speed" => "control.speed", "control.reference" => "inverter.u",
+            "inverter.y" => "generator.voltage", "shaft.angle" => "generator.angle",
+            "shaft.speed" => "generator.speed", "generator.torque" => "brake.u",
+            "brake.y" => "shaft.load", "inverter.y" => "power.voltage",
+            "generator.current" => "power.current")
+        experiment!(m; tStop = 65, outputInterval = 0.01)
+        demand!(m,
+            (id = "best part", kind = "between", signal = "turbine.power_coefficient",
+                lower = 0.435, upper = 0.4383, from = 18.0, to = 25.0,
+                title = "In weak wind the blades take the most they can, a part of 0.438"),
+            (id = "blades rest", kind = "magnitude", signal = "pitch.pitch",
+                limit = 1e-6, to = 25.0, title = "In weak wind the blades are not turned"),
+            (id = "gust", kind = "maximum", signal = "shaft.speed", limit = 2.09,
+                title = "The speed never passes its rated value by more than 10 %"),
+            (id = "speed", kind = "settling", signal = "shaft.speed", target = 1.9,
+                tolerance = 0.01, from = 52.0, limit = 10.0,
+                title = "After the gust the rated speed comes back"),
+            # solved from the formula of the turbine for 2 MW at 14 m/s and 1.9 rad/s
+            (id = "pitch", kind = "final", signal = "pitch.pitch", target = 0.2387,
+                tolerance = 0.003, title = "The pitch at which 14 m/s give just 2 MW"),
+            # 2 MW less 3/2 · 2 mΩ · (2924 A)²
+            (id = "power", kind = "mean", signal = "power.active", lower = -1.98e6,
+                upper = -1.97e6, from = 62.0,
+                title = "2 MW less the heat in the windings, 26 kW"))
+        m
+    end)
+put("electrical/island",
+    let m = Model("Two converters keep an island alive")
+        m.description = "No grid is there: a converter of 20 kW and one of 10 kW make the voltage of the island together. They do not talk to each other. The frequency falls a little with the power that each one gives, and because it is the same everywhere, the power is shared as 2 to 1. At 0.5 s a second load is switched on."
+        add_block!(m, "set", "control.constant"; name = "No set power",
+            value = 0.0, at = (-10, 210))
+        add_block!(m, "value", "control.constant"; name = "700 V",
+            value = 700.0, unit = "V", at = (170, 130))
+        add_block!(m, "supply", "library.voltage_source"; name = "Direct voltage",
+            steady = true, at = (310, 200))
+        flip!(m, "supply")
+        add_block!(m, "earth", "electrical.ground"; name = "Ground", at = (400, 290))
+        for (k, size, R, y, name) in (
+            ("one", 20e3, 0.1, 0, "20 kW"), ("two", 10e3, 0.2, 400, "10 kW"))
+            add_block!(m, "control_$k", "library.grid_forming_controller";
+                name = "Control, $name", rated_power = size, inertia_constant = 0.5,
+                virtual_resistance = R, sampling_frequency = 2000.0, at = (180, y - 40))
+            add_block!(m, k, "library.average_bridge"; name = "Converter, $name",
+                inductance = 2e-3, resistance = 0.05, supply_capacitance = 0.0, at = (
+                    470, y))
+            show!(m, k, "current", "supply_voltage")
+            wire!(m, "supply.p" => "$k.p", "supply.n" => "$k.n",
+                "control_$k.reference" => "$k.reference",
+                "$k.current" => "control_$k.current",
+                "$k.supply_voltage" => "control_$k.direct_voltage",
+                "set.y" => "control_$k.power_reference",
+                "set.y" => "control_$k.reactive_reference")
+        end
+        add_block!(m, "meter", "library.three_phase_meter"; name = "Meter",
+            neutral = false, at = (690, 200))
+        add_block!(m, "load", "library.three_phase_rated_load"; name = "Load, 12 kW",
+            active_power = [12e3], inductive_power = [4e3], at = (900, 100))
+        add_block!(m, "when", "control.step"; name = "On at 0.5 s",
+            time = 0.5, at = (740, 80))
+        add_block!(
+            m, "switch", "library.three_phase_switch"; name = "Switch", at = (880, 250))
+        add_block!(m, "more", "library.three_phase_rated_load"; name = "Load, 9 kW",
+            active_power = [9e3], inductive_power = [3e3], at = (1050, 250))
+        add_block!(m, "rms", "library.rms_measurement"; name = "RMS values",
+            channels = 3, frequency_input = true, at = (900, -60))
+        scope!(m, "powers", "Powers",
+            1280, -60, "control_one.active", "control_two.active")
+        scope!(m, "frequencies", "Frequencies", 1280, 40,
+            "control_one.frequency", "control_two.frequency")
+        scope!(m, "voltages", "Line voltages, RMS", 1280, 140, "rms.rms")
+        scope!(m, "currents", "Currents to the loads", 1280, 240, "meter.current")
+        wire!(m, "one.abc" => "meter.abc1", "two.abc" => "meter.abc1",
+            "supply.n" => "earth.p", "value.y" => "supply.voltage",
+            "meter.abc2" => "load.abc", "meter.abc2" => "switch.abc1",
+            "when.y" => "switch.gate", "switch.abc2" => "more.abc",
+            "meter.line_voltage" => "rms.signal", "control_one.frequency" => "rms.frequency")
+        experiment!(m; tStop = 1.0, outputInterval = 5e-4, reltol = 1e-6, abstol = 1e-5)
+        ratio = "control_one.active / control_two.active"
+        demand!(m,
+            (id = "shared", kind = "settling", signal = ratio, target = 2.0,
+                tolerance = 0.02, from = 0.05, to = 0.499, limit = 0.35,
+                title = "20 kW and 10 kW share the first load as 2 to 1"),
+            (id = "shared again", kind = "settling", signal = ratio, target = 2.0,
+                tolerance = 0.02, from = 0.5, limit = 0.35,
+                title = "They share the larger load in the same way"),
+            # both worked out by hand from the droops, the coils and the loads
+            (id = "frequency", kind = "final", signal = "control_one.frequency",
+                target = 49.62, tolerance = 0.005, to = 0.499,
+                title = "2 % of 50 Hz for the full 30 kW: 49.62 Hz with the first load"),
+            (id = "lower frequency", kind = "final", signal = "control_two.frequency",
+                target = 49.355, tolerance = 0.005,
+                title = "49.355 Hz with both loads, the same at the other converter"),
+            (id = "voltage", kind = "between", signal = "rms.rms[1]", lower = 380.0,
+                upper = 400.0, from = 0.1,
+                title = "The voltage stays within 5 % below 400 V"),
+            (id = "last voltage", kind = "final", signal = "rms.rms[1]",
+                target = 382.8, tolerance = 0.5,
+                title = "The voltage that droops and coils leave with both loads"),
+            (id = "balance", kind = "energy_balance"))
+        m
+    end)
 println(length(DONE), " example files written")

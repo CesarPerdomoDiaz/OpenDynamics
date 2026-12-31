@@ -28,6 +28,8 @@ Open them in the editor under *File › Examples…*, or run one from a terminal
 | [A drive with every pulse of its inverter](electrical/pulsed-drive.od.json) | Space-vector pulses, real current ripple, two controllers |
 | [Following a weak grid](electrical/phase-locked-loop.od.json) | A phase-locked loop and measurements while one phase drops |
 | [A generator that stops swinging](electrical/exciter-and-stabiliser.od.json) | Exciter, stabiliser and governor with their limits |
+| [A wind turbine in a gust](electrical/wind-turbine.od.json) | The most from weak wind, and blades that turn away in strong wind |
+| [Two converters keep an island alive](electrical/island.od.json) | Two converters without a grid share a load by the frequency alone |
 
 | Microgrids | Shows |
 |---|---|
