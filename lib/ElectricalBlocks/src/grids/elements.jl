@@ -50,7 +50,7 @@ end
 inports(::LeadLag) = [Port("in")]
 outports(::LeadLag) = [Port("out")]
 feedthrough(b::LeadLag) = [b.lead_time > 0]
-condition_count(::LeadLag) = 3
+marks(::LeadLag) = 3
 function result(w, b::LeadLag, x, u)
     b.kind == 2 && return limited(x, 1, b.lower, b.upper)
     y = b.lead_time > 0 ? leadlag(x, 1, b.lead_time, b.lag_time, b.gain * u[1][]) : x[1]
@@ -96,7 +96,7 @@ outports(::Washout) = [Port("out")]
 initial_continuous(::Washout) = [0.0]
 initial_discrete(::Washout) = Float64[]
 start!(x, z, ::Washout, u, t) = (x[1] = u[1][]; nothing)
-condition_count(b::Washout) = 2
+marks(b::Washout) = 2
 function walk(w, b::Washout, x, u)
     y = b.gain * (u[1][] - x[1])
     low, high = b.limited ? (b.lower, b.upper) : (-Inf, Inf)
@@ -143,7 +143,7 @@ end
 inports(::LimitedIntegrator) = [Port("in")]
 outports(::LimitedIntegrator) = [Port("out")]
 feedthrough(::LimitedIntegrator) = [false]
-condition_count(::LimitedIntegrator) = 3
+marks(::LimitedIntegrator) = 3
 function walk(w, b::LimitedIntegrator, x, u)
     low, high = b.kind > 0 ? (b.lower, b.upper) : (-Inf, Inf)
     bend!(w, 2, b.kind == 1 && x[1] > high)

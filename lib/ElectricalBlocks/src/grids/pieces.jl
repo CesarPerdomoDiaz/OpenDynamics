@@ -9,37 +9,56 @@ abstract type Task end
 struct Rates{V} <: Task
     dx::V
 end
-"Look which conditions hold. Before the run has begun no limit is due."
+"""
+Look which conditions hold. Before the run has begun no limit is due.
+
+Each limit has two conditions, `k` while its state is free and `half + k` while it is held. If a
+state reaches a limit and is freed again at the same instant, because another block has an event
+too, the first condition ends and the second one begins. With a single condition nothing would
+have changed for the simulator, and the state would be held for ever.
+"""
 struct Watch{V} <: Task
     on::V
     begun::Bool
+    half::Int
+end
+Watch(on, begun) = Watch(on, begun, length(on) ÷ 2)
+"Something is due that moves a state to another place. `first_` says in which of two it is."
+function report!(w::Watch, k, due, first_)
+    w.on[k] = w.begun && due && first_
+    w.on[w.half + k] = w.begun && due && !first_
+    return nothing
 end
 "Change the states because of condition `k`."
 struct Change{V} <: Task
     x::V
     k::Int
 end
-
 "Only find the outputs."
 struct Look <: Task end
 
 """
 A controller that is given by its walk. The field `start` holds its states in the operating
-point, and the discrete state is the time of the start.
+point, and the discrete state is the time of the start. `marks(b)` counts what its walk watches.
 """
 abstract type Diagram <: SignalBlock end
+function marks end
 initial_continuous(b::Diagram) = copy(b.start)
 initial_discrete(::Diagram) = [0.0]
 start!(x, z, ::Diagram, u, t) = (z[1] = t; nothing)
 derivatives!(dx, b::Diagram, x, z, u, t) = (walk(Rates(dx), b, x, u); nothing)
+condition_count(b::Diagram) = 2marks(b)
 conditions!(on, b::Diagram, x, z, u, t) = (walk(Watch(on, t > z[1]), b, x, u); nothing)
-event!(x, b::Diagram, k, on, z, u, t) = (walk(Change(x, k), b, x, u); nothing)
+function event!(x, b::Diagram, k, on, z, u, t)
+    walk(Change(x, mod1(k, marks(b))), b, x, u)
+    return nothing
+end
 
 "The rate of state `i`."
 drive!(w::Rates, i, rate) = (w.dx[i] = rate; nothing)
 drive!(::Task, i, rate) = nothing
 "A bend in a curve. Nothing happens there, but no step of the solver goes across it."
-bend!(w::Watch, k, on) = (w.on[k] = on; nothing)
+bend!(w::Watch, k, on) = (w.on[k] = on; w.on[w.half + k] = false; nothing)
 bend!(::Task, k, on) = nothing
 
 # ---------------------------------------------------------------- without limits
@@ -89,8 +108,7 @@ function limit!(w::Rates, k, x, i, rate, low, high)
     return nothing
 end
 function limit!(w::Watch, k, x, i, rate, low, high)
-    w.on[k] = w.begun && due(x, i, rate, low, high)
-    return nothing
+    return report!(w, k, due(x, i, rate, low, high), held(x, i) == 0)
 end
 function limit!(w::Change, k, x, i, rate, low, high)
     w.k == k && due(x, i, rate, low, high) || return nothing

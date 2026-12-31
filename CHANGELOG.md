@@ -4,12 +4,8 @@
 
 - The goal is now an open electrical library: a [roadmap](docs/design/002-roadmap.md) in eight stages, and a [comparison](docs/design/003-coverage.md) of 435 blocks
 - A [study](docs/studies/switching/README.md) of circuits with ideal switches and diodes, the basis of the first stage
-<<<<<<< HEAD
 - [ElectricalBlocks](lib/ElectricalBlocks/README.md), a package of its own for this and other simulators: circuits with ideal switches, diodes and thyristors, put together by names, saved as text and used as one block. A block can have a behaviour of its own, such as a fuse that melts. Gyrators and controlled sources work inside loops, and small circuits keep their accuracy beside large ones
-=======
-- [ElectricalBlocks](lib/ElectricalBlocks/README.md), a package of its own for this and other simulators: circuits with ideal switches, diodes and thyristors, put together by names, saved as text and used as one block. A block can have a behaviour of its own, such as a fuse that melts
 - Circuits with ideal switches, diodes and three phases can be drawn: valves, bridges, converters, lines, transformers, breakers and faults of the package have pins on the canvas. Three phases are one thick wire. Three examples show a buck converter, an inverter and a fault behind a transformer
->>>>>>> origin/electrical/studio-circuits
 - The signal blocks of that package are [in the program](docs/guide/electricalLibrary.md): on the canvas, in scripts and for agents, with their settings, exact edges and energy balance. Three examples show a drive with every pulse of its inverter, a phase-locked loop and a generator with exciter and stabiliser
 - The base for all electrical libraries: an [interface](docs/design/005-library-interface.md) that other simulators can use too, settings, shared conventions, a check for any block, and a [list of all blocks](lib/ElectricalBlocks/BLOCKS.md)
 - Signals and control: pulses for bridges with two and three levels, Vienna rectifiers, modules in series and thyristor bridges, with exact edges; transforms for three, five and six phases; mean and RMS values, harmonics, distortion, power and sequences over a period; phase-locked loops; three-phase waves after a programme, with dips and harmonics; counters, timers and latches; filters tuned by a signal; RST, sliding-mode and adaptive controllers and a Smith predictor

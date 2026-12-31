@@ -144,7 +144,21 @@ end
         SourceControlledExciter(; fed..., time = 0.0, inner_feedback = 0.1),
         StaticExciterPaths(; fed...), StaticExciterFeedforward(; fed..., time = 0.0),
         StaticExciterFeedforward(; fed..., current_gain = 9.0),
-        StaticExciterFieldCurrent(; fed..., second_gain = 0.2), DualStabiliser(), LoadController())
+        StaticExciterFieldCurrent(; fed..., second_gain = 0.2), DualStabiliser(), LoadController(),
+        DualStabiliser(compensation = "integrators"),
+        ACExciter(; fed..., second_gain = 2.0, current_feedback = 0.1),
+        ACExciter(; fed..., feedback_from = "regulator", feedback_lag_time = 0.1),
+        ACExciterSelfFed(; fed...), ACExciterSelfFed(; fed..., integral_gain = 1.0, bend_voltage = 1.0),
+        ACExciterControlled(; fed...), ACExciterTerminalFed(; fed...),
+        ACExciterTerminalFed(; fed..., limiter_reference = 1.0, limiter_gain = 5.0),
+        ACExciterPowerStage(; fed..., second_gain = 0.2, second_commutation = 0.1),
+        ACExciterPowerStage(; fed..., power_stage = "chopper", inner_integral_gain = 1.0),
+        ACExciterPaths(; fed..., current_gain = 0.2, second_constant = 0.1, second_below = 1.1),
+        StaticExciterCompound(; fed..., current_gain = 1.0),
+        StaticExciterFieldVoltage(; fed..., integral_gain = 1.0, highest_feedback = 1.0),
+        StaticExciterReference(; start...), StaticExciterReference(; start..., time = 0.0),
+        StaticExciterDifferential(; fed..., current_gain = 1.0),
+        StaticExciterStages(; fed..., stabiliser_place = "own path"))
         values = Dict(
             "terminal_voltage" => v, "field_current" => i, "active_current" => 0.8,
             "reactive_current" => 0.3, "in" => 7.0, "first" => 1.0, "second" => 0.8,
@@ -175,6 +189,12 @@ end
         ("limiter of the field current would act",
         () -> StaticExciterFeedforward(current_limit = 2.05)),
         ("list of four numbers", () -> StaticExciterPaths(over_times = [1.0])),
+        ("list of four numbers", () -> StaticExciterStages(under_times = [1.0])),
+        ("lag above zero", () -> StaticExciterStages(over_times = [1.0, 0.0, 0.0, 0.0])),
+        ("without a field voltage", () -> ACExciterSelfFed(start_field_voltage = 0.0)),
+        ("chopper would give no voltage",
+        () -> ACExciterPowerStage(power_stage = "chopper", on_above = 0.9)),
+        ("reference of the voltage", () -> StaticExciterReference(gain = 5.0)),
         ("resistance above zero", () -> ACExciter(exciter_constant = 0.0)),
         ("ring for ever", () -> SpeedStabiliser(filter_a2 = 0.1)),
         ("two columns", () -> SteamTurbineGovernor(valve_curve = [0.0 0.0; 1.0 0.0])),
@@ -191,7 +211,18 @@ end
         StaticExciter(time = 0.0), LeadLag(limit = "state"), LeadLag(limit = "output"),
         LimitedIntegrator(limit = "output"), Washout(limited = true),
         SpeedStabiliser(filter_a1 = 0.1, filter_a2 = 0.01, filter_a6 = 0.001),
-        SteamTurbineGovernor(deadband = 0.1, deadband_form = "offset"))
+        SteamTurbineGovernor(deadband = 0.1, deadband_form = "offset"),
+        ACExciter(underexcitation = "output gate", feedback_from = "regulator"),
+        ACExciterSelfFed(underexcitation = "output gate", overexcitation = "output gate"),
+        ACExciterPowerStage(power_stage = "chopper", second_gain = 0.2),
+        ACExciterPaths(underexcitation = "gate", overexcitation = "output gate",
+        stabiliser_place = "own path while a limiter acts", second_gain = 0.2,
+        second_below = 1.1),
+        StaticExciterReference(time = 0.0, underexcitation = "gate", overexcitation = "output gate"),
+        StaticExciterStages(underexcitation = "gate", overexcitation = "gate",
+        stabiliser_place = "own path", current_gain = 0.2),
+        DualStabiliser(compensation = "integrators", integrator_times = [
+        0.1, 0.1, 0.1, 0.0]))
         @test check(b)
     end
 end

@@ -93,7 +93,7 @@ function feedthrough(b::StaticExciter)
                 i == l.over && l.over_place == OUTPUT
             for i in eachindex(inports(b))]
 end
-condition_count(::StaticExciter) = 12
+marks(::StaticExciter) = 12
 function amplifier_limits(b::StaticExciter)
     return b.old ? (-Inf, Inf) : (b.regulator_lower, b.regulator_upper)
 end
@@ -253,7 +253,7 @@ end
 function feedthrough(b::SourceControlledExciter)
     return direct_inputs(length(inports(b)), b.supply, b.limiters, b.old, b.time == 0)
 end
-condition_count(::SourceControlledExciter) = 17
+marks(::SourceControlledExciter) = 17
 "The regulator of the voltage."
 function outer!(w, b::SourceControlledExciter, x, u)
     error = front!(w, 1, b, x, u, 0.0)
@@ -367,7 +367,7 @@ function inports(b::StaticExciterPaths)
 end
 outports(::StaticExciterPaths) = field_voltage()
 feedthrough(b::StaticExciterPaths) = [i == 1 for i in eachindex(inports(b))]
-condition_count(::StaticExciterPaths) = 11
+marks(::StaticExciterPaths) = 11
 function outputs!(y, b::StaticExciterPaths, x, z, u, t)
     v = max(u[1][], 0.0)
     y[1][] = limited(x, 8, v * b.lower, v * b.upper)
@@ -502,7 +502,7 @@ outports(::StaticExciterFeedforward) = field_voltage()
 function feedthrough(b::StaticExciterFeedforward)
     return direct_inputs(length(inports(b)), b.supply, b.limiters, false, b.time == 0)
 end
-condition_count(::StaticExciterFeedforward) = 18
+marks(::StaticExciterFeedforward) = 18
 "What the limiter of the field current allows."
 function allowed!(w, k, b::StaticExciterFeedforward, u)
     top = b.current_gain * (b.current_limit - u[4][])
@@ -655,7 +655,7 @@ outports(::StaticExciterFieldCurrent) = field_voltage()
 function feedthrough(b::StaticExciterFieldCurrent)
     return direct_inputs(length(inports(b)), b.supply, b.limiters, false, false)
 end
-condition_count(::StaticExciterFieldCurrent) = 15
+marks(::StaticExciterFieldCurrent) = 15
 function output!(w, k, b::StaticExciterFieldCurrent, x, u)
     current = stator(b.supply, u)
     first_ = supply!(w, k, b.supply, u[1][], current, u[4][])

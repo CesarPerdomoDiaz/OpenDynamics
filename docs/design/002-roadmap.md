@@ -4,7 +4,7 @@
 
 **Yardstick.** The blocks of Simscape Electrical R2026b, [compared one by one](003-coverage.md) with ours.
 <!-- coverage:summary -->
-**192 of its 435 blocks are covered today.** We have 48 more in a simpler form, and 38 can be put together from existing blocks. Another 23 are finished in the library package and wait for their place in the program.
+**192 of its 435 blocks are covered today.** We have 48 more in a simpler form, and 38 can be put together from existing blocks. Another 36 are finished in the library package and wait for their place in the program.
 <!-- /coverage:summary -->
 
 Written on 30 December 2026. It replaces the limits of the [first development plan](004-first-plan.md), which left out switching converters and three-phase transients.
@@ -19,7 +19,7 @@ Written on 30 December 2026. It replaces the limits of the [first development pl
 | 3 | [Power electronics](#stage-3-power-electronics) | 63 | 33 | 12 | 1, 2 | 175 of 435 |
 | 4 | [Three-phase networks and converters](#stage-4-three-phase-networks-and-converters) | 57 | 24 | 0 | 3 | 232 of 435 |
 | 5 | [Machines and drives](#stage-5-machines-and-drives) | 63 | 24 | 6 | 4 | 295 of 435 |
-| 6 | [Power stations and grids](#stage-6-power-stations-and-grids) | 49 | 17 | 5 | 2; 4 for single-phase faults | 344 of 435 |
+| 6 | [Power stations and grids](#stage-6-power-stations-and-grids) | 49 | 17 | 18 | 2; 4 for single-phase faults | 344 of 435 |
 | 7 | [Heat, magnetism and motion](#stage-7-heat-magnetism-and-motion) | 30 | 0 | 0 | 1 | 374 of 435 |
 | 8 | [Electronics](#stage-8-electronics) | 60 | 0 | 0 | 1 | 434 of 435 |
 <!-- /coverage:stages -->
@@ -133,7 +133,7 @@ Saturation, iron loss and measured flux tables for the present machines; brushle
 Synchronous machine models used in grid studies, exciters, stabilisers and governors, load flow and a start from its solution, long lines on which waves travel, phasor measurement, impedance scans and solar plant control.
 
 <!-- coverage:done-6 -->
-**Done so far:** 17 of 49 blocks work in the program, and 5 more are finished in the package. Types: `SalientPoleMachine`, `RoundRotorMachine`, `GridMachineMeter`, `SteamGovernor`, `ACExciter`, `ACExciterFieldCurrent`, `ACExciterPID`, `DCExciter`, `DCExciterPID`, `StaticExciter`, `SourceControlledExciter`, `StaticExciterPaths`, `StaticExciterFeedforward`, `StaticExciterFieldCurrent`, `SpeedStabiliser`, `DualStabiliser`, `LoadController`, `SteamTurbineGovernor`, `HydroGovernor`.
+**Done so far:** 17 of 49 blocks work in the program, and 18 more are finished in the package. Types: `SalientPoleMachine`, `RoundRotorMachine`, `GridMachineMeter`, `SteamGovernor`, `ACExciter`, `ACExciterSelfFed`, `ACExciterControlled`, `ACExciterTerminalFed`, `ACExciterFieldCurrent`, `ACExciterPID`, `ACExciterPowerStage`, `ACExciterPaths`, `DCExciter`, `DCExciterPID`, `StaticExciter`, `StaticExciterCompound`, `StaticExciterFieldVoltage`, `SourceControlledExciter`, `StaticExciterPaths`, `StaticExciterFeedforward`, `StaticExciterReference`, `StaticExciterFieldCurrent`, `StaticExciterDifferential`, `StaticExciterStages`, `SpeedStabiliser`, `DualStabiliser`, `LoadController`, `SteamTurbineGovernor`, `HydroGovernor`.
 <!-- /coverage:done-6 -->
 
 **In the engine:** an exact delay, because a wave takes time to travel along a line. The present continuous delay is an approximation.
