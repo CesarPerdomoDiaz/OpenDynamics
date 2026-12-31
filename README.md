@@ -96,7 +96,7 @@ and run `.\bin\opendynamics.cmd` on Windows or `bin/opendynamics` on Linux and m
 
 The editor opens in your browser. Choose **File › Examples…**, open *Electric car on the urban cycle* and press **Run**. The car follows the drive cycle, and the plot shows its speed. Select a block to change its data on the right, tick **Keep** next to the run and run again to compare. **Energy** shows how much braking brings back to the battery.
 
-There are 33 [examples](examples/README.md) and three [labs](examples/labs/LAB1.md) with answers. [Getting started](docs/guide/gettingStarted.md) builds a first model from an empty diagram.
+There are 37 [examples](examples/README.md) and three [labs](examples/labs/LAB1.md) with answers. [Getting started](docs/guide/gettingStarted.md) builds a first model from an empty diagram.
 
 ## Getting started with scripts
 
