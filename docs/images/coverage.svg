@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="434" viewBox="0 0 900 434" role="img" aria-label="281 of 435 blocks are covered. Bars show each area." font-family="system-ui, Segoe UI, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="434" viewBox="0 0 900 434" role="img" aria-label="294 of 435 blocks are covered. Bars show each area." font-family="system-ui, Segoe UI, Helvetica, Arial, sans-serif">
 <rect x="0.5" y="0.5" width="899" height="433" rx="10" fill="#ffffff" stroke="#dddddd"/>
-<text x="24" y="36" font-size="18" font-weight="600" fill="#191919">281 of 435 blocks covered so far</text>
+<text x="24" y="36" font-size="18" font-weight="600" fill="#191919">294 of 435 blocks covered so far</text>
 <rect x="24" y="54" width="12" height="12" rx="3" fill="#0f4a96"/><text x="42" y="64.5" font-size="13" fill="#666666">covered</text>
 <rect x="117.0" y="54" width="12" height="12" rx="3" fill="#257de0"/><text x="135.0" y="64.5" font-size="13" fill="#666666">partly</text>
 <rect x="203.0" y="54" width="12" height="12" rx="3" fill="#84b9f3"/><text x="221.0" y="64.5" font-size="13" fill="#666666">can be put together from existing blocks</text>
 <rect x="527.0" y="54" width="12" height="12" rx="3" fill="#e4e4e4"/><text x="545.0" y="64.5" font-size="13" fill="#666666">missing</text>
 <text x="204" y="105" font-size="13" text-anchor="end" fill="#191919">Control</text>
-<path d="M216 92 h514 v16 h-514 z" fill="#0f4a96"/>
-<path d="M732 92 h36 a4 4 0 0 1 4 4 v8 a4 4 0 0 1 -4 4 h-36 z" fill="#e4e4e4"/>
-<text x="780" y="105" font-size="13" fill="#666666">129 of 139</text>
+<path d="M216 92 h550 v16 h-550 z" fill="#0f4a96"/>
+<path d="M768 92 h4 v16 h-4 z" fill="#e4e4e4"/>
+<text x="780" y="105" font-size="13" fill="#666666">138 of 139</text>
 <text x="204" y="132" font-size="13" text-anchor="end" fill="#191919">Machines and actuators</text>
-<path d="M216 119 h70 v16 h-70 z" fill="#0f4a96"/>
-<path d="M288 119 h46 v16 h-46 z" fill="#257de0"/>
-<path d="M336 119 h6 v16 h-6 z" fill="#84b9f3"/>
-<path d="M344 119 h104 a4 4 0 0 1 4 4 v8 a4 4 0 0 1 -4 4 h-104 z" fill="#e4e4e4"/>
-<text x="460" y="132" font-size="13" fill="#666666">18 of 59</text>
+<path d="M216 119 h86 v16 h-86 z" fill="#0f4a96"/>
+<path d="M304 119 h62 v16 h-62 z" fill="#257de0"/>
+<path d="M368 119 h2 v16 h-2 z" fill="#84b9f3"/>
+<path d="M372 119 h76 a4 4 0 0 1 4 4 v8 a4 4 0 0 1 -4 4 h-76 z" fill="#e4e4e4"/>
+<text x="460" y="132" font-size="13" fill="#666666">22 of 59</text>
 <text x="204" y="159" font-size="13" text-anchor="end" fill="#191919">Passive</text>
 <path d="M216 146 h142 v16 h-142 z" fill="#0f4a96"/>
 <path d="M360 146 h2 v16 h-2 z" fill="#257de0"/>

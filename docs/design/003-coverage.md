@@ -3,7 +3,7 @@
 The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Electrical R2026b, read on 30 December 2026, against the blocks of OpenDynamics Studio. The numbers and tables come from one list, [coverage.csv](coverage.csv).
 
 <!-- coverage:result -->
-**Of 435 blocks, 281 are covered, 20 partly, 37 can be put together from blocks we have, and 97 are missing.**
+**Of 435 blocks, 294 are covered, 24 partly, 36 can be put together from blocks we have, and 81 are missing.**
 <!-- /coverage:result -->
 
 ![Bars for each area, divided into covered, partly, buildable and missing](../images/coverage.svg)
@@ -12,7 +12,7 @@ The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Elec
 | Area | Blocks | Covered | Partly | Buildable | Missing |
 |---|--:|--:|--:|--:|--:|
 | Connectors and References | 14 | 5 | 0 | 7 | 2 |
-| Electromechanical | 59 | 18 | 12 | 2 | 27 |
+| Electromechanical | 59 | 22 | 16 | 1 | 20 |
 | Integrated Circuits | 21 | 18 | 1 | 1 | 1 |
 | Passive | 54 | 36 | 1 | 1 | 16 |
 | Semiconductors and Converters | 52 | 30 | 2 | 5 | 15 |
@@ -22,8 +22,8 @@ The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Elec
 | Utilities | 3 | 2 | 0 | 0 | 1 |
 | DQ0 Components | 4 | 2 | 1 | 0 | 1 |
 | Additional Components (SPICE) | 32 | 0 | 1 | 20 | 11 |
-| Control | 139 | 129 | 0 | 0 | 10 |
-| **Total** | **435** | **281** | **20** | **37** | **97** |
+| Control | 139 | 138 | 0 | 0 | 1 |
+| **Total** | **435** | **294** | **24** | **36** | **81** |
 <!-- /coverage:areas -->
 
 - **Covered:** one of our blocks does the same job in ordinary use. Options such as thermal terminals may be absent.
@@ -94,14 +94,15 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Induction Machine Squirrel Cage | covered | `library.induction_machine`, `library.induction_motor` |  | 5 |
 | Induction Machine Wound Rotor | partly | `library.induction_motor`, `library.induction_machine` | the slip rings are signals, not terminals | 5 |
 | Induction Machine Measurement | covered | `library.machine_measurement`, `library.slip_measurement` |  | 5 |
-| FEM-Parameterized Induction Machine (Squirrel Cage), FEM-Parameterized Induction Machine (Wound Rotor), Induction Machine (Single-Phase) | missing |  |  | 5 |
+| FEM-Parameterized Induction Machine (Squirrel Cage), FEM-Parameterized Induction Machine (Wound Rotor) | missing |  |  | 5 |
+| Induction Machine (Single-Phase) | covered | `library.single_phase_induction_motor` |  | 5 |
 
 **Brushed Motors**
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
 | DC Motor, Shunt Motor | covered | `library.dc_motor` |  | 3 |
-| RC Servo | buildable | `control.dc_motor`, `control.pid` |  | 5 |
+| RC Servo | covered | `library.servo_pulse_decoder`, `library.dc_motor`, `library.speed_controller`, `library.dc_current_controller` |  | 5 |
 | Compound Motor, Universal Motor | covered | `library.dc_motor` |  | 5 |
 
 **Mechanical**
@@ -133,7 +134,11 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
 | Synchronous Reluctance Machine | partly | `machine.reluctance`, `library.synchronous_reluctance_machine` | two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals | 5 |
-| Stepper Motor, Stepper Motor Driver, Switched Reluctance Machine, Switched Reluctance Machine (Multi-Phase), Unipolar Stepper Motor, Unipolar Stepper Motor Driver | missing |  |  | 5 |
+| Stepper Motor | covered | `library.stepper_motor` |  | 5 |
+| Stepper Motor Driver | partly | `library.stepper_driver` | voltages and currents are signals, not terminals | 5 |
+| Switched Reluctance Machine, Switched Reluctance Machine (Multi-Phase) | partly | `library.switched_reluctance_machine` | voltages and currents are signals, not terminals | 5 |
+| Unipolar Stepper Motor | covered | `library.stepper_motor` |  | 5 |
+| Unipolar Stepper Motor Driver | partly | `library.stepper_driver` | voltages and currents are signals, not terminals | 5 |
 
 **Synchronous**
 
@@ -461,9 +466,9 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Induction Machine Current Controller | covered | `library.current_controller` |  | 5 |
 | Induction Machine Scalar Control | covered | `library.scalar_control` |  | 5 |
 | Induction Machine Direct Torque Control | covered | `library.direct_torque_control` |  | 5 |
-| Induction Machine Direct Torque Control (Single-Phase) | missing |  |  | 5 |
+| Induction Machine Direct Torque Control (Single-Phase) | covered | `library.single_phase_torque_control` |  | 5 |
 | Induction Machine Direct Torque Control with Space Vector Modulator | covered | `library.direct_torque_vector_control` |  | 5 |
-| Induction Machine Field-Oriented Control (Single-Phase) | missing |  |  | 5 |
+| Induction Machine Field-Oriented Control (Single-Phase) | covered | `library.single_phase_induction_control` |  | 5 |
 
 **Mathematical Transforms**
 
@@ -481,7 +486,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 |---|---|---|---|--:|
 | Power Measurement (Three-Phase) | covered | `library.power_measurement` |  | 2 |
 | Power Measurement (Three-Phase, Instantaneous) | covered | `library.instantaneous_power` |  | 2 |
-| Phasor Measurement Unit (PMU, Three-Phase) | missing |  |  | 6 |
+| Phasor Measurement Unit (PMU, Three-Phase) | covered | `library.phasor_measurement` |  | 6 |
 | Power Measurement | covered | `library.power_measurement` |  | 2 |
 | RMS Measurement | covered | `library.rms_measurement` |  | 2 |
 | Sequence Analyzer | covered | `library.sequence_measurement` |  | 2 |
@@ -526,7 +531,8 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| Impedance Scan (Three-Phase), Solar PV Controller (Three-Phase) | missing |  |  | 6 |
+| Impedance Scan (Three-Phase) | covered | `library.impedance_scan` |  | 6 |
+| Solar PV Controller (Three-Phase) | covered | `library.solar_plant_controller` |  | 6 |
 
 **SM Control**
 
@@ -565,7 +571,10 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| SRM Commutation Logic, SRM Current Controller, SRM Current Controller with PWM Generation, SRM Hysteresis Current Controller | missing |  |  | 5 |
+| SRM Commutation Logic | covered | `library.reluctance_commutation` |  | 5 |
+| SRM Current Controller | covered | `library.reluctance_current_controller` |  | 5 |
+| SRM Current Controller with PWM Generation | covered | `library.reluctance_current_controller`, `library.reluctance_pulses` |  | 5 |
+| SRM Hysteresis Current Controller | covered | `library.reluctance_hysteresis_control` |  | 5 |
 
 **Turbine-Governors Control**
 

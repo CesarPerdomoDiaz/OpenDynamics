@@ -1,12 +1,12 @@
 # Blocks of ElectricalBlocks
 
-Written by `docs/make_library.jl` from the package itself. 222 blocks so far. Inputs and outputs are shown for the default settings; some settings add more. How to use one: `BridgeModulator(frequency = 20e3)` makes it, and the [interface](../../docs/design/005-library-interface.md) says what a simulator does with it.
+Written by `docs/make_library.jl` from the package itself. 236 blocks so far. Inputs and outputs are shown for the default settings; some settings add more. How to use one: `BridgeModulator(frequency = 20e3)` makes it, and the [interface](../../docs/design/005-library-interface.md) says what a simulator does with it.
 
 | Library | Blocks |
 |---|---|
 | [Circuits](#circuits) | [Resistor](#resistor), [Capacitor](#capacitor), [Inductor](#inductor), [Coupled inductors](#coupled-inductors), [Ideal transformer](#ideal-transformer), [Gyrator](#gyrator), [Voltage-controlled voltage source](#voltage-controlled-voltage-source), [Voltage-controlled current source](#voltage-controlled-current-source), [Current-controlled voltage source](#current-controlled-voltage-source), [Current-controlled current source](#current-controlled-current-source), [Voltage source](#voltage-source), [Current source](#current-source), [Ideal switch](#ideal-switch), [Ideal diode](#ideal-diode), [Ideal thyristor](#ideal-thyristor), [Open end](#open-end), [Circuit](#circuit) |
-| [Signals and control](#signals-and-control) | [Pulse-width modulator](#pulse-width-modulator), [Bridge modulator](#bridge-modulator), [Modulator for modules in series](#modulator-for-modules-in-series), [Modulation wave](#modulation-wave), [Thyristor pulses](#thyristor-pulses), [Clarke transform](#clarke-transform), [Park transform](#park-transform), [Rotation of axes](#rotation-of-axes), [Symmetrical components](#symmetrical-components), [Transform for five and six phases](#transform-for-five-and-six-phases), [Moving average](#moving-average), [RMS value](#rms-value), [Harmonics](#harmonics), [Total harmonic distortion](#total-harmonic-distortion), [Power over a period](#power-over-a-period), [Power of the instant](#power-of-the-instant), [Sequences of three phases](#sequences-of-three-phases), [Phase-locked loop](#phase-locked-loop), [Three-phase sine](#three-phase-sine), [Programmed three-phase wave](#programmed-three-phase-wave), [Stairs](#stairs), [Sample and hold](#sample-and-hold), [Set-reset flip-flop](#set-reset-flip-flop), [Shift register](#shift-register), [Counter](#counter), [Change detector](#change-detector), [Monostable flip-flop](#monostable-flip-flop), [On-off delay](#on-off-delay), [Low-pass filter with variable time constant](#low-pass-filter-with-variable-time-constant), [Sampled low-pass filter with variable time constant](#sampled-low-pass-filter-with-variable-time-constant), [Second-order filter with variable frequency](#second-order-filter-with-variable-frequency), [Wrapped integrator](#wrapped-integrator), [Sampled wrapped integrator](#sampled-wrapped-integrator), [RST controller](#rst-controller), [Smith predictor](#smith-predictor), [Adaptive controller with reference model](#adaptive-controller-with-reference-model), [Sliding mode controller](#sliding-mode-controller), [Voltage controller for a DC converter](#voltage-controller-for-a-dc-converter), [Voltage controller for a thyristor bridge](#voltage-controller-for-a-thyristor-bridge), [Voltage controller for a cycloconverter](#voltage-controller-for-a-cycloconverter), [Controller for a rectifier with a power factor of one](#controller-for-a-rectifier-with-a-power-factor-of-one) |
-| [Machines and drives](#machines-and-drives) | [Shaft](#shaft), [Induction machine](#induction-machine), [Permanent-magnet machine](#permanent-magnet-machine), [Synchronous reluctance machine](#synchronous-reluctance-machine), [Machine with magnets and field winding](#machine-with-magnets-and-field-winding), [Brushless DC machine](#brushless-dc-machine), [Machine measurement](#machine-measurement), [Slip measurement](#slip-measurement), [Current controller](#current-controller), [Voltage limiter](#voltage-limiter), [Current references](#current-references), [Speed controller](#speed-controller), [Control of a synchronous machine](#control-of-a-synchronous-machine), [Torque estimator](#torque-estimator), [Rotor flux observer](#rotor-flux-observer), [Control of an induction machine](#control-of-an-induction-machine), [Voltage and frequency control](#voltage-and-frequency-control), [Six-step commutation](#six-step-commutation), [Hysteresis current control](#hysteresis-current-control), [Current controller with field winding](#current-controller-with-field-winding), [Current references with field winding](#current-references-with-field-winding), [Control of a machine with field winding](#control-of-a-machine-with-field-winding), [Brushless current controller](#brushless-current-controller), [DC current controller](#dc-current-controller), [DC voltage controller](#dc-voltage-controller), [Direct torque control](#direct-torque-control), [Direct torque control with space vectors](#direct-torque-control-with-space-vectors), [Incremental encoder](#incremental-encoder), [Quadrature decoder](#quadrature-decoder), [Hall sensors](#hall-sensors), [Hall decoder](#hall-decoder), [Inductive position sensor](#inductive-position-sensor), [Resolver](#resolver), [Resolver converter](#resolver-converter), [DC motor](#dc-motor), [Induction motor](#induction-motor), [Permanent-magnet motor](#permanent-magnet-motor), [Brushless DC motor](#brushless-dc-motor) |
+| [Signals and control](#signals-and-control) | [Pulse-width modulator](#pulse-width-modulator), [Bridge modulator](#bridge-modulator), [Modulator for modules in series](#modulator-for-modules-in-series), [Modulation wave](#modulation-wave), [Thyristor pulses](#thyristor-pulses), [Clarke transform](#clarke-transform), [Park transform](#park-transform), [Rotation of axes](#rotation-of-axes), [Symmetrical components](#symmetrical-components), [Transform for five and six phases](#transform-for-five-and-six-phases), [Moving average](#moving-average), [RMS value](#rms-value), [Harmonics](#harmonics), [Total harmonic distortion](#total-harmonic-distortion), [Power over a period](#power-over-a-period), [Power of the instant](#power-of-the-instant), [Sequences of three phases](#sequences-of-three-phases), [Phase-locked loop](#phase-locked-loop), [Three-phase sine](#three-phase-sine), [Programmed three-phase wave](#programmed-three-phase-wave), [Stairs](#stairs), [Sample and hold](#sample-and-hold), [Set-reset flip-flop](#set-reset-flip-flop), [Shift register](#shift-register), [Counter](#counter), [Change detector](#change-detector), [Monostable flip-flop](#monostable-flip-flop), [On-off delay](#on-off-delay), [Low-pass filter with variable time constant](#low-pass-filter-with-variable-time-constant), [Sampled low-pass filter with variable time constant](#sampled-low-pass-filter-with-variable-time-constant), [Second-order filter with variable frequency](#second-order-filter-with-variable-frequency), [Wrapped integrator](#wrapped-integrator), [Sampled wrapped integrator](#sampled-wrapped-integrator), [RST controller](#rst-controller), [Smith predictor](#smith-predictor), [Adaptive controller with reference model](#adaptive-controller-with-reference-model), [Sliding mode controller](#sliding-mode-controller), [Voltage controller for a DC converter](#voltage-controller-for-a-dc-converter), [Voltage controller for a thyristor bridge](#voltage-controller-for-a-thyristor-bridge), [Voltage controller for a cycloconverter](#voltage-controller-for-a-cycloconverter), [Controller for a rectifier with a power factor of one](#controller-for-a-rectifier-with-a-power-factor-of-one), [Phasor measurement](#phasor-measurement), [Impedance scan](#impedance-scan), [Controller for a solar plant](#controller-for-a-solar-plant) |
+| [Machines and drives](#machines-and-drives) | [Shaft](#shaft), [Induction machine](#induction-machine), [Permanent-magnet machine](#permanent-magnet-machine), [Synchronous reluctance machine](#synchronous-reluctance-machine), [Machine with magnets and field winding](#machine-with-magnets-and-field-winding), [Brushless DC machine](#brushless-dc-machine), [Machine measurement](#machine-measurement), [Slip measurement](#slip-measurement), [Current controller](#current-controller), [Voltage limiter](#voltage-limiter), [Current references](#current-references), [Speed controller](#speed-controller), [Control of a synchronous machine](#control-of-a-synchronous-machine), [Torque estimator](#torque-estimator), [Rotor flux observer](#rotor-flux-observer), [Control of an induction machine](#control-of-an-induction-machine), [Voltage and frequency control](#voltage-and-frequency-control), [Six-step commutation](#six-step-commutation), [Hysteresis current control](#hysteresis-current-control), [Current controller with field winding](#current-controller-with-field-winding), [Current references with field winding](#current-references-with-field-winding), [Control of a machine with field winding](#control-of-a-machine-with-field-winding), [Brushless current controller](#brushless-current-controller), [DC current controller](#dc-current-controller), [DC voltage controller](#dc-voltage-controller), [Direct torque control](#direct-torque-control), [Direct torque control with space vectors](#direct-torque-control-with-space-vectors), [Incremental encoder](#incremental-encoder), [Quadrature decoder](#quadrature-decoder), [Hall sensors](#hall-sensors), [Hall decoder](#hall-decoder), [Inductive position sensor](#inductive-position-sensor), [Resolver](#resolver), [Resolver converter](#resolver-converter), [DC motor](#dc-motor), [Induction motor](#induction-motor), [Permanent-magnet motor](#permanent-magnet-motor), [Brushless DC motor](#brushless-dc-motor), [Induction motor for one phase](#induction-motor-for-one-phase), [Control of an induction motor for one phase](#control-of-an-induction-motor-for-one-phase), [Direct torque control for one phase](#direct-torque-control-for-one-phase), [Switched reluctance machine](#switched-reluctance-machine), [Reluctance commutation](#reluctance-commutation), [Reluctance hysteresis control](#reluctance-hysteresis-control), [Reluctance current controller](#reluctance-current-controller), [Reluctance pulses](#reluctance-pulses), [Stepper motor](#stepper-motor), [Stepper driver](#stepper-driver), [Servo pulse decoder](#servo-pulse-decoder) |
 | [Power stations and grids](#power-stations-and-grids) | [Lead-lag](#lead-lag), [Washout](#washout), [Limited integrator](#limited-integrator), [Value gate](#value-gate), [Exciter saturation](#exciter-saturation), [Exciter with DC machine](#exciter-with-dc-machine), [Exciter with DC machine and PID regulator](#exciter-with-dc-machine-and-pid-regulator), [Exciter with alternator and diodes](#exciter-with-alternator-and-diodes), [Exciter with alternator and PID regulator](#exciter-with-alternator-and-pid-regulator), [Exciter with alternator and regulator of its field current](#exciter-with-alternator-and-regulator-of-its-field-current), [Exciter with alternator that feeds its regulator](#exciter-with-alternator-that-feeds-its-regulator), [Exciter with alternator and thyristors](#exciter-with-alternator-and-thyristors), [Exciter with alternator and regulator fed from the terminals](#exciter-with-alternator-and-regulator-fed-from-the-terminals), [Exciter with alternator and power stage](#exciter-with-alternator-and-power-stage), [Exciter with alternator and three regulators](#exciter-with-alternator-and-three-regulators), [Static exciter](#static-exciter), [Static exciter with two regulators](#static-exciter-with-two-regulators), [Static exciter with three paths](#static-exciter-with-three-paths), [Static exciter with limiter of the field current](#static-exciter-with-limiter-of-the-field-current), [Static exciter with regulator of the field current](#static-exciter-with-regulator-of-the-field-current), [Static exciter with compound source](#static-exciter-with-compound-source), [Static exciter with loop of the field voltage](#static-exciter-with-loop-of-the-field-voltage), [Static exciter with limited reference](#static-exciter-with-limited-reference), [Static exciter with differential part](#static-exciter-with-differential-part), [Static exciter with path for the stabiliser](#static-exciter-with-path-for-the-stabiliser), [Stabiliser with one input](#stabiliser-with-one-input), [Stabiliser with two inputs](#stabiliser-with-two-inputs), [Governor with droop](#governor-with-droop), [Governor and steam turbine](#governor-and-steam-turbine), [Governor and water turbine](#governor-and-water-turbine), [Load controller](#load-controller), [Classical machine](#classical-machine), [Machine with transient windings](#machine-with-transient-windings), [Machine with round rotor](#machine-with-round-rotor), [Machine with salient poles](#machine-with-salient-poles), [Meter of a grid machine](#meter-of-a-grid-machine), [Network in phasors](#network-in-phasors) |
 | [Power electronics](#power-electronics) | [IGBT, MOSFET or GTO](#igbt-mosfet-or-gto), [Half bridge](#half-bridge), [Full bridge](#full-bridge), [Asymmetric half bridge](#asymmetric-half-bridge), [Chopper for one quadrant](#chopper-for-one-quadrant), [DC converter](#dc-converter), [Switch with positions](#switch-with-positions), [Gates of a position](#gates-of-a-position), [Circuit breaker](#circuit-breaker), [Fault](#fault), [Line or cable](#line-or-cable), [Pair of coupled lines](#pair-of-coupled-lines), [Transformer](#transformer), [Transformer with taps](#transformer-with-taps), [Gate driver](#gate-driver), [Programmed signal](#programmed-signal), [Battery](#battery), [Battery from tables](#battery-from-tables), [Supercapacitor](#supercapacitor), [Fuel cell](#fuel-cell), [Electrolyser](#electrolyser), [Solar cells](#solar-cells), [Fuse](#fuse), [Relay](#relay), [Load with constant power or current](#load-with-constant-power-or-current), [DC converter, mean values](#dc-converter-mean-values), [Bridge, mean values](#bridge-mean-values), [Power sensor](#power-sensor), [Supply rail](#supply-rail), [Busbar for direct current](#busbar-for-direct-current) |
 | [Three-phase networks and converters](#three-phase-networks-and-converters) | [Three-phase voltage source](#three-phase-voltage-source), [Three-phase current source](#three-phase-current-source), [Three-phase meter](#three-phase-meter), [Three-phase RLC](#three-phase-rlc), [Three-phase load](#three-phase-load), [Three-phase load by its power](#three-phase-load-by-its-power), [Harmonic filter](#harmonic-filter), [Three-phase impedance](#three-phase-impedance), [Three-phase line or cable](#three-phase-line-or-cable), [Three-phase transformer](#three-phase-transformer), [Earthing transformer](#earthing-transformer), [Three-phase switch](#three-phase-switch), [Three-phase breaker](#three-phase-breaker), [Three-phase fault](#three-phase-fault), [Three-phase bridge](#three-phase-bridge), [Three-phase bridge with three levels](#three-phase-bridge-with-three-levels), [Vienna rectifier](#vienna-rectifier), [Three-phase diode rectifier](#three-phase-diode-rectifier), [Three-phase thyristor bridge](#three-phase-thyristor-bridge), [Arm of modules](#arm-of-modules), [Leg of modules](#leg-of-modules), [Modular multilevel converter](#modular-multilevel-converter), [Three-phase rectifier, mean values](#three-phase-rectifier-mean-values), [Three-phase transformer with three windings](#three-phase-transformer-with-three-windings), [Phase-shifting transformer](#phase-shifting-transformer), [Coupled windings](#coupled-windings), [Line with several conductors](#line-with-several-conductors), [Three-phase load that follows signals](#three-phase-load-that-follows-signals) |
@@ -594,6 +594,44 @@ Written by `docs/make_library.jl` from the package itself. 222 blocks so far. In
 
 *Source:* Loop and filter: Y. Han, M. Luo, X. Zhao, J. M. Guerrero, L. Xu, Comparative Performance Evaluation of Orthogonal-Signal-Generators-Based Single-Phase PLL Algorithms, IEEE Transactions on Power Electronics 31 (2016) 5; one phase: M. Ciobotaru, R. Teodorescu, F. Blaabjerg, A new single-phase PLL structure based on second order generalized integrator, PESC 2006; positive sequence: P. Rodriguez and others, New positive-sequence voltage detector for grid synchronization of power converters under faulty grid conditions, PESC 2006
 
+#### Phasor measurement
+
+`PhasorMeasurement`. Phasor of the positive sequence of three phases, frequency and its rate of change, in regular reports. All values of a report belong to the same moment: 1 + periods periods of the grid before the report. Every phasor is a weighted mean over two periods, so a sudden change is smeared over this time. Harmonics and unequal phases cancel out exactly at the rated frequency.
+
+**Inputs:** `phases` (3)
+
+**Outputs:** `amplitude`, `angle` in rad, `frequency` in Hz, `rate` in Hz/s, `ready`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `frequency` | 50.0 | Hz | Rated frequency of the grid. Angles are measured against a cosine of exactly this frequency |
+| `samples` | 32 |  | Samples in each period. The highest harmonic that does no harm is two less |
+| `periods` | 1 |  | Periods from one report to the next. Frequency and its rate come from three reports |
+| `initial` | 0.0 |  | What all outputs show until there are three reports. Until then "ready" is 0 |
+
+*Source:* D. Macii, D. Belega, D. Petri, IpDFT-Tuned Estimation Algorithms for PMUs: Overview and Performance Comparison, Applied Sciences 11 (2021) 2318, equations 27 to 31, here with the angles of three reports around the middle one. Triangular weights of the class for protection: description of the open project xphasor, 2026. Amplitude: divided by the gain of this filter at the measured frequency
+
+#### Impedance scan
+
+`ImpedanceScan`. Adds a small sine to the axis d, then to the axis q, for one frequency after the other, and finds the impedance from the voltages and currents that answer. The disturbance is meant for a three-phase current source beside the plant or a voltage source in series. The scan takes 2 * (settling + window) for each frequency.
+
+**Inputs:** `voltage` (3) in V, `current` (3) in A
+
+**Outputs:** `disturbance` (3), `resistance` (4 × 4) in Ω, `reactance` (4 × 4) in Ω, `finished`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `frequencies` | 10.0, 30.0, 100.0, 300.0 | Hz | Frequencies of the disturbance, as they are seen in turning axes. In the phases, f appears as f plus and minus the frequency of the grid |
+| `amplitude` | 1.0 |  | Peak value of the disturbance, in the unit of what it drives. Small enough that a controlled plant answers in proportion, large enough to be measured |
+| `axes` | d and q |  | How the answer is given. d and q: in axes that turn with the grid. Sequences: for the vector that turns forward and its mirror image; then a grid of equal phases has nothing beside the diagonal. One of: d and q, sequences. |
+| `window` | 0.1 | s | Time over which each answer is measured. All frequencies have to fit into it a whole number of times |
+| `settling` | 0.1 | s | Time before each measurement in which the disturbance is already on, so that the grid settles |
+| `begins` | 0.0 | s | Time after the start of the run at which the scan begins |
+| `grid_frequency` | 50.0 | Hz | Frequency with which the axes turn |
+| `phase` | 0.0 | rad | Angle of the d axis at the time zero, for example that of the voltage |
+
+*Source:* M. Saad and others, A dq-Domain Impedance Measurement Methodology for Three-Phase Converters in Distributed Energy Systems, Energies 11 (2018) 2732, equations 2 to 12, with constant axes instead of a phase-locked loop
+
 ### Sources
 
 #### Three-phase sine
@@ -949,16 +987,16 @@ Written by `docs/make_library.jl` from the package itself. 222 blocks so far. In
 | Setting | Default | Unit | |
 |---|---|---|---|
 | `converter` | buck |  | Kind of the converter. One of: buck, boost, buck-boost. |
+| `second` | diode |  | What carries the current while the first valve is off, as in the converter. With a diode no current flows back, and a small load leaves gaps in it. One of: diode, valve. |
 | `inductance` | 0.0001 | H | Inductance of its coil |
 | `capacitance` | 0.0001 | F | Capacitance at its output |
 | `current_bandwidth` | 10000.0 | rad/s | How fast the current of the coil follows. At most about a third of the sampling frequency |
 | `voltage_bandwidth` | 1000.0 | rad/s | How fast the voltage follows, about a tenth of the bandwidth of the current. A boost or buck-boost converter needs less: when it has to give more, its output falls first |
-| `current_limit` | 20.0 | A | Largest wanted current of the coil. The ripple comes on top |
-| `both_directions` | false |  | The current may also flow back, in a converter with two valves |
+| `current_limit` | 20.0 | A | Largest wanted current of the coil, with two valves in both directions. The ripple comes on top |
 | `largest_duty` | 0.95 |  | Largest duty cycle |
 | `sampling_frequency` | 20000.0 | Hz | How often per second the block reads its inputs |
 
-*Source:* Averaged equations: L. Corradini, D. Maksimović, P. Mattavelli, R. Zane, Digital Control of High-Frequency Switched-Mode Power Converters, chapter 1. Bandwidth as a setting: S. Lechat Sanjuan, Voltage Oriented Control of Three-Phase Boost PWM Converters, master thesis, Chalmers University of Technology, 2010, section 3.4
+*Source:* Averaged equations: L. Corradini, D. Maksimović, P. Mattavelli, R. Zane, Digital Control of High-Frequency Switched-Mode Power Converters, chapter 1. Gaps in the current: mean value of a triangle. Bandwidth as a setting: S. Lechat Sanjuan, Voltage Oriented Control of Three-Phase Boost PWM Converters, master thesis, Chalmers University of Technology, 2010, section 3.4
 
 #### Voltage controller for a thyristor bridge
 
@@ -1019,6 +1057,40 @@ Written by `docs/make_library.jl` from the package itself. 222 blocks so far. In
 | `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
 
 *Source:* S. Lechat Sanjuan, Voltage Oriented Control of Three-Phase Boost PWM Converters, master thesis, Chalmers University of Technology, 2010, sections 3.4 and 3.5, with the exact sampled model of a coil
+
+#### Controller for a solar plant
+
+`SolarPlantController`. Searches for the voltage at which the cells give most, by small steps, and keeps going in the direction in which the power rises. The bridge feeds what arrives into the grid, with the reactive power that is asked for. In a voltage dip the reactive current has priority, the search waits, and if the grid cannot take the power, the direct voltage rises a little and the boost converter takes less. Unequal phases are not treated separately.
+
+**Inputs:** `array_voltage` in V, `array_current` in A, `direct_reference` in V, `direct_voltage` in V, `grid_current` (3) in A, `grid_voltage` (3) in V, `angle` in rad, `grid_frequency` in Hz, `reactive_power` in var
+
+**Outputs:** `duty`, `reference` (3), `array_reference` in V, `dip`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `boost_inductance` | 0.002 | H | Coil of the boost converter |
+| `array_capacitance` | 0.0001 | F | Capacitance across the cells |
+| `boost_current_limit` | 40.0 | A | Largest current of that coil |
+| `array_bandwidth` | 500.0 | rad/s | How fast the voltage of the cells follows. The current of the coil is eight times as fast, so at most about a tenth of the sampling frequency |
+| `start_voltage` | 300.0 | V | Voltage of the cells at which the search begins, a little below that without a load |
+| `search_step` | 4.0 | V | Step of the voltage in the search. Larger steps find the best point faster and swing more around it |
+| `search_interval` | 0.02 | s | Time between two steps. The power counts in its second half, so the voltage has to settle in the first |
+| `inductance` | 0.005 | H | Inductance between bridge and grid in each phase |
+| `resistance` | 0.1 | Ω | Resistance of each phase |
+| `capacitance` | 0.001 | F | Capacitance at the direct voltage |
+| `current_bandwidth` | 1500.0 | rad/s | How fast the currents in the grid follow, at most about a tenth of 2π times the sampling frequency |
+| `voltage_bandwidth` | 150.0 | rad/s | How fast the direct voltage follows, about a tenth of the bandwidth of the currents |
+| `voltage_limit` | 1.1547005383792517 |  | Longest voltage vector, 1 for half the direct voltage. A modulator without common mode allows 1, one with space vectors or a third harmonic 1.1547 |
+| `grid_amplitude` | 325.0 | V | Rated peak value of a phase of the grid |
+| `rated_current` | 20.0 | A | Rated peak value of the current of a phase |
+| `current_limit` | 24.0 | A | Largest peak value of the current of a phase |
+| `dead_band` | 0.1 |  | A voltage below its rated value by more than this part is a dip |
+| `support_gain` | 2.0 |  | Reactive current in a dip, in rated currents for each rated voltage that is missing |
+| `direct_margin` | 0.05 |  | Part by which the direct voltage may be too high before the boost converter takes less from the cells. At twice this it takes nothing |
+| `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
+| `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
+
+*Source:* Search and structure with two stages: S. Fahad and others, An Advanced Two-Stage Grid Connected PV System: A Fractional-Order Controller, arXiv 2004.14106 (2020), here with loops designed as in the other blocks. Reactive current in a dip in proportion to the missing voltage and before the active one: Y. Guo, B. C. Pal, R. A. Jabr, Global Optimality of Inverter Dynamic Voltage Support, arXiv 2106.16096 (2021), equation 8 and the usual rule they compare with. The way the boost converter gives way is our own
 
 
 ## Machines and drives
@@ -1151,6 +1223,29 @@ Written by `docs/make_library.jl` from the package itself. 222 blocks so far. In
 | `connection` | star |  | Connection of the windings. With a neutral, voltages count against it. One of: star, star with neutral, delta. |
 
 *Source:* P. Pillay, R. Krishnan, Modeling, Simulation, and Analysis of Permanent-Magnet Motor Drives, Part II: The Brushless DC Motor Drive, IEEE Transactions on Industry Applications 25 (1989), pages 274-279
+
+#### Switched reluctance machine
+
+`SwitchedReluctanceMachine`. A machine with teeth on stator and rotor, whose phases are fed one after the other. Its flux saturates and comes from a formula or a table. The phases do not influence each other; iron loss is left out.
+
+**Inputs:** `voltage` (3) in V, `angle` in rad, `speed` in rad/s
+
+**Outputs:** `current` (3) in A, `torque` in N*m, `flux` (3) in V*s
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `phases` | 3 |  | Number of phases |
+| `rotor_poles` | 4 |  | Poles of the rotor. Each phase pulls this many times in a turn |
+| `resistance` | 0.5 | Ω | Resistance of one phase of the stator |
+| `flux_from` | formula |  | Where the flux linkage comes from. The formula needs three numbers, the table measured or calculated points. One of: formula, table. |
+| `aligned_inductance` | 0.06 | H | Formula: inductance for small currents where the poles face each other |
+| `unaligned_inductance` | 0.008 | H | Formula: inductance for small currents where a pole faces a gap |
+| `saturation_flux` | 0.5 | V*s | Formula: flux linkage that a large current approaches |
+| `table_current` | 2.0, 5.0, 10.0, 20.0 | A | Table: currents of its rows, rising. Zero current means zero flux and has no row |
+| `table_angle` | 0.0, 0.7, 1.4, 2.1, 3.141592653589793 | rad | Table: electrical angles of its columns, rising, from 0 where the poles face each other to π. The other half is its mirror image |
+| `table_flux` | table | V*s | Table: flux linkage for each current and angle. Straight lines between the currents, smooth curves over the angle. Beyond the last current it goes on straight |
+
+*Source:* Formula for the flux linkage: L. Wang, K. T. Lionel, P. Chen, L. Yang, Parameter Identification of Nonlinear Flux-Linkage Model for Switched Reluctance Motor, Journal of Engineering Science and Technology Review 17 (2024) 2. Tables, coenergy and torque: Š. Mašić, J. Žorda, S. Smaka, Computation of Static, Steady-state and Dynamic Characteristics of the Switched Reluctance Motor, Automatika 43 (2002) 3-4
 
 ### Machine measurements
 
@@ -1303,6 +1398,24 @@ Written by `docs/make_library.jl` from the package itself. 222 blocks so far. In
 | `initial_angle` | 0.0 | rad | Angle of the shaft with which the loop begins |
 
 *Source:* Error signal and loop of the second type: H. Qin, Z. Wu, Angle Tracking Observer with Improved Accuracy for Resolver-to-Digital Conversion, Symmetry 11 (2019) 1347. The high frequency is removed by a product with itself, derived here
+
+#### Servo pulse decoder
+
+`ServoPulseDecoder`. Turns the length of each pulse into the wanted angle of a servo. The angle changes when a pulse ends and stays until the next one ends. With a DC motor, a gear, a sensor and a controller this makes a complete servo.
+
+**Inputs:** `pulse`
+
+**Outputs:** `angle_reference` in rad, `valid`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `shortest_pulse` | 0.001 | s | Length of a pulse that asks for the lowest angle |
+| `longest_pulse` | 0.002 | s | Length of a pulse that asks for the highest angle |
+| `lowest_angle` | -0.7853981633974483 | rad | Lowest angle |
+| `highest_angle` | 0.7853981633974483 | rad | Highest angle |
+| `timeout` | 0.1 | s | Without a pulse for this long, the output `valid` goes to 0 |
+
+*Source:* A straight line from pulse length to angle, with the usual range of 1 to 2 milliseconds
 
 ### Control
 
@@ -1733,6 +1846,135 @@ Written by `docs/make_library.jl` from the package itself. 222 blocks so far. In
 
 *Source:* Torque from the angle between both fluxes: C. Djamila, M. Yahia, Direct Torque Control Strategies of Induction Machine: Comparative Studies, in: Direct Torque Control Strategies of Electrical Machines, IntechOpen 2020, DOI 10.5772/intechopen.90199. The voltage for one period is derived here. The flux is found from currents and speed, as in the rotor flux observer
 
+#### Control of an induction motor for one phase
+
+`SinglePhaseInductionControl`. Field-oriented control of a motor with a main and an auxiliary winding, each at a full bridge. The torque is steady although the windings differ, because the currents are controlled so that the rotor sees a machine with two equal phases.
+
+**Inputs:** `torque_reference` in N*m, `current` (2) in A, `speed` in rad/s, `supply_voltage` in V
+
+**Outputs:** `reference` (2), `current_reference` (2) in A, `flux` in V*s
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `resistance` | 2.0 | Ω | Resistance of the main winding |
+| `auxiliary_resistance` | 8.0 | Ω | Resistance of the auxiliary winding |
+| `rotor_resistance` | 3.0 | Ω | Resistance of the rotor, referred to the main winding |
+| `leakage_inductance` | 0.008 | H | Leakage inductance of the main winding |
+| `auxiliary_leakage_inductance` | 0.012 | H | Leakage inductance of the auxiliary winding |
+| `rotor_leakage_inductance` | 0.008 | H | Leakage inductance of the rotor, referred to the main winding |
+| `magnetising_inductance` | 0.2 | H | Main flux linkage of the main winding per magnetising current |
+| `turns_ratio` | 1.3 |  | Effective turns of the auxiliary winding per turn of the main one |
+| `pole_pairs` | 2 |  | Pairs of poles |
+| `rated_flux` | 0.8 | V*s | Flux linkage that is kept, largest value, referred to the main winding |
+| `least_flux` | 0.05 | V*s | Without a flux the slip has no meaning. Below this value it is calculated as if there were this much |
+| `current_limit` | 50.0 | A | Longest current vector: the peak value of one phase |
+| `bandwidth` | 1000.0 | rad/s | How fast the currents follow: the error falls by the factor e in the time 1/bandwidth. With calculation delay, more than a quarter of the sampling frequency makes them overshoot |
+| `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
+| `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
+
+*Source:* Machine: A. B. Dehkordi, A Single-Phase Induction Machine Model for Real-Time Digital Simulation, International Conference on Power Systems Transients 2015. D. W. Novotny, T. A. Lipo, Vector Control and Dynamics of AC Drives, chapters on field orientation, cited from memory. The voltages for one period are derived here from the exact sampled model of each winding
+
+#### Direct torque control for one phase
+
+`SinglePhaseTorqueControl`. Switches two full bridges directly so that torque and stator flux of a motor with a main and an auxiliary winding stay within bands. The ripple depends on the sampling frequency.
+
+**Inputs:** `torque_reference` in N*m, `current` (2) in A, `speed` in rad/s
+
+**Outputs:** `gates` (8), `torque` in N*m, `flux` in V*s
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `resistance` | 2.0 | Ω | Resistance of the main winding |
+| `auxiliary_resistance` | 8.0 | Ω | Resistance of the auxiliary winding |
+| `rotor_resistance` | 3.0 | Ω | Resistance of the rotor, referred to the main winding |
+| `leakage_inductance` | 0.008 | H | Leakage inductance of the main winding |
+| `auxiliary_leakage_inductance` | 0.012 | H | Leakage inductance of the auxiliary winding |
+| `rotor_leakage_inductance` | 0.008 | H | Leakage inductance of the rotor, referred to the main winding |
+| `magnetising_inductance` | 0.2 | H | Main flux linkage of the main winding per magnetising current |
+| `turns_ratio` | 1.3 |  | Effective turns of the auxiliary winding per turn of the main one |
+| `pole_pairs` | 2 |  | Pairs of poles |
+| `rated_flux` | 0.8 | V*s | Flux linkage that is kept, largest value, referred to the main winding |
+| `least_flux` | 0.05 | V*s | Without a flux the slip has no meaning. Below this value it is calculated as if there were this much |
+| `current_limit` | 50.0 | A | Longest current vector: the peak value of one phase |
+| `torque_band` | 0.2 | N*m | The valves act when the torque is this far from its reference |
+| `flux_band` | 0.01 | V*s | The same for the flux linkage of the stator, referred to the main winding |
+| `sampling_frequency` | 40000.0 | Hz | How often per second the block reads its inputs |
+| `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
+
+*Source:* Machine: A. B. Dehkordi, A Single-Phase Induction Machine Model for Real-Time Digital Simulation, International Conference on Power Systems Transients 2015. Principle: C. Djamila, M. Yahia, Direct Torque Control Strategies of Induction Machine: Comparative Studies, in: Direct Torque Control Strategies of Electrical Machines, IntechOpen 2020, DOI 10.5772/intechopen.90199. The table for four voltage directions and the limits of current and angle are derived here
+
+#### Reluctance commutation
+
+`ReluctanceCommutation`. Turns the phases of a switched reluctance machine on and off at given angles. To brake, it uses the mirrored angles behind the aligned position.
+
+**Inputs:** `angle` in rad, `drive`
+
+**Outputs:** `active` (3)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `phases` | 3 |  | Number of phases |
+| `rotor_poles` | 4 |  | Poles of the rotor. Each phase pulls this many times in a turn |
+| `turn_on` | -2.8 | rad | Electrical angle at which a phase is turned on, 0 for the aligned position and -π for the unaligned one. Early, where the inductance is small, the current rises quickly |
+| `turn_off` | -0.8 | rad | Electrical angle at which it is turned off, so early that the current has ended before it brakes |
+| `largest_step` | 0.0 | s | Longest step of the solver, 0 for no limit. A shaft that turns back within one step can cross an edge twice, which a long step does not see |
+
+*Source:* Š. Mašić, J. Žorda, S. Smaka, Computation of Static, Steady-state and Dynamic Characteristics of the Switched Reluctance Motor, Automatika 43 (2002) 3-4, on the angles; the mirrored ones for braking follow from the symmetry of the machine
+
+#### Reluctance hysteresis control
+
+`ReluctanceHysteresisControl`. Switches the asymmetric half bridge of each active phase of a switched reluctance machine so that its current stays near the reference. A phase that is no longer active is switched off with both valves, and its current ends quickly.
+
+**Inputs:** `current_reference` in A, `current` (3) in A, `active` (3)
+
+**Outputs:** `gates` (6)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `phases` | 3 |  | Number of phases |
+| `band` | 0.5 | A | The valves switch when the current is this far from its reference |
+| `chopping` | one valve |  | What happens while the current is large enough. One valve: the current goes on through the other one and a diode, with little ripple. Both valves: it goes back to the supply. One of: one valve, both valves. |
+
+*Source:* Š. Mašić, J. Žorda, S. Smaka, Computation of Static, Steady-state and Dynamic Characteristics of the Switched Reluctance Motor, Automatika 43 (2002) 3-4, on the current limited by chopping
+
+#### Reluctance current controller
+
+`ReluctanceCurrentController`. A sampled regulator for each phase of a switched reluctance machine. It gives duty cycles for the pulses of the asymmetric half bridges. The regulator of a phase that is not active starts anew.
+
+**Inputs:** `current_reference` in A, `current` (3) in A, `active` (3), `supply_voltage` in V
+
+**Outputs:** `duty` (3)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `phases` | 3 |  | Number of phases |
+| `resistance` | 0.5 | Ω | Resistance of one phase of the stator |
+| `inductance` | 0.008 | H | Smallest inductance of a phase, the unaligned one. Where the real one is larger, the current follows more slowly, and never too fast |
+| `bandwidth` | 1000.0 | rad/s | How fast the currents follow: the error falls by the factor e in the time 1/bandwidth. With calculation delay, more than a quarter of the sampling frequency makes them overshoot |
+| `chopping` | one valve |  | What happens while the current is large enough. One valve: the current goes on through the other one and a diode, with little ripple. Both valves: it goes back to the supply. One of: one valve, both valves. |
+| `sampling_frequency` | 10000.0 | Hz | How often per second the block reads its inputs |
+| `calculation_delay` | false |  | The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate |
+
+*Source:* Regulator for the exact sampled model of a coil, derived here. Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739. Only the details of this paper were looked up; its rule is cited from memory
+
+#### Stepper driver
+
+`StepperDriver`. Counts step pulses up or down and switches the valves so that the currents of a stepper motor turn its field by one step for each pulse. Two windings: a full bridge for each. Four windings: one valve from each outer end to the lower rail, with the taps at the upper one.
+
+**Inputs:** `step`, `direction`, `enable`, `current` (2) in A
+
+**Outputs:** `gates` (8), `current_reference` (2) in A, `position`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `windings` | two |  | Two windings, whose current has to change its direction, or four halves with a tap in the middle of each pair, whose currents have one direction. One of: two, four. |
+| `stepping` | full |  | Full: both windings carry current, a quarter of an electrical turn for each pulse. One winding: the same with one winding at a time. Half: both in turns, steps of half the size. Micro: currents that follow a sine and a cosine. One of: full, one winding, half, micro. |
+| `microsteps` | 8 |  | Micro steps in a full step |
+| `peak_current` | 1.0 | A | Largest current of a winding |
+| `band` | 0.05 | A | The valves switch when a current is this far from its reference |
+
+*Source:* The sequences follow from the currents that hold the rotor at an angle: sine and cosine of it, or only their signs. Derived here
+
 ### Motors
 
 #### DC motor
@@ -1839,6 +2081,79 @@ Written by `docs/make_library.jl` from the package itself. 222 blocks so far. In
 | `initial_angle` | 0.0 | rad | Angle at the start |
 
 *Source:* P. Pillay, R. Krishnan, Modeling, Simulation, and Analysis of Permanent-Magnet Motor Drives, Part II: The Brushless DC Motor Drive, IEEE Transactions on Industry Applications 25 (1989), pages 274-279
+
+#### Induction motor for one phase
+
+`SinglePhaseInductionMotor`. An asynchronous motor with a main and an auxiliary winding, a cage, capacitors and a centrifugal switch. Without the auxiliary winding it has no torque at rest. Saturation and iron loss are left out.
+
+**Terminals:** a, n, shaft
+
+**Measured:** `main_current` (Current of the main winding), `auxiliary_current` (Current of the auxiliary winding), `speed` (Speed of the shaft)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `start` | start capacitor |  | What feeds the auxiliary winding. Start capacitor: through a capacitor until the centrifugal switch opens. Run capacitor: always through another one. Both: the first one beside the second at the start. Split phase: directly, until the switch opens. Separate windings: each has terminals of its own, for a converter. One of: start capacitor, run capacitor, both capacitors, split phase, separate windings. |
+| `resistance` | 2.0 | Ω | Resistance of the main winding |
+| `auxiliary_resistance` | 8.0 | Ω | Resistance of the auxiliary winding |
+| `rotor_resistance` | 3.0 | Ω | Resistance of the rotor, referred to the main winding |
+| `leakage_inductance` | 0.008 | H | Leakage inductance of the main winding |
+| `auxiliary_leakage_inductance` | 0.012 | H | Leakage inductance of the auxiliary winding |
+| `rotor_leakage_inductance` | 0.008 | H | Leakage inductance of the rotor, referred to the main winding |
+| `magnetising_inductance` | 0.2 | H | Main flux linkage of the main winding per magnetising current |
+| `turns_ratio` | 1.3 |  | Effective turns of the auxiliary winding per turn of the main one |
+| `start_capacitance` | 0.0001 | F | Capacitor for the start |
+| `run_capacitance` | 2.0e-5 | F | Capacitor that stays connected |
+| `opening_speed` | 115.0 | rad/s | The centrifugal switch opens when the shaft turns faster, in either direction. The current then goes on to its next zero |
+| `closing_speed` | 60.0 | rad/s | It closes again when the shaft turns slower |
+| `pole_pairs` | 2 |  | Pairs of poles |
+| `inertia` | 0.01 | kg*m^2 | Inertia of the rotor. That of a load comes from what is joined to the shaft |
+| `viscous_friction` | 0.001 | N*m*s/rad | Friction torque that grows with the speed, per speed |
+| `initial_speed` | 0.0 | rad/s | Speed at the start |
+| `initial_angle` | 0.0 | rad | Angle at the start |
+
+*Source:* A. B. Dehkordi, A Single-Phase Induction Machine Model for Real-Time Digital Simulation, International Conference on Power Systems Transients 2015. Here with the flux of the rotor as a voltage behind the leakage inductances
+
+#### Stepper motor
+
+`StepperMotor`. A motor whose rotor goes from step to step. With a constant current in both windings it holds its position. Two windings need a full bridge each, four halves only one valve each. When such a valve opens, the current goes over to the other half, but the energy of the leakage flux needs a path of its own, such as a diode to a higher voltage. Saturation and iron loss are left out.
+
+**Terminals:** a1, a2, b1, b2, shaft
+
+**Measured:** `winding_current` (Currents of the windings, from a1 to a2 and from b1 to b2), `speed` (Speed of the shaft)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `windings` | two |  | Two windings, whose current has to change its direction, or four halves with a tap in the middle of each pair, whose currents have one direction. One of: two, four. |
+| `steps` | 200 |  | Full steps in a turn, a multiple of 4 |
+| `resistance` | 1.5 | Ω | Resistance of a winding, or of one half |
+| `inductance` | 0.003 | H | Inductance of a winding, or of one half alone |
+| `coupling` | 0.95 |  | With four windings: share of the flux that both halves of a pair have in common, below 1 |
+| `torque_constant` | 0.3 | V*s/rad | Largest torque of one winding per ampere, which is also its induced voltage per speed. For four windings, that of one half |
+| `detent_torque` | 0.02 | N*m | Largest torque without current, which holds the rotor at its full steps |
+| `inertia` | 5.0e-5 | kg*m^2 | Inertia of the rotor. That of a load comes from what is joined to the shaft |
+| `viscous_friction` | 0.001 | N*m*s/rad | Friction torque that grows with the speed, per speed |
+| `initial_speed` | 0.0 | rad/s | Speed at the start |
+| `initial_angle` | 0.0 | rad | Angle at the start |
+
+*Source:* The equations of a permanent-magnet machine with two phases and many pairs of poles: P. C. Krause, O. Wasynczuk, S. D. Sudhoff, S. Pekarek, Analysis of Electric Machinery and Drive Systems, cited from memory. The detent torque is taken as a sine with four periods in an electrical turn, a common simplification
+
+### Pulses
+
+#### Reluctance pulses
+
+`ReluctancePulses`. Turns the duty cycles of all phases of a switched reluctance machine into the gates of its asymmetric half bridges. A duty cycle is read once in each period, but a phase that is no longer active is switched off at once.
+
+**Inputs:** `duty` (3), `active` (3)
+
+**Outputs:** `gates` (6)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `phases` | 3 |  | Number of phases |
+| `frequency` | 10000.0 | Hz | Pulses per second |
+| `chopping` | one valve |  | What happens while the current is large enough. One valve: the current goes on through the other one and a diode, with little ripple. Both valves: it goes back to the supply. One of: one valve, both valves. |
+
+*Source:* The pulses are those of the pulse-width modulator. Both kinds of chopping: Š. Mašić, J. Žorda, S. Smaka, Computation of Static, Steady-state and Dynamic Characteristics of the Switched Reluctance Motor, Automatika 43 (2002) 3-4, on asymmetric half bridges
 
 
 ## Power stations and grids

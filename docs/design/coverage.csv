@@ -24,10 +24,10 @@ Electromechanical,Asynchronous,Induction Machine Wound Rotor,partly,library.indu
 Electromechanical,Asynchronous,Induction Machine Measurement,covered,library.machine_measurement library.slip_measurement,,5,MachineMeasurement SlipMeasurement
 Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Squirrel Cage),missing,,,5,
 Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Wound Rotor),missing,,,5,
-Electromechanical,Asynchronous,Induction Machine (Single-Phase),missing,,,5,SinglePhaseInductionMotor
+Electromechanical,Asynchronous,Induction Machine (Single-Phase),covered,library.single_phase_induction_motor,,5,SinglePhaseInductionMotor
 Electromechanical,Brushed Motors,DC Motor,covered,library.dc_motor,,3,DCMotor
 Electromechanical,Brushed Motors,Shunt Motor,covered,library.dc_motor,,3,DCMotor
-Electromechanical,Brushed Motors,RC Servo,buildable,control.dc_motor control.pid,,5,ServoPulseDecoder DCMotor SpeedController DCCurrentController
+Electromechanical,Brushed Motors,RC Servo,covered,library.servo_pulse_decoder library.dc_motor library.speed_controller library.dc_current_controller,,5,ServoPulseDecoder DCMotor SpeedController DCCurrentController
 Electromechanical,Brushed Motors,Compound Motor,covered,library.dc_motor,,5,DCMotor
 Electromechanical,Brushed Motors,Universal Motor,covered,library.dc_motor,,5,DCMotor
 Electromechanical,Mechanical,Machine Inertia,covered,shaft.inertia,,0,
@@ -52,12 +52,12 @@ Electromechanical,Permanent Magnet,PMSM (Five-Phase),covered,library.permanent_m
 Electromechanical,Permanent Magnet,"PMSM (Six-Phase, Symmetrical)",covered,library.permanent_magnet_motor,,5,PermanentMagnetMotor
 Electromechanical,Permanent Magnet,PMSM (Dual-Star),covered,library.permanent_magnet_motor,,5,PermanentMagnetMotor
 Electromechanical,Reluctance and Stepper,Synchronous Reluctance Machine,partly,machine.reluctance library.synchronous_reluctance_machine,"two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals",5,SynchronousReluctanceMachine
-Electromechanical,Reluctance and Stepper,Stepper Motor,missing,,,5,StepperMotor
-Electromechanical,Reluctance and Stepper,Stepper Motor Driver,missing,,,5,StepperDriver
-Electromechanical,Reluctance and Stepper,Switched Reluctance Machine,missing,,,5,SwitchedReluctanceMachine
-Electromechanical,Reluctance and Stepper,Switched Reluctance Machine (Multi-Phase),missing,,,5,SwitchedReluctanceMachine
-Electromechanical,Reluctance and Stepper,Unipolar Stepper Motor,missing,,,5,StepperMotor
-Electromechanical,Reluctance and Stepper,Unipolar Stepper Motor Driver,missing,,,5,StepperDriver
+Electromechanical,Reluctance and Stepper,Stepper Motor,covered,library.stepper_motor,,5,StepperMotor
+Electromechanical,Reluctance and Stepper,Stepper Motor Driver,partly,library.stepper_driver,"voltages and currents are signals, not terminals",5,StepperDriver
+Electromechanical,Reluctance and Stepper,Switched Reluctance Machine,partly,library.switched_reluctance_machine,"voltages and currents are signals, not terminals",5,SwitchedReluctanceMachine
+Electromechanical,Reluctance and Stepper,Switched Reluctance Machine (Multi-Phase),partly,library.switched_reluctance_machine,"voltages and currents are signals, not terminals",5,SwitchedReluctanceMachine
+Electromechanical,Reluctance and Stepper,Unipolar Stepper Motor,covered,library.stepper_motor,,5,StepperMotor
+Electromechanical,Reluctance and Stepper,Unipolar Stepper Motor Driver,partly,library.stepper_driver,"voltages and currents are signals, not terminals",5,StepperDriver
 Electromechanical,Synchronous,Simplified Synchronous Machine,covered,machine.synchronous,ours is the more detailed one,0,
 Electromechanical,Synchronous,Synchronous Machine Model 2.1,covered,machine.synchronous,"same windings, balanced in both; field voltage is a signal",0,
 Electromechanical,Synchronous,Synchronous Machine Salient Pole,partly,machine.synchronous library.salient_pole_machine,"balanced, no saturation; a second form with voltages and currents as signals",6,SalientPoleMachine
@@ -340,9 +340,9 @@ Control,Induction Machine Control,Induction Machine Field-Oriented Control,cover
 Control,Induction Machine Control,Induction Machine Current Controller,covered,library.current_controller,,5,CurrentController
 Control,Induction Machine Control,Induction Machine Scalar Control,covered,library.scalar_control,,5,ScalarControl
 Control,Induction Machine Control,Induction Machine Direct Torque Control,covered,library.direct_torque_control,,5,DirectTorqueControl
-Control,Induction Machine Control,Induction Machine Direct Torque Control (Single-Phase),missing,,,5,SinglePhaseTorqueControl
+Control,Induction Machine Control,Induction Machine Direct Torque Control (Single-Phase),covered,library.single_phase_torque_control,,5,SinglePhaseTorqueControl
 Control,Induction Machine Control,Induction Machine Direct Torque Control with Space Vector Modulator,covered,library.direct_torque_vector_control,,5,DirectTorqueVectorControl
-Control,Induction Machine Control,Induction Machine Field-Oriented Control (Single-Phase),missing,,,5,SinglePhaseInductionControl
+Control,Induction Machine Control,Induction Machine Field-Oriented Control (Single-Phase),covered,library.single_phase_induction_control,,5,SinglePhaseInductionControl
 Control,Mathematical Transforms,Clarke Transform,covered,library.clarke_transform,,2,ClarkeTransform
 Control,Mathematical Transforms,Inverse Clarke Transform,covered,library.clarke_transform,,2,ClarkeTransform
 Control,Mathematical Transforms,Park Transform,covered,library.park_transform,,2,ParkTransform
@@ -359,7 +359,7 @@ Control,Mathematical Transforms,Inverse Symmetrical-Components Transform,covered
 Control,Mathematical Transforms,Symmetrical-Components Transform,covered,library.symmetrical_components,,2,SymmetricalComponents
 Control,Measurements,Power Measurement (Three-Phase),covered,library.power_measurement,,2,PowerMeasurement
 Control,Measurements,"Power Measurement (Three-Phase, Instantaneous)",covered,library.instantaneous_power,,2,InstantaneousPower
-Control,Measurements,"Phasor Measurement Unit (PMU, Three-Phase)",missing,,,6,PhasorMeasurement
+Control,Measurements,"Phasor Measurement Unit (PMU, Three-Phase)",covered,library.phasor_measurement,,6,PhasorMeasurement
 Control,Measurements,Power Measurement,covered,library.power_measurement,,2,PowerMeasurement
 Control,Measurements,RMS Measurement,covered,library.rms_measurement,,2,RmsMeasurement
 Control,Measurements,Sequence Analyzer,covered,library.sequence_measurement,,2,SequenceMeasurement
@@ -394,8 +394,8 @@ Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Four-phase, T
 Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Five-phase, Two-level)",covered,library.modulation_wave,,2,ModulationWave
 Control,Pulse Width Modulation,Thyristor 6-Pulse Generator,covered,library.thyristor_pulses,,2,ThyristorPulses
 Control,Pulse Width Modulation,Thyristor 12-Pulse Generator,covered,library.thyristor_pulses,,2,ThyristorPulses
-Control,Renewables Control,Impedance Scan (Three-Phase),missing,,,6,ImpedanceScan
-Control,Renewables Control,Solar PV Controller (Three-Phase),missing,,,6,SolarPlantController
+Control,Renewables Control,Impedance Scan (Three-Phase),covered,library.impedance_scan,,6,ImpedanceScan
+Control,Renewables Control,Solar PV Controller (Three-Phase),covered,library.solar_plant_controller,,6,SolarPlantController
 Control,SM Control,SM Governor with Droop,covered,library.steam_governor,,6,SteamGovernor
 Control,SM Control,SM AC1C,covered,library.ac_exciter,,6,ACExciter
 Control,SM Control,SM AC2C,covered,library.ac_exciter,,6,ACExciter
@@ -427,10 +427,10 @@ Control,SM Control,SM PSS7C,covered,library.dual_stabiliser,,6,DualStabiliser
 Control,SM Control,SM Current Controller,covered,library.field_current_controller,,5,FieldCurrentController
 Control,SM Control,SM Current Reference Generator,covered,library.field_current_reference,,5,FieldCurrentReference
 Control,SM Control,SM Field-Oriented Control,covered,library.field_winding_control,,5,FieldWindingControl
-Control,SRM Control,SRM Commutation Logic,missing,,,5,ReluctanceCommutation
-Control,SRM Control,SRM Current Controller,missing,,,5,ReluctanceCurrentController
-Control,SRM Control,SRM Current Controller with PWM Generation,missing,,,5,ReluctanceCurrentController ReluctancePulses
-Control,SRM Control,SRM Hysteresis Current Controller,missing,,,5,ReluctanceHysteresisControl
+Control,SRM Control,SRM Commutation Logic,covered,library.reluctance_commutation,,5,ReluctanceCommutation
+Control,SRM Control,SRM Current Controller,covered,library.reluctance_current_controller,,5,ReluctanceCurrentController
+Control,SRM Control,SRM Current Controller with PWM Generation,covered,library.reluctance_current_controller library.reluctance_pulses,,5,ReluctanceCurrentController ReluctancePulses
+Control,SRM Control,SRM Hysteresis Current Controller,covered,library.reluctance_hysteresis_control,,5,ReluctanceHysteresisControl
 Control,Turbine-Governors Control,Controller LCFB1,covered,library.load_controller,,6,LoadController
 Control,Turbine-Governors Control,Governor Type 1,covered,library.steam_turbine_governor,,6,SteamTurbineGovernor
 Control,Turbine-Governors Control,Governor Type 3,covered,library.hydro_governor,,6,HydroGovernor
