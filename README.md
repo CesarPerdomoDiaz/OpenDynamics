@@ -138,7 +138,7 @@ The [block reference](docs/blocks.md) lists all blocks with their terminals and 
 OpenDynamics Studio is at an early stage, and names and settings may still change. Check results yourself before you rely on them.
 
 - The machines, drives and three-phase blocks of the first version are averaged and balanced: no ripple, harmonics or faults of single phases, and no saturation, iron loss or temperature. The circuits of the electrical library know every pulse and every phase, but machines with buried magnets or without damping windings still have signals instead of terminals, and all of its parts are linear or ideal switches. Both kinds of networks cannot be joined yet.
-- About 1,300 automatic checks of the program and 2,000 of the electrical library compare both with exact solutions, textbook circuits, separately written models and other open simulators, on Windows, Linux and macOS. Only the solar cells and the load flow are compared with published data, and nothing with our own measurements.
+- About 1,400 automatic checks of the program and 2,500 of the electrical library compare both with exact solutions, textbook circuits, separately written models and other open simulators, on Windows, Linux and macOS. Only the solar cells and the load flow are compared with published data, and nothing with our own measurements.
 - The default machine data are plausible values, not those of a product. The control methods have not been tried on hardware.
 - The editor is tested automatically in Chrome, on Windows and Linux. Nobody has used the program by hand on Linux or macOS yet, and there is no download for macOS.
 - In two small [studies](docs/studies/README.md), agents did not solve modelling tasks better with this program than with plain Python.
