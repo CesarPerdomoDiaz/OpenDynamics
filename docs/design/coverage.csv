@@ -97,11 +97,11 @@ Passive,Basic,Resistor,covered,electrical.resistor,,0,Resistor
 Passive,Basic,Capacitor,covered,electrical.capacitor,,0,Capacitor
 Passive,Basic,Inductor,covered,electrical.inductor,,0,Inductor
 Passive,Basic,Constant Power Load (Three-Phase),partly,ac.load,does not turn into an impedance at low voltage,4,
-Passive,Basic,Constant Power Load,partly,microgrid.load library.controlled_load,on a DC bus only; a second form with voltages and currents as signals,3,ControlledLoad
-Passive,Basic,Dynamic Load,partly,microgrid.load library.controlled_load,on a DC bus only; a second form with voltages and currents as signals,3,ControlledLoad
+Passive,Basic,Constant Power Load,partly,microgrid.load,on a DC bus only,3,ControlledLoad
+Passive,Basic,Dynamic Load,partly,microgrid.load,on a DC bus only,3,ControlledLoad
 Passive,Basic,Dynamic Load (Three-Phase),partly,ac.load,active and reactive power scale together,4,
-Passive,Basic,Supercapacitor,partly,microgrid.supercapacitor_cell microgrid.supercapacitor library.supercapacitor,"connected by signals, not by terminals; a second form with voltages and currents as signals",3,Supercapacitor
-Passive,Basic,Constant Current Load,partly,electrical.current_source control.constant library.controlled_load,"voltages and currents are signals, not terminals",3,ControlledLoad
+Passive,Basic,Supercapacitor,partly,microgrid.supercapacitor_cell microgrid.supercapacitor,"connected by signals, not by terminals",3,Supercapacitor
+Passive,Basic,Constant Current Load,buildable,electrical.current_source control.constant,,3,ControlledLoad
 Passive,Basic,Crystal,buildable,electrical.resistor electrical.inductor electrical.capacitor,,8,
 Passive,Basic,Constant Current Load (Three-Phase),missing,,,4,
 Passive,Basic,Diffusion Resistor,missing,,,8,
@@ -176,12 +176,12 @@ Semiconductors and Converters,Converters,Average-Value Inverter (Three-Phase),co
 Semiconductors and Converters,Converters,Average-Value Voltage Source Converter (Three-Phase),covered,drive.inverter ac.converter,no diode mode when blocked,0,
 Semiconductors and Converters,Converters,AC-DC Converter (Three-Phase),partly,ac.converter,controlled and averaged; no diode rectifier,4,
 Semiconductors and Converters,Converters,Average-Value Rectifier (Three-Phase),partly,ac.converter,controlled and averaged; no diode rectifier,4,
-Semiconductors and Converters,Converters,Average-Value DC-DC Converter,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,
-Semiconductors and Converters,Converters,Average-Value Chopper,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,
+Semiconductors and Converters,Converters,Average-Value DC-DC Converter,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,AverageDCConverter
+Semiconductors and Converters,Converters,Average-Value Chopper,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,AverageBridge
 Semiconductors and Converters,Converters,Bidirectional DC-DC Converter,covered,library.dc_converter,,3,DCConverter
-Semiconductors and Converters,Converters,DC-DC Converter,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,
+Semiconductors and Converters,Converters,DC-DC Converter,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,AverageDCConverter
 Semiconductors and Converters,Converters,Four-Quadrant Chopper,covered,library.full_bridge,,3,FullBridge
-Semiconductors and Converters,Converters,Average-Value Voltage Source Converter,missing,,,3,
+Semiconductors and Converters,Converters,Average-Value Voltage Source Converter,missing,,,3,AverageBridge
 Semiconductors and Converters,Converters,Boost Converter,covered,library.dc_converter,,3,DCConverter
 Semiconductors and Converters,Converters,Buck Converter,covered,library.dc_converter,,3,DCConverter
 Semiconductors and Converters,Converters,Buck-Boost Converter,covered,library.dc_converter,,3,DCConverter
@@ -203,7 +203,7 @@ Sensors and Transducers,Sensors,Current Sensor,covered,electrical.ammeter,,0,
 Sensors and Transducers,Sensors,Voltage Sensor,covered,electrical.voltmeter,,0,
 Sensors and Transducers,Sensors,Current Sensor (Three-Phase),covered,library.three_phase_meter,,4,ThreePhaseMeter
 Sensors and Transducers,Sensors,Power Sensor (Three-Phase),covered,library.three_phase_meter library.power_measurement library.instantaneous_power,,4,ThreePhaseMeter PowerMeasurement InstantaneousPower
-Sensors and Transducers,Sensors,Power Sensor,buildable,electrical.voltmeter electrical.ammeter control.product,,3,
+Sensors and Transducers,Sensors,Power Sensor,buildable,electrical.voltmeter electrical.ammeter control.product,,3,PowerSensor
 Sensors and Transducers,Sensors,PS Sensor,buildable,control.gain control.lookup,,2,
 Sensors and Transducers,Sensors,Accelerometer,missing,,,7,
 Sensors and Transducers,Sensors,Current and Voltage Sensor (Three-Phase),covered,library.three_phase_meter,,4,ThreePhaseMeter
@@ -229,10 +229,10 @@ Sources,Sources,Current Source,covered,electrical.current_source,with any signal
 Sources,Sources,Voltage Source (Three-Phase),covered,library.three_phase_sine library.three_phase_voltage_source,,4,ThreePhaseSine ThreePhaseVoltageSource
 Sources,Sources,Programmable Voltage Source (Three-Phase),covered,library.programmed_three_phase library.three_phase_voltage_source,,4,ProgrammedThreePhase ThreePhaseVoltageSource
 Sources,Sources,Controlled Voltage Source (Three-Phase),covered,library.three_phase_voltage_source,,4,ThreePhaseVoltageSource
-Sources,Sources,Battery,partly,microgrid.battery_cell microgrid.battery ev.battery library.battery,on a DC bus or by signals; no temperature or ageing; a second form with voltages and currents as signals,3,Battery
+Sources,Sources,Battery,partly,microgrid.battery_cell microgrid.battery ev.battery,on a DC bus or by signals; no temperature or ageing,3,Battery
 Sources,Sources,Battery (Table-Based),partly,microgrid.battery_cell microgrid.battery ev.battery library.table_battery,on a DC bus or by signals; no temperature or ageing; a second form with voltages and currents as signals,3,TableBattery
-Sources,Sources,Solar Cell,partly,microgrid.pv_array library.solar_array,always at its best operating point; a second form with voltages and currents as signals,3,SolarArray
-Sources,Sources,Fuel Cell,partly,microgrid.genset library.fuel_cell,delivers a power; no cell voltage; a second form with voltages and currents as signals,3,FuelCell
+Sources,Sources,Solar Cell,partly,microgrid.pv_array,always at its best operating point,3,SolarArray
+Sources,Sources,Fuel Cell,partly,microgrid.genset,delivers a power; no cell voltage,3,FuelCell
 Sources,Sources,Positive Supply Rail,buildable,electrical.voltage_source control.constant,,3,
 Sources,Sources,Negative Supply Rail,buildable,electrical.voltage_source control.constant,,3,
 Sources,Sources,Piecewise Linear Voltage Source,covered,library.programmed_signal library.voltage_source,,3,ProgrammedSignal VoltageSource
@@ -241,21 +241,21 @@ Sources,Sources,Pulse Voltage Source,covered,library.programmed_signal library.v
 Sources,Sources,Pulse Current Source,covered,library.programmed_signal library.current_source,,3,ProgrammedSignal CurrentSource
 Sources,Sources,Controlled Current Source (Three-Phase),covered,library.three_phase_current_source,,4,ThreePhaseCurrentSource
 Sources,Sources,Current Source (Three-Phase),covered,library.three_phase_sine library.three_phase_current_source,,4,ThreePhaseSine ThreePhaseCurrentSource
-Sources,Sources,Electrolyzer,partly,library.electrolyser,"voltages and currents are signals, not terminals",3,Electrolyser
+Sources,Sources,Electrolyzer,missing,,,3,Electrolyser
 Sources,Sources,Load Flow Source,missing,,,6,
 Switches and Breakers,"Switches, breakers and relays",Circuit Breaker,covered,library.breaker,,3,Breaker
 Switches and Breakers,"Switches, breakers and relays",Circuit Breaker (Three Phase),covered,library.three_phase_breaker,,4,ThreePhaseBreaker
 Switches and Breakers,"Switches, breakers and relays",Circuit Breaker (with arc),missing,,,3,
 Switches and Breakers,"Switches, breakers and relays",DPDT Switch,covered,library.position_switch,,3,PositionSwitch
 Switches and Breakers,"Switches, breakers and relays",DPST Switch,covered,library.position_switch,,3,PositionSwitch
-Switches and Breakers,"Switches, breakers and relays",Fuse,missing,,,3,Fuse Breaker
+Switches and Breakers,"Switches, breakers and relays",Fuse,missing,,,3,Fuse
 Switches and Breakers,"Switches, breakers and relays",SPDT Switch,covered,library.position_switch,,3,PositionSwitch
 Switches and Breakers,"Switches, breakers and relays",SPDT Switch (Three-Phase),covered,library.position_switch,,4,PositionSwitch
 Switches and Breakers,"Switches, breakers and relays",SPMT Switch,covered,library.position_switch,,3,PositionSwitch
 Switches and Breakers,"Switches, breakers and relays",SPST Switch,covered,library.ideal_switch,,1,IdealSwitch
 Switches and Breakers,"Switches, breakers and relays",SPST Switch (Three-Phase),covered,library.three_phase_switch,,4,ThreePhaseSwitch
-Switches and Breakers,"Switches, breakers and relays",SPDT Relay,missing,,,3,RelayContact PositionSwitch
-Switches and Breakers,"Switches, breakers and relays",SPST Relay,missing,,,3,RelayContact IdealSwitch
+Switches and Breakers,"Switches, breakers and relays",SPDT Relay,missing,,,3,RelaySwitch
+Switches and Breakers,"Switches, breakers and relays",SPST Relay,missing,,,3,RelaySwitch
 Utilities,Utilities,Environment Parameters,missing,,,7,
 Utilities,Utilities,Fault,covered,library.fault,,3,Fault
 Utilities,Utilities,Fault (Three-Phase),covered,library.three_phase_fault,,4,ThreePhaseFault

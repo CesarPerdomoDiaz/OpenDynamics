@@ -18,8 +18,8 @@
 <text x="460" y="132" font-size="13" fill="#666666">7 of 59</text>
 <text x="204" y="159" font-size="13" text-anchor="end" fill="#191919">Passive</text>
 <path d="M216 146 h70 v16 h-70 z" fill="#0f4a96"/>
-<path d="M288 146 h34 v16 h-34 z" fill="#257de0"/>
-<path d="M324 146 h10 v16 h-10 z" fill="#84b9f3"/>
+<path d="M288 146 h30 v16 h-30 z" fill="#257de0"/>
+<path d="M320 146 h14 v16 h-14 z" fill="#84b9f3"/>
 <path d="M336 146 h92 a4 4 0 0 1 4 4 v8 a4 4 0 0 1 -4 4 h-92 z" fill="#e4e4e4"/>
 <text x="440" y="159" font-size="13" fill="#666666">18 of 54</text>
 <text x="204" y="186" font-size="13" text-anchor="end" fill="#191919">Semiconductors and Converters</text>
@@ -46,9 +46,9 @@
 <text x="308" y="267" font-size="13" fill="#666666">1 of 21</text>
 <text x="204" y="294" font-size="13" text-anchor="end" fill="#191919">Sources</text>
 <path d="M216 281 h46 v16 h-46 z" fill="#0f4a96"/>
-<path d="M264 281 h18 v16 h-18 z" fill="#257de0"/>
-<path d="M284 281 h6 v16 h-6 z" fill="#84b9f3"/>
-<path d="M292 281 h4 v16 h-4 z" fill="#e4e4e4"/>
+<path d="M264 281 h14 v16 h-14 z" fill="#257de0"/>
+<path d="M280 281 h6 v16 h-6 z" fill="#84b9f3"/>
+<path d="M288 281 h4 a4 4 0 0 1 4 4 v8 a4 4 0 0 1 -4 4 h-4 z" fill="#e4e4e4"/>
 <text x="304" y="294" font-size="13" fill="#666666">12 of 20</text>
 <text x="204" y="321" font-size="13" text-anchor="end" fill="#191919">Connections</text>
 <path d="M216 308 h14 v16 h-14 z" fill="#0f4a96"/>

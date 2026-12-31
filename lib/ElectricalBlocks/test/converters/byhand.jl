@@ -164,16 +164,11 @@ function root(f, lo, hi)
     return hi
 end
 
-"""
-A block that gives an inner voltage, as a source in series with a resistor R, and `rest` between
-its terminals: blocks by name and joints with "top" for the positive side.
-"""
-function as_source(
-        b, R, rest, joints, ground; stop, inputs = [], outputs = String[], kw...)
-    c = circuit(["cell" => VoltageSource(); "inner" => Resistor(R); rest],
-        ["cell.p inner.p"; joints], "cell.n " * ground)
-    return simulate(
-        ["b" => b, "c" => CircuitBlock(c; outputs = ["cell.current"; outputs])],
-        ["b.voltage" => "c.cell_voltage", "c.cell_current" => "b.current"], stop;
-        inputs, kw...)
+"A run of one circuit in which the block `b` is called \"cell\", and grounded at n if it has one."
+function alone(b, rest, joints, ground; stop, inputs = [], outputs = String[], kw...)
+    c = circuit(["cell" => b; rest], joints,
+        ("n" in EB.terminals(b) ? "cell.n " : "") * ground)
+    return simulate(["c" => CircuitBlock(c; outputs)], [], stop; inputs, kw...)
 end
+"What a block with terminals does inside, as a signal block that can be asked alone."
+inside(b) = EB.behaviour(b)

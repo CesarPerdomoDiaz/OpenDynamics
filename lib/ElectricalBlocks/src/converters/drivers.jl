@@ -79,14 +79,19 @@ function arrival(b, x, v)
     return due(b, x, v, vanishes(b, x, v) ? 2 : 1)
 end
 
-condition_count(::GateDriver) = 1
+# One condition for what is due, and one for a new command in each direction. The command may change
+# twice at the same instant. With a single condition for both directions it would hold before and
+# after the first change was handled, and the simulator would never report the second.
+condition_count(::GateDriver) = 3
 function conditions!(on, b::GateDriver, x, z, u, t)
-    on[1] = false
+    fill!(on, false)
     t > z[1] || return nothing
     on[1] = x[end] < 0.5
     for v in 1:valves(b)
-        on[1] |= t >= arrival(b, x, v) || wanted(x, v) != commanded(u, v)
+        on[1] |= t >= arrival(b, x, v)
     end
+    on[2] = !wanted(x, 1) && commanded(u, 1)
+    on[3] = wanted(x, 1) && !commanded(u, 1)
     return nothing
 end
 function next_edge(b::GateDriver, x, z, u, t)
@@ -101,8 +106,10 @@ function event!(x, b::GateDriver, k, on, z, u, t)
         deliver!(x, b, v, t)
         wanted(x, v) == commanded(u, v) && continue
         n = waiting(x, v)
-        if n > 0 && t - x[place(v, 2 + n)] < b.shortest_pulse
-            x[place(v, 2)] = n - 1            # the change before is taken back, and this one with it
+        last_ = n > 0 ? x[place(v, 2 + n)] : oftype(x[1], -Inf)
+        if t - last_ < b.shortest_pulse || t <= last_
+            # too short, or of no length at all: the change before is taken back, and this one with it
+            x[place(v, 2)] = n - 1
         else
             n < WAITING || throw(Refusal(:value,
                 "The command of the gate driver changes more than $WAITING times within its delay.",

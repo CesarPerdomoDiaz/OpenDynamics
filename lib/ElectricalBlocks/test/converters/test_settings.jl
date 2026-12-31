@@ -19,7 +19,14 @@
     for kind in KINDS, (second, r) in (("diode", 0.0), ("valve", 0.01))
 
         push!(forms, DCConverter(; kind, second, coil_resistance = r, capacitor_resistance = r))
+        push!(forms, AverageDCConverter(; kind, second, coil_resistance = r))
     end
+    push!(forms, Battery(resistance = 0.0), FuelCell(one_way = false),
+        Electrolyser(resistance = 0.0), Fuse(opens = "at zero"),
+        RelaySwitch(poles = 2, contacts = "opening", opens = "at zero"),
+        RelaySwitch(contacts = "closing", coil_resistance = 0.0),
+        ControlledLoad(capacitance = 0.0, response_time = 1e-3),
+        AverageBridge(phases = 1), AverageBridge(phases = 2, resistance = 0.1))
     @test all(check, forms)
 end
 
@@ -37,6 +44,11 @@ end
         @test says(() -> T(forward_voltage = 1.0), "MOSFET has no forward voltage")
     end
     @test says(() -> GateDriver(drives = "valve"), "dead_time")
+    @test says(() -> AverageDCConverter(second = "valve", diode_voltage = 1.0), "both signs")
+    @test says(() -> Battery(pair_resistances = [1.0, 2.0]), "same number")
+    @test says(() -> Battery(empty_level = 0.0), "above 0")
+    @test says(() -> RelaySwitch(drop_out_current = 1.0), "below")
+    @test says(() -> RelaySwitch(travel_time = 1.0), "cannot be longer")
     @test says(() -> GateDriver(shortest_pulse = 1e-6), "longer than the delays")
     @test says(() -> CoupledLinePair(mutual_inductance = 1e-3), "below")
     @test says(() -> SinglePhaseTransformer(voltages = [1.0]), "2 to 6")

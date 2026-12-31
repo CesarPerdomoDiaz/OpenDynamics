@@ -3,13 +3,13 @@
 # A reaction current j flows behind the charge layer of the electrodes. The voltage between j and
 # the ideal voltage is the overvoltage n(j). The layer is a capacitor beside the reaction, so
 # C·dn/dt = i − j. With j as the state nothing has to be solved, and the terminal current i acts
-# on the voltage only through the state. The resistor is outside, as for a battery.
+# on the voltage only through the state. The resistor is a part of the circuit, as for a battery.
 
 const FARADAY = 96485.33212          # charge of a mole of electrons in A·s
 
+"The reaction in a stack of cells."
 abstract type HydrogenCell <: SignalBlock end
-const CELL_OUTPUTS = [INNER;
-                      Port("hydrogen"; unit = "mol/s", help = "Hydrogen used by the reaction")]
+inports(::HydrogenCell) = [INTO]
 feedthrough(::HydrogenCell) = [false]
 # States: j, or what stands for it, and the charge that has reacted.
 initial_continuous(::HydrogenCell) = [0.0, 0.0]
@@ -28,8 +28,7 @@ end
 function outputs!(y, b::HydrogenCell, x, z, u, t)
     j, over, _ = reaction(b, x[1])
     y[1][] = b.cells * (b.ideal_voltage + direction(b) * over)
-    y[2][] = b.cells * b.resistance
-    y[3][] = b.cells * j / 2FARADAY
+    y[2][] = b.cells * j / 2FARADAY
     return nothing
 end
 function derivatives!(dx, b::HydrogenCell, x, z, u, t)
@@ -63,24 +62,43 @@ function cell_settings(; ideal, activation, exchange, resistance, layer, cells)
             help = "Current from which on the overvoltage grows with the logarithm",
             POSITIVE...),
         Setting("resistance", :number, resistance; unit = "Ω",
-            help = "Resistance of a cell, handed on to the output \"resistance\"",
-            NONNEGATIVE...),
+            help = "Resistance of a cell, may be 0", NONNEGATIVE...),
         Setting("layer_capacitance", :number, layer; unit = "F",
-            help = "Capacitance of the charge layer of a cell", POSITIVE...)]
+            help = "Capacitance of the charge layer of a cell", POSITIVE...),
+        Setting("one_way", :flag, true;
+            help = "An ideal diode in series keeps the current from flowing back")]
+end
+
+struct FuelReaction <: HydrogenCell
+    cells::Int
+    ideal_voltage::Float64
+    activation_voltage::Float64
+    exchange_current::Float64
+    layer_capacitance::Float64
+    limiting_current::Float64
+    concentration_voltage::Float64
+end
+function outports(::FuelReaction)
+    [INNER, Port("hydrogen"; unit = "mol/s", help = "Hydrogen that the reaction uses")]
+end
+direction(::FuelReaction) = -1
+# The state is w = −limit · ln(1 − j / limit). It is nearly j for small currents, and no step of a
+# solver can go beyond the limit.
+function reaction(b::FuelReaction, w)
+    limit = b.limiting_current
+    j = -limit * expm1(-w / limit)
+    over, slope = activation(b, j)
+    return j, over + b.concentration_voltage * w / limit,
+    slope * exp(-w / limit) + b.concentration_voltage / limit
 end
 
 """
 A stack of fuel cells.
 """
-struct FuelCell <: HydrogenCell
-    cells::Int
-    ideal_voltage::Float64
-    activation_voltage::Float64
-    exchange_current::Float64
+struct FuelCell <: Enclosed
     resistance::Float64
-    layer_capacitance::Float64
-    limiting_current::Float64
-    concentration_voltage::Float64
+    one_way::Bool
+    inside::FuelReaction
 end
 function settings(::Type{<:FuelCell})
     [cell_settings(; ideal = 1.2, activation = 0.05, exchange = 0.05, resistance = 2e-3,
@@ -94,36 +112,39 @@ function settings(::Type{<:FuelCell})
 end
 function about(::Type{<:FuelCell})
     About("Fuel cell"; group = "Sources",
-        help = "A stack of hydrogen fuel cells at a fixed temperature and pressure, with the losses of activation, resistance and gas supply, and the charge layer that holds the voltage for a moment. In a circuit it is a voltage source in series with a resistor, both given by its outputs, and a diode that keeps the current from flowing back.",
+        help = "A stack of hydrogen fuel cells at a fixed temperature and pressure, with the losses of activation, resistance and gas supply, and the charge layer that holds the voltage for a moment.",
         source = "U.S. Department of Energy, Fuel Cell Handbook, seventh edition (2004), equations 2-20 and 2-29. V. Liso and others, Energies 11 (2018) 3273, equation 31: activation also for small currents",
         symbol = "fuel_cell")
 end
-function inports(::FuelCell)
-    [Port("current"; unit = "A",
-        help = "Current into the positive terminal: negative while the cell gives power")]
+terminals(::FuelCell) = ["p", "n"]
+function parts(b::FuelCell)
+    cell_parts(b.inside.cells * b.resistance; way = b.one_way ? :out : :both)
 end
-outports(::FuelCell) = CELL_OUTPUTS
-direction(::FuelCell) = -1
-# The state is w = −limit · ln(1 − j / limit). It is nearly j for small currents, and no step of a
-# solver can go beyond the limit.
-function reaction(b::FuelCell, w)
-    limit = b.limiting_current
-    j = -limit * expm1(-w / limit)
+measures(::FuelCell) = CELL_MEASURES
+
+struct SplittingReaction <: HydrogenCell
+    cells::Int
+    ideal_voltage::Float64
+    activation_voltage::Float64
+    exchange_current::Float64
+    layer_capacitance::Float64
+end
+function outports(::SplittingReaction)
+    [INNER, Port("hydrogen"; unit = "mol/s", help = "Hydrogen that the reaction makes")]
+end
+direction(::SplittingReaction) = 1
+function reaction(b::SplittingReaction, j)
     over, slope = activation(b, j)
-    return j, over + b.concentration_voltage * w / limit,
-    slope * exp(-w / limit) + b.concentration_voltage / limit
+    return j, over, slope
 end
 
 """
 A stack of cells that split water.
 """
-struct Electrolyser <: HydrogenCell
-    cells::Int
-    ideal_voltage::Float64
-    activation_voltage::Float64
-    exchange_current::Float64
+struct Electrolyser <: Enclosed
     resistance::Float64
-    layer_capacitance::Float64
+    one_way::Bool
+    inside::SplittingReaction
 end
 function settings(::Type{<:Electrolyser})
     cell_settings(; ideal = 1.2, activation = 0.06, exchange = 0.01, resistance = 2e-3,
@@ -131,16 +152,12 @@ function settings(::Type{<:Electrolyser})
 end
 function about(::Type{<:Electrolyser})
     About("Electrolyser"; group = "Storage",
-        help = "A stack of cells that make hydrogen from water, at a fixed temperature and pressure, with the losses of activation and resistance, and the charge layer. In a circuit it is a voltage source in series with a resistor, both given by its outputs, and a diode that keeps the current from flowing back.",
+        help = "A stack of cells that make hydrogen from water, at a fixed temperature and pressure, with the losses of activation and resistance, and the charge layer.",
         source = "V. Liso and others, Modelling and Experimental Analysis of a Polymer Electrolyte Membrane Water Electrolysis Cell at Different Operating Temperatures, Energies 11 (2018) 3273, equations 27 to 36",
         symbol = "electrolyser")
 end
-inports(::Electrolyser) = [INTO]
-function outports(::Electrolyser)
-    [INNER; Port("hydrogen"; unit = "mol/s", help = "Hydrogen made by the reaction")]
+terminals(::Electrolyser) = ["p", "n"]
+function parts(b::Electrolyser)
+    cell_parts(b.inside.cells * b.resistance; way = b.one_way ? :in : :both)
 end
-direction(::Electrolyser) = 1
-function reaction(b::Electrolyser, j)
-    over, slope = activation(b, j)
-    return j, over, slope
-end
+measures(::Electrolyser) = CELL_MEASURES

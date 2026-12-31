@@ -3,7 +3,7 @@
 The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Electrical R2026b, read on 30 December 2026, against the blocks of OpenDynamics Studio. The numbers and tables come from one list, [coverage.csv](coverage.csv).
 
 <!-- coverage:result -->
-**Of 435 blocks, 192 are covered, 48 partly, 38 can be put together from blocks we have, and 157 are missing.**
+**Of 435 blocks, 192 are covered, 46 partly, 39 can be put together from blocks we have, and 158 are missing.**
 <!-- /coverage:result -->
 
 ![Bars for each area, divided into covered, partly, buildable and missing](../images/coverage.svg)
@@ -14,16 +14,16 @@ The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Elec
 | Connectors and References | 14 | 4 | 1 | 4 | 5 |
 | Electromechanical | 59 | 7 | 16 | 2 | 34 |
 | Integrated Circuits | 21 | 1 | 9 | 4 | 7 |
-| Passive | 54 | 18 | 9 | 3 | 24 |
+| Passive | 54 | 18 | 8 | 4 | 24 |
 | Semiconductors and Converters | 52 | 20 | 5 | 0 | 27 |
 | Sensors and Transducers | 24 | 7 | 1 | 2 | 14 |
-| Sources | 20 | 12 | 5 | 2 | 1 |
+| Sources | 20 | 12 | 4 | 2 | 2 |
 | Switches and Breakers | 13 | 9 | 0 | 0 | 4 |
 | Utilities | 3 | 2 | 0 | 0 | 1 |
 | DQ0 Components | 4 | 2 | 1 | 0 | 1 |
 | Additional Components (SPICE) | 32 | 0 | 1 | 20 | 11 |
 | Control | 139 | 110 | 0 | 1 | 28 |
-| **Total** | **435** | **192** | **48** | **38** | **157** |
+| **Total** | **435** | **192** | **46** | **39** | **158** |
 <!-- /coverage:areas -->
 
 - **Covered:** one of our blocks does the same job in ordinary use. Options such as thermal terminals may be absent.
@@ -181,10 +181,10 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Capacitor | covered | `electrical.capacitor` |  |  |
 | Inductor | covered | `electrical.inductor` |  |  |
 | Constant Power Load (Three-Phase) | partly | `ac.load` | does not turn into an impedance at low voltage | 4 |
-| Constant Power Load, Dynamic Load | partly | `microgrid.load`, `library.controlled_load` | on a DC bus only; a second form with voltages and currents as signals | 3 |
+| Constant Power Load, Dynamic Load | partly | `microgrid.load` | on a DC bus only | 3 |
 | Dynamic Load (Three-Phase) | partly | `ac.load` | active and reactive power scale together | 4 |
-| Supercapacitor | partly | `microgrid.supercapacitor_cell`, `microgrid.supercapacitor`, `library.supercapacitor` | connected by signals, not by terminals; a second form with voltages and currents as signals | 3 |
-| Constant Current Load | partly | `electrical.current_source`, `control.constant`, `library.controlled_load` | voltages and currents are signals, not terminals | 3 |
+| Supercapacitor | partly | `microgrid.supercapacitor_cell`, `microgrid.supercapacitor` | connected by signals, not by terminals | 3 |
+| Constant Current Load | buildable | `electrical.current_source`, `control.constant` |  | 3 |
 | Crystal | buildable | `electrical.resistor`, `electrical.inductor`, `electrical.capacitor` |  | 8 |
 | Constant Current Load (Three-Phase) | missing |  |  | 4 |
 | Diffusion Resistor | missing |  |  | 8 |
@@ -323,10 +323,10 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Voltage Source (Three-Phase) | covered | `library.three_phase_sine`, `library.three_phase_voltage_source` |  | 4 |
 | Programmable Voltage Source (Three-Phase) | covered | `library.programmed_three_phase`, `library.three_phase_voltage_source` |  | 4 |
 | Controlled Voltage Source (Three-Phase) | covered | `library.three_phase_voltage_source` |  | 4 |
-| Battery | partly | `microgrid.battery_cell`, `microgrid.battery`, `ev.battery`, `library.battery` | on a DC bus or by signals; no temperature or ageing; a second form with voltages and currents as signals | 3 |
+| Battery | partly | `microgrid.battery_cell`, `microgrid.battery`, `ev.battery` | on a DC bus or by signals; no temperature or ageing | 3 |
 | Battery (Table-Based) | partly | `microgrid.battery_cell`, `microgrid.battery`, `ev.battery`, `library.table_battery` | on a DC bus or by signals; no temperature or ageing; a second form with voltages and currents as signals | 3 |
-| Solar Cell | partly | `microgrid.pv_array`, `library.solar_array` | always at its best operating point; a second form with voltages and currents as signals | 3 |
-| Fuel Cell | partly | `microgrid.genset`, `library.fuel_cell` | delivers a power; no cell voltage; a second form with voltages and currents as signals | 3 |
+| Solar Cell | partly | `microgrid.pv_array` | always at its best operating point | 3 |
+| Fuel Cell | partly | `microgrid.genset` | delivers a power; no cell voltage | 3 |
 | Positive Supply Rail, Negative Supply Rail | buildable | `electrical.voltage_source`, `control.constant` |  | 3 |
 | Piecewise Linear Voltage Source | covered | `library.programmed_signal`, `library.voltage_source` |  | 3 |
 | Piecewise Linear Current Source | covered | `library.programmed_signal`, `library.current_source` |  | 3 |
@@ -334,7 +334,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Pulse Current Source | covered | `library.programmed_signal`, `library.current_source` |  | 3 |
 | Controlled Current Source (Three-Phase) | covered | `library.three_phase_current_source` |  | 4 |
 | Current Source (Three-Phase) | covered | `library.three_phase_sine`, `library.three_phase_current_source` |  | 4 |
-| Electrolyzer | partly | `library.electrolyser` | voltages and currents are signals, not terminals | 3 |
+| Electrolyzer | missing |  |  | 3 |
 | Load Flow Source | missing |  |  | 6 |
 
 ### Switches and Breakers
