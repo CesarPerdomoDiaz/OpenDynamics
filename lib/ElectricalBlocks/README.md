@@ -1,6 +1,6 @@
 # ElectricalBlocks
 
-Electrical blocks as plain Julia functions, for any simulator. The package needs only LinearAlgebra and Julia 1.10 or later. It is the [electrical library](../../docs/design/002-roadmap.md) of OpenDynamics Studio. Its signal blocks work [in the program](../../docs/guide/electricalLibrary.md) already, and circuits come next.
+Electrical blocks as plain Julia functions, for any simulator. The package needs only LinearAlgebra and Julia 1.10 or later. It is the [electrical library](../../docs/design/002-roadmap.md) of OpenDynamics Studio. All of its blocks work [in the program](../../docs/guide/electricalLibrary.md), those with terminals as drawn circuits.
 
 - **Blocks** have settings, inputs, outputs, states and events. [All blocks](BLOCKS.md) are listed with their settings and sources, `blocks()` gives the same list, `PulseWidthModulator(frequency = 20e3)` makes one, and `check(b)` tests what every simulator relies on. The [interface](../../docs/design/005-library-interface.md) says how they are written.
 - **Circuits** with ideal switches, diodes and thyristors are put together from such blocks and become one block themselves. They are described on this page.
@@ -73,13 +73,13 @@ The functions are described in the [interface](../../docs/design/005-library-int
 | `feedthrough(b)` | true for a source that an output depends on at once. Always false for gates, so a controller can close the loop |
 | `initial_continuous(b)`, `initial_discrete(b)`, `start!(x, z, b, u, t)` | the states at the start |
 | `outputs!(y, b, x, z, u, t)`, `derivatives!(dx, b, x, z, u, t)` | outputs and rates |
-| `condition_count(b)`, `conditions!(on, b, x, z, u, t)` | one condition for each valve, and one that holds from just after the start |
+| `condition_count(b)`, `conditions!(on, b, x, z, u, t)` | two that take turns: the valves have to find a new position. Those of the behaviours follow |
 | `event!(x, b, k, on, z, u, t)` | the new position of all valves. A repeated call changes nothing |
 | `largest_step(b)` | the longest step |
 | `balance(b, x, z, u, t)` | power of the sources, heat, and energy in capacitors and inductors |
 | `settings(b)`, `setting_values(b)`, `build(CircuitBlock, values)`, `about(b)` | settings there and back, and what an editor shows |
 
-`u` and `y` hold one array for each port, and the array of a single number has no dimension: `u[1][]`. The states are the capacitor voltages and coil currents in the order of the blocks, then the memory of the valves. Between events nothing is allocated.
+`u` and `y` hold one array for each port, and the array of a single number has no dimension: `u[1][]`. The states are the capacitor voltages and coil currents in the order of the blocks, then the memory of the valves and one number that says which of the two conditions has its turn. Between events nothing is allocated.
 
 ## A block of your own
 
