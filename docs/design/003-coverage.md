@@ -3,7 +3,7 @@
 The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Electrical R2026b, read on 30 December 2026, against the blocks of OpenDynamics Studio. The numbers and tables come from one list, [coverage.csv](coverage.csv).
 
 <!-- coverage:result -->
-**Of 435 blocks, 320 are covered, 27 partly, 23 can be put together from blocks we have, and 65 are missing.**
+**Of 435 blocks, 339 are covered, 20 partly, 21 can be put together from blocks we have, and 55 are missing.**
 <!-- /coverage:result -->
 
 ![Bars for each area, divided into covered, partly, buildable and missing](../images/coverage.svg)
@@ -12,18 +12,18 @@ The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Elec
 | Area | Blocks | Covered | Partly | Buildable | Missing |
 |---|--:|--:|--:|--:|--:|
 | Connectors and References | 14 | 5 | 0 | 7 | 2 |
-| Electromechanical | 59 | 31 | 19 | 0 | 9 |
-| Integrated Circuits | 21 | 18 | 1 | 1 | 1 |
-| Passive | 54 | 40 | 1 | 1 | 12 |
-| Semiconductors and Converters | 52 | 30 | 2 | 5 | 15 |
-| Sensors and Transducers | 24 | 11 | 1 | 1 | 11 |
+| Electromechanical | 59 | 41 | 14 | 0 | 4 |
+| Integrated Circuits | 21 | 21 | 0 | 0 | 0 |
+| Passive | 54 | 41 | 1 | 0 | 12 |
+| Semiconductors and Converters | 52 | 32 | 2 | 5 | 13 |
+| Sensors and Transducers | 24 | 13 | 1 | 1 | 9 |
 | Sources | 20 | 19 | 1 | 0 | 0 |
 | Switches and Breakers | 13 | 12 | 0 | 0 | 1 |
 | Utilities | 3 | 2 | 0 | 0 | 1 |
 | DQ0 Components | 4 | 2 | 1 | 0 | 1 |
-| Additional Components (SPICE) | 32 | 12 | 1 | 8 | 11 |
+| Additional Components (SPICE) | 32 | 13 | 0 | 8 | 11 |
 | Control | 139 | 138 | 0 | 0 | 1 |
-| **Total** | **435** | **320** | **27** | **23** | **65** |
+| **Total** | **435** | **339** | **20** | **21** | **55** |
 <!-- /coverage:areas -->
 
 - **Covered:** one of our blocks does the same job in ordinary use. Options such as thermal terminals may be absent.
@@ -94,7 +94,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Induction Machine Squirrel Cage | covered | `library.induction_machine`, `library.induction_motor` |  | 5 |
 | Induction Machine Wound Rotor | partly | `library.induction_motor`, `library.induction_machine` | the slip rings are signals, not terminals | 5 |
 | Induction Machine Measurement | covered | `library.machine_measurement`, `library.slip_measurement` |  | 5 |
-| FEM-Parameterized Induction Machine (Squirrel Cage), FEM-Parameterized Induction Machine (Wound Rotor) | missing |  |  | 5 |
+| FEM-Parameterized Induction Machine (Squirrel Cage), FEM-Parameterized Induction Machine (Wound Rotor) | partly | `library.induction_machine` | voltages and currents are signals, not terminals | 5 |
 | Induction Machine (Single-Phase) | covered | `library.single_phase_induction_motor` |  | 5 |
 
 **Brushed Motors**
@@ -131,7 +131,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 |---|---|---|---|--:|
 | PMSM | partly | `library.permanent_magnet_motor`, `library.permanent_magnet_machine` | with terminals only for equal inductances in d and q; the form with signals has both | 5 |
 | BLDC | covered | `library.brushless_machine`, `library.brushless_motor` |  | 5 |
-| FEM-Parameterized PMSM | missing |  |  | 5 |
+| FEM-Parameterized PMSM | partly | `library.permanent_magnet_table_machine` | voltages and currents are signals, not terminals | 5 |
 | Hybrid Excitation PMSM | partly | `library.hybrid_excitation_machine` | voltages and currents are signals, not terminals | 5 |
 | PMLSM | covered | `library.linear_motor` |  | 7 |
 | PMSM (Single-Phase), PMSM (Four-Phase), PMSM (Five-Phase), PMSM (Six-Phase, Symmetrical), PMSM (Dual-Star) | covered | `library.permanent_magnet_motor` |  | 5 |
@@ -142,10 +142,10 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 |---|---|---|---|--:|
 | Synchronous Reluctance Machine | partly | `machine.reluctance`, `library.synchronous_reluctance_machine` | two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals | 5 |
 | Stepper Motor | covered | `library.stepper_motor` |  | 5 |
-| Stepper Motor Driver | partly | `library.stepper_driver` | voltages and currents are signals, not terminals | 5 |
-| Switched Reluctance Machine, Switched Reluctance Machine (Multi-Phase) | partly | `library.switched_reluctance_machine` | voltages and currents are signals, not terminals | 5 |
+| Stepper Motor Driver | covered | `library.stepper_motor_driver`, `library.stepper_driver` |  | 5 |
+| Switched Reluctance Machine, Switched Reluctance Machine (Multi-Phase) | covered | `library.switched_reluctance_motor`, `library.switched_reluctance_machine` |  | 5 |
 | Unipolar Stepper Motor | covered | `library.stepper_motor` |  | 5 |
-| Unipolar Stepper Motor Driver | partly | `library.stepper_driver` | voltages and currents are signals, not terminals | 5 |
+| Unipolar Stepper Motor Driver | covered | `library.stepper_motor_driver`, `library.stepper_driver` |  | 5 |
 
 **Synchronous**
 
@@ -153,15 +153,15 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 |---|---|---|---|--:|
 | Simplified Synchronous Machine | covered | `machine.synchronous` | ours is the more detailed one |  |
 | Synchronous Machine Model 2.1 | covered | `machine.synchronous` | same windings, balanced in both; field voltage is a signal |  |
-| Synchronous Machine Salient Pole | partly | `machine.synchronous`, `library.salient_pole_machine` | balanced, no saturation; a second form with voltages and currents as signals | 6 |
-| Synchronous Machine Model 1.0 | partly | `machine.synchronous`, `library.transient_machine` | other number of dampers; no saturation; a second form with voltages and currents as signals | 6 |
-| Synchronous Machine Round Rotor, Synchronous Machine GENROU | partly | `machine.synchronous`, `library.round_rotor_machine` | other number of dampers; no saturation; a second form with voltages and currents as signals | 6 |
+| Synchronous Machine Salient Pole | covered | `library.salient_pole_machine` |  | 6 |
+| Synchronous Machine Model 1.0 | covered | `library.transient_machine` |  | 6 |
+| Synchronous Machine Round Rotor, Synchronous Machine GENROU | covered | `library.round_rotor_machine` |  | 6 |
 | Synchronous Machine Measurement, Simplified Synchronous Machine Measurement | partly | `machine.synchronous`, `library.grid_machine_meter` | the machine shows its own values; a second form with voltages and currents as signals | 6 |
 | Synchronous Machine Field Circuit | partly | `machine.synchronous`, `library.field_winding_scale` | field voltage is a signal; a second form with voltages and currents as signals | 6 |
-| FEM-Parameterized Synchronous Machine | missing |  |  | 5 |
-| Synchronous Machine GENTPJ, Synchronous Machine GENQEC | partly | `library.saturable_machine` | voltages and currents are signals, not terminals | 6 |
+| FEM-Parameterized Synchronous Machine | partly | `library.synchronous_machine` | voltages and currents are signals, not terminals | 5 |
+| Synchronous Machine GENTPJ, Synchronous Machine GENQEC | covered | `library.saturable_machine` |  | 6 |
 | Vectorized Synchronous Machine GENROU | partly | `library.round_rotor_machines` | voltages and currents are signals, not terminals | 6 |
-| Synchronous Machine (Six-Phase) | missing |  |  | 5 |
+| Synchronous Machine (Six-Phase) | partly | `library.synchronous_machine` | voltages and currents are signals, not terminals | 5 |
 
 ### Integrated Circuits
 
@@ -170,14 +170,14 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
 | Comparator | covered | `library.comparator` |  | 8 |
-| Multiplier | partly | `control.product` | signals only, no circuit terminals | 8 |
-| Voltage-Controlled Oscillator | buildable | `control.integrator`, `control.expression`, `electrical.voltage_source` |  | 8 |
+| Multiplier | covered | `library.analog_multiplier` |  | 8 |
+| Voltage-Controlled Oscillator | covered | `library.voltage_controlled_oscillator` |  | 8 |
 | Band-Limited Op-Amp | covered | `library.operational_amplifier` |  | 8 |
 | Controlled PWM Voltage | covered | `library.pulse_width_modulator`, `library.voltage_source` |  | 3 |
 | Finite-Gain Op-Amp, Fully Differential Op-Amp | covered | `library.operational_amplifier` |  | 8 |
 | Operational Transconductance Amplifier | covered | `library.transconductance_amplifier` |  | 8 |
 | Push-Pull Output | covered | `library.push_pull_output` |  | 8 |
-| Timer | missing |  |  | 8 |
+| Timer | covered | `library.threshold_timer` |  | 8 |
 
 **Logic**
 
@@ -201,7 +201,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Dynamic Load (Three-Phase) | covered | `library.three_phase_variable_load` |  | 4 |
 | Supercapacitor | covered | `library.supercapacitor` |  | 3 |
 | Constant Current Load | covered | `library.controlled_load` |  | 3 |
-| Crystal | buildable | `electrical.resistor`, `electrical.inductor`, `electrical.capacitor` |  | 8 |
+| Crystal | covered | `library.crystal` |  | 8 |
 | Constant Current Load (Three-Phase) | covered | `library.three_phase_variable_load` |  | 4 |
 | Diffusion Resistor | missing |  |  | 8 |
 | Eddy Current | covered | `library.eddy_currents` |  | 7 |
@@ -274,9 +274,12 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Half-Bridge (Ideal, Switching) | covered | `library.half_bridge` |  | 3 |
 | Ideal Semiconductor Switch | covered | `library.ideal_switch` |  | 1 |
 | IGBT (Ideal, Switching), MOSFET (Ideal, Switching) | covered | `library.gated_valve` |  | 3 |
-| N-Channel IGBT, N-Channel JFET, N-Channel LDMOS FET, N-Channel MOSFET, NMOS Capacitor, NPN Bipolar Transistor, Optocoupler, P-Channel JFET, P-Channel LDMOS FET, P-Channel MOSFET, PMOS Capacitor, PNP Bipolar Transistor | missing |  |  | 8 |
+| N-Channel IGBT, N-Channel JFET, N-Channel LDMOS FET, N-Channel MOSFET, NMOS Capacitor, NPN Bipolar Transistor | missing |  |  | 8 |
+| Optocoupler | covered | `library.optocoupler` |  | 8 |
+| P-Channel JFET, P-Channel LDMOS FET, P-Channel MOSFET, PMOS Capacitor, PNP Bipolar Transistor | missing |  |  | 8 |
 | Semiconductor Switch Selector | covered | `library.gated_valve` |  | 3 |
-| SPICE-Imported MOSFET, Thyristor | missing |  |  | 8 |
+| SPICE-Imported MOSFET | missing |  |  | 8 |
+| Thyristor | covered | `library.gate_thyristor` |  | 8 |
 | Thyristor (Piecewise Linear) | covered | `library.ideal_thyristor` |  | 3 |
 
 **Converters**
@@ -332,9 +335,9 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Incremental Shaft Encoder | covered | `library.incremental_encoder` |  | 5 |
 | Hall-Effect Rotary Encoder | covered | `library.hall_sensors` |  | 5 |
 | Inductive Rotor Position Sensor | covered | `library.inductive_position_sensor` |  | 5 |
-| Light-Emitting Diode | missing |  |  | 8 |
+| Light-Emitting Diode | covered | `library.light_emitting_diode` |  | 8 |
 | Peltier Device | missing |  |  | 7 |
-| Photodiode | missing |  |  | 8 |
+| Photodiode | covered | `library.photodiode` |  | 8 |
 | Pressure Transducer, PTC Thermistor | missing |  |  | 7 |
 | Resolver | partly | `library.resolver` | voltages and currents are signals, not terminals | 5 |
 | Strain Gauge, Thermistor, Thermocouple | missing |  |  | 7 |
@@ -400,7 +403,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| SPICE Resistor | partly | `electrical.resistor` | no temperature | 8 |
+| SPICE Resistor | covered | `library.temperature_resistor` |  | 8 |
 | DC Voltage Source, Exponential Voltage Source, Piecewise Linear Voltage Source, Pulse Voltage Source, SFFM Voltage Source, Sinusoidal Voltage Source | covered | `library.wave_voltage_source` |  | 8 |
 | DC Current Source, Exponential Current Source, Piecewise Linear Current Source, Pulse Current Source, SFFM Current Source, Sinusoidal Current Source | covered | `library.wave_current_source` |  | 8 |
 | PCCCS, PCCCS2, PCCVS, PCCVS2, PVCCS, PVCCS2, PVCVS, PVCVS2 | buildable | `electrical.voltmeter`, `electrical.ammeter`, `control.expression`, `electrical.voltage_source`, `electrical.current_source` | refused if the source acts back on what it reads without a delay between | 1 |
