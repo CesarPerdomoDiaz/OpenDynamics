@@ -611,7 +611,12 @@ export function Canvas() {
         proOptions={{ hideAttribution: false }}
       >
         <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} />
-        <Controls showInteractive={false} position="bottom-left" />
+        <Controls
+          showInteractive={false}
+          position="bottom-left"
+          // React Flow fits only the blocks it has drawn, and of a large diagram those are the ones in view
+          onFitView={() => useStore.getState().set({ focusRequest: { path: '', n: Date.now() } })}
+        />
         {nodes.length > 25 && <MiniMap pannable zoomable position="bottom-right" />}
       </ReactFlow>
       {empty && !quick && (

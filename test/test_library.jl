@@ -11,12 +11,17 @@ const LENGTH = Dict("Signals" => 0.045, "Machines" => 0.03, "Grids" => 2.0, "Con
 function short(b)
     b isa Union{EB.PulseWidthModulator, EB.BridgeModulator, EB.ModuleModulator} ? 1e-3 : Inf
 end
+"The inductance of a machine from tables jumps at the lines of its table, and each jump costs both solvers digits."
+function tolerances(b)
+    b isa Union{EB.PermanentMagnetTableMachine, EB.SynchronousTableMachine,
+        EB.InductionTableMachine} ? (; reltol = 1e-11, abstol = 1e-13) : (;)
+end
 
 @testset "every signal block gives the same as in the package" begin
     results = map(signalblocks()) do T
         b = T()
         stop = min(short(b), get(LENGTH, String(EB.library(T)), 0.01))
-        worst, place, r, h = difference(["b" => b], [], someinputs(b), stop)
+        worst, place, r, h = difference(["b" => b], [], someinputs(b), stop; tolerances(b)...)
         worst > 1e-7 && println(nameof(T), ": ", place)
         (worst, nameof(T))
     end

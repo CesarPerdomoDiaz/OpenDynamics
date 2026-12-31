@@ -11,6 +11,7 @@ test('every example opens complete: all terminals, all wires drawn, everything i
     .filter((f) => f.endsWith('.od.json'))
     .map((f) => f.replaceAll('\\', '/'))
   expect(files.length).toBeGreaterThanOrEqual(20)
+  test.setTimeout(60_000 + 4_000 * files.length) // the list grows, and each example still has its own limit below
   const faults: Record<string, string[]> = {}
   for (const f of files) {
     await page.evaluate((p) => (window as any).studio.state().open({ path: p, source: 'example' }), f)
