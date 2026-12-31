@@ -37,7 +37,19 @@ export interface Doc extends Graph {
   experiment: Record<string, Json>
   [k: string]: unknown
 }
-export type Kind = 'signal' | 'power' | 'electrical' | 'shaft' | 'ac'
+export type Kind =
+  | 'signal'
+  | 'power'
+  | 'electrical'
+  | 'shaft'
+  | 'ac'
+  // pins of the electrical library: three phases in one, other things that flow, and an end that fits to all
+  | 'phases'
+  | 'rotation'
+  | 'translation'
+  | 'heat'
+  | 'magnetic'
+  | 'any'
 export interface PortDef {
   name: string
   label: string

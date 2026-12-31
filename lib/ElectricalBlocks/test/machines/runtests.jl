@@ -417,6 +417,7 @@ end
 
 include("control.jl")
 include("control2.jl")
+include("sensors.jl")
 
 # after all others, because it counts the memory that is allocated
 @testset "all settings" begin
@@ -443,7 +444,10 @@ include("control2.jl")
         BrushlessCurrentController(calculation_delay = true, chopping = "both"),
         DCCurrentController(bridge = "one direction", calculation_delay = true),
         DirectTorqueControl(calculation_delay = true),
-        DirectTorqueVectorControl(calculation_delay = true))
+        DirectTorqueVectorControl(calculation_delay = true),
+        IncrementalEncoder(lines = 1), InductivePositionSensor(filter_time = 1e-4),
+        ResolverConverter(signals = "demodulated"), HallSensors(misplacement = [
+        0.1, 0.0, 0.2]))
         @test check(b)
     end
     @test check(Shaft(torques = 3, dry_friction = 0.5)) &&

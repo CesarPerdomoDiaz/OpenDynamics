@@ -37,10 +37,10 @@ Three more are optional. A simulator that does not know them loses comfort, not 
 Rules:
 
 1. The functions have no side effects and allocate no memory between events. The solver may call them often, go back and try again.
-2. **All memory is in the states.** What only an event changes, such as the position of a switch, is a continuous state with rate zero. A run can then be saved, continued and repeated by any simulator. Implicit solvers change every state a little to find its influence, so a state that counts something is rounded when it is read. For the same reason one number holds the position of at most 16 switches and diodes. A circuit keeps two more numbers, the largest voltage and current so far, because zero can only be judged against them.
+2. **All memory is in the states.** What only an event changes, such as the position of a switch, is a continuous state with rate zero. A run can then be saved, continued and repeated by any simulator. Implicit solvers change every state a little to find its influence, so a state that counts something is rounded when it is read. For the same reason one number holds the position of at most 16 switches and diodes. A circuit keeps two more numbers for each of its pieces, the largest voltage and current so far, because zero can only be judged against them.
 3. An input that acts only through an event, such as a gate, has no feedthrough. A controller can then close the loop around a converter. `outputs!` and `start!` do not read such an input at all, not even to multiply it by zero, because there may be nothing in it yet.
 4. A run may begin with a gate already on. What holds at the start counts as handled, so a block that has something to do there watches a condition that begins to hold just after it: `t > z[1]`, with the start in `z[1]`.
-5. A simulator calls `event!` once for each condition that changed, all at the same instant. A call for which nothing is left to do changes nothing.
+5. A simulator calls `event!` once for each condition that changed, all at the same instant. A call for which nothing is left to do changes nothing. After it, another block may have changed an input at the same instant. The simulator then looks once more, and it calls only for a condition that differs from its last look. So a condition that merely says "something is due" can stay true unseen, and the block stands still for ever. The cure is one condition for each state of the block, or two that take turns after every event, as in a circuit.
 6. **Edges known in advance are never searched for.** The time of the next edge follows from the states, and the condition is that it has come. It holds until the event has been handled, so no pulse is missed, however short it is and however long the steps are.
 7. Numbers keep their type where that costs nothing. States that are no numbers are handed on and cause no error: an implicit solver asks such a question when a step has gone wrong, and then takes a shorter one.
 
@@ -102,7 +102,7 @@ Names join the two sides, and nothing else has to be said:
 - `parts` counts the inputs from outside first, then the outputs of the behaviour, element by element. A source or a gate can be driven by either.
 - The outputs of the behaviour can be measured like voltages and currents: `outputs = "fuse.heat"`.
 
-In a `CircuitBlock` the states of the behaviours follow those of the network, and their conditions follow those of the valves. So a simulator sees nothing new. Three more rules hold:
+In a `CircuitBlock` the states of the behaviours follow those of the network, and their conditions follow the two of the valves. So a simulator sees nothing new. Three more rules hold:
 
 1. **Order.** All behaviours are calculated in an order in which each finds what it needs. If two wait for each other at once, or one for itself, the circuit is refused with `:circle` and the names of the measured part and of the source. A value that comes from a capacitor or a coil waits for nobody. `feedthrough` of a behaviour therefore has to be as exact as that of any block.
 2. **Events.** When something changes, first the behaviour gets its event, then the valves find their position, and this repeats until both rest. The fuse melts and the diode behind it takes over the current at the same instant. `start!` of a behaviour may use the time but no input, because nothing is known in the circuit yet.
@@ -111,6 +111,37 @@ In a `CircuitBlock` the states of the behaviours follow those of the network, an
 How machines use this is worked out in [Machines in circuits](006-machines-in-circuits.md).
 
 Machines and converters have both forms: terminals for circuits, and a signal form with voltages as inputs and currents, torque and speed as outputs.
+
+## Grids
+
+Studies of power stations and grids use phasors in per unit instead of circuits. One block, `GridNetwork`, holds all lines, transformers and loads, and each machine is a block of its own. A machine gives the network a port `rotor`, which depends on its states only, and gets a port `stator` back with its voltage and current. So there is no loop between them. `GridMachineMeter` finds from both what exciters read.
+
+A load flow gives the operating point, and the blocks then start at rest. These functions stay in `ElectricalBlocks.Grids`, because their names are too general to be exported.
+
+```julia
+using ElectricalBlocks
+using ElectricalBlocks: Grids
+
+flow = Grids.load_flow(; buses = 3,
+    #        from to  r     x     charging ratio shift
+    lines = [1    2   0.01  0.1   0.02     1     0
+             2    3   0.01  0.1   0.02     1     0],
+    generators = [1 0.0 1.02      # bus, active power, voltage; the first one takes what is missing
+                  3 0.6 1.01],
+    loads = [2 1.0 0.3])          # bus, active and reactive power
+
+machine = RoundRotorMachine(; Grids.terminal(flow, 2)...)      # generator 2, at bus 3
+point = Grids.operating_point(machine)
+exciter = Grids.at_rest(StaticExciter, point; gain = 150.0)
+governor = Grids.at_rest(SteamGovernor, point)
+
+# Generator 1 is a stiff bus. A short circuit of one phase at bus 2 lasts from 1.0 s to 1.1 s.
+network = GridNetwork(flow, [nothing, machine];
+    bus_faults = [2 1.0 1.1 0 0], bus_fault_kinds = ["one phase to ground"],
+    zero_lines = [0.03 0.3 0.01; 0.03 0.3 0.01], sequence_machines = [0 0.2 0 0.1])
+```
+
+`load_flow` refuses a load flow without a solution and names the bus where most power is missing. `terminal(flow, k; rating)` says what generator `k` gives, on the rating of its machine. `operating_point` returns field voltage, power and terminal values, and `at_rest` hands on those that a type of block has as settings.
 
 ## Settings and names
 
@@ -137,6 +168,8 @@ Machines and converters have both forms: terminals for circuits, and a signal fo
 - A wire names only a port, not whether it is an input or an output. An output that is called like an input of its block has the ending `_out`.
 - A model file cannot hold infinity. A setting whose default is infinite shows 0, which means no limit.
 - Two sampled blocks of different frequency need a *Rate Transition* between them, like all sampled blocks of the program.
+
+Blocks with terminals become blocks with pins. [`src/drawn.jl`](../../src/drawn.jl) makes one `CircuitBlock` of each group of joined ones.
 
 What happens at one instant, and in which order, is decision 30 in the [design decisions](001-decisions.md).
 

@@ -211,32 +211,45 @@ end
         resistor("R1", 3, 0, 1.0)])
     @test immediate(c)[row(c, "S1")[1], 1] && !immediate(c)[row(c, "D1")[2], 1]
     # Against all positions, one by one: nothing is missing and nothing is needless.
-    missed = needless = 0
-    for seed in 1:60, thyristors in (false, true)
-
+    missed = needless = circuits = 0
+    function compare(make)
         c = try
-            randomcase(seed; thyristors).circuit
+            make()
         catch e
-            e isa Refusal ? continue : rethrow()
+            e isa Refusal || rethrow()
+            return
         end
         n = nvalves(c)
-        n > 8 && continue
+        n > 8 && return
+        circuits += 1
         table, g, all_ = immediate(c), Circuits.generic(c),
         falses(2length(c.parts), c.inputs)
         for m in 0:(2 ^ n - 1)
             closed = Bool[isodd(m >> (j - 1)) for j in 1:n]
-            q = Position(g, closed)
-            isempty(q.conflict) && isempty(q.moving) || continue
+            # nothing, if controlled sources leave this position without a solution
+            q = Circuits.possibly(g, closed)
+            q !== nothing && isempty(q.conflict) && isempty(q.moving) || continue
             all_ .|= abs.(q.D[:, 1:(c.inputs)]) .> 1e-9
             # the same with the real values, whatever they are
-            q = Position(c, closed)
+            q = Circuits.possibly(c, closed)
+            q === nothing && continue
             missed += count(abs.(q.D[:, 1:(c.inputs)]) .>
-                            1e-9 * max(1, maximum(abs, q.D)) .&&
-                .!table)
+                            1e-9 * max(1, maximum(abs, q.D)) .&& .!table)
         end
         missed += count(all_ .& .!table)
         needless += count(table .& .!all_)
+        # A large circuit gets less effort for each valve. Then more may count as true.
+        missed += count(all_ .& .!immediate(c; effort = 1))
     end
+    for seed in 1:60
+        compare(() -> randomcase(seed).circuit)
+        compare(() -> randomcase(seed; thyristors = true).circuit)
+        compare(() -> randomcase(seed; twosided = true).circuit)
+    end
+    for seed in 1:300
+        compare(() -> Network(anyparts(seed; kinds = ACTIVE)))
+    end
+    println("      $circuits circuits, every position of each")
     record("E14", "dependences missing in the tables of random circuits", missed, 0)
     record("E14", "  needless ones", needless, 0)
 end

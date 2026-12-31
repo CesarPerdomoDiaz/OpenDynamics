@@ -6,13 +6,15 @@ b, and current flows from a to b through the part.
 """
 struct Part
     name::String
-    kind::Symbol       # :R :C :L, :V and :I sources, :S switch, :D diode, :H thyristor, :T ideal transformer
+    # :R :C :L, :V and :I sources, :S switch, :D diode, :H thyristor, :T ideal transformer,
+    # :G gyrator, controlled sources :VV :VI :IV :II, first what controls, then what is set
+    kind::Symbol
     a::Int
     b::Int
-    val::Float64       # R, C or L; resistance of a closed valve, may be 0; turns ratio
+    val::Float64       # R, C or L; resistance of a closed valve, may be 0; turns ratio; gain
     vf::Float64        # forward voltage of a diode or thyristor
     k::Int             # number of the input of a source, or of the gate of a switch or thyristor
-    c::Int             # second winding of a transformer
+    c::Int             # second side of a transformer or gyrator, or what controls a source
     d::Int
     x0::Float64        # voltage of a capacitor or current of a coil at the start
 end
@@ -43,12 +45,29 @@ coupled coils, it becomes a real one.
 """
 transformer(name, a, b, c, d, ratio) = Part(name, :T, a, b, ratio; c, d)
 
+"""
+Gyrator: v_ab = g · i_cd and v_cd = −g · i_ab, without losses. A capacitor behind it acts as a coil.
+"""
+gyrator(name, a, b, c, d, g) = Part(name, :G, a, b, g; c, d)
+"v_ab = gain · v_cd. Nothing flows from c to d."
+voltage_to_voltage(name, a, b, c, d, gain) = Part(name, :VV, a, b, gain; c, d)
+"The current from a to b through the source is gain · v_cd. Nothing flows from c to d."
+voltage_to_current(name, a, b, c, d, gain) = Part(name, :VI, a, b, gain; c, d)
+"v_ab = gain · current from c to d, which are joined like by a wire."
+current_to_voltage(name, a, b, c, d, gain) = Part(name, :IV, a, b, gain; c, d)
+"The current from a to b through the source is gain · current from c to d, joined like by a wire."
+current_to_current(name, a, b, c, d, gain) = Part(name, :II, a, b, gain; c, d)
+
 isvalve(p) = p.kind in (:S, :D, :H)
+"Is it a source that follows a voltage or a current of the circuit? Only these can give more power than they take."
+controlled(p) = p.kind in (:VV, :VI, :IV, :II)
+"Does the part have a second side, between the nodes c and d?"
+twosided(p) = p.kind in (:T, :G) || controlled(p)
 oneway(p) = p.kind in (:D, :H)
 
 """
-Why a circuit cannot be solved. `code` is `:value`, `:floating`, `:conflict`, `:moving`, `:jump`
-or `:undecided`; `parts` are the numbers of the parts concerned, and `hint` proposes a change.
+Why a circuit cannot be solved. `code` is `:value`, `:floating`, `:conflict`, `:moving`, `:jump`,
+`:circle` or `:undecided`; `parts` are the numbers of the parts concerned, and `hint` proposes a change.
 """
 struct Refusal <: Exception
     code::Symbol
@@ -94,7 +113,7 @@ function checkvalues(parts)
         min(p.a, p.b, p.c, p.d) >= 0 ||
             refuse(k, "$(p.name) has a node with a negative number.")
         ok = p.kind in (:R, :C, :L) ? 0 < p.val < Inf :
-             p.kind === :T ? isfinite(p.val) && p.val != 0 : 0 <= p.val < Inf
+             twosided(p) ? isfinite(p.val) && p.val != 0 : 0 <= p.val < Inf
         ok || refuse(k, "$(p.name) has the value $(p.val), which such a part cannot have.")
         0 <= p.vf < Inf || refuse(k, "$(p.name) has a forward voltage below zero.")
         isfinite(p.x0) || refuse(k, "$(p.name) has no finite value at the start.")
@@ -103,18 +122,18 @@ function checkvalues(parts)
     end
 end
 
-# A piece that nothing joins to the reference has no potential. A current source and the two
-# sides of a transformer join nothing.
+# A piece that nothing joins to the reference has no potential. A current source, a voltage that is
+# only read, and the two sides of a transformer join nothing.
 function checkreference(parts, n)
-    edges = [(p.a, p.b) for p in parts if p.kind !== :I]
-    append!(edges, [(p.c, p.d) for p in parts if p.kind === :T])
+    edges = [(p.a, p.b) for p in parts if !(p.kind in (:I, :VI, :II))]
+    append!(edges, [(p.c, p.d) for p in parts if p.kind in (:T, :G, :IV, :II)])
     group = groups(n, edges)
     loose = [q for q in 1:n if group[q + 1] != 0]
     isempty(loose) && return
     near = [k
             for (k, p) in enumerate(parts)
             if p.a in loose || p.b in loose ||
-                   p.kind === :T && (p.c in loose || p.d in loose)]
+                   twosided(p) && (p.c in loose || p.d in loose)]
     isempty(near) &&
         throw(Refusal(:floating, "Node $(loose[1]) has no parts.", "", Int[]))
     many = length(near) == 1 ? "its potential is" : "their potentials are"

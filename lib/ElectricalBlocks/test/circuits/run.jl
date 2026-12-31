@@ -13,15 +13,21 @@ constant(v...) = (z = zeros(length(v)); Waves(collect(Float64, v), z, z, z))
 inputs(s::Waves, t) = s.offset .+ s.amplitude .* sin.(s.w .* t .+ s.phase)
 slopes(s::Waves, t) = s.w .* s.amplitude .* cos.(s.w .* t .+ s.phase)
 
+"The largest value so far of the kind that state `j` has, in its piece of the circuit."
+function scaleof(c, z, j)
+    slot = c.pieces[c.statepiece[j]].slot
+    return z[c.parts[c.stores[j]].kind === :C ? slot : slot + 1]
+end
+
 # exact propagation in one position; w = [x; sine and cosine of each source; 1]
 struct Trip
     G::Matrix{Float64}
     swings::Vector{ComplexF64}      # eigenvalues that oscillate: a step may cover a twelfth of a turn while they last
     fastest::Float64                # the same for the sources
     size::Float64
-    kept::Dict{Int, Matrix{Float64}}
+    kept::Dict{Int, Matrix{Float64}}      # exponentials less one, which keep their digits when doubled
 end
-const SPAN, LAST = 2.0^-10, 48      # about 1 ms, and 2^-58 s, the finest location of an event
+const SPAN, LAST = 2.0^-10, 58      # about 1 ms, and 2^-68 s, the finest location of an event
 function Trip(q::Position, s::Waves)
     nx, ns = size(q.A, 1), length(s.w)
     U = [Diagonal(s.amplitude) zeros(ns, ns) s.offset; zeros(1, 2ns) 1.0]
@@ -39,16 +45,21 @@ function longest(q::Trip, age)
     fast = maximum(v -> -real(v) * age < 40 ? imag(v) : 0.0, q.swings; init = q.fastest)
     return max(0, ceil(Int, log2(SPAN * 2 * fast + 1e-9)))
 end
-function leap(q::Trip, k)
-    haskey(q.kept, k) && return q.kept[k]
-    M, h = q.G * (SPAN / 2.0^k), q.size * SPAN / 2.0^k
-    return q.kept[k] = if h > 1
-        exp(M)
-    elseif h > 1e-3
-        leap(q, k + 1)^2
-    else
-        I + M * (I + M / 2 * (I + M / 3 * (I + M / 4)))      # the next term is below 1e-17
+"""
+exp(M) - 1. The common routine for exp(M) squares the exponential itself, and in a circuit with
+time constants from nanoseconds to seconds that costs half of the digits of the slow ones.
+"""
+function growth(M, size_)
+    n = max(0, ceil(Int, log2(size_ * 1e3 + 1e-300)))
+    M = M / 2.0^n
+    E = M * (I + M / 2 * (I + M / 3 * (I + M / 4)))      # the next term is below 1e-17
+    for _ in 1:n
+        E = 2E + E^2
     end
+    return E
+end
+function leap(q::Trip, k)
+    return get!(() -> growth(q.G * (SPAN / 2.0^k), q.size * SPAN / 2.0^k), q.kept, k)
 end
 
 """
@@ -105,9 +116,8 @@ function travel(c::Network, s::Waves, @nospecialize(gates), instants, tend;
             rethrow()
         end
         q = Circuits.position(c, z)
-        for (j, k) in enumerate(c.stores)
-            full = z[end - (c.parts[k].kind === :C ? 1 : 0)]
-            moved = max(moved, abs(x[j] - before[j]) / full)
+        for j in eachindex(x)
+            moved = max(moved, abs(x[j] - before[j]) / scaleof(c, z, j))
         end
     end
     ts = [0.0; filter(t -> 0 < t < tend, instants); tend]
@@ -121,21 +131,22 @@ function travel(c::Network, s::Waves, @nospecialize(gates), instants, tend;
             k = max(k - 1, longest(trip, age))
             w = [x; signals(t)]
             whole = SPAN / 2.0^k >= left
-            wn = whole ? exp(trip.G * left) * w : leap(trip, k) * w
+            wn = whole ? w + growth(trip.G * left, trip.size * left) * w :
+                 w + leap(trip, k) * w
             h, event = whole ? left : SPAN / 2.0^k, false
             while h > SPAN / 2.0^40 && holds(wn, gate) && dips(w, wn, trip, h, gate)
                 k += 1
                 SPAN / 2.0^k < left || continue
-                whole, h, wn = false, SPAN / 2.0^k, leap(trip, k) * w
+                whole, h, wn = false, SPAN / 2.0^k, w + leap(trip, k) * w
             end
             if !holds(wn, gate)
                 event, h = true, 0.0
                 for j in k:LAST
                     SPAN / 2.0^j >= left && continue
-                    wn = leap(trip, j) * w
+                    wn = w + leap(trip, j) * w
                     holds(wn, gate) && (w = wn; h += SPAN / 2.0^j)
                 end
-                wn = leap(trip, LAST) * w
+                wn = w + leap(trip, LAST) * w
                 h += SPAN / 2.0^LAST
             end
             if mean > 0 && t + h > from

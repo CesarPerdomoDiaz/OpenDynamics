@@ -164,10 +164,12 @@ function libraryevents!(cm::Compiled, R::RunData, x, t, counts, now, ticking)
         pr.con(now, x, R, t)
         k = changedcondition(now, R.z, cm.woff)
         k == 0 && return round > 1
-        round == 101 && throw(UnitRefusal(
-            cm.insts[cm.units[findlast(i -> cm.insts[i].woff - cm.woff < k, cm.units)]].name,
-            EB.Refusal(:events, "events at t = $t s keep triggering each other.",
-                "Add hysteresis or a delay.", Int[])))
+        if round == 101
+            b = cm.insts[cm.units[findlast(i -> cm.insts[i].woff - cm.woff < k, cm.units)]]
+            throw(UnitRefusal(b.name, String(split(b.path, '#')[end]),
+                EB.Refusal(:events, "events at t = $t s keep triggering each other.",
+                    "Add hysteresis or a delay.", Int[])))
+        end
         pr.evt(counts, x, R, t)
         ticking && pr.tick(now, x, R, t)
     end
@@ -479,7 +481,7 @@ function runloop(alg, cm::Compiled, opts::RunOptions, cancel, progress,
             end
         catch e
             e isa UnitRefusal || rethrow()
-            fail("refused", "At the start, $(sprint(showerror, e))")
+            fail("refused", "At the start, $(sprint(showerror, e))"; block = e.path)
         end
     end
     ng > 0 && pr.grd(gnow, xv, R, t)
@@ -876,7 +878,7 @@ function closeledger(rows, stored)
     total("loss")
     ds = sum((s["change"] for s in stored); init = 0.0)
     mismatch = input - served - exported - loss - ds
-    throughput = abs(input) + abs(served) + abs(exported) + abs(loss) +
+    throughput = abs(input) + abs(served) + abs(exported) + abs(loss) + total("passed") +
                  sum((abs(s["change"]) for s in stored); init = 0.0)
     return Dict{String, Any}(
         "flows" => rows, "stores" => stored, "input" => input, "served" => served,

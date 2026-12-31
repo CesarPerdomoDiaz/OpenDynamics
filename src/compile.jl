@@ -145,6 +145,12 @@ function inferunits(flat, insts, diags)
         (q.kind === :signal && !isempty(q.unit) && !startswith(q.unit, "~")) || continue
         setunit((i.path, q.name), normunit(q.unit), i.path, String(q.name))
     end
+    # parts of circuits are no longer among the blocks to calculate, but their inputs have units too
+    for (path, i) in sort!(collect(flat.byid); by = first), q in i.ins
+
+        i.def.role === :part && q.kind === :signal && !isempty(q.unit) &&
+            setunit((path, q.name), normunit(q.unit), path, String(q.name))
+    end
     portspec(path, name, side) = (i = flat.byid[path]; lst = getfield(i, side);
         k = findfirst(q -> q.name === name, lst); k === nothing ? nothing : lst[k])
     for ((path, name), (sp, sn)) in sort!(collect(flat.driver); by = first)
@@ -471,12 +477,13 @@ function compile(m::Model; inject::Vector{String} = String[], cut::Bool = false,
         unique!(r))
     kernelrefs(b) = Int[k for q in b.ins if haskey(b.src, q.name)
                         for k in b.src[q.name] if k > 0]
-    lib = LibraryCalls(units, runits, insts, woff)
+    lib = librarycalls(units, runits, insts, woff)
     # The signals that the present value of signal k needs.
     function needs(k)
         local r = refs(sigexpr[k])
         local j = tickexpr[k] === nothing ? provider[k] : 0
-        return j == 0 ? r : union!(r, inputsof(lib, insts[j], false))
+        return j == 0 ? r :
+               union!(r, inputsof(lib, insts[j], portnumber(insts[j], owner[k][2])))
     end
     adj = [tickexpr[k] === :kernel ? kernelrefs(insts[kernelof[k]]) :
            tickexpr[k] === :library ? inputsof(lib, insts[provider[k]], false) :
@@ -490,22 +497,30 @@ function compile(m::Model; inject::Vector{String} = String[], cut::Bool = false,
         injected[k] = j
     end
 
+    # what the canvas calls a signal that a circuit or another part made by the compiler delivers
+    canvas = Dict(v => k for (k, v) in flat.alias)
+    where_(k) = (
+        b = insts[owner[k][1]]; get(canvas, (b.path, owner[k][2]), (b.path, owner[k][2])))
     loops = cycles(adj)
     for c in loops
         order = looporder(c, adj)
-        paths = unique([insts[owner[k][1]].path for k in order])
-        nm = join([insts[owner[k][1]].name * "." * String(owner[k][2]) for k in order], " → ")
+        paths = unique([first(where_(k)) for k in order])
+        nm = join(
+            [get(flat.names, first(where_(k)), insts[owner[k][1]].name) * "." *
+             String(last(where_(k)))
+             for k in order],
+            " → ")
         push!(diags,
             Diagnostic(:error,
                 "algebraic-loop",
                 "Algebraic loop: $nm → (back to start). Each output depends instantaneously on the next.";
-                block = paths[1], port = String(owner[order[1]][2]), related = paths,
+                block = paths[1], port = String(last(where_(order[1]))), related = paths,
                 hint = "Break the loop with an Integrator, a plant with dynamics, or a Unit Delay. No delay is inserted for you because it would change the model."))
     end
     haserrors(diags) && throw(ModelError(diags))
 
     # ---- clocks reaching each signal, and time variation between ticks
-    topo = toposort(adj)
+    topo = isempty(units) ? toposort(adj) : fewcalls(adj, lib, insts, provider, tickexpr)
     rates = [Set{Int}() for _ in 1:ns]
     cont = falses(ns)
     direct(e) = (v = false;
@@ -559,11 +574,13 @@ function compile(m::Model; inject::Vector{String} = String[], cut::Bool = false,
         return need
     end
     function calc(need)
-        local st, asked = Expr[], Set{Int}()
+        local st, asked = Expr[], Asked(ns)
         for k in topo
             need[k] || continue
-            tickexpr[k] === nothing && ask!(st, asked, lib, insts, provider[k])      # a sampled signal is held
+            tickexpr[k] === nothing &&                                  # a sampled signal is held
+                ask!(st, asked, lib, insts, provider[k], owner[k][2])
             push!(st, :($(sigsym(k)) = $(sigexpr[k])))
+            asked.known[k] = true
         end
         return st
     end
@@ -676,7 +693,9 @@ function compile(m::Model; inject::Vector{String} = String[], cut::Bool = false,
         r = (b.xoff + 1):(b.xoff + b.nx)
         x0[r] .= b.def.x0(b)
         xnom[r] .= b.def.xnom(b)
-        xnames[r] .= if startswith(b.path, "circuit#")
+        xnames[r] .= if b.def === DRAWN
+            drawnstates(b)
+        elseif startswith(b.path, "circuit#")
             [string(q.name, q.def.traits[:element] === :capacitor ? " voltage" :
                             " current")
              for q in b.prm[:parts][circuitstates(b.prm[:parts])]]
@@ -794,27 +813,40 @@ end
 struct LibraryCalls
     fetch::Dict{Symbol, Expr}      # the statement that looks a block up, by the name it then has
     direct::Dict{Int, Vector{Bool}}      # by instance: which inputs its outputs depend on at once
+    table::Dict{Int, Matrix{Bool}}       # the same for each output, a row for each
     woff::Int
 end
-function LibraryCalls(units, runits, insts, woff)
+function librarycalls(units, runits, insts, woff)
     return LibraryCalls(
         Dict(unitsym(insts[k]) => :(R.units[$j]::$(typeof(w)))
         for (j, (k, w)) in enumerate(zip(units, runits))),
-        Dict(k => EB.feedthrough(w.block) for (k, w) in zip(units, runits)), woff)
+        Dict(k => EB.feedthrough(w.block) for (k, w) in zip(units, runits)),
+        Dict(k => EB.dependence(w.block) for (k, w) in zip(units, runits)), woff)
 end
+"Do its outputs depend on different inputs? Such a block reads none when it starts."
+divided(lib::LibraryCalls, b::Inst) = !allequal(eachrow(lib.table[b.idx]))
+portnumber(b::Inst, name::Symbol) = findfirst(q -> q.name === name, b.outs)
 "The signals at the inputs of a library block: all, or only those its outputs depend on at once."
 function inputsof(lib::LibraryCalls, b::Inst, all::Bool)
     direct = lib.direct[b.idx]
     return unique!(Int[k for (i, q) in enumerate(b.ins) if all || direct[i]
                        for k in b.src[q.name] if k > 0])
 end
+"Those that one output needs."
+function inputsof(lib::LibraryCalls, b::Inst, port::Int)
+    row = view(lib.table[b.idx], port, :)
+    return unique!(Int[k for (i, q) in enumerate(b.ins) if row[i]
+                       for k in b.src[q.name] if k > 0])
+end
 "Can its outputs change between two boundaries while its inputs stay?"
 moves(b::Inst, w) = b.nx > 0 || !isempty(w.on) || isempty(b.ins)
 function fills(lib::LibraryCalls, b::Inst, all::Bool)
-    direct = lib.direct[b.idx]
-    return Expr[:($(unitsym(b)).u[$i][$e] = $(u(b, q.name, e)))
-                for (i, q) in enumerate(b.ins)
-                if all || direct[i] for e in 1:b.inw[q.name]]
+    return fills(b, findall(all ? trues(length(b.ins)) : lib.direct[b.idx]))
+end
+"Hand over the inputs with these numbers."
+function fills(b::Inst, which)
+    return Expr[:($(unitsym(b)).u[$i][$e] = $(u(b, b.ins[i].name, e)))
+                for i in which for e in 1:b.inw[b.ins[i].name]]
 end
 "A call to one of the functions in library.jl. All of the inputs are handed over before, unless `fill` is false."
 function unitcall(lib::LibraryCalls, b::Inst, what::Symbol; fill = true)
@@ -832,12 +864,65 @@ function unitcall(lib::LibraryCalls, b::Inst, what::Symbol; fill = true)
            :(y[1] = min(y[1], $(unitedge)($w, x, z, $xo, $zo, $now)))
     return fill ? [fills(lib, b, what !== :outputs); call] : Expr[call]
 end
-"Ask the library block of instance `j` for its outputs, unless that has been done or there is none."
-function ask!(st, asked, lib, insts, j)
-    (j == 0 || j in asked) && return nothing
-    push!(asked, j)
-    append!(st, unitcall(lib, insts[j], :outputs))
+"What generated code has done so far: which signals are known, and which inputs each library block has been given."
+struct Asked
+    known::BitVector
+    given::Dict{Int, Set{Int}}
+end
+Asked(n::Int) = Asked(falses(n), Dict{Int, Set{Int}}())
+"""
+Ask the library block of instance `j`, 0 for none, for its output `name`. Nothing is asked twice, unless this output needs
+an input that was not known before. What is not known yet keeps the number that it had: the outputs that depend on it are
+not read then.
+"""
+function ask!(st, asked::Asked, lib, insts, j, name)
+    j == 0 && return nothing
+    b, given = insts[j], get(asked.given, j, nothing)
+    wanted = findall(view(lib.table[j], portnumber(b, name), :))
+    given === nothing || !issubset(wanted, given) || return nothing
+    ready = [i
+             for i in findall(lib.direct[j])
+             if (given === nothing || !(i in given)) &&
+        all(k -> k == 0 || asked.known[k], b.src[b.ins[i].name])]
+    append!(st, fills(b, ready))
+    append!(st, unitcall(lib, b, :outputs; fill = false))
+    asked.given[j] = union(something(given, Set{Int}()), ready)
     return nothing
+end
+"""
+An order of all signals in which library blocks have to be asked as few times as possible: first everything else that can
+be calculated, then the blocks whose inputs are all known, and only then a block that has to be asked once more.
+"""
+function fewcalls(adj, lib, insts, provider, tickexpr)
+    any(k -> divided(lib, insts[k]), keys(lib.table)) || return toposort(adj)
+    n = length(adj)
+    waits, users = length.(adj), [Int[] for _ in 1:n]
+    foreach(k -> foreach(j -> push!(users[j], k), adj[k]), 1:n)
+    asks(k) = tickexpr[k] === nothing ? provider[k] : 0
+    order, known = Int[], falses(n)
+    plain = [k for k in 1:n if waits[k] == 0 && asks(k) == 0]
+    waiting = Dict{Int, Vector{Int}}()          # outputs that could be asked for, by instance
+    foreach(k -> waits[k] == 0 && asks(k) > 0 && push!(get!(waiting, asks(k), Int[]), k), 1:n)
+    function settle!(k)
+        push!(order, k)
+        known[k] = true
+        for j in users[k]
+            (waits[j] -= 1) == 0 || continue
+            asks(j) == 0 ? push!(plain, j) : push!(get!(waiting, asks(j), Int[]), j)
+        end
+    end
+    while true
+        while !isempty(plain)
+            settle!(popfirst!(plain))
+        end
+        isempty(waiting) && break
+        whole = [j
+                 for j in keys(waiting)
+                 if all(k -> known[k], inputsof(lib, insts[j], false))]
+        j = minimum(isempty(whole) ? keys(waiting) : whole)
+        foreach(settle!, pop!(waiting, j))
+    end
+    return order
 end
 "Statements that look up the library blocks which `stms` use."
 function fetches(lib::LibraryCalls, stms)
@@ -920,16 +1005,18 @@ function tickstatements(insts, topo, owner, sigexpr, tickexpr, provider,
                 tickexpr[k] === :library ? inputsof(lib, insts[provider[k]], false) :
                 refs(tickexpr[k]))
         end
-        out, done, asked = Expr[], Set{Int}(), Set{Int}()
+        out, done, asked = Expr[], Set{Int}(), Asked(length(topo))
         for k in topo
             need[k] || continue
             if tickexpr[k] !== nothing && refreshing
                 refresh!(
                     out, done, k, insts, owner, sigexpr, tickexpr, provider, kernelof, lib)
             else
-                tickexpr[k] === nothing && ask!(out, asked, lib, insts, provider[k])
+                tickexpr[k] === nothing &&
+                    ask!(out, asked, lib, insts, provider[k], owner[k][2])
                 push!(out, :($(sigsym(k)) = $(sigexpr[k])))
             end
+            asked.known[k] = true
         end
         return out
     end
@@ -958,21 +1045,22 @@ inputs, also from those that a sampled block delivers at the same instant.
 """
 function startstatements(
         insts, topo, owner, sigexpr, tickexpr, provider, kernelof, kernelrefs, lib)
-    out, done, started = Expr[], Set{Int}(), Set{Int}()
+    out, done, started, asked = Expr[], Set{Int}(), Set{Int}(), Asked(length(topo))
     function start!(b)
         b.idx in started && return
         push!(started, b.idx)
-        append!(out, fills(lib, b, false))
+        divided(lib, b) || append!(out, fills(lib, b, false))
         append!(out, unitcall(lib, b, :start; fill = false))
-        b.clock > 0 || append!(out, unitcall(lib, b, :outputs; fill = false))
     end
     for k in topo
         provider[k] > 0 && start!(insts[provider[k]])
         if tickexpr[k] === nothing
+            ask!(out, asked, lib, insts, provider[k], owner[k][2])
             push!(out, :($(sigsym(k)) = $(sigexpr[k])))
         else
             refresh!(out, done, k, insts, owner, sigexpr, tickexpr, provider, kernelof, lib)
         end
+        asked.known[k] = true
     end
     foreach(b -> b.unit > 0 && start!(b), insts)          # one without outputs
     return out

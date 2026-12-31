@@ -39,7 +39,7 @@ end
 function about(::Type{<:SpeedStabiliser})
     About("Stabiliser with one input"; group = "Stabilisers",
         help = "Damps the swings of a machine through its exciter: a washout, a filter against twisting of the shaft, two stages of lead and lag, and limits. Its input is speed, frequency or power, as its change or as a whole. A stabiliser of type PSS1A, after the descriptions in its sources.",
-        source = "P. Kundur, Power System Stability and Control, chapter 12, and the documentation of the open programs GridKit and PowerSimulationsDynamics.jl",
+        source = "Documentation of the open programs GridKit and PowerSimulationsDynamics.jl",
         symbol = "stabiliser")
 end
 function make(T::Type{<:SpeedStabiliser}, given...)
@@ -62,7 +62,7 @@ inports(::SpeedStabiliser) = [Port("in"; unit = "pu", help = "Speed, frequency o
 function outports(::SpeedStabiliser)
     [Port("signal"; unit = "pu", help = "Added to the voltage error")]
 end
-condition_count(::SpeedStabiliser) = 2
+marks(::SpeedStabiliser) = 2
 # States: measurement, washout, both filters with value and rate, both stages. All but the first
 # two are zero at rest.
 initial_continuous(::SpeedStabiliser) = zeros(8)
@@ -124,8 +124,12 @@ struct DualStabiliser <: Diagram
     ramp_lags::Int
     ramp_stages::Int
     gain::Float64
+    compensation::String
     leads::Vector{Float64}
     lags::Vector{Float64}
+    direct_gain::Float64
+    integrator_times::Vector{Float64}
+    integrator_gains::Vector{Float64}
     lower::Float64
     upper::Float64
     switched::Bool
@@ -156,10 +160,19 @@ function settings(::Type{<:DualStabiliser})
             "ramp_stages", :whole, 1; help = "Stages of this filter, N. Zero leaves it out",
             smallest = 0.0, largest = 4.0),
         perunit("gain", 10.0, "Gain of the stabiliser, K_S1"),
+        Setting("compensation", :choice, "lead and lag";
+            options = ["lead and lag", "integrators"],
+            help = "How the phase is corrected: by four stages of lead and lag, or by a chain of integrators whose sum is fed back"),
         Setting("leads", :numbers, [0.2, 0.2, 0.0, 0.0]; unit = "s",
             help = "Leads of the four stages", NONNEGATIVE...),
         Setting("lags", :numbers, [0.02, 0.02, 0.0, 0.0]; unit = "s",
             help = "Lags of the four stages. A stage without times does nothing", NONNEGATIVE...),
+        perunit("direct_gain", 25.0, "What passes the integrators at once, K_0"),
+        Setting("integrator_times", :numbers, [0.05, 0.05, 0.0, 0.0]; unit = "s",
+            help = "Times of the four integrators. Zero at the third or the fourth ends the chain before it",
+            NONNEGATIVE...),
+        Setting("integrator_gains", :numbers, [10.0, 1.0, 1.0, 1.0]; unit = "pu",
+            help = "Part of each integrator in the output, K_1 to K_4"),
         perunit("lower", -0.1, "Lowest output"), perunit("upper", 0.1, "Highest output"),
         Setting("switched", :flag, false;
             help = "The stabiliser works only while the machine gives enough power, an input of its own"),
@@ -168,7 +181,7 @@ function settings(::Type{<:DualStabiliser})
 end
 function about(::Type{<:DualStabiliser})
     About("Stabiliser with two inputs"; group = "Stabilisers",
-        help = "Finds the change of speed from speed and electrical power together. So it neither sees the twisting of the shaft nor reacts to a change of the turbine power. A stabiliser of type PSS2C, after the description in its source; with three stages and without the switch it is one of type PSS2B.",
+        help = "Finds the change of speed from speed and electrical power together. So it neither sees the twisting of the shaft nor reacts to a change of the turbine power. A stabiliser of type PSS2C, after the description in its source; with three stages and without the switch it is one of type PSS2B, and with integrators one of type PSS7C.",
         source = "$STEPSS, after one description only", symbol = "stabiliser")
 end
 function make(T::Type{<:DualStabiliser}, given...)
@@ -178,6 +191,10 @@ function make(T::Type{<:DualStabiliser}, given...)
     length(p.leads) == length(p.lags) == 4 ||
         refuse(T, "the leads and the lags of the stages are lists of four numbers.")
     foreach((lead, lag) -> proper(T, lead, lag), p.leads, p.lags)
+    length(p.integrator_times) == length(p.integrator_gains) == 4 ||
+        refuse(T, "the times and the gains of the integrators are lists of four numbers.")
+    p.compensation == "lead and lag" || all(>(0), p.integrator_times[1:2]) ||
+        refuse(T, "the first two integrators need times above zero.")
     ordered(T, p.lower_1, p.upper_1, "first input")
     ordered(T, p.lower_2, p.upper_2, "second input")
     ordered(T, p.lower, p.upper, "output")
@@ -197,7 +214,7 @@ function outports(::DualStabiliser)
     [Port("signal"; unit = "pu", help = "Added to the voltage error")]
 end
 feedthrough(b::DualStabiliser) = [k < 3 for k in eachindex(inports(b))]
-condition_count(::DualStabiliser) = 7
+marks(::DualStabiliser) = 7
 # States: two washouts and the lag of each input, four stages, the switch, and the filter. The
 # switch begins on. The power is no input for the output, so it is looked at just after the start.
 initial_continuous(b::DualStabiliser) = [zeros(10); 1.0; zeros(b.ramp_lags * b.ramp_stages)]
@@ -212,9 +229,36 @@ function channel!(w, k, x, i, value, low, high, washouts, time)
     lag!(w, x, i + 2, time, a)
     return lag(x, i + 2, time, a)
 end
+"How many integrators are left in the chain."
+function links(b::DualStabiliser)
+    return b.integrator_times[3] == 0 ? 2 : b.integrator_times[4] == 0 ? 3 : 4
+end
+"""
+Integrators in a row, whose sum is taken from the input. Each value along the way has its part in
+the output.
+"""
+function chain!(w, b::DualStabiliser, x, input)
+    n, rest = links(b), input
+    for k in 1:n
+        rest -= x[6 + k]
+    end
+    a = b.direct_gain * rest
+    for k in 1:4
+        drive!(w, 6 + k, k > n ? 0.0 : (k == 1 ? rest : x[5 + k]) / b.integrator_times[k])
+        k > n || (a += b.integrator_gains[k] * x[6 + k])
+    end
+    return a
+end
+"At rest nothing enters the first integrator, so the last one holds the whole input."
+function chain!(w::Settle, b::DualStabiliser, x, input)
+    for k in 1:4
+        w.x[6 + k] = k == links(b) ? input : 0.0
+    end
+    return b.integrator_gains[links(b)] * input
+end
 switch!(::Task, x, on) = nothing
 switch!(w::Rates, x, on) = (w.dx[11] = 0; nothing)
-switch!(w::Watch, x, on) = (w.on[7] = w.begun && on != (x[11] > 0.5); nothing)
+switch!(w::Watch, x, on) = report!(w, 7, on != (x[11] > 0.5), x[11] > 0.5)
 switch!(w::Change, x, on) = (w.k == 7 && (w.x[11] = on); nothing)
 function walk(w, b::DualStabiliser, x, u, looks = true)
     one = channel!(w, 1, x, 1, u[1][], b.lower_1, b.upper_1, b.washouts_1, b.transducer_1)
@@ -229,9 +273,13 @@ function walk(w, b::DualStabiliser, x, u, looks = true)
         i += 1
     end
     a = b.gain * (a - two)
-    for k in 1:4
-        lag!(w, x, 6 + k, b.lags[k], a)
-        a = leadlag(x, 6 + k, b.leads[k], b.lags[k], a)
+    if b.compensation == "integrators"
+        a = chain!(w, b, x, a)
+    else
+        for k in 1:4
+            lag!(w, x, 6 + k, b.lags[k], a)
+            a = leadlag(x, 6 + k, b.leads[k], b.lags[k], a)
+        end
     end
     was = x[11] > 0.5
     looks && switch!(w, x, !b.switched || u[3][] > (was ? b.power_off : b.power_on))

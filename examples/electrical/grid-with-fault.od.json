@@ -1,0 +1,247 @@
+{
+  "blocks": {
+    "breaker": {
+      "name": "Breaker",
+      "type": "library.three_phase_breaker",
+      "version": 1
+    },
+    "cable": {
+      "name": "Cable, 5 km",
+      "params": {
+        "capacitance": 2.5e-10,
+        "length": 5000,
+        "sections": 1,
+        "zero_capacitance": 2.0e-10
+      },
+      "type": "library.three_phase_line",
+      "version": 1
+    },
+    "currents": {
+      "name": "Currents to the load",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "earth": {
+      "name": "Earth",
+      "type": "electrical.ground",
+      "version": 1
+    },
+    "earth2": {
+      "name": "Earth at the load",
+      "type": "electrical.ground",
+      "version": 1
+    },
+    "end_b": {
+      "name": "b",
+      "type": "library.open_end",
+      "version": 1
+    },
+    "end_c": {
+      "name": "c",
+      "type": "library.open_end",
+      "version": 1
+    },
+    "fault": {
+      "name": "Phase a to earth",
+      "params": { "resistance": 0.005 },
+      "type": "library.fault",
+      "version": 1
+    },
+    "gate": {
+      "name": "Open at 120 ms",
+      "params": {
+        "final": 0,
+        "initial": 1,
+        "time": 0.12
+      },
+      "type": "control.step",
+      "version": 1
+    },
+    "grid": {
+      "name": "Grid",
+      "params": { "inductance": 0.013, "resistance": 1 },
+      "type": "library.three_phase_voltage_source",
+      "version": 1
+    },
+    "load": {
+      "name": "Load, 100 kW",
+      "params": {
+        "active_power": [100000],
+        "inductive_power": [30000]
+      },
+      "type": "library.three_phase_rated_load",
+      "version": 1
+    },
+    "meter": {
+      "name": "Meter",
+      "type": "library.three_phase_meter",
+      "version": 1
+    },
+    "phases": {
+      "name": "Phases",
+      "type": "electrical.phase_splitter",
+      "version": 1
+    },
+    "transformer": {
+      "name": "Transformer Dyn11",
+      "type": "library.three_phase_transformer",
+      "version": 1
+    },
+    "voltages": {
+      "name": "Voltages at the load",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "wave": {
+      "name": "20 kV, 50 Hz",
+      "params": { "amplitude": 16329.931618554521 },
+      "type": "library.three_phase_sine",
+      "version": 1
+    },
+    "when": {
+      "name": "Fault at 60 ms",
+      "params": { "time": 0.06 },
+      "type": "control.step",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "id": "load current",
+        "kind": "magnitude",
+        "limit": 260,
+        "signal": "meter.current[2]",
+        "to": 0.06
+      },
+      {
+        "id": "fault current",
+        "kind": "reach",
+        "limit": 3000,
+        "signal": "meter.current[1]"
+      },
+      {
+        "from": 0.135,
+        "id": "cleared",
+        "kind": "magnitude",
+        "limit": 0.01,
+        "signal": "meter.current[1]"
+      },
+      { "id": "balance", "kind": "energy_balance" }
+    ]
+  },
+  "description": "A 20 kV grid feeds a load at 400 V through a cable and a transformer. At 60 ms phase a touches earth at the load. The breaker is told to open at 120 ms, and each of its poles opens at the next zero of its own current.",
+  "experiment": {
+    "abstol": 1.0e-6,
+    "mode": "dynamic",
+    "outputInterval": 0.0001,
+    "reltol": 1.0e-7,
+    "seed": 1,
+    "solver": "rodas5p",
+    "tStart": 0,
+    "tStop": 0.16
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "grid-with-fault",
+  "layout": {
+    "breaker": { "x": 670, "y": 80 },
+    "cable": { "x": 350, "y": 80 },
+    "currents": { "x": 890, "y": 270 },
+    "earth": { "x": 600, "y": 220 },
+    "earth2": { "x": 1300, "y": 90 },
+    "end_b": { "x": 1170, "y": 90 },
+    "end_c": { "x": 1170, "y": 140 },
+    "fault": { "x": 1170, "y": 30 },
+    "gate": { "x": 510, "y": -40 },
+    "grid": { "x": 190, "y": 80 },
+    "load": { "x": 1000, "y": 210 },
+    "meter": { "x": 830, "y": 80 },
+    "phases": { "x": 1000, "y": 60 },
+    "transformer": { "x": 510, "y": 80 },
+    "voltages": { "x": 760, "y": 270 },
+    "wave": { "x": 0, "y": 90 },
+    "when": { "x": 1000, "y": -50 }
+  },
+  "name": "A short circuit behind a transformer",
+  "wires": {
+    "breaker-abc2--meter-abc1": {
+      "from": { "block": "breaker", "port": "abc2" },
+      "to": { "block": "meter", "port": "abc1" }
+    },
+    "cable-abc2--transformer-abc1": {
+      "from": { "block": "cable", "port": "abc2" },
+      "to": { "block": "transformer", "port": "abc1" }
+    },
+    "cable-n--earth-p": {
+      "from": { "block": "cable", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "fault-b--earth2-p": {
+      "from": { "block": "fault", "port": "b" },
+      "to": { "block": "earth2", "port": "p" }
+    },
+    "gate-y--breaker-gate": {
+      "from": { "block": "gate", "port": "y" },
+      "to": { "block": "breaker", "port": "gate" }
+    },
+    "grid-abc--cable-abc1": {
+      "from": { "block": "grid", "port": "abc" },
+      "to": { "block": "cable", "port": "abc1" }
+    },
+    "grid-n--earth-p": {
+      "from": { "block": "grid", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "meter-abc2--load-abc": {
+      "from": { "block": "meter", "port": "abc2" },
+      "to": { "block": "load", "port": "abc" }
+    },
+    "meter-abc2--phases-abc": {
+      "from": { "block": "meter", "port": "abc2" },
+      "to": { "block": "phases", "port": "abc" }
+    },
+    "meter-current--currents-u1": {
+      "from": { "block": "meter", "port": "current" },
+      "to": { "block": "currents", "port": "u1" }
+    },
+    "meter-n--earth-p": {
+      "from": { "block": "meter", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "meter-voltage--voltages-u1": {
+      "from": { "block": "meter", "port": "voltage" },
+      "to": { "block": "voltages", "port": "u1" }
+    },
+    "phases-a--fault-a": {
+      "from": { "block": "phases", "port": "a" },
+      "to": { "block": "fault", "port": "a" }
+    },
+    "phases-b--end_b-a": {
+      "from": { "block": "phases", "port": "b" },
+      "to": { "block": "end_b", "port": "a" }
+    },
+    "phases-c--end_c-a": {
+      "from": { "block": "phases", "port": "c" },
+      "to": { "block": "end_c", "port": "a" }
+    },
+    "transformer-abc2--breaker-abc1": {
+      "from": { "block": "transformer", "port": "abc2" },
+      "to": { "block": "breaker", "port": "abc1" }
+    },
+    "transformer-n2--earth-p": {
+      "from": { "block": "transformer", "port": "n2" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "wave-phases--grid-voltage": {
+      "from": { "block": "wave", "port": "phases" },
+      "to": { "block": "grid", "port": "voltage" }
+    },
+    "when-y--fault-gate": {
+      "from": { "block": "when", "port": "y" },
+      "to": { "block": "fault", "port": "gate" }
+    }
+  }
+}

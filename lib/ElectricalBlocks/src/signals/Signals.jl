@@ -14,6 +14,7 @@ include("waves.jl")
 include("logic.jl")
 include("filters.jl")
 include("controllers.jl")
+include("convertercontrol.jl")
 
 publish!(PulseWidthModulator, BridgeModulator, ModuleModulator, ModulationWave,
     ThyristorPulses, ClarkeTransform, ParkTransform, AxesRotation, SymmetricalComponents,
@@ -23,6 +24,7 @@ publish!(PulseWidthModulator, BridgeModulator, ModuleModulator, ModulationWave,
     SetResetFlipFlop, ShiftRegister, Counter, ChangeDetector, Monostable, OnOffDelay,
     VariableLowPass, SampledLowPass, VariableSecondOrderFilter, WrappedIntegrator,
     SampledWrappedIntegrator, RSTController, SmithPredictor, AdaptiveController,
-    SlidingModeController)
+    SlidingModeController, DCConverterController, ThyristorVoltageController,
+    CycloconverterController, RectifierController)
 
 end

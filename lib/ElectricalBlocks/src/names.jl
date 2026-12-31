@@ -5,8 +5,8 @@ import ..ElectricalBlocks: inports, outports, feedthrough, dependence, sample_ti
                            derivatives!, update!, condition_count, conditions!, event!,
                            largest_step, next_edge, balance, terminals, kinds, parts,
                            couplings, steady, measures, behaviour, settings, about, make,
-                           sample, memory
-using ..ElectricalBlocks: Circuits, SignalBlock, TerminalBlock, SampledBlock, Port, Setting,
-                          About, Refusal, sampling, DELAY, period, late,
+                           sample, memory, is_due, handle!
+using ..ElectricalBlocks: Circuits, SignalBlock, TerminalBlock, SampledBlock, DueBlock, Port,
+                          Setting, About, Refusal, sampling, DELAY, period, late,
                           POSITIVE, NONNEGATIVE, FRACTION, ROOT3, refuse, publish!, tally,
                           clarke, unclarke, park, unpark, wrap

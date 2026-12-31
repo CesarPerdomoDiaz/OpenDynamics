@@ -1,0 +1,224 @@
+{
+  "blocks": {
+    "a": {
+      "name": "Leg a",
+      "type": "library.half_bridge",
+      "version": 1
+    },
+    "b": {
+      "name": "Leg b",
+      "type": "library.half_bridge",
+      "version": 1
+    },
+    "c": {
+      "name": "Leg c",
+      "type": "library.half_bridge",
+      "version": 1
+    },
+    "currents": {
+      "name": "Currents of the load",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "each": {
+      "name": "Legs",
+      "params": {
+        "sizes": [2, 2, 2]
+      },
+      "type": "control.demux",
+      "version": 1
+    },
+    "earth": {
+      "name": "Ground",
+      "type": "electrical.ground",
+      "version": 1
+    },
+    "load": {
+      "name": "Load, 10 kW",
+      "type": "library.three_phase_rated_load",
+      "version": 1
+    },
+    "meter": {
+      "name": "Meter",
+      "type": "library.three_phase_meter",
+      "version": 1
+    },
+    "phases": {
+      "name": "Three phases",
+      "type": "electrical.phase_splitter",
+      "version": 1
+    },
+    "pulses": {
+      "name": "Modulator, 10 kHz",
+      "params": { "common_mode": "space vector", "dead_time": 1.0e-6 },
+      "type": "library.bridge_modulator",
+      "version": 1
+    },
+    "supply": {
+      "name": "Supply",
+      "type": "library.voltage_source",
+      "version": 1
+    },
+    "value": {
+      "name": "600 V",
+      "params": { "unit": "V", "value": 600 },
+      "type": "control.constant",
+      "version": 1
+    },
+    "voltages": {
+      "name": "Voltages between the phases",
+      "params": { "n": 1 },
+      "type": "control.scope",
+      "version": 1
+    },
+    "wanted": {
+      "name": "Wanted voltages",
+      "params": { "amplitude": 0.9 },
+      "type": "library.three_phase_sine",
+      "version": 1
+    }
+  },
+  "checks": {
+    "checks": [
+      {
+        "id": "current",
+        "kind": "magnitude",
+        "limit": 25,
+        "signal": "meter.current[1]"
+      },
+      {
+        "id": "enough current",
+        "kind": "reach",
+        "limit": 14,
+        "signal": "meter.current[1]"
+      },
+      { "id": "balance", "kind": "energy_balance" }
+    ]
+  },
+  "description": "Six transistors with their diodes make three phases of a direct voltage of 600 V. The load is a star of resistors and coils, whose centre is not connected. Between two transistors of a leg lies a dead time of 1 µs, in which the diodes carry the current.",
+  "experiment": {
+    "abstol": 1.0e-10,
+    "mode": "dynamic",
+    "outputInterval": 2.0e-5,
+    "reltol": 1.0e-8,
+    "seed": 1,
+    "solver": "tsit5",
+    "tStart": 0,
+    "tStop": 0.04
+  },
+  "format": "opendynamics-model",
+  "formatVersion": 2,
+  "id": "inverter-with-valves",
+  "layout": {
+    "a": { "x": 400, "y": 0 },
+    "b": { "x": 400, "y": 140 },
+    "c": { "x": 400, "y": 280 },
+    "currents": { "x": 740, "y": 300 },
+    "each": { "x": 310, "y": -130 },
+    "earth": { "x": 140, "y": 420 },
+    "load": { "x": 960, "y": 220 },
+    "meter": { "x": 760, "y": 140 },
+    "phases": {
+      "flip": true,
+      "x": 600,
+      "y": 140
+    },
+    "pulses": { "x": 180, "y": -120 },
+    "supply": {
+      "flip": true,
+      "x": 120,
+      "y": 120
+    },
+    "value": { "x": 0, "y": 60 },
+    "voltages": { "x": 880, "y": 300 },
+    "wanted": { "x": 0, "y": -120 }
+  },
+  "name": "An inverter made of three half bridges",
+  "wires": {
+    "a-out--phases-a": {
+      "from": { "block": "a", "port": "out" },
+      "to": { "block": "phases", "port": "a" }
+    },
+    "b-out--phases-b": {
+      "from": { "block": "b", "port": "out" },
+      "to": { "block": "phases", "port": "b" }
+    },
+    "c-out--phases-c": {
+      "from": { "block": "c", "port": "out" },
+      "to": { "block": "phases", "port": "c" }
+    },
+    "each-y1--a-gates": {
+      "from": { "block": "each", "port": "y1" },
+      "to": { "block": "a", "port": "gates" }
+    },
+    "each-y2--b-gates": {
+      "from": { "block": "each", "port": "y2" },
+      "to": { "block": "b", "port": "gates" }
+    },
+    "each-y3--c-gates": {
+      "from": { "block": "each", "port": "y3" },
+      "to": { "block": "c", "port": "gates" }
+    },
+    "meter-abc2--load-abc": {
+      "from": { "block": "meter", "port": "abc2" },
+      "to": { "block": "load", "port": "abc" }
+    },
+    "meter-current--currents-u1": {
+      "from": { "block": "meter", "port": "current" },
+      "to": { "block": "currents", "port": "u1" }
+    },
+    "meter-line_voltage--voltages-u1": {
+      "from": { "block": "meter", "port": "line_voltage" },
+      "to": { "block": "voltages", "port": "u1" }
+    },
+    "meter-n--earth-p": {
+      "from": { "block": "meter", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "phases-abc--meter-abc1": {
+      "from": { "block": "phases", "port": "abc" },
+      "to": { "block": "meter", "port": "abc1" }
+    },
+    "pulses-gates--each-u": {
+      "from": { "block": "pulses", "port": "gates" },
+      "to": { "block": "each", "port": "u" }
+    },
+    "supply-n--a-n": {
+      "from": { "block": "supply", "port": "n" },
+      "to": { "block": "a", "port": "n" }
+    },
+    "supply-n--b-n": {
+      "from": { "block": "supply", "port": "n" },
+      "to": { "block": "b", "port": "n" }
+    },
+    "supply-n--c-n": {
+      "from": { "block": "supply", "port": "n" },
+      "to": { "block": "c", "port": "n" }
+    },
+    "supply-n--earth-p": {
+      "from": { "block": "supply", "port": "n" },
+      "to": { "block": "earth", "port": "p" }
+    },
+    "supply-p--a-p": {
+      "from": { "block": "supply", "port": "p" },
+      "to": { "block": "a", "port": "p" }
+    },
+    "supply-p--b-p": {
+      "from": { "block": "supply", "port": "p" },
+      "to": { "block": "b", "port": "p" }
+    },
+    "supply-p--c-p": {
+      "from": { "block": "supply", "port": "p" },
+      "to": { "block": "c", "port": "p" }
+    },
+    "value-y--supply-voltage": {
+      "from": { "block": "value", "port": "y" },
+      "to": { "block": "supply", "port": "voltage" }
+    },
+    "wanted-phases--pulses-reference": {
+      "from": { "block": "wanted", "port": "phases" },
+      "to": { "block": "pulses", "port": "reference" }
+    }
+  }
+}

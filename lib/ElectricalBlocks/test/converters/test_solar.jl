@@ -2,7 +2,7 @@
 
 @testset "solar cells" begin
     current(b, v, light = 1000.0, T = 298.15) = (y = (fill(0.0),);
-        outputs!(y, b, Float64[], Float64[], (fill(v), fill(light), fill(T)), 0.0); y[1][])
+        outputs!(y, inside(b), Float64[], Float64[], (fill(v), fill(light), fill(T)), 0.0); y[1][])
     lines = filter(l -> !startswith(l, '#'), readlines(joinpath(@__DIR__, "solar_points.csv")))[2:end]
     worst = maximum(lines) do l
         photo, sat, Rs, Rsh, n, cells, v, i = parse.(Float64, split(l, ','))
@@ -37,19 +37,19 @@
           abs(current(SolarArray(), 0.0, 0.0, 0.0)) < 1e-15
 
     # A field charges a capacitor with a resistor beside it, by hand and as a circuit.
-    b = SolarArray(modules_in_series = 2, strings = 3)
+    b = SolarArray(modules_in_series = 2, strings = 3, capacitance = 0.05)
     C, R, a = 0.05, 8.0, 1.1 * 60 * 8.617333262145e-5 * 298.15
     function one(v)                  # current of a module, by halving
         f(i) = 8 - 1e-9 * expm1((v + 0.3i) / a) - (v + 0.3i) / 300 - i
         return root(f, -100.0, 9.0)
     end
     v = march((v, _) -> [(3one(v[1] / 2) - v[1] / R) / C], [0.0], 0.4, 1500)[1]
-    c = circuit(["sun" => CurrentSource(), "store" => Capacitor(C), "load" => Resistor(R)],
-        ["sun.n store.p load.p"], "sun.p store.n load.n")
-    s = simulate(["b" => b, "c" => CircuitBlock(c; outputs = "load.voltage")],
-        ["c.load_voltage" => "b.voltage", "b.current" => "c.sun_current"], 0.4;
-        inputs = ["b.light" => t -> 1000.0, "b.temperature" => t -> 298.15])
-    record("PE33", "solar field, capacitor and resistor in a circuit",
-        abs(last(s, "c.load_voltage") / v - 1), 1e-8)
-    record("PE33", "  light, electrical power and heat", max(s.energy["b"], s.energy["c"]), 1e-9)
+    s = alone(b, ["load" => Resistor(R)], ["cell.p load.p"], "load.n"; stop = 0.4,
+        outputs = ["load.voltage", "cell.current", "cell.cell_current"],
+        inputs = ["c.cell_light" => t -> 1000.0, "c.cell_temperature" => t -> 298.15])
+    record("PE33", "solar field with its capacitor and a resistor in a circuit",
+        max(abs(last(s, "c.load_voltage") / v - 1),
+            abs(last(s, "c.cell_current") / (v / R) - 1)), 1e-8)
+    record("PE33", "  light, electrical power and heat", s.energy["c"], 1e-9)
+    @test last(s, "c.cell_cell_current") ≈ 3one(v / 2) rtol = 1e-7
 end

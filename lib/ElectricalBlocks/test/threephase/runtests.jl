@@ -1,7 +1,10 @@
 # Three-phase networks. Every block is compared with phasors and symmetrical components that are
-# worked out here in complex numbers, or with a matrix exponential.
+# worked out here in complex numbers, with a matrix exponential, or, for a converter, with an exact
+# solution of each interval between two switchings.
 using ElectricalBlocks, LinearAlgebra, Test
-using ElectricalBlocks: Refusal, inports, outports, parts, terminals
+import ElectricalBlocks: inports, outports, feedthrough, sample_time, initial_continuous,
+                         initial_discrete, outputs!, derivatives!, update!, settings, about
+using ElectricalBlocks: SignalBlock, Port, Setting, About, Refusal
 
 include("../record.jl")
 include("../host.jl")
@@ -12,4 +15,7 @@ include("test_lines.jl")
 include("test_transformers.jl")
 include("test_switches.jl")
 include("test_together.jl")
+include("test_bridges.jl")
+include("test_modules.jl")
+include("test_averages.jl")
 include("test_settings.jl")

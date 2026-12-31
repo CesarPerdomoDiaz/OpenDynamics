@@ -154,7 +154,7 @@ EB.measures(::TestBattery) = ["current" => (1, :i, "Current that charges it")]
     ground!(c, "battery.n", "load.n")
     b = CircuitBlock(c; outputs = (
         "load.voltage", "battery.charge", "battery.inner_voltage"))
-    @test isempty(EB.inports(b)) && length(EB.initial_continuous(b)) == 4
+    @test isempty(EB.inports(b)) && length(EB.initial_continuous(b)) == 5
     # charge q and voltage v of the slow pair: i = (E + k q − v) / (R0 + RL)
     R, tend = R0 + RL, 3.0
     q, v = after([-k/R 1/R; k/(R * C1) -1/(R * C1)-1/(R1 * C1)], [-E / R, E / (R * C1)],
@@ -338,12 +338,12 @@ end
     join!(c, "battery.p", "load.p")
     ground!(c, "battery.n", "load.n")
     b = CircuitBlock(c; outputs = "battery.charge")
-    x, dx = EB.initial_continuous(b), zeros(4)
+    x, dx = EB.initial_continuous(b), zeros(5)
     EB.event!(x, b, 1, true, [0.0], (), 1e-9)
-    d = Vector{Dual}(undef, 4)
+    d = Vector{Dual}(undef, 5)
     EB.derivatives!(
-        d, b, [Dual(q, Float64(j == 4)) for (j, q) in enumerate(x)], [0.0], (), 1.0)
-    @test d[4].d ≈ -0.1 / 2.05 && d[1].d ≈ 0.1 / 2.05 / 5       # more charge, more current
+        d, b, [Dual(q, Float64(j == 5)) for (j, q) in enumerate(x)], [0.0], (), 1.0)
+    @test d[5].d ≈ -0.1 / 2.05 && d[1].d ≈ 0.1 / 2.05 / 5       # more charge, more current
     # one block in several threads
     r = simulate(["b" => b], [], 1.0)
     same = fetch.([Threads.@spawn last(simulate(["b" => b], [], 1.0), "b.battery_charge")

@@ -60,15 +60,15 @@ mutable struct Pool
     @atomic plain::Union{Nothing, Work{Float64}}
 end
 Pool() = Pool(nothing)
-function borrow(b, x, u)
+@inline function borrow(b, x, u)
     T = isempty(u) ? Float64 : eltype(eltype(u))
-    return borrow(b, promote_type(eltype(x), isconcretetype(T) ? T : Float64))
+    S = promote_type(eltype(x), isconcretetype(T) ? T : Float64)
+    return S === Float64 ? kept(b) : Work{S}(b)
 end
-function borrow(b, ::Type{Float64})
+@noinline function kept(b)
     s = @atomicswap b.pool.plain = nothing
     return s === nothing ? Work{Float64}(b) : s
 end
-borrow(b, T::Type) = Work{T}(b)
 giveback!(b, s::Work{Float64}) = (@atomic b.pool.plain = s; nothing)
 giveback!(_, ::Work) = nothing
 function Work{T}(b) where {T}
@@ -172,8 +172,8 @@ the circuit depends at once on which of its inputs, and which sources the output
 has the rows of each output. One below zero is an output of a behaviour.
 """
 function ordered(c, net, sources, before, rows, inputs)
-    n0 = Circuits.nstates(net) + Circuits.nmemory(net)
-    found, ins, nx, nz, non = [], 0, n0, 1, Circuits.nvalves(net) + 1
+    n0 = Circuits.nstates(net) + Circuits.nmemory(net) + 1      # one says whose turn it is
+    found, ins, nx, nz, non = [], 0, n0, 1, 2          # two conditions belong to the valves
     for (name, b, (parts_, ports, outs)) in zip(c.names, c.blocks, before)
         w = behaviour(b)
         w === nothing && continue

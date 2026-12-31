@@ -8,6 +8,9 @@
         ThreePhaseFault(phases = "ab", earth = false),
         ThreePhaseFault(phases = "c", clears = "at once", earth_resistance = 1.0),
         ThreePhaseFault(earth = false),
+        ThreeLevelBridge(kind = "valves to the middle", valve = "IGBT", snubber_capacitance = 1e-8),
+        ModularArm(module_type = "full bridge", modules = 2, forward_voltage = 1.0),
+        AverageRectifier(valves = "diodes"),
         ThreePhaseTransformer(connection1 = "zigzag", connection2 = "star", clock = 5,
         zero_magnetising_inductance = 1.0))
         @test check(b)
@@ -34,5 +37,7 @@ end
     @test says(() -> ThreePhaseRLC(resistance = [0.0], inductance = [0.0]), "above 0")
     @test says(() -> ThreePhaseRatedLoad(active_power = [0.0], inductive_power = [0.0]), "above 0")
     @test says(() -> HarmonicFilter(order = 1.0), "above 1")
+    @test says(() -> ThreeLevelBridge(kind = "valves to the middle", valve = "GTO"), "diodes beside")
+    @test says(() -> ThreePhaseBridge(forward_voltage = 1.0), "MOSFET")
     @test says(() -> HarmonicFilter(kind = "C-type", quality = 1.0), "at least 2")
 end

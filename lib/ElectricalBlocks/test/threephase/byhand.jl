@@ -1,22 +1,8 @@
-# What the test files share: circuits in one call, the answer of a circuit to sines, symmetrical
-# components, and networks with switches worked out with matrix exponentials.
+# What the test files share: the answer of a circuit to sines, symmetrical components, and networks
+# with switches worked out with matrix exponentials.
 
-"Blocks by name, joints as texts `\"a.p b.n\"`, and what is at the reference."
-function circuit(blocks, joints, ground)
-    c = Circuit()
-    for (name, b) in blocks
-        place!(c, name, b)
-    end
-    foreach(q -> join!(c, split(q)...), joints)
-    ground!(c, split(ground)...)
-    return c
-end
-
-"The results of `f` for all cases, worked out side by side."
-together(f, cases) = fetch.([Threads.@spawn f(q...) for q in cases])
-
-"The largest difference of two lists, of the largest value."
-off(found, wanted) = maximum(abs, found .- wanted) / maximum(abs, wanted)
+# circuit, together, off, stairs and the current of a coil at a leg, from the converters
+include("../converters/byhand.jl")
 
 const TURN = cispi(2 / 3)
 "Phases from positive, negative and zero sequence."

@@ -3,7 +3,7 @@
 The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Electrical R2026b, read on 30 December 2026, against the blocks of OpenDynamics Studio. The numbers and tables come from one list, [coverage.csv](coverage.csv).
 
 <!-- coverage:result -->
-**Of 435 blocks, 132 are covered, 61 partly, 41 can be put together from blocks we have, and 201 are missing.**
+**Of 435 blocks, 236 are covered, 37 partly, 41 can be put together from blocks we have, and 121 are missing.**
 <!-- /coverage:result -->
 
 ![Bars for each area, divided into covered, partly, buildable and missing](../images/coverage.svg)
@@ -11,19 +11,19 @@ The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Elec
 <!-- coverage:areas -->
 | Area | Blocks | Covered | Partly | Buildable | Missing |
 |---|--:|--:|--:|--:|--:|
-| Connectors and References | 14 | 2 | 1 | 0 | 11 |
+| Connectors and References | 14 | 4 | 1 | 4 | 5 |
 | Electromechanical | 59 | 7 | 16 | 2 | 34 |
-| Integrated Circuits | 21 | 0 | 9 | 4 | 8 |
-| Passive | 54 | 3 | 15 | 5 | 31 |
-| Semiconductors and Converters | 52 | 4 | 7 | 0 | 41 |
-| Sensors and Transducers | 24 | 2 | 3 | 2 | 17 |
-| Sources | 20 | 2 | 8 | 7 | 3 |
-| Switches and Breakers | 13 | 0 | 0 | 0 | 13 |
-| Utilities | 3 | 0 | 0 | 0 | 3 |
+| Integrated Circuits | 21 | 1 | 9 | 4 | 7 |
+| Passive | 54 | 22 | 5 | 3 | 24 |
+| Semiconductors and Converters | 52 | 30 | 2 | 5 | 15 |
+| Sensors and Transducers | 24 | 11 | 1 | 1 | 11 |
+| Sources | 20 | 16 | 1 | 2 | 1 |
+| Switches and Breakers | 13 | 12 | 0 | 0 | 1 |
+| Utilities | 3 | 2 | 0 | 0 | 1 |
 | DQ0 Components | 4 | 2 | 1 | 0 | 1 |
 | Additional Components (SPICE) | 32 | 0 | 1 | 20 | 11 |
-| Control | 139 | 110 | 0 | 1 | 28 |
-| **Total** | **435** | **132** | **61** | **41** | **201** |
+| Control | 139 | 129 | 0 | 0 | 10 |
+| **Total** | **435** | **236** | **37** | **41** | **121** |
 <!-- /coverage:areas -->
 
 - **Covered:** one of our blocks does the same job in ordinary use. Options such as thermal terminals may be absent.
@@ -63,11 +63,15 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Electrical Reference | covered | `electrical.ground` |  |  |
 | PS Three-Element Demux | covered | `control.demux` |  |  |
 | Busbar (DC) | partly | `microgrid.bus` | a DC bus with capacitance, no load flow | 3 |
-| Cable and Connectors, Busbar, Delta Reference (Three-Phase), Floating Neutral (Three-Phase) | missing |  |  | 4 |
+| Cable and Connectors, Busbar, Delta Reference (Three-Phase) | missing |  |  | 4 |
+| Floating Neutral (Three-Phase) | buildable | `electrical.phase_splitter`, `library.open_end` | the three wires of a splitter joined | 4 |
 | Floating Reference | missing |  |  | 1 |
-| Grounded Neutral (Three-Phase), Neutral Port (Three-Phase) | missing |  |  | 4 |
-| Open Circuit | missing |  |  | 1 |
-| Open Circuit (Three-Phase), Phase Permute, Phase Splitter | missing |  |  | 4 |
+| Grounded Neutral (Three-Phase) | buildable | `electrical.phase_splitter`, `electrical.ground` | the three wires of a splitter joined and earthed | 4 |
+| Neutral Port (Three-Phase) | missing |  |  | 4 |
+| Open Circuit | covered | `library.open_end` |  | 1 |
+| Open Circuit (Three-Phase) | buildable | `electrical.phase_splitter`, `library.open_end` | an open end on each phase | 4 |
+| Phase Permute | buildable | `electrical.phase_splitter` | two splitters with crossed wires | 4 |
+| Phase Splitter | covered | `electrical.phase_splitter` |  | 4 |
 
 ### Electromechanical
 
@@ -155,7 +159,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Multiplier | partly | `control.product` | signals only, no circuit terminals | 8 |
 | Voltage-Controlled Oscillator | buildable | `control.integrator`, `control.expression`, `electrical.voltage_source` |  | 8 |
 | Band-Limited Op-Amp | missing |  |  | 8 |
-| Controlled PWM Voltage | missing |  |  | 3 |
+| Controlled PWM Voltage | covered | `library.pulse_width_modulator`, `library.voltage_source` |  | 3 |
 | Finite-Gain Op-Amp, Fully Differential Op-Amp, Operational Transconductance Amplifier, Push-Pull Output, Timer | missing |  |  | 8 |
 
 **Logic**
@@ -177,10 +181,10 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Capacitor | covered | `electrical.capacitor` |  |  |
 | Inductor | covered | `electrical.inductor` |  |  |
 | Constant Power Load (Three-Phase) | partly | `ac.load` | does not turn into an impedance at low voltage | 4 |
-| Constant Power Load, Dynamic Load | partly | `microgrid.load`, `library.controlled_load` | on a DC bus only; a second form with voltages and currents as signals | 3 |
+| Constant Power Load, Dynamic Load | covered | `library.controlled_load` |  | 3 |
 | Dynamic Load (Three-Phase) | partly | `ac.load` | active and reactive power scale together | 4 |
-| Supercapacitor | partly | `microgrid.supercapacitor_cell`, `microgrid.supercapacitor`, `library.supercapacitor` | connected by signals, not by terminals; a second form with voltages and currents as signals | 3 |
-| Constant Current Load | partly | `electrical.current_source`, `control.constant`, `library.controlled_load` | voltages and currents are signals, not terminals | 3 |
+| Supercapacitor | covered | `library.supercapacitor` |  | 3 |
+| Constant Current Load | covered | `library.controlled_load` |  | 3 |
 | Crystal | buildable | `electrical.resistor`, `electrical.inductor`, `electrical.capacitor` |  | 8 |
 | Constant Current Load (Three-Phase) | missing |  |  | 4 |
 | Diffusion Resistor | missing |  |  | 8 |
@@ -189,7 +193,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Magnetic Core | missing |  |  | 7 |
 | Nonlinear Inductor | missing |  |  | 1 |
 | Nonlinear Reluctance | missing |  |  | 7 |
-| Passive Harmonic Filter (Three-Phase) | missing |  |  | 4 |
+| Passive Harmonic Filter (Three-Phase) | covered | `library.harmonic_filter` |  | 4 |
 | Potentiometer | missing |  |  | 1 |
 | S-Parameter Rational Fit | missing |  |  | 8 |
 | Variable Capacitor, Variable Inductor, Varistor | missing |  |  | 1 |
@@ -199,18 +203,20 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| AC Cable (Three-Phase), Transmission Line (Three-Phase) | partly | `ac.line`, `ac.capacitor` | resistance and inductance only; add banks for the capacitance | 4 |
-| DC Cable, Transmission Line | buildable | `electrical.resistor`, `electrical.inductor`, `electrical.capacitor` | as lumped sections | 3 |
-| Coupled Lines (Pair) | missing |  |  | 3 |
-| Coupled Lines (Three-Phase), Multiphase Coupled Lines | missing |  |  | 4 |
+| AC Cable (Three-Phase), Transmission Line (Three-Phase) | covered | `library.three_phase_line` |  | 4 |
+| DC Cable, Transmission Line | covered | `library.sectioned_line` |  | 3 |
+| Coupled Lines (Pair) | covered | `library.coupled_line_pair` |  | 3 |
+| Coupled Lines (Three-Phase) | covered | `library.three_phase_impedance` |  | 4 |
+| Multiphase Coupled Lines | missing |  |  | 4 |
 | Frequency-Dependent Overhead Line (Three-Phase), Multiphase Distributed Parameter Line | missing |  |  | 6 |
 
 **RLC Assemblies**
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| Delta-Connected Load, Wye-Connected Load, Delta-Connected Variable Load, Wye-Connected Variable Load, Wye-Connected Variable Load (lagging) | partly | `ac.load` | balanced, so star and delta are the same; only a power load varies | 4 |
-| RLC (Three-Phase) | partly | `ac.line`, `ac.capacitor`, `ac.load` | balanced only | 4 |
+| Delta-Connected Load, Wye-Connected Load | covered | `library.three_phase_load`, `library.three_phase_rated_load` |  | 4 |
+| Delta-Connected Variable Load, Wye-Connected Variable Load, Wye-Connected Variable Load (lagging) | partly | `ac.load` | balanced, so star and delta are the same; only a power load varies | 4 |
+| RLC (Three-Phase) | covered | `library.three_phase_rlc` |  | 4 |
 
 **Thermal**
 
@@ -223,13 +229,13 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| Two-Winding Transformer (Three-Phase) | partly | `ac.transformer` | no magnetising current, no phase shift | 4 |
-| Center-Tapped Transformer | missing |  |  | 3 |
-| Earthing Transformer | missing |  |  | 4 |
-| Mutual Inductor | missing |  |  | 1 |
+| Two-Winding Transformer (Three-Phase) | covered | `library.three_phase_transformer` |  | 4 |
+| Center-Tapped Transformer | covered | `library.single_phase_transformer` |  | 3 |
+| Earthing Transformer | covered | `library.earthing_transformer` |  | 4 |
+| Mutual Inductor | covered | `library.coupled_inductors` |  | 1 |
 | Nonlinear Transformer | missing |  |  | 3 |
 | Phase-Shifting Transformer | missing |  |  | 4 |
-| Tap-Changing Transformer | missing |  |  | 3 |
+| Tap-Changing Transformer | covered | `library.tap_changing_transformer` |  | 3 |
 | Three-Winding Mutual Inductor | missing |  |  | 1 |
 | Three-Winding Nonlinear Transformer | missing |  |  | 3 |
 | Three-Winding Transformer (Three-Phase), Zigzag-Delta-Wye Transformer | missing |  |  | 4 |
@@ -241,17 +247,17 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
 | Current Limiter | missing |  |  | 3 |
-| Diode | missing |  |  | 1 |
+| Diode | covered | `library.ideal_diode` |  | 1 |
 | Gate Driver | covered | `library.gate_driver` |  | 3 |
-| GTO | missing |  |  | 3 |
+| GTO | covered | `library.gated_valve` |  | 3 |
 | Half-Bridge Driver | covered | `library.gate_driver` |  | 3 |
-| Half-Bridge (Ideal, Switching) | missing |  |  | 3 |
-| Ideal Semiconductor Switch | missing |  |  | 1 |
-| IGBT (Ideal, Switching), MOSFET (Ideal, Switching) | missing |  |  | 3 |
+| Half-Bridge (Ideal, Switching) | covered | `library.half_bridge` |  | 3 |
+| Ideal Semiconductor Switch | covered | `library.ideal_switch` |  | 1 |
+| IGBT (Ideal, Switching), MOSFET (Ideal, Switching) | covered | `library.gated_valve` |  | 3 |
 | N-Channel IGBT, N-Channel JFET, N-Channel LDMOS FET, N-Channel MOSFET, NMOS Capacitor, NPN Bipolar Transistor, Optocoupler, P-Channel JFET, P-Channel LDMOS FET, P-Channel MOSFET, PMOS Capacitor, PNP Bipolar Transistor | missing |  |  | 8 |
-| Semiconductor Switch Selector | missing |  |  | 3 |
+| Semiconductor Switch Selector | covered | `library.gated_valve` |  | 3 |
 | SPICE-Imported MOSFET, Thyristor | missing |  |  | 8 |
-| Thyristor (Piecewise Linear) | missing |  |  | 3 |
+| Thyristor (Piecewise Linear) | covered | `library.ideal_thyristor` |  | 3 |
 
 **Converters**
 
@@ -259,18 +265,27 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 |---|---|---|---|--:|
 | Average-Value Inverter (Three-Phase) | covered | `drive.inverter` |  |  |
 | Average-Value Voltage Source Converter (Three-Phase) | covered | `drive.inverter`, `ac.converter` | no diode mode when blocked |  |
-| AC-DC Converter (Three-Phase), Average-Value Rectifier (Three-Phase) | partly | `ac.converter` | controlled and averaged; no diode rectifier | 4 |
-| Average-Value DC-DC Converter, Average-Value Chopper, Bidirectional DC-DC Converter, DC-DC Converter | partly | `microgrid.converter` | averaged, only between a bus and a storage cell | 3 |
-| Four-Quadrant Chopper | partly | `microgrid.drive` | averaged, built into one drive | 3 |
-| Average-Value Voltage Source Converter, Boost Converter, Buck Converter, Buck-Boost Converter | missing |  |  | 3 |
-| Converter (Three-Phase) | missing |  |  | 4 |
-| H-Bridge | missing |  |  | 3 |
-| Modular Multilevel Converter Arm, Modular Multilevel Converter Leg, Modular Multilevel Converter (Three-Phase) | missing |  |  | 4 |
-| One-Quadrant Chopper | missing |  |  | 3 |
-| Rectifier (Three-Phase), Three-Level Converter (Three-Phase) | missing |  |  | 4 |
-| Two-Quadrant Chopper, Four-Pulse Gate Multiplexer | missing |  |  | 3 |
-| Six-Pulse Gate Multiplexer, Eight-Pulse Gate Multiplexer, Twelve-Pulse Gate Multiplexer | missing |  |  | 4 |
-| Two-Pulse Gate Multiplexer | missing |  |  | 3 |
+| AC-DC Converter (Three-Phase) | partly | `ac.converter`, `library.average_bridge`, `library.rectifier_controller` | the controller that holds the voltage is a block beside the bridge | 4 |
+| Average-Value Rectifier (Three-Phase) | covered | `library.average_rectifier` |  | 4 |
+| Average-Value DC-DC Converter | covered | `library.average_dc_converter` |  | 3 |
+| Average-Value Chopper | covered | `library.average_bridge` |  | 3 |
+| Bidirectional DC-DC Converter | covered | `library.dc_converter` |  | 3 |
+| DC-DC Converter | partly | `microgrid.converter`, `library.average_dc_converter`, `library.dc_converter_controller` | the controller that holds the voltage is a block beside the converter | 3 |
+| Four-Quadrant Chopper | covered | `library.full_bridge` |  | 3 |
+| Average-Value Voltage Source Converter | covered | `library.average_bridge` |  | 3 |
+| Boost Converter, Buck Converter, Buck-Boost Converter | covered | `library.dc_converter` |  | 3 |
+| Converter (Three-Phase) | covered | `library.three_phase_bridge` |  | 4 |
+| H-Bridge | covered | `library.full_bridge` |  | 3 |
+| Modular Multilevel Converter Arm | covered | `library.modular_arm` |  | 4 |
+| Modular Multilevel Converter Leg | covered | `library.modular_leg` |  | 4 |
+| Modular Multilevel Converter (Three-Phase) | covered | `library.modular_converter` |  | 4 |
+| One-Quadrant Chopper | covered | `library.one_quadrant_chopper` |  | 3 |
+| Rectifier (Three-Phase) | covered | `library.diode_rectifier`, `library.thyristor_bridge` |  | 4 |
+| Three-Level Converter (Three-Phase) | covered | `library.three_level_bridge`, `library.vienna_rectifier` |  | 4 |
+| Two-Quadrant Chopper | covered | `library.half_bridge`, `library.asymmetric_bridge` |  | 3 |
+| Four-Pulse Gate Multiplexer | buildable | `control.mux` | all gates of a bridge are one port; a Mux joins single signals | 3 |
+| Six-Pulse Gate Multiplexer, Eight-Pulse Gate Multiplexer, Twelve-Pulse Gate Multiplexer | buildable | `control.mux` | all gates of a bridge are one port; a Mux joins single signals | 4 |
+| Two-Pulse Gate Multiplexer | buildable | `control.mux` | all gates of a bridge are one port; a Mux joins single signals | 3 |
 
 ### Sensors and Transducers
 
@@ -280,27 +295,28 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 |---|---|---|---|--:|
 | Current Sensor | covered | `electrical.ammeter` |  |  |
 | Voltage Sensor | covered | `electrical.voltmeter` |  |  |
-| Current Sensor (Three-Phase) | partly | `ac.line` | RMS values shown by lines, loads and machines; no sensor to wire in | 4 |
-| Power Sensor (Three-Phase) | partly | `ac.grid`, `ac.load` | values shown by sources, loads and machines; no sensor to wire in | 4 |
-| Power Sensor | buildable | `electrical.voltmeter`, `electrical.ammeter`, `control.product` |  | 3 |
+| Current Sensor (Three-Phase) | covered | `library.three_phase_meter` |  | 4 |
+| Power Sensor (Three-Phase) | covered | `library.three_phase_meter`, `library.power_measurement`, `library.instantaneous_power` |  | 4 |
+| Power Sensor | covered | `library.power_sensor` |  | 3 |
 | PS Sensor | buildable | `control.gain`, `control.lookup` |  | 2 |
 | Accelerometer | missing |  |  | 7 |
-| Current and Voltage Sensor (Three-Phase) | missing |  |  | 4 |
+| Current and Voltage Sensor (Three-Phase) | covered | `library.three_phase_meter` |  | 4 |
 | Gyro | missing |  |  | 7 |
-| Line Voltage Sensor (Three-Phase), Phase Voltage Sensor (Three-Phase) | missing |  |  | 4 |
+| Line Voltage Sensor (Three-Phase), Phase Voltage Sensor (Three-Phase) | covered | `library.three_phase_meter` |  | 4 |
 | Proximity Sensor | missing |  |  | 7 |
 
 **Encoders and Transducers**
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| Incremental Shaft Encoder | partly | `control.quantizer` | rounding only, no pulses | 5 |
-| Hall-Effect Rotary Encoder, Inductive Rotor Position Sensor | missing |  |  | 5 |
+| Incremental Shaft Encoder | covered | `library.incremental_encoder` |  | 5 |
+| Hall-Effect Rotary Encoder | covered | `library.hall_sensors` |  | 5 |
+| Inductive Rotor Position Sensor | covered | `library.inductive_position_sensor` |  | 5 |
 | Light-Emitting Diode | missing |  |  | 8 |
 | Peltier Device | missing |  |  | 7 |
 | Photodiode | missing |  |  | 8 |
 | Pressure Transducer, PTC Thermistor | missing |  |  | 7 |
-| Resolver | missing |  |  | 5 |
+| Resolver | partly | `library.resolver` | voltages and currents are signals, not terminals | 5 |
 | Strain Gauge, Thermistor, Thermocouple | missing |  |  | 7 |
 
 ### Sources
@@ -308,40 +324,48 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
 | Voltage Source | covered | `electrical.voltage_source` | with any signal block |  |
-| Programmable Voltage Source | buildable | `electrical.voltage_source`, `control.sine`, `control.expression` |  | 3 |
+| Programmable Voltage Source | covered | `library.programmed_signal`, `library.voltage_source` |  | 3 |
 | Current Source | covered | `electrical.current_source` | with any signal block |  |
-| Voltage Source (Three-Phase), Programmable Voltage Source (Three-Phase), Controlled Voltage Source (Three-Phase) | partly | `ac.grid` | balanced; only its size can change during a run | 4 |
-| Battery | partly | `microgrid.battery_cell`, `microgrid.battery`, `ev.battery`, `library.battery` | on a DC bus or by signals; no temperature or ageing; a second form with voltages and currents as signals | 3 |
+| Voltage Source (Three-Phase) | covered | `library.three_phase_sine`, `library.three_phase_voltage_source` |  | 4 |
+| Programmable Voltage Source (Three-Phase) | covered | `library.programmed_three_phase`, `library.three_phase_voltage_source` |  | 4 |
+| Controlled Voltage Source (Three-Phase) | covered | `library.three_phase_voltage_source` |  | 4 |
+| Battery | covered | `library.battery` |  | 3 |
 | Battery (Table-Based) | partly | `microgrid.battery_cell`, `microgrid.battery`, `ev.battery`, `library.table_battery` | on a DC bus or by signals; no temperature or ageing; a second form with voltages and currents as signals | 3 |
-| Solar Cell | partly | `microgrid.pv_array`, `library.solar_array` | always at its best operating point; a second form with voltages and currents as signals | 3 |
-| Fuel Cell | partly | `microgrid.genset`, `library.fuel_cell` | delivers a power; no cell voltage; a second form with voltages and currents as signals | 3 |
+| Solar Cell | covered | `library.solar_array` |  | 3 |
+| Fuel Cell | covered | `library.fuel_cell` |  | 3 |
 | Positive Supply Rail, Negative Supply Rail | buildable | `electrical.voltage_source`, `control.constant` |  | 3 |
-| Piecewise Linear Voltage Source, Piecewise Linear Current Source | buildable | `electrical.voltage_source`, `electrical.current_source`, `control.profile` |  | 3 |
-| Pulse Voltage Source, Pulse Current Source | buildable | `electrical.voltage_source`, `electrical.current_source`, `control.pulse` |  | 3 |
-| Controlled Current Source (Three-Phase), Current Source (Three-Phase) | missing |  |  | 4 |
-| Electrolyzer | partly | `library.electrolyser` | voltages and currents are signals, not terminals | 3 |
+| Piecewise Linear Voltage Source | covered | `library.programmed_signal`, `library.voltage_source` |  | 3 |
+| Piecewise Linear Current Source | covered | `library.programmed_signal`, `library.current_source` |  | 3 |
+| Pulse Voltage Source | covered | `library.programmed_signal`, `library.voltage_source` |  | 3 |
+| Pulse Current Source | covered | `library.programmed_signal`, `library.current_source` |  | 3 |
+| Controlled Current Source (Three-Phase) | covered | `library.three_phase_current_source` |  | 4 |
+| Current Source (Three-Phase) | covered | `library.three_phase_sine`, `library.three_phase_current_source` |  | 4 |
+| Electrolyzer | covered | `library.electrolyser` |  | 3 |
 | Load Flow Source | missing |  |  | 6 |
 
 ### Switches and Breakers
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| Circuit Breaker | missing |  |  | 3 |
-| Circuit Breaker (Three Phase) | missing |  |  | 4 |
-| Circuit Breaker (with arc), DPDT Switch, DPST Switch, Fuse, SPDT Switch | missing |  |  | 3 |
-| SPDT Switch (Three-Phase) | missing |  |  | 4 |
-| SPMT Switch | missing |  |  | 3 |
-| SPST Switch | missing |  |  | 1 |
-| SPST Switch (Three-Phase) | missing |  |  | 4 |
-| SPDT Relay, SPST Relay | missing |  |  | 3 |
+| Circuit Breaker | covered | `library.breaker` |  | 3 |
+| Circuit Breaker (Three Phase) | covered | `library.three_phase_breaker` |  | 4 |
+| Circuit Breaker (with arc) | missing |  |  | 3 |
+| DPDT Switch, DPST Switch | covered | `library.position_switch` |  | 3 |
+| Fuse | covered | `library.fuse` |  | 3 |
+| SPDT Switch | covered | `library.position_switch` |  | 3 |
+| SPDT Switch (Three-Phase) | covered | `library.position_switch` |  | 4 |
+| SPMT Switch | covered | `library.position_switch` |  | 3 |
+| SPST Switch | covered | `library.ideal_switch` |  | 1 |
+| SPST Switch (Three-Phase) | covered | `library.three_phase_switch` |  | 4 |
+| SPDT Relay, SPST Relay | covered | `library.relay_switch` |  | 3 |
 
 ### Utilities
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
 | Environment Parameters | missing |  |  | 7 |
-| Fault | missing |  |  | 3 |
-| Fault (Three-Phase) | missing |  |  | 4 |
+| Fault | covered | `library.fault` |  | 3 |
+| Fault (Three-Phase) | covered | `library.three_phase_fault` |  | 4 |
 
 ### DQ0 Components
 
@@ -378,8 +402,10 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| DC-DC Voltage Controller | buildable | `control.pid` |  | 3 |
-| Bridge Cycloconverter Voltage Controller (Three-Phase), PFC Rectifier Controller (Three-Phase), Thyristor Rectifier Voltage Controller (Three-Phase) | missing |  |  | 4 |
+| DC-DC Voltage Controller | covered | `library.dc_converter_controller` |  | 3 |
+| Bridge Cycloconverter Voltage Controller (Three-Phase) | covered | `library.cycloconverter_controller` |  | 4 |
+| PFC Rectifier Controller (Three-Phase) | covered | `library.rectifier_controller` |  | 4 |
+| Thyristor Rectifier Voltage Controller (Three-Phase) | covered | `library.thyristor_voltage_controller` |  | 4 |
 
 **General Control**
 
@@ -462,7 +488,8 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 |---|---|---|---|--:|
 | Luenberger Observer | covered | `control.observer` |  |  |
 | Induction Machine Flux Observer | covered | `library.rotor_flux_observer` |  | 5 |
-| Resolver-to-Digital Converter, Quadrature Shaft Decoder | missing |  |  | 5 |
+| Resolver-to-Digital Converter | covered | `library.resolver_converter` |  | 5 |
+| Quadrature Shaft Decoder | covered | `library.quadrature_decoder` |  | 5 |
 
 **PMSM Control**
 
@@ -500,24 +527,30 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
 | SM Governor with Droop | covered | `library.steam_governor` |  | 6 |
-| SM AC1C | covered | `library.ac_exciter` |  | 6 |
-| SM AC2C, SM AC3C, SM AC4C, SM AC5C, SM AC6C | missing |  |  | 6 |
+| SM AC1C, SM AC2C | covered | `library.ac_exciter` |  | 6 |
+| SM AC3C | covered | `library.ac_exciter_self_fed` |  | 6 |
+| SM AC4C | covered | `library.ac_exciter_controlled` |  | 6 |
+| SM AC5C | covered | `library.ac_exciter` |  | 6 |
+| SM AC6C | covered | `library.ac_exciter_terminal_fed` |  | 6 |
 | SM AC7C | covered | `library.ac_exciter_field_current` |  | 6 |
 | SM AC8C | covered | `library.ac_exciter_pid` |  | 6 |
-| SM AC9C, SM AC10C, SM AC11C | missing |  |  | 6 |
+| SM AC9C | covered | `library.ac_exciter_power_stage` |  | 6 |
+| SM AC10C | missing |  |  | 6 |
+| SM AC11C | covered | `library.ac_exciter_paths` |  | 6 |
 | SM DC1C, SM DC2C | covered | `library.dc_exciter` |  | 6 |
 | SM DC4C | covered | `library.dc_exciter_pid` |  | 6 |
 | SM ST1C | covered | `library.static_exciter` |  | 6 |
-| SM ST2C, SM ST3C | missing |  |  | 6 |
+| SM ST2C | covered | `library.static_exciter_compound` |  | 6 |
+| SM ST3C | covered | `library.static_exciter_field_voltage` |  | 6 |
 | SM ST4C | covered | `library.source_controlled_exciter` |  | 6 |
 | SM ST5C | covered | `library.static_exciter_paths` |  | 6 |
 | SM ST6C | covered | `library.static_exciter_feedforward` |  | 6 |
-| SM ST7C | missing |  |  | 6 |
+| SM ST7C | covered | `library.static_exciter_reference` |  | 6 |
 | SM ST8C | covered | `library.static_exciter_field_current` |  | 6 |
-| SM ST9C, SM ST10C | missing |  |  | 6 |
+| SM ST9C | covered | `library.static_exciter_differential` |  | 6 |
+| SM ST10C | covered | `library.static_exciter_stages` |  | 6 |
 | SM PSS1A | covered | `library.speed_stabiliser` |  | 6 |
-| SM PSS2C | covered | `library.dual_stabiliser` |  | 6 |
-| SM PSS7C | missing |  |  | 6 |
+| SM PSS2C, SM PSS7C | covered | `library.dual_stabiliser` |  | 6 |
 | SM Current Controller | covered | `library.field_current_controller` |  | 5 |
 | SM Current Reference Generator | covered | `library.field_current_reference` |  | 5 |
 | SM Field-Oriented Control | covered | `library.field_winding_control` |  | 5 |

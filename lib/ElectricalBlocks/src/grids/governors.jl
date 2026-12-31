@@ -45,7 +45,7 @@ end
 function about(::Type{<:SteamGovernor})
     About("Governor with droop"; group = "Governors",
         help = "The simplest governor: the valve follows the speed with a droop, and a steam turbine with a reheater follows the valve. A governor of type TGOV1, after the descriptions in its sources.",
-        source = "Documentation of the open programs PowerSimulationsDynamics.jl and GridKit; P. Kundur, Power System Stability and Control, chapter 9",
+        source = "Documentation of the open programs PowerSimulationsDynamics.jl and GridKit",
         symbol = "governor")
 end
 function make(T::Type{<:SteamGovernor}, given...)
@@ -58,7 +58,7 @@ end
 inports(::SteamGovernor) = governor_inputs()
 outports(::SteamGovernor) = [power_out()]
 feedthrough(b::SteamGovernor) = [b.damping > 0, false]
-condition_count(::SteamGovernor) = 1
+marks(::SteamGovernor) = 1
 function outputs!(y, b::SteamGovernor, x, z, u, t)
     valve = limited(x, 1, b.lower, b.upper)
     y[1][] = leadlag(x, 3, b.lead_time, b.lag_time, valve)
@@ -155,7 +155,7 @@ function outports(::SteamTurbineGovernor)
         Port("second_power"; unit = "pu", help = "Mechanical power given to the second shaft")]
 end
 feedthrough(::SteamTurbineGovernor) = [false, false]
-condition_count(b::SteamTurbineGovernor) = 5 + size(b.valve_curve, 1)
+marks(b::SteamTurbineGovernor) = 5 + size(b.valve_curve, 1)
 "The curve through the points, level beyond its ends."
 function steam!(w, k, c, valve)
     n = size(c, 1)
@@ -238,7 +238,7 @@ end
 function about(::Type{<:HydroGovernor})
     About("Governor and water turbine"; group = "Governors",
         help = "A gate with limits on its speed and its way, an additional droop for fast changes, and a water turbine for small changes. When the gate opens, the power falls at first, because the water has to gain speed. A governor of type IEEEG3, after the descriptions in its sources. The load reference is a position of the gate.",
-        source = "$IEEE1973, as shown in T. J. Overbye, open lectures of ECEN 667, Texas A&M University, 2021, lecture 13; P. Kundur, Power System Stability and Control, chapter 9",
+        source = "$IEEE1973, as shown in T. J. Overbye, open lectures of ECEN 667, Texas A&M University, 2021, lecture 13",
         symbol = "governor")
 end
 function make(T::Type{<:HydroGovernor}, given...)
@@ -252,7 +252,7 @@ end
 inports(::HydroGovernor) = governor_inputs()
 outports(::HydroGovernor) = [power_out()]
 feedthrough(::HydroGovernor) = [false, false]
-condition_count(::HydroGovernor) = 2
+marks(::HydroGovernor) = 2
 function outputs!(y, b::HydroGovernor, x, z, u, t)
     lead = b.flow_head - b.flow_gate * b.torque_head / b.torque_gate
     y[1][] = b.torque_gate *
@@ -319,7 +319,7 @@ function feedthrough(b::LoadController)
     now = b.proportional_gain > 0
     return [now && b.transducer_time == 0, now, now]
 end
-condition_count(::LoadController) = 7
+marks(::LoadController) = 7
 function error!(w, b::LoadController, x, u)
     error = b.start_power + u[3][] - lag(x, 1, b.transducer_time, u[1][]) -
             b.frequency_bias * u[2][]

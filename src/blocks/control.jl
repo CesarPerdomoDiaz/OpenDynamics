@@ -908,7 +908,8 @@ register_block!(BlockDef(;
     ports = prm -> ([port(:u; width = 0)], Port[])))
 const BOUNDARY = [param(:label, "port"; kind = :string, label = "Label"),
     param(:kind, "signal"; kind = :enum,
-        options = ["signal", "power", "electrical", "shaft", "ac"],
+        options = ["signal", "power", "electrical", "phases", "shaft",
+            "ac", "rotation", "translation", "heat", "magnetic"],
         label = "Kind", structural = true)]
 register_block!(BlockDef(; type = "core.subsystem",
     title = "Subsystem",
@@ -988,4 +989,11 @@ let cat = "Electrical",
         doc = "The reference potential. Each separate circuit needs one.",
         ports = prm -> ([port(:p; label = "", kind = :electrical)], Port[]),
         equations = b -> ["v = 0"]))
+    register_block!(BlockDef(;
+        type = "electrical.phase_splitter", title = "Phase Splitter",
+        category = cat, shape = "physical", symbol = "phase_splitter", role = :joint,
+        doc = "Leads three phases to single pins and back. Crossing two single wires changes the order of the phases.",
+        ports = prm -> ([port(:abc; kind = :phases)],
+            [port(q; kind = :electrical) for q in (:a, :b, :c)]),
+        equations = b -> ["a, b and c are the three wires"]))
 end

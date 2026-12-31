@@ -1,6 +1,6 @@
 # The pieces as blocks of their own, for controllers that nobody has defined yet.
 
-const PIECES_SOURCE = "P. Kundur, Power System Stability and Control, chapter 8"
+const PIECES_SOURCE = "Documentation of the open programs PowerSimulationsDynamics.jl and GridKit, whose controllers are made of these pieces"
 
 function limit_settings()
     [
@@ -50,7 +50,7 @@ end
 inports(::LeadLag) = [Port("in")]
 outports(::LeadLag) = [Port("out")]
 feedthrough(b::LeadLag) = [b.lead_time > 0]
-condition_count(::LeadLag) = 3
+marks(::LeadLag) = 3
 function result(w, b::LeadLag, x, u)
     b.kind == 2 && return limited(x, 1, b.lower, b.upper)
     y = b.lead_time > 0 ? leadlag(x, 1, b.lead_time, b.lag_time, b.gain * u[1][]) : x[1]
@@ -96,7 +96,7 @@ outports(::Washout) = [Port("out")]
 initial_continuous(::Washout) = [0.0]
 initial_discrete(::Washout) = Float64[]
 start!(x, z, ::Washout, u, t) = (x[1] = u[1][]; nothing)
-condition_count(b::Washout) = 2
+marks(b::Washout) = 2
 function walk(w, b::Washout, x, u)
     y = b.gain * (u[1][] - x[1])
     low, high = b.limited ? (b.lower, b.upper) : (-Inf, Inf)
@@ -143,7 +143,7 @@ end
 inports(::LimitedIntegrator) = [Port("in")]
 outports(::LimitedIntegrator) = [Port("out")]
 feedthrough(::LimitedIntegrator) = [false]
-condition_count(::LimitedIntegrator) = 3
+marks(::LimitedIntegrator) = 3
 function walk(w, b::LimitedIntegrator, x, u)
     low, high = b.kind > 0 ? (b.lower, b.upper) : (-Inf, Inf)
     bend!(w, 2, b.kind == 1 && x[1] > high)
@@ -210,7 +210,7 @@ settings(::Type{<:ExciterSaturation}) = saturation_settings(3.0, 0.1, 4.0, 0.3)
 function about(::Type{<:ExciterSaturation})
     About("Exciter saturation"; group = "Control pieces",
         help = "How much more field current an exciter needs because its iron saturates, from the factor at two voltages.",
-        source = "P. W. Sauer, M. A. Pai, Power System Dynamics and Stability, chapter 4, and the documentation of the open programs PowerSimulationsDynamics.jl and GridKit",
+        source = "Documentation of the open programs PowerSimulationsDynamics.jl and GridKit; T. J. Overbye, open lectures of ECEN 667, Texas A&M University, 2021, lecture 11",
         symbol = "saturation")
 end
 function make(T::Type{<:ExciterSaturation}, given...)

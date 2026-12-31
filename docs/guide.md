@@ -11,7 +11,7 @@ If you are new, build the model of the first chapter. After that, each chapter s
 | [Getting started](guide/gettingStarted.md) | Your first feedback loop, in the editor and in code |
 | [The editor](guide/editor.md) | Drawing, keys, comparing runs, files |
 | [Building models](guide/models.md) | Machines, three-phase networks, vehicles, your own data |
-| [The electrical library](guide/electricalLibrary.md) | Pulses, transforms, measurements, machine control, exciters |
+| [The electrical library](guide/electricalLibrary.md) | Circuits with switches and three phases, pulses, measurements, machine control, exciters |
 | [Running simulations](guide/simulation.md) | Solvers and settings, Julia, the command line |
 | [Checking and exploring](guide/checks.md) | Demands on a model, sweeps, limits, tuning, fitting to a measurement |
 | [Working with an agent](guide/agents.md) | An agent that proposes changes to your open diagram |
@@ -27,8 +27,8 @@ The editor lists them under *File › Examples…*. The [list of examples](../ex
 ## What it does not do
 
 - No code generation for hardware, no import of Simulink files, and no hydraulic, thermal or multibody parts.
-- Converters with terminals are averaged: no switching ripple yet. The [electrical library](guide/electricalLibrary.md) has pulses and circuits with switches, with signals instead of terminals. The [roadmap](design/002-roadmap.md) says when this and the next point will change.
-- Three-phase networks are balanced: no single-phase faults, no harmonics, no zero sequence. Machines have no saturation, iron loss or temperature.
+- The older converters and drives are averaged and show no switching ripple. The [electrical library](guide/electricalLibrary.md) has circuits with real switches. It grows by the stages of the [roadmap](design/002-roadmap.md).
+- The older three-phase networks (blue wires) are balanced: no single-phase faults, no harmonics, no zero sequence. Machines have no saturation, iron loss or temperature.
 - Vehicles move straight ahead on wheels that do not slip. The drive cycles leave out the pauses for changing gear, so they are not for certification.
 - Results are checked against exact solutions and other solvers, not against measurements. The one exception is the PV module model, which is compared with a published data sheet.
 - The transport delay of a continuous model is an approximation. The discrete delay is exact.

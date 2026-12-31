@@ -191,14 +191,37 @@ A motor started on the grid, complete:
 
 Blocks whose type begins with library. come from the package ElectricalBlocks: pulse generators for bridges and thyristors, transforms between phases and turning axes, measurements over a period, phase-locked loops, controllers for machines, machines with plain signals, exciters, stabilisers and governors. find_blocks shows them with all others.
 
-- They have signal ports only. A port may carry several values, which describe shows as "values": three phases are one port with 3, the gates of a bridge one port with 2 for each phase, upper valve first. control.mux joins single signals, control.demux takes them apart, control.matrix_gain combines them.
+- Most have signal ports. A port may carry several values, which describe shows as "values": three phases are one port with 3, the gates of a bridge one port with 2 for each phase, upper valve first. control.mux joins single signals, control.demux takes them apart, control.matrix_gain combines them.
 - An output that is called like an input of the same block has the ending _out: library.voltage_limiter has voltage and voltage_out.
 - Gates are 1 and 0. The voltages of an ideal inverter with two levels are Vdc/2 times the difference of the two gates of each leg: control.matrix_gain with K = [Vdc/2, -Vdc/2, 0, 0, 0, 0; 0, 0, Vdc/2, -Vdc/2, 0, 0; 0, 0, 0, 0, Vdc/2, -Vdc/2].
 - Pulses know their edges, and the solver stops exactly there. A run takes longer the more pulses it has: simulate a few hundred periods, not hours. "outputInterval" does not change the result, only what is recorded.
 - Sampled controllers have the setting sampling_frequency. Between two of different frequency belongs a control.rate_transition with the sample time of the receiver.
 - Three-phase values are the phases themselves, a, b and c, not the rotating coordinates of the ac. and machine. blocks. Amplitudes are peak values. In exciters and governors everything is in per unit, and "reference", "stabiliser" and "speed" are differences from the operating point.
-- library.circuit_block is a circuit with ideal switches and diodes, written as text, as one block.
+- Others have terminals: valves, bridges, lines, transformers, breakers, sources. describe shows the kind of each: join electrical to electrical and phases to phases, in any direction and as many as you like. "phases" is a pin for a, b and c together, such as line.abc1; the single terminals line.a1, line.b1 and line.c1 exist as well. electrical.phase_splitter leads from one to the others.
+- Every circuit needs one electrical.ground, and no terminal may stay open: put a library.open_end on it. electrical.ammeter and electrical.voltmeter and the other electrical blocks fit into the same circuit.
+- Measured values are outputs of the blocks, internal ones too: connect "coil.current" to a scope or a controller. A direct loop arises only if the value depends at once on what the controller sets.
+- If a run of a circuit takes very many steps, it has very fast parts: set the solver to rodas5p.
+- library.circuit_block is a circuit written as text, as one block.
 - linearize, "stable", phase_margin and gain_margin work with controllers of the library, but not with modulators and measurements over a period: those change at times of their own. Dispatch mode leaves library blocks out, as it does all signal blocks, and says so.
+
+A buck converter, complete:
+
+{"model": "buck", "create": true, "edits": [
+  {"op": "add_block", "id": "vin", "type": "control.constant", "params": {"value": 24}},
+  {"op": "add_block", "id": "duty", "type": "control.constant", "params": {"value": 0.4}},
+  {"op": "add_block", "id": "pwm", "type": "library.pulse_width_modulator", "params": {"frequency": 100000}},
+  {"op": "add_block", "id": "supply", "type": "library.voltage_source"},
+  {"op": "add_block", "id": "valve", "type": "library.ideal_switch"},
+  {"op": "add_block", "id": "diode", "type": "library.ideal_diode"},
+  {"op": "add_block", "id": "coil", "type": "library.inductor", "params": {"inductance": 0.0001}},
+  {"op": "add_block", "id": "cap", "type": "library.capacitor", "params": {"capacitance": 0.0001}},
+  {"op": "add_block", "id": "load", "type": "library.resistor", "params": {"resistance": 4}},
+  {"op": "add_block", "id": "earth", "type": "electrical.ground"},
+  {"op": "connect", "from": "vin.y", "to": "supply.voltage"}, {"op": "connect", "from": "duty.y", "to": "pwm.duty"}, {"op": "connect", "from": "pwm.gate", "to": "valve.gate"},
+  {"op": "connect", "from": "supply.p", "to": "valve.a"}, {"op": "connect", "from": "valve.b", "to": "coil.a"}, {"op": "connect", "from": "diode.cathode", "to": "coil.a"},
+  {"op": "connect", "from": "coil.b", "to": "cap.p"}, {"op": "connect", "from": "coil.b", "to": "load.p"},
+  {"op": "connect", "from": "supply.n", "to": "earth.p"}, {"op": "connect", "from": "diode.anode", "to": "earth.p"}, {"op": "connect", "from": "cap.n", "to": "earth.p"}, {"op": "connect", "from": "load.n", "to": "earth.p"},
+  {"op": "settings", "set": {"tStop": 0.002, "outputInterval": 0.000001}}]}
 
 Three phases, their angle and their components in turning axes, complete:
 
@@ -295,7 +318,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 
 # What this does not do
 
-- Inverters and converters with terminals are averaged; there is no switching ripple. Three-phase networks are balanced and described in rotating coordinates, so there are no single-phase faults or harmonics; machines with terminals have no saturation or iron loss. The blocks of the topic "library" know pulses, single phases and saturation, but have signals instead of terminals. No code generation, no import of Simulink files.
+- The blocks drive., ac. and microgrid. are averaged: no switching ripple, balanced networks in rotating coordinates, no single-phase faults or harmonics. The blocks of the topic "library" know every pulse and every phase. No code generation, no import of Simulink files.
 - Checks show that the stated equations meet the stated demands. They do not show that the equations describe a real machine.
 - phase_margin and gain_margin need a continuous model. stable also works for sampled models.
 - The energy-dispatch level has no dynamics: do not judge voltages or currents with it.
@@ -304,8 +327,17 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 
 # Blocks
 
+**Bridges**
+- library.asymmetric_bridge: Asymmetric half bridge. One valve leads from p to a, the other from b to n, and two diodes return the current to the supply
+- library.full_bridge: Full bridge. Four valves between the rails p and n, with the load between a and b
+- library.half_bridge: Half bridge. Two valves between the rails p and n, with the output between them
+- library.one_quadrant_chopper: Chopper for one quadrant. One valve and one diode between the rails p and n, with the output between them
+
 **Circuits as blocks**
 - library.circuit_block: Circuit. A circuit with ideal switches, diodes and thyristors as one block.
+
+**Connections**
+- library.open_end: Open end. Marks a terminal that is left open on purpose
 
 **Continuous**
 - control.delay: Transport Delay. Delays a smooth signal
@@ -322,15 +354,39 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.value_gate: Value gate. Passes the highest or the lowest of several values
 - library.washout: Washout. Gain times s T / (1 + s T): passes changes and forgets what stays
 
+**Controlled sources**
+- library.current_controlled_current_source: Current-controlled current source. The current from p through the source to n follows the current through the control terminals, which are joined like by a wire.
+- library.current_controlled_voltage_source: Current-controlled voltage source. The voltage from p to n follows the current through the control terminals, which are joined like by a wire.
+- library.voltage_controlled_current_source: Voltage-controlled current source. The current from p through the source to n follows the voltage between the control terminals, which carry no current.
+- library.voltage_controlled_voltage_source: Voltage-controlled voltage source. The voltage from p to n follows the voltage between the control terminals, which carry no current.
+
 **Controllers**
 - control.discrete_pid: Discrete PID. Sampled PID with the same terms as the continuous one
 - control.observer: Luenberger Observer. Estimates the state of a linear plant from its input and measured output.
 - control.pid: PID Controller. Continuous PID in parallel form with a filtered derivative, output limits and anti-windup
 - control.state_feedback: State Feedback. u = Kr·r − K x
 - library.adaptive_controller: Adaptive controller with reference model. output = gain * reference - feedback * measured + offset
+- library.cycloconverter_controller: Voltage controller for a cycloconverter. Makes three voltages of low frequency from a grid, with a bridge for each direction of each current
+- library.dc_converter_controller: Voltage controller for a DC converter. Finds the duty cycle for a wanted output voltage, through a loop for the current of the coil
+- library.rectifier_controller: Controller for a rectifier with a power factor of one. Keeps the direct voltage of a bridge with six valves and takes sines in phase with the voltage from the grid
 - library.rst_controller: RST controller. R output = T reference - S measured, with polynomials in the delay of one sample
 - library.sliding_mode_controller: Sliding mode controller. output = (known + slope * rate + switching_gain * sign(s)) / plant_gain, with s = rate + slope * error, where rate is that of the error
 - library.smith_predictor: Smith predictor. A controller with a proportional and an integral part for a plant that answers only after a delay
+- library.thyristor_voltage_controller: Voltage controller for a thyristor bridge. Turns the wanted mean voltage of a bridge with six pulses into the firing angle for the thyristor pulses
+
+**Converters**
+- library.average_bridge: Bridge, mean values. A voltage source converter as it behaves on average over the pulses, for long runs and for the design of controllers
+- library.average_dc_converter: DC converter, mean values. A buck, boost or buck-boost converter as it behaves on average over the pulses, for long runs and for the design of controllers
+- library.average_rectifier: Three-phase rectifier, mean values. A bridge with six thyristors or diodes without ripple and harmonics
+- library.dc_converter: DC converter. A buck, boost or buck-boost converter with its coil and output capacitor
+- library.diode_rectifier: Three-phase diode rectifier. Six diodes from the phases a, b, c to the output p and n
+- library.modular_arm: Arm of modules. Modules in series from p to n, each with a capacitor and two or four valves, and a coil
+- library.modular_converter: Modular multilevel converter. Three legs of modules between p and n, with the phases a, b, c
+- library.modular_leg: Leg of modules. An arm of modules from p to the phase a, and one from a to n
+- library.three_level_bridge: Three-phase bridge with three levels. Joins each phase to the upper rail p, the middle m or the lower rail n
+- library.three_phase_bridge: Three-phase bridge. Six valves between the rails p and n: an inverter, or a rectifier that can also give energy back
+- library.thyristor_bridge: Three-phase thyristor bridge. Six thyristors from the phases a, b, c to the output p and n
+- library.vienna_rectifier: Vienna rectifier. Six diodes and one switch in each phase
 
 **Discrete**
 - control.discrete_delay: Discrete Delay. Outputs the input from n samples ago
@@ -358,21 +414,32 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - electrical.current_source: Current Source. Drives the current given by its signal input out of the + pin
 - electrical.ground: Ground. The reference potential
 - electrical.inductor: Inductor. Linear inductor
+- electrical.phase_splitter: Phase Splitter. Leads three phases to single pins and back
 - electrical.resistor: Resistor. Linear resistor
 - electrical.voltage_source: Voltage Source. Holds the voltage given by its signal input
 - electrical.voltmeter: Voltage Sensor. Measures a voltage without drawing current
 
 **Exciters**
 - library.ac_exciter: Exciter with alternator and diodes. An alternator feeds the field through diodes, often without brushes
+- library.ac_exciter_controlled: Exciter with alternator and thyristors. An alternator with a constant voltage feeds the field through a controlled rectifier
 - library.ac_exciter_field_current: Exciter with alternator and regulator of its field current. An alternator with diodes
+- library.ac_exciter_paths: Exciter with alternator and three regulators. An alternator with diodes
 - library.ac_exciter_pid: Exciter with alternator and PID regulator. An alternator with diodes
+- library.ac_exciter_power_stage: Exciter with alternator and power stage. An alternator with diodes
+- library.ac_exciter_self_fed: Exciter with alternator that feeds its regulator. An alternator with diodes
+- library.ac_exciter_terminal_fed: Exciter with alternator and regulator fed from the terminals. An alternator with diodes
 - library.dc_exciter: Exciter with DC machine. A direct-current machine feeds the field, and a regulator with a lag feeds the field of that machine
 - library.dc_exciter_pid: Exciter with DC machine and PID regulator. A direct-current machine with a newer digital regulator
 - library.source_controlled_exciter: Static exciter with two regulators. A controlled rectifier behind a source made of terminal voltage and stator current
 - library.static_exciter: Static exciter. A thyristor bridge feeds the field from the terminals, so its highest voltage falls with theirs
+- library.static_exciter_compound: Static exciter with compound source. The rectifier is fed from terminal voltage and stator current together, and the regulator controls how much of it reaches the field
+- library.static_exciter_differential: Static exciter with differential part. A controlled rectifier
 - library.static_exciter_feedforward: Static exciter with limiter of the field current. A controlled rectifier
 - library.static_exciter_field_current: Static exciter with regulator of the field current. A controlled rectifier
+- library.static_exciter_field_voltage: Static exciter with loop of the field voltage. A controlled rectifier behind a source made of terminal voltage and stator current
 - library.static_exciter_paths: Static exciter with three paths. A thyristor bridge at the terminals
+- library.static_exciter_reference: Static exciter with limited reference. A thyristor bridge at the terminals
+- library.static_exciter_stages: Static exciter with path for the stabiliser. A controlled rectifier
 
 **Filters**
 - library.sampled_low_pass: Sampled low-pass filter with variable time constant. Smooths a signal in steps
@@ -387,8 +454,20 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.steam_governor: Governor with droop. The simplest governor: the valve follows the speed with a droop, and a steam turbine with a reheater follows the valve
 - library.steam_turbine_governor: Governor and steam turbine. A valve with limits on its speed and its way, and a steam turbine of up to four stages on one or two shafts
 
-**Loads with signals**
+**Lines**
+- library.coupled_line_pair: Pair of coupled lines. Two equal conductors with a common return n
+- library.sectioned_line: Line or cable. A line for one phase, or a cable for direct current, from a to b with the return n
+- library.three_phase_impedance: Three-phase impedance. Resistance and inductance of three equal phases, given for balanced currents and for a current to earth
+- library.three_phase_line: Three-phase line or cable. A transposed line from side 1 to side 2, with earth or the screens at the terminal n
+
+**Loads**
 - library.controlled_load: Load with constant power or current. The current of a load that takes the power or the current that the input asks for
+
+**Loads and impedances**
+- library.harmonic_filter: Harmonic filter. Takes harmonics out of the network and gives reactive power at the grid frequency
+- library.three_phase_load: Three-phase load. Resistor, coil and capacitor in each branch of a star or a delta, in series or side by side
+- library.three_phase_rated_load: Three-phase load by its power. Resistor, coil and capacitor in each branch of a star or a delta
+- library.three_phase_rlc: Three-phase RLC. Resistor, coil and capacitor of each phase between side 1 and side 2, in series or side by side
 
 **Logic**
 - control.compare: Compare. 1 while the comparison of input a with input b holds, else 0
@@ -427,7 +506,14 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.voltage_limiter: Voltage limiter. Shortens a voltage vector d, q that is longer than the inverter can give
 
 **Machine measurements**
+- library.hall_decoder: Hall decoder. Angle and speed of a shaft from three Hall sensors
+- library.hall_sensors: Hall sensors. Three switches that are on while a north pole of the rotor is nearer than a quarter of an electrical turn
+- library.incremental_encoder: Incremental encoder. Two channels, a and b, with a number of pulses in each turn
+- library.inductive_position_sensor: Inductive position sensor. Sine and cosine of the angle of a shaft, without the high frequency that carries them inside the sensor
 - library.machine_measurement: Machine measurement. Power at the terminals and on the shaft, and voltages and currents in the axes d and q of the rotor
+- library.quadrature_decoder: Quadrature decoder. Counts all four edges of each pulse of an incremental encoder, up or down
+- library.resolver: Resolver. A turning transformer
+- library.resolver_converter: Resolver converter. Angle and speed of a shaft from the sine and cosine signals of a resolver or another sensor
 - library.slip_measurement: Slip measurement. Slip of an induction machine from the speed at which its rotor flux turns, also while voltage and speed change
 
 **Machines**
@@ -474,6 +560,10 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.rms_measurement: RMS value. Root of the mean square over the last period, with the mean value and all harmonics
 - library.sequence_measurement: Sequences of three phases. Splits the fundamental of three phases, or one harmonic, into positive, negative and zero sequence
 
+**Meters**
+- library.power_sensor: Power sensor. Measures voltage, current and power without changing the circuit
+- library.three_phase_meter: Three-phase meter. Put into the wires, it measures the currents from side 1 to side 2, the voltages against n and those between the phases
+
 **Microgrid**
 - microgrid.bus: DC Bus. A named DC bus with finite capacitance
 - microgrid.ems: Energy Management. Reads every device on its bus at each sample and shares out power
@@ -489,6 +579,14 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - control.rate_limiter: Rate Limiter. Follows its input no faster than the given rates
 - control.relay: Relay. Switches on above one threshold and off below a lower one
 - control.saturation: Saturation. Limits its input to a range
+
+**Passive parts**
+- library.capacitor: Capacitor. Stores charge
+- library.coupled_inductors: Coupled inductors. Two windings that share a part of their flux
+- library.gyrator: Gyrator. The voltage of each side is proportional to the current of the other
+- library.ideal_transformer: Ideal transformer. Changes voltage and current by a fixed ratio, without losses and without any magnetising current
+- library.inductor: Inductor. Stores magnetic flux
+- library.resistor: Resistor. Voltage and current are proportional.
 
 **Plants**
 - control.cart_pole: Cart and Pole. A pole with a point mass at its tip, hinged on a cart that a force pushes
@@ -506,8 +604,8 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - microgrid.pv_array: PV Array. A photovoltaic array at its maximum power point, computed from sunlight and air temperature with a single-diode model fitted to the module's data sheet
 
 **Protection**
-- library.fuse: Fuse. The gate goes off for ever when the fuse has melted
-- library.relay_contact: Contacts of a relay. Two gates for contacts that take turns: the first is closed while the relay is pulled, the second while it rests
+- library.fuse: Fuse. Melts when the integral of its squared current reaches a limit, and stays open for ever
+- library.relay_switch: Relay. A coil between p and n that moves contacts
 
 **Pulses**
 - library.bridge_modulator: Bridge modulator. Turns one reference for each phase, from -1 to 1, into the gates of a bridge
@@ -538,18 +636,27 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - control.ramp: Ramp. Constant until the start time, then rises with the given slope.
 - control.sine: Sine. y = bias + amplitude·sin(ω t + φ).
 - control.step: Step. Switches from the initial to the final value at the step time
-- library.fuel_cell: Fuel cell. A stack of hydrogen fuel cells at a fixed temperature and pressure, with the losses of activation, resistance and gas supply, and the charge layer that holds the voltage for a moment
 - library.programmed_signal: Programmed signal. Steps, ramps, pulses, or any line through points
 - library.programmed_three_phase: Programmed three-phase wave. Three phases whose amplitude, frequency and phase go through points, in lines or steps: a voltage dip, a drifting grid, a jump of the angle
-- library.solar_array: Solar cells. The current of a module or a field of equal modules in equal light, from its voltage, the light and the temperature
 - library.stair_generator: Stairs. A value that rises or falls in equal steps, once or again and again
 - library.three_phase_sine: Three-phase sine. Three equal sines, a third of a period apart, and their angle.
+
+**Sources with terminals**
+- library.current_source: Current source. The current from p through the source to n is the input, whatever the voltage.
+- library.fuel_cell: Fuel cell. A stack of hydrogen fuel cells at a fixed temperature and pressure, with the losses of activation, resistance and gas supply, and the charge layer that holds the voltage for a moment.
+- library.solar_array: Solar cells. The current of a module or a field of equal modules in equal light, from its voltage, the light and the temperature
+- library.three_phase_current_source: Three-phase current source. Three currents that flow into the terminals a, b, c and out of n, whatever the voltages
+- library.three_phase_voltage_source: Three-phase voltage source. Three voltages against the neutral n, each behind a resistance and an inductance
+- library.voltage_source: Voltage source. The voltage from p to n is the input, whatever the current.
 
 **Stabilisers**
 - library.dual_stabiliser: Stabiliser with two inputs. Finds the change of speed from speed and electrical power together
 - library.speed_stabiliser: Stabiliser with one input. Damps the swings of a machine through its exciter: a washout, a filter against twisting of the shaft, two stages of lead and lag, and limits
 
 **Storage**
+- library.battery: Battery. A battery whose open voltage follows a formula: it falls fast at first, then slowly, and fast again near the end
+- library.electrolyser: Electrolyser. A stack of cells that make hydrogen from water, at a fixed temperature and pressure, with the losses of activation and resistance, and the charge layer.
+- library.supercapacitor: Supercapacitor. A double-layer capacitor whose charge moves on into slow branches, so its voltage changes after the current has ended.
 - microgrid.battery: Battery. A battery with open-circuit voltage and series resistance behind an averaged bidirectional converter
 - microgrid.battery_cell: Battery Cell. Open-circuit voltage and series resistance, driven by a current
 - microgrid.converter: Bidirectional Converter. An averaged converter between the bus and a storage cell
@@ -558,9 +665,6 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - microgrid.supercapacitor_cell: Supercapacitor Cell. Capacitance, series resistance and optional leakage, driven by a current
 
 **Storage with signals**
-- library.battery: Battery. A battery whose open voltage follows a formula: it falls fast at first, then slowly, and fast again near the end
-- library.electrolyser: Electrolyser. A stack of cells that make hydrogen from water, at a fixed temperature and pressure, with the losses of activation and resistance, and the charge layer
-- library.supercapacitor: Supercapacitor. A double-layer capacitor whose charge moves on into slow branches, so its voltage changes after the current has ended
 - library.table_battery: Battery from tables. A battery whose open voltage, resistance and resistor-capacitor pairs are given at some charge levels, with straight lines in between
 
 **Structure**
@@ -570,7 +674,13 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - core.subsystem: Subsystem. Groups blocks
 
 **Switches**
+- library.breaker: Circuit breaker. Closed while its gate is on
+- library.fault: Fault. Joins two points through a resistance while its gate is on
 - library.position_gates: Gates of a position. Turns on the gate whose number is nearest to the input
+- library.position_switch: Switch with positions. Joins the common terminal of each pole to one of its contacts, or to none
+- library.three_phase_breaker: Three-phase breaker. Closed while its gate is on
+- library.three_phase_fault: Three-phase fault. Joins the chosen phases with each other while its gate is on, and with n if the fault reaches earth
+- library.three_phase_switch: Three-phase switch. Joins side 1 and side 2 while its gate is on
 
 **Three-Phase**
 - ac.capacitor: Capacitor Bank. Capacitors that supply reactive power, for example to an induction machine
@@ -580,12 +690,24 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - ac.load: Three-Phase Load. A balanced load given by the power it takes at rated voltage: a resistance, a resistance with an inductance, or a load that takes the same power whatever the voltage.
 - ac.transformer: Transformer. A three-phase transformer with its short-circuit impedance
 
+**Transformers**
+- library.earthing_transformer: Earthing transformer. Gives a network without a neutral a point n that can be earthed
+- library.single_phase_transformer: Transformer. Two to six windings on one core
+- library.tap_changing_transformer: Transformer with taps. The gates choose the tap of the second winding that is in use, and so its voltage
+- library.three_phase_transformer: Three-phase transformer. Two windings for each phase, in star, delta or zigzag
+
 **Transforms**
 - library.axes_rotation: Rotation of axes. A vector in standing axes seen from turning ones, or back
 - library.clarke_transform: Clarke transform. Three phases as a vector in standing axes and a zero component, or back
 - library.multiphase_transform: Transform for five and six phases. Splits the phases into a first plane, which carries the fundamental, a second plane for the harmonics that do not mix with it, and zero components; or back
 - library.park_transform: Park transform. Three phases as a vector in turning axes and a zero component, or back
 - library.symmetrical_components: Symmetrical components. Phasors of three phases as positive, negative and zero sequence, all referred to phase a, or back
+
+**Valves**
+- library.gated_valve: IGBT, MOSFET or GTO. A valve that its gate turns on and off
+- library.ideal_diode: Ideal diode. Conducts from anode to cathode and blocks the other way.
+- library.ideal_switch: Ideal switch. Conducts in both directions while its gate is on and is open otherwise.
+- library.ideal_thyristor: Ideal thyristor. Conducts from anode to cathode once its gate was on, until its current ends.
 
 **Vehicle**
 - ev.battery: Traction Battery. A battery pack connected directly to the DC bus, as in an electric car: the bus follows the battery voltage

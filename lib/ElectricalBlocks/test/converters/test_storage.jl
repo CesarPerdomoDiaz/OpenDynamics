@@ -3,9 +3,10 @@
 @testset "battery with a constant current" begin
     Q, E, K, A, B, R, C, n, m = 2.5, 3.6, 0.015, 0.3, 6.0, [0.02, 0.05], [500.0, 9000.0], 4,
     3
-    b(; more...) = Battery(; capacity = Q, full_voltage = E, fall = K, extra_voltage = A,
+    b(; more...) = inside(Battery(;
+        capacity = Q, full_voltage = E, fall = K, extra_voltage = A,
         extra_rate = B, resistance = 0.03, pair_resistances = R, pair_capacitances = C,
-        cells_in_series = n, strings = m, more...)
+        cells_in_series = n, strings = m, more...))
     # discharge and charge, for most of the capacity
     worst = energy = 0.0
     for (start, I, t) in ((1.0, 5.0, 1500.0), (0.9, 1.0, 7000.0), (0.1, -2.0, 3500.0))
@@ -15,10 +16,10 @@
         # equation 1 of Tremblay and Dessaint without its resistances, with K / Q as their K
         v = E - K / Q * Q / (Q - it) * it + A * exp(-B / Q * it) -
             sum(I * R .* (1 .- exp.(-t ./ (R .* C))))
-        worst = max(worst, abs(last(s, "b.voltage") / (n * v) - 1),
+        worst = max(worst, abs(last(s, "b.inner_voltage") / (n * v) - 1),
             abs(last(s, "b.level") - (1 - it / Q)))
         energy = max(energy, s.energy["b"])
-        @test last(s, "b.resistance") ≈ 0.03 * n / m && all(iszero, s["b.limit"])
+        @test all(iszero, s["b.limit"])
     end
     record("PE24", "battery with a constant current against its formula", worst, 1e-9)
     record("PE24", "  chemical and electrical energy and heat", energy, 1e-9)
@@ -86,18 +87,18 @@ end
         voltages = [3.7 - 0.02(1 - q) / q + 0.4exp(5(q - 1)) for q in s],
         resistances = fill(0.02, 400), pair_resistances = fill(0.01, 400, 1),
         pair_capacitances = fill(2000.0, 400, 1))
-    ends = [last(simulate(["b" => q], [], 3000.0; inputs = ["b.current" => t -> -5.0]), "b.voltage")
-            for q in (a, c)]
+    run(q) = simulate(["b" => q], [], 3000.0; inputs = ["b.current" => t -> -5.0])
+    ends = [last(run(inside(a)), "b.inner_voltage"), last(run(c), "b.voltage")]
     record("PE26", "  against the formula, 400 levels", abs(ends[2] / ends[1] - 1), 1e-5)
 end
 
 @testset "battery in a circuit" begin
     # It feeds a resistor through a coil. By hand: three equations.
     R0, RL, L = 0.02, 0.5, 0.4
-    b = Battery(start_level = 0.9)
-    s = as_source(b, R0, ["coil" => Inductor(L), "load" => Resistor(RL)],
-        ["inner.n coil.a", "coil.b load.p"], "load.n"; stop = 600.0,
-        outputs = ["load.voltage"])
+    b = Battery(start_level = 0.9)          # its resistance is R0
+    s = alone(b, ["coil" => Inductor(L), "load" => Resistor(RL)],
+        ["cell.p coil.a", "coil.b load.p"], "load.n"; stop = 600.0,
+        outputs = ["load.voltage", "cell.level", "cell.voltage", "cell.current"])
     E(q) = 3.7 - 0.02(1 - q) / q + 0.4exp(-5(1 - q))
     x = march(
         (x, t) -> [-x[3] / 18000, -x[3] / 2000 - x[2] / 20,
@@ -106,10 +107,12 @@ end
         600.0,
         20_000)
     record("PE27", "battery, coil and resistor in a circuit",
-        max(abs(last(s, "c.load_voltage") / (RL * x[3]) - 1), abs(last(s, "b.level") /
+        max(abs(last(s, "c.load_voltage") / (RL * x[3]) - 1), abs(last(s, "c.cell_level") /
                                                                   x[1] - 1)), 1e-8)
     record("PE27", "  energy balance of battery and circuit",
-        max(s.energy["b"], s.energy["c"]), 1e-9)
+        s.energy["c"], 1e-9)
+    @test last(s, "c.cell_current") ≈ -x[3] rtol = 1e-7
+    @test last(s, "c.cell_voltage") ≈ last(s, "c.load_voltage") rtol = 1e-2
 end
 
 @testset "supercapacitor" begin
@@ -133,10 +136,12 @@ end
     for (t, i) in steps
         v = march((v, _) -> slopes(v, i), v, t, 20_000)
     end
+    R = 1 / (1 / Ri + 1 / Rd + 1 / Rl + 1 / Rq)
     i(t) = m * stairs(ends, last.(steps))(t)
-    s = simulate(["b" => b], [], ends[end]; stops = ends[1:2], inputs = ["b.current" => i])
+    s = simulate(
+        ["b" => inside(b)], [], ends[end]; stops = ends[1:2], inputs = ["b.current" => i])
     record("PE28", "supercapacitor with three branches, charge, rest and discharge",
-        abs((last(s, "b.voltage") + last(s, "b.resistance") * i(ends[end])) /
+        abs((last(s, "b.inner_voltage") + n / m * R * i(ends[end])) /
             (n * terminal(v, beside(v, -6.0))) - 1), 1e-9)
     record("PE28", "  energy balance", s.energy["b"], 1e-9)
     @test any(==(1), s["b.limit"]) && s["b.limit"][1] == 0
@@ -144,8 +149,26 @@ end
     b = Supercapacitor(
         capacitance = C0, capacitance_slope = C1, slow_resistances = Float64[],
         slow_capacitances = Float64[], start_voltage = 0.5)
-    s = simulate(["b" => b], [], 20.0; inputs = ["b.current" => t -> 7.0])
+    s = simulate(["b" => inside(b)], [], 20.0; inputs = ["b.current" => t -> 7.0])
     q = C0 * 0.5 + C1 / 2 * 0.25 + 140
     record("PE28", "  one branch against its charge",
-        abs(last(s, "b.voltage") / ((sqrt(C0^2 + 2C1 * q) - C0) / C1) - 1), 1e-9)
+        abs(last(s, "b.inner_voltage") / ((sqrt(C0^2 + 2C1 * q) - C0) / C1) - 1), 1e-9)
+
+    # The same three branches as parts of a circuit, with a constant capacitance
+    pack = Supercapacitor(capacitance = C0, capacitance_slope = 0.0, resistance = Ri,
+        slow_resistances = [Rd, Rl], slow_capacitances = [Cd, Cl], leakage_resistance = Rq,
+        start_voltage = 1.5)
+    load = ["load" => Resistor(0.3)]
+    a = alone(
+        pack, load, ["cell.p load.p"], "load.n"; stop = 40.0, outputs = ["cell.voltage"])
+    branches = [q
+                for (k, (r, c)) in enumerate(((Ri, C0), (Rd, Cd), (Rl, Cl)))
+                for q in ("r$k" => Resistor(r), "c$k" => Capacitor(c, 1.5))]
+    c = circuit([branches; "leak" => Resistor(Rq); load],
+        ["r1.p r2.p r3.p leak.p load.p"; ["r$k.n c$k.p" for k in 1:3]],
+        "c1.n c2.n c3.n leak.n load.n")
+    d = simulate(["c" => CircuitBlock(c; outputs = "load.voltage")], [], 40.0)
+    record("PE28", "  against its branches as parts of a circuit",
+        abs(last(a, "c.cell_voltage") / last(d, "c.load_voltage") - 1), 1e-9)
+    record("PE28", "  energy balance in the circuit", a.energy["c"], 1e-9)
 end

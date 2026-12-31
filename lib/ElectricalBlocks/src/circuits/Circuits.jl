@@ -22,7 +22,8 @@ using LinearAlgebra
 
 export Part, Network, Position, Refusal
 export resistor, capacitor, inductor, source, currentsource, switch, diode, thyristor,
-       transformer
+       transformer, gyrator, voltage_to_voltage, voltage_to_current, current_to_voltage,
+       current_to_current
 export nstates, ninputs, ngates, nvalves, nmemory, initialstates, initialmemory
 export derivatives!, branches!, branch, margins!, conducts, conducts!, isclosed, commutate!,
        commutate,
@@ -30,7 +31,9 @@ export derivatives!, branches!, branch, margins!, conducts, conducts!, isclosed,
 export immediate
 
 include("parts.jl")
+include("linear.jl")
 include("store.jl")
+include("pieces.jl")
 include("positions.jl")
 include("evaluate.jl")
 include("search.jl")

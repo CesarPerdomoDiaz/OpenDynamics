@@ -4,9 +4,19 @@
 "The same circuit with values that have no pattern, so that no number is zero by coincidence."
 function generic(c::Network)
     value(k) = 1 + mod(k * (sqrt(5) - 1) / 2, 1)
-    parts = [Part(p.name, p.kind, p.a, p.b,
-                 p.kind === :T || isvalve(p) && p.val == 0 ? p.val : value(k), 0.0, p.k,
-                 p.c, p.d, p.x0) for (k, p) in enumerate(c.parts)]
+    # Ratios count as they are, because meters rest on them. A gain that is very large or small
+    # counts as an ordinary one, or its effect would be taken for zero. Gyrators keep their
+    # ratios to each other.
+    sizes = [log(abs(p.val)) for p in c.parts if p.kind === :G]
+    turns = exp(sum(sizes; init = 0.0) / max(1, length(sizes)))       # their geometric mean
+    function plain(k, p)
+        (p.kind === :T || isvalve(p) && p.val == 0) && return p.val
+        p.kind === :G && return p.val / turns
+        controlled(p) && 1e-3 < abs(p.val) < 1e3 && return p.val
+        return controlled(p) ? copysign(value(k), p.val) : value(k)
+    end
+    parts = [Part(p.name, p.kind, p.a, p.b, plain(k, p), 0.0, p.k, p.c, p.d, p.x0)
+             for (k, p) in enumerate(c.parts)]
     at = Dict(p.name => k for (k, p) in enumerate(c.parts))
     coupled = map(c.coupled) do ((one, two), M)
         i, j = at[one], at[two]
@@ -23,7 +33,8 @@ once on input j, in any position of the valves? It is read from the structure of
 holds for any values of its parts. Everything else reaches an output only through a state or an
 event; gates always do. With `rows`, only these are asked for, and the others stay false.
 
-No entry is missing, and none is needless. The positions are not all looked at, because there can
+No entry is missing, and none is needless, except in large circuits with gyrators or controlled
+sources, where more may count as true. The positions are not all looked at, because there can
 be too many: valves are decided one after the other, those first that matter most, and what
 cannot depend whatever the rest does is left out. `effort` limits the work, counted roughly in
 additions and multiplications; the default ends after some seconds however large the circuit is.
@@ -39,6 +50,8 @@ function immediate(c::Network; rows = 1:(2length(c.parts)), effort = 1e10)
     places = unique(ends)
     of = Int[findfirst(==(q), places) for q in ends]
     n = length(places)
+    any(p -> p.kind === :G || controlled(p), c.parts) &&
+        return onebyone(c, g, of, n, rows, effort)
     search = Search(g, of, Dict{Any, Any}(), 0.0, effort)
     # what cannot depend in any position
     doubt = falses(size(found))
@@ -50,7 +63,8 @@ function immediate(c::Network; rows = 1:(2length(c.parts)), effort = 1e10)
     # Most of what is true shows up in a few positions.
     function look!(closed)
         any(doubt) && search.work < effort / 3 || return
-        q = Position(g, Bool[closed[k] for k in of])
+        q = possibly(g, Bool[closed[k] for k in of])
+        q === nothing && return
         search.work += cost(q)
         isempty(q.conflict) && isempty(q.moving) || return
         for I in findall(doubt)
@@ -76,12 +90,51 @@ function immediate(c::Network; rows = 1:(2length(c.parts)), effort = 1e10)
     return found
 end
 
+# With gyrators and controlled sources a capacitor can be bound in ways that no loop shows, so the
+# reasoning below does not hold. Such circuits are looked at in every position. If there are too
+# many, an entry counts as true unless it stays zero whatever resistance the valves have, and
+# whatever the capacitors and coils do.
+function onebyone(c, g, of, n, rows, effort)
+    found = falses(2length(c.parts), c.inputs)
+    look!(D) = (found .|= abs.(D[:, 1:(c.inputs)]) .> STRUCTURE * max(1, maximum(abs, D)))
+    if 2.0^n * 60.0 * (length(c.parts) + length(c.stores))^3 < effort
+        for m in 0:(2 ^ n - 1), w in (c, g)       # their own values too, which may be a special case
+
+            q = possibly(w, Bool[isodd(m >> (k - 1)) for k in of])
+            q !== nothing && isempty(q.conflict) && isempty(q.moving) && look!(q.D)
+        end
+    else
+        value(k) = 1 + mod(k * sqrt(2), 1)
+        for w in (c, g)
+            parts = map(enumerate(w.parts)) do (k, p)
+                isvalve(p) || p.kind in (:C, :L) ? resistor(p.name, p.a, p.b, value(k)) : p
+            end
+            q = possibly(unchecked(parts), Bool[])
+            q === nothing || !isempty(q.conflict) ? (found .= true) : look!(q.D)
+        end
+        for (k, p) in enumerate(c.parts)
+            p.kind === :C && (found[2k - 1, :] .= false)
+            p.kind === :L && (found[2k, :] .= false)
+        end
+    end
+    found[setdiff(axes(found, 1), rows), :] .= false
+    return found
+end
+
 mutable struct Search
     const network::Network
     const of::Vector{Int}            # the place of each valve
     const kept::Dict{Any, Any}       # what was calculated for a state of the places
     work::Float64
     const effort::Float64
+end
+"The equations of a position, or nothing if they have no solution."
+function possibly(c, closed)
+    try
+        return Position(c, closed)
+    catch e
+        return e isa Refusal ? nothing : rethrow()
+    end
 end
 "Roughly the work for the equations of one position."
 cost(q::Position) = 60.0 * (size(q.C, 1) / 2 + size(q.A, 1))^3
@@ -109,7 +162,8 @@ function possible(s::Search, state, i, j)
     # because its own is a state. Where parts without resistance form a loop, they share what
     # flows through it.
     potential = isodd(i) && !(p.kind === :R || own == 2)
-    sharing = iseven(i) && (p.kind in (:C, :V, :T) || isvalve(p) && p.val == 0)
+    sharing = iseven(i) &&
+              (p.kind in (:C, :V, :T) || isvalve(p) && p.val == 0)
     key = (copy(state), potential, sharing)
     s.work > s.effort && !haskey(s.kept, key) && return true
     b = get!(s.kept, key) do
@@ -138,7 +192,8 @@ function anyway!(s, state, i, j, place)
     if place == 0                                    # none matters: any position will do
         for rest in (1, 2)
             closed = Bool[(q == 0 ? rest : q) == 2 for q in state]
-            q = Position(s.network, closed[s.of])
+            q = possibly(s.network, closed[s.of])
+            q === nothing && continue
             s.work += cost(q)
             isempty(q.conflict) && isempty(q.moving) || continue
             abs(q.D[i, j]) > STRUCTURE && return true
@@ -209,14 +264,13 @@ function bound(c::Network, state, potential, sharing)
     for (k, p) in enumerate(ps)
         if haskey(row, k)
             i = row[k]
-            pair!(M, p.a, i, 1.0)
-            pair!(M, p.b, i, -1.0)
-            p.kind === :T && (pair!(M, p.c, i, -p.val); pair!(M, p.d, i, p.val))
-            p.kind === :V && (R[i, p.k] = 1.0)
-            sharing && p.kind !== :V && p.kind !== :T && looped(k) && (M[i, i] -= value(k))
+            wire!(M, p.a, p.b, i)
+            p.kind === :T && (wire!(M, p.c, p.d, i, -p.val); unite!(loose, p.c, p.d))
+            p.kind === :V && (R[i, p.k] = -1.0)
+            sharing && (p.kind === :C || isvalve(p)) && looped(k) && (M[i, i] += value(k))
             unite!(loose, p.a, p.b)
         elseif p.kind === :R || isvalve(p) && of[k] != 1
-            conductor!(M, p, p, value(k))
+            conductor!(M, ends(p), ends(p), value(k))
             unite!(loose, p.a, p.b)
         elseif potential &&
                (p.kind === :L && !joint(sure, p) || isvalve(p) && !joint(held, p))

@@ -21,6 +21,9 @@ Open them in the editor under *File › Examples…*, or run one from a terminal
 
 | Electrical library | Shows |
 |---|---|
+| [A buck converter with a switch and a diode](electrical/buck-converter.od.json) | The ripple of its current, and where it touches zero |
+| [An inverter made of three half bridges](electrical/inverter-with-valves.od.json) | Six transistors with diodes, dead time and a load in star |
+| [A short circuit behind a transformer](electrical/grid-with-fault.od.json) | A fault in one phase, and a breaker that opens at zero current |
 | [A drive with every pulse of its inverter](electrical/pulsed-drive.od.json) | Space-vector pulses, real current ripple, two controllers |
 | [Following a weak grid](electrical/phase-locked-loop.od.json) | A phase-locked loop and measurements while one phase drops |
 | [A generator that stops swinging](electrical/exciter-and-stabiliser.od.json) | Exciter, stabiliser and governor with their limits |

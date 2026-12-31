@@ -161,7 +161,7 @@ end
 function about(::Type{<:ClassicalMachine})
     About("Classical machine"; group = "Machines for grids",
         help = "The simplest synchronous machine: a constant voltage behind a reactance, and the inertia of the shaft. Good for the first swing. It does not read the field voltage.",
-        source = "$DYNAMICS; P. Kundur, Power System Stability and Control",
+        source = DYNAMICS,
         symbol = "synchronous_machine")
 end
 function make(T::Type{<:ClassicalMachine}, given...)
@@ -218,7 +218,7 @@ end
 function about(::Type{<:TransientMachine})
     About("Machine with transient windings"; group = "Machines for grids",
         help = "A synchronous machine whose rotor has a field winding and one winding in the q axis, or the field winding alone. Both axes may have different transient reactances. Without saturation.",
-        source = "$DYNAMICS, machine with one winding in each axis; P. W. Sauer, M. A. Pai, Power System Dynamics and Stability, chapter 5",
+        source = "$DYNAMICS, machine with one winding in each axis",
         symbol = "synchronous_machine")
 end
 function make(T::Type{<:TransientMachine}, given...)

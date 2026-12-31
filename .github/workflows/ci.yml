@@ -35,8 +35,9 @@ jobs:
         with: { version: '${{ matrix.julia }}' }
       - uses: julia-actions/cache@v2
       - run: julia --project=lib/ElectricalBlocks -e 'using Pkg; Pkg.test()'
-      - if: matrix.julia == '1.13'
+      - if: matrix.julia == '1.13'       # with one thread: with several, Julia itself sometimes crashed on Linux while it ended, after all tests had passed
         run: julia --project=test/reference/ngspice -e 'using Pkg; Pkg.instantiate()' && julia --project=test/reference/ngspice test/reference/ngspice/runtests.jl
+        env: { JULIA_NUM_THREADS: '1,0' }
         shell: bash
   grids:           # the machines and networks for grid studies against PowerSimulationsDynamics, which needs many packages
     runs-on: ubuntu-latest

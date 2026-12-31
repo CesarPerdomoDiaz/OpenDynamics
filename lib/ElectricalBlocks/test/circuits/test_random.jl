@@ -46,7 +46,7 @@ end
             if a isa Symbol || b isa Symbol
                 other += a !== b
             else
-                full = [k === :C ? a.z[end - 1] : a.z[end] for k in kinds(seed)]
+                full = scales(seed, a.z)
                 worst = maximum(abs.(a.x - b.x) ./ full; init = worst)
                 more .+= [a.changes, b.changes]
             end
