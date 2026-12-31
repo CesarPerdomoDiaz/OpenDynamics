@@ -3,7 +3,8 @@
 # The two types below are mutable with constant fields only so that looking one up copies nothing.
 
 """
-The circuit with its valves in given positions, `closed`. States and inputs give everything:
+The circuit with its valves in given positions, `closed`. States and inputs give everything. Behind
+the inputs, `u` also holds the answers of the laws, which `joint` ties together:
 `x' = A x + B [u; 1]`, and the voltage of part k is row 2k−1 and its current row 2k of
 `C x + D [u; 1]`. The last column holds what forward voltages add.
 
@@ -24,6 +25,7 @@ mutable struct Position
     const free::Matrix{Float64}
     const conflict::Vector{Int}
     const moving::Vector{Int}
+    const joint::Joint
 end
 
 """
@@ -35,6 +37,7 @@ sign, which counts first.
 mutable struct Outlook
     const soon::Matrix{Float64}
     const infinite::Matrix{Float64}
+    const joint::Joint
     const noise::Matrix{Float64}      # largest coefficient behind `soon`: a row for the voltages of each piece and one for its currents
 end
 
@@ -67,6 +70,9 @@ struct Network
     valvepiece::Vector{Int}       # the piece of each valve
     statepiece::Vector{Int}       # and of each state
     active::Bool                  # are there sources that follow a voltage or current?
+    laws::Vector{Int}             # parts with a law of their own
+    rules::Vector{Any}            # these laws, sorted by type
+    asked::Int                    # how many quantities they read
     positions::Store{Position}
     outlooks::Vector{Store{Outlook}}      # one for each of the INSTANTS
 end
@@ -85,22 +91,26 @@ function unchecked(parts; coupled = [], steady = Int[])
     checkreference(parts, n)
     stores = findall(p -> p.kind in (:C, :L), parts)
     E = storage(parts, stores, coupled)
-    inputs = maximum((p.k for p in parts if p.kind in (:V, :I)); init = 0)
+    signals = [k for p in parts if haslaw(p) for k in p.law.signals]
+    inputs = maximum([[p.k for p in parts if p.kind in (:V, :I)]; signals]; init = 0)
     valves = findall(isvalve, parts)
     return Network(parts, n, stores, valves, inputs,
         maximum((p.k for p in parts if p.kind in (:S, :H)); init = 0),
         [k in steady for k in 1:inputs],
         Pair{Tuple{String, String}, Float64}[q for q in coupled], E, inverse(E),
-        pieces(parts, n, stores, valves, words(length(valves)))..., any(controlled, parts),
+        pieces(parts, n, stores, valves, words(length(valves)))..., any(controlled, parts), rules(parts)...,
         Store{Position}(),
         [Store{Outlook}() for _ in INSTANTS])
 end
 function Base.show(io::IO, c::Network)
     print(io, "Network(", length(c.parts), " parts, ", c.nodes,
-        " nodes, ", length(c.stores), " states, ", length(c.valves), " valves)")
+        " nodes, ", length(c.stores), " states, ", length(c.valves), " valves",
+        isempty(c.laws) ? "" : ", $(length(c.laws)) laws", ")")
 end
 
-fixesvoltage(p, closed) = p.kind in (:C, :V, :T, :VV, :IV) || (isvalve(p) && closed)
+function fixesvoltage(p, closed)
+    p.kind in (:C, :V, :T, :VV, :IV, :N, :FV) || (isvalve(p) && closed)
+end
 "Is it controlled by a current, which flows through a wire of its own?"
 hears(p) = p.kind in (:IV, :II)
 function drop(a::Int, b::Int, n)
@@ -147,7 +157,8 @@ function equations(c::Network, closed, h = 0.0, F = Float64)
     row = Dict(k => nn + j for (j, k) in enumerate(fixed))
     ear = Dict(k => nn + length(fixed) + j for (j, k) in enumerate(heard))
     col = Dict(k => j for (j, k) in enumerate(c.stores))
-    M, U, R = zeros(F, n, n), zeros(n, n), zeros(F, n, nx + c.inputs + 1)
+    M, U, R = zeros(F, n, n), zeros(n, n), zeros(F, n, nx + c.inputs + length(c.laws) + 1)
+    answer = Dict(k => nx + c.inputs + j for (j, k) in enumerate(c.laws))      # their columns
     Einv = F === Float64 ? c.Einv : inverse(F.(c.E))
     for (k, p) in enumerate(ps)
         if p.kind === :R
@@ -161,10 +172,12 @@ function equations(c::Network, closed, h = 0.0, F = Float64)
                 p.kind === :VV && (add!(Z, i, p.c, p.val); add!(Z, i, p.d, -p.val))
                 p.kind === :IV && (Z[i, ear[k]] += p.val)
             end
-            r = p.kind === :C ? h * Einv[col[k], col[k]] : isvalve(p) ? F(p.val) : zero(F)
+            r = p.kind === :C ? h * Einv[col[k], col[k]] :
+                isvalve(p) || p.kind === :N ? F(p.val) : zero(F)
             r > 0 && (M[i, i] += r; U[i, i] += 1.0)
             p.kind === :C && (R[i, col[k]] = -1)
             p.kind === :V && (R[i, nx + p.k] = -1)
+            haslaw(p) && (R[i, answer[k]] = -1)
             oneway(p) && (R[i, end] = -p.vf)
         elseif p.kind === :L
             add!(R, p.a, col[k], -1)
@@ -172,6 +185,9 @@ function equations(c::Network, closed, h = 0.0, F = Float64)
         elseif p.kind === :I
             add!(R, p.a, nx + p.k, -1)
             add!(R, p.b, nx + p.k, 1)
+        elseif p.kind === :FI
+            add!(R, p.a, answer[k], -1)
+            add!(R, p.b, answer[k], 1)
         elseif p.kind === :G
             for (Z, g) in ((M, 1 / F(p.val)), (U, 1 / p.val))
                 conductor!(Z, others(p), ends(p), g)
@@ -209,7 +225,8 @@ function equations(c::Network, closed, h = 0.0, F = Float64)
         left = free = F.(kernel(U)[1])
     end
     # `free` is what the circuit leaves open, and `left` finds what it asks of the right sides
-    return (; M, R, row, ear, col, n, Einv, free, left, clear, nodes = nn)
+    across = [drop(ps[k], n) for k in c.stores]       # the voltage over the part of each state
+    return (; M, R, row, ear, col, answer, across, n, Einv, free, left, clear, nodes = nn)
 end
 
 # Solve M y = r where M leaves something open. First the extra equations T y = s decide. They
@@ -262,7 +279,8 @@ function leakage(c, q)
         G = isvalve(p) ? L : other
         if haskey(q.row, k)
             # A controlled source gets none, or a loop with a gain of one would seem decided.
-            isvalve(p) && p.val > 0 || controlled(p) || (G[q.row[k], q.row[k]] += 1)
+            isvalve(p) && p.val > 0 || controlled(p) || p.kind === :N ||
+                (G[q.row[k], q.row[k]] += 1)
         end
         hears(p) && (G[q.ear[k], q.ear[k]] += 1)
         haskey(q.row, k) && p.kind !== :T || conductor!(G, ends(p), ends(p), 1)
@@ -309,13 +327,40 @@ function shares(c, q, Y)
     size(Y, 2) == 0 && return Int[]
     share(k, p) = max(haskey(q.row, k) ? maximum(abs, Y[q.row[k], :]) : 0,
         haskey(q.ear, k) ? maximum(abs, Y[q.ear[k], :]) : 0,
-        p.kind in (:I, :L, :VI, :II, :G) ? maximum(abs, drop(p, q.n) * Y) : 0,
+        p.kind in (:I, :L, :VI, :II, :G, :FI) ? maximum(abs, drop(p, q.n) * Y) : 0,
         p.kind in (:VV, :VI, :G) ? maximum(abs, drop(p.c, p.d, q.n) * Y) : 0)
     return [k for (k, p) in enumerate(c.parts) if share(k, p) > 1e-6]
 end
 
+const NONE = Joint(zeros(0, 0), zeros(0, 1), Float64[], Float64[])
+# Voltage and current of part k from the solution y. In a look ahead by one implicit step, `step`
+# is h E⁻¹, and the currents of the coils are those at the end of the step.
+function branch_rows!(W, k, p, q, y, step)
+    n, v, i = q.n, 2k - 1, 2k
+    W[v:v, :] = drop(p, n) * y
+    # The voltage of a capacitor is its state, also where a steady source shares it.
+    p.kind === :C && step === nothing && (W[v, :] .= 0; W[v, q.col[k]] = 1)
+    p.kind === :R && (W[i, :] = W[v, :] / p.val)
+    haskey(q.row, k) && (W[i, :] = y[q.row[k], :])
+    if p.kind === :L
+        W[i, q.col[k]] = 1
+        if step !== nothing
+            for j in eachindex(q.across)
+                f = step[q.col[k], j]
+                f == 0 || (W[i:i, :] += f * q.across[j] * y)
+            end
+        end
+    end
+    p.kind === :I && (W[i, length(q.col) + p.k] = 1)
+    p.kind === :FI && (W[i, q.answer[k]] = 1)
+    p.kind === :G && (W[i:i, :] = -(drop(p.c, p.d, n) * y) / p.val)
+    p.kind === :VI && (W[i:i, :] = p.val * (drop(p.c, p.d, n) * y))
+    p.kind === :II && (W[i, :] = p.val * y[q.ear[k], :])
+    return nothing
+end
+
 function outlook(c::Network, closed, h)
-    nz = length(c.stores) + c.inputs + 1
+    nz = length(c.stores) + c.inputs + length(c.laws) + 1
     q = nothing
     y1, y0 = careful(c, 1e-6) do F
         q = equations(c, closed, h, F)
@@ -341,7 +386,13 @@ function outlook(c::Network, closed, h)
         at = get(second ? q.ear : q.row, k, 0)
         at > 0 && (noise[2i, z] = max(noise[2i, z], abs(y0[at, z])))
     end
-    return Outlook(soon, infinite, noise)
+    isempty(c.laws) && return Outlook(soon, infinite, NONE, noise)
+    W = zeros(2length(c.parts), nz)
+    for (k, p) in enumerate(c.parts)
+        branch_rows!(W, k, p, q, y0, h * c.Einv)
+    end
+    ties, M = joint(c, W, length(c.stores) + c.inputs, nz)
+    return Outlook(soon * M, infinite * M, ties, noise)
 end
 function outlook(c::Network, closed, i::Int)
     fetch!((c, q) -> outlook(c, q, INSTANTS[i]), c.outlooks[i], c, packed(closed))
@@ -354,7 +405,8 @@ The equations with the valves in the positions `closed`, whether the diodes agre
 """
 Position(c::Network, closed) = careful(F -> Position(c, closed, F), c, DIGITS)
 function Position(c::Network, closed, F)
-    ps, nx, nz = c.parts, length(c.stores), length(c.stores) + c.inputs + 1
+    ps, nx = c.parts, length(c.stores)
+    nz = nx + c.inputs + length(c.laws) + 1
     q = equations(c, closed, 0.0, F)
     q.clear || return nothing, Inf
     Z = zeros(F, nx, q.n)                                 # Z y = E x'
@@ -370,8 +422,10 @@ function Position(c::Network, closed, F)
                            for i in axes(rows, 1)
                            if any(>(STRUCTURE), abs.(rows[i, columns]))]
     empty = q.left * none
-    conflict = shares(c, q, empty[:, asks(product(none', left), nx .+ (1:(c.inputs + 1)))])
-    moving = shares(c, q, q.left[:, some[asks(n, findall(!, c.steady))]])
+    conflict = shares(c, q, empty[:, asks(product(none', left), nx .+ (1:(nz - nx)))])
+    moving = shares(c, q, q.left[:, some[asks(
+        n, [findall(!, c.steady);
+            c.inputs .+ eachindex(c.laws)])]])
     T = N * q.Einv * Z
     # The directions K that these leave open. Without controlled sources they are known without
     # any calculation, and T decides the others whatever the values are.
@@ -384,23 +438,17 @@ function Position(c::Network, closed, F)
     _, y, wrong, open_ = solveopen(c, q, T, q.R, zeros(F, length(some), nz), empty, K)
     size(open_, 2) > 0 && throw(selfish(c, q, open_))
     W = zeros(F, 2length(ps), nz)
-    for (k, p) in enumerate(ps)
-        # The voltage of a capacitor is its state, also where a steady source shares it.
-        p.kind === :C ? (W[2k - 1, q.col[k]] = 1) :
-        (W[(2k - 1):(2k - 1), :] = drop(p, q.n) * y)
-        p.kind === :R && (W[2k, :] = W[2k - 1, :] / p.val)
-        haskey(q.row, k) && (W[2k, :] = y[q.row[k], :])
-        p.kind === :L && (W[2k, q.col[k]] = 1)
-        p.kind === :I && (W[2k, nx + p.k] = 1)
-        p.kind === :G && (W[2k:2k, :] = -(drop(p.c, p.d, q.n) * y) / p.val)
-        p.kind === :VI && (W[2k:2k, :] = p.val * (drop(p.c, p.d, q.n) * y))
-        p.kind === :II && (W[2k, :] = p.val * y[q.ear[k], :])
-    end
+    foreach(k -> branch_rows!(W, k, ps[k], q, y, nothing), eachindex(ps))
     AB = q.Einv * Z * y
     G = q.Einv * Z * B * inverse(T * B)
     P = I - G * N
     f(X) = Matrix{Float64}(X)
-    return Position(closed, f(AB[:, 1:nx]), f(AB[:, (nx + 1):end]), f(W[:, 1:nx]),
-        f(W[:, (nx + 1):end]), f(P), f(-G * n), f(P * q.Einv), conflict, moving),
+    W, AB, ties = f(W), f(AB), NONE
+    if !isempty(c.laws)
+        ties, M = joint(c, W, nx + c.inputs, nz)
+        W, AB = W * M, AB * M
+    end
+    return Position(closed, AB[:, 1:nx], AB[:, (nx + 1):end], W[:, 1:nx],
+        W[:, (nx + 1):end], f(P), f(-G * n), f(P * q.Einv), conflict, moving, ties),
     wrong
 end

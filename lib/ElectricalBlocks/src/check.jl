@@ -199,6 +199,47 @@ function checkdependence(
     end
 end
 
+"""
+The law of a part: defined for all voltages or currents, never falling, with the right slope, and
+the same for other kinds of number.
+"""
+function checklaw(@nospecialize(b), k, p, own, given, @nospecialize(fail))
+    all(j -> 1 <= j <= given, p.law.signals) ||
+        fail("part $k asks for a signal that does not exist, and there are $given")
+    all(q -> q[1] in eachindex(own) && q[2] in (:v, :i), p.law.reads) ||
+        fail("part $k reads a part that does not exist")
+    places = [-1e30, -1e9, -1e4, -230.0, -12.0, -1.3, -0.4,
+        -1e-3, -1e-9, 0.0, 1e-9, 1e-3, 0.4, 0.7,
+        1.3, 12.0, 230.0, 1e4, 1e9, 1e30]
+    n = max(1, length(p.law.reads))
+    for signal in (0.0, 0.3, 1.0, 40.0)
+        s = fill(signal, length(p.law.signals))
+        isempty(s) && signal > 0 && continue
+        for j in 1:n
+            at(q) = p.kind === :N ? q : ntuple(m -> m == j ? q : one(q) / 3, n)
+            slope(d) = p.kind === :N ? d : d[j]
+            before = -Inf
+            for q in places
+                value, d = law(b, k, at(q), s)
+                (isnan(value) || isnan(slope(d))) &&
+                    fail("the law of part $k gives no number at $q")
+                p.kind === :N && (slope(d) >= 0 && value >= before ||
+                 fail("the law of part $k falls near $q, so more than one answer would be possible"))
+                before = value
+                isfinite(value) && isfinite(slope(d)) && abs(q) < 1e6 || continue
+                # The slope against a difference, with more digits. That also shows whether the law
+                # takes other numbers than the usual ones. (1e-24: where the slope is zero, as that of
+                # v^3 at 0, the difference still sees the square of its own step.)
+                h = big(max(abs(q), 1e-6)) * 1e-12
+                low, high = law(b, k, at(big(q) - h), s)[1], law(b, k, at(big(q) + h), s)[1]
+                off = abs(Float64((high - low) / 2h) - slope(d))
+                off <=
+                1e-6 * (abs(slope(d)) + abs(value) / max(abs(q), 1e-6) * 1e-3) + 1e-24 ||
+                    fail("the slope of the law of part $k is $(slope(d)) at $q, but the values rise with $(Float64((high - low) / 2h))")
+            end
+        end
+    end
+end
 "The signal block inside a block with terminals: it is tested alone, then what it is joined to."
 function checkbehaviour(@nospecialize(b), @nospecialize(fail))
     names = [first.(measures(b)); told(b)]
@@ -254,6 +295,7 @@ function check(@nospecialize(b::TerminalBlock); inputs = nothing)
         end
         p.kind in (:V, :I, :S, :H) && !(1 <= p.k <= given) &&
             fail("part $k asks for input $(p.k), and there are $given")
+        p.law === nothing || checklaw(b, k, p, own, given, fail)
     end
     allunique(p.name for p in own) || fail("two parts have the same name")
     all(k -> 1 <= k <= given, steady(b)) ||

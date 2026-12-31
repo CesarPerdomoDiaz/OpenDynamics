@@ -45,11 +45,20 @@ The inputs of `b` are `supply_voltage` and `valve_gate`, in the order in which t
 | `IdealSwitch` | a, b | resistance | gate |
 | `IdealDiode` | anode, cathode | forward_voltage, resistance | |
 | `IdealThyristor` | anode, cathode | forward_voltage, resistance | gate |
+| `VariableResistor` | p, n | usual_resistance | resistance |
+| `Potentiometer` | a, b, contact | resistance, least_resistance | place |
+| `Varistor` | p, n | voltage, current, exponent | |
+| `ExponentialDiode` | anode, cathode | saturation_current, emission_coefficient, resistance, temperature | |
+| `CurveResistor` | p, n | voltages, currents | |
+| `IncandescentLamp` | p, n | voltage, power, temperature, surroundings, heat_capacity, exponent | |
+| `PolynomialVoltageSource`, `PolynomialCurrentSource` | p, n, control_p, control_n, with two controls also control2_p, control2_n | control, controls, coefficients | |
 | `OpenEnd` | a | | |
 
 `OpenEnd` marks a terminal that is left open on purpose; one that is merely forgotten is refused. Voltage counts from the first terminal to the second, and current flows that way through the block. Settings are given in this order or by name, as in `IdealDiode(resistance = 0.01)`.
 
 **Gyrator and controlled sources.** In a gyrator the voltage of each side is proportional to the current of the other: v1 = r·i2 and v2 = −r·i1. A capacitor behind it acts as an inductor, and a winding on a magnetic core is one. A controlled source follows a voltage or a current elsewhere in the circuit at the same instant, so an amplifier with feedback needs no delay. One that acts back on itself with a gain of exactly one is refused.
+
+**Parts with a law.** The current of a varistor or an exponential diode is a curve over its voltage, and the resistance of a variable resistor is a signal. They need no capacitor beside them and work together with ideal valves. The only condition is that the current never falls while the voltage rises.
 
 A circuit file is text. It holds names and numbers, never code, so opening one is harmless:
 
@@ -86,6 +95,15 @@ The functions are described in the [interface](../../docs/design/005-library-int
 A block with terminals is a structure with its settings and a few functions. `parts` lists what is between its terminals, with the numbers of the terminals as nodes and higher numbers for nodes inside. An input may hold several values, such as the two gates of a leg; `parts` counts them one by one. In the same way `measures` can name several parts for one output. A text for the user can follow, such as "Current out of the terminal out". After `publish!`, circuit files can name the block, and `check(b)` tests it in a small circuit. The test file [test_circuit.jl](test/circuits/test_circuit.jl) has a complete example, a leg of two switches, two diodes and an inductor.
 
 A block can also have a `behaviour`: a signal block with states and events of its own that reads what the block measures and sets its sources and gates. The [interface](../../docs/design/005-library-interface.md#blocks-with-a-behaviour-of-their-own) describes it. [test_behaviour.jl](test/circuits/test_behaviour.jl) has a fuse and a battery, [test_machine.jl](test/circuits/test_machine.jl) a machine.
+
+A part can have a **law**: `law(b, k, v, s)` gives the current of part `k` at the voltage `v` and its slope, or the voltage at a current. `s` holds signals, so a value can come from outside or from a behaviour:
+
+```julia
+parts(b::MyDiode) = [Circuits.law("", 1, 2; usual = 2.6)]
+law(b::MyDiode, k, v, s) = (1e-14 * expm1(v / 0.026), 1e-14 / 0.026 * exp(v / 0.026))
+```
+
+`usual` is a resistance of about the right size and decides only how fast the answer is found. `check(b)` tests the slope, and that the law never falls. Tables become laws with `Curve(x, y)`, a smooth curve through points that rises wherever they rise.
 
 ## The network beneath
 
@@ -147,6 +165,8 @@ If the values of the parts are so far apart that rounding would leave fewer than
 
 Which diodes conduct is found by replacing every coil and capacitor by one implicit step of 10⁻⁹ s and exchanging diodes until each has the right sign. This is a linear complementarity problem, which has one solution for passive parts. If the position found does not hold at the present instant, the circuit settles faster than that, and the step is shortened, down to 10⁻¹⁷ s.
 
+**Laws** are seen through waves, `a = v + r·i` and `b = v − r·i`. For a law that never falls, `b` follows from `a` with a slope between −1 and 1, however steep the law is. The matrices of a position stay constant and give `a = S b + c`, where a passive circuit makes no wave longer. So there is one answer, found by Newton's method, typically in three to eight steps. The resistance `r` is chosen for each position as the one that the law sees. Then a single law needs one step. Should Newton's method not end, a search along each step and then a shortened `S` lead to the answer. The result depends on states and inputs only, so a run can be repeated to the last digit.
+
 A thyristor takes part in the search like a diode if its gate is on or if it conducts already. Otherwise it stays open. Without a gate pulse it goes off when its current has ended, also when that only fades away: below 10⁻⁹ of the largest current so far.
 
 Sources: M. K. Çamlıbel, W. P. M. H. Heemels, J. M. Schumacher, *On linear passive complementarity systems*, European Journal of Control 8 (2002). C.-W. Ho, A. E. Ruehli, P. A. Brennan, *The modified nodal approach to network analysis*, IEEE Transactions on Circuits and Systems 22 (1975).
@@ -161,6 +181,7 @@ A `Refusal` names the parts and proposes a change.
 | `:conflict` | V1 and V2 set the same voltage, and nothing decides between them. Or V1, V2 and S1 form a loop without any resistance, and their voltages do not add up to zero. |
 | `:moving` | V1 fixes the voltage of C1, which may change in time. |
 | `:circle` | The behaviour of echo needs the voltage of echo.inside to calculate its outputs, and that depends at once on echo.source, which it sets. Or E1 and E2 act back on themselves with a gain of exactly one, so nothing decides the voltages and currents there. |
+| `:law` | D does not let the current pass that a coil or a current source drives through it, so its voltage would have no limit. Or: the current of X falls, where it has to rise. |
 | `:floating` | Nothing joins R2 and T1 to the reference, so their potentials are undetermined. |
 | `:open` | The terminal spare.p is not connected. |
 | `:value` | R1 has the value 0.0, which such a part cannot have. |
@@ -188,16 +209,22 @@ What no position of the valves can cure, such as two voltage sources side by sid
 | A circuit with 20 µV beside a converter with 10 kV | the same circuit alone | 9·10⁻¹⁰ |
 | Inductances with a ratio of 10³ to 10¹⁵ in one transformer | calculation with 77 digits | 5·10⁻¹⁶ |
 | Rectifier behind an amplifier, and 23 random circuits with controlled sources, transformers and gyrators | ngspice | 1·10⁻⁶ |
+| Diode, varistor and variable resistor alone, lamp that gets warm | exact solutions, and the heat balance calculated apart | 9·10⁻¹⁰ |
+| Every law and Kirchhoff's laws in 1,500 random circuits with valves and up to six laws | the laws of all parts | 1·10⁻¹⁰ |
+| Rectifier and limiter with exponential diodes, varistor with polynomial sources, converter with a controlled switch | ngspice | 3·10⁻⁷ |
 | Fuse and battery, blocks with a behaviour of their own | exact solutions | 6·10⁻¹⁰ |
 | Machine with magnets at an inverter in one circuit, in star and delta, with dead time | the signal form of the machine | 1·10⁻⁸ of full scale |
 
 Of the 4,002 circuits, 3,347 ran and 379 were refused because a stored value would have to jump. Each of these jumps also happens in the same circuit with 1 µΩ and 10 MΩ instead of ideal valves. Another 276 have a node or a piece that nothing joins to the reference.
 
+One evaluation takes 0.5 µs longer with one law, 3 µs with four and 37 µs with forty diodes that all conduct.
+
 In an inverter with 6 switches and 6 diodes, the derivatives take 0.04 µs and a change of position about 7 µs. The equations of a new position take 0.1 to 0.2 ms, once.
 
 ## Limits
 
-- **Linear parts only.** Smooth laws, saturation and values set by a signal come next.
+- **Laws that rise.** A current that falls while the voltage rises, as in a tunnel diode, would allow several answers and is refused. An arc or a load with constant power is described by a state instead, which sets a resistance.
+- **Coils and capacitors are linear.** Saturation and values set by a signal come next.
 - **With controlled sources there may be no answer, or several.** For passive circuits exactly one position of the valves is right. A source that gives power can break this. The search then ends with `:undecided`, or finds one of the answers. An amplifier can also make a diode switch without end.
 - **Zero has a width.** A diode counts as wrong when it is beyond 10⁻⁹ of the largest voltage or current *so far* in its piece of the circuit. After an inrush of 30,000 A this is 30 µA, which can shift a small capacitor by millionths of full scale. What the voltage could drive through the smallest resistor counts as a current too.
 - **Small jumps are allowed**, up to a millionth of the same values, because a solver drifts by rounding. In 4 of the 4,144 random circuits that ran, one was larger than 3·10⁻⁸.

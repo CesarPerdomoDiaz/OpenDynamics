@@ -50,6 +50,8 @@ It always has a solution, because b is never negative: a voltage against the cur
 
 **What it means for the solver.** One to three linear equations at each evaluation, with numbers that the present matrices already give. The search for the valves that conduct has to include them, because it asks which way a current will go next: without them it would take the wrong slope. This is what nonlinear parts need as well. So machines of this kind come with the third step, values set by signals and nonlinear parts, and not before. Until then a block for them refuses L_d ≠ L_q in its form with terminals and names the signal form.
 
+The first part of this step exists: [laws and values set by signals](005-library-interface.md#parts-with-a-law) for parts between two nodes, solved together with the search for the valves. Coils and capacitors follow, then several windings.
+
 ## What to build
 
 1. The form with terminals has the same settings as the signal form and the same equations for torque and rotor. Its inputs are angle and speed, so it joins the same shafts.

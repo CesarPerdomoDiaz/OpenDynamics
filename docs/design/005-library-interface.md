@@ -108,6 +108,24 @@ In a `CircuitBlock` the states of the behaviours follow those of the network, an
 2. **Events.** When something changes, first the behaviour gets its event, then the valves find their position, and this repeats until both rest. The fuse melts and the diode behind it takes over the current at the same instant. `start!` of a behaviour may use the time but no input, because nothing is known in the circuit yet.
 3. **Energy.** In `balance` a behaviour counts what a source that it drives takes out of the circuit as supplied to it. A battery counts that power as supplied and its charge as stored. One that passes the power on to a shaft needs no balance, and the circuit then shows this power as given away.
 
+### Parts with a law
+
+A varistor, a junction or a resistor that a signal sets is a part with a law. `parts` lists it, `law` says what it does:
+
+| `Circuits.law("", a, b; usual, over, signals)` | a part between two nodes |
+|---|---|
+| `law(b, k, v, s) -> (current, slope)` | current of part `k` at the voltage `v`, and its slope |
+| `over = :current` | the other way round: `law` gets the current and gives the voltage |
+| `signals = [2]` | numbers of inputs, whose values arrive as `s`. Outputs of the behaviour count on after the inputs from outside, as for sources |
+| `usual` | a typical resistance. It has no influence on the result |
+
+1. **It never falls.** With the voltage, the current rises or stays. Then there is exactly one answer for the whole circuit. What falls, such as an arc or a load with constant power, gets a state that sets a resistance, and the falling curve follows by itself.
+2. **It is defined everywhere**, also for voltages that no real part survives. A solver tries such values on its way.
+3. **It takes any kind of number**, because implicit solvers send numbers that carry derivatives.
+4. **It has no memory.** What a part remembers is a state of its behaviour, such as the temperature of a lamp.
+
+`Curve(x, y)` makes a law of measured points, and serves behaviours as well. `Circuits.voltage_function` and `Circuits.current_function` are sources whose value is a function of one or two voltages or currents elsewhere. They may stand in a loop, but nothing promises that such a loop has an answer.
+
 How machines use this is worked out in [Machines in circuits](006-machines-in-circuits.md).
 
 Machines and converters have both forms: terminals for circuits, and a signal form with voltages as inputs and currents, torque and speed as outputs.

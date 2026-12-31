@@ -4,7 +4,7 @@
 
 **Yardstick.** The blocks of Simscape Electrical R2026b, [compared one by one](003-coverage.md) with ours.
 <!-- coverage:summary -->
-**339 of its 435 blocks are covered today.** We have 20 more in a simpler form, and 21 can be put together from existing blocks. Another 5 are finished in the library package and wait for their place in the program.
+**352 of its 435 blocks are covered today.** We have 21 more in a simpler form, and 13 can be put together from existing blocks. Another 3 are finished in the library package and wait for their place in the program.
 <!-- /coverage:summary -->
 
 Written on 30 December 2026. It replaces the limits of the [first development plan](004-first-plan.md), which left out switching converters and three-phase transients.
@@ -14,14 +14,14 @@ Written on 30 December 2026. It replaces the limits of the [first development pl
 <!-- coverage:stages -->
 | Stage |  | Blocks | Covered | In a simpler form | Needs stage | Covered when finished |
 |--:|---|--:|--:|--:|---|--:|
-| 1 | [Circuit solver](#stage-1-circuit-solver) | 22 | 6 | 0 | – | 52 of 435 |
+| 1 | [Circuit solver](#stage-1-circuit-solver) | 22 | 18 | 0 | – | 52 of 435 |
 | 2 | [Signals and control](#stage-2-signals-and-control) | 60 | 59 | 0 | – | 112 of 435 |
-| 3 | [Power electronics](#stage-3-power-electronics) | 63 | 54 | 2 | 1, 2 | 175 of 435 |
+| 3 | [Power electronics](#stage-3-power-electronics) | 63 | 55 | 2 | 1, 2 | 175 of 435 |
 | 4 | [Three-phase networks and converters](#stage-4-three-phase-networks-and-converters) | 57 | 44 | 2 | 3 | 232 of 435 |
 | 5 | [Machines and drives](#stage-5-machines-and-drives) | 63 | 52 | 10 | 4 | 295 of 435 |
 | 6 | [Power stations and grids](#stage-6-power-stations-and-grids) | 49 | 43 | 5 | 2; 4 for single-phase faults | 344 of 435 |
 | 7 | [Heat, magnetism and motion](#stage-7-heat-magnetism-and-motion) | 30 | 13 | 1 | 1 | 374 of 435 |
-| 8 | [Electronics](#stage-8-electronics) | 60 | 38 | 0 | 1 | 434 of 435 |
+| 8 | [Electronics](#stage-8-electronics) | 60 | 38 | 1 | 1 | 434 of 435 |
 <!-- /coverage:stages -->
 
 The order follows what depends on what. Stages 2, 5 and 6 begin with blocks that need no circuit: signals, control, and machines whose inputs are voltages. Stages 3 and 4 begin when a circuit can be one block. Heat and motion in stage 7 need only the parts that circuits have already; magnetism and stage 8 wait for nonlinear ones. A stage is finished when its blocks are covered and its checks pass. [Every block and its stage](#every-block-and-its-stage) is listed at the end.
@@ -61,7 +61,7 @@ The order follows what depends on what. Stages 2, 5 and 6 begin with blocks that
 Switches, diodes and nonlinear parts become parts of a circuit. **Done so far:** the package [ElectricalBlocks](../../lib/ElectricalBlocks/README.md) with the circuit core and the thyristor, circuits as one signal block with settings and text files, and the comparison with ngspice in the automatic tests. Gyrators and controlled sources work inside loops, and small circuits keep their accuracy beside large ones. The adapter for OpenDynamics Studio takes all blocks, and circuits can be drawn. Parts whose value is a signal and parts with a curved law are next.
 
 <!-- coverage:done-1 -->
-**Done so far:** 6 of 22 blocks are covered. Another 2 are finished in the package. Types: `OpenEnd`, `CoupledInductors`, `CoupledWindings`, `IdealDiode`, `IdealSwitch`, `CurrentControlledSwitch`, `VoltageControlledSwitch`.
+**Done so far:** 18 of 22 blocks are covered. Types: `OpenEnd`, `Potentiometer`, `Varistor`, `CoupledInductors`, `CoupledWindings`, `IdealDiode`, `IdealSwitch`, `PolynomialCurrentSource`, `PolynomialVoltageSource`, `CurrentControlledSwitch`, `VoltageControlledSwitch`.
 <!-- /coverage:done-1 -->
 
 | Work | |
@@ -101,7 +101,7 @@ Pulse generators for two and three levels and for several phases, transforms bet
 Switches, breakers with and without arc, relays and fuses; thyristor, GTO, IGBT and MOSFET as ideal valves; buck, boost, buck-boost, choppers and H-bridges with their averaged twins; battery, solar cell, supercapacitor, fuel cell and electrolyser with real terminals; the DC machine in a circuit; single-phase lines and transformers, with saturation.
 
 <!-- coverage:done-3 -->
-**Done so far:** 54 of 63 blocks are covered, and 2 more are there in a simpler form. Another 1 are finished in the package. Types: `DCBusbar`, `DCMotor`, `PulseWidthModulator`, `VoltageSource`, `ControlledLoad`, `Supercapacitor`, `SectionedLine`, `CoupledLinePair`, `SinglePhaseTransformer`, `TapChangingTransformer`, `CurrentLimiter`, `GateDriver`, `GatedValve`, `HalfBridge`, `IdealThyristor`, `AverageDCConverter`, `AverageBridge`, `DCConverter`, `FullBridge`, `OneQuadrantChopper`, `AsymmetricBridge`, `PowerSensor`, `ProgrammedSignal`, `Battery`, `TableBattery`, `SolarArray`, `FuelCell`, `SupplyRail`, `CurrentSource`, `Electrolyser`, `Breaker`, `PositionSwitch`, `Fuse`, `RelaySwitch`, `Fault`, `DCConverterController`.
+**Done so far:** 55 of 63 blocks are covered, and 2 more are there in a simpler form. Another 1 are finished in the package. Types: `DCBusbar`, `DCMotor`, `PulseWidthModulator`, `VoltageSource`, `ControlledLoad`, `Supercapacitor`, `IncandescentLamp`, `SectionedLine`, `CoupledLinePair`, `SinglePhaseTransformer`, `TapChangingTransformer`, `CurrentLimiter`, `GateDriver`, `GatedValve`, `HalfBridge`, `IdealThyristor`, `AverageDCConverter`, `AverageBridge`, `DCConverter`, `FullBridge`, `OneQuadrantChopper`, `AsymmetricBridge`, `PowerSensor`, `ProgrammedSignal`, `Battery`, `TableBattery`, `SolarArray`, `FuelCell`, `SupplyRail`, `CurrentSource`, `Electrolyser`, `Breaker`, `PositionSwitch`, `Fuse`, `RelaySwitch`, `Fault`, `DCConverterController`.
 <!-- /coverage:done-3 -->
 
 **In the engine:** plots that show ripple honestly. Where the signal is faster than the plot, a band from the smallest to the largest value is drawn instead of a slow wave that does not exist.
@@ -157,7 +157,7 @@ Thermal parts and optional heat terminals on parts that lose power, magnetic cir
 Bipolar, field-effect and insulated-gate transistors with their stored charges, operational amplifiers, logic and timers, light-emitting and photodiodes, and the usual sources and parts of circuit simulators.
 
 <!-- coverage:done-8 -->
-**Done so far:** 38 of 60 blocks are covered. Another 1 are finished in the package. Types: `Comparator`, `AnalogMultiplier`, `VoltageControlledOscillator`, `OperationalAmplifier`, `TransconductanceAmplifier`, `PushPullOutput`, `ThresholdTimer`, `LogicGate`, `LogicMemory`, `Crystal`, `ScatteringNetwork`, `Optocoupler`, `GateThyristor`, `LightEmittingDiode`, `Photodiode`, `TemperatureResistor`, `WaveVoltageSource`, `WaveCurrentSource`.
+**Done so far:** 38 of 60 blocks are covered, and 1 more are there in a simpler form. Another 1 are finished in the package. Types: `Comparator`, `AnalogMultiplier`, `VoltageControlledOscillator`, `OperationalAmplifier`, `TransconductanceAmplifier`, `PushPullOutput`, `ThresholdTimer`, `LogicGate`, `LogicMemory`, `Crystal`, `ScatteringNetwork`, `Optocoupler`, `GateThyristor`, `LightEmittingDiode`, `Photodiode`, `TemperatureResistor`, `WaveVoltageSource`, `WaveCurrentSource`, `ExponentialDiode`.
 <!-- /coverage:done-8 -->
 
 **In the engine:** an implicit solver that uses the sparse structure of larger circuits, and a start from the operating point.

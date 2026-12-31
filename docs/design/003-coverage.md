@@ -3,7 +3,7 @@
 The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Electrical R2026b, read on 30 December 2026, against the blocks of OpenDynamics Studio. The numbers and tables come from one list, [coverage.csv](coverage.csv).
 
 <!-- coverage:result -->
-**Of 435 blocks, 339 are covered, 20 partly, 21 can be put together from blocks we have, and 55 are missing.**
+**Of 435 blocks, 352 are covered, 21 partly, 13 can be put together from blocks we have, and 49 are missing.**
 <!-- /coverage:result -->
 
 ![Bars for each area, divided into covered, partly, buildable and missing](../images/coverage.svg)
@@ -14,16 +14,16 @@ The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Elec
 | Connectors and References | 14 | 5 | 0 | 7 | 2 |
 | Electromechanical | 59 | 41 | 14 | 0 | 4 |
 | Integrated Circuits | 21 | 21 | 0 | 0 | 0 |
-| Passive | 54 | 41 | 1 | 0 | 12 |
+| Passive | 54 | 44 | 1 | 0 | 9 |
 | Semiconductors and Converters | 52 | 32 | 2 | 5 | 13 |
 | Sensors and Transducers | 24 | 13 | 1 | 1 | 9 |
 | Sources | 20 | 19 | 1 | 0 | 0 |
 | Switches and Breakers | 13 | 12 | 0 | 0 | 1 |
 | Utilities | 3 | 2 | 0 | 0 | 1 |
 | DQ0 Components | 4 | 2 | 1 | 0 | 1 |
-| Additional Components (SPICE) | 32 | 13 | 0 | 8 | 11 |
+| Additional Components (SPICE) | 32 | 23 | 1 | 0 | 8 |
 | Control | 139 | 138 | 0 | 0 | 1 |
-| **Total** | **435** | **339** | **20** | **21** | **55** |
+| **Total** | **435** | **352** | **21** | **13** | **49** |
 <!-- /coverage:areas -->
 
 - **Covered:** one of our blocks does the same job in ordinary use. Options such as thermal terminals may be absent.
@@ -205,14 +205,15 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Constant Current Load (Three-Phase) | covered | `library.three_phase_variable_load` |  | 4 |
 | Diffusion Resistor | missing |  |  | 8 |
 | Eddy Current | covered | `library.eddy_currents` |  | 7 |
-| Incandescent Lamp | missing |  |  | 3 |
+| Incandescent Lamp | covered | `library.incandescent_lamp` |  | 3 |
 | Magnetic Core | missing |  |  | 7 |
 | Nonlinear Inductor | missing |  |  | 1 |
 | Nonlinear Reluctance | missing |  |  | 7 |
 | Passive Harmonic Filter (Three-Phase) | covered | `library.harmonic_filter` |  | 4 |
-| Potentiometer | missing |  |  | 1 |
+| Potentiometer | covered | `library.potentiometer` |  | 1 |
 | S-Parameter Rational Fit | missing |  |  | 8 |
-| Variable Capacitor, Variable Inductor, Varistor | missing |  |  | 1 |
+| Variable Capacitor, Variable Inductor | missing |  |  | 1 |
+| Varistor | covered | `library.varistor` |  | 1 |
 | Winding | covered | `library.winding` |  | 7 |
 
 **Lines**
@@ -406,10 +407,15 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | SPICE Resistor | covered | `library.temperature_resistor` |  | 8 |
 | DC Voltage Source, Exponential Voltage Source, Piecewise Linear Voltage Source, Pulse Voltage Source, SFFM Voltage Source, Sinusoidal Voltage Source | covered | `library.wave_voltage_source` |  | 8 |
 | DC Current Source, Exponential Current Source, Piecewise Linear Current Source, Pulse Current Source, SFFM Current Source, Sinusoidal Current Source | covered | `library.wave_current_source` |  | 8 |
-| PCCCS, PCCCS2, PCCVS, PCCVS2, PVCCS, PVCCS2, PVCVS, PVCVS2 | buildable | `electrical.voltmeter`, `electrical.ammeter`, `control.expression`, `electrical.voltage_source`, `electrical.current_source` | refused if the source acts back on what it reads without a delay between | 1 |
+| PCCCS, PCCCS2 | covered | `library.polynomial_current_source` |  | 1 |
+| PCCVS, PCCVS2 | covered | `library.polynomial_voltage_source` |  | 1 |
+| PVCCS, PVCCS2 | covered | `library.polynomial_current_source` |  | 1 |
+| PVCVS, PVCVS2 | covered | `library.polynomial_voltage_source` |  | 1 |
 | SIMetrix Cosimulation Interface | missing |  |  | - |
-| Current-Controlled Switch, Voltage-Controlled Switch | missing |  |  | 1 |
-| SPICE Diode, SPICE NIGBT, SPICE NJFET, SPICE NMOS, SPICE NPN, SPICE PJFET, SPICE PMOS, SPICE PNP | missing |  |  | 8 |
+| Current-Controlled Switch | covered | `library.current_controlled_switch` |  | 1 |
+| Voltage-Controlled Switch | covered | `library.voltage_controlled_switch` |  | 1 |
+| SPICE Diode | partly | `library.exponential_diode` | the exponential law and the series resistance; without stored charge and breakdown | 8 |
+| SPICE NIGBT, SPICE NJFET, SPICE NMOS, SPICE NPN, SPICE PJFET, SPICE PMOS, SPICE PNP | missing |  |  | 8 |
 
 ### Control
 

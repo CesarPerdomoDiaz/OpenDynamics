@@ -170,14 +170,16 @@ function rightside(ends, group, begins)
         "p" in ends && return begins == "a" ? setdiff(ends, phases) : phases
         return group == "Sources" ? phases : String[]
     end
-    "control_p" in ends && return ["p", "n"]         # what a controlled source listens to goes in
+    # what a controlled source or switch listens to goes in
+    "control_p" in ends && return filter(!startswith("control"), ends)
     # the current of a valve goes in on the left, and the light of an optocoupler, too
     "anode" in ends && return "collector" in ends ? ["collector", "emitter"] : ["cathode"]
     any(endswith("2"), ends) && !("a" in ends) && return filter(endswith("2"), ends)
     left = "p" in ends ? ("p", "n") : "in" in ends ? ("in", "n") : ("a",)
     return filter(q -> !(q in left), ends)
 end
-const PIN_LABELS = Dict("p" => "+", "n" => "−", "control_p" => "c+", "control_n" => "c−")
+const PIN_LABELS = Dict("p" => "+", "n" => "−", "control_p" => "c+", "control_n" => "c−",
+    "control2_p" => "d+", "control2_n" => "d−")
 "The letters that valves have in a circuit diagram. The full name is shown when somebody points at the pin."
 const PIN_LETTERS = Dict("anode" => "A", "cathode" => "K", "gate" => "G", "base" => "B",
     "collector" => "C", "emitter" => "E", "drain" => "D", "source" => "S")
