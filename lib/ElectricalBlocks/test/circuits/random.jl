@@ -3,7 +3,8 @@
 
 # With Julia 1.13 the first 4,002 seeds give the circuits of docs/studies/switching.
 # With `thyristors`, about half of the diodes get a gate.
-function randomcircuit(rng; thyristors = false)
+# With `twosided`, up to three transformers and gyrators are added.
+function randomcircuit(rng; thyristors = false, twosided = false)
     nn, nsource = rand(rng, 3:6), rand(rng, 1:2)
     between(lo, hi) = 10.0^(lo + (hi - lo) * rand(rng))
     ps, gates = Part[], 0
@@ -38,6 +39,18 @@ function randomcircuit(rng; thyristors = false)
             add(switch, a, b; r, gate = (gates += 1))
         end
     end
+    for k in 1:(twosided ? rand(rng, 1:3) : 0)
+        a, c = rand(rng, 1:nn), rand(rng, 0:nn)
+        b, d = rand(rng, setdiff(0:nn, a)), rand(rng, setdiff(0:nn, c))
+        # behind some a piece of its own begins
+        if rand(rng, Bool)
+            c, d = nn + nsource + k, 0
+            add(resistor, c, 0, between(0, 3))
+            add(diode, c, a; r = rand(rng, (0.0, 1e-3)))
+        end
+        rand(rng, Bool) ? add(transformer, a, b, c, d, between(-2, 2)) :
+        add(gyrator, a, b, c, d, between(0, 2))
+    end
     return ps, nn, gates, nsource
 end
 
@@ -57,9 +70,17 @@ function run(q::Case; tend = 0.02, kw...)
     travel(q.circuit, q.sources, t -> gates(q, t), instants(q), tend; kw...)
 end
 
-function randomcase(seed; thyristors = false)
+# `nudge` other than 0 changes all values in the 14th digit, each number in another way. Another
+# processor rounds differently, which has the same effect.
+function randomcase(seed; thyristors = false, twosided = false, nudge = 0)
     rng = Xoshiro(seed)
-    ps, nn, ngate, nsource = randomcircuit(rng; thyristors)
+    ps, nn, ngate, nsource = randomcircuit(rng; thyristors, twosided)
+    if nudge != 0
+        dice = Xoshiro(nudge)
+        ps = [Part(
+                  p.name, p.kind, p.a, p.b, p.val * (1 + 1e-14 * (rand(dice) - 0.5)), p.vf,
+                  p.k, p.c, p.d, p.x0) for p in ps]
+    end
     c = Network(ps)
     phase, duty = rand(rng, ngate), 0.2 .+ 0.6rand(rng, ngate)
     amplitude, w = 10 .+ 90rand(rng, nsource), 2pi .* rand(rng, (0.0, 50.0, 400.0), nsource)
@@ -67,10 +88,10 @@ function randomcase(seed; thyristors = false)
     return Case(c, waves, phase, duty)
 end
 
-"Which states are capacitors, which are coils"
-function kinds(seed)
+"What each state of a circuit is compared with, from its memory."
+function scales(seed, z)
     c = randomcase(seed; thyristors = true).circuit
-    return [c.parts[k].kind for k in c.stores]
+    return [scaleof(c, z, j) for j in eachindex(c.stores)]
 end
 
 """
@@ -79,8 +100,9 @@ violation, relative to the largest voltage and current so far.
 """
 function violation(c, x, z, u, gate)
     worst, nv = 0.0, nvalves(c)
-    volts, amps = Circuits.largest(c, x, z, u)
+    sizes = Circuits.largest(c, x, z, u)
     for (j, k) in enumerate(c.valves)
+        volts, amps = Circuits.ofvalve(c, sizes, j)
         p, (v, i), closed = c.parts[k], branch(c, k, x, z, u), isclosed(c, j, z)
         p.kind === :S && closed != gate[p.k] && return Inf
         p.kind === :S && continue
@@ -103,17 +125,16 @@ function lawerror(c::Network, q)
     input(k) = Float64[j == nx + k for _ in 1:1, j in 1:nz]
     current, volts = zeros(c.nodes, nz), zeros(0, nz)
     incidence = zeros(0, c.nodes)
-    function wire(a, b, f, k)
+    function wire!(a, b, volt, amp)
         e = zeros(1, c.nodes)
-        a > 0 && (current[a:a, :] += f * i(k); e[a] += 1)
-        b > 0 && (current[b:b, :] -= f * i(k); e[b] -= 1)
-        return e
+        a > 0 && (current[a:a, :] += amp; e[a] += 1)
+        b > 0 && (current[b:b, :] -= amp; e[b] -= 1)
+        incidence, volts = [incidence; e], [volts; volt]
     end
     for (k, p) in enumerate(ps)
-        incidence, volts = [incidence; wire(p.a, p.b, 1.0, k)], [volts; v(k)]
-        p.kind === :T || continue
-        incidence = [incidence; p.val * wire(p.c, p.d, -p.val, k)]
-        volts = [volts; v(k)]
+        wire!(p.a, p.b, v(k), i(k))
+        # what the law of a transformer or a controlled source gives for its second side
+        Circuits.twosided(p) && wire!(p.c, p.d, Circuits.across(p, v(k), i(k))...)
     end
     # currents add up to zero, and voltages come from potentials
     errors = Any[current, incidence * (incidence \ volts) - volts]
@@ -131,7 +152,7 @@ function lawerror(c::Network, q)
                 [v(k) - X[s:s, :]; i(k) - slope[s:s, :]]
             elseif p.kind === :L
                 [i(k) - X[s:s, :]; v(k) - slope[s:s, :]]
-            elseif p.kind === :T
+            elseif Circuits.twosided(p)
                 zeros(1, nz)
             elseif !q.closed[j]
                 i(k)
@@ -147,7 +168,7 @@ end
 
 """
 How far the states go when a circuit was refused because of a jump, relative to full scale: the
-same circuit, with 1 µΩ in the ideal valves and 1 GΩ across all of them, has to make the jump by
+same circuit, with 1 µΩ in the ideal valves and 10 MΩ across all of them, has to make the jump by
 itself within a tenth of a microsecond.
 """
 function jumps(c, x, z, u, gate)
@@ -156,24 +177,27 @@ function jumps(c, x, z, u, gate)
         valve = p.kind in (:S, :D, :H)
         r = valve && p.val == 0 ? 1e-6 : p.val
         push!(ps, Part(p.name, p.kind, p.a, p.b, r, p.vf, p.k, p.c, p.d, p.x0))
-        valve && push!(ps, resistor("leak$k", p.a, p.b, 1e9))
+        valve && push!(ps, resistor("leak$k", p.a, p.b, 1e7))
     end
     s = Network(ps)
     y = travel(s, constant(u...), t -> gate, Float64[], 1e-7; x0 = copy(x),
-        z0 = [z[1:(end - 2)]; 0; 0]).x
+        z0 = [z[1:Circuits.words(nvalves(c))];
+              initialmemory(s)[(Circuits.words(nvalves(c)) + 1):end]]).x
     full = Circuits.largest(c, x, z, u)
-    return maximum(abs(y[j] - x[j]) / full[c.parts[k].kind === :C ? 1 : 2]
+    return maximum(abs(y[j] - x[j]) /
+                   Circuits.ofstate(c, full, j)[c.parts[k].kind === :C ? 1 : 2]
     for (j, k) in enumerate(c.stores))
 end
 
 "Run the circuits of `seeds` and count what became of them."
-function campaign(seeds; thyristors = false, tend = 0.02, kw...)
+function campaign(
+        seeds; thyristors = false, twosided = false, nudge = seed -> 0, tend = 0.02, kw...)
     seen, failures, lk = Dict{String, Int}(), String[], ReentrantLock()
     total, shifted = zeros(5), 0      # changes, move of a state, largest violation, error of the laws, needless
     Threads.@threads :dynamic for seed in seeds
         outcome, text, more, far = "", "", zeros(5), Inf
         try
-            q = randomcase(seed; thyristors)
+            q = randomcase(seed; thyristors, twosided, nudge = nudge(seed))
             c = q.circuit
             s = run(q; tend, kw...,
                 watch = (x, z, u, t, gate) -> (more[3] = max(more[3],
@@ -208,17 +232,19 @@ function campaign(seeds; thyristors = false, tend = 0.02, kw...)
         violation = total[3], laws = total[4], shifted)
 end
 
+"Gyrators, transformers and controlled sources, for `anyparts`."
+const ACTIVE = (:G, :G, :T, :VV, :VI, :IV, :II)
 """
 Any parts between any nodes, also those that make no sense: sources of both kinds, ideal
-transformers and valves of all kinds, without a resistor behind a source.
+transformers and valves of all kinds, without a resistor behind a source. `kinds` are more kinds.
 """
-function anyparts(seed)
+function anyparts(seed; kinds = ())
     rng = Xoshiro(seed)
     nn, ps, inputs, gates = rand(rng, 3:6), Part[], 0, 0
     pair() = (a = rand(rng, 0:nn); (a, rand(rng, setdiff(0:nn, a))))
     for k in 1:(nn + rand(rng, 3:9))
         kind = k == 1 ? :V :
-               rand(rng, (:V, :I, :R, :R, :L, :L, :C, :C, :S, :S, :D, :D, :Q, :T))
+               rand(rng, (:V, :I, :R, :R, :L, :L, :C, :C, :S, :S, :D, :D, :Q, :T, kinds...))
         kind in (:S, :D, :Q) && count(Circuits.isvalve, ps) == 6 && continue
         name, (a, b), r = "$kind$k", pair(), rand(rng, (0.0, 0.02))
         push!(ps,
@@ -230,7 +256,10 @@ function anyparts(seed)
             kind === :S ? switch(name, a, b; r, gate = (gates += 1)) :
             kind === :D ? diode(name, a, b; r, vf = rand(rng, (0.0, 0.7))) :
             kind === :Q ? thyristor(name, a, b; r, gate = (gates += 1)) :
-            transformer(name, a, b, pair()..., rand(rng, (0.5, 1.0, 1.0, 3.0))))
+            kind === :T ?
+            transformer(name, a, b, pair()..., rand(rng, (0.5, 1.0, 1.0, 3.0))) :
+            Part(name, kind, a, b, rand(rng, (0.5, 1.0, -2.0, 30.0));
+                NamedTuple{(:c, :d)}(pair())...))
     end
     return ps
 end
@@ -239,16 +268,22 @@ end
 Every position of the networks of `seeds`: each has to obey the laws, or to be refused with the
 names of parts, either when the network is made or, if only this position is impossible, there.
 """
-function everyposition(seeds)
+function everyposition(seeds; kinds = ())
     seen, failures, laws, lk = Dict{String, Int}(), String[], 0.0, ReentrantLock()
     count!(what) = (seen[what] = get(seen, what, 0) + 1)
     Threads.@threads :dynamic for seed in seeds
-        ps = anyparts(seed)
+        ps = anyparts(seed; kinds)
         outcome, text, worst, usable, blocked = "made", "", 0.0, 0, 0
         try
             c = Network(ps)
             for m in 0:(2 ^ nvalves(c) - 1)
-                q = Position(c, [isodd(m >> (j - 1)) for j in 1:nvalves(c)])
+                q = try
+                    Position(c, [isodd(m >> (j - 1)) for j in 1:nvalves(c)])
+                catch e
+                    e isa Refusal && e.code === :circle && !isempty(e.parts) || rethrow()
+                    blocked += 1
+                    continue
+                end
                 if isempty(q.conflict) && isempty(q.moving)
                     usable, worst = usable + 1, max(worst, lawerror(c, q))
                 else

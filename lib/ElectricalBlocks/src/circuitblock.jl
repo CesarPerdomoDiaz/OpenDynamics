@@ -281,9 +281,10 @@ end
 function netbalance(net, q, states, v)
     supplied = lost = stored = zero(eltype(states)) + zero(eltype(v))
     for (k, p) in enumerate(net.parts)
-        p.kind in (:C, :L, :T) && continue
+        p.kind in (:C, :L, :T, :G) && continue
         volts, amps = Circuits.branch(net, k, states, q, v)
-        p.kind in (:V, :I) ? (supplied -= volts * amps) : (lost += volts * amps)
+        p.kind in (:V, :I) || Circuits.controlled(p) ? (supplied -= volts * amps) :
+        (lost += volts * amps)
     end
     for j in eachindex(states), i in eachindex(states)
 

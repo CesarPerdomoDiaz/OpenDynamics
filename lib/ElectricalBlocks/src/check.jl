@@ -193,7 +193,7 @@ function check(@nospecialize(b::TerminalBlock); inputs = nothing)
     nodes = length(ends)
     for (k, p) in enumerate(own)
         length(own) == 1 || !isempty(p.name) || fail("part $k needs a name")
-        for q in (p.a, p.b, (p.kind === :T ? (p.c, p.d) : ())...)
+        for q in (p.a, p.b, (Circuits.twosided(p) ? (p.c, p.d) : ())...)
             q >= 0 ||
                 fail("part $k uses node $q, but nodes count from 1, and 0 is the reference")
             nodes = max(nodes, q)

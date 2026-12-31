@@ -54,6 +54,7 @@ function transient(netlist, vectors; tstop, step,
     out = [values(n) for n in ["time"; vectors]]
     command("destroy all")
     command("remcirc")
+    isempty(out[1]) && error("ngspice did not begin\n" * join(last(LOG, 5), "\n"))
     out[1][end] >= tstop * (1 - 1e-9) || error("ngspice stopped at t = $(out[1][end])\n" *
           join(last(filter(l -> !occursin('%', l), LOG), 5), "\n"))
     return out
