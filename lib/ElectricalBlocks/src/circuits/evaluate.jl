@@ -39,11 +39,15 @@ position(c::Network, closed::AbstractVector{Bool}) = position(c, packed(closed))
 position(::Network, q::Position) = q
 
 """
-The inputs with the answers of all laws behind them, as the matrices of position `q` need them.
-What is complete already stays as it is.
+`f(all_)` for the inputs with the answers of all laws behind them, as the matrices of position `q`
+need them. What is complete already stays as it is. (Two calls of `f`, because the inputs may come
+in any kind of list, and so each call has one kind only.)
 """
-function complete(c::Network, q::Position, x, u)
-    (isempty(c.laws) || length(u) == c.inputs + length(c.laws)) && return u
+@inline function complete(f::F, c::Network, q::Position, x, u) where {F}
+    (isempty(c.laws) || length(u) == c.inputs + length(c.laws)) && return f(u)
+    return f(filled(c, q, x, u))
+end
+function filled(c, q, x, u)
     T = promote_type(Float64, eltype(x), eltype(u))
     all_ = zeros(T, c.inputs + length(c.laws))
     copyto!(all_, 1, u, 1, c.inputs)
@@ -71,11 +75,12 @@ The change of the states in the present position.
 """
 function derivatives!(dx, c::Network, x, z, u)
     q = position(c, z)
-    u = complete(c, q, x, u)
-    for i in 1:length(c.stores)
-        dx[i] = rowtimes(q.A, q.B, i, x, u)
+    return complete(c, q, x, u) do u
+        for i in 1:length(c.stores)
+            dx[i] = rowtimes(q.A, q.B, i, x, u)
+        end
+        return dx
     end
-    return dx
 end
 
 """
@@ -85,8 +90,9 @@ Voltage and current of part `k`.
 """
 function branch(c::Network, k::Int, x, z, u)
     q = position(c, z)
-    u = complete(c, q, x, u)
-    return rowtimes(q.C, q.D, 2k - 1, x, u), rowtimes(q.C, q.D, 2k, x, u)
+    return complete(c, q, x, u) do u
+        return rowtimes(q.C, q.D, 2k - 1, x, u), rowtimes(q.C, q.D, 2k, x, u)
+    end
 end
 
 """
@@ -96,11 +102,12 @@ Voltage and current of every part: `y[2k-1]` and `y[2k]` for part `k`.
 """
 function branches!(y, c::Network, x, z, u)
     q = position(c, z)
-    u = complete(c, q, x, u)
-    for i in 1:(2length(c.parts))
-        y[i] = rowtimes(q.C, q.D, i, x, u)
+    return complete(c, q, x, u) do u
+        for i in 1:(2length(c.parts))
+            y[i] = rowtimes(q.C, q.D, i, x, u)
+        end
+        return y
     end
-    return y
 end
 
 # A diode counts as wrong when its current or voltage is beyond WRONG times the largest current
@@ -158,8 +165,9 @@ end
 "The same for all pieces."
 function largest(c::Network, x, z, u)
     q = position(c, z)
-    u = complete(c, q, x, u)
-    return [Float64.(largest(c, p, q, x, z, u)) for p in c.pieces]
+    return complete(c, q, x, u) do u
+        return [Float64.(largest(c, p, q, x, z, u)) for p in c.pieces]
+    end
 end
 "The scale of valve `j` or of state `j`, from those of all pieces."
 ofvalve(c, sizes, j) = sizes[c.valvepiece[j]]
@@ -173,18 +181,19 @@ simulator may call it after every step; [`commutate!`](@ref) does it at events.
 """
 function observe!(z, c::Network, x, u)
     q = position(c, z)
-    u = complete(c, q, x, u)
-    sizes = largest(c, x, z, u)
-    for (p, (volts, amps)) in zip(c.pieces, sizes)
-        p.slot > 0 || continue
-        for (k, second) in p.sides
-            v, i = branch(c, k, x, q, u)
-            second && ((v, i) = across(c.parts[k], v, i))
-            volts, amps = max(volts, abs(v)), max(amps, abs(i))
+    return complete(c, q, x, u) do u
+        sizes = largest(c, x, z, u)
+        for (p, (volts, amps)) in zip(c.pieces, sizes)
+            p.slot > 0 || continue
+            for (k, second) in p.sides
+                v, i = branch(c, k, x, q, u)
+                second && ((v, i) = across(c.parts[k], v, i))
+                volts, amps = max(volts, abs(v)), max(amps, abs(i))
+            end
+            z[p.slot], z[p.slot + 1] = volts, max(amps, volts * p.conductance)
         end
-        z[p.slot], z[p.slot + 1] = volts, max(amps, volts * p.conductance)
+        return z
     end
-    return z
 end
 
 # Is the gate of valve j on? Switches and thyristors have one; a diode is always ready.
@@ -220,21 +229,22 @@ thyristor when its current ends or its voltage reaches the forward voltage.
 """
 function margins!(g, c::Network, x, z, u, gates)
     q = position(c, z)
-    u = complete(c, q, x, u)
-    for piece in c.pieces
-        isempty(piece.valves) && continue
-        sizes = largest(c, piece, q, x, z, u)
-        for j in piece.valves
-            p = c.parts[c.valves[j]]
-            if p.kind === :S
-                g[j] = q.closed[j] == ison(gates[p.k]) ? 1 : -1
-            else
-                v, i = margin(c, q, j, x, u, ready(c, j, gates), sizes)
-                g[j] = isfinite(v) ? v + WRONG * sizes[i] : one(v)
+    return complete(c, q, x, u) do u
+        for piece in c.pieces
+            isempty(piece.valves) && continue
+            sizes = largest(c, piece, q, x, z, u)
+            for j in piece.valves
+                p = c.parts[c.valves[j]]
+                if p.kind === :S
+                    g[j] = q.closed[j] == ison(gates[p.k]) ? 1 : -1
+                else
+                    v, i = margin(c, q, j, x, u, ready(c, j, gates), sizes)
+                    g[j] = isfinite(v) ? v + WRONG * sizes[i] : one(v)
+                end
             end
         end
+        return g
     end
-    return g
 end
 
 """
@@ -245,9 +255,10 @@ is due. It may change other valves too.
 """
 function conducts(c::Network, j::Int, x, z, u, gates)
     q = position(c, z)
-    u = complete(c, q, x, u)
-    return conducts(
-        c, q, largest(c, c.pieces[c.valvepiece[j]], q, x, z, u), j, x, u, gates)
+    return complete(c, q, x, u) do u
+        return conducts(
+            c, q, largest(c, c.pieces[c.valvepiece[j]], q, x, z, u), j, x, u, gates)
+    end
 end
 function conducts(c::Network, q::Position, sizes, j::Int, x, u, gates)
     p = c.parts[c.valves[j]]
@@ -258,15 +269,16 @@ end
 "The answers for all valves, in the first places of `on`."
 function conducts!(on, c::Network, x, z, u, gates)
     q = position(c, z)
-    u = complete(c, q, x, u)
-    for piece in c.pieces
-        isempty(piece.valves) && continue
-        sizes = largest(c, piece, q, x, z, u)
-        for j in piece.valves
-            on[j] = conducts(c, q, sizes, j, x, u, gates)
+    return complete(c, q, x, u) do u
+        for piece in c.pieces
+            isempty(piece.valves) && continue
+            sizes = largest(c, piece, q, x, z, u)
+            for j in piece.valves
+                on[j] = conducts(c, q, sizes, j, x, u, gates)
+            end
         end
+        return on
     end
-    return on
 end
 
 # A scale may be this much too small and still lie far above rounding. A circuit that begins with
@@ -285,20 +297,24 @@ end
 
 Is a call of [`commutate!`](@ref) due? That is so at the start and whenever a valve conducts that
 should not, or the other way round. It is also due when voltages or currents have become much
-larger than any that the memory knows, so that a circuit which starts from rest gets its scale.
+larger than any that the memory knows, so that a circuit which starts from rest gets its scale, and
+when the laws of its parts have no answer in this position.
 """
 function needs(c::Network, x, z, u, gates)
     scales = view(z, (words(length(c.valves)) + 1):length(z))
     !isempty(scales) && all(iszero, scales) && return true
     q = position(c, z)
-    u = complete(c, q, x, u)
-    for piece in c.pieces
-        isempty(piece.valves) && continue
-        grown(piece, x, z, u) && return true
-        sizes = largest(c, piece, q, x, z, u)
-        for j in piece.valves
-            conducts(c, q, sizes, j, x, u, gates) == q.closed[j] || return true
+    return complete(c, q, x, u) do u
+        # Perhaps the laws have an answer in another position. If not, the event says why.
+        isempty(c.laws) || isfinite(u[c.inputs + 1]) || !all(isfinite, x) || return true
+        for piece in c.pieces
+            isempty(piece.valves) && continue
+            grown(piece, x, z, u) && return true
+            sizes = largest(c, piece, q, x, z, u)
+            for j in piece.valves
+                conducts(c, q, sizes, j, x, u, gates) == q.closed[j] || return true
+            end
         end
+        return false
     end
-    return false
 end

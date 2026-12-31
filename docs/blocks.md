@@ -1,7 +1,7 @@
 <!-- Written by docs/make_blocks.jl. Change the help of the block instead. -->
 # Block reference
 
-The 344 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 108 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
+The 353 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 108 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
 
 | Group | Blocks |
 |---|---|
@@ -24,7 +24,7 @@ The 344 built-in blocks. Those of the [electrical library](#electrical-library) 
 | [Microgrid](#microgrid) | DC Bus, Energy Management |
 | [Power devices](#power-devices) | Reversible Drive, Signed Generator, Dispatchable Generator, Grid Connection, Load, PV Generator, PV Array |
 | [Storage](#storage) | Battery, Battery Cell, Bidirectional Converter, Energy Store, Supercapacitor, Supercapacitor Cell |
-| [Electrical library](#electrical-library) | Passive parts, Controlled sources, Sources with terminals, Valves, Connections, Circuits as blocks, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Shafts and loads, Machines with signals, Machine measurements, Machine control, Motors, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Bridges, Converters, Switches, Lines, Transformers, Storage with terminals, Storage with signals, Protection, Loads and impedances, Meters, Heat, Motion, Amplifiers, Logic circuits |
+| [Electrical library](#electrical-library) | Passive parts, Controlled sources, Sources with terminals, Valves, Connections, Circuits as blocks, Nonlinear parts, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Shafts and loads, Machines with signals, Machine measurements, Machine control, Motors, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Bridges, Converters, Switches, Lines, Transformers, Storage with terminals, Storage with signals, Protection, Loads and impedances, Meters, Heat, Motion, Amplifiers, Logic circuits |
 
 ## Sources
 
@@ -1609,6 +1609,8 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Coupled inductors](../lib/ElectricalBlocks/BLOCKS.md#coupled-inductors) | `library.coupled_inductors` | Two windings that share a part of their flux. The dots are at a1 and a2. |
 | [Ideal transformer](../lib/ElectricalBlocks/BLOCKS.md#ideal-transformer) | `library.ideal_transformer` | Changes voltage and current by a fixed ratio, without losses and without any magnetising current. Beside an inductor it becomes a real one. |
 | [Gyrator](../lib/ElectricalBlocks/BLOCKS.md#gyrator) | `library.gyrator` | The voltage of each side is proportional to the current of the other. It loses nothing. A capacitor behind it acts as an inductor. |
+| [Variable resistor](../lib/ElectricalBlocks/BLOCKS.md#variable-resistor) | `library.variable_resistor` | A resistor whose resistance is a signal. It may be zero, and it may change at any time. |
+| [Potentiometer](../lib/ElectricalBlocks/BLOCKS.md#potentiometer) | `library.potentiometer` | A resistor with a contact that slides from a to b. Its place is a signal. |
 
 ### Controlled sources
 
@@ -1618,6 +1620,8 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Voltage-controlled current source](../lib/ElectricalBlocks/BLOCKS.md#voltage-controlled-current-source) | `library.voltage_controlled_current_source` | The current from p through the source to n follows the voltage between the control terminals, which carry no current. |
 | [Current-controlled voltage source](../lib/ElectricalBlocks/BLOCKS.md#current-controlled-voltage-source) | `library.current_controlled_voltage_source` | The voltage from p to n follows the current through the control terminals, which are joined like by a wire. |
 | [Current-controlled current source](../lib/ElectricalBlocks/BLOCKS.md#current-controlled-current-source) | `library.current_controlled_current_source` | The current from p through the source to n follows the current through the control terminals, which are joined like by a wire. |
+| [Polynomial voltage source](../lib/ElectricalBlocks/BLOCKS.md#polynomial-voltage-source) | `library.polynomial_voltage_source` | Its voltage is a polynomial of one or two voltages or currents elsewhere in the circuit. It may stand in a loop. |
+| [Polynomial current source](../lib/ElectricalBlocks/BLOCKS.md#polynomial-current-source) | `library.polynomial_current_source` | Its current is a polynomial of one or two voltages or currents elsewhere in the circuit. It may stand in a loop. |
 
 ### Sources with terminals
 
@@ -1638,6 +1642,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Ideal switch](../lib/ElectricalBlocks/BLOCKS.md#ideal-switch) | `library.ideal_switch` | Conducts in both directions while its gate is on and is open otherwise. |
 | [Ideal diode](../lib/ElectricalBlocks/BLOCKS.md#ideal-diode) | `library.ideal_diode` | Conducts from anode to cathode and blocks the other way. |
 | [Ideal thyristor](../lib/ElectricalBlocks/BLOCKS.md#ideal-thyristor) | `library.ideal_thyristor` | Conducts from anode to cathode once its gate was on, until its current ends. |
+| [Controlled switch](../lib/ElectricalBlocks/BLOCKS.md#controlled-switch) | `library.controlled_switch` | An ideal switch that closes when a voltage or a current elsewhere in the circuit rises above one level, and opens when it falls below another. |
 | [IGBT, MOSFET or GTO](../lib/ElectricalBlocks/BLOCKS.md#igbt-mosfet-or-gto) | `library.gated_valve` | A valve that its gate turns on and off. It conducts while the gate is on, so the gate of a GTO stays on as long as it should conduct. All of it is lossless until a voltage or a resistance is set. |
 
 ### Connections
@@ -1652,6 +1657,15 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | Block | Type | |
 |---|---|---|
 | [Circuit](../lib/ElectricalBlocks/BLOCKS.md#circuit) | `library.circuit_block` | A circuit with ideal switches, diodes and thyristors as one block. |
+
+### Nonlinear parts
+
+| Block | Type | |
+|---|---|---|
+| [Varistor](../lib/ElectricalBlocks/BLOCKS.md#varistor) | `library.varistor` | Conducts little below its voltage and very much above it, in both directions alike. It limits overvoltages. |
+| [Exponential diode](../lib/ElectricalBlocks/BLOCKS.md#exponential-diode) | `library.exponential_diode` | A diode with the exponential law of a junction, and the resistance of its material in series. It stores no charge. |
+| [Resistor from a curve](../lib/ElectricalBlocks/BLOCKS.md#resistor-from-a-curve) | `library.curve_resistor` | Its current is a smooth curve through points that were measured. Beyond the last points it goes on straight. |
+| [Incandescent lamp](../lib/ElectricalBlocks/BLOCKS.md#incandescent-lamp) | `library.incandescent_lamp` | A filament whose resistance grows with its temperature. Cold, it takes many times the current that it takes when it glows. |
 
 ### Pulses
 

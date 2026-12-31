@@ -121,10 +121,10 @@ function throughlaws(c, rows, effort)
     for (j, k) in enumerate(c.laws)
         needs[j, c.parts[k].law.signals] .= true
     end
-    full(i) = table[i, 1:before] .| [any(table[i, before + j] && needs[j, n] for j in axes(needs, 1))
+    full(i) = table[i, 1:before] .|
+              [any(table[i, before + j] && needs[j, n] for j in axes(needs, 1))
                for n in 1:before]
     for _ in c.laws, (j, k) in enumerate(c.laws), q in c.parts[k].law.reads
-
         needs[j, :] .|= full(row(q))
     end
     found = falses(2length(c.parts), before)

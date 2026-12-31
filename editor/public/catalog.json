@@ -14575,6 +14575,151 @@
     "version": 1
   },
   {
+    "category": "Valves",
+    "doc": "An ideal switch that closes when a voltage or a current elsewhere in the circuit rises above one level, and opens when it falls below another.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "control p",
+        "name": "control_p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "control n",
+        "name": "control_n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "What turns it",
+        "kind": "signal",
+        "label": "level",
+        "name": "level",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Voltage",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "1 while it is on, else 0",
+        "kind": "signal",
+        "label": "closed",
+        "name": "closed",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": "voltage",
+        "doc": "What turns it. Control terminals for a current are joined like by a wire",
+        "group": "",
+        "kind": "enum",
+        "label": "Control",
+        "max": null,
+        "min": null,
+        "name": "control",
+        "options": ["voltage", "current"],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "It closes above this level, in V or A",
+        "group": "",
+        "kind": "real",
+        "label": "On level",
+        "max": null,
+        "min": null,
+        "name": "on_level",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "It opens below this level, in V or A",
+        "group": "",
+        "kind": "real",
+        "label": "Off level",
+        "max": null,
+        "min": null,
+        "name": "off_level",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "Resistance while it conducts, may be 0",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "controlled_switch",
+    "title": "Controlled switch",
+    "type": "library.controlled_switch",
+    "version": 1
+  },
+  {
     "category": "Logic and time",
     "doc": "Counts by one, up or down, each time its input goes on. What is on at the start does not count as going on. While \"reset\" is on, it stays at the first value.",
     "inputs": [
@@ -15893,6 +16038,87 @@
     "symbol": "current_source",
     "title": "Current source",
     "type": "library.current_source",
+    "version": 1
+  },
+  {
+    "category": "Nonlinear parts",
+    "doc": "Its current is a smooth curve through points that were measured. Beyond the last points it goes on straight.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from p to n",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current from p to n",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": [-10, -1, 0, 1, 10],
+        "doc": "Voltages of the points, each larger than the one before",
+        "group": "",
+        "kind": "vector",
+        "label": "Voltages",
+        "max": null,
+        "min": null,
+        "name": "voltages",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": [-1, -0.5, 0, 0.5, 1],
+        "doc": "Current at each voltage. It may never fall",
+        "group": "",
+        "kind": "vector",
+        "label": "Currents",
+        "max": null,
+        "min": null,
+        "name": "currents",
+        "options": [],
+        "unit": "A"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "curve_resistor",
+    "title": "Resistor from a curve",
+    "type": "library.curve_resistor",
     "version": 1
   },
   {
@@ -19582,6 +19808,111 @@
     "symbol": "saturation",
     "title": "Exciter saturation",
     "type": "library.exciter_saturation",
+    "version": 1
+  },
+  {
+    "category": "Nonlinear parts",
+    "doc": "A diode with the exponential law of a junction, and the resistance of its material in series. It stores no charge.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "anode",
+        "name": "anode",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "cathode",
+        "name": "cathode",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Current from anode to cathode",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Voltage of the junction alone",
+        "kind": "signal",
+        "label": "junction voltage",
+        "name": "junction_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 1.0e-14,
+        "doc": "Current that flows backwards",
+        "group": "",
+        "kind": "real",
+        "label": "Saturation current",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "saturation_current",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": 1,
+        "doc": "1 for an ideal junction, up to 2 for others",
+        "group": "",
+        "kind": "real",
+        "label": "Emission coefficient",
+        "max": 100,
+        "min": 0.1,
+        "name": "emission_coefficient",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "Resistance of the material in series, may be 0",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 300.15,
+        "doc": "Temperature of the junction. The saturation current is the one at this temperature",
+        "group": "",
+        "kind": "real",
+        "label": "Temperature",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "temperature",
+        "options": [],
+        "unit": "K"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "exponential_diode",
+    "title": "Exponential diode",
+    "type": "library.exponential_diode",
     "version": 1
   },
   {
@@ -24232,6 +24563,155 @@
     "symbol": "impedance_scan",
     "title": "Impedance scan",
     "type": "library.impedance_scan",
+    "version": 1
+  },
+  {
+    "category": "Nonlinear parts",
+    "doc": "A filament whose resistance grows with its temperature. Cold, it takes many times the current that it takes when it glows.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from p to n",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current from p to n",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Resistance of the filament",
+        "kind": "signal",
+        "label": "resistance",
+        "name": "resistance",
+        "optional": false,
+        "probe": true,
+        "unit": "Ω",
+        "width": 1
+      },
+      {
+        "doc": "Temperature of the filament",
+        "kind": "signal",
+        "label": "temperature",
+        "name": "temperature",
+        "optional": false,
+        "probe": true,
+        "unit": "K",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 230,
+        "doc": "Rated voltage",
+        "group": "",
+        "kind": "real",
+        "label": "Voltage",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "voltage",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 60,
+        "doc": "Power at the rated voltage",
+        "group": "",
+        "kind": "real",
+        "label": "Power",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "power",
+        "options": [],
+        "unit": "W"
+      },
+      {
+        "default": 2700,
+        "doc": "Temperature of the filament at the rated voltage",
+        "group": "",
+        "kind": "real",
+        "label": "Temperature",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "temperature",
+        "options": [],
+        "unit": "K"
+      },
+      {
+        "default": 293.15,
+        "doc": "Temperature around it, also that of the filament at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Surroundings",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "surroundings",
+        "options": [],
+        "unit": "K"
+      },
+      {
+        "default": 0.005,
+        "doc": "Heat capacity of the filament",
+        "group": "",
+        "kind": "real",
+        "label": "Heat capacity",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "heat_capacity",
+        "options": [],
+        "unit": "J/K"
+      },
+      {
+        "default": 1.2,
+        "doc": "The resistance grows with the temperature to this power, 1.2 for tungsten",
+        "group": "",
+        "kind": "real",
+        "label": "Exponent",
+        "max": 5,
+        "min": 0,
+        "name": "exponent",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "incandescent_lamp",
+    "title": "Incandescent lamp",
+    "type": "library.incandescent_lamp",
     "version": 1
   },
   {
@@ -29869,6 +30349,232 @@
     "version": 1
   },
   {
+    "category": "Controlled sources",
+    "doc": "Its current is a polynomial of one or two voltages or currents elsewhere in the circuit. It may stand in a loop.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c+",
+        "name": "control_p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c−",
+        "name": "control_n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current from p through the source to n",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": "voltage",
+        "doc": "What it follows. Control terminals for a current are joined like by a wire",
+        "group": "",
+        "kind": "enum",
+        "label": "Control",
+        "max": null,
+        "min": null,
+        "name": "control",
+        "options": ["voltage", "current"],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "How many quantities it follows",
+        "group": "",
+        "kind": "int",
+        "label": "Controls",
+        "max": 2,
+        "min": 1,
+        "name": "controls",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": [0, 1],
+        "doc": "For x: 1, x, x², x³ and so on. For x and y: 1, x, y, x², x·y, y², x³, x²·y, x·y², y³ and so on. Those that are left out are 0",
+        "group": "",
+        "kind": "vector",
+        "label": "Coefficients",
+        "max": null,
+        "min": null,
+        "name": "coefficients",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "polynomial_current",
+    "title": "Polynomial current source",
+    "type": "library.polynomial_current_source",
+    "version": 1
+  },
+  {
+    "category": "Controlled sources",
+    "doc": "Its voltage is a polynomial of one or two voltages or currents elsewhere in the circuit. It may stand in a loop.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c+",
+        "name": "control_p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c−",
+        "name": "control_n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current from p through the source to n",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": "voltage",
+        "doc": "What it follows. Control terminals for a current are joined like by a wire",
+        "group": "",
+        "kind": "enum",
+        "label": "Control",
+        "max": null,
+        "min": null,
+        "name": "control",
+        "options": ["voltage", "current"],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "How many quantities it follows",
+        "group": "",
+        "kind": "int",
+        "label": "Controls",
+        "max": 2,
+        "min": 1,
+        "name": "controls",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": [0, 1],
+        "doc": "For x: 1, x, x², x³ and so on. For x and y: 1, x, y, x², x·y, y², x³, x²·y, x·y², y³ and so on. Those that are left out are 0",
+        "group": "",
+        "kind": "vector",
+        "label": "Coefficients",
+        "max": null,
+        "min": null,
+        "name": "coefficients",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "polynomial_voltage",
+    "title": "Polynomial voltage source",
+    "type": "library.polynomial_voltage_source",
+    "version": 1
+  },
+  {
     "category": "Switches",
     "doc": "Turns on the gate whose number is nearest to the input. At 0, or beyond the last position, all gates are off.",
     "inputs": [
@@ -30048,6 +30754,107 @@
     "symbol": "position_switch",
     "title": "Switch with positions",
     "type": "library.position_switch",
+    "version": 1
+  },
+  {
+    "category": "Passive parts",
+    "doc": "A resistor with a contact that slides from a to b. Its place is a signal.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Place of the contact, from 0 at a to 1 at b",
+        "kind": "signal",
+        "label": "place",
+        "name": "place",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "contact",
+        "name": "contact",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltages from a to the contact and from there to b",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 2
+      },
+      {
+        "doc": "Currents from a to the contact and from there to b",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 2
+      }
+    ],
+    "params": [
+      {
+        "default": 10000,
+        "doc": "From a to b",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0,
+        "doc": "Resistance between the contact and an end when it stands there",
+        "group": "",
+        "kind": "real",
+        "label": "Least resistance",
+        "max": null,
+        "min": 0,
+        "name": "least_resistance",
+        "options": [],
+        "unit": "Ω"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "potentiometer",
+    "title": "Potentiometer",
+    "type": "library.potentiometer",
     "version": 1
   },
   {
@@ -47757,6 +48564,85 @@
     "version": 1
   },
   {
+    "category": "Passive parts",
+    "doc": "A resistor whose resistance is a signal. It may be zero, and it may change at any time.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Resistance, zero or more",
+        "kind": "signal",
+        "label": "resistance",
+        "name": "resistance",
+        "optional": false,
+        "probe": false,
+        "unit": "Ω",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from p to n",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current from p to n",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 10,
+        "doc": "A resistance of about the right size. It decides only how fast the solution is found",
+        "group": "",
+        "kind": "real",
+        "label": "Usual resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "usual_resistance",
+        "options": [],
+        "unit": "Ω"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "variable_resistor",
+    "title": "Variable resistor",
+    "type": "library.variable_resistor",
+    "version": 1
+  },
+  {
     "category": "Filters",
     "doc": "Low-pass, high-pass, band-pass or notch filter whose frequency is an input, for example from a phase-locked loop. In the middle of its band, or far on the side it lets through, the gain is 1.",
     "inputs": [
@@ -47825,6 +48711,99 @@
     "symbol": "second_order_filter",
     "title": "Second-order filter with variable frequency",
     "type": "library.variable_second_order_filter",
+    "version": 1
+  },
+  {
+    "category": "Nonlinear parts",
+    "doc": "Conducts little below its voltage and very much above it, in both directions alike. It limits overvoltages.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from p to n",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current from p to n",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 390,
+        "doc": "Voltage at the rated current",
+        "group": "",
+        "kind": "real",
+        "label": "Voltage",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "voltage",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 0.001,
+        "doc": "Rated current, mostly 1 mA",
+        "group": "",
+        "kind": "real",
+        "label": "Current",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "current",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": 30,
+        "doc": "How steep the current rises, 25 to 50 for zinc oxide",
+        "group": "",
+        "kind": "real",
+        "label": "Exponent",
+        "max": 200,
+        "min": 1,
+        "name": "exponent",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "varistor",
+    "title": "Varistor",
+    "type": "library.varistor",
     "version": 1
   },
   {

@@ -370,6 +370,8 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 **Controlled sources**
 - library.current_controlled_current_source: Current-controlled current source. The current from p through the source to n follows the current through the control terminals, which are joined like by a wire.
 - library.current_controlled_voltage_source: Current-controlled voltage source. The voltage from p to n follows the current through the control terminals, which are joined like by a wire.
+- library.polynomial_current_source: Polynomial current source. Its current is a polynomial of one or two voltages or currents elsewhere in the circuit
+- library.polynomial_voltage_source: Polynomial voltage source. Its voltage is a polynomial of one or two voltages or currents elsewhere in the circuit
 - library.voltage_controlled_current_source: Voltage-controlled current source. The current from p through the source to n follows the voltage between the control terminals, which carry no current.
 - library.voltage_controlled_voltage_source: Voltage-controlled voltage source. The voltage from p to n follows the voltage between the control terminals, which carry no current.
 
@@ -646,13 +648,21 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - control.relay: Relay. Switches on above one threshold and off below a lower one
 - control.saturation: Saturation. Limits its input to a range
 
+**Nonlinear parts**
+- library.curve_resistor: Resistor from a curve. Its current is a smooth curve through points that were measured
+- library.exponential_diode: Exponential diode. A diode with the exponential law of a junction, and the resistance of its material in series
+- library.incandescent_lamp: Incandescent lamp. A filament whose resistance grows with its temperature
+- library.varistor: Varistor. Conducts little below its voltage and very much above it, in both directions alike
+
 **Passive parts**
 - library.capacitor: Capacitor. Stores charge
 - library.coupled_inductors: Coupled inductors. Two windings that share a part of their flux
 - library.gyrator: Gyrator. The voltage of each side is proportional to the current of the other
 - library.ideal_transformer: Ideal transformer. Changes voltage and current by a fixed ratio, without losses and without any magnetising current
 - library.inductor: Inductor. Stores magnetic flux
+- library.potentiometer: Potentiometer. A resistor with a contact that slides from a to b
 - library.resistor: Resistor. Voltage and current are proportional.
+- library.variable_resistor: Variable resistor. A resistor whose resistance is a signal
 
 **Plants**
 - control.cart_pole: Cart and Pole. A pole with a point mass at its tip, hinged on a cart that a force pushes
@@ -777,6 +787,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.symmetrical_components: Symmetrical components. Phasors of three phases as positive, negative and zero sequence, all referred to phase a, or back
 
 **Valves**
+- library.controlled_switch: Controlled switch. An ideal switch that closes when a voltage or a current elsewhere in the circuit rises above one level, and opens when it falls below another.
 - library.gated_valve: IGBT, MOSFET or GTO. A valve that its gate turns on and off
 - library.ideal_diode: Ideal diode. Conducts from anode to cathode and blocks the other way.
 - library.ideal_switch: Ideal switch. Conducts in both directions while its gate is on and is open otherwise.

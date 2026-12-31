@@ -94,6 +94,7 @@ function joint(c, W, before, nz)
     of = [j for (j, k) in enumerate(c.laws) for _ in 1:asks(c.parts[k])]     # the law of each row of Y
     M, r = Matrix(1.0I, nz, nz), copy(usual)
     for _ in 1:2, (i, j) in enumerate(of)
+
         r[j] > 0 || continue
         s = Y[i, J[j]]
         abs(s) < 1e-3 && continue
@@ -134,7 +135,8 @@ function respond(f, current, r, a, s, start)
     q = start
     val, g = f(q, s)
     e = current ? val + r * q - a : q + r * val - a
-    isfinite(e) || (q = zero(start); (val, g) = f(q, s); e = current ? val + r * q - a : q + r * val - a)
+    isfinite(e) || (q = zero(start); (val, g) = f(q, s);
+        e = current ? val + r * q - a : q + r * val - a)
     lo, hi = e > 0 ? (q - e / scale, q) : (q, q - e / scale)
     old = oftype(abs(e), Inf)
     for n in 1:300
@@ -183,15 +185,18 @@ mutable struct Desk{T}
     const A::Matrix{T}
     const start::Vector{T}
     const w::Vector{Float64}
+    const dust::Base.RefValue{Float64}   # what counts as nothing, a small part of the states and inputs
 end
 function Desk{T}(c) where {T}
     n, l = c.asked, length(c.laws)
     v(k) = zeros(T, k)
     return Desk{T}(v(n), v(n), v(n), v(l), v(n), v(n), v(n), v(n), v(n), zeros(T, n, n),
-        v(n), zeros(n))
+        v(n), zeros(n), Ref(0.0))
 end
 
-answer!(list::Vector{Any}, p, desk, y, u) = (for rule in list; answer!(rule, p, desk, y, u); end)
+answer!(list::Vector{Any}, p, desk, y, u) = (for rule in list
+    answer!(rule, p, desk, y, u)
+end)
 function answer!(rule::Rules, p, desk, y, u)
     for k in eachindex(rule.f)
         j, at, s = rule.number[k], rule.asks[k], Heard(u, rule.signals[k])
@@ -222,7 +227,7 @@ function rest!(e, c, p, desk, y, u, q)
     answer!(c.rules, p, desk, y, u)
     miss = total = zero(eltype(e))
     for i in eachindex(e)
-        v, size_ = desk.c[i], abs(desk.c[i])
+        v, size_ = desk.c[i], abs(desk.c[i]) + desk.dust[]
         for j in axes(p.S, 2)
             t = p.S[i, j] * desk.m[j]
             v += t
@@ -240,6 +245,7 @@ function step!(c, p, desk, q)
     n, A, d = length(desk.e), desk.A, desk.d
     k = 0
     for (j, part) in enumerate(c.laws), _ in 1:asks(c.parts[part])
+
         k += 1
         for i in 1:n
             A[i, k] = (i == k) - q * p.S[i, j] * desk.slopes[k]
@@ -310,7 +316,9 @@ function along(desk, e)
     end
     return s
 end
-move!(to, y, t, d) = (for i in eachindex(y); to[i] = y[i] + t * d[i]; end; nothing)
+move!(to, y, t, d) = (for i in eachindex(y)
+        to[i] = y[i] + t * d[i]
+    end; nothing)
 
 const DONE = 2e-14
 "Newton's method as it is, from the point in `desk.y`. The best point is left there."
@@ -348,7 +356,9 @@ function careful!(c, p, desk, u, q, most)
             lo, hi, plo, phi = 0.0, 1.0, Float64(p0), Float64(p1)
             for m in 1:40
                 t = isfinite(phi) && isodd(m) ?
-                    clamp(lo - plo * (hi - lo) / (phi - plo), lo + 0.05(hi - lo), hi - 0.05(hi - lo)) :
+                    clamp(lo - plo * (hi - lo) / (phi - plo), lo + 0.05(hi - lo), hi -
+                                                                                  0.05(hi -
+                                                                                       lo)) :
                     (lo + hi) / 2
                 move!(desk.next, desk.y, t, desk.d)
                 miss, then = rest!(desk.e1, c, p, desk, desk.next, u, q)
@@ -380,6 +390,14 @@ function answers!(u, c, p, x, desk)
         u[before + j] = 0
     end
     big = zero(eltype(desk.c))
+    outside = 0.0
+    for v in x
+        outside = max(outside, Float64(abs(v)))
+    end
+    for j in 1:before
+        isfinite(u[j]) && (outside = max(outside, Float64(abs(u[j]))))
+    end
+    desk.dust[] = 1e-6 * outside
     for i in eachindex(desk.c)
         v = p.K[i, end] + zero(eltype(desk.c))
         for j in eachindex(x)

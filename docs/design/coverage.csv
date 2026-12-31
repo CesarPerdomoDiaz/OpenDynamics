@@ -106,16 +106,16 @@ Passive,Basic,Crystal,buildable,electrical.resistor electrical.inductor electric
 Passive,Basic,Constant Current Load (Three-Phase),covered,library.three_phase_variable_load,,4,ThreePhaseVariableLoad
 Passive,Basic,Diffusion Resistor,missing,,,8,
 Passive,Basic,Eddy Current,missing,,,7,
-Passive,Basic,Incandescent Lamp,missing,,,3,
+Passive,Basic,Incandescent Lamp,covered,library.incandescent_lamp,,3,IncandescentLamp
 Passive,Basic,Magnetic Core,missing,,,7,
 Passive,Basic,Nonlinear Inductor,missing,,,1,
 Passive,Basic,Nonlinear Reluctance,missing,,,7,
 Passive,Basic,Passive Harmonic Filter (Three-Phase),covered,library.harmonic_filter,,4,HarmonicFilter
-Passive,Basic,Potentiometer,missing,,,1,
+Passive,Basic,Potentiometer,covered,library.potentiometer,,1,Potentiometer
 Passive,Basic,S-Parameter Rational Fit,missing,,,8,
 Passive,Basic,Variable Capacitor,missing,,,1,
 Passive,Basic,Variable Inductor,missing,,,1,
-Passive,Basic,Varistor,missing,,,1,
+Passive,Basic,Varistor,covered,library.varistor,,1,Varistor
 Passive,Basic,Winding,missing,,,7,
 Passive,Lines,AC Cable (Three-Phase),covered,library.three_phase_line,,4,ThreePhaseLine
 Passive,Lines,Transmission Line (Three-Phase),covered,library.three_phase_line,,4,ThreePhaseLine
@@ -276,18 +276,18 @@ Additional Components (SPICE),SPICE and cosimulation,Piecewise Linear Current So
 Additional Components (SPICE),SPICE and cosimulation,Pulse Current Source,buildable,electrical.current_source control.expression,with a signal block,8,
 Additional Components (SPICE),SPICE and cosimulation,SFFM Current Source,buildable,electrical.current_source control.expression,with a signal block,8,
 Additional Components (SPICE),SPICE and cosimulation,Sinusoidal Current Source,buildable,electrical.current_source control.expression,with a signal block,8,
-Additional Components (SPICE),SPICE and cosimulation,PCCCS,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1,
-Additional Components (SPICE),SPICE and cosimulation,PCCCS2,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1,
-Additional Components (SPICE),SPICE and cosimulation,PCCVS,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1,
-Additional Components (SPICE),SPICE and cosimulation,PCCVS2,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1,
-Additional Components (SPICE),SPICE and cosimulation,PVCCS,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1,
-Additional Components (SPICE),SPICE and cosimulation,PVCCS2,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1,
-Additional Components (SPICE),SPICE and cosimulation,PVCVS,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1,
-Additional Components (SPICE),SPICE and cosimulation,PVCVS2,buildable,electrical.voltmeter electrical.ammeter control.expression electrical.voltage_source electrical.current_source,refused if the source acts back on what it reads without a delay between,1,
+Additional Components (SPICE),SPICE and cosimulation,PCCCS,covered,library.polynomial_current_source,,1,PolynomialCurrentSource
+Additional Components (SPICE),SPICE and cosimulation,PCCCS2,covered,library.polynomial_current_source,,1,PolynomialCurrentSource
+Additional Components (SPICE),SPICE and cosimulation,PCCVS,covered,library.polynomial_voltage_source,,1,PolynomialVoltageSource
+Additional Components (SPICE),SPICE and cosimulation,PCCVS2,covered,library.polynomial_voltage_source,,1,PolynomialVoltageSource
+Additional Components (SPICE),SPICE and cosimulation,PVCCS,covered,library.polynomial_current_source,,1,PolynomialCurrentSource
+Additional Components (SPICE),SPICE and cosimulation,PVCCS2,covered,library.polynomial_current_source,,1,PolynomialCurrentSource
+Additional Components (SPICE),SPICE and cosimulation,PVCVS,covered,library.polynomial_voltage_source,,1,PolynomialVoltageSource
+Additional Components (SPICE),SPICE and cosimulation,PVCVS2,covered,library.polynomial_voltage_source,,1,PolynomialVoltageSource
 Additional Components (SPICE),SPICE and cosimulation,SIMetrix Cosimulation Interface,missing,,,-,
-Additional Components (SPICE),SPICE and cosimulation,Current-Controlled Switch,missing,,,1,
-Additional Components (SPICE),SPICE and cosimulation,Voltage-Controlled Switch,missing,,,1,
-Additional Components (SPICE),SPICE and cosimulation,SPICE Diode,missing,,,8,
+Additional Components (SPICE),SPICE and cosimulation,Current-Controlled Switch,covered,library.controlled_switch,,1,ControlledSwitch
+Additional Components (SPICE),SPICE and cosimulation,Voltage-Controlled Switch,covered,library.controlled_switch,,1,ControlledSwitch
+Additional Components (SPICE),SPICE and cosimulation,SPICE Diode,partly,library.exponential_diode,the exponential law and the series resistance; without stored charge and breakdown,8,ExponentialDiode
 Additional Components (SPICE),SPICE and cosimulation,SPICE NIGBT,missing,,,8,
 Additional Components (SPICE),SPICE and cosimulation,SPICE NJFET,missing,,,8,
 Additional Components (SPICE),SPICE and cosimulation,SPICE NMOS,missing,,,8,

@@ -26,7 +26,7 @@ struct Part
     a::Int
     b::Int
     val::Float64       # R, C or L; resistance of a closed valve, may be 0; turns ratio; gain;
-                       # usual resistance of a law
+    # usual resistance of a law
     vf::Float64        # forward voltage of a diode or thyristor
     k::Int             # number of the input of a source, or of the gate of a switch or thyristor
     c::Int             # second side of a transformer or gyrator, or what controls a source
@@ -34,7 +34,9 @@ struct Part
     x0::Float64        # voltage of a capacitor or current of a coil at the start
     law::Union{Nothing, Law}
 end
-Part(name, kind, a, b, val, vf, k, c, d, x0) = Part(name, kind, a, b, val, vf, k, c, d, x0, nothing)
+function Part(name, kind, a, b, val, vf, k, c, d, x0)
+    Part(name, kind, a, b, val, vf, k, c, d, x0, nothing)
+end
 function Part(name, kind, a, b, val; vf = 0.0, k = 0, c = 0, d = 0, x0 = 0.0)
     return Part(name, kind, a, b, val, vf, k, c, d, x0)
 end
@@ -170,8 +172,10 @@ function checkvalues(parts)
             q = p.law
             q !== nothing && q.f !== nothing && q.over in (:voltage, :current) ||
                 refuse(k, "$(p.name) has no function for its law.")
-            all(>=(1), q.signals) || refuse(k, "$(p.name) has no number for one of its signals.")
-            p.kind === :N || 1 <= length(q.reads) <= 2 &&
+            all(>=(1), q.signals) ||
+                refuse(k, "$(p.name) has no number for one of its signals.")
+            p.kind === :N ||
+                1 <= length(q.reads) <= 2 &&
                 all(r -> r[1] in eachindex(parts) && r[2] in (:v, :i), q.reads) ||
                 refuse(k, "$(p.name) has to read one or two quantities of other parts.")
         end

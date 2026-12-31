@@ -287,35 +287,41 @@ end
 
 @testset "varistor, polynomial sources and a variable resistor" begin
     zno = EB.Varistor(30.0, 1e-3, 25.0)
-    c = Network([source("V1", 1, 0; input = 1), resistor("R1", 1, 2, 10.0), inductor("L1", 2, 3, 1e-3),
+    c = Network([source("V1", 1, 0; input = 1),
+        resistor("R1", 1, 2, 10.0), inductor("L1", 2, 3, 1e-3),
         law("Z1", 3, 0, (v, s) -> EB.law(zno, 1, v, s); usual = 30.0), capacitor("C1", 3, 0, 1e-6),
         # two controls, with the products of both, that act back on their own circuit
-        voltage_function("E1", 4, 0, (q, s) -> EB.polynomial([0.5, 0.2, 100.0, 1e-3, 0.4, -20.0], q);
+        voltage_function(
+            "E1", 4, 0, (q, s) -> EB.polynomial([0.5, 0.2, 100.0, 1e-3, 0.4, -20.0], q);
             reads = [(5, :v), (2, :i)]),
         resistor("R2", 4, 3, 200.0),
-        current_function("G1", 0, 3, (q, s) -> EB.polynomial([0.0, -1e-3, 0.0, -2e-6], q); reads = [(5, :v)]),
-        law("P1", 3, 0, (i, s) -> EB.ohm(s[1], i); usual = 100.0, over = :current, signals = [2])])
+        current_function("G1", 0, 3, (q, s) -> EB.polynomial([0.0, -1e-3, 0.0, -2e-6], q);
+            reads = [(5, :v)]),
+        law("P1", 3, 0, (i, s) -> EB.ohm(s[1], i);
+            usual = 100.0, over = :current, signals = [2])])
     w = 2pi * 1e3
     u = t -> [60sin(w * t), 100 + 80sin(3w * t)]
     x, z = march(c, u, 2.3e-3, 23_000)
-    t, v, i = NgSpice.transient("""V1 1 0 SIN(0 60 1000)
-        R1 1 2 10
-        Vs 2 5 0
-        L1 5 3 1m IC=0
-        B1 3 0 I=1m*sgn(V(3))*(abs(V(3))/30)^25
-        C1 3 0 1u IC=0
-        B2 4 0 V=0.5+0.2*V(3)+100*I(Vs)+1m*V(3)*V(3)+0.4*V(3)*I(Vs)-20*I(Vs)*I(Vs)
-        R2 4 3 200
-        B3 0 3 I=-1m*V(3)-2u*V(3)*V(3)*V(3)
-        B4 3 0 I=V(3)/(100+80*sin(6283.185307179586*3*time))""", ["3", "l1#branch"];
+    t, v, i = NgSpice.transient(
+        """V1 1 0 SIN(0 60 1000)
+R1 1 2 10
+Vs 2 5 0
+L1 5 3 1m IC=0
+B1 3 0 I=1m*sgn(V(3))*(abs(V(3))/30)^25
+C1 3 0 1u IC=0
+B2 4 0 V=0.5+0.2*V(3)+100*I(Vs)+1m*V(3)*V(3)+0.4*V(3)*I(Vs)-20*I(Vs)*I(Vs)
+R2 4 3 200
+B3 0 3 I=-1m*V(3)-2u*V(3)*V(3)*V(3)
+B4 3 0 I=V(3)/(100+80*sin(6283.185307179586*3*time))""", ["3", "l1#branch"];
         tstop = 2.3e-3, step = "0.02u", options = FINE)
     record("N08", "varistor, sources that are polynomials, variable resistor",
         max(abs(x[2] - v[end]) / maximum(abs, v), abs(x[1] - i[end]) / maximum(abs, i)), 1e-5)
 end
 
 # The simulator of the package tests, for circuits with laws and valves together.
-include_string(@__MODULE__, replace(read(joinpath(PACKAGE, "test/host.jl"), String),
-    "using ElectricalBlocks\nconst EB = ElectricalBlocks\n" => ""))
+include_string(@__MODULE__,
+    replace(read(joinpath(PACKAGE, "test/host.jl"), String),
+        "using ElectricalBlocks\nconst EB = ElectricalBlocks\n" => ""))
 
 @testset "blocks with laws beside ideal switches" begin
     # A converter whose freewheeling diode has the exponential law, and a controlled switch with a
@@ -327,15 +333,16 @@ include_string(@__MODULE__, replace(read(joinpath(PACKAGE, "test/host.jl"), Stri
     place!(c, "coil", Inductor(100e-6))
     place!(c, "output", Capacitor(20e-6))
     place!(c, "load", Resistor(4.0))
-    place!(c, "guard", ControlledSwitch("voltage", 19.0, 17.0, 0.5))
+    place!(c, "guard", ControlledSwitch("voltage", 15.0, 14.0, 0.5))
     place!(c, "drain", Resistor(3.0))
     join!(c, "supply.p", "valve.a")
     join!(c, "valve.b", "coil.a", "freewheel.cathode")
     join!(c, "coil.b", "output.p", "load.p", "guard.a", "guard.control_p")
     join!(c, "guard.b", "drain.p")
-    ground!(c, "supply.n", "freewheel.anode", "output.n", "load.n", "drain.n", "guard.control_n")
+    ground!(c, "supply.n", "freewheel.anode", "output.n",
+        "load.n", "drain.n", "guard.control_n")
     b = CircuitBlock(c; outputs = ("load.voltage", "coil.current", "guard.current"))
-    T, N, D = 2e-5, 15, 0.45
+    T, N, D = 2e-5, 25, 0.45
     edges = [(k + d) * T for k in 0:(N - 1) for d in (0.05, D)]
     r = simulate(["b" => b], [], N * T; stops = edges, maxstep = T / 50,
         inputs = ["b.supply_voltage" => t -> 48.0,
@@ -344,21 +351,24 @@ include_string(@__MODULE__, replace(read(joinpath(PACKAGE, "test/host.jl"), Stri
     for (k, t) in enumerate(edges)
         push!(points, "$(t - 5e-12) $(1 - isodd(k))", "$(t + 5e-12) $(Int(isodd(k)))")
     end
-    _, v, i = NgSpice.transient("""V1 1 0 DC 48
-        Vg g 0 PWL($(join(points, " ")) 1 0)
-        S1 1 2 g 0 M1
-        .model M1 SW(RON=0.02 ROFF=1e9 VT=0.5 VH=0)
-        D1 0 2 DX
-        .model DX D(IS=1e-12 N=1 RS=0.01)
-        L1 2 3 100u IC=0
-        C1 3 0 20u IC=0
-        R1 3 0 4
-        S2 3 4 3 0 M2
-        .model M2 SW(RON=0.5 ROFF=1e9 VT=18 VH=1)
-        R2 4 0 3""", ["3", "l1#branch"]; tstop = N * T, step = "2n", options = FINE)
+    _, v, i = NgSpice.transient(
+        """V1 1 0 DC 48
+Vg g 0 PWL($(join(points, " ")) 1 0)
+S1 1 2 g 0 M1
+.model M1 SW(RON=0.02 ROFF=1e9 VT=0.5 VH=0)
+D1 0 2 DX
+.model DX D(IS=1e-12 N=1 RS=0.01)
+L1 2 3 100u IC=0
+C1 3 0 20u IC=0
+R1 3 0 4
+S2 3 4 3 0 M2
+.model M2 SW(RON=0.5 ROFF=1e9 VT=14.5 VH=0.5)
+R2 4 0 3""", ["3", "l1#branch"]; tstop = N * T, step = "2n", options = FINE)
     turned = count(!=(0), diff(r["b.guard_current"] .> 0))
-    record("N09", "exponential diode and controlled switch in a converter, turned $turned times",
-        max(abs(last(r, "b.load_voltage") / v[end] - 1), abs(last(r, "b.coil_current") - i[end]) / maximum(i)), 1e-4)
+    record("N09",
+        "exponential diode and controlled switch in a converter, turned $turned times",
+        max(abs(last(r, "b.load_voltage") / v[end] - 1), abs(last(r, "b.coil_current") -
+                                                             i[end]) / maximum(i)), 1e-5)
     @test turned >= 2
 end
 

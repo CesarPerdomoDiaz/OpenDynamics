@@ -189,12 +189,15 @@ function network(c::Circuit)
                     push!(sources, values[n])
                     return length(sources)
                 end
-                rule = Circuits.Law(OfBlock(b, length(list) - before[end][1] + 1), rule.over,
-                    numbers, [(before[end][1] + j, quantity) for (j, quantity) in rule.reads])
+                rule = Circuits.Law(
+                    OfBlock(b, length(list) - before[end][1] + 1), rule.over,
+                    numbers, [(before[end][1] + j, quantity)
+                              for (j, quantity) in rule.reads])
             end
             two = Circuits.twosided(p) ? (spot(p.c), spot(p.d)) : (0, 0)
             push!(list,
-                Part(called(p), p.kind, spot(p.a), spot(p.b), p.val, p.vf, k, two[1], two[2],
+                Part(
+                    called(p), p.kind, spot(p.a), spot(p.b), p.val, p.vf, k, two[1], two[2],
                     p.x0, rule))
         end
         for ((i, j), M) in couplings(b)

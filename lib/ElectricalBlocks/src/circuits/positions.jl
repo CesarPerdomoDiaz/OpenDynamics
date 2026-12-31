@@ -108,7 +108,9 @@ function Base.show(io::IO, c::Network)
         isempty(c.laws) ? "" : ", $(length(c.laws)) laws", ")")
 end
 
-fixesvoltage(p, closed) = p.kind in (:C, :V, :T, :VV, :IV, :N, :FV) || (isvalve(p) && closed)
+function fixesvoltage(p, closed)
+    p.kind in (:C, :V, :T, :VV, :IV, :N, :FV) || (isvalve(p) && closed)
+end
 "Is it controlled by a current, which flows through a wire of its own?"
 hears(p) = p.kind in (:IV, :II)
 function drop(a::Int, b::Int, n)
@@ -277,7 +279,8 @@ function leakage(c, q)
         G = isvalve(p) ? L : other
         if haskey(q.row, k)
             # A controlled source gets none, or a loop with a gain of one would seem decided.
-            isvalve(p) && p.val > 0 || controlled(p) || p.kind === :N || (G[q.row[k], q.row[k]] += 1)
+            isvalve(p) && p.val > 0 || controlled(p) || p.kind === :N ||
+                (G[q.row[k], q.row[k]] += 1)
         end
         hears(p) && (G[q.ear[k], q.ear[k]] += 1)
         haskey(q.row, k) && p.kind !== :T || conductor!(G, ends(p), ends(p), 1)
@@ -420,7 +423,9 @@ function Position(c::Network, closed, F)
                            if any(>(STRUCTURE), abs.(rows[i, columns]))]
     empty = q.left * none
     conflict = shares(c, q, empty[:, asks(product(none', left), nx .+ (1:(nz - nx)))])
-    moving = shares(c, q, q.left[:, some[asks(n, [findall(!, c.steady); c.inputs .+ eachindex(c.laws)])]])
+    moving = shares(c, q, q.left[:, some[asks(
+        n, [findall(!, c.steady);
+            c.inputs .+ eachindex(c.laws)])]])
     T = N * q.Einv * Z
     # The directions K that these leave open. Without controlled sources they are known without
     # any calculation, and T decides the others whatever the values are.

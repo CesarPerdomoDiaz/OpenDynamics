@@ -362,6 +362,28 @@ export const librarySymbols: Record<string, ReactNode> = {
   current_controlled_voltage: controlled('M12 9v3M10.500 10.500h3M10.500 15.500h3', 'I'),
   current_controlled_current: controlled('M12 8v8M10 14l2 2.300 2-2.300', 'I'),
   gyrator: line('M2 5h6M2 19h6M8 5a7 7 0 010 14M22 5h-6M22 19h-6M16 5a7 7 0 000 14'),
+  polynomial_voltage: controlled('M9.500 15.500c1.500 0 2.500-1 3-3.500s1-3.500 2.500-3.500', 'V'),
+  polynomial_current: controlled(
+    'M9.500 15.500c1.500 0 2.500-1 3-3.500s1-3.500 2.500-3.500M21 7v10M19.500 15l1.500 2 1.500-2',
+    'V',
+  ),
+  // resistors with a value or a law of their own
+  variable_resistor: line('M0 13h4M20 13h4M4 9.500h16v7H4zM6 21L18 4M14.500 4.500L18 4l.500 3.500'),
+  potentiometer: line('M0 16h4M20 16h4M4 12.500h16v7H4zM12 2v10M10 9.500l2 2.500 2-2.500'),
+  varistor: line('M0 12h4M20 12h4M4 8.500h16v7H4zM3 20h4L18 4h3'),
+  curve_resistor: line(
+    'M0 12h4M20 12h4M4 7h16v10H4z',
+    <path d="M6 15.500c4.500 0 4-3.500 6-3.500s1.500-3.500 6-3.500" className="faint" />,
+  ),
+  incandescent_lamp: line(
+    'M0 12h4M20 12h4M6.300 6.300l11.400 11.400M17.700 6.300L6.300 17.700',
+    <circle cx="12" cy="12" r="8" />,
+  ),
+  exponential_diode: line(
+    'M1 15h22M8 10v10l8-5zM16 10v10',
+    <path d="M4 7.500h8c2.500 0 3.500-2 4-6" className="faint" />,
+  ),
+  controlled_switch: line('M2 15h6l8-5M16 15h6', <path d="M12 2v10M9 2h6M10.500 5h3" className="faint" />),
   // bridges for three phases, modules in series, and mean values
   three_phase_bridge: line(
     'M2 2h20M2 22h20' +

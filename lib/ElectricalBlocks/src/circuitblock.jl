@@ -313,7 +313,8 @@ function netbalance(net, q, states, v)
     for (k, p) in enumerate(net.parts)
         p.kind in (:C, :L, :T, :G) && continue
         volts, amps = Circuits.branch(net, k, states, q, v)
-        p.kind in (:V, :I, :FV, :FI) || Circuits.controlled(p) ? (supplied -= volts * amps) :
+        p.kind in (:V, :I, :FV, :FI) || Circuits.controlled(p) ?
+        (supplied -= volts * amps) :
         (lost += volts * amps)
     end
     for j in eachindex(states), i in eachindex(states)

@@ -13,9 +13,11 @@ function about(::Type{VariableResistor})
         "A resistor whose resistance is a signal. It may be zero, and it may change at any time.",
         "Ohm's law, v = R·i", "variable_resistor")
 end
-usual_resistance(default, what = "") = Setting("usual_resistance", :number, default; unit = "Ω",
-    help = "A resistance of about the right size$what. It decides only how fast the solution is found",
-    POSITIVE...)
+function usual_resistance(default, what = "")
+    Setting("usual_resistance", :number, default; unit = "Ω",
+        help = "A resistance of about the right size$what. It decides only how fast the solution is found",
+        POSITIVE...)
+end
 settings(::Type{VariableResistor}) = [usual_resistance(10.0)]
 terminals(::VariableResistor) = ["p", "n"]
 function inports(::VariableResistor)
@@ -55,7 +57,8 @@ function law(b::Potentiometer, k, i, s)
     return ohm(b.least_resistance + b.resistance * (k == 1 ? place : 1 - place), i)
 end
 function measures(::Potentiometer)
-    return ["voltage" => ([1, 2], :v, "Voltages from a to the contact and from there to b"),
+    return [
+        "voltage" => ([1, 2], :v, "Voltages from a to the contact and from there to b"),
         "current" => ([1, 2], :i, "Currents from a to the contact and from there to b")]
 end
 
@@ -72,8 +75,10 @@ function about(::Type{Varistor})
 end
 function settings(::Type{Varistor})
     return [
-        Setting("voltage", :number, 390.0; unit = "V", help = "Voltage at the rated current", POSITIVE...),
-        Setting("current", :number, 1e-3; unit = "A", help = "Rated current, mostly 1 mA", POSITIVE...),
+        Setting("voltage", :number, 390.0; unit = "V",
+            help = "Voltage at the rated current", POSITIVE...),
+        Setting("current", :number, 1e-3; unit = "A",
+            help = "Rated current, mostly 1 mA", POSITIVE...),
         Setting("exponent", :number, 30.0;
             help = "How steep the current rises, 25 to 50 for zinc oxide", smallest = 1.0, largest = 200.0)]
 end
@@ -117,15 +122,18 @@ terminals(::ExponentialDiode) = ["anode", "cathode"]
 function parts(b::ExponentialDiode)
     usual = b.emission_coefficient * VOLT_PER_KELVIN * b.temperature / 0.01
     b.resistance == 0 && return [Circuits.law("", 1, 2; usual)]
-    return [Circuits.law("junction", 1, 3; usual), Circuits.resistor("material", 3, 2, b.resistance)]
+    return [
+        Circuits.law("junction", 1, 3; usual), Circuits.resistor("material", 3, 2, b.resistance)]
 end
 function law(b::ExponentialDiode, k, v, s)
-    e = exp(v / (b.emission_coefficient * VOLT_PER_KELVIN * b.temperature))
-    return b.saturation_current * (e - 1),
-    b.saturation_current / (b.emission_coefficient * VOLT_PER_KELVIN * b.temperature) * e
+    V = b.emission_coefficient * VOLT_PER_KELVIN * b.temperature
+    e = expm1(v / V)                              # exact also for a few nanovolts
+    return b.saturation_current * e, b.saturation_current / V * (e + 1)
 end
 function measures(b::ExponentialDiode)
-    return ["current" => (1, :i), "junction_voltage" => (1, :v, "Voltage of the junction alone")]
+    return [
+        "current" => (1, :i), "junction_voltage" =>
+            (1, :v, "Voltage of the junction alone")]
 end
 
 struct CurveResistor <: TerminalBlock
@@ -137,8 +145,9 @@ struct CurveResistor <: TerminalBlock
             refuse(CurveResistor, "it needs as many currents as voltages, two or more.")
         all(>(0), diff(voltages)) ||
             refuse(CurveResistor, "each voltage has to be larger than the one before.")
-        all(>=(0), diff(currents)) || refuse(CurveResistor, "the current falls between two points.",
-            "Then more than one answer would be possible. Describe such a part by a state.")
+        all(>=(0), diff(currents)) ||
+            refuse(CurveResistor, "the current falls between two points.",
+                "Then more than one answer would be possible. Describe such a part by a state.")
         return new(voltages, currents, Curve(voltages, currents))
     end
 end
@@ -157,7 +166,8 @@ function settings(::Type{CurveResistor})
 end
 terminals(::CurveResistor) = ["p", "n"]
 function parts(b::CurveResistor)
-    v, i = maximum(b.voltages) - minimum(b.voltages), maximum(b.currents) - minimum(b.currents)
+    v, i = maximum(b.voltages) - minimum(b.voltages),
+    maximum(b.currents) - minimum(b.currents)
     return [Circuits.law("", 1, 2; usual = i > 0 ? v / i : v / 1e-3)]
 end
 law(b::CurveResistor, k, v, s) = b.curve(v)
@@ -184,7 +194,8 @@ end
 function settings(::Type{IncandescentLamp})
     return [
         Setting("voltage", :number, 230.0; unit = "V", help = "Rated voltage", POSITIVE...),
-        Setting("power", :number, 60.0; unit = "W", help = "Power at the rated voltage", POSITIVE...),
+        Setting("power", :number, 60.0; unit = "W",
+            help = "Power at the rated voltage", POSITIVE...),
         Setting("temperature", :number, 2700.0; unit = "K",
             help = "Temperature of the filament at the rated voltage", POSITIVE...),
         Setting("surroundings", :number, 293.15; unit = "K",
@@ -196,7 +207,8 @@ function settings(::Type{IncandescentLamp})
 end
 terminals(::IncandescentLamp) = ["p", "n"]
 function parts(b::IncandescentLamp)
-    return [Circuits.law("", 1, 2; usual = b.voltage^2 / b.power, over = :current, signals = [1])]
+    return [Circuits.law(
+        "", 1, 2; usual = b.voltage^2 / b.power, over = :current, signals = [1])]
 end
 law(::IncandescentLamp, k, i, s) = ohm(s[1], i)
 behaviour(b::IncandescentLamp) = Filament(b)
@@ -244,9 +256,13 @@ end
 # ---------------------------------------------------------------- sources that are a polynomial
 
 "What the sources and switches of this file listen to: a voltage or a current, one or two."
-control(help) = Setting("control", :choice, "voltage"; options = ["voltage", "current"], help)
-listening(n) = n == 1 ? ["control_p", "control_n"] :
-               ["control_p", "control_n", "control2_p", "control2_n"]
+function control(help)
+    Setting("control", :choice, "voltage"; options = ["voltage", "current"], help)
+end
+function listening(n)
+    n == 1 ? ["control_p", "control_n"] :
+    ["control_p", "control_n", "control2_p", "control2_n"]
+end
 "Meters at the control terminals, and what to read of them. A current flows through as through a wire."
 function meters!(q, control, n)
     reads = Tuple{Int, Symbol}[]
@@ -255,7 +271,8 @@ function meters!(q, control, n)
         if control == "voltage"
             push!(reads, (Assemblies.voltmeter!(q, name, a, b), :v))
         else
-            push!(reads, (Assemblies.add!(q, Circuits.transformer(name, a, b, a, a, 1.0)), :i))
+            push!(reads, (
+                Assemblies.add!(q, Circuits.transformer(name, a, b, a, a, 1.0)), :i))
         end
     end
     return reads
@@ -284,8 +301,10 @@ function about(::Type{PolynomialCurrentSource})
         POLYNOMIAL, "polynomial_current")
 end
 function settings(::Type{<:PolynomialSource})
-    return [control("What it follows. Control terminals for a current are joined like by a wire"),
-        Setting("controls", :whole, 1; smallest = 1.0, largest = 2.0, help = "How many quantities it follows"),
+    return [
+        control("What it follows. Control terminals for a current are joined like by a wire"),
+        Setting("controls", :whole, 1; smallest = 1.0, largest = 2.0,
+            help = "How many quantities it follows"),
         Setting("coefficients", :numbers, [0.0, 1.0];
             help = "For x: 1, x, x², x³ and so on. For x and y: 1, x, y, x², x·y, y², x³, x²·y, x·y², y³ and so on. Those that are left out are 0")]
 end
@@ -297,7 +316,8 @@ terminals(b::PolynomialSource) = ["p"; "n"; listening(b.controls)]
 function assembly(b::PolynomialSource)
     q = Assemblies.Assembly(b)
     reads = meters!(q, b.control, b.controls)
-    make_ = b isa PolynomialVoltageSource ? Circuits.voltage_function : Circuits.current_function
+    make_ = b isa PolynomialVoltageSource ? Circuits.voltage_function :
+            Circuits.current_function
     Assemblies.add!(q, make_("source", 1, 2; reads))
     return q
 end
@@ -305,7 +325,9 @@ parts(b::PolynomialSource) = assembly(b).list
 law(b::PolynomialSource, k, q, s) = polynomial(b.coefficients, q)
 function measures(b::PolynomialSource)
     n = length(parts(b))
-    return ["voltage" => (n, :v), "current" => (n, :i, "Current from p through the source to n")]
+    return [
+        "voltage" => (n, :v), "current" =>
+            (n, :i, "Current from p through the source to n")]
 end
 "Value and slopes of a polynomial of one or two quantities."
 function polynomial(c, (x,)::Tuple{Any})
@@ -349,7 +371,8 @@ function about(::Type{ControlledSwitch})
         "controlled_switch")
 end
 function settings(::Type{ControlledSwitch})
-    return [control("What turns it. Control terminals for a current are joined like by a wire"),
+    return [
+        control("What turns it. Control terminals for a current are joined like by a wire"),
         Setting("on_level", :number, 1.0; help = "It closes above this level, in V or A"),
         Setting("off_level", :number, 0.0; help = "It opens below this level, in V or A"), ON_RESISTANCE]
 end

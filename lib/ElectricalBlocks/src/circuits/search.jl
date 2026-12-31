@@ -159,13 +159,14 @@ function commutate(c::Network, x0, z, u, gates; rate = nothing)
     end
     if drifted && !raised && guess == old.closed
         x0 = Float64[q for q in x0]
-        feed!(f, c, old.joint, x0)
-        if !any(wrongly(c, old, x0, u, gates, sizes))
+        answered = feed!(f, c, old.joint, x0)
+        if answered && !any(wrongly(c, old, x0, u, gates, sizes))
             z = Float64[q for q in z]                    # called without a reason, or to note the scale
             any(p -> grown(p, x0, z, u), c.pieces) && observe!(z, c, x0, u)
             return x0, z, false
         end
-        return keep(c, old, x, f, sizes, false)          # the drift was the reason
+        answered && return keep(c, old, x, f, sizes, false)          # the drift was the reason
+        f.lost[] = false
     end
     may = map(enumerate(c.valves)) do (j, k)
         p = c.parts[k]
@@ -267,7 +268,8 @@ function place(c, old, x, f, gates, rate, guess, may, instants, sizes, fresh; st
         for again in 1:3
             closed = search(c, from, f, rate, start, may, i, sizes)
             if closed === nothing
-                refusal = something(refusal, f.lost[] ? unanswered(c, f) : undecided(c, guess))
+                refusal = something(refusal, f.lost[] ? unanswered(c, f) :
+                                             undecided(c, guess))
                 break
             end
             q = position(c, closed)
@@ -329,6 +331,7 @@ end
 function unanswered(c, f)
     f.lost[] = false
     for rule in c.rules, k in eachindex(rule.f)
+
         part, i = c.laws[rule.number[k]], first(rule.asks[k])
         rule.wave || continue
         _, slope = rule.f[k](f.desk.start[i], Heard(f.u, rule.signals[k]))
@@ -340,7 +343,9 @@ function unanswered(c, f)
             [part])
     end
     # the law that is farthest from its answer
-    miss(k) = maximum(i -> abs(f.desk.e[i]) / (abs(f.desk.y[i]) + abs(f.desk.c[i]) + floatmin()), k)
+    miss(k) = maximum(
+        i -> abs(f.desk.e[i]) /
+             (abs(f.desk.y[i]) + abs(f.desk.c[i]) + floatmin()), k)
     all_ = [(rule.number[k], rule.asks[k]) for rule in c.rules for k in eachindex(rule.f)]
     worst = argmax(q -> (m = miss(q[2]); isnan(m) ? Inf : m), all_)
     part = c.laws[worst[1]]
@@ -368,7 +373,8 @@ function undecided(c, js)
 end
 function moving(c, q; always = false)
     ks = q.moving
-    names, sources = listed(c.parts, ks), [k for k in ks if c.parts[k].kind in (:V, :I, :FV, :FI)]
+    names, sources = listed(c.parts, ks),
+    [k for k in ks if c.parts[k].kind in (:V, :I, :FV, :FI)]
     stored = any(k -> c.parts[k].kind === :C, ks) ? "voltage" : "current"
     how = stored == "voltage" ? "in series with it, for example a small resistor" :
           "beside it, for example a large resistor"

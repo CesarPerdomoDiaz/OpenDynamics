@@ -85,7 +85,6 @@ end
     r = run(c, ("belt.force", "box.speed"), 1.0;
         inputs = ["belt_speed" => t -> 0.5, "push_force" => t -> 2.0])
     @test last(r, "c.belt_force") ≈ -2.0
-    # The circuit says that the voltage of a capacitor never depends on a source at once. Beside a
-    # steady source it does, and then the output is wrong as long as nothing else needs the source.
-    @test_broken last(r, "c.box_speed") ≈ 0.5
+    # The box shows its state, although nobody has asked for the source that fixes it.
+    @test last(r, "c.box_speed") ≈ 0.5
 end

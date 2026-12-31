@@ -16,8 +16,10 @@ struct Curve
     slopes::Vector{Float64}
     function Curve(x, y)
         n = length(x)
-        n == length(y) >= 2 || throw(ArgumentError("a curve needs two points or more, with as many values"))
-        all(i -> x[i] < x[i + 1], 1:(n - 1)) || throw(ArgumentError("the places of a curve have to grow"))
+        n == length(y) >= 2 ||
+            throw(ArgumentError("a curve needs two points or more, with as many values"))
+        all(i -> x[i] < x[i + 1], 1:(n - 1)) ||
+            throw(ArgumentError("the places of a curve have to grow"))
         h = diff(x)
         d = diff(y) ./ h
         m = zeros(n)

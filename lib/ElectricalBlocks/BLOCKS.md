@@ -1,10 +1,10 @@
 # Blocks of ElectricalBlocks
 
-Written by `docs/make_library.jl` from the package itself. 236 blocks so far. Inputs and outputs are shown for the default settings; some settings add more. How to use one: `BridgeModulator(frequency = 20e3)` makes it, and the [interface](../../docs/design/005-library-interface.md) says what a simulator does with it.
+Written by `docs/make_library.jl` from the package itself. 245 blocks so far. Inputs and outputs are shown for the default settings; some settings add more. How to use one: `BridgeModulator(frequency = 20e3)` makes it, and the [interface](../../docs/design/005-library-interface.md) says what a simulator does with it.
 
 | Library | Blocks |
 |---|---|
-| [Circuits](#circuits) | [Resistor](#resistor), [Capacitor](#capacitor), [Inductor](#inductor), [Coupled inductors](#coupled-inductors), [Ideal transformer](#ideal-transformer), [Gyrator](#gyrator), [Voltage-controlled voltage source](#voltage-controlled-voltage-source), [Voltage-controlled current source](#voltage-controlled-current-source), [Current-controlled voltage source](#current-controlled-voltage-source), [Current-controlled current source](#current-controlled-current-source), [Voltage source](#voltage-source), [Current source](#current-source), [Ideal switch](#ideal-switch), [Ideal diode](#ideal-diode), [Ideal thyristor](#ideal-thyristor), [Open end](#open-end), [Circuit](#circuit) |
+| [Circuits](#circuits) | [Resistor](#resistor), [Capacitor](#capacitor), [Inductor](#inductor), [Coupled inductors](#coupled-inductors), [Ideal transformer](#ideal-transformer), [Gyrator](#gyrator), [Voltage-controlled voltage source](#voltage-controlled-voltage-source), [Voltage-controlled current source](#voltage-controlled-current-source), [Current-controlled voltage source](#current-controlled-voltage-source), [Current-controlled current source](#current-controlled-current-source), [Voltage source](#voltage-source), [Current source](#current-source), [Ideal switch](#ideal-switch), [Ideal diode](#ideal-diode), [Ideal thyristor](#ideal-thyristor), [Open end](#open-end), [Circuit](#circuit), [Variable resistor](#variable-resistor), [Potentiometer](#potentiometer), [Varistor](#varistor), [Exponential diode](#exponential-diode), [Resistor from a curve](#resistor-from-a-curve), [Incandescent lamp](#incandescent-lamp), [Polynomial voltage source](#polynomial-voltage-source), [Polynomial current source](#polynomial-current-source), [Controlled switch](#controlled-switch) |
 | [Signals and control](#signals-and-control) | [Pulse-width modulator](#pulse-width-modulator), [Bridge modulator](#bridge-modulator), [Modulator for modules in series](#modulator-for-modules-in-series), [Modulation wave](#modulation-wave), [Thyristor pulses](#thyristor-pulses), [Clarke transform](#clarke-transform), [Park transform](#park-transform), [Rotation of axes](#rotation-of-axes), [Symmetrical components](#symmetrical-components), [Transform for five and six phases](#transform-for-five-and-six-phases), [Moving average](#moving-average), [RMS value](#rms-value), [Harmonics](#harmonics), [Total harmonic distortion](#total-harmonic-distortion), [Power over a period](#power-over-a-period), [Power of the instant](#power-of-the-instant), [Sequences of three phases](#sequences-of-three-phases), [Phase-locked loop](#phase-locked-loop), [Three-phase sine](#three-phase-sine), [Programmed three-phase wave](#programmed-three-phase-wave), [Stairs](#stairs), [Sample and hold](#sample-and-hold), [Set-reset flip-flop](#set-reset-flip-flop), [Shift register](#shift-register), [Counter](#counter), [Change detector](#change-detector), [Monostable flip-flop](#monostable-flip-flop), [On-off delay](#on-off-delay), [Low-pass filter with variable time constant](#low-pass-filter-with-variable-time-constant), [Sampled low-pass filter with variable time constant](#sampled-low-pass-filter-with-variable-time-constant), [Second-order filter with variable frequency](#second-order-filter-with-variable-frequency), [Wrapped integrator](#wrapped-integrator), [Sampled wrapped integrator](#sampled-wrapped-integrator), [RST controller](#rst-controller), [Smith predictor](#smith-predictor), [Adaptive controller with reference model](#adaptive-controller-with-reference-model), [Sliding mode controller](#sliding-mode-controller), [Voltage controller for a DC converter](#voltage-controller-for-a-dc-converter), [Voltage controller for a thyristor bridge](#voltage-controller-for-a-thyristor-bridge), [Voltage controller for a cycloconverter](#voltage-controller-for-a-cycloconverter), [Controller for a rectifier with a power factor of one](#controller-for-a-rectifier-with-a-power-factor-of-one), [Phasor measurement](#phasor-measurement), [Impedance scan](#impedance-scan), [Controller for a solar plant](#controller-for-a-solar-plant) |
 | [Machines and drives](#machines-and-drives) | [Shaft](#shaft), [Induction machine](#induction-machine), [Permanent-magnet machine](#permanent-magnet-machine), [Synchronous reluctance machine](#synchronous-reluctance-machine), [Machine with magnets and field winding](#machine-with-magnets-and-field-winding), [Brushless DC machine](#brushless-dc-machine), [Machine measurement](#machine-measurement), [Slip measurement](#slip-measurement), [Current controller](#current-controller), [Voltage limiter](#voltage-limiter), [Current references](#current-references), [Speed controller](#speed-controller), [Control of a synchronous machine](#control-of-a-synchronous-machine), [Torque estimator](#torque-estimator), [Rotor flux observer](#rotor-flux-observer), [Control of an induction machine](#control-of-an-induction-machine), [Voltage and frequency control](#voltage-and-frequency-control), [Six-step commutation](#six-step-commutation), [Hysteresis current control](#hysteresis-current-control), [Current controller with field winding](#current-controller-with-field-winding), [Current references with field winding](#current-references-with-field-winding), [Control of a machine with field winding](#control-of-a-machine-with-field-winding), [Brushless current controller](#brushless-current-controller), [DC current controller](#dc-current-controller), [DC voltage controller](#dc-voltage-controller), [Direct torque control](#direct-torque-control), [Direct torque control with space vectors](#direct-torque-control-with-space-vectors), [Incremental encoder](#incremental-encoder), [Quadrature decoder](#quadrature-decoder), [Hall sensors](#hall-sensors), [Hall decoder](#hall-decoder), [Inductive position sensor](#inductive-position-sensor), [Resolver](#resolver), [Resolver converter](#resolver-converter), [DC motor](#dc-motor), [Induction motor](#induction-motor), [Permanent-magnet motor](#permanent-magnet-motor), [Brushless DC motor](#brushless-dc-motor), [Induction motor for one phase](#induction-motor-for-one-phase), [Control of an induction motor for one phase](#control-of-an-induction-motor-for-one-phase), [Direct torque control for one phase](#direct-torque-control-for-one-phase), [Switched reluctance machine](#switched-reluctance-machine), [Reluctance commutation](#reluctance-commutation), [Reluctance hysteresis control](#reluctance-hysteresis-control), [Reluctance current controller](#reluctance-current-controller), [Reluctance pulses](#reluctance-pulses), [Stepper motor](#stepper-motor), [Stepper driver](#stepper-driver), [Servo pulse decoder](#servo-pulse-decoder) |
 | [Power stations and grids](#power-stations-and-grids) | [Lead-lag](#lead-lag), [Washout](#washout), [Limited integrator](#limited-integrator), [Value gate](#value-gate), [Exciter saturation](#exciter-saturation), [Exciter with DC machine](#exciter-with-dc-machine), [Exciter with DC machine and PID regulator](#exciter-with-dc-machine-and-pid-regulator), [Exciter with alternator and diodes](#exciter-with-alternator-and-diodes), [Exciter with alternator and PID regulator](#exciter-with-alternator-and-pid-regulator), [Exciter with alternator and regulator of its field current](#exciter-with-alternator-and-regulator-of-its-field-current), [Exciter with alternator that feeds its regulator](#exciter-with-alternator-that-feeds-its-regulator), [Exciter with alternator and thyristors](#exciter-with-alternator-and-thyristors), [Exciter with alternator and regulator fed from the terminals](#exciter-with-alternator-and-regulator-fed-from-the-terminals), [Exciter with alternator and power stage](#exciter-with-alternator-and-power-stage), [Exciter with alternator and three regulators](#exciter-with-alternator-and-three-regulators), [Static exciter](#static-exciter), [Static exciter with two regulators](#static-exciter-with-two-regulators), [Static exciter with three paths](#static-exciter-with-three-paths), [Static exciter with limiter of the field current](#static-exciter-with-limiter-of-the-field-current), [Static exciter with regulator of the field current](#static-exciter-with-regulator-of-the-field-current), [Static exciter with compound source](#static-exciter-with-compound-source), [Static exciter with loop of the field voltage](#static-exciter-with-loop-of-the-field-voltage), [Static exciter with limited reference](#static-exciter-with-limited-reference), [Static exciter with differential part](#static-exciter-with-differential-part), [Static exciter with path for the stabiliser](#static-exciter-with-path-for-the-stabiliser), [Stabiliser with one input](#stabiliser-with-one-input), [Stabiliser with two inputs](#stabiliser-with-two-inputs), [Governor with droop](#governor-with-droop), [Governor and steam turbine](#governor-and-steam-turbine), [Governor and water turbine](#governor-and-water-turbine), [Load controller](#load-controller), [Classical machine](#classical-machine), [Machine with transient windings](#machine-with-transient-windings), [Machine with round rotor](#machine-with-round-rotor), [Machine with salient poles](#machine-with-salient-poles), [Meter of a grid machine](#meter-of-a-grid-machine), [Network in phasors](#network-in-phasors) |
@@ -107,6 +107,39 @@ Written by `docs/make_library.jl` from the package itself. 236 blocks so far. In
 
 *Source:* B. D. H. Tellegen, The gyrator, a new electric network element, Philips Research Reports 3 (1948): v1 = r·i2 and v2 = −r·i1
 
+#### Variable resistor
+
+`VariableResistor`. A resistor whose resistance is a signal. It may be zero, and it may change at any time.
+
+**Terminals:** p, n
+
+**Inputs:** `resistance` in Ω
+
+**Measured:** `voltage`, `current`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `usual_resistance` | 10.0 | Ω | A resistance of about the right size. It decides only how fast the solution is found |
+
+*Source:* Ohm's law, v = R·i
+
+#### Potentiometer
+
+`Potentiometer`. A resistor with a contact that slides from a to b. Its place is a signal.
+
+**Terminals:** a, b, contact
+
+**Inputs:** `place`
+
+**Measured:** `voltage` (Voltages from a to the contact and from there to b), `current` (Currents from a to the contact and from there to b)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `resistance` | 10000.0 | Ω | From a to b |
+| `least_resistance` | 0.0 | Ω | Resistance between the contact and an end when it stands there |
+
+*Source:* Ohm's law for the two parts of the track
+
 ### Controlled sources
 
 #### Voltage-controlled voltage source
@@ -164,6 +197,38 @@ Written by `docs/make_library.jl` from the package itself. 236 blocks so far. In
 | `gain` | 1.0 |  | Current from p to n per current from control_p to control_n |
 
 *Source:* L. W. Nagel, SPICE2: A Computer Program to Simulate Semiconductor Circuits, 1975: linear dependent sources
+
+#### Polynomial voltage source
+
+`PolynomialVoltageSource`. Its voltage is a polynomial of one or two voltages or currents elsewhere in the circuit. It may stand in a loop.
+
+**Terminals:** p, n, control_p, control_n
+
+**Measured:** `voltage`, `current` (Current from p through the source to n)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `control` | voltage |  | What it follows. Control terminals for a current are joined like by a wire. One of: voltage, current. |
+| `controls` | 1 |  | How many quantities it follows |
+| `coefficients` | 0.0, 1.0 |  | For x: 1, x, x², x³ and so on. For x and y: 1, x, y, x², x·y, y², x³, x²·y, x·y², y³ and so on. Those that are left out are 0 |
+
+*Source:* ngspice manual, dependent sources with POLY: the order of the coefficients
+
+#### Polynomial current source
+
+`PolynomialCurrentSource`. Its current is a polynomial of one or two voltages or currents elsewhere in the circuit. It may stand in a loop.
+
+**Terminals:** p, n, control_p, control_n
+
+**Measured:** `voltage`, `current` (Current from p through the source to n)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `control` | voltage |  | What it follows. Control terminals for a current are joined like by a wire. One of: voltage, current. |
+| `controls` | 1 |  | How many quantities it follows |
+| `coefficients` | 0.0, 1.0 |  | For x: 1, x, x², x³ and so on. For x and y: 1, x, y, x², x·y, y², x³, x²·y, x·y², y³ and so on. Those that are left out are 0 |
+
+*Source:* ngspice manual, dependent sources with POLY: the order of the coefficients
 
 ### Sources
 
@@ -249,6 +314,23 @@ Written by `docs/make_library.jl` from the package itself. 236 blocks so far. In
 
 *Source:* Mohan, Undeland, Robbins, Power Electronics, chapter 2: idealized valves
 
+#### Controlled switch
+
+`ControlledSwitch`. An ideal switch that closes when a voltage or a current elsewhere in the circuit rises above one level, and opens when it falls below another.
+
+**Terminals:** a, b, control_p, control_n
+
+**Measured:** `level` (What turns it), `voltage`, `current`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `control` | voltage |  | What turns it. Control terminals for a current are joined like by a wire. One of: voltage, current. |
+| `on_level` | 1.0 |  | It closes above this level, in V or A |
+| `off_level` | 0.0 |  | It opens below this level, in V or A |
+| `resistance` | 0.0 | Ω | Resistance while it conducts, may be 0 |
+
+*Source:* ngspice manual, switches with a threshold and a hysteresis: the levels are their sum and difference
+
 ### Connections
 
 #### Open end
@@ -276,6 +358,75 @@ Written by `docs/make_library.jl` from the package itself. 236 blocks so far. In
 | `largest_step` | Inf | s | Longest step of the solver. A diode that conducts for a shorter time within one step is missed. A sixtieth of a period is mostly enough, a thousandth finds nearly everything |
 
 *Source:* Kirchhoff's laws, with one set of equations for each position of the valves
+
+### Nonlinear parts
+
+#### Varistor
+
+`Varistor`. Conducts little below its voltage and very much above it, in both directions alike. It limits overvoltages.
+
+**Terminals:** p, n
+
+**Measured:** `voltage`, `current`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `voltage` | 390.0 | V | Voltage at the rated current |
+| `current` | 0.001 | A | Rated current, mostly 1 mA |
+| `exponent` | 30.0 |  | How steep the current rises, 25 to 50 for zinc oxide |
+
+*Source:* i = I·(|v|/V)^α with the sign of v: M. Matsuoka, Nonohmic Properties of Zinc Oxide Ceramics, Japanese Journal of Applied Physics 10 (1971), pages 736-746
+
+#### Exponential diode
+
+`ExponentialDiode`. A diode with the exponential law of a junction, and the resistance of its material in series. It stores no charge.
+
+**Terminals:** anode, cathode
+
+**Measured:** `current`, `junction_voltage` (Voltage of the junction alone)
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `saturation_current` | 1.0e-14 | A | Current that flows backwards |
+| `emission_coefficient` | 1.0 |  | 1 for an ideal junction, up to 2 for others |
+| `resistance` | 0.0 | Ω | Resistance of the material in series, may be 0 |
+| `temperature` | 300.15 | K | Temperature of the junction. The saturation current is the one at this temperature |
+
+*Source:* i = Is·(exp(v/(N·Vt)) − 1): W. Shockley, The Theory of p-n Junctions in Semiconductors and p-n Junction Transistors, Bell System Technical Journal 28 (1949), pages 435-489
+
+#### Resistor from a curve
+
+`CurveResistor`. Its current is a smooth curve through points that were measured. Beyond the last points it goes on straight.
+
+**Terminals:** p, n
+
+**Measured:** `voltage`, `current`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `voltages` | -10.0, -1.0, 0.0, 1.0, 10.0 | V | Voltages of the points, each larger than the one before |
+| `currents` | -1.0, -0.5, 0.0, 0.5, 1.0 | A | Current at each voltage. It may never fall |
+
+*Source:* F. N. Fritsch, R. E. Carlson, Monotone Piecewise Cubic Interpolation, SIAM Journal on Numerical Analysis 17 (1980), pages 238-246
+
+#### Incandescent lamp
+
+`IncandescentLamp`. A filament whose resistance grows with its temperature. Cold, it takes many times the current that it takes when it glows.
+
+**Terminals:** p, n
+
+**Measured:** `voltage`, `current`
+
+| Setting | Default | Unit | |
+|---|---|---|---|
+| `voltage` | 230.0 | V | Rated voltage |
+| `power` | 60.0 | W | Power at the rated voltage |
+| `temperature` | 2700.0 | K | Temperature of the filament at the rated voltage |
+| `surroundings` | 293.15 | K | Temperature around it, also that of the filament at the start |
+| `heat_capacity` | 0.005 | J/K | Heat capacity of the filament |
+| `exponent` | 1.2 |  | The resistance grows with the temperature to this power, 1.2 for tungsten |
+
+*Source:* Heat balance of a filament that loses its heat by radiation. Resistance over temperature: D. C. Agrawal, Heating-times of tungsten filament incandescent lamps, World Journal of Engineering 8 (2011)
 
 
 ## Signals and control

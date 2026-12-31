@@ -56,7 +56,9 @@ end
         inputs = ["b.supply_voltage" => t -> 0.0, "b.valve_gate" => t -> 0.0], reltol = 1e-12)
     q = 1 - 1 / a
     exact = (I1^q - q * V / L / I0^(1 / a) * 2e-4)^(1 / q)
-    record("E38", "coil discharged by a varistor", abs(last(r, "b.coil_current") / exact - 1), 1e-7)
+    record(
+        "E38", "coil discharged by a varistor", abs(last(r, "b.coil_current") / exact -
+                                                    1), 1e-7)
     record("E38", "  energy balance", r.energy["b"], 1e-8)
     # A potentiometer at every place, also at both ends
     c = Circuit()
@@ -98,7 +100,9 @@ end
         k3 = rate(T + h / 2 * k2)
         T += h / 6 * (k1 + 2k2 + 2k3 + rate(T + h * k3))
     end
-    record("E39", "lamp, temperature after 20 ms", abs(last(r, "b.lamp_temperature") / T - 1), 1e-8)
+    record(
+        "E39", "lamp, temperature after 20 ms", abs(last(r, "b.lamp_temperature") / T -
+                                                    1), 1e-8)
     record("E39", "  its energy balance", r.energy["b"], 1e-8)
     @test r["b.lamp_current"][1] ≈ P / V * (T1 / T0)^1.2
     r = simulate(["b" => b], [], 1.0; inputs = ["b.supply_voltage" => t -> V])
@@ -112,17 +116,20 @@ relative to the largest voltage and current.
 function wrongness(c, x, z, u)
     w = [branch(c, k, x, z, u) for k in eachindex(c.parts)]
     volts, amps = maximum(abs ∘ first, w), maximum(abs ∘ last, w)
-    amps = max(amps, volts * maximum((1 / p.val for p in c.parts if p.kind === :R); init = 0.0))
+    amps = max(amps, volts *
+                     maximum((1 / p.val for p in c.parts if p.kind === :R); init = 0.0))
     nodes, worst = zeros(c.nodes), 0.0
     incidence, over = zeros(0, c.nodes), Float64[]
     flow!(a, b, i) = (a > 0 && (nodes[a] += i); b > 0 && (nodes[b] -= i))
     for (k, p) in enumerate(c.parts)
         v, i = w[k]
-        sides = Circuits.twosided(p) ? [(p.a, p.b, v, i), (p.c, p.d, Circuits.across(p, v, i)...)] :
+        sides = Circuits.twosided(p) ?
+                [(p.a, p.b, v, i), (p.c, p.d, Circuits.across(p, v, i)...)] :
                 [(p.a, p.b, v, i)]
         for (a, b, v, i) in sides
             flow!(a, b, i)
-            incidence = [incidence; [Float64(n == a) - (n == b) for _ in 1:1, n in 1:c.nodes]]
+            incidence = [incidence;
+                         [Float64(n == a) - (n == b) for _ in 1:1, n in 1:c.nodes]]
             push!(over, v)
         end
         p.kind === :R && (worst = max(worst, abs(v - p.val * i) / volts))
@@ -132,8 +139,9 @@ function wrongness(c, x, z, u)
         if p.kind !== :N
             q = Tuple(w[m][quantity === :v ? 1 : 2] for (m, quantity) in p.law.reads)
             value = p.law.f(q, s)[1]
-            worst = max(worst, p.kind === :FV ? abs(v - value) / max(volts, abs(value)) :
-                               abs(i - value) / max(amps, abs(value)))
+            worst = max(worst,
+                p.kind === :FV ? abs(v - value) / max(volts, abs(value)) :
+                abs(i - value) / max(amps, abs(value)))
         elseif p.law.over === :current
             worst = max(worst, abs(v - p.law.f(i, s)[1]) / volts)
         else
@@ -165,7 +173,8 @@ function lawful(seed)
         over = f === signalled ? :current : :voltage
         # Straight across a source, a junction would need a current without limit.
         push!(ps, resistor("Beside$k", a, n + k, 10.0^(2rand(rng) - 2)),
-            law("Law$k", n + k, b, f; usual, over, signals = f === signalled ? [signal] : Int[]))
+            law("Law$k", n + k, b, f; usual, over,
+                signals = f === signalled ? [signal] : Int[]))
         # and a coil that drives its current into a part that blocks needs another way
         rand(rng, Bool) && push!(ps, resistor("Leak$k", a, b, 1e4))
     end
@@ -186,7 +195,8 @@ end
                 off = max(off, wrongness(c, x, z, u))
                 # states that something has changed, with the coils that a position leaves free
                 q = Circuits.position(c, z)
-                x = q.P * [k === :C ? 50randn(rng) : 5randn(rng) for k in (c.parts[j].kind for j in c.stores)]
+                x = q.P * [k === :C ? 50randn(rng) : 5randn(rng)
+                     for k in (c.parts[j].kind for j in c.stores)]
                 w = wrongness(c, x, z, u)
                 if isnan(w)          # no answer: then an event at the same instant has to say why
                     e = refusal(() -> throw(refused(c, q, x, u)))
@@ -197,7 +207,8 @@ end
         catch e
             e isa Refusal || rethrow()
             outcome = e.code
-            outcome === :law && occursin("does not let the current pass", e.reason) && (outcome = :blocked)
+            outcome === :law && occursin("does not let the current pass", e.reason) &&
+                (outcome = :blocked)
             outcome in (:undecided, :law) &&
                 lock(() -> push!(bad, "seed $seed: " * first(sprint(showerror, e), 150)), lk)
         end
@@ -207,7 +218,9 @@ end
             off > 1e-8 && push!(bad, "seed $seed: laws $off")
         end
     end
-    println("      ", join(["$n $k" for (k, n) in sort!(collect(seen); by = last, rev = true)], ", "))
+    println("      ", join(
+        ["$n $k"
+         for (k, n) in sort!(collect(seen); by = last, rev = true)], ", "))
     foreach(f -> println("      ! ", f), first(sort!(bad), 10))
     record("E40", "1,500 random circuits with laws, not solved or wrong", length(bad), 0)
     record("E40", "  laws of all parts", worst, 1e-8)
@@ -229,6 +242,7 @@ for (f, d) in ((:+, :(a.d + b.d)), (:-, :(a.d - b.d)), (:*, :(a.v * b.d + a.d * 
 end
 Base.:-(a::Slope) = Slope(-a.v, -a.d)
 Base.exp(a::Slope) = Slope(exp(a.v), exp(a.v) * a.d)
+Base.expm1(a::Slope) = Slope(expm1(a.v), exp(a.v) * a.d)
 Base.abs(a::Slope) = a.v < 0 ? -a : a
 Base.sqrt(a::Slope) = Slope(sqrt(a.v), a.d / 2sqrt(a.v))
 Base.:^(a::Slope, n::Integer) = Slope(a.v^n, n * a.v^(n - 1) * a.d)
@@ -245,8 +259,10 @@ Base.round(a::Slope) = round(a.v)
 
 @testset "what a law relies on" begin
     # Numbers with derivatives go through all laws. Against differences.
-    c = Network([source("V", 1, 0; input = 1), resistor("R1", 1, 2, 3.0), capacitor("C", 3, 4, 1e-4),
-        resistor("R2", 3, 4, 100.0), resistor("R3", 4, 0, 1e3), law("D1", 2, 3, junction; usual = 10.0),
+    c = Network([
+        source("V", 1, 0; input = 1), resistor("R1", 1, 2, 3.0), capacitor("C", 3, 4, 1e-4),
+        resistor("R2", 3, 4, 100.0), resistor("R3", 4, 0, 1e3), law(
+            "D1", 2, 3, junction; usual = 10.0),
         law("D2", 0, 3, junction; usual = 10.0), law("D3", 4, 2, junction; usual = 10.0),
         law("D4", 4, 0, junction; usual = 10.0),
         law("P", 3, 4, signalled; over = :current, signals = [2]), inductor("L", 2, 0, 0.1)])
@@ -293,11 +309,13 @@ end
             q = Circuits.position(c, z)
             x = q.P * randn(rng, nstates(c))
             y = branches!(zeros(2length(c.parts)), c, x, z, u)
-            size_ = [isodd(i) ? maximum(abs, y[1:2:end]) : maximum(abs, y[2:2:end]) for i in eachindex(y)]
+            size_ = [isodd(i) ? maximum(abs, y[1:2:end]) : maximum(abs, y[2:2:end])
+                     for i in eachindex(y)]
             for j in eachindex(u)
                 v = copy(u)
                 v[j] *= 1.1
-                seen[:, j] .|= abs.(branches!(zeros(length(y)), c, x, z, v) - y) .> 1e-6 * size_
+                seen[:, j] .|= abs.(branches!(zeros(length(y)), c, x, z, v) - y) .>
+                               1e-6 * size_
             end
         end
         missed += count(seen .& .!table)
@@ -310,20 +328,27 @@ end
 
 @testset "what no law can answer is refused" begin
     V, R = source("V", 1, 0; input = 1), resistor("R", 1, 2, 1.0)
-    ask(ps, u) = (c = Network(ps); commutate!(initialstates(c), initialmemory(c), c, u, Bool[]))
+    ask(ps, u) = (
+        c = Network(ps); commutate!(initialstates(c), initialmemory(c), c, u, Bool[]))
     e = refusal(() -> ask([V, R, law("X", 2, 0, (v, s) -> (-v, -1.0))], [1.0]))
     @test e.code === :law && says(e, "current of X falls", "state")
     e = refusal(() -> ask([V, law("D", 1, 0, junction; usual = 10.0)], [1000.0]))
     @test e.code === :law && says(e, "D conducts so well", "small resistor")
-    e = refusal(() -> ask([currentsource("I", 0, 1; input = 1), law("D", 0, 1, junction; usual = 10.0)], [2.0]))
+    e = refusal(() -> ask(
+        [
+            currentsource("I", 0, 1; input = 1), law("D", 0, 1, junction; usual = 10.0)], [2.0]))
     @test e.code === :law && says(e, "D does not let the current pass", "another path")
     # v = 1 + v²: no answer
-    e = refusal(() -> ask([V, R, resistor("R2", 2, 0, 1.0),
-            voltage_function("F", 3, 0, (q, s) -> (1 + q[1]^2, (2q[1],)); reads = [(4, :v)])], [1.0]))
+    e = refusal(() -> ask(
+        [V, R, resistor("R2", 2, 0, 1.0),
+            voltage_function(
+                "F", 3, 0, (q, s) -> (1 + q[1]^2, (2q[1],)); reads = [(4, :v)])],
+        [1.0]))
     @test e.code === :law && says(e, "law of F", "act back on itself")
     @test refusal(() -> Network([V, R, law("X", 2, 0)])).code === :value
     # Within a step the rates are no numbers, so a solver tries a shorter one.
-    c = Network([V, law("D", 1, 0, junction; usual = 10.0), capacitor("C", 2, 0, 1.0), resistor("R", 1, 2, 1.0)])
+    c = Network([V, law("D", 1, 0, junction; usual = 10.0),
+        capacitor("C", 2, 0, 1.0), resistor("R", 1, 2, 1.0)])
     @test isnan(branch(c, 2, [0.0], initialmemory(c), [1000.0])[1])
     @test says(refusal(() -> CurveResistor([0.0, 1.0, 2.0], [0.0, 2.0, 1.0])), "falls")
     @test says(refusal(() -> ControlledSwitch("voltage", 1.0, 1.0, 0.0)), "on_level")
@@ -353,8 +378,10 @@ end
         place!(c, "supply", VoltageSource())
         place!(c, "charge", Resistor(R))
         place!(c, "store", Capacitor(C))
-        place!(c, "valve", ControlledSwitch(control, control == "voltage" ? on : on / 1e6,
-            control == "voltage" ? off : off / 1e6, Rs))
+        place!(c,
+            "valve",
+            ControlledSwitch(control, control == "voltage" ? on : on / 1e6,
+                control == "voltage" ? off : off / 1e6, Rs))
         join!(c, "supply.p", "charge.p")
         join!(c, "charge.n", "store.p", "valve.a")
         ground!(c, "supply.n", "store.n", "valve.b", "valve.control_n")
@@ -365,14 +392,18 @@ end
             join!(c, "store.p", "sense.p")
             join!(c, "sense.n", "valve.control_p")
         end
-        r = simulate(["b" => CircuitBlock(c; outputs = ("store.voltage", "valve.current"))], [], 5e-3;
+        r = simulate(
+            ["b" => CircuitBlock(c; outputs = ("store.voltage", "valve.current"))],
+            [], 5e-3;
             inputs = ["b.supply_voltage" => t -> V])
         G = control == "voltage" ? 0.0 : 1e-6
         rise(a, b) = (g = 1 / R + G; end_ = V / R / g; C / g * log((end_ - a) / (end_ - b)))
-        fall(a, b) = (g = 1 / R + G + 1 / Rs; end_ = V / R / g; C / g * log((end_ - a) / (end_ - b)))
+        fall(a, b) = (
+            g = 1 / R + G + 1 / Rs; end_ = V / R / g; C / g * log((end_ - a) / (end_ - b)))
         edges = [rise(0, on)]
         while edges[end] < 5e-3
-            push!(edges, edges[end] + (isodd(length(edges)) ? fall(on, off) : rise(off, on)))
+            push!(edges, edges[end] +
+                         (isodd(length(edges)) ? fall(on, off) : rise(off, on)))
         end
         i = r["b.valve_current"]
         found = [r.t[k] for k in 2:length(i) if (i[k] == 0) != (i[k - 1] == 0)]
@@ -380,4 +411,55 @@ end
         record("E41", "switch turned by a $control, error of its edges in seconds",
             maximum(abs, found - edges[1:length(found)]), 1e-9)
     end
+end
+
+"A part whose law is wrong in the way that `fault` names."
+struct TestLaw <: TerminalBlock
+    fault::String
+end
+EB.about(::Type{TestLaw}) = inside("Law", "A law with a mistake.")
+EB.settings(::Type{TestLaw}) = [EB.Setting("fault", :text, "none"; help = "For a test")]
+EB.terminals(::TestLaw) = ["p", "n"]
+EB.parts(::TestLaw) = [Circuits.law("", 1, 2; usual = 1.0)]
+function EB.law(b::TestLaw, k, v, s)
+    b.fault == "falls" && return -v, -one(v)
+    b.fault == "slope" && return v^3, 2v^2
+    b.fault == "number" && return Float64(v)^3, 3.0
+    b.fault == "nowhere" && return v > 1e6 ? (v - v) / (v - v) : v, one(v)
+    return v^3, 3v^2
+end
+"Its resistance follows its own voltage at once."
+struct TestSelf <: TerminalBlock end
+EB.about(::Type{TestSelf}) = inside("Self", "Sets its own resistance.")
+EB.settings(::Type{TestSelf}) = EB.Setting[]
+EB.terminals(::TestSelf) = ["p", "n"]
+EB.parts(::TestSelf) = [Circuits.law("track", 1, 2; over = :current, signals = [2])]
+EB.law(::TestSelf, k, i, s) = (s[1] * i, s[1] + 0i)
+EB.behaviour(::TestSelf) = TestFollower(1.0)
+
+@testset "check finds mistakes in laws" begin
+    EB.publish!(TestLaw)
+    said(b) =
+        try
+            check(b)
+            "nothing"
+        catch e
+            sprint(showerror, e)
+        end
+    @test said(TestLaw("none")) == "nothing"
+    @test occursin("falls near", said(TestLaw("falls")))
+    @test occursin("slope of the law of part 1", said(TestLaw("slope")))
+    @test occursin("slope of the law of part 1", said(TestLaw("number")))
+    @test occursin("gives no number at", said(TestLaw("nowhere")))
+    filter!(!=(TestLaw), EB.CATALOGUE)
+    # A behaviour that sets a value at once from what this value changes
+    c = Circuit()
+    place!(c, "supply", VoltageSource())
+    place!(c, "wire", Resistor(1.0))
+    place!(c, "self", TestSelf())
+    join!(c, "supply.p", "wire.p")
+    join!(c, "wire.n", "self.p")
+    ground!(c, "supply.n", "self.n")
+    e = refusal(() -> CircuitBlock(c))
+    @test e.code === :circle && says(e, "self", "self.track")
 end
