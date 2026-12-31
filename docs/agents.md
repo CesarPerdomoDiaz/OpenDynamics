@@ -361,6 +361,8 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.full_bridge: Full bridge. Four valves between the rails p and n, with the load between a and b
 - library.half_bridge: Half bridge. Two valves between the rails p and n, with the output between them
 - library.one_quadrant_chopper: Chopper for one quadrant. One valve and one diode between the rails p and n, with the output between them
+- library.reluctance_bridge: Reluctance bridge. Two valves and two diodes for each phase of a switched reluctance motor
+- library.stepper_motor_driver: Stepper motor driver. Moves a stepper motor on by one step for each pulse, and limits its currents by switching
 
 **Circuits as blocks**
 - library.circuit_block: Circuit. A circuit with ideal switches, diodes and thyristors as one block.
@@ -565,7 +567,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.single_phase_torque_control: Direct torque control for one phase. Switches two full bridges directly so that torque and stator flux of a motor with a main and an auxiliary winding stay within bands
 - library.six_step_commutation: Six-step commutation. Connects two of the three phases of a brushless machine to the supply, those whose induced voltage is at its flat top
 - library.speed_controller: Speed controller. A sampled regulator with a proportional and an integral part and a limit on the torque.
-- library.stepper_driver: Stepper driver. Counts step pulses up or down and switches the valves so that the currents of a stepper motor turn its field by one step for each pulse
+- library.stepper_driver: Stepper driver logic. Counts step pulses up or down and switches the valves so that the currents of a stepper motor turn its field by one step for each pulse
 - library.synchronous_control: Control of a synchronous machine. Field-oriented control of a permanent-magnet or reluctance machine
 - library.torque_estimator: Torque estimator. The torque of a permanent-magnet or reluctance machine from its measured currents.
 - library.voltage_limiter: Voltage limiter. Shortens a voltage vector d, q that is longer than the inverter can give
@@ -680,6 +682,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.permanent_magnet_motor: Permanent-magnet motor. A synchronous machine for circuits, with magnets on the surface of the rotor and sinusoidal flux
 - library.single_phase_induction_motor: Induction motor for one phase. An asynchronous motor with a main and an auxiliary winding, a cage, capacitors and a centrifugal switch
 - library.stepper_motor: Stepper motor. A motor whose rotor goes from step to step
+- library.switched_reluctance_motor: Switched reluctance motor. A motor for circuits with teeth on stator and rotor, whose phases are fed one after the other
 
 **Networks**
 - library.grid_network: Network in phasors. Lines, transformers with taps, shunts and loads, and all machines with their stators
