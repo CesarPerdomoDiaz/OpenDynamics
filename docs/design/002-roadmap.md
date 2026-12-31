@@ -4,7 +4,7 @@
 
 **Yardstick.** The blocks of Simscape Electrical R2026b, [compared one by one](003-coverage.md) with ours.
 <!-- coverage:summary -->
-**281 of its 435 blocks are covered today.** We have 20 more in a simpler form, and 37 can be put together from existing blocks.
+**281 of its 435 blocks are covered today.** We have 20 more in a simpler form, and 37 can be put together from existing blocks. Another 3 are finished in the library package and wait for their place in the program.
 <!-- /coverage:summary -->
 
 Written on 30 December 2026. It replaces the limits of the [first development plan](004-first-plan.md), which left out switching converters and three-phase transients.
@@ -133,7 +133,7 @@ Saturation, iron loss and measured flux tables for the present machines; brushle
 Synchronous machine models used in grid studies, exciters, stabilisers and governors, load flow and a start from its solution, long lines on which waves travel, phasor measurement, impedance scans and solar plant control.
 
 <!-- coverage:done-6 -->
-**Done so far:** 30 of 49 blocks are covered, and 8 more are there in a simpler form. Types: `SalientPoleMachine`, `RoundRotorMachine`, `GridMachineMeter`, `SteamGovernor`, `ACExciter`, `ACExciterSelfFed`, `ACExciterControlled`, `ACExciterTerminalFed`, `ACExciterFieldCurrent`, `ACExciterPID`, `ACExciterPowerStage`, `ACExciterPaths`, `DCExciter`, `DCExciterPID`, `StaticExciter`, `StaticExciterCompound`, `StaticExciterFieldVoltage`, `SourceControlledExciter`, `StaticExciterPaths`, `StaticExciterFeedforward`, `StaticExciterReference`, `StaticExciterFieldCurrent`, `StaticExciterDifferential`, `StaticExciterStages`, `SpeedStabiliser`, `DualStabiliser`, `LoadController`, `SteamTurbineGovernor`, `HydroGovernor`.
+**Done so far:** 30 of 49 blocks are covered, and 8 more are there in a simpler form. Another 3 are finished in the package. Types: `SalientPoleMachine`, `RoundRotorMachine`, `GridMachineMeter`, `PhasorMeasurement`, `ImpedanceScan`, `SolarPlantController`, `SteamGovernor`, `ACExciter`, `ACExciterSelfFed`, `ACExciterControlled`, `ACExciterTerminalFed`, `ACExciterFieldCurrent`, `ACExciterPID`, `ACExciterPowerStage`, `ACExciterPaths`, `DCExciter`, `DCExciterPID`, `StaticExciter`, `StaticExciterCompound`, `StaticExciterFieldVoltage`, `SourceControlledExciter`, `StaticExciterPaths`, `StaticExciterFeedforward`, `StaticExciterReference`, `StaticExciterFieldCurrent`, `StaticExciterDifferential`, `StaticExciterStages`, `SpeedStabiliser`, `DualStabiliser`, `LoadController`, `SteamTurbineGovernor`, `HydroGovernor`.
 <!-- /coverage:done-6 -->
 
 **In the engine:** an exact delay, because a wave takes time to travel along a line. The present continuous delay is an approximation.

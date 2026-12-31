@@ -385,6 +385,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.rst_controller: RST controller. R output = T reference - S measured, with polynomials in the delay of one sample
 - library.sliding_mode_controller: Sliding mode controller. output = (known + slope * rate + switching_gain * sign(s)) / plant_gain, with s = rate + slope * error, where rate is that of the error
 - library.smith_predictor: Smith predictor. A controller with a proportional and an integral part for a plant that answers only after a delay
+- library.solar_plant_controller: Controller for a solar plant. Searches for the voltage at which the cells give most, by small steps, and keeps going in the direction in which the power rises
 - library.thyristor_voltage_controller: Voltage controller for a thyristor bridge. Turns the wanted mean voltage of a bridge with six pulses into the firing angle for the thyristor pulses
 
 **Converters**
@@ -582,9 +583,11 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 **Measurements**
 - library.distortion_measurement: Total harmonic distortion. RMS value of all harmonics from the second on, up to any order, relative to the fundamental
 - library.harmonic_measurement: Harmonics. Amplitude and phase of chosen harmonics
+- library.impedance_scan: Impedance scan. Adds a small sine to the axis d, then to the axis q, for one frequency after the other, and finds the impedance from the voltages and currents that answer
 - library.instantaneous_power: Power of the instant. Active and reactive power of three phases at every moment, without a window
 - library.moving_average: Moving average. Mean value over the last period of a frequency
 - library.phase_locked_loop: Phase-locked loop. Angle, frequency and amplitude of a voltage
+- library.phasor_measurement: Phasor measurement. Phasor of the positive sequence of three phases, frequency and its rate of change, in regular reports
 - library.power_measurement: Power over a period. Active power with all harmonics, reactive power of the fundamental, positive if the current lags, and apparent power from the RMS values of all phases together
 - library.rms_measurement: RMS value. Root of the mean square over the last period, with the mean value and all harmonics
 - library.sequence_measurement: Sequences of three phases. Splits the fundamental of three phases, or one harmonic, into positive, negative and zero sequence
