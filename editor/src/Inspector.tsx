@@ -624,7 +624,7 @@ function RunSettings() {
             <label htmlFor="solver">Solver</label>
             <select
               id="solver"
-              value={ex.solver}
+              value={ex.solver ?? 'auto'}
               onChange={(e) =>
                 set(
                   ['rk4', 'euler'].includes(e.target.value) && !ex.dt
@@ -642,7 +642,7 @@ function RunSettings() {
                 ))}
             </select>
           </div>
-          <p className="quiet">{hello?.solvers?.[ex.solver]?.split(' — ')[1]}</p>
+          <p className="quiet">{hello?.solvers?.[ex.solver ?? 'auto']?.split(' — ')[1]}</p>
           {fixed ? (
             <Field
               label="Step"

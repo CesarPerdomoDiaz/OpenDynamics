@@ -47,6 +47,35 @@ function EB.about(::Type{DrawnElement})
     EB.About("Element"; group = "Circuits", help = "An element.", source = "")
 end
 
+"Older shaft parts that turn together, in a circuit of the package: an inertia, their torque and a pin for each joint."
+struct DrawnShaft <: EB.TerminalBlock
+    inertia::Float64
+    start::Float64
+    speeds::Vector{Float64}        # of each pin, per speed of the first
+end
+EB.terminals(b::DrawnShaft) = ["s$k" for k in eachindex(b.speeds)]
+EB.kinds(b::DrawnShaft) = fill(:rotation, length(b.speeds))
+# Nothing is wired to the input "zero". A source without torque looks at the speed.
+EB.inports(::DrawnShaft) = [EB.Port("torque"; unit = "N*m"), EB.Port("zero")]
+EB.steady(::DrawnShaft) = [2]
+function EB.parts(b::DrawnShaft)
+    C = EB.Circuits
+    list = [C.currentsource("speed", 1, 0; input = 2), C.currentsource("torque", 0, 1; input = 1)]
+    b.inertia > 0 && push!(list, C.capacitor("", 1, 0, b.inertia; x0 = b.start))
+    foreach(k -> push!(list, C.transformer("gear$k", 1, 0, k, 0, 1 / b.speeds[k])), 2:length(b.speeds))
+    return list
+end
+EB.measures(::DrawnShaft) = ["speed" => (1, :speed)]
+EB.about(::Type{DrawnShaft}) = EB.About("Shaft"; group = "Motion", help = "A shaft.", source = "")
+
+const JOINED = BlockDef(
+    type = "core.joined_shaft", title = "Shaft", category = "Internal", role = :part,
+    ports = prm -> (
+        [[port(Symbol("s", k); kind = :rotation) for k in eachindex(prm[:speeds])];
+         port(:torque; hidden = true, unit = "N·m")],
+        [port(:speed; hidden = true, unit = "rad/s")]),
+    library = prm -> DrawnShaft(prm[:J], prm[:w0], prm[:speeds]))
+
 "The whole circuit, made by the compiler."
 const DRAWN = BlockDef(
     type = "core.drawn_circuit", title = "Circuit", category = "Internal",
@@ -58,21 +87,48 @@ const DRAWN = BlockDef(
     nd = b -> length(EB.initial_discrete(b.prm[:block])),
     d0 = b -> EB.initial_discrete(b.prm[:block]),
     maxstep = b -> EB.largest_step(b.prm[:block]),
-    meters = b -> [Meter("supplied", :input, :($(unitsym(b)).flows[1])),
+    # what the older parts of a shaft do is no supply from outside: they count their own work
+    meters = b -> [
+        Meter("supplied", :input,
+            addall(Any[:($(unitsym(b)).flows[1]);
+                       Any[:(-$(u(b, torque)) * $(y(b, speed))) for (torque, speed) in b.prm[:turned]]])),
         Meter("losses", :loss, :($(unitsym(b)).flows[2])),
         Meter("passed through", :passed, :($(unitsym(b)).flows[4]))],
     stores = b -> Pair{String, Any}["stored" => :($(unitsym(b)).flows[3])])
 
+"What capacitors and coils stand for, by the kind of the terminals."
+const STATES = Dict(:electric => (" voltage", " current"), :rotation => (" speed", " torque"),
+    :translation => (" speed", " force"), :heat => (" temperature", " heat flow"))
 "The names of its states: a voltage or a current of a part, then what the valves and the parts remember."
 function drawnstates(b::Inst)
     q, shown = b.prm[:block], b.prm[:shown]
-    own = [readable(p.name, shown) * (p.kind === :C ? " voltage" : " current")
-           for p in q.network.parts if p.kind in (:C, :L)]
+    carries = b.prm[:carries]
+    function what(p)
+        across, along = get(STATES, get(carries, first(split(p.name, '.')), :any), (" across", " through"))
+        return p.kind === :C ? across : along
+    end
+    own = [readable(p.name, shown) * what(p) for p in q.network.parts if p.kind in (:C, :L)]
     return [own; ["$(b.name), memory $k" for k in 1:(b.nx - length(own))]]
 end
 "A text of the package with the names on the canvas in place of those that the package was given."
 function readable(text, shown)
     return replace(text, r"[A-Za-z]\w*" => w -> get(shown, w, w))
+end
+
+"""
+Names that the package accepts for the parts of a circuit, by their paths, and what these are called on the canvas.
+"""
+function circuitnames(parts)
+    names, shown = Dict{String, String}(), Dict{String, String}()
+    for i in parts
+        q = replace(i.path, r"\W" => "_")
+        q = occursin(r"^[A-Za-z]", q) ? q : "b" * q
+        while haskey(shown, q)
+            q *= "_"
+        end
+        names[i.path], shown[q] = q, i.name
+    end
+    return names, shown
 end
 
 """
@@ -86,15 +142,7 @@ function drawcircuit!(flat::Flat, parts, grounds, nets, nodeof)
         Diagnostic(:error, code, text; block = insts[1].path, port,
             related = [i.path for i in insts[2:end]], hint))
     openpins!(flat, parts, nets, nodeof) && return nothing
-    names, shown = Dict{String, String}(), Dict{String, String}()
-    for i in parts
-        q = replace(i.path, r"\W" => "_")
-        q = occursin(r"^[A-Za-z]", q) ? q : "b" * q
-        while haskey(shown, q)
-            q *= "_"
-        end
-        names[i.path], shown[q] = q, i.name
-    end
+    names, shown = circuitnames(parts)
     c, spoken = EB.Circuit(), Dict(names[i.path] => i for i in parts)
     grounded = Set(nodeof[(g.path, :p)] for g in grounds)
     circuit = try
@@ -108,6 +156,11 @@ function drawcircuit!(flat::Flat, parts, grounds, nets, nodeof)
             length(ends) > 1 && EB.join!(c, ends...)
             k in grounded && EB.ground!(c, ends...)
         end
+        conflict = startshafts!(c, parts)
+        if conflict !== nothing
+            refuse!(conflict...; code = "speed-conflict")
+            return nothing
+        end
         EB.CircuitBlock(c)
     catch e
         e isa EB.Refusal || rethrow()
@@ -119,7 +172,9 @@ function drawcircuit!(flat::Flat, parts, grounds, nets, nodeof)
     ins, outs = libraryports(circuit)
     inst = Inst("circuit#" * parts[1].path, "Circuit ($(parts[1].name))", DRAWN,
         Dict{Symbol, Any}(
-            :block => circuit, :shown => shown, :members => [i.path for i in parts],
+            :block => circuit, :circuit => c, :shown => shown, :turned => Tuple{Symbol, Symbol}[],
+            :carries => Dict(n => allequal(EB.kinds(q)) ? first(EB.kinds(q)) : :any
+            for (n, q) in zip(c.names, c.blocks)), :members => [i.path for i in parts],
             :ports => (ins,
                 [port(q.name; label = q.label, unit = normunit(q.unit),
                      width = q.width, probe = true, doc = q.doc)
@@ -129,6 +184,7 @@ function drawcircuit!(flat::Flat, parts, grounds, nets, nodeof)
     flat.names[inst.path] = inst.name
     # inputs of the whole follow the order of the parts, outputs too
     n = m = 0
+    turned = inst.prm[:turned]
     for (i, b) in zip(parts, c.blocks)
         for q in EB.outside(b)
             n += 1
@@ -139,10 +195,50 @@ function drawcircuit!(flat::Flat, parts, grounds, nets, nodeof)
             m += 1
             flat.alias[(i.path, q.name)] = (inst.path, outs[m].name)
         end
+        i.def === JOINED && push!(turned, (ins[n - 1].name, outs[m].name))
     end
     m == length(outs) ||
         error("the parts of $(inst.name) show $m values and the circuit $(length(outs))")
     return nothing
+end
+
+"""
+The speeds at which older shafts start in a circuit. What turns together has to start together, as nothing can turn at
+two speeds. An older part with the start speed 0 leaves it to the others, as it does among older parts.
+"""
+function startshafts!(c, parts)
+    shafts = sort([k for (k, i) in enumerate(parts) if i.def === JOINED];
+        by = k -> parts[k].prm[:w0] != 0)
+    for k in shafts
+        i, own = parts[k], c.blocks[k]::DrawnShaft
+        w = try
+            startspeed(c, "$(c.names[k]).speed")
+        catch e                 # two inertias on one shaft that disagree: without its own, it shows the speed of the others
+            e isa EB.Refusal && own.inertia > 0 || rethrow()
+            c.blocks[k] = DrawnShaft(0.0, 0.0, own.speeds)
+            startspeed(c, "$(c.names[k]).speed")
+        end
+        own.start == 0 || isapprox(w, own.start; rtol = 1e-3) || return (
+            "$(i.name) starts at $(short(own.start)) rad/s, but what it is wired to starts at $(short(w)) rad/s.",
+            "Give both the same start speed. 0 counts as not given for the older parts, but not for those of the electrical library.",
+            [i])
+        w = own.start == 0 ? w : own.start
+        c.blocks[k] = DrawnShaft(own.inertia, w, own.speeds)
+        for (prm, key, factor) in i.prm[:starts]
+            prm[key] = w * factor
+        end
+    end
+    return nothing
+end
+"A measured value of the circuit just after the start, with nothing at its inputs."
+function startspeed(c, name)
+    b = EB.CircuitBlock(c; outputs = [name])
+    x, z = EB.initial_continuous(b), EB.initial_discrete(b)
+    u, y = arrays(b, EB.inports(b)), arrays(b, EB.outports(b))
+    EB.start!(x, z, b, u, 0.0)
+    EB.event!(x, b, 1, true, z, u, nextfloat(0.0))
+    EB.outputs!(y, b, x, z, u, nextfloat(0.0))
+    return y[1][]
 end
 
 "Report pins without a partner, three phases as one."

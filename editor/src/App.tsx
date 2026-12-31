@@ -116,6 +116,26 @@ function TopBar() {
               }
             },
           ],
+          ...(['circuit', 'jl'] as const).map(
+            (kind) =>
+              [
+                kind === 'circuit' ? 'Export circuit as text' : 'Export circuit as Julia script',
+                async () => {
+                  try {
+                    const block = s.selected[0] ? (s.path ? `${s.path}/` : '') + s.selected[0] : ''
+                    const text = await engine.call('circuit', {
+                      model: s.doc,
+                      file: s.file,
+                      block,
+                      script: kind === 'jl',
+                    })
+                    download(`${s.doc.id}${kind === 'jl' ? '-circuit.jl' : '.circuit'}`, text)
+                  } catch (e) {
+                    s.toast((e as Error).message, 'error')
+                  }
+                },
+              ] as [string, () => void],
+          ),
           [
             'Export project bundle',
             async () => {

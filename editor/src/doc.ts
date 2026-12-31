@@ -14,7 +14,7 @@ export const emptyDoc = (): Doc => ({
   experiment: {
     tStart: 0,
     tStop: 10,
-    solver: 'tsit5',
+    solver: 'auto',
     reltol: 1e-8,
     abstol: 1e-10,
     outputInterval: 0.01,
@@ -164,9 +164,12 @@ const same = (w: Wire, a: End, b: End) =>
   w.from.block === a.block && w.from.port === a.port && w.to.block === b.block && w.to.port === b.port
 const article = (s: string) => (/^[aeiou]/.test(s) ? 'An ' : 'A ') + s
 const single: Kind[] = ['electrical', 'rotation', 'translation', 'heat', 'magnetic', 'any']
-/** Pins join pins of their own kind, and an open end fits to every single one. */
+const shaft = (k: Kind) => k === 'shaft' || k === 'rotation'
+/** Pins join pins of their own kind, an open end fits to every single one, and older shafts to those of the library. */
 export const joinable = (a: Kind, b: Kind) =>
-  a === b || ((a === 'any' || b === 'any') && single.includes(a) && single.includes(b))
+  a === b ||
+  (shaft(a) && shaft(b)) ||
+  ((a === 'any' || b === 'any') && single.includes(a) && single.includes(b))
 export const kindName = (k: Kind) =>
   ({
     signal: 'signal',
@@ -175,7 +178,7 @@ export const kindName = (k: Kind) =>
     shaft: 'shaft',
     ac: 'balanced three-phase terminal',
     phases: 'pin with three phases',
-    rotation: 'turning terminal of a circuit',
+    rotation: 'shaft',
     translation: 'terminal that moves in a line',
     heat: 'terminal for heat',
     magnetic: 'magnetic terminal',

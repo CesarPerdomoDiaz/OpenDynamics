@@ -33,6 +33,7 @@ Read and change
 
 Files and packages
   export <model> <script.jl> [--force]   a Julia script that rebuilds and runs the model
+  circuit <model> <file> [--block ID] [--force]   a drawn circuit as a circuit file, or as a script if the file ends in .jl
   migrate <model> <new file>             rewrite an older file in the present format
   bundle <model> <file> | unbundle <file> <new folder>
   opsd <household csv> <new csv> --column name --from 2016-06-01 [--days n]
@@ -57,7 +58,7 @@ const OPTIONS = Dict("run" => ["--set", "--stop", "--csv", "--quiet", "--signals
     "describe" => String[], "show" => ["--focus"],
     "edit" => ["--create", "--dry-run", "--base"], "diff" => String[], "equations" =>
         String[], "arrange" => String[],
-    "export" => ["--force"], "migrate" => String[],
+    "export" => ["--force"], "circuit" => ["--block", "--force"], "migrate" => String[],
     "bundle" => String[], "unbundle" => String[],
     "opsd" => ["--column", "--from", "--days"], "plugin" => String[], "mcp" =>
         ["--workspace", "--read-only"], "call" => String[],
@@ -434,6 +435,13 @@ function command(cmd, plain, options, json, out, err)
         ispath(plain[2]) && !has("--force") &&
             throw(ArgumentError("$(plain[2]) already exists; add --force to replace it"))
         write(plain[2], exportjulia(loadmodel(modelfile(plain[1]))))
+        return 0
+    elseif cmd == "circuit"
+        need(2)
+        ispath(plain[2]) && !has("--force") &&
+            throw(ArgumentError("$(plain[2]) already exists; add --force to replace it"))
+        write(plain[2], exportcircuit(loadmodel(modelfile(plain[1]));
+            block = something(opt("--block"), ""), script = endswith(plain[2], ".jl")))
         return 0
     elseif cmd == "migrate"
         need(2)

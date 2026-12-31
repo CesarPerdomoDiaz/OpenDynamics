@@ -14,7 +14,6 @@
   --pin: #5b3fa6;
   --ac: #1f6fb5;
   --shaft: #1f8a4c;
-  --rotation: #5f8a12;
   --translation: #8a6416;
   --heat: #c23b22;
   --magnetic: #a8327e;
@@ -52,7 +51,6 @@
   --pin: #b3a0f2;
   --ac: #6db3f2;
   --shaft: #5ecb8c;
-  --rotation: #a9cf5a;
   --translation: #d9b566;
   --heat: #ff8d73;
   --magnetic: #ee8fca;
@@ -870,7 +868,7 @@ kbd {
   border-color: var(--wire) !important;
 }
 .port.rotation {
-  border-color: var(--rotation) !important;
+  border-color: var(--shaft) !important;
 }
 .port.translation {
   border-color: var(--translation) !important;
@@ -966,11 +964,11 @@ kbd {
   r: 5px;
 }
 .wire.rotation .wire-line {
-  stroke: var(--rotation);
+  stroke: var(--shaft);
   stroke-width: 2.5;
 }
 .wire.rotation .junction {
-  fill: var(--rotation);
+  fill: var(--shaft);
 }
 .wire.translation .wire-line {
   stroke: var(--translation);

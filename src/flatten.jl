@@ -221,19 +221,22 @@ function flatten(m::Model)
         Dict{PortRef, PortRef}(), ports, diags, names)
     netlist = [sort!(nets[k]) for k in sort!(collect(keys(nets)))]
     buildpowernets!(flat, netlist)
-    buildcircuits!(flat, netlist)
     buildshafts!(flat, netlist)
+    buildcircuits!(flat, netlist)
     buildthreephase!(flat, netlist)
     return flat
 end
 
 const KINDNAMES = Dict(:signal => "signal", :power => "power-branch terminal",
     :electrical => "electrical pin", :shaft => "shaft", :ac => "balanced three-phase terminal",
-    :phases => "pin with three phases", :heat => "terminal for heat", :rotation => "turning terminal of a circuit",
+    :phases => "pin with three phases", :heat => "terminal for heat", :rotation => "shaft",
     :translation => "terminal that moves in a line", :magnetic => "magnetic terminal", :any => "open end")
-"Pins of circuits join pins of their own kind, and an open end fits to every single one."
+"""
+Pins of circuits join pins of their own kind, and an open end fits to every single one. The shafts of the older parts and
+those of the library are the same thing.
+"""
 function joinable(a, b)
-    a === b || :any in (a, b) && all(q -> q in CIRCUIT_KINDS && q !== :phases, (a, b))
+    a === b || minmax(a, b) === (:rotation, :shaft) || :any in (a, b) && all(q -> q in CIRCUIT_KINDS && q !== :phases, (a, b))
 end
 """
 Wires with three phases join a to a, b to b and c to c. Below the pins with three phases, every block has its single ones,
@@ -253,12 +256,11 @@ article(word) = (first(word) in "aeiou" ? "an " : "a ") * word
 function kindhint(a, b)
     :phases in (a, b) && :electrical in (a, b) ?
     "Select the block with three phases and show its single ones, or put a Phase Splitter between them." :
-    :phases in (a, b) && :ac in (a, b) ||
-    :rotation in (a, b) && :shaft in (a, b) ?
-    "Blocks of the electrical library and the older machine blocks describe networks and shafts in different ways and cannot be joined." :
+    :phases in (a, b) && :ac in (a, b) ?
+    "Blocks of the electrical library and the older machine blocks describe three phases in different ways and cannot be joined." :
     :signal in (a, b) ?
     "Use a sensor or source block to move between signals and physical terminals." :
-    :shaft in (a, b) ? "A machine converts between shaft and electrical terminals." :
+    :shaft in (a, b) || :rotation in (a, b) ? "A machine converts between shaft and electrical terminals." :
     :ac in (a, b) ?
     "An Inverter or a Grid Converter joins a DC bus and a three-phase network." :
     "An aggregate power branch is not an electrical pin; the two describe different levels of detail."
@@ -395,12 +397,8 @@ const MEASUREMENTS = (:m_p, :m_dis, :m_ch, :m_e)   # power now, max injection, m
 # Linear elements connected at pins form an island. Capacitor voltages and inductor currents are the
 # states; modified nodal analysis turns the island into dx/dt = A x + B u, y = C x + D u.
 function buildcircuits!(flat::Flat, netlist)
-    function kindof(r)
-        i = flat.byid[r[1]]
-        return only(q.kind for q in (i.ins..., i.outs...) if q.name === r[2])
-    end
     single(kind) = kind in CIRCUIT_KINDS && kind !== :phases
-    enets = [net for net in netlist if single(kindof(net[1]))]
+    enets = [net for net in netlist if any(r -> single(pinkind(flat, r)), net)]
     joints = [i for i in flat.insts if i.def.role === :joint]
     filter!(i -> i.def.role !== :joint, flat.insts)
     isempty(enets) && return

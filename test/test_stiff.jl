@@ -58,3 +58,52 @@ end
             maximum(abs, a[signal] .- b[signal]) / maximum(abs, a[signal]), 1e-6)
     end
 end
+
+"Something that settles within 10 µs beside something that takes a second. `fast` can be switched on later."
+function stiffmodel(; fast = 1e5)
+    m = Model("stiff")
+    add_block!(m, "u", "control.constant"; value = 1.0)
+    add_block!(m, "ss", "control.state_space"; A = [-1.0 0.0; fast -fast],
+        B = [1.0; 0.0;;], C = [0.0 1.0], D = [0.0;;], x0 = [0.0, 0.0])
+    connect!(m, "u.y" => "ss.u")
+    experiment!(m; tStop = 5.0, outputInterval = 0.05)
+    return m
+end
+names(r) = [q["name"] for q in r.meta["solvers"]]
+
+@testset "the solver chooses itself" begin
+    m = stiffmodel()
+    r, a = simulate(m), 1e5
+    @test r.meta["solver"] == "auto" && names(r) == ["Tsit5", "Rodas5P"]
+    exact(t) = 1 - a / (a - 1) * exp(-t) + exp(-a * t) / (a - 1)
+    record("P03", "stiff response with the automatic choice, largest error",
+        maximum(abs, r["ss.y"] .- exact.(r.t)), 1e-6)
+    implicit = simulate(m; solver = "rodas5p")
+    @test r.meta["accepted"] < 2 * implicit.meta["accepted"] + 200
+    # counted, not timed: again the same, digit by digit
+    @test simulate(m).data == r.data
+    # not stiff, or too short for it to matter: nothing changes
+    for (q, stop) in ((stiffmodel(; fast = 50.0), 5.0), (m, 1e-3))
+        x, y = simulate(q; tStop = stop), simulate(q; tStop = stop, solver = "tsit5")
+        @test names(x) == ["Tsit5"] && x.data == y.data
+    end
+    # a fast oscillation that does not die out has to be followed: an implicit solver is no help
+    m = Model("oscillation")
+    add_block!(m, "ss", "control.state_space"; A = [0.0 3000.0; -3000.0 0.0],
+        B = [0.0; 0.0;;], C = [1.0 0.0], D = [0.0;;], x0 = [1.0, 0.0])
+    add_block!(m, "u", "control.constant")
+    connect!(m, "u.y" => "ss.u")
+    r = simulate(m; tStop = 2.0, outputInterval = 0.01)
+    @test names(r) == ["Tsit5"]
+    # samples, a limit that is reached and a step, on both sides of a change of the solver
+    m = stiffmodel()
+    add_block!(m, "ref", "control.step"; time = 2.0, final = 0.5)
+    add_block!(m, "pi", "control.discrete_pid"; Kp = 2.0, Ki = 1.0, Ts = 0.1)
+    add_block!(m, "limit", "control.saturation"; lower = -0.8, upper = 0.8)
+    removeblock!(m, "u")
+    foreach(w -> connect!(m, w), ("ref.y" => "pi.r", "ss.y" => "pi.y", "pi.u" => "limit.u", "limit.y" => "ss.u"))
+    x, y = simulate(m), simulate(m; solver = "rodas5p")
+    @test "Rodas5P" in names(x) && x.t == y.t && x.ticks == y.ticks
+    record("P03", "sampled control, automatic against Rodas5P",
+        maximum(abs, x["ss.y"] .- y["ss.y"]), 1e-6)
+end

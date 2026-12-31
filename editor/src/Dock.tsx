@@ -179,11 +179,9 @@ function Signals({ height }: { height: number }) {
     .filter((s) => `${s.label} ${s.name}`.toLowerCase().includes(q.toLowerCase()))
     .slice(0, 300)
   const toggle = (s: Signal) =>
-    useStore
-      .getState()
-      .set({
-        picked: picked.includes(s.name) ? picked.filter((p) => p !== s.name) : [...picked, s.name].slice(-8),
-      })
+    useStore.getState().set({
+      picked: picked.includes(s.name) ? picked.filter((p) => p !== s.name) : [...picked, s.name].slice(-8),
+    })
   return (
     <div className="signals">
       <div className="signal-list">
@@ -219,6 +217,15 @@ function Signals({ height }: { height: number }) {
       </div>
     </div>
   )
+}
+
+/** "Automatic: Tsit5, from 0.0012 s Rodas5P" */
+function usedSolvers(m: Record<string, any>) {
+  if (m.solver !== 'auto' || !m.solvers) return String(m.solver)
+  const parts = m.solvers.map((q: { from: number; name: string }, i: number) =>
+    i ? `from ${formatNumber(q.from)} s ${q.name}` : q.name,
+  )
+  return `automatic: ${parts.length > 5 ? [...parts.slice(0, 5), '…'].join(', ') : parts.join(', ')}`
 }
 
 export function Problems() {
@@ -356,7 +363,7 @@ function Details() {
     ['Status', run.status + (run.message ? ` — ${run.message}` : '')],
     [
       'Solver',
-      `${m.solver}${m.dt ? `, step ${m.dt} s` : m.reltol ? `, tolerance ${m.reltol} / ${m.abstol}` : ''}`,
+      `${usedSolvers(m)}${m.dt ? `, step ${m.dt} s` : m.reltol ? `, tolerance ${m.reltol} / ${m.abstol}` : ''}`,
     ],
     [
       'Steps',

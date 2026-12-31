@@ -45,7 +45,7 @@ mutable struct Model
 end
 
 function default_experiment()
-    Dict{String, Any}("tStart" => 0, "tStop" => 10, "solver" => "tsit5", "reltol" => 1e-8,
+    Dict{String, Any}("tStart" => 0, "tStop" => 10, "solver" => "auto", "reltol" => 1e-8,
         "abstol" => 1e-10, "outputInterval" => 0.01, "seed" => 1, "mode" => "dynamic")
 end
 
