@@ -17,6 +17,7 @@ const order = [
   'Drives',
   'Vehicle',
   'Rotation',
+  'Grids with phasors',
   'Microgrid',
   'Power devices',
   'Storage',

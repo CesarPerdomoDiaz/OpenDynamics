@@ -134,6 +134,9 @@ function Inst(path, name, def, prm)
             0, 0, 0, 0, Dict(), 0, 0, 0, 0, 0, 0, 0, 0))
 end
 
+"The block on the canvas after which the compiler has named something that it made, such as `shaft#gear` or `shaft#gear@b`."
+madeafter(path) = String(first(split(last(split(path, '#')), '@')))
+
 # Accessors used inside block definitions. They return expressions, not values.
 sigsym(k::Int) = Symbol("s", k)
 function u(b::Inst, p::Symbol, i::Int = 1)

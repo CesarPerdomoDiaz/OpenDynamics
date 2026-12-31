@@ -224,11 +224,12 @@ function flatten(m::Model)
     buildshafts!(flat, netlist)
     buildcircuits!(flat, netlist)
     buildthreephase!(flat, netlist)
+    buildgrids!(flat, netlist)
     return flat
 end
 
 const KINDNAMES = Dict(:signal => "signal", :power => "power-branch terminal",
-    :electrical => "electrical pin", :shaft => "shaft", :ac => "balanced three-phase terminal",
+    :electrical => "electrical pin", :shaft => "shaft", :ac => "balanced three-phase terminal", :grid => "bus terminal",
     :phases => "pin with three phases", :heat => "terminal for heat", :rotation => "shaft",
     :translation => "terminal that moves in a line", :magnetic => "magnetic terminal", :any => "open end")
 """
@@ -236,8 +237,9 @@ Pins of circuits join pins of their own kind, and an open end fits to every sing
 those of the library are the same thing.
 """
 function joinable(a, b)
-    a === b || minmax(a, b) === (:rotation, :shaft) ||
-        :any in (a, b) && all(q -> q in CIRCUIT_KINDS && q !== :phases, (a, b))
+    turning(k) = k in (:rotation, :shaft)
+    (a === b || turning(a) && turning(b)) && return true
+    return :any in (a, b) && all(q -> (q in CIRCUIT_KINDS && q !== :phases) || turning(q), (a, b))
 end
 """
 Wires with three phases join a to a, b to b and c to c. Below the pins with three phases, every block has its single ones,
@@ -255,7 +257,7 @@ end
 kindname(k) = get(KINDNAMES, k, String(k))
 article(word) = (first(word) in "aeiou" ? "an " : "a ") * word
 function kindhint(a, b)
-    :phases in (a, b) && :electrical in (a, b) ?
+    :phases in (a, b) && (:electrical in (a, b) || :any in (a, b)) ?
     "Select the block with three phases and show its single ones, or put a Phase Splitter between them." :
     :phases in (a, b) && :ac in (a, b) ?
     "Blocks of the electrical library and the older machine blocks describe three phases in different ways and cannot be joined." :
@@ -263,6 +265,8 @@ function kindhint(a, b)
     "Use a sensor or source block to move between signals and physical terminals." :
     :shaft in (a, b) || :rotation in (a, b) ?
     "A machine converts between shaft and electrical terminals." :
+    :grid in (a, b) ?
+    "A grid with phasors knows only sizes and angles of voltages. It joins buses, lines, transformers, loads and machines for grids, and no circuits." :
     :ac in (a, b) ?
     "An Inverter or a Grid Converter joins a DC bus and a three-phase network." :
     "An aggregate power branch is not an electrical pin; the two describe different levels of detail."

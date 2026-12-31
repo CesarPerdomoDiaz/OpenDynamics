@@ -21,10 +21,11 @@ import {
 } from '@xyflow/react'
 import { allTerminals, currentRun, useStore } from './store'
 import { connectionProblem, graphAt, join, leafOf, moveBlocks, portInfo, setPlace } from './doc'
-import { pathData, routeAll, shapeOf, type Drawn, type Pt, type Shape } from './route'
+import { onBar, pathData, routeAll, shapeOf, type Drawn, type Pt, type Shape } from './route'
 import { BlockSymbol, paramValue } from './Symbol'
 import type { Block, BlockType, End } from './types'
 import { QuickAdd } from './Palette'
+import { flowOf } from './flow'
 
 type Data = {
   block: Block
@@ -34,6 +35,10 @@ type Data = {
   full: string
   flip: boolean
   mark?: string
+  /** a ground that holds something that moves */
+  wall?: boolean
+  /** what the load flow found here */
+  flow?: string
 }
 type BlockNode = Node<Data, 'block'>
 type WireEdge = Edge<{ drawn: Drawn; mark?: string; several: boolean }, 'wire'>
@@ -57,7 +62,7 @@ const BlockView = memo(function BlockView({ data, selected }: NodeProps<BlockNod
     left = at('left') > 1,
     right = at('right') > 1
   // pins of a circuit say what they are, unless there are only two of them
-  const circuit = role === 'part' || role === 'joint',
+  const circuit = role === 'part' || role === 'joint' || role === 'grid',
     named =
       circuit &&
       Object.values(shape.spots).filter((q) => q.port.kind !== 'signal').length >
@@ -71,6 +76,7 @@ const BlockView = memo(function BlockView({ data, selected }: NodeProps<BlockNod
     `shape-${role === 'bus' ? 'bus' : role === 'device' || role === 'ems' ? 'device' : kind}`,
     selected && 'selected',
     problem && `has-${problem}`,
+    [...(def?.inputs ?? []), ...(def?.outputs ?? [])].some((p) => p.kind === 'grid') && 'dom-grid',
     [...(def?.inputs ?? []), ...(def?.outputs ?? [])].some((p) => p.kind === 'ac')
       ? 'dom-ac'
       : [...(def?.inputs ?? []), ...(def?.outputs ?? [])].some((p) => p.kind === 'shaft') && 'dom-shaft',
@@ -102,7 +108,7 @@ const BlockView = memo(function BlockView({ data, selected }: NodeProps<BlockNod
         <div
           className={`face ${labelled && role === 'block' && kind !== 'subsystem' && kind !== 'element' && (physical ? left !== right : many('in') !== many('out')) ? ((physical ? left : many('in') !== flip) ? 'aside-right' : 'aside-left') : ''}`}
         >
-          <BlockSymbol block={block} def={def} />
+          <BlockSymbol block={block} def={data.wall && def ? { ...def, symbol: 'wall' } : def} />
         </div>
       )}
       {Object.values(shape.spots).map((s) => (
@@ -111,9 +117,9 @@ const BlockView = memo(function BlockView({ data, selected }: NodeProps<BlockNod
             id={s.port.name}
             type={handleType(s)}
             position={sides[s.side]}
-            className={`port ${s.port.kind} ${s.dir} side-${s.side} ${role === 'bus' && s.port.kind === 'power' ? 'rail' : ''}`}
+            className={`port ${s.port.kind} ${s.dir} side-${s.side} ${role === 'bus' && onBar(s.port.kind) ? 'rail' : ''}`}
             style={
-              role === 'bus' && s.port.kind === 'power'
+              role === 'bus' && onBar(s.port.kind)
                 ? { left: 0, top: 0, width: shape.w, height: shape.h }
                 : { left: s.x, top: s.y }
             }
@@ -147,7 +153,12 @@ const BlockView = memo(function BlockView({ data, selected }: NodeProps<BlockNod
             )}
         </div>
       ))}
-      {kind !== 'note' && <div className="blk-name">{block.name}</div>}
+      {kind !== 'note' && (
+        <div className="blk-name">
+          {block.name}
+          {data.flow && <span className="flow">{data.flow}</span>}
+        </div>
+      )}
       {problem && (
         <div className={`flag ${problem}`} aria-label={problem}>
           {problem === 'error' ? '!' : '?'}
@@ -201,7 +212,8 @@ export function Canvas() {
     types = useStore((s) => s.types),
     ownTerminals = useStore((s) => s.terminals),
     terminals = preview?.terminals ?? ownTerminals,
-    marks = preview?.marks
+    marks = preview?.marks,
+    loadFlow = useStore((s) => (s.showFlow && !s.preview ? s.loadFlow : null))
   const selected = useStore((s) => s.selected),
     selectedWires = useStore((s) => s.selectedWires),
     diagnostics = useStore((s) => s.diagnostics)
@@ -253,6 +265,21 @@ export function Canvas() {
     [g, types],
   )
 
+  // A ground holds whatever is joined to it. For a shaft or a rod it is drawn as a wall.
+  const walls = useMemo(() => {
+    const still = new Set<string>()
+    for (const w of Object.values(g.wires))
+      for (const [a, b] of [
+        [w.from, w.to],
+        [w.to, w.from],
+      ])
+        if (types[g.blocks[a.block]?.type]?.role === 'ground') {
+          const kind = portInfo(term[join(path, b.block)], b.port)?.kind ?? ''
+          if (['shaft', 'rotation', 'translation'].includes(kind)) still.add(a.block)
+        }
+    return still
+  }, [g, types, term, path])
+
   // Unchanged blocks keep their node object, so moving one block in a large diagram redraws only that one.
   const cache = useRef(new Map<string, { key: unknown[]; node: BlockNode }>())
   const nodes = useMemo(() => {
@@ -272,6 +299,8 @@ export function Canvas() {
         p.x,
         p.y,
         marks?.[full],
+        flowOf(loadFlow, full, !!place?.flip),
+        walls.has(id),
       ]
       const old = cache.current.get(full)
       if (old && old.key.every((v, i) => v === key[i])) {
@@ -283,7 +312,7 @@ export function Canvas() {
         // Terminal positions are known exactly. Without them React Flow forgets a node's terminals each time it
         // is redrawn until the browser has measured it again, and a wire dropped in that moment is lost.
         handles: Object.values(sh.spots).map((q) => {
-          const rail = roles[id] === 'bus' && q.port.kind === 'power',
+          const rail = roles[id] === 'bus' && onBar(q.port.kind),
             w = rail ? sh.w : 10,
             h = rail ? sh.h : 10
           return {
@@ -312,6 +341,8 @@ export function Canvas() {
           full,
           flip: !!place?.flip,
           mark: marks?.[full],
+          wall: walls.has(id),
+          flow: flowOf(loadFlow, full, !!place?.flip),
         },
       }
       next.set(full, { key, node })
@@ -319,7 +350,7 @@ export function Canvas() {
     })
     cache.current = next
     return r
-  }, [g, doc.layout, path, drag, term, types, selected, problems, shapes, roles, marks])
+  }, [g, doc.layout, path, drag, term, types, selected, problems, shapes, roles, marks, loadFlow, walls])
 
   const settled = useMemo(
     () => routeAll(g, doc, path, shapes, roles, {}),

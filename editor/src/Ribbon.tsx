@@ -24,6 +24,7 @@ const icons = {
   checks: icon('M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5'),
   explore: icon('M4 20V4M4 20h16M8 16l3-5 3 3 5-8', <circle cx="19" cy="6" r="1.500" />),
   analysis: icon('M3 6h9c4 0 5 8 9 8M3 20h18M3 10h7c5 0 5 7 11 7'),
+  flow: icon('M4 4v16M20 4v16M4 8h12M13 5l3 3-3 3M20 16H8M11 13l-3 3 3 3'),
   agent: icon('M12 3v3M6 6h12v10H6zM9 20h6M9.500 10v2M14.500 10v2M3 10v3M21 10v3'),
 }
 
@@ -63,6 +64,10 @@ const Section = ({ name, children }: { name: string; children: ReactNode }) => (
   </div>
 )
 
+/** Are there blocks of a grid with phasors, at any level? */
+const hasGrid = (blocks: Doc['blocks']): boolean =>
+  Object.values(blocks).some((b) => b.type.startsWith('grid.') || (b.graph && hasGrid(b.graph.blocks)))
+
 export function Ribbon({
   guard,
   blank,
@@ -74,7 +79,9 @@ export function Ribbon({
 }) {
   const tab = useStore((s) => s.tab),
     dock = useStore((s) => s.dock),
-    picked = useStore((s) => s.selected.length)
+    picked = useStore((s) => s.selected.length),
+    shown = useStore((s) => s.showFlow),
+    grid = useStore((s) => hasGrid(s.doc.blocks))
   const s = useStore.getState
   const panel = (t: Tab, name: keyof typeof icons, label: string, hint: string) => (
     <Tool
@@ -115,7 +122,21 @@ export function Ribbon({
           go={() => s().flip()}
         />
       </Section>
-      <Section name="Simulate">{run}</Section>
+      <Section name="Simulate">
+        {run}
+        {grid && (
+          <Tool
+            name="flow"
+            label="Load flow"
+            hint="Show the voltages of the buses and the powers of the lines at the start"
+            on={shown}
+            go={() => {
+              // without a solution, the reason is under Problems
+              s().set({ showFlow: !shown, ...(!shown && !s().loadFlow && { tab: 'problems', dock: true }) })
+            }}
+          />
+        )}
+      </Section>
       <Section name="Results">
         {panel('scopes', 'scopes', 'Scopes', 'Show the scopes')}
         {panel('signals', 'signals', 'Signals', 'Pick signals to plot')}

@@ -19,7 +19,7 @@ using DiffEqBase: DEVerbosity
 import SciMLLogging
 using PrecompileTools: @setup_workload, @compile_workload
 
-export Model, Block, BlockDef, Diagnostic, ModelError, Profile, RunResult
+export loadflow, Model, Block, BlockDef, Diagnostic, ModelError, Profile, RunResult
 export add_block!, connect!, setparam!, removeblock!, experiment!, loadmodel, savemodel,
        simulate, compile, check, samples, register_block!, param, port
 export linearize, lqr, observergain
@@ -36,6 +36,7 @@ include("flatten.jl")
 include("physical.jl")
 include("library.jl")
 include("drawn.jl")
+include("grids.jl")
 include("compile.jl")
 include("simulate.jl")
 include("optional.jl")
@@ -61,6 +62,7 @@ include("blocks/threephase.jl")
 include("blocks/machines.jl")
 include("blocks/drives.jl")
 include("blocks/vehicle.jl")
+include("blocks/grids.jl")
 include("worker.jl")
 include("service.jl")
 include("guide.jl")

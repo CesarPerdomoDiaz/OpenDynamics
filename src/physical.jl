@@ -124,8 +124,10 @@ function buildshafts!(flat::Flat, netlist)
             continue
         end
         used = sort!(unique(q.net for q in members))
+        name = "shaft#" * members[1].inst.path
+        haskey(flat.byid, name) && (name *= "@" * String(members[1].port))      # both ends of one spring
         inst = Inst(
-            "shaft#" * members[1].inst.path, "Shaft (" * members[1].inst.name * ")", SHAFT,
+            name, "Shaft (" * members[1].inst.name * ")", SHAFT,
             Dict{Symbol, Any}(
                 :J => inertia, :w0 => w0, :torque => [factor[q.net] for q in members],
                 :speed => [factor[n] for n in used], :joined => !isempty(joints)))

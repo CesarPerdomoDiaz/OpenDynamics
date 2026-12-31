@@ -74,8 +74,16 @@ Inputs and outputs as ports of our own. In the package an input and an output ma
 name. Here a wire names only a port, so such an output is called `name_out`.
 """
 function libraryports(b)
-    return signalports(EB.inports(b), EB.outports(b))
+    ins, outs = signalports(EB.inports(b), EB.outports(b))
+    # added to an operating point: without a wire they are zero
+    EB.about(EB.blocktype(b)).group in ("Exciters", "Governors") && (ins = map(ins) do q
+        q.name in DEVIATIONS ? again(q; optional = true) : q
+    end)
+    return ins, outs
 end
+const DEVIATIONS = (:reference, :stabiliser, :load_reference, :load_setting)
+"A port with some of its properties changed."
+again(q::Port; new...) = Port(; (f => getfield(q, f) for f in fieldnames(Port))..., new...)
 function signalports(ins, outs, taken = Set{String}(); probe = false)
     taken = union(taken, (q.name for q in ins))
     make(q, name, probe) = Port(; name = Symbol(name), label = plainwords(q.name),
@@ -252,7 +260,7 @@ end
 function LibraryUnit(b::Inst)
     q = b.def.library(b.prm)
     x, z = EB.initial_continuous(q), EB.initial_discrete(q)
-    return LibraryUnit(b.name, String(split(b.path, '#')[end]),
+    return LibraryUnit(b.name, madeafter(b.path),
         get(b.prm, :shown, Dict{String, String}()), q, arrays(q, EB.inports(q)),
         arrays(q, EB.outports(q)), fill(false, EB.condition_count(q)),
         copy(z), zeros(4), x, z)
@@ -371,5 +379,6 @@ end
 end
 
 for T in EB.blocks()
+    T <: EB.Grids.GridMachine && continue           # they have a pin for a bus as well, see grids.jl
     register_block!(T <: EB.SignalBlock ? librarydef(T) : partdef(T))
 end

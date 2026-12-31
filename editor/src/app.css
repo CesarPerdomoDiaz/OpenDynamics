@@ -11,6 +11,7 @@
   --accent-soft: #dcecec;
   --wire: #2b3d41;
   --power: #a65a00;
+  --grid: #0b6e7f;
   --pin: #5b3fa6;
   --ac: #1f6fb5;
   --shaft: #1f8a4c;
@@ -48,6 +49,7 @@
   --accent-soft: #1d3a3e;
   --wire: #b9c8c9;
   --power: #f0a24a;
+  --grid: #56c2d3;
   --pin: #b3a0f2;
   --ac: #6db3f2;
   --shaft: #5ecb8c;
@@ -646,6 +648,16 @@ kbd {
   color: var(--ink);
   pointer-events: none;
 }
+/* what the load flow found */
+.blk-name .flow {
+  display: block;
+  color: var(--grid);
+  font-size: 11px;
+}
+.shape-bus .blk-name .flow {
+  display: inline;
+  margin-left: 8px;
+}
 .blk.selected {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
 }
@@ -804,6 +816,10 @@ kbd {
   font-weight: 600;
   color: var(--ink);
 }
+/* the bar of a bus in a grid with phasors */
+.shape-bus.dom-grid {
+  background: var(--grid);
+}
 .shape-device {
   border-color: var(--power);
 }
@@ -851,6 +867,9 @@ kbd {
   width: 7px !important;
   height: 7px !important;
   margin: -3.5px 0 0 -3.5px;
+}
+.port.grid {
+  border-color: var(--grid) !important;
 }
 .port.power {
   border-color: var(--power) !important;
@@ -962,6 +981,13 @@ kbd {
 }
 .wire.several .wire-line {
   stroke-width: 2.5;
+}
+.wire.grid .wire-line {
+  stroke: var(--grid);
+  stroke-width: 2.5;
+}
+.wire.grid .junction {
+  fill: var(--grid);
 }
 .wire.power .wire-line {
   stroke: var(--power);
