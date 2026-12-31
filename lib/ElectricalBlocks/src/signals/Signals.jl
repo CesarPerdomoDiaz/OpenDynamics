@@ -11,6 +11,7 @@ include("transforms.jl")
 include("measurements.jl")
 include("lockedloops.jl")
 include("waves.jl")
+include("sourcewaves.jl")
 include("logic.jl")
 include("filters.jl")
 include("controllers.jl")
@@ -20,7 +21,8 @@ publish!(PulseWidthModulator, BridgeModulator, ModuleModulator, ModulationWave,
     ThyristorPulses, ClarkeTransform, ParkTransform, AxesRotation, SymmetricalComponents,
     MultiphaseTransform, MovingAverage, RmsMeasurement, HarmonicMeasurement,
     DistortionMeasurement, PowerMeasurement, InstantaneousPower, SequenceMeasurement,
-    PhaseLockedLoop, ThreePhaseSine, ProgrammedThreePhase, StairGenerator, SampleAndHold,
+    PhaseLockedLoop, ThreePhaseSine, ProgrammedThreePhase, StairGenerator, SourceWave,
+    WaveVoltageSource, WaveCurrentSource, SampleAndHold,
     SetResetFlipFlop, ShiftRegister, Counter, ChangeDetector, Monostable, OnOffDelay,
     VariableLowPass, SampledLowPass, VariableSecondOrderFilter, WrappedIntegrator,
     SampledWrappedIntegrator, RSTController, SmithPredictor, AdaptiveController,

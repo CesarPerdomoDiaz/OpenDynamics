@@ -638,6 +638,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - control.step: Step. Switches from the initial to the final value at the step time
 - library.programmed_signal: Programmed signal. Steps, ramps, pulses, or any line through points
 - library.programmed_three_phase: Programmed three-phase wave. Three phases whose amplitude, frequency and phase go through points, in lines or steps: a voltage dip, a drifting grid, a jump of the angle
+- library.source_wave: Wave of a source. The waves that sources have in circuit simulators, as a signal: constant, damped sine, pulse, exponential rise and fall, lines through points, and a sine with a swinging frequency
 - library.stair_generator: Stairs. A value that rises or falls in equal steps, once or again and again
 - library.three_phase_sine: Three-phase sine. Three equal sines, a third of a period apart, and their angle.
 
@@ -648,6 +649,8 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.three_phase_current_source: Three-phase current source. Three currents that flow into the terminals a, b, c and out of n, whatever the voltages
 - library.three_phase_voltage_source: Three-phase voltage source. Three voltages against the neutral n, each behind a resistance and an inductance
 - library.voltage_source: Voltage source. The voltage from p to n is the input, whatever the current.
+- library.wave_current_source: Current source with a wave. The current from p through the source to n follows a wave of its own, whatever the voltage: constant, damped sine, pulse, exponential, lines through points, or a sine with a swinging frequency.
+- library.wave_voltage_source: Voltage source with a wave. The voltage from p to n follows a wave of its own, whatever the current: constant, damped sine, pulse, exponential, lines through points, or a sine with a swinging frequency.
 
 **Stabilisers**
 - library.dual_stabiliser: Stabiliser with two inputs. Finds the change of speed from speed and electrical power together
