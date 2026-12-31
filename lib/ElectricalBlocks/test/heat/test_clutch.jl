@@ -46,10 +46,9 @@ end
     for (speed, load) in ((w0, 0.0), (0.0, 0.0), (0.0, -1.0), (-w0, 0.0))
         c = circuit(
             ["wheel" => Inertia(J, speed), "load" => TorqueSource(),
-                "brake" => Clutch(T, 1.0, 1.0)],
-            ["wheel.a load.a brake.a"],
-            "brake.b")
-        r = run(c, ("wheel.speed", "brake.torque"), 1.0; maxstep = 0.01,
+                "brake" => Clutch(T, 1.0, 1.0), "housing" => Housing()],
+            ["wheel.a load.a brake.a", "brake.b housing.a"])
+        r = run(c, ("wheel.speed", "brake.torque", "housing.torque"), 1.0; maxstep = 0.01,
             inputs = ["brake_pressure" => t -> rise * t, "load_torque" => t -> load])
         # J w' = load - sign(w) T rise t, until it rests; at rest from 1/16 s on it could hold 1 N m
         ends = load == 0 ? sqrt(2J * abs(speed) / (T * rise)) : 2 * abs(load) / (T * rise)
@@ -59,6 +58,7 @@ end
             abs(when(r, "c.wheel_speed", v -> abs(v) < 1e-9; from = 1e-3) - ends), 1e-7)
         @test abs(last(r, "c.wheel_speed")) < 1e-12
         @test last(r, "c.brake_torque")≈load atol=1e-9
+        @test r["c.housing_torque"] ≈ r["c.brake_torque"]
         speed == load == 0 || record("HM15", "  balance", r.energy["c"], 1e-9)
     end
 end

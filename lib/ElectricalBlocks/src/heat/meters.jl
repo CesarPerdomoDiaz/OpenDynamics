@@ -5,20 +5,22 @@ struct PassedBy <: SignalBlock
     what::String
     start::Float64
 end
-const PASSING = ["heat", "rotation", "motion in a line"]
+const PASSING = ["heat", "rotation", "motion in a line", "flux"]
 function settings(::Type{<:PassedBy})
     [Setting("what", :choice, "heat"; options = PASSING, help = "What is measured"),
-        Setting("start", :number, 0.0; help = "Angle or position at the start")]
+        Setting("start", :number, 0.0; help = "Angle, position or flux at the start")]
 end
 function about(::Type{<:PassedBy})
     About("Counter of a meter"; group = "Motion",
         help = "Sums up over time what goes through a meter.",
-        source = "Definitions: heat = ∫ heat flow dt, angle = ∫ speed dt, work = ∫ torque·speed dt")
+        source = "Definitions: heat = ∫ heat flow dt, angle = ∫ speed dt, flux = ∫ rate dt, work = ∫ torque·speed dt")
 end
 turning(b::PassedBy) = b.what == "rotation"
 function inports(b::PassedBy)
     b.what == "heat" &&
         return [Port("heat_flow"; unit = "W", help = "Heat flow from a to b")]
+    b.what == "flux" &&
+        return [Port("flux_rate"; unit = "V", help = "Rate of the flux")]
     turning(b) && return [Port("speed"; unit = "rad/s", help = "Speed"),
         Port("torque"; unit = "N*m", help = "Torque from a to b")]
     return [Port("speed"; unit = "m/s", help = "Speed"),
@@ -27,6 +29,7 @@ end
 function outports(b::PassedBy)
     b.what == "heat" &&
         return [Port("heat"; unit = "J", help = "Heat that has passed from a to b")]
+    b.what == "flux" && return [Port("flux"; unit = "V*s", help = "Flux from a to b")]
     work = Port("work"; unit = "J", help = "Work that has passed from a to b")
     return [
         turning(b) ? Port("angle"; unit = "rad", help = "Angle, not reduced to one turn") :
@@ -34,7 +37,9 @@ function outports(b::PassedBy)
         work]
 end
 feedthrough(b::PassedBy) = fill(false, length(inports(b)))
-initial_continuous(b::PassedBy) = b.what == "heat" ? [0.0] : [b.start, 0.0]
+function initial_continuous(b::PassedBy)
+    return b.what == "heat" ? [0.0] : b.what == "flux" ? [b.start] : [b.start, 0.0]
+end
 function outputs!(y, ::PassedBy, x, z, u, t)
     for k in eachindex(x)
         y[k][] = x[k]

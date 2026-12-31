@@ -4,7 +4,7 @@
 
 **Yardstick.** The blocks of Simscape Electrical R2026b, [compared one by one](003-coverage.md) with ours.
 <!-- coverage:summary -->
-**294 of its 435 blocks are covered today.** We have 24 more in a simpler form, and 36 can be put together from existing blocks. Another 19 are finished in the library package and wait for their place in the program.
+**294 of its 435 blocks are covered today.** We have 24 more in a simpler form, and 36 can be put together from existing blocks. Another 29 are finished in the library package and wait for their place in the program.
 <!-- /coverage:summary -->
 
 Written on 30 December 2026. It replaces the limits of the [first development plan](004-first-plan.md), which left out switching converters and three-phase transients.
@@ -147,7 +147,7 @@ Synchronous machine models used in grid studies, exciters, stabilisers and gover
 Thermal parts and optional heat terminals on parts that lose power, magnetic circuits with saturation, solenoids and piezo actuators, linear machines, and sensors for temperature, strain, pressure and acceleration.
 
 <!-- coverage:done-7 -->
-**Done so far:** 3 of 30 blocks are covered, and 1 more are there in a simpler form. Types: `CauerLadder`, `FosterLadder`, `HeatSink`, `HeatingResistor`.
+**Done so far:** 3 of 30 blocks are covered, and 1 more are there in a simpler form. Another 10 are finished in the package. Types: `LinearActuator`, `RotaryActuator`, `PiezoBender`, `PiezoStack`, `PiezoRotor`, `Solenoid`, `LinearMotor`, `EddyCurrents`, `Winding`, `CauerLadder`, `FosterLadder`, `HeatSink`, `HeatingResistor`.
 <!-- /coverage:done-7 -->
 
 **Checks:** heat flow through layers against the exact solution. Force of a solenoid equal to the change of magnetic energy with position. Thermocouples against the public reference tables.

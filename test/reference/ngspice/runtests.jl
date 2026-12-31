@@ -352,6 +352,7 @@ end
             record("EL20", "amplifier and its limit, $supply, $place, $changes changes", e, 1e-5)
         end
     end
+end
 
 # ---------------------------------------------------------------- sources that make their waves themselves
 

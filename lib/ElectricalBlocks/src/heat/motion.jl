@@ -56,6 +56,35 @@ function measures(::Mass)
     ["speed" => (1, :velocity, "Speed"), "force" => (1, :force, "Force that speeds it up")]
 end
 
+"""
+What a shaft is held by: the ground of everything that turns.
+"""
+struct Housing <: TerminalBlock end
+function about(::Type{<:Housing})
+    About("Housing"; group = "Motion",
+        help = "Does not turn, whatever torque acts on it. A brake, a bearing or a spring that is held at one end needs it.",
+        source = "Definition: speed = 0", symbol = "housing")
+end
+terminals(::Housing) = ["a"]
+kinds(::Housing) = [:rotation]
+# an ideal transformer with a shorted second side: a joint whose flow can be measured
+parts(::Housing) = [Circuits.transformer("", 1, 0, 0, 0, 1.0)]
+measures(::Housing) = ["torque" => (1, :torque, "Torque on the housing")]
+
+"""
+What stands still beside things that move in a line.
+"""
+struct Frame <: TerminalBlock end
+function about(::Type{<:Frame})
+    About("Frame"; group = "Motion",
+        help = "Does not move, whatever force acts on it: the floor, a wall or the frame of a machine.",
+        source = "Definition: speed = 0", symbol = "frame")
+end
+terminals(::Frame) = ["a"]
+kinds(::Frame) = [:translation]
+parts(::Frame) = [Circuits.transformer("", 1, 0, 0, 0, 1.0)]
+measures(::Frame) = ["force" => (1, :force, "Force on the frame")]
+
 # ---------------------------------------------------------------- springs
 
 function spring(b, stretch)
