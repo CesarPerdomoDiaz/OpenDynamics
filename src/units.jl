@@ -48,7 +48,10 @@ const UNIT_TABLE = Dict{String, Tuple{String, Float64}}(
     "eV" => ("band gap", 1.0), "J/K" => ("heat capacity", 1.0),
     "K/W" => ("thermal resistance", 1.0), "W/(m·K)" => ("thermal conductivity", 1.0),
     "W/(m²·K)" => ("heat transfer coefficient", 1.0), "N/m" => ("stiffness", 1.0),
-    "S" => ("conductance", 1.0))
+    "1/H" => ("reluctance", 1.0), "T" => ("flux density", 1.0),
+    "Ω·m" => ("resistivity", 1.0), "m/V" => ("strain per field", 1.0),
+    "Pa" => ("pressure", 1.0), "W/(N·m)²" => ("loss per torque squared", 1.0),
+    "W/N²" => ("loss per force squared", 1.0), "S" => ("conductance", 1.0))
 
 const UNIT_ALIAS = Dict("ohm" => "Ω", "Ohm" => "Ω", "kohm" => "kΩ",
     "mohm" => "mΩ", "uF" => "µF", "μF" => "µF", "uH" => "µH",

@@ -1,5 +1,8 @@
 # What the test files share.
 
+"The permeability of the vacuum in H/m."
+const MU0 = 4e-7pi
+
 "Blocks by name, joints as texts `\"a.p b.n\"`, and what is at the reference."
 function circuit(blocks, joints, ground = "")
     c = Circuit()

@@ -95,6 +95,25 @@ test('G03: an engine crash loses no work and the next run succeeds', async ({ pa
   expect(await studio(page, 's.doc.blocks.gain.params.K')).toEqual([3])
 })
 
+test('G03: a diagram from last time is in view again', async ({ page }) => {
+  await start(page)
+  await page.evaluate(() => {
+    const s = (window as any).studio.state()
+    const block = (type: string) => ({ type, version: s.types[type].version, name: type, params: {} })
+    s.commit({
+      ...s.doc,
+      blocks: { far: block('control.sine'), farther: block('control.scope') },
+      layout: { far: { x: -3000, y: -2000 }, farther: { x: -2700, y: -2000 } },
+    })
+  })
+  await page.waitForTimeout(1500)
+  await page.goto('/icon.svg') // the same address again would not load the page anew
+  await start(page, true)
+  await expect(page.getByText('Your unsaved diagram from last time was restored.')).toBeVisible()
+  await expect(page.getByTestId('block-far')).toBeInViewport()
+  await expect(page.getByTestId('block-farther')).toBeInViewport()
+})
+
 test('G03: saving never destroys the last good file', async ({ page }) => {
   await start(page)
   await example(page, 'labs/lab1-solution')

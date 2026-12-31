@@ -247,11 +247,23 @@ function conducts!(on, c::Network, x, z, u, gates)
     return on
 end
 
+# A scale may be this much too small and still lie far above rounding. A circuit that begins with
+# nothing at all gets its first scale at a billionth of a billionth.
+const GROWTH, LEAST = 1e4, 1e-18
+"Are the states and sources of a piece very much larger than all that its memory knows?"
+function grown(p::Piece, x, z, u)
+    p.slot > 0 || return false
+    volts, amps = known(p, x, z, u)
+    return volts > max(LEAST, GROWTH * z[p.slot]) ||
+           amps > max(LEAST, GROWTH * z[p.slot + 1])
+end
+
 """
     needs(circuit, x, z, u, gates)
 
 Is a call of [`commutate!`](@ref) due? That is so at the start and whenever a valve conducts that
-should not, or the other way round.
+should not, or the other way round. It is also due when voltages or currents have become much
+larger than any that the memory knows, so that a circuit which starts from rest gets its scale.
 """
 function needs(c::Network, x, z, u, gates)
     scales = view(z, (words(length(c.valves)) + 1):length(z))
@@ -259,6 +271,7 @@ function needs(c::Network, x, z, u, gates)
     q = position(c, z)
     for piece in c.pieces
         isempty(piece.valves) && continue
+        grown(piece, x, z, u) && return true
         sizes = largest(c, piece, q, x, z, u)
         for j in piece.valves
             conducts(c, q, sizes, j, x, u, gates) == q.closed[j] || return true

@@ -11,11 +11,19 @@ include("motion.jl")
 include("friction.jl")
 include("stop.jl")
 include("meters.jl")
+include("magnetism.jl")
+include("solenoid.jl")
+include("piezo.jl")
+include("actuators.jl")
 
 publish!(
     HeatCapacity, HeatResistance, CauerLadder, FosterLadder, HeatSink, HeatingResistor,
-    HeatSource, TemperatureSource, HeatMeter, Inertia, TorsionSpring, RotaryFriction, Clutch,
+    HeatSource, TemperatureSource, HeatMeter, Housing, Inertia, TorsionSpring, RotaryFriction, Clutch,
     Gear, RackDrive, TorqueSource, SpeedSource, RotationMeter, Mass, LinearSpring,
-    LinearFriction, LinearStop, ForceSource, VelocitySource, MotionMeter)
+    LinearFriction, LinearStop, ForceSource, VelocitySource, MotionMeter, Frame)
+
+publish!(Winding, Reluctance, PermanentMagnet, EddyCurrents, MmfSource, FluxSource,
+    MagneticMeter, MagneticGround, Solenoid, RotaryActuator, LinearActuator, PiezoStack,
+    PiezoBender, PiezoRotor, LinearMotor)
 
 end

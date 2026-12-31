@@ -192,8 +192,12 @@ export const useStore = create<State & Actions>((set, get) => {
     }),
   )
 
-  const setCatalog = (c: BlockType[]) =>
+  const setCatalog = (c: BlockType[]) => {
+    const { catalog, recovered } = get()
     set({ catalog: c, types: Object.fromEntries(c.map((b) => [b.type, b])) })
+    // a diagram from last time comes into view as soon as its blocks can be drawn
+    if (!catalog.length && recovered) set({ focusRequest: { path: '', n: Date.now() } })
+  }
   // The built-in blocks come with the editor, so a diagram can be drawn while Julia is still starting.
   fetch('/catalog.json')
     .then((r) => r.json())

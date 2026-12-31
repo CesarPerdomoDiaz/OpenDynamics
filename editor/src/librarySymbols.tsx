@@ -208,7 +208,7 @@ export const librarySymbols: Record<string, ReactNode> = {
     'M4 20l3-10h10l3 10zM10.300 10l-1 10M13.700 10l1 10M5.500 15h13',
     <path d="M12 1.500v3M6 3l1.500 2.500M18 3l-1.500 2.500" className="faint" />,
   ),
-  battery: line('M2 12h7M9 5v14M13 8.500v7M13 12h9M16 4.500h4M18 2.500v4'),
+  battery: line('M2 12h7M9 5v14M13 8.500v7M13 12h9M3 5.500h4M5 3.500v4'),
   supercapacitor: line(
     'M2 12h7M9 5v14M15 5c-3 4-3 10 0 14M12.800 12H22',
     <path d="M4 5h2M5 4v2" className="faint" />,
@@ -628,6 +628,78 @@ export const librarySymbols: Record<string, ReactNode> = {
   ),
   stepper_driver: line('M3 20h4v-4h4v-4h4V8h4V4h2', <path d="M3 13h3V9.500h3V6h3V3" className="faint" />),
   reluctance_commutation: line('M2 7h2V3h5.500v4H22M2 14h7v-4h5.500v4H22M2 21h12v-4h5.500v4H22'),
+  // magnetic circuits
+  winding: line(
+    'M1 4h7l8 3.500M8 8.500l8 3.500M8 13l8 3.500M8 17.500l8 3.500M1 20h5',
+    <path d="M9 1v22M15 1v22" className="faint" />,
+  ),
+  magnetic_path: line('M21 9V3H3v18h18v-6h-5v1H8V8h8v1z', <path d="M18.500 9v6" className="faint" />),
+  permanent_magnet: line(
+    'M2 7h20v10H2zM12 7v10',
+    <path
+      d="M5.500 14.500v-5l3 5v-5M18.500 10c-3-1.500-3.500 1.700-1.500 2s1.500 3.500-1.500 2"
+      className="faint"
+    />,
+  ),
+  eddy_currents: line(
+    'M3 3h18v18H3z',
+    <path d="M17 12a5 5 0 11-1.500-3.500M15.800 5.500v3h-3" className="faint" />,
+  ),
+  magnetic_ground: line('M8 2v4a4 4 0 008 0V2M12 10v4M5 14h14M8 17.500h8M10.800 21h2.400'),
+  mmf_source: line(round(12, 12, 8.5) + 'M9.800 16.500V7.500h5M9.800 12h4M1 12h2.500M20.500 12H23'),
+  flux_source: line(round(12, 12, 8.5) + round(12, 12, 3) + 'M12 6.500v11M1 12h2.500M20.500 12H23'),
+  magnetic_meter: line(
+    round(12, 12, 8.5) + 'M9 8v4a3 3 0 006 0V8M1 12h2.500M20.500 12H23',
+    <path d="M9 9.500h1.500M13.500 9.500H15" className="faint" />,
+  ),
+  // actuators
+  solenoid: line(
+    'M3 4h12v4H3zM3 16h12v4H3zM7 10.500h15v3H7z',
+    <path d="M4 8l3-4M7.500 8l3-4M11 8l3-4M4 20l3-4M7.500 20l3-4M11 20l3-4" className="faint" />,
+  ),
+  piezo_stack: line(
+    'M6 4h12v16H6zM6 7.200h12M6 10.400h12M6 13.600h12M6 16.800h12M12 4V1M12 20v3',
+    <path d="M2.500 5.600H6M18 8.800h3.500M2.500 12H6M18 15.200h3.500M2.500 18.400H6" className="faint" />,
+  ),
+  piezo_bender: line(
+    'M3 3v12M3 7.500c8 0 14 3 18 9M3 11c7 0 12 2.500 15.800 8M21 16.500L18.800 19',
+    <path d="M6 5h15M18.500 8v4M17 10.500l1.500 1.500 1.500-1.500" className="faint" />,
+  ),
+  piezo_rotor: line(
+    'M5 17h14v4H5zM12 17v-6M3 13.500l18-5',
+    <path d="M20.500 13a9 9 0 00.500-8M18.900 6.400L21 5l1.500 2" className="faint" />,
+  ),
+  rotary_actuator: line(
+    round(12, 17, 3.5) + 'M12 13.500V4',
+    <path
+      d="M4 10a10 10 0 0116 0M3.700 6.800L4 10l3.200-.300M20.300 6.800L20 10l-3.200-.300"
+      className="faint"
+    />,
+  ),
+  linear_actuator: line(
+    'M2 9h12v10H2zM14 12.500h8v3h-8z',
+    <path d="M12 4h10M20 2l2 2-2 2M14 2l-2 2 2 2" className="faint" />,
+  ),
+  linear_motor: line(
+    'M2 17h20v4H2zM7 17v4M12 17v4M17 17v4M5 7h14v7.500H5z',
+    <path d="M8.500 14.500V11M12 14.500V11M15.500 14.500V11M7 3.500h10M15 1.500l2 2-2 2" className="faint" />,
+  ),
+  // what stands still
+  housing: line(
+    round(12, 14, 2.5) + 'M2 20h20M5.500 20v-6a6.500 6.500 0 0113 0v6',
+    <path d="M6 20l-2 3M11 20l-2 3M16 20l-2 3M21 20l-2 3" className="faint" />,
+  ),
+  frame: line('M10 2v20M10 12h13', <path d="M10 4L6 7M10 9l-4 3M10 14l-4 3M10 19l-4 3" className="faint" />),
+  // waves of sources
+  source_wave: line('M4 15c1.200-9 3-9 4.200 0H11V7h3.500v8H17l4-8', axes),
+  wave_voltage_source: line(
+    round(12, 12, 8.5) + 'M7 14.500h2.500v-5h5v5H17M1 12h2.500M20.500 12H23',
+    <path d="M1 5.500h3.500M2.750 3.750v3.500" className="faint" />,
+  ),
+  wave_current_source: line(
+    round(12, 12, 8.5) + 'M7 14.500h2.500v-5h5v5H17M1 12h2.500M20.500 12H23',
+    <path d="M8 1.500h7.500M13.800 .100l1.700 1.400-1.700 1.400" className="faint" />,
+  ),
   // a circuit as one block
   circuit: line(
     'M5 8V5h4l1-2 2 4 2-4 1 2h4v14H5v-3M5 8a4 4 0 100 8 4 4 0 000-8',
