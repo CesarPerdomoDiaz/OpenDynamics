@@ -208,7 +208,7 @@ export const librarySymbols: Record<string, ReactNode> = {
     'M4 20l3-10h10l3 10zM10.300 10l-1 10M13.700 10l1 10M5.500 15h13',
     <path d="M12 1.500v3M6 3l1.500 2.500M18 3l-1.500 2.500" className="faint" />,
   ),
-  battery: line('M2 12h7M9 5v14M13 8.500v7M13 12h9M16 4.500h4M18 2.500v4'),
+  battery: line('M2 12h7M9 5v14M13 8.500v7M13 12h9M3 5.500h4M5 3.500v4'),
   supercapacitor: line(
     'M2 12h7M9 5v14M15 5c-3 4-3 10 0 14M12.800 12H22',
     <path d="M4 5h2M5 4v2" className="faint" />,
