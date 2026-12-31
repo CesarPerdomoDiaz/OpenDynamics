@@ -290,6 +290,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - droop: W/V, kW/V
 - energy: J, MJ, MWh, Wh, kJ, kWh
 - energy price: 1/kWh
+- flux density: T
 - flux linkage: Wb
 - force: N
 - frequency: Hz, kHz
@@ -301,15 +302,21 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - irradiance: W/m², kW/m²
 - length: km, m
 - linear friction: N·s/m
+- loss per force squared: W/N²
+- loss per torque squared: W/(N·m)²
 - mass: kg
 - melting integral: A²·s
 - power: MW, W, kW, mW
+- pressure: Pa
 - rate: 1/s
 - rate of frequency: Hz/s
 - reactive power: Mvar, kvar, var
+- reluctance: 1/H
 - resistance: MΩ, kΩ, mΩ, Ω
 - resistance per length: Ω/m
+- resistivity: Ω·m
 - stiffness: N/m
+- strain per field: m/V
 - temperature: °C
 - temperature coefficient: 1/K
 - thermal conductivity: W/(m·K)
@@ -333,6 +340,15 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - An equilibrium that exists need not be stable. Ask for stability with a "stable" check instead of deriving it by hand; a sweep over the parameter shows where it is lost.
 
 # Blocks
+
+**Actuators**
+- library.linear_actuator: Actuator in a line. An actuator that pushes and pulls, with its electronics, seen from outside
+- library.linear_motor: Linear motor with magnets. A synchronous motor with magnets that moves in a line
+- library.piezo_bender: Piezo bender. Held at one end, it bends with the voltage and moves its tip far, but with little force
+- library.piezo_rotor: Piezo actuator that turns. Turns b against a by a small angle in proportion to the voltage, such as a tilting table
+- library.piezo_stack: Piezo stack. Gets longer with the voltage and pushes a and b apart
+- library.rotary_actuator: Actuator that turns. A motor with its electronics, seen from outside
+- library.solenoid: Solenoid. A coil that pulls its plunger home, whatever the direction of the current
 
 **Amplifiers**
 - library.operational_amplifier: Operational amplifier. Amplifies the voltage between its inputs
@@ -484,9 +500,11 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 **Lines**
 - library.coupled_line_pair: Pair of coupled lines. Two equal conductors with a common return n
 - library.multiconductor_line: Line with several conductors. One to twelve conductors with a common return at n, such as phases with a neutral or two circuits on one tower
+- library.overhead_line: Overhead line that depends on the frequency. A long overhead line from the places of its wires, with the skin effect and the return through the ground
 - library.sectioned_line: Line or cable. A line for one phase, or a cable for direct current, from a to b with the return n
 - library.three_phase_impedance: Three-phase impedance. Resistance and inductance of three equal phases, given for balanced currents and for a current to earth
 - library.three_phase_line: Three-phase line or cable. A transposed line from side 1 to side 2, with earth or the screens at the terminal n
+- library.travelling_wave_line: Line with travelling waves. A long line or cable for up to twelve conductors that act on each other, with the same values at all frequencies
 
 **Loads and impedances**
 - library.controlled_load: Load with constant power or current. The current of a load that takes the power or the current that the input asks for
@@ -565,10 +583,13 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 
 **Machines for grids**
 - library.classical_machine: Classical machine. The simplest synchronous machine: a constant voltage behind a reactance, and the inertia of the shaft
+- library.field_winding_scale: Scale of a field winding. Joins the field of a machine in per unit to a circuit, such as a rectifier
 - library.grid_machine_meter: Meter of a grid machine. Finds the values that need both the machine and the network, such as power, terminal voltage and field current
 - library.round_rotor_machine: Machine with round rotor. A synchronous machine for steam and gas turbines: field and damper in the d axis, two windings in the q axis, and saturation of both axes
+- library.round_rotor_machines: Several machines with round rotor. Equal machines with round rotor in one block, with lists instead of single signals
 - library.salient_pole_machine: Machine with salient poles. A synchronous machine for water turbines: field and damper in the d axis, a damper in the q axis, and saturation of the d axis
-- library.transient_machine: Machine with transient windings. A synchronous machine whose rotor has a field winding and one winding in the q axis, or the field winding alone
+- library.saturable_machine: Machine with saturated reactances. A synchronous machine with a round rotor or salient poles, in which the iron makes all reactances smaller but the leakage
+- library.transient_machine: Machine with transient windings. A synchronous machine whose rotor has a field winding and one winding in the q axis, or the field winding alone, which is also called model 1.0
 
 **Machines with signals**
 - library.brushless_machine: Brushless DC machine. A machine with magnets whose induced voltage is a trapezoid, fed in six steps
@@ -577,6 +598,16 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.permanent_magnet_machine: Permanent-magnet machine. A synchronous machine with magnets in the rotor and sinusoidal flux
 - library.switched_reluctance_machine: Switched reluctance machine. A machine with teeth on stator and rotor, whose phases are fed one after the other
 - library.synchronous_reluctance_machine: Synchronous reluctance machine. A synchronous machine without magnets or a winding in the rotor
+
+**Magnetism**
+- library.eddy_currents: Eddy currents. Slows down a changing flux and turns its power into heat, like a shorted turn around the core
+- library.flux_source: Source of flux. The input is the rate of the flux out of the north end: a single turn whose voltage is known
+- library.magnetic_ground: Magnetic ground. The point from which magnetomotive forces are counted
+- library.magnetic_meter: Magnetic meter. Measures the flux from a to b, its rate, and the magnetomotive force against the magnetic ground
+- library.mmf_source: Source of magnetomotive force. The input is the magnetomotive force that drives flux out of the north end: a winding whose current is known.
+- library.permanent_magnet: Permanent magnet. Drives flux out of its north pole
+- library.reluctance: Core or air gap. The flux is proportional to the magnetomotive force
+- library.winding: Winding on a core. Changes current into magnetomotive force and the rate of the flux into voltage
 
 **Math**
 - control.convert: Unit Conversion. Converts between units of the same quantity.
@@ -613,15 +644,17 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 **Motion**
 - library.clutch: Clutch or brake. Carries a torque by dry friction, as strong as the input presses
 - library.force_source: Source of force. The input is the force on what is joined to it, whatever its speed.
+- library.frame: Frame. Does not move, whatever force acts on it: the floor, a wall or the frame of a machine.
 - library.gear: Gear. Two shafts with a fixed ratio of their speeds
+- library.housing: Housing. Does not turn, whatever torque acts on it
 - library.inertia: Inertia. A stiff body on a shaft
-- library.linear_friction: Friction or damper. Friction between two things, or between one and the ground: a part that grows with the speed, and a dry part that does not
+- library.linear_friction: Friction or damper. Friction between two things, or between one and a housing or frame: a part that grows with the speed, and a dry part that does not
 - library.linear_spring: Spring. A spring between two things that move in a line, with a damper beside it if wanted.
 - library.linear_stop: Stop. Limits the way of a against b between two stiff stops, and tells the position
 - library.mass: Mass. A stiff body that moves in a line
 - library.motion_meter: Meter of motion in a line. Measures speed and force, and sums up the position and the work that has passed from a to b
 - library.rack_drive: Rack, wheel or screw. Turns the motion of a shaft into motion in a line, and back, without losses or play.
-- library.rotary_friction: Friction or damper of a shaft. Friction between two things, or between one and the ground: a part that grows with the speed, and a dry part that does not
+- library.rotary_friction: Friction or damper of a shaft. Friction between two things, or between one and a housing or frame: a part that grows with the speed, and a dry part that does not
 - library.rotation_meter: Meter of a shaft. Measures speed and torque, and sums up the angle and the work that has passed from a to b
 - library.speed_source: Shaft with a given speed. The input is the speed, whatever torque it takes
 - library.torque_source: Source of torque. The input is the torque on the shaft, whatever its speed
@@ -713,19 +746,25 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - control.ramp: Ramp. Constant until the start time, then rises with the given slope.
 - control.sine: Sine. y = bias + amplitude·sin(ω t + φ).
 - control.step: Step. Switches from the initial to the final value at the step time
+- library.mechanical_power: Mechanical power. The torque with which a turbine, an engine or a brake turns power into motion, for the shaft of a machine
 - library.programmed_signal: Programmed signal. Steps, ramps, pulses, or any line through points
 - library.programmed_three_phase: Programmed three-phase wave. Three phases whose amplitude, frequency and phase go through points, in lines or steps: a voltage dip, a drifting grid, a jump of the angle
+- library.source_wave: Wave of a source. The waves that sources have in circuit simulators, as a signal: constant, damped sine, pulse, exponential rise and fall, lines through points, and a sine with a swinging frequency
 - library.stair_generator: Stairs. A value that rises or falls in equal steps, once or again and again
 - library.three_phase_sine: Three-phase sine. Three equal sines, a third of a period apart, and their angle.
 
 **Sources with terminals**
 - library.current_source: Current source. The current from p through the source to n is the input, whatever the voltage.
+- library.droop_generator: Simple generator with droop. Three sines behind an impedance, whose frequency follows from a shaft with a governor and whose size a regulator sets
 - library.fuel_cell: Fuel cell. A stack of hydrogen fuel cells at a fixed temperature and pressure, with the losses of activation, resistance and gas supply, and the charge layer that holds the voltage for a moment.
+- library.load_flow_source: Load flow source. Three sines behind an impedance
 - library.solar_array: Solar cells. The current of a module or a field of equal modules in equal light, from its voltage, the light and the temperature
 - library.supply_rail: Supply rail. Holds its terminal at a constant voltage from the reference, whatever the current
 - library.three_phase_current_source: Three-phase current source. Three currents that flow into the terminals a, b, c and out of n, whatever the voltages
 - library.three_phase_voltage_source: Three-phase voltage source. Three voltages against the neutral n, each behind a resistance and an inductance
 - library.voltage_source: Voltage source. The voltage from p to n is the input, whatever the current.
+- library.wave_current_source: Current source with a wave. The current from p through the source to n follows a wave of its own, whatever the voltage: constant, damped sine, pulse, exponential, lines through points, or a sine with a swinging frequency.
+- library.wave_voltage_source: Voltage source with a wave. The voltage from p to n follows a wave of its own, whatever the current: constant, damped sine, pulse, exponential, lines through points, or a sine with a swinging frequency.
 
 **Stabilisers**
 - library.dual_stabiliser: Stabiliser with two inputs. Finds the change of speed from speed and electrical power together

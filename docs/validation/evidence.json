@@ -1,5 +1,5 @@
 {
- "reportRevision": "a216086",
+ "reportRevision": "013ad85",
  "measured": {
   "A04": [
    {
@@ -277,7 +277,7 @@
   "BA06": [
    {
     "id": "BA06",
-    "check": "slopes of 81 blocks with states against differences",
+    "check": "slopes of 84 blocks with states against differences",
     "value": 9.917890897481555e-06,
     "limit": 1e-05,
     "pass": true
@@ -1054,7 +1054,7 @@
    {
     "id": "E16",
     "check": "Kirchhoff's laws and the laws of the parts",
-    "value": 1.882697830112773e-15,
+    "value": 1.8890093302436074e-15,
     "limit": 1e-10,
     "pass": true
    },
@@ -1200,14 +1200,14 @@
    {
     "id": "E26",
     "check": "fuse at a sine, error of the moment in seconds",
-    "value": 2.8270181334777433e-13,
+    "value": 3.159278394448961e-13,
     "limit": 1e-09,
     "pass": true
    },
    {
     "id": "E26",
     "check": "energy balance",
-    "value": 7.971239961073334e-17,
+    "value": 5.388155512239257e-17,
     "limit": 1e-09,
     "pass": true
    },
@@ -1554,7 +1554,7 @@
    {
     "id": "E35",
     "check": "Kirchhoff's laws and the laws of the parts",
-    "value": 2.479776923956141e-14,
+    "value": 2.4769228386705363e-14,
     "limit": 1e-10,
     "pass": true
    },
@@ -1589,7 +1589,7 @@
    {
     "id": "E35",
     "check": "Kirchhoff's laws and the laws of the parts",
-    "value": 2.4782356199929966e-14,
+    "value": 2.4774344410439367e-14,
     "limit": 1e-10,
     "pass": true
    },
@@ -1626,6 +1626,43 @@
    {
     "id": "E36",
     "check": "gate and supply change together, current of the diode",
+    "value": 0.0,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "E37": [
+   {
+    "id": "E37",
+    "check": "bridge at ideal sources, start at 0.0, voltage",
+    "value": 1.4999997032506284e-09,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "E37",
+    "check": "bridge at ideal sources, start at 0.2, voltage",
+    "value": 1.6421525008179463e-09,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "E37",
+    "check": "bridge at ideal sources, start at 1.05, voltage",
+    "value": 1.4999995283478012e-09,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "E37",
+    "check": "voltage after coming back to rest, of the largest",
+    "value": 0.0,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "E37",
+    "check": "voltage between two strong amplifiers",
     "value": 0.0,
     "limit": 1e-09,
     "pass": true
@@ -3054,6 +3091,279 @@
     "pass": true
    }
   ],
+  "GR50": [
+   {
+    "id": "GR50",
+    "check": "line with three conductors, at 0.1, 50 and 1000 Hz",
+    "value": 1.200170054678047e-13,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR50",
+    "check": "a section is half a wave long, at 5 kHz",
+    "value": 2.3430210220435244e-05,
+    "limit": 0.0001,
+    "pass": true
+   },
+   {
+    "id": "GR50",
+    "check": "line with one conductor",
+    "value": 8.492624574330783e-16,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "GR51": [
+   {
+    "id": "GR51",
+    "check": "overhead line with its own impedance",
+    "value": 3.834583001531493e-14,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "GR52": [
+   {
+    "id": "GR52",
+    "check": "skin effect: continued fraction against the power series",
+    "value": 7.530833941316791e-16,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR52",
+    "check": "a wire at low frequency",
+    "value": 3.3333335048783034e-09,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "GR52",
+    "check": "a wire at a high frequency, as a plane surface",
+    "value": 0.0022354366004129263,
+    "limit": 0.02,
+    "pass": true
+   },
+   {
+    "id": "GR52",
+    "check": "return through the ground, against Carson's integral",
+    "value": 0.025426777370656947,
+    "limit": 0.03,
+    "pass": true
+   },
+   {
+    "id": "GR52",
+    "check": "impedance of three wires in rational form",
+    "value": 0.017699416661102287,
+    "limit": 0.03,
+    "pass": true
+   },
+   {
+    "id": "GR52",
+    "check": "impedance of bundles with ground wires, transposed in rational form",
+    "value": 0.020823626298761222,
+    "limit": 0.03,
+    "pass": true
+   }
+  ],
+  "GR53": [
+   {
+    "id": "GR53",
+    "check": "lattice of waves at the source, in volt of 100",
+    "value": 0.030887456918563316,
+    "limit": 0.3,
+    "pass": true
+   },
+   {
+    "id": "GR53",
+    "check": "lattice of waves at the load, in volt of 100",
+    "value": 0.1231990194609125,
+    "limit": 0.3,
+    "pass": true
+   },
+   {
+    "id": "GR53",
+    "check": "on the fronts themselves",
+    "value": 4.903257416961366,
+    "limit": 6.0,
+    "pass": true
+   },
+   {
+    "id": "GR53",
+    "check": "energy that is not accounted for, line without losses",
+    "value": 2.215598855187288e-12,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "GR53",
+    "check": "energy that is not accounted for, line with frequency dependence",
+    "value": 1.945245126028585e-12,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "GR53",
+    "check": "step on an overhead line against its Fourier series, in volt of 100",
+    "value": 0.00819062071481369,
+    "limit": 0.05,
+    "pass": true
+   }
+  ],
+  "GR54": [
+   {
+    "id": "GR54",
+    "check": "short line against 60 sections, at 50 Hz",
+    "value": 5.37773794291766e-10,
+    "limit": 1e-07,
+    "pass": true
+   }
+  ],
+  "GR55": [
+   {
+    "id": "GR55",
+    "check": "two sources and a line stay in the load flow",
+    "value": 2.0526042155890966e-13,
+    "limit": 1e-07,
+    "pass": true
+   }
+  ],
+  "GR56": [
+   {
+    "id": "GR56",
+    "check": "field current of six machines against the printed 0.806",
+    "value": 9.282883734074154e-05,
+    "limit": 0.001,
+    "pass": true
+   },
+   {
+    "id": "GR56",
+    "check": "without load, for both given fluxes",
+    "value": 2.220446049250313e-16,
+    "limit": 1e-13,
+    "pass": true
+   }
+  ],
+  "GR57": [
+   {
+    "id": "GR57",
+    "check": "voltages, currents and saturation belong together",
+    "value": 1.1368683772161603e-13,
+    "limit": 1e-12,
+    "pass": true
+   },
+   {
+    "id": "GR57",
+    "check": "slopes against small steps",
+    "value": 6.415338003051829e-07,
+    "limit": 1e-06,
+    "pass": true
+   }
+  ],
+  "GR58": [
+   {
+    "id": "GR58",
+    "check": "GENQEC: at rest, also in its equivalent circuit",
+    "value": 1.0768706179671575e-15,
+    "limit": 1e-12,
+    "pass": true
+   },
+   {
+    "id": "GR58",
+    "check": "GENQEC: after a short circuit, against its equivalent circuit, K_w = 0.1",
+    "value": 2.525757381022231e-12,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "GR58",
+    "check": "GENQEC: at rest, also in its equivalent circuit",
+    "value": 1.0768706179671575e-15,
+    "limit": 1e-12,
+    "pass": true
+   },
+   {
+    "id": "GR58",
+    "check": "GENQEC: after a short circuit, against its equivalent circuit, K_w = 0.3",
+    "value": 5.712665451795829e-09,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "GR58",
+    "check": "GENTPJ: after a short circuit, against the printed equations",
+    "value": 1.0103473613298775e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "GR58",
+    "check": "field winding alone with iron, after a short circuit",
+    "value": 9.228173780684301e-13,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "GR59": [
+   {
+    "id": "GR59",
+    "check": "nine buses at rest with saturated machines",
+    "value": 6.001092955898457e-10,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "GR60": [
+   {
+    "id": "GR60",
+    "check": "three machines in one block against three blocks",
+    "value": 0.0,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "GR61": [
+   {
+    "id": "GR61",
+    "check": "a generator that begins at rest: change of its frequency in Hz",
+    "value": 1.1368683772161603e-13,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "GR61",
+    "check": "two generators share a load by their droop",
+    "value": 4.62727689498621e-10,
+    "limit": 1e-06,
+    "pass": true
+   }
+  ],
+  "GR62": [
+   {
+    "id": "GR62",
+    "check": "torque from power and speed",
+    "value": 7.105427357601002e-15,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "GR63": [
+   {
+    "id": "GR63",
+    "check": "currents into both ends of all lines, in eight stages",
+    "value": 1.0050960873775426e-14,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "GR63",
+    "check": "currents of all lines, with faults of one and two phases",
+    "value": 6.858267381329109e-15,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
   "HM01": [
    {
     "id": "HM01",
@@ -3240,7 +3550,7 @@
    {
     "id": "HM08",
     "check": "pinion, rack, mass and spring, speed",
-    "value": 1.0696192158013739e-11,
+    "value": 1.069591929944923e-11,
     "limit": 1e-08,
     "pass": true
    },
@@ -3519,14 +3829,14 @@
    {
     "id": "HM18",
     "check": "pressed against the upper stop, then the lower one: positions",
-    "value": 2.498516801438533e-13,
+    "value": 7.870955406538704e-13,
     "limit": 1e-07,
     "pass": true
    },
    {
     "id": "HM18",
     "check": "balance",
-    "value": 7.928828019652495e-11,
+    "value": 7.930334357314752e-11,
     "limit": 1e-09,
     "pass": true
    }
@@ -3605,9 +3915,353 @@
     "pass": true
    }
   ],
+  "HM21": [
+   {
+    "id": "HM21",
+    "check": "transformer on a core, voltage of the load",
+    "value": 3.5841698674791763e-16,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM21",
+    "check": "current of the supply",
+    "value": 9.713824504366242e-16,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM21",
+    "check": "balance",
+    "value": 3.8591761834277744e-12,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "HM21",
+    "check": "transformer on a core behind a bridge, voltage of the load",
+    "value": 1.886864059571342e-09,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM21",
+    "check": "current of the supply",
+    "value": 3.528024128509004e-10,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM21",
+    "check": "balance",
+    "value": 3.4435278484145187e-10,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM22": [
+   {
+    "id": "HM22",
+    "check": "coil on a core with a gap and eddy currents, flux",
+    "value": 9.752971894147186e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM22",
+    "check": "flux of the meter",
+    "value": 9.752905980724313e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM22",
+    "check": "current",
+    "value": 4.6195895243422085e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM22",
+    "check": "balance",
+    "value": 8.090513213174434e-13,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM23": [
+   {
+    "id": "HM23",
+    "check": "magnet and air gap at rest, flux density",
+    "value": 2.220446049250313e-16,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "HM24": [
+   {
+    "id": "HM24",
+    "check": "flux of a magnet builds up against a shorted winding",
+    "value": 9.277014574163381e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM24",
+    "check": "current of the winding",
+    "value": 9.214496036655136e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM24",
+    "check": "balance",
+    "value": 1.7996032189260097e-11,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM25": [
+   {
+    "id": "HM25",
+    "check": "flux from a source",
+    "value": 1.3944178244242607e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM25",
+    "check": "magnetomotive force of a sine at a core with eddy currents",
+    "value": 2.012266736403715e-10,
+    "limit": 1e-07,
+    "pass": true
+   }
+  ],
+  "HM26": [
+   {
+    "id": "HM26",
+    "check": "solenoid that is held, current of its turns",
+    "value": 9.735338750790284e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM26",
+    "check": "force",
+    "value": 1.9466201117914758e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM26",
+    "check": "balance",
+    "value": 1.995720568126764e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM27": [
+   {
+    "id": "HM27",
+    "check": "solenoid with mass and spring: gap at the end, in mm",
+    "value": 9.214417423519805e-12,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM27",
+    "check": "speed",
+    "value": 4.971356659666526e-12,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM27",
+    "check": "balance",
+    "value": 3.070847601142648e-12,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "HM27",
+    "check": "force at home",
+    "value": 7.646695499019529e-10,
+    "limit": 1e-06,
+    "pass": true
+   }
+  ],
+  "HM28": [
+   {
+    "id": "HM28",
+    "check": "piezo stack moves a mass, stroke",
+    "value": 1.7655535738411387e-12,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM28",
+    "check": "voltage inside",
+    "value": 1.001215338283215e-12,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM28",
+    "check": "balance",
+    "value": 5.539066590592344e-13,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "HM28",
+    "check": "stroke at rest, as in the data sheet",
+    "value": 2.5616175847176237e-12,
+    "limit": 1e-07,
+    "pass": true
+   }
+  ],
+  "HM29": [
+   {
+    "id": "HM29",
+    "check": "piezo bender in parallel, charge per force",
+    "value": 9.85878045867139e-14,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM29",
+    "check": "balance",
+    "value": 2.1217730312595762e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "HM29",
+    "check": "piezo bender in series, charge per force",
+    "value": 1.8562928971732617e-13,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM29",
+    "check": "balance",
+    "value": 1.3858473558594953e-12,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "HM29",
+    "check": "piezo stack, charge per force",
+    "value": 2.55351295663786e-15,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM29",
+    "check": "balance",
+    "value": 7.291637951870135e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "HM29",
+    "check": "piezo table, angle at rest",
+    "value": 1.1546319456101628e-14,
+    "limit": 1e-07,
+    "pass": true
+   }
+  ],
+  "HM30": [
+   {
+    "id": "HM30",
+    "check": "actuator, speed with a torque that follows",
+    "value": 6.162870667306991e-15,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM30",
+    "check": "balance",
+    "value": 7.87064578260861e-15,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "HM30",
+    "check": "torque and speed at the largest power, against separate equations",
+    "value": 2.6598945268574425e-11,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM30",
+    "check": "current for it",
+    "value": 3.5851333235470406e-08,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "HM30",
+    "check": "moment at which it is on again, in seconds",
+    "value": 9.568768574805958e-15,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "HM30",
+    "check": "the actuator in a line gives the same",
+    "value": 6.162870667306991e-15,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "HM31": [
+   {
+    "id": "HM31",
+    "check": "linear motor in star against the turning machine, speed",
+    "value": 8.234441211320012e-12,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM31",
+    "check": "force",
+    "value": 2.331597281983855e-11,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM31",
+    "check": "balance",
+    "value": 3.1928390354239745e-13,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "HM31",
+    "check": "linear motor in delta against the turning machine, speed",
+    "value": 5.054887520352917e-12,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM31",
+    "check": "force",
+    "value": 3.425142751938806e-11,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM31",
+    "check": "balance",
+    "value": 5.0741448718316506e-14,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
   "LB01": [
    {
-    "check": "129 blocks against the package, worst: SwitchedReluctanceMachine",
+    "check": "134 blocks against the package, worst: SwitchedReluctanceMachine",
     "id": "LB01",
     "limit": 1e-07,
     "pass": true,
@@ -3755,7 +4409,7 @@
   ],
   "LB20": [
    {
-    "check": "106 blocks with terminals against the package, worst: SolarArray",
+    "check": "129 blocks with terminals against the package, worst: SolarArray",
     "id": "LB20",
     "limit": 1e-07,
     "pass": true,
@@ -5610,6 +6264,22 @@
     "pass": true
    }
   ],
+  "N08": [
+   {
+    "id": "N08",
+    "check": "seven waves of a voltage source, relative",
+    "value": 2.1299597160092294e-08,
+    "limit": 1e-05,
+    "pass": true
+   },
+   {
+    "id": "N08",
+    "check": "seven waves of a current source, relative",
+    "value": 2.1298098062949578e-08,
+    "limit": 1e-05,
+    "pass": true
+   }
+  ],
   "P01": [
    {
     "check": "|v_C(1 s) − 0.6321205588|",
@@ -5924,21 +6594,21 @@
    {
     "id": "PE13",
     "check": "breaker: time of opening, s",
-    "value": 1.3588526137642276e-11,
+    "value": 1.3588706548883778e-11,
     "limit": 1e-09,
     "pass": true
    },
    {
     "id": "PE13",
     "check": "current until then",
-    "value": 9.958920525850072e-10,
+    "value": 9.958985349210427e-10,
     "limit": 1e-08,
     "pass": true
    },
    {
     "id": "PE13",
     "check": "energy balance",
-    "value": 6.883152869887537e-12,
+    "value": 6.851934988386649e-12,
     "limit": 1e-09,
     "pass": true
    }
@@ -5947,7 +6617,7 @@
    {
     "id": "PE14",
     "check": "current after a fault that has cleared",
-    "value": 7.634628757599172e-13,
+    "value": 7.635315381336395e-13,
     "limit": 1e-08,
     "pass": true
    },
@@ -5961,7 +6631,7 @@
    {
     "id": "PE14",
     "check": "energy balance",
-    "value": 3.584707820437772e-12,
+    "value": 3.473337948796035e-12,
     "limit": 1e-09,
     "pass": true
    }
@@ -6036,14 +6706,14 @@
    {
     "id": "PE20",
     "check": "current after two changes of the tap",
-    "value": 4.093976269103905e-10,
+    "value": 4.060392022608994e-10,
     "limit": 1e-08,
     "pass": true
    },
    {
     "id": "PE20",
     "check": "energy balance",
-    "value": 1.489714850572303e-11,
+    "value": 1.4880945391121865e-11,
     "limit": 1e-09,
     "pass": true
    }
@@ -6288,21 +6958,21 @@
    {
     "id": "PE34",
     "check": "in a circuit with a sine",
-    "value": 5.95745675013859e-12,
+    "value": 5.208278253121534e-12,
     "limit": 1e-09,
     "pass": true
    },
    {
     "id": "PE34",
     "check": "energy balance",
-    "value": 1.368045512451345e-18,
+    "value": 2.9193746823862565e-18,
     "limit": 1e-09,
     "pass": true
    },
    {
     "id": "PE34",
     "check": "end of the current, s",
-    "value": 0.0,
+    "value": 9.794144661956494e-13,
     "limit": 1e-09,
     "pass": true
    },
@@ -6373,14 +7043,14 @@
    {
     "id": "PE38",
     "check": "voltage ratio with and without gaps against the formulas",
-    "value": 8.74967309716368e-08,
+    "value": 8.751841917842285e-08,
     "limit": 1e-06,
     "pass": true
    },
    {
     "id": "PE38",
     "check": "energy balance without gaps",
-    "value": 1.933269699333402e-12,
+    "value": 1.930984878979487e-12,
     "limit": 1e-09,
     "pass": true
    }
@@ -6412,7 +7082,7 @@
    {
     "id": "PE40",
     "check": "voltage of nine converters after a jump of the duty cycle",
-    "value": 0.016455501696597714,
+    "value": 0.016455501755812067,
     "limit": 0.03,
     "pass": true
    },
@@ -7404,28 +8074,28 @@
    {
     "id": "SC51",
     "check": "solar plant: power missing from the best, full light, relative",
-    "value": 0.00032710215537234966,
+    "value": 0.00032710215537290477,
     "limit": 0.005,
     "pass": true
    },
    {
     "id": "SC51",
     "check": "after the light has fallen to 45 %",
-    "value": 0.000553865261084252,
+    "value": 0.0005538652610886929,
     "limit": 0.005,
     "pass": true
    },
    {
     "id": "SC51",
     "check": "reactive power that was asked for, relative",
-    "value": 8.167119733837325e-06,
+    "value": 8.167119554425284e-06,
     "limit": 0.005,
     "pass": true
    },
    {
     "id": "SC51",
     "check": "power of the cells less that of the grid and the losses, relative",
-    "value": 0.0001800220936583491,
+    "value": 0.00018002209372692567,
     "limit": 0.02,
     "pass": true
    }
@@ -7457,6 +8127,38 @@
     "check": "power missing 50 ms after the dip, relative to the best",
     "value": 0.015241165220891806,
     "limit": 0.02,
+    "pass": true
+   }
+  ],
+  "SC53": [
+   {
+    "id": "SC53",
+    "check": "seven waves against their formulas",
+    "value": 2.6645352591003757e-14,
+    "limit": 1e-11,
+    "pass": true
+   },
+   {
+    "id": "SC53",
+    "check": "corners that a run has missed",
+    "value": 0.0,
+    "limit": 0.0,
+    "pass": true
+   }
+  ],
+  "SC54": [
+   {
+    "id": "SC54",
+    "check": "a capacitor charged by each wave, voltage and current source",
+    "value": 6.237002025955007e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "SC54",
+    "check": "energy balance",
+    "value": 6.202408365611203e-11,
+    "limit": 1e-09,
     "pass": true
    }
   ],
@@ -8495,6 +9197,11 @@
   },
   {
    "file": "recovery",
+   "title": "G03: a diagram from last time is in view again",
+   "pass": true
+  },
+  {
+   "file": "recovery",
    "title": "G03: saving never destroys the last good file",
    "pass": true
   },
@@ -8533,7 +9240,7 @@
   {
    "name": "the official client connects",
    "pass": true,
-   "detail": "6.4 s"
+   "detail": "5.9 s"
   },
   {
    "name": "it accepts the tool list",
@@ -8543,17 +9250,17 @@
   {
    "name": "it reads the guide",
    "pass": true,
-   "detail": "6.4 s"
+   "detail": "5.9 s"
   },
   {
    "name": "the example of the guide builds",
    "pass": true,
-   "detail": "6.7 s"
+   "detail": "6.1 s"
   },
   {
    "name": "and passes its checks",
    "pass": true,
-   "detail": "6.9 s"
+   "detail": "6.2 s"
   },
   {
    "name": "a mistake comes back as advice",
@@ -8563,7 +9270,7 @@
   {
    "name": "verifications follow each other quickly",
    "pass": true,
-   "detail": "3.0 ms each"
+   "detail": "2.7 ms each"
   },
   {
    "name": "twenty requests at once get their own answers",

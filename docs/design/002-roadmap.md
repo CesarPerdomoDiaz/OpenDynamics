@@ -4,7 +4,7 @@
 
 **Yardstick.** The blocks of Simscape Electrical R2026b, [compared one by one](003-coverage.md) with ours.
 <!-- coverage:summary -->
-**307 of its 435 blocks are covered today.** We have 25 more in a simpler form, and 28 can be put together from existing blocks.
+**333 of its 435 blocks are covered today.** We have 28 more in a simpler form, and 15 can be put together from existing blocks.
 <!-- /coverage:summary -->
 
 Written on 30 December 2026. It replaces the limits of the [first development plan](004-first-plan.md), which left out switching converters and three-phase transients.
@@ -19,9 +19,9 @@ Written on 30 December 2026. It replaces the limits of the [first development pl
 | 3 | [Power electronics](#stage-3-power-electronics) | 63 | 55 | 2 | 1, 2 | 175 of 435 |
 | 4 | [Three-phase networks and converters](#stage-4-three-phase-networks-and-converters) | 57 | 44 | 2 | 3 | 232 of 435 |
 | 5 | [Machines and drives](#stage-5-machines-and-drives) | 63 | 48 | 9 | 4 | 295 of 435 |
-| 6 | [Power stations and grids](#stage-6-power-stations-and-grids) | 49 | 33 | 8 | 2; 4 for single-phase faults | 344 of 435 |
-| 7 | [Heat, magnetism and motion](#stage-7-heat-magnetism-and-motion) | 30 | 3 | 1 | 1 | 374 of 435 |
-| 8 | [Electronics](#stage-8-electronics) | 60 | 17 | 3 | 1 | 434 of 435 |
+| 6 | [Power stations and grids](#stage-6-power-stations-and-grids) | 49 | 37 | 11 | 2; 4 for single-phase faults | 344 of 435 |
+| 7 | [Heat, magnetism and motion](#stage-7-heat-magnetism-and-motion) | 30 | 13 | 1 | 1 | 374 of 435 |
+| 8 | [Electronics](#stage-8-electronics) | 60 | 29 | 3 | 1 | 434 of 435 |
 <!-- /coverage:stages -->
 
 The order follows what depends on what. Stages 2, 5 and 6 begin with blocks that need no circuit: signals, control, and machines whose inputs are voltages. Stages 3 and 4 begin when a circuit can be one block. Heat and motion in stage 7 need only the parts that circuits have already; magnetism and stage 8 wait for nonlinear ones. A stage is finished when its blocks are covered and its checks pass. [Every block and its stage](#every-block-and-its-stage) is listed at the end.
@@ -133,7 +133,7 @@ Saturation, iron loss and measured flux tables for the present machines; brushle
 Synchronous machine models used in grid studies, exciters, stabilisers and governors, load flow and a start from its solution, long lines on which waves travel, phasor measurement, impedance scans and solar plant control.
 
 <!-- coverage:done-6 -->
-**Done so far:** 33 of 49 blocks are covered, and 8 more are there in a simpler form. Types: `SalientPoleMachine`, `RoundRotorMachine`, `GridMachineMeter`, `PhasorMeasurement`, `ImpedanceScan`, `SolarPlantController`, `SteamGovernor`, `ACExciter`, `ACExciterSelfFed`, `ACExciterControlled`, `ACExciterTerminalFed`, `ACExciterFieldCurrent`, `ACExciterPID`, `ACExciterPowerStage`, `ACExciterPaths`, `DCExciter`, `DCExciterPID`, `StaticExciter`, `StaticExciterCompound`, `StaticExciterFieldVoltage`, `SourceControlledExciter`, `StaticExciterPaths`, `StaticExciterFeedforward`, `StaticExciterReference`, `StaticExciterFieldCurrent`, `StaticExciterDifferential`, `StaticExciterStages`, `SpeedStabiliser`, `DualStabiliser`, `LoadController`, `SteamTurbineGovernor`, `HydroGovernor`.
+**Done so far:** 37 of 49 blocks are covered, and 11 more are there in a simpler form. Types: `DroopGenerator`, `MechanicalPower`, `SalientPoleMachine`, `TransientMachine`, `RoundRotorMachine`, `GridMachineMeter`, `FieldWindingScale`, `SaturableMachine`, `RoundRotorMachines`, `OverheadLine`, `TravellingWaveLine`, `LoadFlowSource`, `PhasorMeasurement`, `ImpedanceScan`, `SolarPlantController`, `SteamGovernor`, `ACExciter`, `ACExciterSelfFed`, `ACExciterControlled`, `ACExciterTerminalFed`, `ACExciterFieldCurrent`, `ACExciterPID`, `ACExciterPowerStage`, `ACExciterPaths`, `DCExciter`, `DCExciterPID`, `StaticExciter`, `StaticExciterCompound`, `StaticExciterFieldVoltage`, `SourceControlledExciter`, `StaticExciterPaths`, `StaticExciterFeedforward`, `StaticExciterReference`, `StaticExciterFieldCurrent`, `StaticExciterDifferential`, `StaticExciterStages`, `SpeedStabiliser`, `DualStabiliser`, `LoadController`, `SteamTurbineGovernor`, `HydroGovernor`.
 <!-- /coverage:done-6 -->
 
 **In the engine:** an exact delay, because a wave takes time to travel along a line. The present continuous delay is an approximation.
@@ -147,7 +147,7 @@ Synchronous machine models used in grid studies, exciters, stabilisers and gover
 Thermal parts and optional heat terminals on parts that lose power, magnetic circuits with saturation, solenoids and piezo actuators, linear machines, and sensors for temperature, strain, pressure and acceleration.
 
 <!-- coverage:done-7 -->
-**Done so far:** 3 of 30 blocks are covered, and 1 more are there in a simpler form. Types: `CauerLadder`, `FosterLadder`, `HeatSink`, `HeatingResistor`.
+**Done so far:** 13 of 30 blocks are covered, and 1 more are there in a simpler form. Types: `LinearActuator`, `RotaryActuator`, `PiezoBender`, `PiezoStack`, `PiezoRotor`, `Solenoid`, `LinearMotor`, `EddyCurrents`, `Winding`, `CauerLadder`, `FosterLadder`, `HeatSink`, `HeatingResistor`.
 <!-- /coverage:done-7 -->
 
 **Checks:** heat flow through layers against the exact solution. Force of a solenoid equal to the change of magnetic energy with position. Thermocouples against the public reference tables.
@@ -157,7 +157,7 @@ Thermal parts and optional heat terminals on parts that lose power, magnetic cir
 Bipolar, field-effect and insulated-gate transistors with their stored charges, operational amplifiers, logic and timers, light-emitting and photodiodes, and the usual sources and parts of circuit simulators.
 
 <!-- coverage:done-8 -->
-**Done so far:** 17 of 60 blocks are covered, and 3 more are there in a simpler form. Types: `Comparator`, `OperationalAmplifier`, `TransconductanceAmplifier`, `PushPullOutput`, `LogicGate`, `LogicMemory`, `ExponentialDiode`.
+**Done so far:** 29 of 60 blocks are covered, and 3 more are there in a simpler form. Types: `Comparator`, `OperationalAmplifier`, `TransconductanceAmplifier`, `PushPullOutput`, `LogicGate`, `LogicMemory`, `WaveVoltageSource`, `WaveCurrentSource`, `ExponentialDiode`.
 <!-- /coverage:done-8 -->
 
 **In the engine:** an implicit solver that uses the sparse structure of larger circuits, and a start from the operating point.

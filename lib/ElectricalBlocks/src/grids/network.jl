@@ -13,6 +13,9 @@
 # is solved by Newton's method, with the currents of all others as they are; that is repeated until
 # nothing changes. The voltages in the outputs are the only memory this needs.
 #
+# A machine whose stator saturates (see saturable.jl) belongs to them with all of its current that
+# the matrix does not hold.
+#
 # Faults and outages have times that are known in advance. Between them the network does not
 # change, so there is one solved matrix for each stage.
 #
@@ -29,6 +32,17 @@ struct Sequence
     z::Matrix{ComplexF64}
     base::Vector{ComplexF64}
 end
+"""
+One end of a line: the current into it is `own` times the voltage of its bus plus `far` times that of
+the node `next`. This is the bus at the other end, or the nearest short circuit along the line. Such
+places have the numbers after the last bus.
+"""
+struct LineEnd
+    bus::Int
+    next::Int
+    own::ComplexF64
+    far::ComplexF64
+end
 "The network in one stage: the voltage of bus i is base[i] plus the sum of z[i, j] times the current into bus j."
 struct Stage
     z::Matrix{ComplexF64}
@@ -37,6 +51,8 @@ struct Stage
     loads::Vector{Bool}
     active::Vector{Int}                # buses whose currents depend on their voltage
     other::Vector{Sequence}            # negative and zero sequence, empty while all is balanced
+    ends::Vector{NTuple{2, LineEnd}}   # of each line
+    inside::Sequence                   # voltages at the short circuits along lines
 end
 
 "Synchronous machines, lines, transformers and loads as one network in phasors."
@@ -59,6 +75,9 @@ struct GridNetwork <: SignalBlock
     zero_lines::Matrix{Float64}
     sequence_machines::Matrix{Float64}
     grounded_loads::Bool
+    saturated_machines::Matrix{Float64}
+    saturation_curves::Vector{String}
+    line_currents::Bool
     times::Vector{Float64}             # the stage k + 1 begins at times[k]
     stages::Vector{Stage}
     fixed::Vector{ComplexF64}          # admittances of the machines on the base of the network
@@ -67,6 +86,8 @@ struct GridNetwork <: SignalBlock
     load_bus::Vector{Int}
     current::Vector{ComplexF64}        # loads: current at the voltage one, and power, conjugated
     power::Vector{ComplexF64}
+    saturates::Vector{Bool}            # of each machine
+    stators::Vector{SaturatedStator}
 end
 function table(name, columns, default, help; limits...)
     Setting(name, :table, default;
@@ -87,6 +108,9 @@ const OUTAGE = ("number", "begin", "end")
 const ZERO_LINE = ("resistance", "reactance", "charging")
 const SEQUENCE_MACHINE = ("resistance and", "reactance of the negative sequence",
     "resistance and", "reactance of the zero sequence")
+const SATURATED = ("number", "leakage reactance", "saturation at the flux 1.0", "at 1.2",
+    "how much the current adds to the flux", "part of the saturation in the q axis")
+const CURVES = ["quadratic", "scaled quadratic", "power"]
 const KINDS = ["three phases", "one phase to ground", "two phases", "two phases to ground"]
 const CONNECTIONS = ["line", "YNyn", "YNd", "dYN", "none"]
 function settings(::Type{<:GridNetwork})
@@ -123,7 +147,13 @@ function settings(::Type{<:GridNetwork})
             "Impedances of each machine on its own rating, for faults of one or two phases. Without a reactance of the zero sequence its neutral is not grounded";
             NONNEGATIVE...),
         Setting("grounded_loads", :flag, false;
-            help = "Loads and shunts are stars with a grounded neutral. Otherwise they carry no zero sequence")]
+            help = "Loads and shunts are stars with a grounded neutral. Otherwise they carry no zero sequence"),
+        table("saturated_machines", SATURATED, zeros(0, 6),
+            "Machines whose reactances saturate, on their own rating"),
+        Setting("saturation_curves", :names, String[];
+            help = "Curve of each of these machines: $(join(CURVES, ", ")). An empty list means scaled quadratic"),
+        Setting("line_currents", :flag, false;
+            help = "Outputs for the current into both ends of each line and transformer")]
 end
 function about(::Type{<:GridNetwork})
     About("Network in phasors"; group = "Networks",
@@ -149,7 +179,7 @@ function make(T::Type{<:GridNetwork}, given...)
         ("shunts", SHUNT), ("loads", LOAD), ("bus_faults", BUS_FAULT),
         ("line_faults", LINE_FAULT), ("open_lines", OUTAGE), ("lost_loads", OUTAGE),
         ("lost_machines", OUTAGE), ("zero_lines", ZERO_LINE),
-        ("sequence_machines", SEQUENCE_MACHINE))
+        ("sequence_machines", SEQUENCE_MACHINE), ("saturated_machines", SATURATED))
         columns(T, name, p[Symbol(name)], length(names))
     end
     for (name, values, largest, what) in (("lines", p.lines[:, 1:2], n, "bus"),
@@ -159,7 +189,8 @@ function make(T::Type{<:GridNetwork}, given...)
         ("line_faults", p.line_faults[:, 1], l, "line"),
         ("open_lines", p.open_lines[:, 1], l, "line"),
         ("lost_loads", p.lost_loads[:, 1], d, "load"),
-        ("lost_machines", p.lost_machines[:, 1], m, "machine"))
+        ("lost_machines", p.lost_machines[:, 1], m, "machine"),
+        ("saturated_machines", p.saturated_machines[:, 1], m, "machine"))
         numbered(T, name, values, largest, what)
     end
     m + size(p.stiff, 1) > 0 || refuse(T, "it needs a machine or a stiff bus.")
@@ -182,6 +213,7 @@ function make(T::Type{<:GridNetwork}, given...)
             refuse(T, "a short circuit without resistance cannot be at the stiff bus $(Int(r[1])).")
     end
     sequences_right(T, p)
+    saturates, stators = saturated_right(T, p)
     fixed, turning = ComplexF64[], ComplexF64[]
     for (_, rating, r, xd, xq) in eachrow(p.machines)
         det = r^2 + xd * xq
@@ -189,10 +221,38 @@ function make(T::Type{<:GridNetwork}, given...)
         push!(turning, rating * complex(0.0, (xd - xq) / 2) / det)
     end
     times = sort!(unique(vec(spans)))
-    stages = [Stage(p, fixed, turning, t) for t in [-Inf; times]]
+    stages = [Stage(p, fixed, turning, saturates, t) for t in [-Inf; times]]
     s = complex.(p.loads[:, 2], -p.loads[:, 3])
     return T(given..., times, stages, fixed, turning, Int.(p.machines[:, 1]),
-        Int.(p.loads[:, 1]), s .* p.loads[:, 5] ./ p.loads[:, 4], s .* p.loads[:, 6])
+        Int.(p.loads[:, 1]), s .* p.loads[:, 5] ./ p.loads[:, 4], s .* p.loads[:, 6],
+        saturates, stators)
+end
+"Which machines have a stator that saturates, and what is needed of it."
+function saturated_right(T, p)
+    m, list = size(p.machines, 1), p.saturated_machines
+    names = isempty(p.saturation_curves) ? fill("scaled quadratic", size(list, 1)) :
+            p.saturation_curves
+    length(names) == size(list, 1) ||
+        refuse(T,
+            "\"saturation_curves\" needs one entry for each of the $(size(list, 1)) saturated machines, or none at all.")
+    allunique(list[:, 1]) || refuse(T, "a machine saturates twice.")
+    saturates = fill(false, m)
+    stators = [SaturatedStator(0.0, 0.0, 0.0, 0.0, Saturation(0, 0.0, 0.0), 0.0, 0.0)
+               for _ in 1:m]
+    for ((number_, leakage, one, two, by_current, share_), curve) in zip(eachrow(list), names)
+        curve in CURVES ||
+            refuse(T, "\"$curve\" is no curve of saturation.", "There are $(join(CURVES, ", ")).")
+        k = Int(number_)
+        _, _, r, xd, xq = p.machines[k, :]
+        0 < leakage < min(xd, xq) ||
+            refuse(T, "the leakage reactance of machine $k has to lie between zero and its other reactances.")
+        min(one, two, by_current, share_) >= 0 ||
+            refuse(T, "a saturation cannot be negative.")
+        saturates[k] = true
+        stators[k] = SaturatedStator(r, leakage, xd - leakage, xq - leakage,
+            iron(T, (; saturation = curve, factor_10 = one, factor_12 = two)), by_current, share_)
+    end
+    return saturates, stators
 end
 function branches_right(T, lines)
     for (k, r) in enumerate(eachrow(lines))
@@ -262,7 +322,7 @@ function join!(y, from, to, values)
 end
 "Which rows of a table of events hold in the stage that begins at `t`?"
 holds(row, begins, t) = row[begins] <= t < row[begins + 1]
-function Stage(p, fixed, turning, t)
+function Stage(p, fixed, turning, saturates, t)
     off(m, k) = any(r -> r[1] == k && holds(r, 2, t), eachrow(m))
     faults = [k for k in axes(p.line_faults, 1) if holds(p.line_faults[k, :], 3, t)]
     n, inner = p.buses, p.buses
@@ -278,6 +338,8 @@ function Stage(p, fixed, turning, t)
         r == x == 0 && return given[bus] = 0.0
         foreach(q -> q[bus, bus] += 1 / complex(r, x), (y, y2, y0))
     end
+    ends = [(LineEnd(from, to, 0.0, 0.0), LineEnd(to, from, 0.0, 0.0))
+            for (from, to) in eachrow(p.lines)]
     for (k, (from, to, r, x, charging, ratio, shift)) in enumerate(eachrow(p.lines))
         off(p.open_lines, k) && continue
         r0, x0, charging0 = isempty(p.zero_lines) ? (0.0, 0.0, 0.0) : p.zero_lines[k, :]
@@ -286,7 +348,10 @@ function Stage(p, fixed, turning, t)
         at, last, scale = Int(from), 0.0, (ratio, shift)
         function piece!(to, part)
             z = part .* (r, x, charging)
-            join!(y, at, to, branch(z..., scale...))
+            values = branch(z..., scale...)
+            join!(y, at, to, values)
+            at == from && (ends[k] = (LineEnd(at, to, values[1], values[2]), ends[k][2]))
+            ends[k] = (ends[k][1], LineEnd(to, at, values[4], values[3]))
             # the phase shift of a transformer has the opposite sign in the negative sequence
             join!(y2, at, to, branch(z..., scale[1], -scale[2]))
             z = part .* (r0, x0, charging0)
@@ -324,7 +389,7 @@ function Stage(p, fixed, turning, t)
         bus = Int(p.machines[k, 1])
         y[bus, bus] += fixed[k]
         push!(fed, bus)
-        turning[k] == 0 || push!(active, bus)
+        turning[k] == 0 && !saturates[k] || push!(active, bus)
         isempty(p.sequence_machines) && continue
         r2, x2, r0, x0 = p.sequence_machines[k, :]
         x2 > 0 && (y2[bus, bus] += p.machines[k, 2] / complex(r2, x2))
@@ -367,7 +432,8 @@ function Stage(p, fixed, turning, t)
             [Sequence(q[1:n, :] * z[places, 1:n], q[1:n, :] * base[places])
              for q in (negative, zero_)]
     return Stage(z[1:n, 1:n], base[1:n], machines, loads,
-        sort!([k for k in active if !haskey(given, k)]), other)
+        sort!([k for k in active if !haskey(given, k)]), other, ends,
+        Sequence(z[(n + 1):total, 1:n], base[(n + 1):total]))
 end
 
 """
@@ -424,12 +490,12 @@ end
 # ---------------------------------------------------------------- the block
 
 function inports(b::GridNetwork)
-    [Port("machine_$k"; size = (5,), unit = "pu",
+    [Port("machine_$k"; size = (6,), unit = "pu",
          help = "Rotor of machine $k") for k in eachindex(b.bus)]
 end
 function outports(b::GridNetwork)
-    [[Port("stator_$k"; size = (4,), unit = "pu",
-          help = "Voltage and current of machine $k on its own rating")
+    [[Port("stator_$k"; size = (5,), unit = "pu",
+          help = "Voltage and current of machine $k on its own rating, and its saturation")
       for k in eachindex(b.bus)];
      Port("voltage"; size = (b.buses,), unit = "pu", help = "Size of the voltage of each bus");
      Port("real_voltage"; size = (b.buses,), unit = "pu", help = "Real part of these voltages");
@@ -438,7 +504,13 @@ function outports(b::GridNetwork)
      Port("negative_voltage"; size = (b.buses,), unit = "pu",
          help = "Size of the negative sequence voltage of each bus, during faults of one or two phases");
      Port("zero_voltage"; size = (b.buses,), unit = "pu",
-         help = "Size of the zero sequence voltage of each bus")]
+         help = "Size of the zero sequence voltage of each bus");
+     b.line_currents ? line_ports(size(b.lines, 1)) : Port[]]
+end
+function line_ports(n)
+    return [Port("$(part)_$(end_)_current"; size = (n,), unit = "pu",
+                help = "$(part == "real" ? "Real" : "Imaginary") part of the current into each line at its $(end_ == "from" ? "first" : "second") bus, positive sequence")
+            for end_ in ("from", "to") for part in ("real", "imaginary")]
 end
 """
 A machine feels another one only if both belong to the same part of the network in some stage.
@@ -446,7 +518,7 @@ Stiff buses separate such parts.
 """
 function dependence(b::GridNetwork)
     m = length(b.bus)
-    table = trues(m + 5, m)
+    table = trues(length(outports(b)), m)
     for k in 1:m, i in 1:m
 
         table[k, i] = i == k || any(s -> s.z[b.bus[k], b.bus[i]] != 0, b.stages)
@@ -504,12 +576,33 @@ function bent(b::GridNetwork, s::Stage, u, j, v)
         end
     end
     for k in eachindex(b.bus)
-        b.bus[k] == j && s.machines[k] && b.turning[k] != 0 || continue
+        b.bus[k] == j && s.machines[k] || continue
+        if b.saturates[k]
+            _, current, own, other = saturated(b, u, k, v)
+            i += current - b.fixed[k] * (inner(u, k) - v)
+            by += own + b.fixed[k]
+            by_conjugate += other
+        end
+        (b.turning[k] == 0 || b.saturates[k]) && continue
         q = twist(b, u, k)
         i += q * conj(inner(u, k) - v)
         by_conjugate -= q
     end
     return i, by, by_conjugate
+end
+"""
+Saturation of machine `k` at the voltage `v`, its current on the base of the network, and the slopes
+of this current for `v` and `conj(v)`.
+"""
+function saturated(b::GridNetwork, u, k, v)
+    e, angle_, rating = inner(u, k), u[k][3], b.machines[k, 2]
+    s, id, iq, (d1, d2, q1, q2) = saturate(
+        b.stators[k], rotoraxes(real(e), imag(e), angle_)...,
+        rotoraxes(real(v), imag(v), angle_)...)
+    # in the axes of the rotor a phasor is q - j d
+    own = complex(q2 + d1, q1 - d2) / 2
+    other = complex(q2 - d1, -d2 - q1) / 2 * cis(2angle_)
+    return s, rating * complex(gridaxes(id, iq, angle_)...), rating * own, rating * other
 end
 "The voltage of bus `i` from all that is linear."
 function straight(b::GridNetwork, s::Stage, u, i)
@@ -519,7 +612,7 @@ function straight(b::GridNetwork, s::Stage, u, i)
     end
     return v
 end
-"A voltage of the negative or the zero sequence, from the currents of the positive one."
+"A voltage of the negative or the zero sequence, or at a short circuit along a line, from the currents of the positive sequence."
 function sequence(b::GridNetwork, s::Stage, u, q::Sequence, i, re, im_)
     v = q.base[i] + nought(u)
     for k in eachindex(b.bus)
@@ -585,12 +678,27 @@ function outputs!(y, b::GridNetwork, x, z, u, t)
         y_[i] = isempty(s.other) ? zero(re[i]) :
                 abs(sequence(b, s, u, s.other[k], i, re, im_))
     end
+    if b.line_currents
+        for (l, pair) in enumerate(s.ends), (k, q) in enumerate(pair)
+
+            v = complex(re[q.bus], im_[q.bus])
+            next = q.next <= b.buses ? complex(re[q.next], im_[q.next]) :
+                   sequence(b, s, u, s.inside, q.next - b.buses, re, im_)
+            i = q.own * v + q.far * next
+            y[m + 4 + 2k][l], y[m + 5 + 2k][l] = real(i), imag(i)
+        end
+    end
     for k in 1:m
         rating, e = b.machines[k, 2], inner(u, k)
         # a machine that is off carries no current and shows its inner voltage
         v = s.machines[k] ? complex(re[b.bus[k]], im_[b.bus[k]]) : e
         i = s.machines[k] ?
             (b.fixed[k] * (e - v) + twist(b, u, k) * conj(e - v)) / rating : zero(v)
+        y[k][5] = 0
+        if s.machines[k] && b.saturates[k]
+            y[k][5], current = saturated(b, u, k, v)
+            i = current / rating
+        end
         y[k][1], y[k][2], y[k][3], y[k][4] = real(v), imag(v), real(i), imag(i)
     end
     return nothing

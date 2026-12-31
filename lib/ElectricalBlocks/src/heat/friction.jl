@@ -179,7 +179,7 @@ function check_friction(T, damping, friction)
         refuse(T, "\"damping\" and \"friction\" cannot both be 0.",
             "Without any friction the block is not needed.")
 end
-const FRICTION_HELP = "Friction between two things, or between one and the ground: a part that grows with the speed, and a dry part that does not. Dry friction holds at rest until the load exceeds it. With \"friction\" 0 it is a damper."
+const FRICTION_HELP = "Friction between two things, or between one and a housing or frame: a part that grows with the speed, and a dry part that does not. Dry friction holds at rest until the load exceeds it. With \"friction\" 0 it is a damper."
 
 """
 Friction of a bearing, or between two shafts.
@@ -268,7 +268,7 @@ function settings(::Type{<:Clutch})
 end
 function about(::Type{<:Clutch})
     About("Clutch or brake"; group = "Motion",
-        help = "Carries a torque by dry friction, as strong as the input presses. It slips until both sides turn alike, then it holds them together until the load exceeds what it can carry. With b at the ground it is a brake.",
+        help = "Carries a torque by dry friction, as strong as the input presses. It slips until both sides turn alike, then it holds them together until the load exceeds what it can carry. With b at a housing it is a brake.",
         source = FRICTION_SOURCE, symbol = "clutch")
 end
 terminals(::Clutch) = ["a", "b"]

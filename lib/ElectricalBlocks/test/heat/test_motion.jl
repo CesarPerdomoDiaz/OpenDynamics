@@ -85,6 +85,7 @@ end
     r = run(c, ("belt.force", "box.speed"), 1.0;
         inputs = ["belt_speed" => t -> 0.5, "push_force" => t -> 2.0])
     @test last(r, "c.belt_force") ≈ -2.0
-    # The box shows its state, although nobody has asked for the source that fixes it.
+    # For the circuit the box is a capacitor beside a steady source. It shows its own state, although
+    # nothing here asks for the source.
     @test last(r, "c.box_speed") ≈ 0.5
 end
