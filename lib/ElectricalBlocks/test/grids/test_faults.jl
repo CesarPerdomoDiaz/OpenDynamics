@@ -91,7 +91,8 @@ function by_phases(b, rotors, faults)
     # Behind a delta, without a grounded machine, the three phases may float together. The smallest
     # solution leaves them where they are.
     v = (qr(all_, ColumnNorm()) \ [source; zeros(m)])[1:3n]
-    return reduce(hcat, [PHASES \ v[of(k)] for k in 1:(b.buses)])
+    # the places along lines come after the buses
+    return reduce(hcat, [PHASES \ v[of(k)] for k in 1:n])
 end
 
 "The three sequences of the block at one instant: the positive one as numbers, the others as sizes."
@@ -144,7 +145,7 @@ end
             bus_fault_kinds = at_bus ? [kind] : String[],
             line_faults = at_bus ? zeros(0, 6) : [place[1] place[2] 0 1 z...],
             line_fault_kinds = at_bus ? String[] : [kind])
-        exact = by_phases(b, STANDING, [(place, kind, complex(z...))])
+        exact = by_phases(b, STANDING, [(place, kind, complex(z...))])[:, 1:(b.buses)]
         found = sequences(b, STANDING, 0.5)
         worst = max.(worst,
             [maximum(abs, found[1] - exact[1, :]),
@@ -160,12 +161,18 @@ end
     # three faults at the same time, which feel each other through all sequences
     b = GridNetwork(; common..., bus_faults = [7.0 0 1 0 0.02; 6 0 1 0 0],
         bus_fault_kinds = FAULT_KINDS[1:2], line_faults = [5.0 0.4 0 1 0.01 0],
-        line_fault_kinds = FAULT_KINDS[3:3])
+        line_fault_kinds = FAULT_KINDS[3:3], line_currents = true)
     exact = by_phases(b,
         STANDING,
         [(7, FAULT_KINDS[1], 0.02im), (6, FAULT_KINDS[2], 0.0im),
             ((5, 0.4), FAULT_KINDS[3], 0.01 + 0im)])
     found = sequences(b, STANDING, 0.5)
+    v, currents_ = exact[1, :], line_currents(shown(b, STANDING, 0.5)[2])
+    exact = exact[:, 1:(b.buses)]
+    record("GR63", "currents of all lines, with faults of one and two phases",
+        maximum(maximum(abs, currents_[k, :] .-
+                             into_line(b, k, v, k == 5 ? [(0.4, v[end])] : []))
+        for k in axes(b.lines, 1)), 1e-9)
     record("GR41", "three different faults at the same time",
         max(maximum(abs, found[1] - exact[1, :]),
             maximum(abs, found[2] - abs.(exact[2, :])),
@@ -179,7 +186,7 @@ end
         lines = [1.0 2 0 0.3 0 1 0], stiff = zeros(0, 3), machines = [1.0 1 0 0.2 0.2],
         loads = [2.0 0.8 0.1 1 0 0], zero_lines = [0 0.9 0], sequence_machines = [0 0.2 0 0
                                                                                   ])
-    rotor = [[1.1, 0, 0, 0, 0]]
+    rotor = [[1.1, 0, 0, 0, 0, 0]]
     before = shown(GridNetwork(; free...), rotor, 0.5)[1]
     v, v2, v0 = sequences(
         GridNetwork(; free..., bus_faults = [2.0 0 1 0 0],

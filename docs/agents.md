@@ -467,9 +467,11 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 
 **Lines**
 - library.coupled_line_pair: Pair of coupled lines. Two equal conductors with a common return n
+- library.overhead_line: Overhead line that depends on the frequency. A long overhead line from the places of its wires, with the skin effect and the return through the ground
 - library.sectioned_line: Line or cable. A line for one phase, or a cable for direct current, from a to b with the return n
 - library.three_phase_impedance: Three-phase impedance. Resistance and inductance of three equal phases, given for balanced currents and for a current to earth
 - library.three_phase_line: Three-phase line or cable. A transposed line from side 1 to side 2, with earth or the screens at the terminal n
+- library.travelling_wave_line: Line with travelling waves. A long line or cable for up to twelve conductors that act on each other, with the same values at all frequencies
 
 **Loads**
 - library.controlled_load: Load with constant power or current. The current of a load that takes the power or the current that the input asks for
@@ -537,10 +539,13 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 
 **Machines for grids**
 - library.classical_machine: Classical machine. The simplest synchronous machine: a constant voltage behind a reactance, and the inertia of the shaft
+- library.field_winding_scale: Scale of a field winding. Joins the field of a machine in per unit to a circuit, such as a rectifier
 - library.grid_machine_meter: Meter of a grid machine. Finds the values that need both the machine and the network, such as power, terminal voltage and field current
 - library.round_rotor_machine: Machine with round rotor. A synchronous machine for steam and gas turbines: field and damper in the d axis, two windings in the q axis, and saturation of both axes
+- library.round_rotor_machines: Several machines with round rotor. Equal machines with round rotor in one block, with lists instead of single signals
 - library.salient_pole_machine: Machine with salient poles. A synchronous machine for water turbines: field and damper in the d axis, a damper in the q axis, and saturation of the d axis
-- library.transient_machine: Machine with transient windings. A synchronous machine whose rotor has a field winding and one winding in the q axis, or the field winding alone
+- library.saturable_machine: Machine with saturated reactances. A synchronous machine with a round rotor or salient poles, in which the iron makes all reactances smaller but the leakage
+- library.transient_machine: Machine with transient windings. A synchronous machine whose rotor has a field winding and one winding in the q axis, or the field winding alone, which is also called model 1.0
 
 **Machines with signals**
 - library.brushless_machine: Brushless DC machine. A machine with magnets whose induced voltage is a trapezoid, fed in six steps
@@ -653,6 +658,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - control.ramp: Ramp. Constant until the start time, then rises with the given slope.
 - control.sine: Sine. y = bias + amplitude·sin(ω t + φ).
 - control.step: Step. Switches from the initial to the final value at the step time
+- library.mechanical_power: Mechanical power. The torque with which a turbine, an engine or a brake turns power into motion, for the shaft of a machine
 - library.programmed_signal: Programmed signal. Steps, ramps, pulses, or any line through points
 - library.programmed_three_phase: Programmed three-phase wave. Three phases whose amplitude, frequency and phase go through points, in lines or steps: a voltage dip, a drifting grid, a jump of the angle
 - library.stair_generator: Stairs. A value that rises or falls in equal steps, once or again and again
@@ -660,7 +666,9 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 
 **Sources with terminals**
 - library.current_source: Current source. The current from p through the source to n is the input, whatever the voltage.
+- library.droop_generator: Simple generator with droop. Three sines behind an impedance, whose frequency follows from a shaft with a governor and whose size a regulator sets
 - library.fuel_cell: Fuel cell. A stack of hydrogen fuel cells at a fixed temperature and pressure, with the losses of activation, resistance and gas supply, and the charge layer that holds the voltage for a moment.
+- library.load_flow_source: Load flow source. Three sines behind an impedance
 - library.solar_array: Solar cells. The current of a module or a field of equal modules in equal light, from its voltage, the light and the temperature
 - library.three_phase_current_source: Three-phase current source. Three currents that flow into the terminals a, b, c and out of n, whatever the voltages
 - library.three_phase_voltage_source: Three-phase voltage source. Three voltages against the neutral n, each behind a resistance and an inductance

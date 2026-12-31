@@ -204,7 +204,13 @@ function GridNetwork(f::LoadFlow, machines; ratings = ones(length(machines)),
     rows(list, n) = isempty(list) ? zeros(0, n) :
                     reduce(vcat, [permutedims(Float64[q...]) for q in list])
     loads = f.loads
-    return GridNetwork(; buses = f.buses, lines = f.lines, shunts = f.shunts,
+    iron_ = [(k, machines[g])
+             for (k, g) in enumerate(there) if saturated_stator(machines[g]) !== nothing]
+    return GridNetwork(; saturation_curves = String[m.saturation for (_, m) in iron_],
+        saturated_machines = rows(
+            [(k, m.leakage_reactance, m.factor_10, m.factor_12,
+                 m.current_saturation, m.stator.share) for (k, m) in iron_],
+            6), buses = f.buses, lines = f.lines, shunts = f.shunts,
         machines = rows([(bus[k], ratings[k], impedance(machines[k])...) for k in there], 5),
         stiff = rows(
             [(b, abs(f.voltage[b]), rad2deg(angle(f.voltage[b])))

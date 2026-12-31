@@ -15,7 +15,7 @@ Connectors and References,Connections,Phase Permute,buildable,electrical.phase_s
 Connectors and References,Connections,Phase Splitter,covered,electrical.phase_splitter,,4,
 Electromechanical,System-Level Modeling,Motor & Drive (System Level),covered,drive.motor,"losses by a formula, no efficiency map",0,
 Electromechanical,System-Level Modeling,Wind Turbine (Mechanical),covered,shaft.wind_turbine,,0,
-Electromechanical,System-Level Modeling,Simplified Generator,partly,machine.synchronous,no built-in droop,6,
+Electromechanical,System-Level Modeling,Simplified Generator,partly,machine.synchronous,no built-in droop,6,DroopGenerator
 Electromechanical,System-Level Modeling,Magnetic Rotor,missing,,,7,
 Electromechanical,System-Level Modeling,Rotating Air Gap,missing,,,7,
 Electromechanical,Asynchronous,Simplified Induction Motor,covered,machine.induction,ours is the more detailed one,0,
@@ -31,7 +31,7 @@ Electromechanical,Brushed Motors,RC Servo,buildable,control.dc_motor control.pid
 Electromechanical,Brushed Motors,Compound Motor,missing,,,5,DCMotor
 Electromechanical,Brushed Motors,Universal Motor,missing,,,5,DCMotor
 Electromechanical,Mechanical,Machine Inertia,covered,shaft.inertia,,0,
-Electromechanical,Mechanical,Machine Mechanical Power,buildable,shaft.torque control.expression,,6,
+Electromechanical,Mechanical,Machine Mechanical Power,buildable,shaft.torque control.expression,,6,MechanicalPower
 Electromechanical,Mechatronic Actuators,FEM-Parameterized Linear Actuator,missing,,,7,
 Electromechanical,Mechatronic Actuators,FEM-Parameterized Rotary Actuator,missing,,,7,
 Electromechanical,Mechatronic Actuators,Generic Linear Actuator,missing,,,7,
@@ -61,16 +61,16 @@ Electromechanical,Reluctance and Stepper,Unipolar Stepper Motor Driver,missing,,
 Electromechanical,Synchronous,Simplified Synchronous Machine,covered,machine.synchronous,ours is the more detailed one,0,
 Electromechanical,Synchronous,Synchronous Machine Model 2.1,covered,machine.synchronous,"same windings, balanced in both; field voltage is a signal",0,
 Electromechanical,Synchronous,Synchronous Machine Salient Pole,partly,machine.synchronous library.salient_pole_machine,"balanced, no saturation; a second form with voltages and currents as signals",6,SalientPoleMachine
-Electromechanical,Synchronous,Synchronous Machine Model 1.0,partly,machine.synchronous,other number of dampers; no saturation,6,
+Electromechanical,Synchronous,Synchronous Machine Model 1.0,partly,machine.synchronous,other number of dampers; no saturation,6,TransientMachine
 Electromechanical,Synchronous,Synchronous Machine Round Rotor,partly,machine.synchronous library.round_rotor_machine,other number of dampers; no saturation; a second form with voltages and currents as signals,6,RoundRotorMachine
 Electromechanical,Synchronous,Synchronous Machine GENROU,partly,machine.synchronous library.round_rotor_machine,other number of dampers; no saturation; a second form with voltages and currents as signals,6,RoundRotorMachine
 Electromechanical,Synchronous,Synchronous Machine Measurement,partly,machine.synchronous library.grid_machine_meter,the machine shows its own values; a second form with voltages and currents as signals,6,GridMachineMeter
 Electromechanical,Synchronous,Simplified Synchronous Machine Measurement,partly,machine.synchronous library.grid_machine_meter,the machine shows its own values; a second form with voltages and currents as signals,6,GridMachineMeter
-Electromechanical,Synchronous,Synchronous Machine Field Circuit,partly,machine.synchronous,field voltage is a signal,6,
+Electromechanical,Synchronous,Synchronous Machine Field Circuit,partly,machine.synchronous,field voltage is a signal,6,FieldWindingScale
 Electromechanical,Synchronous,FEM-Parameterized Synchronous Machine,missing,,,5,
-Electromechanical,Synchronous,Synchronous Machine GENTPJ,missing,,,6,
-Electromechanical,Synchronous,Synchronous Machine GENQEC,missing,,,6,
-Electromechanical,Synchronous,Vectorized Synchronous Machine GENROU,missing,,,6,
+Electromechanical,Synchronous,Synchronous Machine GENTPJ,missing,,,6,SaturableMachine
+Electromechanical,Synchronous,Synchronous Machine GENQEC,missing,,,6,SaturableMachine
+Electromechanical,Synchronous,Vectorized Synchronous Machine GENROU,missing,,,6,RoundRotorMachines
 Electromechanical,Synchronous,Synchronous Machine (Six-Phase),missing,,,5,
 Integrated Circuits,General Circuits,Comparator,partly,control.compare,"signals only, no circuit terminals",8,
 Integrated Circuits,General Circuits,Multiplier,partly,control.product,"signals only, no circuit terminals",8,
@@ -124,8 +124,8 @@ Passive,Lines,Transmission Line,covered,library.sectioned_line,,3,SectionedLine
 Passive,Lines,Coupled Lines (Pair),covered,library.coupled_line_pair,,3,CoupledLinePair
 Passive,Lines,Coupled Lines (Three-Phase),covered,library.three_phase_impedance,,4,ThreePhaseImpedance
 Passive,Lines,Multiphase Coupled Lines,missing,,,4,
-Passive,Lines,Frequency-Dependent Overhead Line (Three-Phase),missing,,,6,
-Passive,Lines,Multiphase Distributed Parameter Line,missing,,,6,
+Passive,Lines,Frequency-Dependent Overhead Line (Three-Phase),missing,,,6,OverheadLine
+Passive,Lines,Multiphase Distributed Parameter Line,missing,,,6,TravellingWaveLine
 Passive,RLC Assemblies,Delta-Connected Load,covered,library.three_phase_load library.three_phase_rated_load,,4,ThreePhaseLoad ThreePhaseRatedLoad
 Passive,RLC Assemblies,Wye-Connected Load,covered,library.three_phase_load library.three_phase_rated_load,,4,ThreePhaseLoad ThreePhaseRatedLoad
 Passive,RLC Assemblies,Delta-Connected Variable Load,partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,
@@ -242,7 +242,7 @@ Sources,Sources,Pulse Current Source,covered,library.programmed_signal library.c
 Sources,Sources,Controlled Current Source (Three-Phase),covered,library.three_phase_current_source,,4,ThreePhaseCurrentSource
 Sources,Sources,Current Source (Three-Phase),covered,library.three_phase_sine library.three_phase_current_source,,4,ThreePhaseSine ThreePhaseCurrentSource
 Sources,Sources,Electrolyzer,covered,library.electrolyser,,3,Electrolyser
-Sources,Sources,Load Flow Source,missing,,,6,
+Sources,Sources,Load Flow Source,missing,,,6,LoadFlowSource
 Switches and Breakers,"Switches, breakers and relays",Circuit Breaker,covered,library.breaker,,3,Breaker
 Switches and Breakers,"Switches, breakers and relays",Circuit Breaker (Three Phase),covered,library.three_phase_breaker,,4,ThreePhaseBreaker
 Switches and Breakers,"Switches, breakers and relays",Circuit Breaker (with arc),missing,,,3,
