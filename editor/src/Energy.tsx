@@ -46,7 +46,8 @@ export function EnergyPanel() {
       </div>
     )
   const [k, u] = scale(Math.max(L.input, L.served, L.throughput / 4))
-  const f = (v: number) => formatNumber(v / k, 5),
+  // rounding errors of the sums are no energy
+  const f = (v: number) => formatNumber(Math.abs(v) < 1e-9 * L.throughput ? 0 : v / k, 5),
     nm = (b: string) => {
       const [made, path] = b.split('@')[0].split('#') // shafts, nodes and circuits are made by the compiler and named after one of their blocks
       return path

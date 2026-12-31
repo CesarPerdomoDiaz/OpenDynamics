@@ -11,7 +11,11 @@ function blocksize(m::Model, path, b::Block)
         nothing
     end
     ps === nothing && return 80, 60
-    ps = [q for q in ps if !q.probe || q.name in get(l, "shown", [])]
+    # a measured value is drawn if it is ticked or has a wire
+    within, id = parentpath(path), leaf(path)
+    wired = Set(e[2] for w in values(graphat(m, within).wires)
+    for e in (w.from, w.to) if e[1] == id)
+    ps = [q for q in ps if !q.probe || q.name in get(l, "shown", []) || q.name in wired]
     ni, no = count(q -> q.dir === :in, ps), count(q -> q.dir === :out, ps)
     tall(h) = max(h, 20 * (max(ni, no) + 1))
     dd.role === :bus && return Int(round(get(l, "w", 360))), 20
@@ -36,7 +40,18 @@ function blocksize(m::Model, path, b::Block)
            s == "port" ? (70, 40) :
            s == "subsystem" ? (140, tall(80)) :
            s == "note" ? (Int(round(get(l, "w", 220))), 60) :
-           (ni > 1 && no > 1 ? 160 : ni > 1 || no > 1 ? 130 : 80, tall(60))
+           (rectwidth(ps, ni, no), tall(60))
+end
+"Wider than usual only if names that are cut would look the same, as `lettersOf` in route.ts decides."
+function rectwidth(ps, ni, no)
+    ni > 1 || no > 1 || return 80
+    both = ni > 1 && no > 1
+    usual = both ? 9 : 14
+    sides = [[q.label for q in ps if q.dir === dir]
+             for (dir, n) in ((:in, ni), (:out, no)) if n > 1]
+    alike(list) = !allunique(first(q, usual - 1) for q in list if length(q) > usual)
+    n = any(alike, sides) ? min(22, maximum(length, Iterators.flatten(sides))) : usual
+    return both ? 160 + 10ceil(Int, 1.1 * (n - 9)) : 130 + 10ceil(Int, 0.55 * (n - 14))
 end
 
 "Lay out every level of the diagram from scratch."

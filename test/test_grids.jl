@@ -199,9 +199,20 @@ end
     k = findlast(==(0.75), round.(r.t; digits = 9))
     record("GD05", "speed after the line has opened, against P t / 2 H",
         abs(r["m.speed"][k] - 0.6 * 0.25 / 8), 1e-9)
-    r = ran(simulate(small(;
-        load = (; P = 80.0, out = true, out_from = 0.5, out_to = 0.6))))
-    @test r["m.active_power"][end] != r["m.active_power"][1]
+    # A load at the machine goes off. At this instant the voltage behind the reactance 0.25 of the machine stands still,
+    # and so does the stiff grid behind the line, whose reactance is 0.3.
+    m = small(; line = (; R = 0.0))
+    add_block!(m, "near", "grid.load"; P = 40.0, Q = 10.0, out = true, out_from = 0.5, out_to = 0.6)
+    connect!(m, "near.bus" => "one.bus")
+    r = ran(simulate(m))
+    before, after = findfirst(==(0.5), r.t), findlast(==(0.5), r.t)
+    v = r["one.v"][before] * cis(deg2rad(r["one.angle"][before]))
+    inner = v + 0.25im * conj(complex(r["m.active_power"][before], r["m.reactive_power"][before]) / v)
+    stiff = r["two.v"][before] * cis(deg2rad(r["two.angle"][before]))
+    wanted = abs((inner / 0.25 + stiff / 0.3) / (1 / 0.25 + 1 / 0.3))
+    @test abs(r["one.v"][after] - r["one.v"][before]) > 1e-3
+    record("GD05", "voltage right after a load has gone off, against the formula",
+        abs(r["one.v"][after] - wanted), 1e-9)
 end
 
 @testset "mistakes in a drawn grid" begin

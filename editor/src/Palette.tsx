@@ -221,7 +221,12 @@ export function Palette() {
                     </span>
                     <span>
                       {b.title}
-                      {q && <small>{firstSentence(b.doc)}</small>}
+                      {q && (
+                        <>
+                          <small className="where">{b.category}</small>
+                          <small>{firstSentence(b.doc)}</small>
+                        </>
+                      )}
                     </span>
                     {b.origin !== 'OpenDynamics' && (
                       <span className="origin" title={`Provided by ${b.origin}`}>

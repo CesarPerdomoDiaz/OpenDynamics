@@ -80,6 +80,8 @@ The blue three-phase wires of the older machine blocks describe a balanced netwo
 
 A circuit with very fast parts, such as a cable with capacitance or a transformer with core losses, needs a solver for stiff models. The solver *Automatic* finds that out by itself and changes over. *Run details* says when.
 
+The relative tolerance of a new model is 10⁻⁸. For circuits with pulses and voltages of hundreds of volts, 10⁻⁶ is mostly enough and faster. Run both once and compare.
+
 ### Shafts, motion and heat
 
 ![A breaker connects an induction motor to the grid. Its shaft turns a gear and a trolley](../images/motor-on-the-grid.png)

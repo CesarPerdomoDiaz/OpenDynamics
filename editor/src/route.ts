@@ -27,6 +27,29 @@ export const visible = (t: Terminals | undefined, place?: Place): Terminals => {
 /** Wires that end anywhere on the bar of a bus. */
 export const onBar = (k: Kind) => k === 'power' || k === 'grid'
 
+/** So many letters of a port name fit into a block with names on one side, and with names on both. */
+export const LETTERS = { one: 14, both: 9 }
+/**
+ * A block keeps its usual width, so that saved diagrams stay as they are. It gets wider only if names that are cut would
+ * look the same, as "current reference" and "current limit" do. src/layout.jl counts the same way.
+ */
+export function lettersOf(inputs: PortDef[], outputs: PortDef[]) {
+  const [a, b] = [inputs.length > 1, outputs.length > 1],
+    usual = a && b ? LETTERS.both : LETTERS.one
+  const alike = (ports: PortDef[]) => {
+    const cut = ports.filter((p) => p.label.length > usual).map((p) => p.label.slice(0, usual - 1))
+    return new Set(cut).size < cut.length
+  }
+  const longest = Math.max(0, ...[...(a ? inputs : []), ...(b ? outputs : [])].map((p) => p.label.length))
+  return (a && alike(inputs)) || (b && alike(outputs)) ? Math.min(22, longest) : usual
+}
+function rectWidth(inputs: PortDef[], outputs: PortDef[]) {
+  const [a, b] = [inputs.length > 1, outputs.length > 1],
+    n = lettersOf(inputs, outputs)
+  if (a && b) return 160 + (n > LETTERS.both ? 10 * Math.ceil(1.1 * (n - LETTERS.both)) : 0)
+  return a || b ? 130 + (n > LETTERS.one ? 10 * Math.ceil(0.55 * (n - LETTERS.one)) : 0) : 80
+}
+
 export function shapeOf(shape: string, role: string, term: Terminals | undefined, place?: Place): Shape {
   const { inputs, outputs } = visible(term, place)
   const spots: Record<string, Spot> = {}
@@ -128,9 +151,7 @@ export function shapeOf(shape: string, role: string, term: Terminals | undefined
     w = 140
     h = tall(80)
   } else if (shape === 'note') return { w: place?.w ?? 220, h: 60, spots }
-  else if (outputs.length > 1 && inputs.length > 1)
-    w = 160 // labels on both sides of the symbol
-  else if (outputs.length > 1 || inputs.length > 1) w = 130
+  else w = rectWidth(inputs, outputs)
   column(inputs, 'in', w, h)
   column(outputs, 'out', w, h)
   return { w, h, spots }
