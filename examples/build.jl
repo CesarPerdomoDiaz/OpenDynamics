@@ -994,7 +994,7 @@ put("electrical/nine-bus-grid",
             exciter = "dc_exciter", governor = "steam_turbine_governor", power = "first_power", stabiliser = true,
             machine_settings = (;
                 rating = 200.0, start_active_power = 0.815, start_voltage = 1.025))
-        station!(m, "station3", "Gas station", 1290, 90;
+        station!(m, "station3", "Gas station", 1330, 90;
             machine = "transient_machine", flip = true,
             exciter = "source_controlled_exciter", governor = "steam_governor",
             machine_settings = (;
@@ -1002,9 +1002,8 @@ put("electrical/nine-bus-grid",
         wire!(m, "station1.bus" => "bus1.bus", "station2.bus" => "bus2.bus", "station3.bus" => "bus3.bus")
         scope!(m, "speeds", "Speeds", 210, 720, "station1.speed",
             "station2.speed", "station3.speed")
-        scope!(m, "voltages", "Voltages", 1160, 330, "bus5.v", "bus7.v")
+        scope!(m, "voltage", "Voltage at bus 5", 640, 310, "bus5.v")
         show!(m, "bus5", "v")
-        show!(m, "bus7", "v")
         experiment!(m; tStop = 10, outputInterval = 0.01)
         demand!(m,
             (id = "at rest", kind = "variation",

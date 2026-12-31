@@ -202,6 +202,7 @@ Blocks whose type begins with library. come from the package ElectricalBlocks: p
 - Measured values are outputs of the blocks, internal ones too: connect "coil.current" to a scope or a controller. A direct loop arises only if the value depends at once on what the controller sets.
 - Some have terminals for a shaft, for motion in a line, for heat or for magnetic flux. Join equal kinds. A shaft of the library also joins the shaft of the older blocks: shaft.gear, shaft.load, ev.vehicle and so on. Everything on one shaft has to start at the same speed; 0 at an older part means "not given".
 - Leave the solver on "auto". It changes to an implicit one by itself when a circuit has very fast parts, and the run says when.
+- Grids for studies with phasors: grid.bus, grid.line, grid.transformer, grid.load, grid.shunt and grid.source, and the machines library.round_rotor_machine, library.salient_pole_machine and others with their pin "bus". Join everything to buses, never to each other. Impedances are in per unit on 100 MVA. Give each machine rating, start_active_power and start_voltage, and set balances = true at one of them or add a grid.source. load_flow shows the start. Every run begins at rest: exciters and governors wired to a machine take their start values from the load flow. Wire m.terminal_voltage to e.terminal_voltage, e.field_voltage to m.field_voltage, m.speed to g.speed and g.power to m.mechanical, and m.field_current to e.field_current if the exciter has it. Faults and outages are settings of the bus, line, load or machine.
 - library.circuit_block is a circuit written as text, as one block.
 - linearize, "stable", phase_margin and gain_margin work with controllers of the library, but not with modulators and measurements over a period: those change at times of their own. Dispatch mode leaves library blocks out, as it does all signal blocks, and says so.
 
@@ -245,7 +246,7 @@ A model is named with or without its ending: `loop` means loop.od.json in the cu
 - opendynamics call: list the operations with their arguments. `opendynamics call verify '{"model": "loop"}'` runs one.
 - opendynamics blocks WORDS: search. opendynamics describe TYPE: ports, parameters with units and defaults, equations.
 - opendynamics edit MODEL edits.json --create: apply a list of edits. `-` reads them from standard input, --dry-run only shows the outcome.
-- opendynamics show MODEL, check MODEL, equations MODEL
+- opendynamics show MODEL, check MODEL, equations MODEL, loadflow MODEL
 - opendynamics run MODEL --set gain.K=4 --stop 20 --csv out.csv --signals plant.y
 - opendynamics verify MODEL, strength MODEL, explain MODEL CHECK, sweep MODEL --over gain.K=1,2,4, tune MODEL --range gain.K=0.1,10
 - opendynamics limits MODEL --over gain.K=0.1,50: the values for which every check passes
@@ -468,6 +469,15 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.steam_governor: Governor with droop. The simplest governor: the valve follows the speed with a droop, and a steam turbine with a reheater follows the valve
 - library.steam_turbine_governor: Governor and steam turbine. A valve with limits on its speed and its way, and a steam turbine of up to four stages on one or two shafts
 
+**Grids with phasors**
+- grid.bus: Bus. A place in a grid with one voltage
+- grid.line: Line. A line or cable between two buses, with half of its charging at each end
+- grid.load: Grid Load. What a town or a plant takes
+- grid.settings: Grid Settings. What holds for all grids with phasors in the model
+- grid.shunt: Shunt. A capacitor bank or a reactor at a bus
+- grid.source: Stiff Grid. The rest of a large grid: a voltage that nothing changes
+- grid.transformer: Grid Transformer. A transformer between two buses, with a tap and a phase shift on side a.
+
 **Heat**
 - library.cauer_ladder: Layers of a chip (Cauer). The way of the heat from a chip to its case, layer by layer
 - library.foster_ladder: Layers of a chip (Foster). The way of the heat from a chip to its case, from the resistances and time constants of a data sheet
@@ -482,9 +492,11 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 **Lines**
 - library.coupled_line_pair: Pair of coupled lines. Two equal conductors with a common return n
 - library.multiconductor_line: Line with several conductors. One to twelve conductors with a common return at n, such as phases with a neutral or two circuits on one tower
+- library.overhead_line: Overhead line that depends on the frequency. A long overhead line from the places of its wires, with the skin effect and the return through the ground
 - library.sectioned_line: Line or cable. A line for one phase, or a cable for direct current, from a to b with the return n
 - library.three_phase_impedance: Three-phase impedance. Resistance and inductance of three equal phases, given for balanced currents and for a current to earth
 - library.three_phase_line: Three-phase line or cable. A transposed line from side 1 to side 2, with earth or the screens at the terminal n
+- library.travelling_wave_line: Line with travelling waves. A long line or cable for up to twelve conductors that act on each other, with the same values at all frequencies
 
 **Loads and impedances**
 - library.controlled_load: Load with constant power or current. The current of a load that takes the power or the current that the input asks for
@@ -563,10 +575,13 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 
 **Machines for grids**
 - library.classical_machine: Classical machine. The simplest synchronous machine: a constant voltage behind a reactance, and the inertia of the shaft
+- library.field_winding_scale: Scale of a field winding. Joins the field of a machine in per unit to a circuit, such as a rectifier
 - library.grid_machine_meter: Meter of a grid machine. Finds the values that need both the machine and the network, such as power, terminal voltage and field current
 - library.round_rotor_machine: Machine with round rotor. A synchronous machine for steam and gas turbines: field and damper in the d axis, two windings in the q axis, and saturation of both axes
+- library.round_rotor_machines: Several machines with round rotor. Equal machines with round rotor in one block, with lists instead of single signals
 - library.salient_pole_machine: Machine with salient poles. A synchronous machine for water turbines: field and damper in the d axis, a damper in the q axis, and saturation of the d axis
-- library.transient_machine: Machine with transient windings. A synchronous machine whose rotor has a field winding and one winding in the q axis, or the field winding alone
+- library.saturable_machine: Machine with saturated reactances. A synchronous machine with a round rotor or salient poles, in which the iron makes all reactances smaller but the leakage
+- library.transient_machine: Machine with transient windings. A synchronous machine whose rotor has a field winding and one winding in the q axis, or the field winding alone, which is also called model 1.0
 
 **Machines with signals**
 - library.brushless_machine: Brushless DC machine. A machine with magnets whose induced voltage is a trapezoid, fed in six steps
@@ -703,6 +718,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - control.ramp: Ramp. Constant until the start time, then rises with the given slope.
 - control.sine: Sine. y = bias + amplitude·sin(ω t + φ).
 - control.step: Step. Switches from the initial to the final value at the step time
+- library.mechanical_power: Mechanical power. The torque with which a turbine, an engine or a brake turns power into motion, for the shaft of a machine
 - library.programmed_signal: Programmed signal. Steps, ramps, pulses, or any line through points
 - library.programmed_three_phase: Programmed three-phase wave. Three phases whose amplitude, frequency and phase go through points, in lines or steps: a voltage dip, a drifting grid, a jump of the angle
 - library.stair_generator: Stairs. A value that rises or falls in equal steps, once or again and again
@@ -710,7 +726,9 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 
 **Sources with terminals**
 - library.current_source: Current source. The current from p through the source to n is the input, whatever the voltage.
+- library.droop_generator: Simple generator with droop. Three sines behind an impedance, whose frequency follows from a shaft with a governor and whose size a regulator sets
 - library.fuel_cell: Fuel cell. A stack of hydrogen fuel cells at a fixed temperature and pressure, with the losses of activation, resistance and gas supply, and the charge layer that holds the voltage for a moment.
+- library.load_flow_source: Load flow source. Three sines behind an impedance
 - library.solar_array: Solar cells. The current of a module or a field of equal modules in equal light, from its voltage, the light and the temperature
 - library.supply_rail: Supply rail. Holds its terminal at a constant voltage from the reference, whatever the current
 - library.three_phase_current_source: Three-phase current source. Three currents that flow into the terminals a, b, c and out of n, whatever the voltages

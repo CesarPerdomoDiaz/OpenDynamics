@@ -25,13 +25,14 @@ test('the nine buses show their load flow, follow a change, and name the bus tha
   await expect(bus5).not.toContainText('pu')
 })
 
+// away from the edges of the canvas, where a wire that is being drawn moves the view
 test('draw a small grid by hand', async ({ page }) => {
   await start(page)
-  const bus = await drop(page, 'grid.bus', 120, 130),
-    town = await drop(page, 'grid.bus', 120, 270),
-    line = await drop(page, 'grid.line', 600, 190),
-    stiff = await drop(page, 'grid.source', 220, 30),
-    load = await drop(page, 'grid.load', 220, 320)
+  const bus = await drop(page, 'grid.bus', 200, 190),
+    town = await drop(page, 'grid.bus', 200, 310),
+    line = await drop(page, 'grid.line', 640, 250),
+    stiff = await drop(page, 'grid.source', 320, 90),
+    load = await drop(page, 'grid.load', 320, 370)
   await wire(page, [line, 'a'], [bus, 'bus'])
   await wire(page, [line, 'b'], [town, 'bus'])
   await wire(page, [stiff, 'bus'], [bus, 'bus'])

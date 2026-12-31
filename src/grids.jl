@@ -366,6 +366,10 @@ function onegrid!(flat, members, nets, study)
         merge!(i.prm,
             Dict{Symbol, Any}(:number => k, :number_a => at(i, :a), :number_b => at(i, :b), :basepower =>
                 base))
+        # there are as many voltages as buses, and as many currents as lines
+        i.ins = [q.kind === :grid ? q :
+                 again(q; width = q.name in (:all_real, :all_imaginary) ? length(nets) : length(lines))
+                 for q in i.ins]
         for (to, from) in zip(BRANCHVALUES,
             (:real_voltage, :imaginary_voltage, :real_from_current,
                 :imaginary_from_current, :real_to_current, :imaginary_to_current))

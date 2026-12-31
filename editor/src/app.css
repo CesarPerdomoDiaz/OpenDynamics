@@ -654,6 +654,9 @@ kbd {
   color: var(--phasor);
   font-size: 11px;
 }
+.dom-grid.shape-bus .blk-name {
+  text-align: left;
+}
 .shape-bus .blk-name .flow {
   display: inline;
   margin-left: 8px;
@@ -925,7 +928,10 @@ kbd {
   border-color: var(--shaft) !important;
   border-radius: 1px !important;
 }
+/* the whole bar of a bus takes wires */
 .port.rail {
+  width: 100% !important;
+  height: 100% !important;
   margin: 0 !important;
   background: transparent !important;
   border: 0 !important;
