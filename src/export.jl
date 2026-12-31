@@ -128,7 +128,7 @@ function readablecode(cm::Compiled)
     for b in cm.insts
         for i in 1:b.nx
             xs[b.xoff + i] = "x_" * short(b) * (b.nx > 1 ? "_$i" : "")
-            own[b.xoff + i] = startswith(b.path, "circuit#") ?
+            own[b.xoff + i] = b.def !== DRAWN && startswith(b.path, "circuit#") ?
                               b.prm[:parts][circuitstates(b.prm[:parts])[i]].path : b.path
         end
         for (nm, (o, n)) in b.poff, i in 1:n

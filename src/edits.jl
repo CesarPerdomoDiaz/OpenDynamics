@@ -170,8 +170,10 @@ function edit!(m::Model, op, e, stop, strict)
             ps[k]
         end
         p, q = ends
-        p.kind === q.kind ||
-            stop("$(e["from"]) is a $(p.kind) terminal and $(e["to"]) a $(q.kind) terminal.")
+        joinable(p.kind, q.kind) ||
+            stop(
+                "$(e["from"]) is $(article(kindname(p.kind))) and $(e["to"]) $(article(kindname(q.kind))).";
+                hint = kindhint(p.kind, q.kind))
         if p.kind === :signal
             p.dir === :in && q.dir === :out &&
                 stop("the direction is reversed: $(e["to"]) is the output.";

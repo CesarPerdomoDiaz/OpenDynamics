@@ -881,4 +881,139 @@ put("electrical/exciter-and-stabiliser",
                 signal = "outputs.y1", limit = 0.0005, from = 13.0))
         m
     end)
+put("electrical/buck-converter",
+    let m = Model("A buck converter with a switch and a diode")
+        m.description = "A switch and a diode turn 24 V into 10 V, a hundred thousand times per second. The current of the coil rises and falls in straight lines, and at a small load it touches zero: raise the resistance of the load to 40 Ω and look again."
+        add_block!(m, "supply_value", "control.constant"; name = "24 V",
+            value = 24.0, unit = "V", at = (0, 10))
+        add_block!(m, "supply", "library.voltage_source"; name = "Supply", at = (120, 100))
+        add_block!(m, "duty", "control.constant"; name = "Duty cycle",
+            value = 0.45, at = (120, -100))
+        add_block!(m, "pulses", "library.pulse_width_modulator"; name = "Modulator",
+            frequency = 100e3, at = (240, -100))
+        add_block!(m, "valve", "library.ideal_switch"; name = "Switch", at = (360, 0))
+        add_block!(m, "freewheel", "library.ideal_diode"; name = "Diode",
+            forward_voltage = 0.7, at = (360, 100))
+        add_block!(
+            m, "coil", "library.inductor"; name = "Coil", inductance = 1e-4, at = (520, 0))
+        add_block!(m, "output", "library.capacitor"; name = "Capacitor",
+            capacitance = 1e-4, at = (680, 100))
+        add_block!(m, "load", "library.resistor"; name = "Load",
+            resistance = 4.0, at = (840, 100))
+        add_block!(m, "earth", "electrical.ground"; name = "Ground", at = (560, 190))
+        flip!(m, "supply")
+        show!(m, "coil", "current")
+        show!(m, "load", "voltage")
+        scope!(m, "ripple", "Current of the coil", 660, -110, "coil.current")
+        scope!(m, "voltage", "Output voltage", 960, 180, "load.voltage")
+        wire!(m, "supply_value.y" => "supply.voltage", "duty.y" => "pulses.duty",
+            "pulses.gate" => "valve.gate", "supply.p" => "valve.a", "valve.b" => "coil.a",
+            "freewheel.cathode" => "coil.a", "coil.b" => "output.p", "coil.b" => "load.p",
+            "supply.n" => "earth.p", "freewheel.anode" => "earth.p", "output.n" => "earth.p",
+            "load.n" => "earth.p")
+        experiment!(m; tStop = 4e-3, outputInterval = 2e-6)
+        demand!(m,
+            (id = "voltage", kind = "final", signal = "load.voltage",
+                target = 10.4, tolerance = 0.3),
+            (id = "ripple", kind = "variation",
+                signal = "load.voltage", limit = 0.05, from = 3.8e-3),
+            (id = "balance", kind = "energy_balance"))
+        m
+    end)
+put("electrical/grid-with-fault",
+    let m = Model("A short circuit behind a transformer")
+        m.description = "A 20 kV grid feeds a load at 400 V through a cable and a transformer. At 60 ms phase a touches earth at the load. The breaker is told to open at 120 ms, and each of its poles opens at the next zero of its own current."
+        add_block!(m, "wave", "library.three_phase_sine"; name = "20 kV, 50 Hz",
+            amplitude = 20e3 * sqrt(2 / 3), at = (0, 90))
+        add_block!(m, "grid", "library.three_phase_voltage_source"; name = "Grid",
+            resistance = 1.0, inductance = 0.013, at = (190, 80))
+        add_block!(
+            m, "cable", "library.three_phase_line"; name = "Cable, 5 km", length = 5e3,
+            sections = 1, capacitance = 2.5e-10, zero_capacitance = 2e-10, at = (350, 80))
+        add_block!(m, "transformer", "library.three_phase_transformer";
+            name = "Transformer Dyn11", at = (510, 80))
+        add_block!(
+            m, "gate", "control.step"; name = "Open at 120 ms", time = 0.12, initial = 1.0,
+            final = 0.0, at = (510, -40))
+        add_block!(
+            m, "breaker", "library.three_phase_breaker"; name = "Breaker", at = (670, 80))
+        add_block!(m, "meter", "library.three_phase_meter"; name = "Meter", at = (830, 80))
+        add_block!(m, "load", "library.three_phase_rated_load";
+            name = "Load, 100 kW", active_power = [100e3],
+            inductive_power = [30e3], at = (1000, 210))
+        add_block!(
+            m, "phases", "electrical.phase_splitter"; name = "Phases", at = (1000, 60))
+        add_block!(m, "when", "control.step"; name = "Fault at 60 ms",
+            time = 0.06, at = (1000, -50))
+        add_block!(m, "fault", "library.fault"; name = "Phase a to earth",
+            resistance = 0.005, at = (1170, 30))
+        add_block!(m, "end_b", "library.open_end"; name = "b", at = (1170, 90))
+        add_block!(m, "end_c", "library.open_end"; name = "c", at = (1170, 140))
+        add_block!(m, "earth", "electrical.ground"; name = "Earth", at = (600, 220))
+        add_block!(
+            m, "earth2", "electrical.ground"; name = "Earth at the load", at = (1300, 90))
+        scope!(m, "currents", "Currents to the load", 890, 270, "meter.current")
+        scope!(m, "voltages", "Voltages at the load", 760, 270, "meter.voltage")
+        wire!(m, "wave.phases" => "grid.voltage", "grid.abc" => "cable.abc1",
+            "cable.abc2" => "transformer.abc1",
+            "transformer.abc2" => "breaker.abc1", "gate.y" => "breaker.gate", "breaker.abc2" => "meter.abc1",
+            "meter.abc2" => "load.abc", "meter.abc2" => "phases.abc",
+            "phases.a" => "fault.a", "when.y" => "fault.gate",
+            "phases.b" => "end_b.a", "phases.c" => "end_c.a", "fault.b" => "earth2.p", "grid.n" => "earth.p",
+            "cable.n" => "earth.p", "transformer.n2" => "earth.p", "meter.n" => "earth.p")
+        experiment!(m; tStop = 0.16, outputInterval = 1e-4,
+            solver = "rodas5p", reltol = 1e-7, abstol = 1e-6)
+        demand!(m,
+            (id = "load current", kind = "magnitude",
+                signal = "meter.current[2]", limit = 260.0, to = 0.06),
+            (id = "fault current", kind = "reach",
+                signal = "meter.current[1]", limit = 3000.0),
+            (id = "cleared", kind = "magnitude",
+                signal = "meter.current[1]", limit = 0.01, from = 0.135),
+            (id = "balance", kind = "energy_balance"))
+        m
+    end)
+put("electrical/inverter-with-valves",
+    let m = Model("An inverter made of three half bridges")
+        m.description = "Six transistors with their diodes make three phases of a direct voltage of 600 V. The load is a star of resistors and coils, whose centre is not connected. Between two transistors of a leg lies a dead time of 1 µs, in which the diodes carry the current."
+        add_block!(m, "wanted", "library.three_phase_sine";
+            name = "Wanted voltages", amplitude = 0.9, at = (0, -120))
+        add_block!(m, "pulses", "library.bridge_modulator"; name = "Modulator, 10 kHz",
+            common_mode = "space vector", dead_time = 1e-6, at = (180, -120))
+        add_block!(
+            m, "each", "control.demux"; name = "Legs", sizes = [2, 2, 2], at = (310, -130))
+        add_block!(m, "value", "control.constant"; name = "600 V",
+            value = 600.0, unit = "V", at = (0, 60))
+        add_block!(m, "supply", "library.voltage_source"; name = "Supply", at = (120, 120))
+        flip!(m, "supply")
+        add_block!(m, "phases", "electrical.phase_splitter";
+            name = "Three phases", at = (600, 140))
+        flip!(m, "phases")
+        add_block!(
+            m, "meter", "library.three_phase_meter"; name = "Meter", at = (760, 140))
+        add_block!(m, "load", "library.three_phase_rated_load";
+            name = "Load, 10 kW", at = (960, 220))
+        add_block!(m, "earth", "electrical.ground"; name = "Ground", at = (140, 420))
+        for (k, leg) in enumerate(("a", "b", "c"))
+            add_block!(
+                m, leg, "library.half_bridge"; name = "Leg $leg", at = (400, 140k - 140))
+            wire!(m, "supply.p" => "$leg.p", "supply.n" => "$leg.n",
+                "each.y$k" => "$leg.gates",
+                "$leg.out" => "phases.$leg")
+        end
+        scope!(m, "currents", "Currents of the load", 740, 300, "meter.current")
+        scope!(
+            m, "voltages", "Voltages between the phases", 880, 300, "meter.line_voltage")
+        wire!(m, "wanted.phases" => "pulses.reference",
+            "pulses.gates" => "each.u", "value.y" => "supply.voltage",
+            "supply.n" => "earth.p", "phases.abc" => "meter.abc1",
+            "meter.abc2" => "load.abc", "meter.n" => "earth.p")
+        experiment!(m; tStop = 0.04, outputInterval = 2e-5)
+        demand!(m,
+            (id = "current", kind = "magnitude", signal = "meter.current[1]", limit = 25.0),
+            (id = "enough current", kind = "reach",
+                signal = "meter.current[1]", limit = 14.0),
+            (id = "balance", kind = "energy_balance"))
+        m
+    end)
 println(length(DONE), " example files written")

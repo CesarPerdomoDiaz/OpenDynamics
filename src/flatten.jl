@@ -96,6 +96,7 @@ function flatten(m::Model)
                    blocks[a[1]][2].role === :subsystem) ? (a[1] * "/" * String(a[2]), :t) :
                   a
 
+    threes = PortRef[]                      # ends of wires with three phases
     function wires(g, prefix)
         for wid in sort!(collect(keys(g.wires)))
             w = g.wires[wid]
@@ -123,11 +124,11 @@ function flatten(m::Model)
             end
             bad && continue
             (ka, da), (kb, db) = portof(a...), portof(b...)
-            if ka !== kb
+            if !joinable(ka, kb)
                 push!(diags,
                     Diagnostic(:error,
                         "kind-mismatch",
-                        "$(names[a[1]]).$(a[2]) is a $(kindname(ka)) and cannot connect to $(names[b[1]]).$(b[2]), a $(kindname(kb)).";
+                        "$(names[a[1]]).$(a[2]) is $(article(kindname(ka))) and cannot connect to $(names[b[1]]).$(b[2]), $(article(kindname(kb))).";
                         block = b[1], port = String(b[2]), related = [a[1]], hint = kindhint(ka, kb)))
             elseif ka === :signal
                 if da === :in && db === :out
@@ -152,6 +153,7 @@ function flatten(m::Model)
                 end
             else
                 joinnodes(physical(a), physical(b))
+                ka === :phases && append!(threes, (physical(a), physical(b)))
             end
         end
         for id in sort!(collect(keys(g.blocks)))
@@ -160,6 +162,7 @@ function flatten(m::Model)
         end
     end
     wires(m.graph, "")
+    joinphases!(joinnodes, root, threes, byid)
 
     # Follow a signal back through subsystem boundaries to the block that computes it.
     function resolve(src::PortRef, hops = 0)
@@ -225,9 +228,34 @@ function flatten(m::Model)
 end
 
 const KINDNAMES = Dict(:signal => "signal", :power => "power-branch terminal",
-    :electrical => "electrical pin", :shaft => "shaft", :ac => "three-phase terminal")
+    :electrical => "electrical pin", :shaft => "shaft", :ac => "balanced three-phase terminal",
+    :phases => "pin with three phases", :heat => "terminal for heat", :rotation => "turning terminal of a circuit",
+    :translation => "terminal that moves in a line", :magnetic => "magnetic terminal", :any => "open end")
+"Pins of circuits join pins of their own kind, and an open end fits to every single one."
+function joinable(a, b)
+    a === b || :any in (a, b) && all(q -> q in CIRCUIT_KINDS && q !== :phases, (a, b))
+end
+"""
+Wires with three phases join a to a, b to b and c to c. Below the pins with three phases, every block has its single ones,
+and other wires may lead to them as well.
+"""
+function joinphases!(joinnodes, root, threes, byid)
+    first_ = Dict{PortRef, PortRef}()            # one pin on a block for each group of joined ones
+    for r in unique(threes)
+        haskey(byid, r[1]) && byid[r[1]].def.role in (:part, :joint) || continue
+        q = get!(first_, root(r), r)
+        q == r && continue
+        foreach((a, b) -> joinnodes((q[1], a), (r[1], b)), phasesof(q[2]), phasesof(r[2]))
+    end
+end
 kindname(k) = get(KINDNAMES, k, String(k))
+article(word) = (first(word) in "aeiou" ? "an " : "a ") * word
 function kindhint(a, b)
+    :phases in (a, b) && :electrical in (a, b) ?
+    "Select the block with three phases and show its single ones, or put a Phase Splitter between them." :
+    :phases in (a, b) && :ac in (a, b) ||
+    :rotation in (a, b) && :shaft in (a, b) ?
+    "Blocks of the electrical library and the older machine blocks describe networks and shafts in different ways and cannot be joined." :
     :signal in (a, b) ?
     "Use a sensor or source block to move between signals and physical terminals." :
     :shaft in (a, b) ? "A machine converts between shaft and electrical terminals." :
@@ -367,24 +395,28 @@ const MEASUREMENTS = (:m_p, :m_dis, :m_ch, :m_e)   # power now, max injection, m
 # Linear elements connected at pins form an island. Capacitor voltages and inductor currents are the
 # states; modified nodal analysis turns the island into dx/dt = A x + B u, y = C x + D u.
 function buildcircuits!(flat::Flat, netlist)
-    enets = [net
-             for net in netlist
-             if any(q -> q.name === net[1][2] && q.kind === :electrical,
-        (flat.byid[net[1][1]].ins..., flat.byid[net[1][1]].outs...))]
+    function kindof(r)
+        i = flat.byid[r[1]]
+        return only(q.kind for q in (i.ins..., i.outs...) if q.name === r[2])
+    end
+    single(kind) = kind in CIRCUIT_KINDS && kind !== :phases
+    enets = [net for net in netlist if single(kindof(net[1]))]
+    joints = [i for i in flat.insts if i.def.role === :joint]
+    filter!(i -> i.def.role !== :joint, flat.insts)
     isempty(enets) && return
     nodeof = Dict{PortRef, Int}()
     for (k, net) in enumerate(enets), r in net
 
         nodeof[r] = k
     end
-    elems = [i for i in flat.insts if i.def.role in (:element, :ground)]
+    elems = [i for i in flat.insts if i.def.role in (:element, :ground, :part)]
     # connected components over nodes
     comp = collect(1:length(enets))
     find(a) = (while comp[a] != a
             a = comp[a]
         end; a)
     pins(i) = [nodeof[(i.path, q.name)]
-               for q in (i.ins..., i.outs...) if q.kind === :electrical]
+               for q in (i.ins..., i.outs...) if single(q.kind)]
     for i in elems
         ps = pins(i)
         for k in ps[2:end]
@@ -392,12 +424,16 @@ function buildcircuits!(flat::Flat, netlist)
             a == b || (comp[max(a, b)] = min(a, b))
         end
     end
-    filter!(i -> !(i.def.role in (:element, :ground)), flat.insts)
+    filter!(i -> !(i.def.role in (:element, :ground, :part)), flat.insts)
     for c in sort!(unique(find.(1:length(enets))))
         members = sort!([i for i in elems if find(pins(i)[1]) == c]; by = i -> i.path)
-        parts = filter(i -> i.def.role === :element, members)
+        parts = filter(i -> i.def.role !== :ground, members)
         grounds = filter(i -> i.def.role === :ground, members)
         isempty(parts) && continue
+        if any(i -> i.def.role === :part, parts)
+            drawcircuit!(flat, parts, grounds, enets, nodeof)
+            continue
+        end
         if isempty(grounds)
             push!(flat.diags,
                 Diagnostic(:error,
@@ -410,7 +446,9 @@ function buildcircuits!(flat::Flat, netlist)
         ok = true
         for i in parts
             for q in (i.ins..., i.outs...)
-                if q.kind === :electrical && length(enets[nodeof[(i.path, q.name)]]) == 1
+                if q.kind === :electrical &&
+                   count(r -> !any(j -> j.path == r[1], joints), enets[nodeof[(
+                    i.path, q.name)]]) == 1
                     push!(flat.diags,
                         Diagnostic(:error, "open-pin",
                             "$(i.name): pin \"$(q.label)\" is not connected.";

@@ -118,7 +118,7 @@ function unsmooth(cm::Compiled, R::RunData, x, t)
 end
 "Does an output follow a small change of a state or of an input that acts at once?"
 function follows(w::LibraryUnit, x, z, t)
-    out(x, u) = (y = map(similar, w.y); EB.outputs!(y, w.block, x, z, u, t); y)
+    out(x, u) = (y = deepcopy(w.y); EB.outputs!(y, w.block, x, z, u, t); y)
     at_rest = out(x, w.u)
     for k in eachindex(x), side in (1, -1)
 

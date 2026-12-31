@@ -31,7 +31,7 @@ code makes. A diagram then compiles only its own connections.
 """
 function warmlibrary()
     for dd in values(REGISTRY)
-        islibrary(dd) || continue
+        islibrary(dd) && dd.role === :block || continue
         b = Inst("b", dd.title, dd, defaultparams(dd))
         dd.validate(b.prm)
         dd.clock(b.prm)
@@ -78,10 +78,14 @@ end
         catch e
             sprint(showerror, e)
         end
-        # a circuit, a microgrid with two stores, a motor with a sampled controller, and one with pulses
-        for f in ("control/rc-circuit", "labs/lab2-solution", "control/motor-speed", "electrical/pulsed-drive")
+        # a circuit, a microgrid with two stores, a motor with a sampled controller, one with pulses, and two circuits
+        # with switches, the second with three phases
+        for (f, stop) in ("control/rc-circuit" => 0.2, "labs/lab2-solution" => 0.2,
+            "control/motor-speed" => 0.2,
+            "electrical/pulsed-drive" => 1e-3, "electrical/buck-converter" => 5e-5,
+            "electrical/inverter-with-valves" => 5e-4)
             m = loadmodel(joinpath(@__DIR__, "..", "examples", f * ".od.json"))
-            m.experiment["tStop"] = f == "electrical/pulsed-drive" ? 1e-3 : 0.2
+            m.experiment["tStop"] = stop
             Worker.summary("w", 1, simulate(m))
             comparemodels(m, arrange!(deepcopy(m)))
             microgridreport(simulate(m))

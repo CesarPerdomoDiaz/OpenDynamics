@@ -138,6 +138,8 @@ Machines and converters have both forms: terminals for circuits, and a signal fo
 - A model file cannot hold infinity. A setting whose default is infinite shows 0, which means no limit.
 - Two sampled blocks of different frequency need a *Rate Transition* between them, like all sampled blocks of the program.
 
+Blocks with terminals become blocks with pins. [`src/drawn.jl`](../../src/drawn.jl) makes one `CircuitBlock` of each group of joined ones.
+
 What happens at one instant, and in which order, is decision 30 in the [design decisions](001-decisions.md).
 
 ## What each side does

@@ -5,14 +5,14 @@ Connectors and References,Connections,Busbar (DC),partly,microgrid.bus,"a DC bus
 Connectors and References,Connections,Cable and Connectors,missing,,,4,
 Connectors and References,Connections,Busbar,missing,,,4,
 Connectors and References,Connections,Delta Reference (Three-Phase),missing,,,4,
-Connectors and References,Connections,Floating Neutral (Three-Phase),missing,,,4,
+Connectors and References,Connections,Floating Neutral (Three-Phase),buildable,electrical.phase_splitter library.open_end,the three wires of a splitter joined,4,
 Connectors and References,Connections,Floating Reference,missing,,,1,
-Connectors and References,Connections,Grounded Neutral (Three-Phase),missing,,,4,
+Connectors and References,Connections,Grounded Neutral (Three-Phase),buildable,electrical.phase_splitter electrical.ground,the three wires of a splitter joined and earthed,4,
 Connectors and References,Connections,Neutral Port (Three-Phase),missing,,,4,
-Connectors and References,Connections,Open Circuit,missing,,,1,OpenEnd
-Connectors and References,Connections,Open Circuit (Three-Phase),missing,,,4,
-Connectors and References,Connections,Phase Permute,missing,,,4,
-Connectors and References,Connections,Phase Splitter,missing,,,4,
+Connectors and References,Connections,Open Circuit,covered,library.open_end,,1,OpenEnd
+Connectors and References,Connections,Open Circuit (Three-Phase),buildable,electrical.phase_splitter library.open_end,an open end on each phase,4,
+Connectors and References,Connections,Phase Permute,buildable,electrical.phase_splitter,two splitters with crossed wires,4,
+Connectors and References,Connections,Phase Splitter,covered,electrical.phase_splitter,,4,
 Electromechanical,System-Level Modeling,Motor & Drive (System Level),covered,drive.motor,"losses by a formula, no efficiency map",0,
 Electromechanical,System-Level Modeling,Wind Turbine (Mechanical),covered,shaft.wind_turbine,,0,
 Electromechanical,System-Level Modeling,Simplified Generator,partly,machine.synchronous,no built-in droop,6,
@@ -76,7 +76,7 @@ Integrated Circuits,General Circuits,Comparator,partly,control.compare,"signals 
 Integrated Circuits,General Circuits,Multiplier,partly,control.product,"signals only, no circuit terminals",8,
 Integrated Circuits,General Circuits,Voltage-Controlled Oscillator,buildable,control.integrator control.expression electrical.voltage_source,,8,
 Integrated Circuits,General Circuits,Band-Limited Op-Amp,missing,,,8,
-Integrated Circuits,General Circuits,Controlled PWM Voltage,missing,,,3,PulseWidthModulator VoltageSource
+Integrated Circuits,General Circuits,Controlled PWM Voltage,covered,library.pulse_width_modulator library.voltage_source,,3,PulseWidthModulator VoltageSource
 Integrated Circuits,General Circuits,Finite-Gain Op-Amp,missing,,,8,
 Integrated Circuits,General Circuits,Fully Differential Op-Amp,missing,,,8,
 Integrated Circuits,General Circuits,Operational Transconductance Amplifier,missing,,,8,
@@ -110,52 +110,52 @@ Passive,Basic,Incandescent Lamp,missing,,,3,
 Passive,Basic,Magnetic Core,missing,,,7,
 Passive,Basic,Nonlinear Inductor,missing,,,1,
 Passive,Basic,Nonlinear Reluctance,missing,,,7,
-Passive,Basic,Passive Harmonic Filter (Three-Phase),missing,,,4,HarmonicFilter
+Passive,Basic,Passive Harmonic Filter (Three-Phase),covered,library.harmonic_filter,,4,HarmonicFilter
 Passive,Basic,Potentiometer,missing,,,1,
 Passive,Basic,S-Parameter Rational Fit,missing,,,8,
 Passive,Basic,Variable Capacitor,missing,,,1,
 Passive,Basic,Variable Inductor,missing,,,1,
 Passive,Basic,Varistor,missing,,,1,
 Passive,Basic,Winding,missing,,,7,
-Passive,Lines,AC Cable (Three-Phase),partly,ac.line ac.capacitor,resistance and inductance only; add banks for the capacitance,4,ThreePhaseLine
-Passive,Lines,Transmission Line (Three-Phase),partly,ac.line ac.capacitor,resistance and inductance only; add banks for the capacitance,4,ThreePhaseLine
-Passive,Lines,DC Cable,buildable,electrical.resistor electrical.inductor electrical.capacitor,as lumped sections,3,SectionedLine
-Passive,Lines,Transmission Line,buildable,electrical.resistor electrical.inductor electrical.capacitor,as lumped sections,3,SectionedLine
-Passive,Lines,Coupled Lines (Pair),missing,,,3,CoupledLinePair
-Passive,Lines,Coupled Lines (Three-Phase),missing,,,4,ThreePhaseImpedance
+Passive,Lines,AC Cable (Three-Phase),covered,library.three_phase_line,,4,ThreePhaseLine
+Passive,Lines,Transmission Line (Three-Phase),covered,library.three_phase_line,,4,ThreePhaseLine
+Passive,Lines,DC Cable,covered,library.sectioned_line,,3,SectionedLine
+Passive,Lines,Transmission Line,covered,library.sectioned_line,,3,SectionedLine
+Passive,Lines,Coupled Lines (Pair),covered,library.coupled_line_pair,,3,CoupledLinePair
+Passive,Lines,Coupled Lines (Three-Phase),covered,library.three_phase_impedance,,4,ThreePhaseImpedance
 Passive,Lines,Multiphase Coupled Lines,missing,,,4,
 Passive,Lines,Frequency-Dependent Overhead Line (Three-Phase),missing,,,6,
 Passive,Lines,Multiphase Distributed Parameter Line,missing,,,6,
-Passive,RLC Assemblies,Delta-Connected Load,partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,ThreePhaseLoad ThreePhaseRatedLoad
-Passive,RLC Assemblies,Wye-Connected Load,partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,ThreePhaseLoad ThreePhaseRatedLoad
+Passive,RLC Assemblies,Delta-Connected Load,covered,library.three_phase_load library.three_phase_rated_load,,4,ThreePhaseLoad ThreePhaseRatedLoad
+Passive,RLC Assemblies,Wye-Connected Load,covered,library.three_phase_load library.three_phase_rated_load,,4,ThreePhaseLoad ThreePhaseRatedLoad
 Passive,RLC Assemblies,Delta-Connected Variable Load,partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,
 Passive,RLC Assemblies,Wye-Connected Variable Load,partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,
 Passive,RLC Assemblies,Wye-Connected Variable Load (lagging),partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,
-Passive,RLC Assemblies,RLC (Three-Phase),partly,ac.line ac.capacitor ac.load,balanced only,4,ThreePhaseRLC
+Passive,RLC Assemblies,RLC (Three-Phase),covered,library.three_phase_rlc,,4,ThreePhaseRLC
 Passive,Thermal,Cauer Thermal Model,buildable,control.first_order electrical.capacitor,by the analogy of heat and current,7,
 Passive,Thermal,Foster Thermal Model,buildable,control.first_order electrical.capacitor,by the analogy of heat and current,7,
 Passive,Thermal,Heatsink,missing,,,7,
 Passive,Thermal,Thermal Resistor,missing,,,7,
-Passive,Transformers,Two-Winding Transformer (Three-Phase),partly,ac.transformer,"no magnetising current, no phase shift",4,ThreePhaseTransformer
-Passive,Transformers,Center-Tapped Transformer,missing,,,3,SinglePhaseTransformer
-Passive,Transformers,Earthing Transformer,missing,,,4,EarthingTransformer
-Passive,Transformers,Mutual Inductor,missing,,,1,CoupledInductors
+Passive,Transformers,Two-Winding Transformer (Three-Phase),covered,library.three_phase_transformer,,4,ThreePhaseTransformer
+Passive,Transformers,Center-Tapped Transformer,covered,library.single_phase_transformer,,3,SinglePhaseTransformer
+Passive,Transformers,Earthing Transformer,covered,library.earthing_transformer,,4,EarthingTransformer
+Passive,Transformers,Mutual Inductor,covered,library.coupled_inductors,,1,CoupledInductors
 Passive,Transformers,Nonlinear Transformer,missing,,,3,
 Passive,Transformers,Phase-Shifting Transformer,missing,,,4,
-Passive,Transformers,Tap-Changing Transformer,missing,,,3,TapChangingTransformer
+Passive,Transformers,Tap-Changing Transformer,covered,library.tap_changing_transformer,,3,TapChangingTransformer
 Passive,Transformers,Three-Winding Mutual Inductor,missing,,,1,
 Passive,Transformers,Three-Winding Nonlinear Transformer,missing,,,3,
 Passive,Transformers,Three-Winding Transformer (Three-Phase),missing,,,4,
 Passive,Transformers,Zigzag-Delta-Wye Transformer,missing,,,4,
 Semiconductors and Converters,Semiconductors,Current Limiter,missing,,,3,
-Semiconductors and Converters,Semiconductors,Diode,missing,,,1,IdealDiode
+Semiconductors and Converters,Semiconductors,Diode,covered,library.ideal_diode,,1,IdealDiode
 Semiconductors and Converters,Semiconductors,Gate Driver,covered,library.gate_driver,,3,GateDriver
-Semiconductors and Converters,Semiconductors,GTO,missing,,,3,GatedValve
+Semiconductors and Converters,Semiconductors,GTO,covered,library.gated_valve,,3,GatedValve
 Semiconductors and Converters,Semiconductors,Half-Bridge Driver,covered,library.gate_driver,,3,GateDriver
-Semiconductors and Converters,Semiconductors,"Half-Bridge (Ideal, Switching)",missing,,,3,HalfBridge
-Semiconductors and Converters,Semiconductors,Ideal Semiconductor Switch,missing,,,1,IdealSwitch
-Semiconductors and Converters,Semiconductors,"IGBT (Ideal, Switching)",missing,,,3,GatedValve
-Semiconductors and Converters,Semiconductors,"MOSFET (Ideal, Switching)",missing,,,3,GatedValve
+Semiconductors and Converters,Semiconductors,"Half-Bridge (Ideal, Switching)",covered,library.half_bridge,,3,HalfBridge
+Semiconductors and Converters,Semiconductors,Ideal Semiconductor Switch,covered,library.ideal_switch,,1,IdealSwitch
+Semiconductors and Converters,Semiconductors,"IGBT (Ideal, Switching)",covered,library.gated_valve,,3,GatedValve
+Semiconductors and Converters,Semiconductors,"MOSFET (Ideal, Switching)",covered,library.gated_valve,,3,GatedValve
 Semiconductors and Converters,Semiconductors,N-Channel IGBT,missing,,,8,
 Semiconductors and Converters,Semiconductors,N-Channel JFET,missing,,,8,
 Semiconductors and Converters,Semiconductors,N-Channel LDMOS FET,missing,,,8,
@@ -168,32 +168,32 @@ Semiconductors and Converters,Semiconductors,P-Channel LDMOS FET,missing,,,8,
 Semiconductors and Converters,Semiconductors,P-Channel MOSFET,missing,,,8,
 Semiconductors and Converters,Semiconductors,PMOS Capacitor,missing,,,8,
 Semiconductors and Converters,Semiconductors,PNP Bipolar Transistor,missing,,,8,
-Semiconductors and Converters,Semiconductors,Semiconductor Switch Selector,missing,,,3,GatedValve
+Semiconductors and Converters,Semiconductors,Semiconductor Switch Selector,covered,library.gated_valve,,3,GatedValve
 Semiconductors and Converters,Semiconductors,SPICE-Imported MOSFET,missing,,,8,
 Semiconductors and Converters,Semiconductors,Thyristor,missing,,,8,
-Semiconductors and Converters,Semiconductors,Thyristor (Piecewise Linear),missing,,,3,IdealThyristor
+Semiconductors and Converters,Semiconductors,Thyristor (Piecewise Linear),covered,library.ideal_thyristor,,3,IdealThyristor
 Semiconductors and Converters,Converters,Average-Value Inverter (Three-Phase),covered,drive.inverter,,0,
 Semiconductors and Converters,Converters,Average-Value Voltage Source Converter (Three-Phase),covered,drive.inverter ac.converter,no diode mode when blocked,0,
 Semiconductors and Converters,Converters,AC-DC Converter (Three-Phase),partly,ac.converter,controlled and averaged; no diode rectifier,4,
 Semiconductors and Converters,Converters,Average-Value Rectifier (Three-Phase),partly,ac.converter,controlled and averaged; no diode rectifier,4,
 Semiconductors and Converters,Converters,Average-Value DC-DC Converter,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,
 Semiconductors and Converters,Converters,Average-Value Chopper,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,
-Semiconductors and Converters,Converters,Bidirectional DC-DC Converter,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,DCConverter
+Semiconductors and Converters,Converters,Bidirectional DC-DC Converter,covered,library.dc_converter,,3,DCConverter
 Semiconductors and Converters,Converters,DC-DC Converter,partly,microgrid.converter,"averaged, only between a bus and a storage cell",3,
-Semiconductors and Converters,Converters,Four-Quadrant Chopper,partly,microgrid.drive,"averaged, built into one drive",3,FullBridge
+Semiconductors and Converters,Converters,Four-Quadrant Chopper,covered,library.full_bridge,,3,FullBridge
 Semiconductors and Converters,Converters,Average-Value Voltage Source Converter,missing,,,3,
-Semiconductors and Converters,Converters,Boost Converter,missing,,,3,DCConverter
-Semiconductors and Converters,Converters,Buck Converter,missing,,,3,DCConverter
-Semiconductors and Converters,Converters,Buck-Boost Converter,missing,,,3,DCConverter
+Semiconductors and Converters,Converters,Boost Converter,covered,library.dc_converter,,3,DCConverter
+Semiconductors and Converters,Converters,Buck Converter,covered,library.dc_converter,,3,DCConverter
+Semiconductors and Converters,Converters,Buck-Boost Converter,covered,library.dc_converter,,3,DCConverter
 Semiconductors and Converters,Converters,Converter (Three-Phase),missing,,,4,
-Semiconductors and Converters,Converters,H-Bridge,missing,,,3,FullBridge
+Semiconductors and Converters,Converters,H-Bridge,covered,library.full_bridge,,3,FullBridge
 Semiconductors and Converters,Converters,Modular Multilevel Converter Arm,missing,,,4,
 Semiconductors and Converters,Converters,Modular Multilevel Converter Leg,missing,,,4,
 Semiconductors and Converters,Converters,Modular Multilevel Converter (Three-Phase),missing,,,4,
-Semiconductors and Converters,Converters,One-Quadrant Chopper,missing,,,3,OneQuadrantChopper
+Semiconductors and Converters,Converters,One-Quadrant Chopper,covered,library.one_quadrant_chopper,,3,OneQuadrantChopper
 Semiconductors and Converters,Converters,Rectifier (Three-Phase),missing,,,4,
 Semiconductors and Converters,Converters,Three-Level Converter (Three-Phase),missing,,,4,
-Semiconductors and Converters,Converters,Two-Quadrant Chopper,missing,,,3,HalfBridge AsymmetricBridge
+Semiconductors and Converters,Converters,Two-Quadrant Chopper,covered,library.half_bridge library.asymmetric_bridge,,3,HalfBridge AsymmetricBridge
 Semiconductors and Converters,Converters,Four-Pulse Gate Multiplexer,missing,,,3,
 Semiconductors and Converters,Converters,Six-Pulse Gate Multiplexer,missing,,,4,
 Semiconductors and Converters,Converters,Eight-Pulse Gate Multiplexer,missing,,,4,
@@ -201,15 +201,15 @@ Semiconductors and Converters,Converters,Twelve-Pulse Gate Multiplexer,missing,,
 Semiconductors and Converters,Converters,Two-Pulse Gate Multiplexer,missing,,,3,
 Sensors and Transducers,Sensors,Current Sensor,covered,electrical.ammeter,,0,
 Sensors and Transducers,Sensors,Voltage Sensor,covered,electrical.voltmeter,,0,
-Sensors and Transducers,Sensors,Current Sensor (Three-Phase),partly,ac.line,"RMS values shown by lines, loads and machines; no sensor to wire in",4,ThreePhaseMeter
-Sensors and Transducers,Sensors,Power Sensor (Three-Phase),partly,ac.grid ac.load,"values shown by sources, loads and machines; no sensor to wire in",4,ThreePhaseMeter PowerMeasurement InstantaneousPower
+Sensors and Transducers,Sensors,Current Sensor (Three-Phase),covered,library.three_phase_meter,,4,ThreePhaseMeter
+Sensors and Transducers,Sensors,Power Sensor (Three-Phase),covered,library.three_phase_meter library.power_measurement library.instantaneous_power,,4,ThreePhaseMeter PowerMeasurement InstantaneousPower
 Sensors and Transducers,Sensors,Power Sensor,buildable,electrical.voltmeter electrical.ammeter control.product,,3,
 Sensors and Transducers,Sensors,PS Sensor,buildable,control.gain control.lookup,,2,
 Sensors and Transducers,Sensors,Accelerometer,missing,,,7,
-Sensors and Transducers,Sensors,Current and Voltage Sensor (Three-Phase),missing,,,4,ThreePhaseMeter
+Sensors and Transducers,Sensors,Current and Voltage Sensor (Three-Phase),covered,library.three_phase_meter,,4,ThreePhaseMeter
 Sensors and Transducers,Sensors,Gyro,missing,,,7,
-Sensors and Transducers,Sensors,Line Voltage Sensor (Three-Phase),missing,,,4,ThreePhaseMeter
-Sensors and Transducers,Sensors,Phase Voltage Sensor (Three-Phase),missing,,,4,ThreePhaseMeter
+Sensors and Transducers,Sensors,Line Voltage Sensor (Three-Phase),covered,library.three_phase_meter,,4,ThreePhaseMeter
+Sensors and Transducers,Sensors,Phase Voltage Sensor (Three-Phase),covered,library.three_phase_meter,,4,ThreePhaseMeter
 Sensors and Transducers,Sensors,Proximity Sensor,missing,,,7,
 Sensors and Transducers,Encoders and Transducers,Incremental Shaft Encoder,partly,control.quantizer,"rounding only, no pulses",5,
 Sensors and Transducers,Encoders and Transducers,Hall-Effect Rotary Encoder,missing,,,5,
@@ -224,41 +224,41 @@ Sensors and Transducers,Encoders and Transducers,Strain Gauge,missing,,,7,
 Sensors and Transducers,Encoders and Transducers,Thermistor,missing,,,7,
 Sensors and Transducers,Encoders and Transducers,Thermocouple,missing,,,7,
 Sources,Sources,Voltage Source,covered,electrical.voltage_source,with any signal block,0,VoltageSource
-Sources,Sources,Programmable Voltage Source,buildable,electrical.voltage_source control.sine control.expression,,3,ProgrammedSignal VoltageSource
+Sources,Sources,Programmable Voltage Source,covered,library.programmed_signal library.voltage_source,,3,ProgrammedSignal VoltageSource
 Sources,Sources,Current Source,covered,electrical.current_source,with any signal block,0,CurrentSource
-Sources,Sources,Voltage Source (Three-Phase),partly,ac.grid,balanced; only its size can change during a run,4,ThreePhaseSine ThreePhaseVoltageSource
-Sources,Sources,Programmable Voltage Source (Three-Phase),partly,ac.grid,balanced; only its size can change during a run,4,ProgrammedThreePhase ThreePhaseVoltageSource
-Sources,Sources,Controlled Voltage Source (Three-Phase),partly,ac.grid,balanced; only its size can change during a run,4,ThreePhaseVoltageSource
+Sources,Sources,Voltage Source (Three-Phase),covered,library.three_phase_sine library.three_phase_voltage_source,,4,ThreePhaseSine ThreePhaseVoltageSource
+Sources,Sources,Programmable Voltage Source (Three-Phase),covered,library.programmed_three_phase library.three_phase_voltage_source,,4,ProgrammedThreePhase ThreePhaseVoltageSource
+Sources,Sources,Controlled Voltage Source (Three-Phase),covered,library.three_phase_voltage_source,,4,ThreePhaseVoltageSource
 Sources,Sources,Battery,partly,microgrid.battery_cell microgrid.battery ev.battery library.battery,on a DC bus or by signals; no temperature or ageing; a second form with voltages and currents as signals,3,Battery
 Sources,Sources,Battery (Table-Based),partly,microgrid.battery_cell microgrid.battery ev.battery library.table_battery,on a DC bus or by signals; no temperature or ageing; a second form with voltages and currents as signals,3,TableBattery
 Sources,Sources,Solar Cell,partly,microgrid.pv_array library.solar_array,always at its best operating point; a second form with voltages and currents as signals,3,SolarArray
 Sources,Sources,Fuel Cell,partly,microgrid.genset library.fuel_cell,delivers a power; no cell voltage; a second form with voltages and currents as signals,3,FuelCell
 Sources,Sources,Positive Supply Rail,buildable,electrical.voltage_source control.constant,,3,
 Sources,Sources,Negative Supply Rail,buildable,electrical.voltage_source control.constant,,3,
-Sources,Sources,Piecewise Linear Voltage Source,buildable,electrical.voltage_source electrical.current_source control.profile,,3,ProgrammedSignal VoltageSource
-Sources,Sources,Piecewise Linear Current Source,buildable,electrical.voltage_source electrical.current_source control.profile,,3,ProgrammedSignal CurrentSource
-Sources,Sources,Pulse Voltage Source,buildable,electrical.voltage_source electrical.current_source control.pulse,,3,ProgrammedSignal VoltageSource
-Sources,Sources,Pulse Current Source,buildable,electrical.voltage_source electrical.current_source control.pulse,,3,ProgrammedSignal CurrentSource
-Sources,Sources,Controlled Current Source (Three-Phase),missing,,,4,ThreePhaseCurrentSource
-Sources,Sources,Current Source (Three-Phase),missing,,,4,ThreePhaseSine ThreePhaseCurrentSource
+Sources,Sources,Piecewise Linear Voltage Source,covered,library.programmed_signal library.voltage_source,,3,ProgrammedSignal VoltageSource
+Sources,Sources,Piecewise Linear Current Source,covered,library.programmed_signal library.current_source,,3,ProgrammedSignal CurrentSource
+Sources,Sources,Pulse Voltage Source,covered,library.programmed_signal library.voltage_source,,3,ProgrammedSignal VoltageSource
+Sources,Sources,Pulse Current Source,covered,library.programmed_signal library.current_source,,3,ProgrammedSignal CurrentSource
+Sources,Sources,Controlled Current Source (Three-Phase),covered,library.three_phase_current_source,,4,ThreePhaseCurrentSource
+Sources,Sources,Current Source (Three-Phase),covered,library.three_phase_sine library.three_phase_current_source,,4,ThreePhaseSine ThreePhaseCurrentSource
 Sources,Sources,Electrolyzer,partly,library.electrolyser,"voltages and currents are signals, not terminals",3,Electrolyser
 Sources,Sources,Load Flow Source,missing,,,6,
-Switches and Breakers,"Switches, breakers and relays",Circuit Breaker,missing,,,3,Breaker
-Switches and Breakers,"Switches, breakers and relays",Circuit Breaker (Three Phase),missing,,,4,ThreePhaseBreaker
+Switches and Breakers,"Switches, breakers and relays",Circuit Breaker,covered,library.breaker,,3,Breaker
+Switches and Breakers,"Switches, breakers and relays",Circuit Breaker (Three Phase),covered,library.three_phase_breaker,,4,ThreePhaseBreaker
 Switches and Breakers,"Switches, breakers and relays",Circuit Breaker (with arc),missing,,,3,
-Switches and Breakers,"Switches, breakers and relays",DPDT Switch,missing,,,3,PositionSwitch
-Switches and Breakers,"Switches, breakers and relays",DPST Switch,missing,,,3,PositionSwitch
+Switches and Breakers,"Switches, breakers and relays",DPDT Switch,covered,library.position_switch,,3,PositionSwitch
+Switches and Breakers,"Switches, breakers and relays",DPST Switch,covered,library.position_switch,,3,PositionSwitch
 Switches and Breakers,"Switches, breakers and relays",Fuse,missing,,,3,Fuse Breaker
-Switches and Breakers,"Switches, breakers and relays",SPDT Switch,missing,,,3,PositionSwitch
-Switches and Breakers,"Switches, breakers and relays",SPDT Switch (Three-Phase),missing,,,4,PositionSwitch
-Switches and Breakers,"Switches, breakers and relays",SPMT Switch,missing,,,3,PositionSwitch
-Switches and Breakers,"Switches, breakers and relays",SPST Switch,missing,,,1,IdealSwitch
-Switches and Breakers,"Switches, breakers and relays",SPST Switch (Three-Phase),missing,,,4,ThreePhaseSwitch
+Switches and Breakers,"Switches, breakers and relays",SPDT Switch,covered,library.position_switch,,3,PositionSwitch
+Switches and Breakers,"Switches, breakers and relays",SPDT Switch (Three-Phase),covered,library.position_switch,,4,PositionSwitch
+Switches and Breakers,"Switches, breakers and relays",SPMT Switch,covered,library.position_switch,,3,PositionSwitch
+Switches and Breakers,"Switches, breakers and relays",SPST Switch,covered,library.ideal_switch,,1,IdealSwitch
+Switches and Breakers,"Switches, breakers and relays",SPST Switch (Three-Phase),covered,library.three_phase_switch,,4,ThreePhaseSwitch
 Switches and Breakers,"Switches, breakers and relays",SPDT Relay,missing,,,3,RelayContact PositionSwitch
 Switches and Breakers,"Switches, breakers and relays",SPST Relay,missing,,,3,RelayContact IdealSwitch
 Utilities,Utilities,Environment Parameters,missing,,,7,
-Utilities,Utilities,Fault,missing,,,3,Fault
-Utilities,Utilities,Fault (Three-Phase),missing,,,4,ThreePhaseFault
+Utilities,Utilities,Fault,covered,library.fault,,3,Fault
+Utilities,Utilities,Fault (Three-Phase),covered,library.three_phase_fault,,4,ThreePhaseFault
 DQ0 Components,DQ0 Components,"Converter (Three-Phase, DQ0)",covered,drive.inverter,,0,
 DQ0 Components,DQ0 Components,PMSM (DQ0),covered,control.pmsm,"constant inductances, no iron loss",0,
 DQ0 Components,DQ0 Components,"Dynamic Load (Three-Phase, DQ0)",partly,ac.load,active and reactive power scale together,4,
