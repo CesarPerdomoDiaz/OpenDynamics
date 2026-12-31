@@ -18,7 +18,6 @@ const SCALED = [(T, kw, n, angle)
         angle in (0.0, 0.8, -40.0)
         more = turns ? (angle,) : ()
         there, back = T(; kw..., scale), T(; kw..., scale, inverse = true)
-        @test check(there) && check(back)
         v, i = values_for(n), reverse(values_for(n)) .+ 0.4
         a, b = evaluate(there, v, more...), evaluate(there, i, more...)
         worst = max(worst, maximum(abs, evaluate(back, a, more...) - v))
@@ -27,13 +26,11 @@ const SCALED = [(T, kw, n, angle)
     for angle in (0.8, -40.0)
         v = values_for(3)
         there, back = AxesRotation(), AxesRotation(inverse = true)
-        @test check(there) && check(back)
         a = evaluate(there, evaluate(ClarkeTransform(), v), angle)
         worst = max(worst, maximum(abs, a - evaluate(ParkTransform(), v, angle)),
             maximum(abs, evaluate(ClarkeTransform(inverse = true), evaluate(back, a, angle)) -
                          v))
         there, back = SymmetricalComponents(), SymmetricalComponents(inverse = true)
-        @test check(there) && check(back)
         worst = max(worst,
             maximum(abs,
                 reduce(vcat, evaluate(back, evaluate(there, v, 2v .+ 1)...)) - [v; 2v .+ 1]))

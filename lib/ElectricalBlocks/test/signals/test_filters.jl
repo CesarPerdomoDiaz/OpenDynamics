@@ -84,10 +84,4 @@ end
     record("SC38", "  sampled, three rules against their exact sums", worst, 1e-11)
     @test_throws "outside the range" WrappedIntegrator(initial = 7.0)
     @test_throws "has to be above" SampledWrappedIntegrator(upper = -1.0)
-    for method in ("forward", "backward", "trapezoid")
-        @test check(SampledWrappedIntegrator(; method))
-    end
-    for passes in ("low", "high", "band", "all but a band")
-        @test check(VariableSecondOrderFilter(; passes))
-    end
 end

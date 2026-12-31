@@ -25,7 +25,7 @@
         "tStart": { "type": "number" }, "tStop": { "type": "number" },
         "outputInterval": { "type": "number", "exclusiveMinimum": 0 },
         "dispatchInterval": { "type": "number", "exclusiveMinimum": 0 },
-        "solver": { "enum": ["tsit5", "rk4", "euler", "rodas5p"] },
+        "solver": { "enum": ["auto", "tsit5", "rk4", "euler", "rodas5p"] },
         "dt": { "type": "number", "exclusiveMinimum": 0 },
         "reltol": { "type": "number", "exclusiveMinimum": 0 }, "abstol": { "type": "number", "exclusiveMinimum": 0 },
         "seed": { "type": "integer" }

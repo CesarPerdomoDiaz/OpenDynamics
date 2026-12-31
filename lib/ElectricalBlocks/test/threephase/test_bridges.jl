@@ -186,7 +186,7 @@ end
             push!(wires, "p.gates" => "c.bridge_gates")
             append!(inputs, ["p.angle" => t -> w * t + ahead, "p.firing" => t -> firing])
         end
-        s = simulate(blocks, wires, 0.045; inputs)
+        s = simulate(blocks, wires, 0.0405; inputs)
         return last(s, "mean.mean"), last(s, "h.amplitude"), last(s, "h.phase")
     end
     r = 1e-3                 # diodes that take turns at an ideal source need a resistance

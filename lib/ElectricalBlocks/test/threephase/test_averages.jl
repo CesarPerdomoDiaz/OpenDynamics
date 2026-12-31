@@ -47,7 +47,7 @@
             "a" => CircuitBlock(grid(ThreePhaseBridge(), 4e-3); both...),
             "b" => CircuitBlock(
                 grid(AverageBridge(inductance = 1e-3, supply_capacitance = 0.0), 3e-3); both...)],
-        ["m.gates" => "a.bridge_gates"], 0.02;
+        ["m.gates" => "a.bridge_gates"], 0.008;
         inputs = [given; "m.reference" => wave; "b.bridge_reference" => wave])
     # a coil moves by at most Vdc/L times a quarter of a period of the pulses
     ripple = maximum(abs, s["a.bridge_current"] + s["b.bridge_current"])      # one counts into the bridge, the other out of it

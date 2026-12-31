@@ -669,7 +669,7 @@ put("vehicle/electric-car",
             "battery.bus" => "bus.bus", "aux.bus" => "bus.bus",
             "motor.shaft" => "gear.a", "gear.b" => "car.shaft", "car.v" => "driver.v")
         experiment!(m; tStop = 195, outputInterval = 0.1,
-            solver = "rodas5p", reltol = 1e-6, abstol = 1e-6)
+            reltol = 1e-6, abstol = 1e-6)
         demand!(m,
             (id = "follows", kind = "magnitude", signal = "cycle.v - car.v", limit = 0.5),
             (id = "energy", kind = "maximum", signal = "battery.used", limit = 500000),
@@ -707,7 +707,7 @@ put("vehicle/traction-motor",
             "motor.w" => "foc.w", "inv.bus" => "bus.bus", "battery.bus" => "bus.bus",
             "inv.ac" => "motor.ac", "motor.shaft" => "gear.a", "gear.b" => "car.shaft")
         experiment!(m; tStop = 12, outputInterval = 0.005,
-            solver = "rodas5p", reltol = 1e-6, abstol = 1e-6)
+            reltol = 1e-6, abstol = 1e-6)
         demand!(m, (id = "100 km/h", kind = "reach", signal = "car.v", limit = 27.8),
             (id = "voltage", kind = "maximum", signal = "inv.use", limit = 1.02),
             (id = "current", kind = "maximum", signal = "inv.i[2]", limit = 400),
@@ -737,7 +737,7 @@ put("vehicle/charge-and-return",
             "charger.bus" => "bus.bus", "battery.bus" => "bus.bus",
             "plan.y" => "charger.pref")
         experiment!(m; tStop = 120, outputInterval = 0.05,
-            solver = "rodas5p", reltol = 1e-6, abstol = 1e-6)
+            reltol = 1e-6, abstol = 1e-6)
         demand!(m,
             (id = "connection", kind = "magnitude", signal = "grid.p", limit = 17000),
             (id = "supplies itself", kind = "magnitude",
@@ -920,6 +920,47 @@ put("electrical/buck-converter",
             (id = "balance", kind = "energy_balance"))
         m
     end)
+put("electrical/motor-on-the-grid",
+    let m = Model("An induction motor starts a loaded trolley")
+        m.description = "A breaker connects a motor to the grid at 0.1 s. The motor has one wire for each phase and a terminal for its shaft. Gear and trolley are the older mechanical blocks. The current at the start is several times the one while running, and the torque swings around zero before the motor gains speed."
+        add_block!(m, "wave", "library.three_phase_sine"; name = "400 V, 50 Hz",
+            amplitude = 326.6, frequency = 50.0, at = (0, 100))
+        add_block!(m, "grid", "library.three_phase_voltage_source"; name = "Grid",
+            resistance = 0.05, inductance = 1e-4, at = (180, 100))
+        add_block!(m, "gate", "control.step"; name = "Close at 0.1 s", time = 0.1,
+            at = (330, -10))
+        add_block!(
+            m, "breaker", "library.three_phase_breaker"; name = "Breaker", at = (340, 100))
+        add_block!(
+            m, "meter", "library.three_phase_meter"; name = "Meter", at = (500, 100))
+        add_block!(m, "motor", "library.induction_motor"; name = "Induction motor",
+            resistance = 0.8, rotor_resistance = 0.6, leakage_inductance = 4e-3,
+            rotor_leakage_inductance = 4e-3, magnetising_inductance = 0.12, pole_pairs = 2,
+            inertia = 0.05, viscous_friction = 0.0, at = (670, 90))
+        show!(m, "motor", "torque")
+        add_block!(m, "gear", "shaft.gear"; name = "Gear 9 : 1", b = 0.002, at = (850, 90))
+        add_block!(m, "trolley", "ev.vehicle"; name = "Trolley, 800 kg", m = 800.0,
+            r = 0.2, Jw = 0.5, CdA = 1.5, Crr = 0.015, at = (1010, 90))
+        add_block!(m, "earth", "electrical.ground"; name = "Earth", at = (450, 230))
+        scope!(m, "currents", "Currents of the motor", 480, 260, "meter.current")
+        scope!(m, "torque", "Torque", 740, 260, "motor.torque")
+        scope!(m, "speed", "Speed of the trolley", 1190, 100, "trolley.v")
+        wire!(m, "wave.phases" => "grid.voltage", "gate.y" => "breaker.gate",
+            "grid.abc" => "breaker.abc1", "breaker.abc2" => "meter.abc1",
+            "meter.abc2" => "motor.abc", "motor.shaft" => "gear.a", "gear.b" => "trolley.shaft",
+            "grid.n" => "earth.p", "meter.n" => "earth.p")
+        experiment!(m; tStop = 2.5, outputInterval = 1e-3, reltol = 1e-7, abstol = 1e-6)
+        demand!(m,
+            (id = "current at the start", kind = "reach",
+                signal = "meter.current[1]", limit = 60.0),
+            (id = "current while running",
+                kind = "magnitude", signal = "meter.current[1]",
+                limit = 15.0, from = 2.3),
+            (id = "speed", kind = "final", signal = "trolley.v",
+                target = 3.4, tolerance = 0.1),
+            (id = "balance", kind = "energy_balance"))
+        m
+    end)
 put("electrical/grid-with-fault",
     let m = Model("A short circuit behind a transformer")
         m.description = "A 20 kV grid feeds a load at 400 V through a cable and a transformer. At 60 ms phase a touches earth at the load. The breaker is told to open at 120 ms, and each of its poles opens at the next zero of its own current."
@@ -962,7 +1003,7 @@ put("electrical/grid-with-fault",
             "phases.b" => "end_b.a", "phases.c" => "end_c.a", "fault.b" => "earth2.p", "grid.n" => "earth.p",
             "cable.n" => "earth.p", "transformer.n2" => "earth.p", "meter.n" => "earth.p")
         experiment!(m; tStop = 0.16, outputInterval = 1e-4,
-            solver = "rodas5p", reltol = 1e-7, abstol = 1e-6)
+            reltol = 1e-7, abstol = 1e-6)
         demand!(m,
             (id = "load current", kind = "magnitude",
                 signal = "meter.current[2]", limit = 260.0, to = 0.06),

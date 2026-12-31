@@ -44,17 +44,21 @@ export async function run(page: Page) {
   const before = await studio(page, 's.current'),
     old: number[] = await studio(page, 's.toasts.map(t => t.id)')
   await page.getByTestId('run').click()
+  // the first run of a model compiles it, which takes long on a busy computer
   await expect
-    .poll(async () => {
-      const r = await studio(
-        page,
-        '({ busy: !!s.running, current: s.current, errors: s.toasts.filter(t => t.tone === "error") })',
-      )
-      const fresh = r.errors.filter((t: any) => !old.includes(t.id))
-      if (!r.busy && fresh.length)
-        throw new Error(`the run was refused: ${fresh.map((t: any) => t.text).join(' | ')}`)
-      return !r.busy && r.current !== before
-    })
+    .poll(
+      async () => {
+        const r = await studio(
+          page,
+          '({ busy: !!s.running, current: s.current, errors: s.toasts.filter(t => t.tone === "error") })',
+        )
+        const fresh = r.errors.filter((t: any) => !old.includes(t.id))
+        if (!r.busy && fresh.length)
+          throw new Error(`the run was refused: ${fresh.map((t: any) => t.text).join(' | ')}`)
+        return !r.busy && r.current !== before
+      },
+      { timeout: 60_000 },
+    )
     .toBe(true)
   return studio(
     page,

@@ -226,7 +226,9 @@ function conditions!(on, b::HallSensors, x, z, u, t)
     end
     return nothing
 end
-event!(x, b::HallSensors, k, on, z, u, t) = (x[mod1(k, 3)] = sees(b, mod1(k, 3), u); nothing)
+function event!(x, b::HallSensors, k, on, z, u, t)
+    (x[mod1(k, 3)] = sees(b, mod1(k, 3), u); nothing)
+end
 largest_step(b::HallSensors) = limit_of(b)
 
 """
@@ -512,3 +514,77 @@ function derivatives!(dx, b::ResolverConverter, x, z, u, t)
     return nothing
 end
 largest_step(b::ResolverConverter) = modulated(b) ? 0.1 / b.excitation_frequency : Inf
+
+# ---------------------------------------------------------------- the pulses of a servo
+
+"""
+The wanted angle of a servo from the length of its pulses.
+"""
+struct ServoPulseDecoder <: DueBlock
+    shortest_pulse::Float64
+    longest_pulse::Float64
+    lowest_angle::Float64
+    highest_angle::Float64
+    timeout::Float64
+end
+function settings(::Type{<:ServoPulseDecoder})
+    [
+        Setting("shortest_pulse", :number, 1e-3; unit = "s", POSITIVE...,
+            help = "Length of a pulse that asks for the lowest angle"),
+        Setting("longest_pulse", :number, 2e-3; unit = "s", POSITIVE...,
+            help = "Length of a pulse that asks for the highest angle"),
+        Setting("lowest_angle", :number, -pi / 4; unit = "rad", help = "Lowest angle"),
+        Setting("highest_angle", :number, pi / 4; unit = "rad", help = "Highest angle"),
+        Setting("timeout", :number, 0.1; unit = "s", POSITIVE...,
+            help = "Without a pulse for this long, the output `valid` goes to 0")]
+end
+function make(T::Type{<:ServoPulseDecoder}, given...)
+    b = T(given...)
+    b.shortest_pulse < b.longest_pulse < b.timeout ||
+        refuse(T,
+            "the shortest pulse has to be shorter than the longest one, and that shorter than the timeout.")
+    return b
+end
+function about(::Type{<:ServoPulseDecoder})
+    About("Servo pulse decoder"; group = "Machine measurements",
+        help = "Turns the length of each pulse into the wanted angle of a servo. The angle changes when a pulse ends and stays until the next one ends. With a DC motor, a gear, a sensor and a controller this makes a complete servo.",
+        source = "A straight line from pulse length to angle, with the usual range of 1 to 2 milliseconds",
+        symbol = "decoder")
+end
+inports(::ServoPulseDecoder) = [Port("pulse"; help = "The pulses, on above one half")]
+function outports(::ServoPulseDecoder)
+    [
+        Port("angle_reference"; unit = "rad", help = "Wanted angle, the middle one before the first pulse"),
+        Port("valid"; help = "1 while pulses come")]
+end
+feedthrough(::ServoPulseDecoder) = [false]
+# States: level of the pulse, when it began (before the start: not seen), wanted angle as a part of
+# the range, when the last pulse ended, whether pulses come, and the sign.
+initial_continuous(::ServoPulseDecoder) = [0.0, 0.0, 0.5, 0.0, 0.0, 1.0]
+initial_discrete(::ServoPulseDecoder) = [0.0]
+start!(x, z, ::ServoPulseDecoder, u, t) = (z[1] =  x[2] = x[4] = t ; nothing)
+function outputs!(y, b::ServoPulseDecoder, x, z, u, t)
+    y[1][] = b.lowest_angle + x[3] * (b.highest_angle - b.lowest_angle)
+    y[2][] = tally(x[5]) == 1
+    return nothing
+end
+overdue(b::ServoPulseDecoder, x, t) = tally(x[5]) == 1 && t >= x[4] + b.timeout
+function is_due(b::ServoPulseDecoder, x, z, u, t)
+    return t > z[1] && ((u[1][] > 0.5) != (tally(x[1]) == 1) || overdue(b, x, t))
+end
+function next_edge(b::ServoPulseDecoder, x, z, u, t)
+    return tally(x[5]) == 1 ? max(x[4] + b.timeout, t) : Inf
+end
+function handle!(x, b::ServoPulseDecoder, z, u, t)
+    overdue(b, x, t) && (x[5] = 0)
+    level = u[1][] > 0.5
+    if level && tally(x[1]) == 0
+        x[2] = t
+    elseif !level && tally(x[1]) == 1
+        length_ = t - x[2]
+        x[3] = clamp((length_ - b.shortest_pulse) / (b.longest_pulse - b.shortest_pulse), 0, 1)
+        x[4], x[5] = t, 1
+    end
+    x[1] = level
+    return nothing
+end

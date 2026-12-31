@@ -139,7 +139,7 @@
     "outputInterval": 0.0001,
     "reltol": 1.0e-7,
     "seed": 1,
-    "solver": "rodas5p",
+    "solver": "auto",
     "tStart": 0,
     "tStop": 0.16
   },

@@ -79,10 +79,11 @@ end
 #
 #     Z1 = Zself - Zmutual   for a balanced set,   Z0 = Zself + 2 Zmutual   for equal currents.
 #
-# So Zself = (Z0 + 2 Z1)/3 and Zmutual = (Z0 - Z1)/3. For coils this is a mutual inductance. For
-# resistors, v_a = R1 i_a + Rm (i_a + i_b + i_c): beside its own resistance R1 every phase feels
-# the voltage that the sum of the currents causes in the return, Rm = (R0 - R1)/3. Three ideal
-# transformers with their second windings side by side across one resistor do just that.
+# So Zself = (Z0 + 2 Z1)/3 and Zmutual = (Z0 - Z1)/3. The mutual resistance is that of the common
+# return, (R0 - R1)/3. How it is built is in assembly.jl.
+
+"The matrix of three phases from its values for the positive and the zero sequence."
+transposed(x1, x0) = [i == j ? (x0 + 2x1) / 3 : (x0 - x1) / 3 for i in 1:3, j in 1:3]
 
 function sequence_settings(R1, L1, R0, L0; per = "", what = "")
     unit(u) = u * per
@@ -105,27 +106,6 @@ function check_sequences(T, R1, R0)
 end
 const MUTUAL = "The mutual resistance is that of the common return, a third of the difference between zero and positive sequence. It is the same at all frequencies."
 
-"Three phases with sequence values from the nodes `from` to the nodes `to`."
-function phases!(q, name, from, to, R1, L1, R0, L0)
-    side = R0 > R1 ? node!(q) : 0
-    reference = from[1]              # no current flows here, it only gives the circuit beside a potential
-    coils = map(PHASES, from, to) do p, a, b
-        if R1 > 0
-            m = node!(q)
-            add!(q, Circuits.resistor("$(name)_resistance_$p", a, m, R1))
-            a = m
-        end
-        if side > 0
-            m = node!(q)
-            add!(q, Circuits.transformer("$(name)_return_$p", a, m, side, reference, 1.0))
-            a = m
-        end
-        return add!(q, Circuits.inductor("$(name)_coil_$p", a, b, (L0 + 2L1) / 3))
-    end
-    side > 0 &&
-        add!(q, Circuits.resistor("$(name)_return", side, reference, (R0 - R1) / 3))
-    couple!(q, coils, (L0 - L1) / 3)
-end
 "The same mutual inductance between any two of three coils."
 function couple!(q, coils, M)
     M == 0 || append!(q.coupled, [(coils[i], coils[j]) => M

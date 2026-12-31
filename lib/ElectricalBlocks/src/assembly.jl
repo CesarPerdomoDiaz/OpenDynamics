@@ -5,13 +5,15 @@ diodes, and contacts that open when their current passes zero. A library that ne
 """
 module Assemblies
 
+using LinearAlgebra: Symmetric, eigen, eigvals, issymmetric
 using ..ElectricalBlocks: Circuits, TerminalBlock, Port, Setting, POSITIVE, NONNEGATIVE,
                           refuse,
                           terminals, parts
 
 export Assembly, node!, add!, at, voltmeter!, ammeter!, ammeter_to!, impedance!, valve!,
        diode!,
-       until_zero!, check_valve, gates, GATE, VALVE_SOURCE, VALVE_SETTINGS, DIODE_SETTINGS,
+       until_zero!, conductors!, conductor_sections!, check_conductors, check_valve, gates,
+       GATE, VALVE_SOURCE, VALVE_SETTINGS, DIODE_SETTINGS,
        SNUBBER_SETTINGS, BRIDGE_SETTINGS
 
 "The parts of a block while they are listed, how many nodes they use, and which coils are coupled."
@@ -64,6 +66,121 @@ function impedance!(q, name, a, R, L; to = 0, start_current = 0.0)
         a = m
     end
     return a
+end
+
+# ---------------------------------------------------------------- conductors that act on each other
+#
+# v = R i + L di/dt along the conductors, with a matrix for each. Off the diagonal of L are mutual
+# inductances. Off the diagonal of R is what a common return does: its voltage appears in every
+# conductor. A matrix R that only loses power is a sum
+#
+#     R = r I + r1 u1 u1' + r2 u2 u2' + ...
+#
+# with r and all rk from zero on. The first term is a resistor in each conductor. Every other term
+# is one resistor rk that carries the sum of the currents, weighted with uk, through an ideal
+# transformer in each conductor. With equal conductors and one return, a single such term is left.
+
+"What is this small beside the largest value is rounding."
+const NOTHING = 1e-12
+
+"""
+Conductors from the nodes `from` to the nodes `to` with the matrices `R` and `L`. `labels` name them.
+"""
+function conductors!(q, name, labels, from, to, R, L)
+    n = length(from)
+    values, vectors = eigen(Symmetric(Matrix{Float64}(R)))
+    limit = NOTHING * maximum(abs, values)
+    own = values[1] > limit ? values[1] : 0.0
+    terms = map(filter(k -> values[k] - own > limit, 1:n)) do k
+        u, side = vectors[:, k], node!(q)
+        top = maximum(abs, u)
+        # no current flows to from[1], it only gives the resistor a potential
+        add!(q, Circuits.resistor("$(name)_return$k", side, from[1], (values[k] - own) *
+                                                                     top^2))
+        return (; k, side, u = u / top)
+    end
+    coils = map(1:n) do i
+        a = from[i]
+        if own > 0
+            m = node!(q)
+            add!(q, Circuits.resistor("$(name)_resistance_$(labels[i])", a, m, own))
+            a = m
+        end
+        for (k, side, u) in terms
+            abs(u[i]) > NOTHING || continue
+            m = node!(q)
+            add!(q, Circuits.transformer(
+                "$(name)_return$(k)_$(labels[i])", a, m, side, from[1], u[i]))
+            a = m
+        end
+        return add!(q, Circuits.inductor("$(name)_coil_$(labels[i])", a, to[i], L[i, i]))
+    end
+    for i in 1:n, j in (i + 1):n
+
+        L[i, j] == 0 || push!(q.coupled, (coils[i], coils[j]) => L[i, j])
+    end
+    return nothing
+end
+
+"""
+A line of `count` equal sections from the nodes `from` to the nodes `to`, with the reference of the
+capacitors at node `n`. The matrices are for the whole length; `C` gives the charges that belong to the
+voltages, so what stands off its diagonal is not positive. With `coils`, half a coil stands at both ends,
+else half a capacitor.
+"""
+function conductor_sections!(q, labels, from, to, n, count, coils; R, L, C)
+    top = maximum(abs, C)
+    function across!(k, nodes, part)
+        for i in eachindex(nodes)
+            earth = sum(C[i, :])
+            earth > NOTHING * top && add!(q, Circuits.capacitor(
+                "earth_$(k)_$(labels[i])", nodes[i], n, part * earth))
+            for j in (i + 1):length(nodes)
+                -C[i, j] > NOTHING * top && add!(q,
+                    Circuits.capacitor(
+                        "between_$(k)_$(labels[i])$(labels[j])", nodes[i], nodes[j], -part *
+                                                                                     C[i, j]))
+            end
+        end
+    end
+    top == 0 && return conductors!(q, "section1", labels, from, to, R, L)
+    pieces, here = coils ? count + 1 : count, from
+    coils || across!(1, here, 0.5 / count)
+    for k in 1:pieces
+        next = k == pieces ? to : [node!(q) for _ in from]
+        part = (coils && k in (1, pieces) ? 0.5 : 1.0) / count
+        conductors!(q, "section$k", labels, here, next, part * R, part * L)
+        here = next
+        coils ? k < pieces && across!(k, here, 1 / count) :
+        across!(k + 1, here, (k == pieces ? 0.5 : 1.0) / count)
+    end
+    return nothing
+end
+
+"Refuse matrices of conductors that no conductors have."
+function check_conductors(T, n; R = nothing, L = nothing, C = nothing)
+    for (name, M) in (("resistance", R), ("inductance", L), ("capacitance", C))
+        M === nothing && continue
+        size(M) == (n, n) ||
+            refuse(T, "\"$name\" has to have $n rows and $n columns, not $(join(size(M), " and ")).")
+        issymmetric(M) || refuse(T,
+            "\"$name\" has to be symmetric: what one conductor does to another comes back equally.")
+    end
+    least(M) = minimum(eigvals(Symmetric(M)))
+    R === nothing || least(R) >= -NOTHING * maximum(abs, R) ||
+        refuse(T,
+            "with this \"resistance\" some currents would gain power.",
+            "A value off the diagonal has to be small enough beside those on it.")
+    L === nothing || least(L) > NOTHING * maximum(abs, L) ||
+        refuse(T,
+            "\"inductance\" is coupled too closely.",
+            "A mutual inductance has to stay below the root of the product of both inductances.")
+    C === nothing ||
+        all(sum(C[i, :]) >= -NOTHING * maximum(abs, C) &&
+                all(C[i, j] <= 0 for j in 1:n if j != i) for i in 1:n) ||
+        refuse(T,
+            "\"capacitance\" does not belong to conductors above a reference.",
+            "On the diagonal stands the sum of all capacitances of a conductor, elsewhere the capacitance between two of them with a minus.")
 end
 
 const VALVE_SOURCE = "N. Mohan, T. M. Undeland, W. P. Robbins, Power Electronics: idealized valves, and chapter 27 on snubbers"

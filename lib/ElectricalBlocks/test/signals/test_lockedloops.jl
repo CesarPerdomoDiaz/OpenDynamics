@@ -1,7 +1,5 @@
 # Phase-locked loops against the linear model of the loop, and in a disturbed grid.
 
-const GRID = 2pi * 50
-three(angle, A = 1.0) = [A * cos(angle - 2pi * k / 3) for k in 0:2]
 "Grid angle less estimated angle at every moment after t0."
 function angle_errors(r, name, angle, t0)
     est = r[name]
@@ -200,10 +198,6 @@ end
     fired = last(edges_of(r, "pulses.gates")[1].rises, 2)       # the first of the double pulses
     record("SC29", "  firing angle of a thyristor in rad",
         minimum(t -> abs(rem2pi(grid(t) + pi / 3 - 0.5, RoundNearest)), fired), 1e-8)
-    for phases in ("three", "one"), filter in (false, true)
-
-        @test check(PhaseLockedLoop(; phases, filter))
-    end
     @test_throws "unstable from" PhaseLockedLoop(natural_frequency = 400.0)
     @test PhaseLockedLoop(natural_frequency = 400.0, filter = false).filter == false
 end

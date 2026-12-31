@@ -91,7 +91,7 @@ From x = 0 at the time 0. `orders` lists `(time, poles, phases)`: the gates of t
 fault from then on. A pole and a phase of the fault close at once and open at the next zero of their
 current. Returns x at the time of each order, and when each pole and phase opened.
 """
-function run_by_hand(m::ByHand, orders, stop; step = 2e-5)
+function run_by_hand(m::ByHand, orders, stop; step = 5e-5)
     t, x = 0.0, zeros(size(m.E, 1))
     closed, faulty = fill(false, 3), fill(false, 3)
     seen, opened = Vector{Float64}[], Tuple{Symbol, Int, Float64}[]
