@@ -1082,6 +1082,8 @@ put("electrical/stepper-motor",
         add_block!(m, "pull", "control.constant"; name = "Pulls back", value = -0.1,
             unit = "N·m", at = (1000, 110))
         flip!(m, "pull")
+        show!(m, "driver", "position")
+        show!(m, "motor", "winding_current", "angle")
         scope!(
             m, "currents", "Currents of the windings", 480, 270, "motor.winding_current")
         scope!(m, "angle", "Angle of the shaft", 640, 270, "motor.angle")
