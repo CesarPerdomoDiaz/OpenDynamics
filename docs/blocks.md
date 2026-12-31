@@ -1,7 +1,7 @@
 <!-- Written by docs/make_blocks.jl. Change the help of the block instead. -->
 # Block reference
 
-The 292 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 108 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
+The 303 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 108 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
 
 | Group | Blocks |
 |---|---|
@@ -1660,6 +1660,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Modulator for modules in series](../lib/ElectricalBlocks/BLOCKS.md#modulator-for-modules-in-series) | `library.module_modulator` | Turns the reference of each chain, from -1 to 1, into the gates of all its modules. Their triangles are shifted evenly, so that the ripple of N full bridges begins at 2N times the frequency. |
 | [Modulation wave](../lib/ElectricalBlocks/BLOCKS.md#modulation-wave) | `library.modulation_wave` | Adds the common mode to the references of a bridge and gives the share of a period in which each gate is on, without dead time. The pulse of an upper valve lies in the middle of the period, so it begins at (1 - duty)/2 and ends at (1 + duty)/2. |
 | [Thyristor pulses](../lib/ElectricalBlocks/BLOCKS.md#thyristor-pulses) | `library.thyristor_pulses` | Fires the valves of a bridge one after the other, a sixth of a period apart. The firing angle counts from the moment at which a diode would take over, and is limited to 0 to π. |
+| [Reluctance pulses](../lib/ElectricalBlocks/BLOCKS.md#reluctance-pulses) | `library.reluctance_pulses` | Turns the duty cycles of all phases of a switched reluctance machine into the gates of its asymmetric half bridges. A duty cycle is read once in each period, but a phase that is no longer active is switched off at once. |
 | [Gate driver](../lib/ElectricalBlocks/BLOCKS.md#gate-driver) | `library.gate_driver` | Passes a command on to one valve or to the two valves of a half bridge, with delays, a dead time, and without pulses that are too short. A pulse that the delays shorten to nothing does not reach the gate. |
 
 ### Transforms
@@ -1744,6 +1745,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Synchronous reluctance machine](../lib/ElectricalBlocks/BLOCKS.md#synchronous-reluctance-machine) | `library.synchronous_reluctance_machine` | A synchronous machine without magnets or a winding in the rotor. Its torque comes from the difference between the inductances in d and q. Saturation, which matters in real ones, is left out. |
 | [Machine with magnets and field winding](../lib/ElectricalBlocks/BLOCKS.md#machine-with-magnets-and-field-winding) | `library.hybrid_excitation_machine` | A synchronous machine whose field winding strengthens or weakens the flux of its magnets. All quantities of the field winding are its own, not referred to the stator. Saturation and iron loss are left out. |
 | [Brushless DC machine](../lib/ElectricalBlocks/BLOCKS.md#brushless-dc-machine) | `library.brushless_machine` | A machine with magnets whose induced voltage is a trapezoid, fed in six steps. Saturation and iron loss are left out. |
+| [Switched reluctance machine](../lib/ElectricalBlocks/BLOCKS.md#switched-reluctance-machine) | `library.switched_reluctance_machine` | A machine with teeth on stator and rotor, whose phases are fed one after the other. Its flux saturates and comes from a formula or a table. The phases do not influence each other; iron loss is left out. |
 
 ### Machine measurements
 
@@ -1758,6 +1760,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Inductive position sensor](../lib/ElectricalBlocks/BLOCKS.md#inductive-position-sensor) | `library.inductive_position_sensor` | Sine and cosine of the angle of a shaft, without the high frequency that carries them inside the sensor. Unequal amplitudes, offsets and a wrong distance of the coils can be set. The resolver converter turns the signals into an angle. |
 | [Resolver](../lib/ElectricalBlocks/BLOCKS.md#resolver) | `library.resolver` | A turning transformer. Its primary winding is fed with a high frequency, and the voltages of the two secondary windings follow the sine and the cosine of the angle. A turning shaft adds a small voltage a quarter period later. |
 | [Resolver converter](../lib/ElectricalBlocks/BLOCKS.md#resolver-converter) | `library.resolver_converter` | Angle and speed of a shaft from the sine and cosine signals of a resolver or another sensor. At a constant speed there is no lag; with a resolver, the high frequency leaves an error of about damping * natural_frequency * speed / (2 (2π excitation_frequency)^2), mostly some millionths of a turn. With more than one period in a turn, it does not know which period it is in and takes the one nearest to its first angle. |
+| [Servo pulse decoder](../lib/ElectricalBlocks/BLOCKS.md#servo-pulse-decoder) | `library.servo_pulse_decoder` | Turns the length of each pulse into the wanted angle of a servo. The angle changes when a pulse ends and stays until the next one ends. With a DC motor, a gear, a sensor and a controller this makes a complete servo. |
 
 ### Machine control
 
@@ -1782,6 +1785,12 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [DC voltage controller](../lib/ElectricalBlocks/BLOCKS.md#dc-voltage-controller) | `library.dc_voltage_controller` | Asks for the current that keeps the voltage of a capacitor, such as the one between two converters. A current controller has to provide it. The current of the load is added at once, if it is measured. |
 | [Direct torque control](../lib/ElectricalBlocks/BLOCKS.md#direct-torque-control) | `library.direct_torque_control` | Switches the valves of an inverter directly so that torque and stator flux of an induction machine stay within bands. The torque reacts at once, but it has a ripple that depends on the sampling frequency. |
 | [Direct torque control with space vectors](../lib/ElectricalBlocks/BLOCKS.md#direct-torque-control-with-space-vectors) | `library.direct_torque_vector_control` | Controls torque and stator flux of an induction machine through a modulator, with pulses of a constant frequency and little ripple. It has no regulators to tune and relies on the data of the machine. |
+| [Control of an induction motor for one phase](../lib/ElectricalBlocks/BLOCKS.md#control-of-an-induction-motor-for-one-phase) | `library.single_phase_induction_control` | Field-oriented control of a motor with a main and an auxiliary winding, each at a full bridge. The torque is steady although the windings differ, because the currents are controlled so that the rotor sees a machine with two equal phases. |
+| [Direct torque control for one phase](../lib/ElectricalBlocks/BLOCKS.md#direct-torque-control-for-one-phase) | `library.single_phase_torque_control` | Switches two full bridges directly so that torque and stator flux of a motor with a main and an auxiliary winding stay within bands. The ripple depends on the sampling frequency. |
+| [Reluctance commutation](../lib/ElectricalBlocks/BLOCKS.md#reluctance-commutation) | `library.reluctance_commutation` | Turns the phases of a switched reluctance machine on and off at given angles. To brake, it uses the mirrored angles behind the aligned position. |
+| [Reluctance hysteresis control](../lib/ElectricalBlocks/BLOCKS.md#reluctance-hysteresis-control) | `library.reluctance_hysteresis_control` | Switches the asymmetric half bridge of each active phase of a switched reluctance machine so that its current stays near the reference. A phase that is no longer active is switched off with both valves, and its current ends quickly. |
+| [Reluctance current controller](../lib/ElectricalBlocks/BLOCKS.md#reluctance-current-controller) | `library.reluctance_current_controller` | A sampled regulator for each phase of a switched reluctance machine. It gives duty cycles for the pulses of the asymmetric half bridges. The regulator of a phase that is not active starts anew. |
+| [Stepper driver](../lib/ElectricalBlocks/BLOCKS.md#stepper-driver) | `library.stepper_driver` | Counts step pulses up or down and switches the valves so that the currents of a stepper motor turn its field by one step for each pulse. Two windings: a full bridge for each. Four windings: one valve from each outer end to the lower rail, with the taps at the upper one. |
 
 ### Motors
 
@@ -1791,6 +1800,8 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Induction motor](../lib/ElectricalBlocks/BLOCKS.md#induction-motor) | `library.induction_motor` | An asynchronous machine for circuits, with a cage or a wound rotor. The slip rings of a wound rotor are signals, not terminals. Saturation, iron loss and deep rotor bars are left out; the induction machine with signals has a saturation curve. |
 | [Permanent-magnet motor](../lib/ElectricalBlocks/BLOCKS.md#permanent-magnet-motor) | `library.permanent_magnet_motor` | A synchronous machine for circuits, with magnets on the surface of the rotor and sinusoidal flux. One to six phases, or two stars of three. A single phase has no torque in some positions and does not start by itself. Saturation and iron loss are left out. |
 | [Brushless DC motor](../lib/ElectricalBlocks/BLOCKS.md#brushless-dc-motor) | `library.brushless_motor` | A machine for circuits with magnets and a trapezoidal induced voltage, fed in six steps. While a phase is off, its terminal shows the induced voltage. Saturation and iron loss are left out. |
+| [Induction motor for one phase](../lib/ElectricalBlocks/BLOCKS.md#induction-motor-for-one-phase) | `library.single_phase_induction_motor` | An asynchronous motor with a main and an auxiliary winding, a cage, capacitors and a centrifugal switch. Without the auxiliary winding it has no torque at rest. Saturation and iron loss are left out. |
+| [Stepper motor](../lib/ElectricalBlocks/BLOCKS.md#stepper-motor) | `library.stepper_motor` | A motor whose rotor goes from step to step. With a constant current in both windings it holds its position. Two windings need a full bridge each, four halves only one valve each. When such a valve opens, the current goes over to the other half, but the energy of the leakage flux needs a path of its own, such as a diode to a higher voltage. Saturation and iron loss are left out. |
 
 ### Control pieces
 

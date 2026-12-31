@@ -497,10 +497,16 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.field_winding_control: Control of a machine with field winding. Field-oriented control of a synchronous machine with a field winding, with or without magnets
 - library.hysteresis_control: Hysteresis current control. Switches each leg of an inverter so that the current of its phase stays near its reference
 - library.induction_control: Control of an induction machine. Field-oriented control along the rotor flux
+- library.reluctance_commutation: Reluctance commutation. Turns the phases of a switched reluctance machine on and off at given angles
+- library.reluctance_current_controller: Reluctance current controller. A sampled regulator for each phase of a switched reluctance machine
+- library.reluctance_hysteresis_control: Reluctance hysteresis control. Switches the asymmetric half bridge of each active phase of a switched reluctance machine so that its current stays near the reference
 - library.rotor_flux_observer: Rotor flux observer. Size, angle and speed of the rotor flux of an induction machine, and its torque, from the measured currents and speed
 - library.scalar_control: Voltage and frequency control. Feeds a machine with a voltage in proportion to its frequency
+- library.single_phase_induction_control: Control of an induction motor for one phase. Field-oriented control of a motor with a main and an auxiliary winding, each at a full bridge
+- library.single_phase_torque_control: Direct torque control for one phase. Switches two full bridges directly so that torque and stator flux of a motor with a main and an auxiliary winding stay within bands
 - library.six_step_commutation: Six-step commutation. Connects two of the three phases of a brushless machine to the supply, those whose induced voltage is at its flat top
 - library.speed_controller: Speed controller. A sampled regulator with a proportional and an integral part and a limit on the torque.
+- library.stepper_driver: Stepper driver. Counts step pulses up or down and switches the valves so that the currents of a stepper motor turn its field by one step for each pulse
 - library.synchronous_control: Control of a synchronous machine. Field-oriented control of a permanent-magnet or reluctance machine
 - library.torque_estimator: Torque estimator. The torque of a permanent-magnet or reluctance machine from its measured currents.
 - library.voltage_limiter: Voltage limiter. Shortens a voltage vector d, q that is longer than the inverter can give
@@ -514,6 +520,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.quadrature_decoder: Quadrature decoder. Counts all four edges of each pulse of an incremental encoder, up or down
 - library.resolver: Resolver. A turning transformer
 - library.resolver_converter: Resolver converter. Angle and speed of a shaft from the sine and cosine signals of a resolver or another sensor
+- library.servo_pulse_decoder: Servo pulse decoder. Turns the length of each pulse into the wanted angle of a servo
 - library.slip_measurement: Slip measurement. Slip of an induction machine from the speed at which its rotor flux turns, also while voltage and speed change
 
 **Machines**
@@ -536,6 +543,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.hybrid_excitation_machine: Machine with magnets and field winding. A synchronous machine whose field winding strengthens or weakens the flux of its magnets
 - library.induction_machine: Induction machine. An asynchronous machine with a cage or a wound rotor
 - library.permanent_magnet_machine: Permanent-magnet machine. A synchronous machine with magnets in the rotor and sinusoidal flux
+- library.switched_reluctance_machine: Switched reluctance machine. A machine with teeth on stator and rotor, whose phases are fed one after the other
 - library.synchronous_reluctance_machine: Synchronous reluctance machine. A synchronous machine without magnets or a winding in the rotor
 
 **Math**
@@ -573,6 +581,8 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.dc_motor: DC motor. A motor with a commutator, with magnets or a separate, shunt, series or compound field
 - library.induction_motor: Induction motor. An asynchronous machine for circuits, with a cage or a wound rotor
 - library.permanent_magnet_motor: Permanent-magnet motor. A synchronous machine for circuits, with magnets on the surface of the rotor and sinusoidal flux
+- library.single_phase_induction_motor: Induction motor for one phase. An asynchronous motor with a main and an auxiliary winding, a cage, capacitors and a centrifugal switch
+- library.stepper_motor: Stepper motor. A motor whose rotor goes from step to step
 
 **Networks**
 - library.grid_network: Network in phasors. Lines, transformers with taps, shunts and loads, and all machines with their stators
@@ -619,6 +629,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.modulation_wave: Modulation wave. Adds the common mode to the references of a bridge and gives the share of a period in which each gate is on, without dead time
 - library.module_modulator: Modulator for modules in series. Turns the reference of each chain, from -1 to 1, into the gates of all its modules
 - library.pulse_width_modulator: Pulse-width modulator. Turns a duty cycle into pulses
+- library.reluctance_pulses: Reluctance pulses. Turns the duty cycles of all phases of a switched reluctance machine into the gates of its asymmetric half bridges
 - library.thyristor_pulses: Thyristor pulses. Fires the valves of a bridge one after the other, a sixth of a period apart
 
 **Rotation**

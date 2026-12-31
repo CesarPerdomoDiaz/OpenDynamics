@@ -4,7 +4,7 @@
 
 **Yardstick.** The blocks of Simscape Electrical R2026b, [compared one by one](003-coverage.md) with ours.
 <!-- coverage:summary -->
-**192 of its 435 blocks are covered today.** We have 46 more in a simpler form, and 39 can be put together from existing blocks. Another 68 are finished in the library package and wait for their place in the program.
+**192 of its 435 blocks are covered today.** We have 46 more in a simpler form, and 39 can be put together from existing blocks. Another 82 are finished in the library package and wait for their place in the program.
 <!-- /coverage:summary -->
 
 Written on 30 December 2026. It replaces the limits of the [first development plan](004-first-plan.md), which left out switching converters and three-phase transients.
@@ -18,7 +18,7 @@ Written on 30 December 2026. It replaces the limits of the [first development pl
 | 2 | [Signals and control](#stage-2-signals-and-control) | 60 | 59 | 0 | – | 112 of 435 |
 | 3 | [Power electronics](#stage-3-power-electronics) | 63 | 33 | 20 | 1, 2 | 175 of 435 |
 | 4 | [Three-phase networks and converters](#stage-4-three-phase-networks-and-converters) | 57 | 24 | 11 | 3 | 232 of 435 |
-| 5 | [Machines and drives](#stage-5-machines-and-drives) | 63 | 24 | 19 | 4 | 295 of 435 |
+| 5 | [Machines and drives](#stage-5-machines-and-drives) | 63 | 24 | 33 | 4 | 295 of 435 |
 | 6 | [Power stations and grids](#stage-6-power-stations-and-grids) | 49 | 17 | 18 | 2; 4 for single-phase faults | 344 of 435 |
 | 7 | [Heat, magnetism and motion](#stage-7-heat-magnetism-and-motion) | 30 | 0 | 0 | 1 | 374 of 435 |
 | 8 | [Electronics](#stage-8-electronics) | 60 | 0 | 0 | 1 | 434 of 435 |
@@ -123,7 +123,7 @@ A three-phase wire with a conductor per phase, neutral points, coupled lines, tr
 Saturation, iron loss and measured flux tables for the present machines; brushless DC, switched reluctance, stepper, single-phase and multi-phase machines; encoders and resolvers; six-step, hysteresis, direct-torque and voltage-frequency control, and field-oriented control of machines with a field winding.
 
 <!-- coverage:done-5 -->
-**Done so far:** 24 of 63 blocks work in the program, and 19 more are finished in the package. Types: `InductionMachine`, `InductionMotor`, `MachineMeasurement`, `SlipMeasurement`, `DCMotor`, `PermanentMagnetMachine`, `PermanentMagnetMotor`, `BrushlessMachine`, `BrushlessMotor`, `HybridExcitationMachine`, `SynchronousReluctanceMachine`, `IncrementalEncoder`, `HallSensors`, `InductivePositionSensor`, `Resolver`, `SixStepCommutation`, `BrushlessCurrentController`, `PulseWidthModulator`, `SpeedController`, `DCCurrentController`, `DCVoltageController`, `HysteresisControl`, `InductionControl`, `CurrentController`, `ScalarControl`, `DirectTorqueControl`, `DirectTorqueVectorControl`, `RotorFluxObserver`, `ResolverConverter`, `QuadratureDecoder`, `SynchronousControl`, `CurrentReference`, `TorqueEstimator`, `VoltageLimiter`, `FieldCurrentController`, `FieldCurrentReference`, `FieldWindingControl`.
+**Done so far:** 24 of 63 blocks work in the program, and 33 more are finished in the package. Types: `InductionMachine`, `InductionMotor`, `MachineMeasurement`, `SlipMeasurement`, `SinglePhaseInductionMotor`, `ServoPulseDecoder`, `DCMotor`, `SpeedController`, `DCCurrentController`, `PermanentMagnetMachine`, `PermanentMagnetMotor`, `BrushlessMachine`, `BrushlessMotor`, `HybridExcitationMachine`, `SynchronousReluctanceMachine`, `StepperMotor`, `StepperDriver`, `SwitchedReluctanceMachine`, `IncrementalEncoder`, `HallSensors`, `InductivePositionSensor`, `Resolver`, `SixStepCommutation`, `BrushlessCurrentController`, `PulseWidthModulator`, `DCVoltageController`, `HysteresisControl`, `InductionControl`, `CurrentController`, `ScalarControl`, `DirectTorqueControl`, `SinglePhaseTorqueControl`, `DirectTorqueVectorControl`, `SinglePhaseInductionControl`, `RotorFluxObserver`, `ResolverConverter`, `QuadratureDecoder`, `SynchronousControl`, `CurrentReference`, `TorqueEstimator`, `VoltageLimiter`, `FieldCurrentController`, `FieldCurrentReference`, `FieldWindingControl`, `ReluctanceCommutation`, `ReluctanceCurrentController`, `ReluctancePulses`, `ReluctanceHysteresisControl`.
 <!-- /coverage:done-5 -->
 
 **Checks:** every machine in two separately written forms, in phase and in rotating quantities, within 10⁻⁶. Torque equal to the change of magnetic energy with position. No-load and locked-rotor points of machines with published data, where such data can be used.

@@ -27779,6 +27779,440 @@
     "version": 1
   },
   {
+    "category": "Machine control",
+    "doc": "Turns the phases of a switched reluctance machine on and off at given angles. To brake, it uses the mirrored angles behind the aligned position.",
+    "inputs": [
+      {
+        "doc": "Angle of the shaft",
+        "kind": "signal",
+        "label": "angle",
+        "name": "angle",
+        "optional": false,
+        "probe": false,
+        "unit": "rad",
+        "width": 1
+      },
+      {
+        "doc": "1 pulls forward, -1 backward, 0 turns all phases off",
+        "kind": "signal",
+        "label": "drive",
+        "name": "drive",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "1 for each phase that should be fed",
+        "kind": "signal",
+        "label": "active",
+        "name": "active",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 3
+      }
+    ],
+    "params": [
+      {
+        "default": 3,
+        "doc": "Number of phases",
+        "group": "",
+        "kind": "int",
+        "label": "Phases",
+        "max": 8,
+        "min": 1,
+        "name": "phases",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 4,
+        "doc": "Poles of the rotor. Each phase pulls this many times in a turn",
+        "group": "",
+        "kind": "int",
+        "label": "Rotor poles",
+        "max": null,
+        "min": 2,
+        "name": "rotor_poles",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": -2.8,
+        "doc": "Electrical angle at which a phase is turned on, 0 for the aligned position and -π for the unaligned one. Early, where the inductance is small, the current rises quickly",
+        "group": "",
+        "kind": "real",
+        "label": "Turn on",
+        "max": 0,
+        "min": -6.283185307179586,
+        "name": "turn_on",
+        "options": [],
+        "unit": "rad"
+      },
+      {
+        "default": -0.8,
+        "doc": "Electrical angle at which it is turned off, so early that the current has ended before it brakes",
+        "group": "",
+        "kind": "real",
+        "label": "Turn off",
+        "max": 3.141592653589793,
+        "min": -3.141592653589793,
+        "name": "turn_off",
+        "options": [],
+        "unit": "rad"
+      },
+      {
+        "default": 0,
+        "doc": "Longest step of the solver, 0 for no limit. A shaft that turns back within one step can cross an edge twice, which a long step does not see",
+        "group": "",
+        "kind": "real",
+        "label": "Largest step",
+        "max": null,
+        "min": 0,
+        "name": "largest_step",
+        "options": [],
+        "unit": "s"
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "reluctance_commutation",
+    "title": "Reluctance commutation",
+    "type": "library.reluctance_commutation",
+    "version": 1
+  },
+  {
+    "category": "Machine control",
+    "doc": "A sampled regulator for each phase of a switched reluctance machine. It gives duty cycles for the pulses of the asymmetric half bridges. The regulator of a phase that is not active starts anew.",
+    "inputs": [
+      {
+        "doc": "Wanted current",
+        "kind": "signal",
+        "label": "current reference",
+        "name": "current_reference",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Measured current of each phase",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Phases that should be fed, from the commutation",
+        "kind": "signal",
+        "label": "active",
+        "name": "active",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 3
+      },
+      {
+        "doc": "Voltage between the two rails of the inverter",
+        "kind": "signal",
+        "label": "supply voltage",
+        "name": "supply_voltage",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Duty cycle of each phase, 0 to 1",
+        "kind": "signal",
+        "label": "duty",
+        "name": "duty",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 3
+      }
+    ],
+    "params": [
+      {
+        "default": 3,
+        "doc": "Number of phases",
+        "group": "",
+        "kind": "int",
+        "label": "Phases",
+        "max": 8,
+        "min": 1,
+        "name": "phases",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.5,
+        "doc": "Resistance of one phase of the stator",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.008,
+        "doc": "Smallest inductance of a phase, the unaligned one. Where the real one is larger, the current follows more slowly, and never too fast",
+        "group": "",
+        "kind": "real",
+        "label": "Inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 1000,
+        "doc": "How fast the currents follow: the error falls by the factor e in the time 1/bandwidth. With calculation delay, more than a quarter of the sampling frequency makes them overshoot",
+        "group": "",
+        "kind": "real",
+        "label": "Bandwidth",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "bandwidth",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": "one valve",
+        "doc": "What happens while the current is large enough. One valve: the current goes on through the other one and a diode, with little ripple. Both valves: it goes back to the supply",
+        "group": "",
+        "kind": "enum",
+        "label": "Chopping",
+        "max": null,
+        "min": null,
+        "name": "chopping",
+        "options": ["one valve", "both valves"],
+        "unit": ""
+      },
+      {
+        "default": 10000,
+        "doc": "How often per second the block reads its inputs",
+        "group": "",
+        "kind": "real",
+        "label": "Sampling frequency",
+        "max": 1000000000,
+        "min": 0.001,
+        "name": "sampling_frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": false,
+        "doc": "The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate",
+        "group": "",
+        "kind": "bool",
+        "label": "Calculation delay",
+        "max": null,
+        "min": null,
+        "name": "calculation_delay",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "current_controller",
+    "title": "Reluctance current controller",
+    "type": "library.reluctance_current_controller",
+    "version": 1
+  },
+  {
+    "category": "Machine control",
+    "doc": "Switches the asymmetric half bridge of each active phase of a switched reluctance machine so that its current stays near the reference. A phase that is no longer active is switched off with both valves, and its current ends quickly.",
+    "inputs": [
+      {
+        "doc": "Wanted current",
+        "kind": "signal",
+        "label": "current reference",
+        "name": "current_reference",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Measured current of each phase",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Phases that should be fed, from the commutation",
+        "kind": "signal",
+        "label": "active",
+        "name": "active",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 3
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Phase by phase: the valve from p to a, the valve from b to n of an asymmetric half bridge",
+        "kind": "signal",
+        "label": "gates",
+        "name": "gates",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 6
+      }
+    ],
+    "params": [
+      {
+        "default": 3,
+        "doc": "Number of phases",
+        "group": "",
+        "kind": "int",
+        "label": "Phases",
+        "max": 8,
+        "min": 1,
+        "name": "phases",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.5,
+        "doc": "The valves switch when the current is this far from its reference",
+        "group": "",
+        "kind": "real",
+        "label": "Band",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "band",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": "one valve",
+        "doc": "What happens while the current is large enough. One valve: the current goes on through the other one and a diode, with little ripple. Both valves: it goes back to the supply",
+        "group": "",
+        "kind": "enum",
+        "label": "Chopping",
+        "max": null,
+        "min": null,
+        "name": "chopping",
+        "options": ["one valve", "both valves"],
+        "unit": ""
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "hysteresis",
+    "title": "Reluctance hysteresis control",
+    "type": "library.reluctance_hysteresis_control",
+    "version": 1
+  },
+  {
+    "category": "Pulses",
+    "doc": "Turns the duty cycles of all phases of a switched reluctance machine into the gates of its asymmetric half bridges. A duty cycle is read once in each period, but a phase that is no longer active is switched off at once.",
+    "inputs": [
+      {
+        "doc": "Duty cycle of each phase, 0 to 1",
+        "kind": "signal",
+        "label": "duty",
+        "name": "duty",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 3
+      },
+      {
+        "doc": "Phases that should be fed, from the commutation",
+        "kind": "signal",
+        "label": "active",
+        "name": "active",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 3
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Phase by phase: the valve from p to a, the valve from b to n of an asymmetric half bridge",
+        "kind": "signal",
+        "label": "gates",
+        "name": "gates",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 6
+      }
+    ],
+    "params": [
+      {
+        "default": 3,
+        "doc": "Number of phases",
+        "group": "",
+        "kind": "int",
+        "label": "Phases",
+        "max": 8,
+        "min": 1,
+        "name": "phases",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 10000,
+        "doc": "Pulses per second",
+        "group": "",
+        "kind": "real",
+        "label": "Frequency",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": "one valve",
+        "doc": "What happens while the current is large enough. One valve: the current goes on through the other one and a diode, with little ripple. Both valves: it goes back to the supply",
+        "group": "",
+        "kind": "enum",
+        "label": "Chopping",
+        "max": null,
+        "min": null,
+        "name": "chopping",
+        "options": ["one valve", "both valves"],
+        "unit": ""
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "pulses",
+    "title": "Reluctance pulses",
+    "type": "library.reluctance_pulses",
+    "version": 1
+  },
+  {
     "category": "Passive parts",
     "doc": "Voltage and current are proportional.",
     "inputs": [
@@ -29913,6 +30347,113 @@
     "version": 1
   },
   {
+    "category": "Machine measurements",
+    "doc": "Turns the length of each pulse into the wanted angle of a servo. The angle changes when a pulse ends and stays until the next one ends. With a DC motor, a gear, a sensor and a controller this makes a complete servo.",
+    "inputs": [
+      {
+        "doc": "The pulses, on above one half",
+        "kind": "signal",
+        "label": "pulse",
+        "name": "pulse",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Wanted angle, the middle one before the first pulse",
+        "kind": "signal",
+        "label": "angle reference",
+        "name": "angle_reference",
+        "optional": false,
+        "probe": false,
+        "unit": "rad",
+        "width": 1
+      },
+      {
+        "doc": "1 while pulses come",
+        "kind": "signal",
+        "label": "valid",
+        "name": "valid",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.001,
+        "doc": "Length of a pulse that asks for the lowest angle",
+        "group": "",
+        "kind": "real",
+        "label": "Shortest pulse",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "shortest_pulse",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0.002,
+        "doc": "Length of a pulse that asks for the highest angle",
+        "group": "",
+        "kind": "real",
+        "label": "Longest pulse",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "longest_pulse",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": -0.7853981633974483,
+        "doc": "Lowest angle",
+        "group": "",
+        "kind": "real",
+        "label": "Lowest angle",
+        "max": null,
+        "min": null,
+        "name": "lowest_angle",
+        "options": [],
+        "unit": "rad"
+      },
+      {
+        "default": 0.7853981633974483,
+        "doc": "Highest angle",
+        "group": "",
+        "kind": "real",
+        "label": "Highest angle",
+        "max": null,
+        "min": null,
+        "name": "highest_angle",
+        "options": [],
+        "unit": "rad"
+      },
+      {
+        "default": 0.1,
+        "doc": "Without a pulse for this long, the output `valid` goes to 0",
+        "group": "",
+        "kind": "real",
+        "label": "Timeout",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "timeout",
+        "options": [],
+        "unit": "s"
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "decoder",
+    "title": "Servo pulse decoder",
+    "type": "library.servo_pulse_decoder",
+    "version": 1
+  },
+  {
     "category": "Logic and time",
     "doc": "Goes on when \"set\" is on, off when \"reset\" is on, and otherwise stays as it is. An input that is on at the start counts.",
     "inputs": [
@@ -30201,6 +30742,885 @@
     "symbol": "shift_register",
     "title": "Shift register",
     "type": "library.shift_register",
+    "version": 1
+  },
+  {
+    "category": "Machine control",
+    "doc": "Field-oriented control of a motor with a main and an auxiliary winding, each at a full bridge. The torque is steady although the windings differ, because the currents are controlled so that the rotor sees a machine with two equal phases.",
+    "inputs": [
+      {
+        "doc": "Wanted torque",
+        "kind": "signal",
+        "label": "torque reference",
+        "name": "torque_reference",
+        "optional": false,
+        "probe": false,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Currents of the main and of the auxiliary winding",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 2
+      },
+      {
+        "doc": "Speed of the shaft",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "Voltage between the two rails of the inverter",
+        "kind": "signal",
+        "label": "supply voltage",
+        "name": "supply_voltage",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Wanted voltages of the main and of the auxiliary winding, 1 for the whole supply, for a full bridge at each",
+        "kind": "signal",
+        "label": "reference",
+        "name": "reference",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 2
+      },
+      {
+        "doc": "Wanted currents d and q",
+        "kind": "signal",
+        "label": "current reference",
+        "name": "current_reference",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 2
+      },
+      {
+        "doc": "Size of the rotor flux that the observer finds",
+        "kind": "signal",
+        "label": "flux",
+        "name": "flux",
+        "optional": false,
+        "probe": false,
+        "unit": "V*s",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 2,
+        "doc": "Resistance of the main winding",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 8,
+        "doc": "Resistance of the auxiliary winding",
+        "group": "",
+        "kind": "real",
+        "label": "Auxiliary resistance",
+        "max": null,
+        "min": 0,
+        "name": "auxiliary_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 3,
+        "doc": "Resistance of the rotor, referred to the main winding",
+        "group": "",
+        "kind": "real",
+        "label": "Rotor resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "rotor_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.008,
+        "doc": "Leakage inductance of the main winding",
+        "group": "",
+        "kind": "real",
+        "label": "Leakage inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "leakage_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.012,
+        "doc": "Leakage inductance of the auxiliary winding",
+        "group": "",
+        "kind": "real",
+        "label": "Auxiliary leakage inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "auxiliary_leakage_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.008,
+        "doc": "Leakage inductance of the rotor, referred to the main winding",
+        "group": "",
+        "kind": "real",
+        "label": "Rotor leakage inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "rotor_leakage_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.2,
+        "doc": "Main flux linkage of the main winding per magnetising current",
+        "group": "",
+        "kind": "real",
+        "label": "Magnetising inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "magnetising_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 1.3,
+        "doc": "Effective turns of the auxiliary winding per turn of the main one",
+        "group": "",
+        "kind": "real",
+        "label": "Turns ratio",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "turns_ratio",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 2,
+        "doc": "Pairs of poles",
+        "group": "",
+        "kind": "int",
+        "label": "Pole pairs",
+        "max": null,
+        "min": 1,
+        "name": "pole_pairs",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.8,
+        "doc": "Flux linkage that is kept, largest value, referred to the main winding",
+        "group": "",
+        "kind": "real",
+        "label": "Rated flux",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "rated_flux",
+        "options": [],
+        "unit": "V*s"
+      },
+      {
+        "default": 0.05,
+        "doc": "Without a flux the slip has no meaning. Below this value it is calculated as if there were this much",
+        "group": "",
+        "kind": "real",
+        "label": "Least flux",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "least_flux",
+        "options": [],
+        "unit": "V*s"
+      },
+      {
+        "default": 50,
+        "doc": "Longest current vector: the peak value of one phase",
+        "group": "",
+        "kind": "real",
+        "label": "Current limit",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "current_limit",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": 1000,
+        "doc": "How fast the currents follow: the error falls by the factor e in the time 1/bandwidth. With calculation delay, more than a quarter of the sampling frequency makes them overshoot",
+        "group": "",
+        "kind": "real",
+        "label": "Bandwidth",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "bandwidth",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 10000,
+        "doc": "How often per second the block reads its inputs",
+        "group": "",
+        "kind": "real",
+        "label": "Sampling frequency",
+        "max": 1000000000,
+        "min": 0.001,
+        "name": "sampling_frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": false,
+        "doc": "The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate",
+        "group": "",
+        "kind": "bool",
+        "label": "Calculation delay",
+        "max": null,
+        "min": null,
+        "name": "calculation_delay",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "field_oriented_control",
+    "title": "Control of an induction motor for one phase",
+    "type": "library.single_phase_induction_control",
+    "version": 1
+  },
+  {
+    "category": "Motors",
+    "doc": "An asynchronous motor with a main and an auxiliary winding, a cage, capacitors and a centrifugal switch. Without the auxiliary winding it has no torque at rest. Saturation and iron loss are left out.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "n",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Current of the main winding",
+        "kind": "signal",
+        "label": "main current",
+        "name": "main_current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Current of the auxiliary winding",
+        "kind": "signal",
+        "label": "auxiliary current",
+        "name": "auxiliary_current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Speed of the shaft",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "Voltages that the flux of the rotor induces in the main and in the auxiliary winding",
+        "kind": "signal",
+        "label": "induced voltage",
+        "name": "induced_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 2
+      },
+      {
+        "doc": "Torque on the rotor, positive drives forward",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "1 while the centrifugal switch is closed",
+        "kind": "signal",
+        "label": "contact",
+        "name": "contact",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Angle of the shaft, not reduced to one turn",
+        "kind": "signal",
+        "label": "angle",
+        "name": "angle",
+        "optional": false,
+        "probe": true,
+        "unit": "rad",
+        "width": 1
+      },
+      {
+        "doc": "Current of both windings together",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": "start capacitor",
+        "doc": "What feeds the auxiliary winding. Start capacitor: through a capacitor until the centrifugal switch opens. Run capacitor: always through another one. Both: the first one beside the second at the start. Split phase: directly, until the switch opens. Separate windings: each has terminals of its own, for a converter",
+        "group": "",
+        "kind": "enum",
+        "label": "Start",
+        "max": null,
+        "min": null,
+        "name": "start",
+        "options": ["start capacitor", "run capacitor", "both capacitors", "split phase", "separate windings"],
+        "unit": ""
+      },
+      {
+        "default": 2,
+        "doc": "Resistance of the main winding",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 8,
+        "doc": "Resistance of the auxiliary winding",
+        "group": "",
+        "kind": "real",
+        "label": "Auxiliary resistance",
+        "max": null,
+        "min": 0,
+        "name": "auxiliary_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 3,
+        "doc": "Resistance of the rotor, referred to the main winding",
+        "group": "",
+        "kind": "real",
+        "label": "Rotor resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "rotor_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.008,
+        "doc": "Leakage inductance of the main winding",
+        "group": "",
+        "kind": "real",
+        "label": "Leakage inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "leakage_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.012,
+        "doc": "Leakage inductance of the auxiliary winding",
+        "group": "",
+        "kind": "real",
+        "label": "Auxiliary leakage inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "auxiliary_leakage_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.008,
+        "doc": "Leakage inductance of the rotor, referred to the main winding",
+        "group": "",
+        "kind": "real",
+        "label": "Rotor leakage inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "rotor_leakage_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.2,
+        "doc": "Main flux linkage of the main winding per magnetising current",
+        "group": "",
+        "kind": "real",
+        "label": "Magnetising inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "magnetising_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 1.3,
+        "doc": "Effective turns of the auxiliary winding per turn of the main one",
+        "group": "",
+        "kind": "real",
+        "label": "Turns ratio",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "turns_ratio",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.0001,
+        "doc": "Capacitor for the start",
+        "group": "",
+        "kind": "real",
+        "label": "Start capacitance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "start_capacitance",
+        "options": [],
+        "unit": "F"
+      },
+      {
+        "default": 2.0e-5,
+        "doc": "Capacitor that stays connected",
+        "group": "",
+        "kind": "real",
+        "label": "Run capacitance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "run_capacitance",
+        "options": [],
+        "unit": "F"
+      },
+      {
+        "default": 115,
+        "doc": "The centrifugal switch opens when the shaft turns faster, in either direction. The current then goes on to its next zero",
+        "group": "",
+        "kind": "real",
+        "label": "Opening speed",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "opening_speed",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 60,
+        "doc": "It closes again when the shaft turns slower",
+        "group": "",
+        "kind": "real",
+        "label": "Closing speed",
+        "max": null,
+        "min": 0,
+        "name": "closing_speed",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 2,
+        "doc": "Pairs of poles",
+        "group": "",
+        "kind": "int",
+        "label": "Pole pairs",
+        "max": null,
+        "min": 1,
+        "name": "pole_pairs",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.01,
+        "doc": "Inertia of the rotor. That of a load comes from what is joined to the shaft",
+        "group": "",
+        "kind": "real",
+        "label": "Inertia",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inertia",
+        "options": [],
+        "unit": "kg*m^2"
+      },
+      {
+        "default": 0.001,
+        "doc": "Friction torque that grows with the speed, per speed",
+        "group": "",
+        "kind": "real",
+        "label": "Viscous friction",
+        "max": null,
+        "min": 0,
+        "name": "viscous_friction",
+        "options": [],
+        "unit": "N*m*s/rad"
+      },
+      {
+        "default": 0,
+        "doc": "Speed at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "initial_speed",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 0,
+        "doc": "Angle at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Initial angle",
+        "max": null,
+        "min": null,
+        "name": "initial_angle",
+        "options": [],
+        "unit": "rad"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "single_phase_induction",
+    "title": "Induction motor for one phase",
+    "type": "library.single_phase_induction_motor",
+    "version": 1
+  },
+  {
+    "category": "Machine control",
+    "doc": "Switches two full bridges directly so that torque and stator flux of a motor with a main and an auxiliary winding stay within bands. The ripple depends on the sampling frequency.",
+    "inputs": [
+      {
+        "doc": "Wanted torque",
+        "kind": "signal",
+        "label": "torque reference",
+        "name": "torque_reference",
+        "optional": false,
+        "probe": false,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Currents of the main and of the auxiliary winding",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 2
+      },
+      {
+        "doc": "Speed of the shaft",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Full bridge of the main winding, then that of the auxiliary one: upper and lower valve of a, upper and lower valve of b",
+        "kind": "signal",
+        "label": "gates",
+        "name": "gates",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 8
+      },
+      {
+        "doc": "Torque, as the controller finds it",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": false,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Flux linkage of the stator, as the controller finds it",
+        "kind": "signal",
+        "label": "flux",
+        "name": "flux",
+        "optional": false,
+        "probe": false,
+        "unit": "V*s",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 2,
+        "doc": "Resistance of the main winding",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 8,
+        "doc": "Resistance of the auxiliary winding",
+        "group": "",
+        "kind": "real",
+        "label": "Auxiliary resistance",
+        "max": null,
+        "min": 0,
+        "name": "auxiliary_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 3,
+        "doc": "Resistance of the rotor, referred to the main winding",
+        "group": "",
+        "kind": "real",
+        "label": "Rotor resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "rotor_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.008,
+        "doc": "Leakage inductance of the main winding",
+        "group": "",
+        "kind": "real",
+        "label": "Leakage inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "leakage_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.012,
+        "doc": "Leakage inductance of the auxiliary winding",
+        "group": "",
+        "kind": "real",
+        "label": "Auxiliary leakage inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "auxiliary_leakage_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.008,
+        "doc": "Leakage inductance of the rotor, referred to the main winding",
+        "group": "",
+        "kind": "real",
+        "label": "Rotor leakage inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "rotor_leakage_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.2,
+        "doc": "Main flux linkage of the main winding per magnetising current",
+        "group": "",
+        "kind": "real",
+        "label": "Magnetising inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "magnetising_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 1.3,
+        "doc": "Effective turns of the auxiliary winding per turn of the main one",
+        "group": "",
+        "kind": "real",
+        "label": "Turns ratio",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "turns_ratio",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 2,
+        "doc": "Pairs of poles",
+        "group": "",
+        "kind": "int",
+        "label": "Pole pairs",
+        "max": null,
+        "min": 1,
+        "name": "pole_pairs",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.8,
+        "doc": "Flux linkage that is kept, largest value, referred to the main winding",
+        "group": "",
+        "kind": "real",
+        "label": "Rated flux",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "rated_flux",
+        "options": [],
+        "unit": "V*s"
+      },
+      {
+        "default": 0.05,
+        "doc": "Without a flux the slip has no meaning. Below this value it is calculated as if there were this much",
+        "group": "",
+        "kind": "real",
+        "label": "Least flux",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "least_flux",
+        "options": [],
+        "unit": "V*s"
+      },
+      {
+        "default": 50,
+        "doc": "Longest current vector: the peak value of one phase",
+        "group": "",
+        "kind": "real",
+        "label": "Current limit",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "current_limit",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": 0.2,
+        "doc": "The valves act when the torque is this far from its reference",
+        "group": "",
+        "kind": "real",
+        "label": "Torque band",
+        "max": null,
+        "min": 0,
+        "name": "torque_band",
+        "options": [],
+        "unit": "N*m"
+      },
+      {
+        "default": 0.01,
+        "doc": "The same for the flux linkage of the stator, referred to the main winding",
+        "group": "",
+        "kind": "real",
+        "label": "Flux band",
+        "max": null,
+        "min": 0,
+        "name": "flux_band",
+        "options": [],
+        "unit": "V*s"
+      },
+      {
+        "default": 40000,
+        "doc": "How often per second the block reads its inputs",
+        "group": "",
+        "kind": "real",
+        "label": "Sampling frequency",
+        "max": 1000000000,
+        "min": 0.001,
+        "name": "sampling_frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": false,
+        "doc": "The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate",
+        "group": "",
+        "kind": "bool",
+        "label": "Calculation delay",
+        "max": null,
+        "min": null,
+        "name": "calculation_delay",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "direct_torque_control",
+    "title": "Direct torque control for one phase",
+    "type": "library.single_phase_torque_control",
     "version": 1
   },
   {
@@ -35759,6 +37179,402 @@
     "version": 1
   },
   {
+    "category": "Machine control",
+    "doc": "Counts step pulses up or down and switches the valves so that the currents of a stepper motor turn its field by one step for each pulse. Two windings: a full bridge for each. Four windings: one valve from each outer end to the lower rail, with the taps at the upper one.",
+    "inputs": [
+      {
+        "doc": "The motor goes on by one step each time this rises above one half",
+        "kind": "signal",
+        "label": "step",
+        "name": "step",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Above one half forward, else backward",
+        "kind": "signal",
+        "label": "direction",
+        "name": "direction",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "0 opens all valves",
+        "kind": "signal",
+        "label": "enable",
+        "name": "enable",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Currents of the windings, as the stepper motor counts them",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 2
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Full bridge of winding a, then of b: upper and lower valve of its first, upper and lower valve of its second end",
+        "kind": "signal",
+        "label": "gates",
+        "name": "gates",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 8
+      },
+      {
+        "doc": "Wanted currents of a and b",
+        "kind": "signal",
+        "label": "current reference",
+        "name": "current_reference",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 2
+      },
+      {
+        "doc": "Pulses counted so far, forward less backward",
+        "kind": "signal",
+        "label": "position",
+        "name": "position",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": "two",
+        "doc": "Two windings, whose current has to change its direction, or four halves with a tap in the middle of each pair, whose currents have one direction",
+        "group": "",
+        "kind": "enum",
+        "label": "Windings",
+        "max": null,
+        "min": null,
+        "name": "windings",
+        "options": ["two", "four"],
+        "unit": ""
+      },
+      {
+        "default": "full",
+        "doc": "Full: both windings carry current, a quarter of an electrical turn for each pulse. One winding: the same with one winding at a time. Half: both in turns, steps of half the size. Micro: currents that follow a sine and a cosine",
+        "group": "",
+        "kind": "enum",
+        "label": "Stepping",
+        "max": null,
+        "min": null,
+        "name": "stepping",
+        "options": ["full", "one winding", "half", "micro"],
+        "unit": ""
+      },
+      {
+        "default": 8,
+        "doc": "Micro steps in a full step",
+        "group": "",
+        "kind": "int",
+        "label": "Microsteps",
+        "max": 256,
+        "min": 1,
+        "name": "microsteps",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "Largest current of a winding",
+        "group": "",
+        "kind": "real",
+        "label": "Peak current",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "peak_current",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": 0.05,
+        "doc": "The valves switch when a current is this far from its reference",
+        "group": "",
+        "kind": "real",
+        "label": "Band",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "band",
+        "options": [],
+        "unit": "A"
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "stepper_driver",
+    "title": "Stepper driver",
+    "type": "library.stepper_driver",
+    "version": 1
+  },
+  {
+    "category": "Motors",
+    "doc": "A motor whose rotor goes from step to step. With a constant current in both windings it holds its position. Two windings need a full bridge each, four halves only one valve each. When such a valve opens, the current goes over to the other half, but the energy of the leakage flux needs a path of its own, such as a diode to a higher voltage. Saturation and iron loss are left out.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a1",
+        "name": "a1",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "b1",
+        "name": "b1",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a2",
+        "name": "a2",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "b2",
+        "name": "b2",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Currents of the windings, from a1 to a2 and from b1 to b2",
+        "kind": "signal",
+        "label": "winding current",
+        "name": "winding_current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 2
+      },
+      {
+        "doc": "Speed of the shaft",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "Voltages that the rotor induces in the windings",
+        "kind": "signal",
+        "label": "induced voltage",
+        "name": "induced_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 2
+      },
+      {
+        "doc": "Torque on the rotor, positive drives forward",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Angle of the shaft, not reduced to one turn",
+        "kind": "signal",
+        "label": "angle",
+        "name": "angle",
+        "optional": false,
+        "probe": true,
+        "unit": "rad",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": "two",
+        "doc": "Two windings, whose current has to change its direction, or four halves with a tap in the middle of each pair, whose currents have one direction",
+        "group": "",
+        "kind": "enum",
+        "label": "Windings",
+        "max": null,
+        "min": null,
+        "name": "windings",
+        "options": ["two", "four"],
+        "unit": ""
+      },
+      {
+        "default": 200,
+        "doc": "Full steps in a turn, a multiple of 4",
+        "group": "",
+        "kind": "int",
+        "label": "Steps",
+        "max": null,
+        "min": 4,
+        "name": "steps",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1.5,
+        "doc": "Resistance of a winding, or of one half",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.003,
+        "doc": "Inductance of a winding, or of one half alone",
+        "group": "",
+        "kind": "real",
+        "label": "Inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.95,
+        "doc": "With four windings: share of the flux that both halves of a pair have in common, below 1",
+        "group": "",
+        "kind": "real",
+        "label": "Coupling",
+        "max": 0.999999999,
+        "min": 0,
+        "name": "coupling",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.3,
+        "doc": "Largest torque of one winding per ampere, which is also its induced voltage per speed. For four windings, that of one half",
+        "group": "",
+        "kind": "real",
+        "label": "Torque constant",
+        "max": null,
+        "min": 0,
+        "name": "torque_constant",
+        "options": [],
+        "unit": "V*s/rad"
+      },
+      {
+        "default": 0.02,
+        "doc": "Largest torque without current, which holds the rotor at its full steps",
+        "group": "",
+        "kind": "real",
+        "label": "Detent torque",
+        "max": null,
+        "min": 0,
+        "name": "detent_torque",
+        "options": [],
+        "unit": "N*m"
+      },
+      {
+        "default": 5.0e-5,
+        "doc": "Inertia of the rotor. That of a load comes from what is joined to the shaft",
+        "group": "",
+        "kind": "real",
+        "label": "Inertia",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inertia",
+        "options": [],
+        "unit": "kg*m^2"
+      },
+      {
+        "default": 0.001,
+        "doc": "Friction torque that grows with the speed, per speed",
+        "group": "",
+        "kind": "real",
+        "label": "Viscous friction",
+        "max": null,
+        "min": 0,
+        "name": "viscous_friction",
+        "options": [],
+        "unit": "N*m*s/rad"
+      },
+      {
+        "default": 0,
+        "doc": "Speed at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "initial_speed",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 0,
+        "doc": "Angle at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Initial angle",
+        "max": null,
+        "min": null,
+        "name": "initial_angle",
+        "options": [],
+        "unit": "rad"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "stepper",
+    "title": "Stepper motor",
+    "type": "library.stepper_motor",
+    "version": 1
+  },
+  {
     "category": "Storage",
     "doc": "A double-layer capacitor whose charge moves on into slow branches, so its voltage changes after the current has ended.",
     "inputs": [
@@ -35953,6 +37769,208 @@
     "symbol": "supercapacitor",
     "title": "Supercapacitor",
     "type": "library.supercapacitor",
+    "version": 1
+  },
+  {
+    "category": "Machines with signals",
+    "doc": "A machine with teeth on stator and rotor, whose phases are fed one after the other. Its flux saturates and comes from a formula or a table. The phases do not influence each other; iron loss is left out.",
+    "inputs": [
+      {
+        "doc": "Voltage of each phase",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 3
+      },
+      {
+        "doc": "Angle of the shaft",
+        "kind": "signal",
+        "label": "angle",
+        "name": "angle",
+        "optional": false,
+        "probe": false,
+        "unit": "rad",
+        "width": 1
+      },
+      {
+        "doc": "Speed of the shaft",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Current of each phase",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Torque on the rotor, positive drives forward",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": false,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Flux linkage of each phase",
+        "kind": "signal",
+        "label": "flux",
+        "name": "flux",
+        "optional": false,
+        "probe": false,
+        "unit": "V*s",
+        "width": 3
+      }
+    ],
+    "params": [
+      {
+        "default": 3,
+        "doc": "Number of phases",
+        "group": "",
+        "kind": "int",
+        "label": "Phases",
+        "max": 8,
+        "min": 1,
+        "name": "phases",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 4,
+        "doc": "Poles of the rotor. Each phase pulls this many times in a turn",
+        "group": "",
+        "kind": "int",
+        "label": "Rotor poles",
+        "max": null,
+        "min": 2,
+        "name": "rotor_poles",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.5,
+        "doc": "Resistance of one phase of the stator",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": "formula",
+        "doc": "Where the flux linkage comes from. The formula needs three numbers, the table measured or calculated points",
+        "group": "",
+        "kind": "enum",
+        "label": "Flux from",
+        "max": null,
+        "min": null,
+        "name": "flux_from",
+        "options": ["formula", "table"],
+        "unit": ""
+      },
+      {
+        "default": 0.06,
+        "doc": "Formula: inductance for small currents where the poles face each other",
+        "group": "",
+        "kind": "real",
+        "label": "Aligned inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "aligned_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.008,
+        "doc": "Formula: inductance for small currents where a pole faces a gap",
+        "group": "",
+        "kind": "real",
+        "label": "Unaligned inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "unaligned_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.5,
+        "doc": "Formula: flux linkage that a large current approaches",
+        "group": "",
+        "kind": "real",
+        "label": "Saturation flux",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "saturation_flux",
+        "options": [],
+        "unit": "V*s"
+      },
+      {
+        "default": [2, 5, 10, 20],
+        "doc": "Table: currents of its rows, rising. Zero current means zero flux and has no row",
+        "group": "",
+        "kind": "vector",
+        "label": "Table current",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "table_current",
+        "options": [],
+        "unit": "A"
+      },
+      {
+        "default": [0, 0.7, 1.4, 2.1, 3.141592653589793],
+        "doc": "Table: electrical angles of its columns, rising, from 0 where the poles face each other to π. The other half is its mirror image",
+        "group": "",
+        "kind": "vector",
+        "label": "Table angle",
+        "max": 3.141592653589793,
+        "min": 0,
+        "name": "table_angle",
+        "options": [],
+        "unit": "rad"
+      },
+      {
+        "default": [
+          [0.1067, 0.0969, 0.0712, 0.0401, 0.0157],
+          [0.2256, 0.2083, 0.1595, 0.0942, 0.0384],
+          [0.3494, 0.3298, 0.2681, 0.1706, 0.0739],
+          [0.4546, 0.4421, 0.3925, 0.2831, 0.1369]
+        ],
+        "doc": "Table: flux linkage for each current and angle. Straight lines between the currents, smooth curves over the angle. Beyond the last current it goes on straight",
+        "group": "",
+        "kind": "matrix",
+        "label": "Table flux",
+        "max": null,
+        "min": 0,
+        "name": "table_flux",
+        "options": [],
+        "unit": "V*s"
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "switched_reluctance",
+    "title": "Switched reluctance machine",
+    "type": "library.switched_reluctance_machine",
     "version": 1
   },
   {
