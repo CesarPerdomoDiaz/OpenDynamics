@@ -92,9 +92,8 @@ function regulate_field(b, integral, wanted, i, angle, speed, supply, field_supp
     # As for two currents, the integrals get the step that these voltages will really make.
     made = step .+ times(act, (d - raw_d, f - raw_f))
     more = times(taken, made)
-    next = (integral[1] + more[1],
-        integral[2] + share_q * (gain_q * (wanted[2] - i[2]) + q - raw_q), integral[3] +
-                                                                           more[2])
+    more_q = share_q * (gain_q * (wanted[2] - i[2]) + q - raw_q)
+    next = integral .+ (more[1], more_q, more[2])
     ahead = angle + speed * T * (late(b) ? 1.5 : 0.5)
     half = supply > 0 ? 2 / supply : 0.0
     return next, (d, q), unclarke(unpark(half * d, half * q, ahead)...),

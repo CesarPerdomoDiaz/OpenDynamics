@@ -158,7 +158,7 @@ function settings(::Type{<:CurrentController})
         sampling(10e3), DELAY]
 end
 const HARNEFORS = "L. Harnefors, H.-P. Nee, Model-Based Current Control of AC Machines Using the Internal Model Control Method, IEEE Transactions on Industry Applications 34 (1998), pages 133-141, here with the exact sampled model of a winding"
-const HANUS = "Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739"
+const HANUS = "Limits: R. Hanus, M. Kinnaert, J.-L. Henrotte, Conditioning Technique, a General Anti-windup and Bumpless Transfer Method, Automatica 23 (1987), pages 729-739. Only the details of this paper were looked up; its rule is cited from memory"
 function about(::Type{<:CurrentController})
     About("Current controller"; group = "Control",
         help = "Two regulators for the currents d and q of a machine, with the voltages that couple them. For an induction machine use the leakage inductance seen from the stator, a flux input of rotor flux times mutual by rotor inductance, and the angle and speed of the flux.",

@@ -91,7 +91,7 @@ const MACHINE_DQ = [resistance(0.05), inductance("inductance_d", "d", 0.5e-3),
     inductance("inductance_q", "q", 1e-3),
     Setting("magnet_flux", :number, 0.1; unit = "V*s", NONNEGATIVE...,
         help = "Flux linkage of one phase with the magnets, 0 for a reluctance machine")]
-const MORIMOTO = "S. Morimoto, Y. Takeda, T. Hirasa, K. Taniguchi, Expansion of Operating Limits for Permanent Magnet Motor by Current Vector Control Considering Inverter Capacity, IEEE Transactions on Industry Applications 26 (1990), pages 866-871"
+const MORIMOTO = "S. Morimoto, Y. Takeda, T. Hirasa, K. Taniguchi, Expansion of Operating Limits for Permanent Magnet Motor by Current Vector Control Considering Inverter Capacity, IEEE Transactions on Industry Applications 26 (1990), pages 866-871. Only a summary of its abstract was read; the limits are cited from memory"
 
 """
 The currents d and q that give a wanted torque with the least current, within the limits of
