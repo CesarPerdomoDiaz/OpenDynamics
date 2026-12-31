@@ -85,7 +85,8 @@ function load_flow(; buses, lines, generators, slack = 1, loads = zeros(0, 3),
     v = [isnan(q) ? 1.0 : q for q in target] .* cis(deg2rad(angle))
     holding = [k for k in 1:n if !isnan(target[k])]
     others = setdiff(holding, slack)
-    range = Dict(k => (sum(generators[at(k), 4]), sum(generators[at(k), 5])) for k in others)
+    range = Dict(k => (sum(generators[at(k), 4]), sum(generators[at(k), 5]))
+    for k in others)
     limit = Dict{Int, Float64}()               # reactive power of the buses that have let go
     steps, worst, y = 0, Inf, Admittances(y, n)
     for _ in 1:(2n + 10)
@@ -181,7 +182,8 @@ function newton(y, start, wanted, slack, holding, tolerance, most)
         for (a, b, q) in y.entries
             moved = v[a] * conj(q * v[b])
             by_angle, by_size = -im * moved, moved
-            a == b && ((by_angle, by_size) = (by_angle + im * v[a] * conj(i[a]), by_size + v[a] * conj(i[a])))
+            a == b && ((by_angle, by_size) = (
+                by_angle + im * v[a] * conj(i[a]), by_size + v[a] * conj(i[a])))
             place = between(y.order, a, b)
             own = a == b ? 1.0 : 0.0
             factors[place] = a == slack ? (own, 0.0, 0.0, own) :

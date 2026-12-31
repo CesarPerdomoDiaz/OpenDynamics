@@ -481,7 +481,8 @@ function Stage(p, fixed, turning, saturates, t)
     try_ = substitute!(ones(ComplexF64, total), zeros(ComplexF64, total), ready, order)
     all(isfinite, try_) && maximum(abs, try_) * maximum(abs, values(y.values)) < 1e13 ||
         refuse(GridNetwork, "its admittances cancel each other, so its voltages have no solution.")
-    return Stage(order, matrix, ready, [searchsortedfirst(rows, (i, 0)) for i in 1:(total + 1)],
+    return Stage(
+        order, matrix, ready, [searchsortedfirst(rows, (i, 0)) for i in 1:(total + 1)],
         last.(rows), [y[k...] for k in rows], right, held, islands(total, rows, held), machines, loads,
         sort!([k for k in active if !held[k]]), places, negative[1:n, :], zero_[1:n, :], ends)
 end

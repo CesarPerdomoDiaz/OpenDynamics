@@ -104,6 +104,7 @@ function theirs(flow, controlled)
         [NetworkSwitch(BEGIN, admittances(; shorted = 7)),
             NetworkSwitch(END, admittances(; without = OPENS))];
         frequency_reference = PSID.ConstantFrequency(), console_level = Logging.Error)
+    values = small_signal_analysis(sim).eigenvalues
     # The voltages of the buses jump when the network changes, so they are solved again there.
     status = execute!(
         sim, Rodas5P(); abstol = 1e-10, reltol = 1e-9, dtmax = 0.005, saveat = 0.01,
@@ -120,7 +121,7 @@ function theirs(flow, controlled)
     volts = [get_voltage_magnitude_series(results, k) for k in 1:9]
     return (;
         t = angles[1][1], angles = [q[2] for q in angles], speeds = [q[2] for q in speeds],
-        volts = [q[2] for q in volts], volt_times = volts[1][1])
+        volts = [q[2] for q in volts], volt_times = volts[1][1], values)
 end
 
 # ---------------------------------------------------------------- our side
@@ -180,8 +181,10 @@ function ours(flow, controlled)
                     "m$k.mechanical" => t -> points[k].start_power])
         end
     end
+    list = Grids.modes(blocks, wires; inputs = [k => f(0.0) for (k, f) in inputs])
     # a step ends at every time at which the other program gives a value
-    return Small.simulate(
+    return list,
+    Small.simulate(
         blocks, wires, STOP; inputs, stops = 0.01:0.01:STOP, reltol = 1e-9,
         abstol = 1e-11)
 end
@@ -199,7 +202,7 @@ end
     flow = Grids.load_flow(; buses = 9, NINE.lines, NINE.loads, NINE.generators)
     for (id, controlled, name) in (("PS01", false, "machines alone"),
         ("PS02", true, "machines with exciters and governors"))
-        them, us = theirs(flow, controlled), ours(flow, controlled)
+        them, (list, us) = theirs(flow, controlled), ours(flow, controlled)
         angles = [at_times(us, "m$k.rotor", them.t; element = 3)[1] for k in 1:3]
         counts = at_times(us, "m1.speed", them.t)[2]
         apart = [them.angles[k][counts] - them.angles[1][counts] for k in 2:3]
@@ -213,6 +216,15 @@ end
             maximum(abs(us["m$k.rotor"][3, 1] - them.angles[k][1]) for k in 1:3), 1e-5)
         record(id, "  angles between the rotors, in rad",
             maximum(maximum(abs, angles[k + 1] - angles[1] - apart[k]) for k in 1:2), 1e-4)
+        # Each program finds the modes of the system at rest from its own equations. The angles count
+        # from different axes, so what stands still, near zero, is left out.
+        theirs_ = filter(v -> abs(v) > 0.01 && imag(v) >= 0, them.values)
+        found = filter(v -> abs(v) > 0.01, [m.value for m in list])
+        println("      $(length(found)) modes here and $(length(theirs_)) there; swings: ",
+            join(Grids.swings(list), ", "))
+        @test length(found) == length(theirs_)
+        record(id, "  modes, relative to each",
+            maximum(v -> minimum(abs(v - w) for w in found) / abs(v), theirs_), 1e-3)
         record(id, "  speeds",
             maximum(maximum(abs, at_times(us, "m$k.speed", them.t)[1] .+ 1 -
                                  them.speeds[k][counts])

@@ -14,7 +14,8 @@
 const Pair_{T} = NTuple{4, T}
 @inline times(p, q) = (p[1] * q[1] + p[2] * q[3], p[1] * q[2] + p[2] * q[4],
     p[3] * q[1] + p[4] * q[3], p[3] * q[2] + p[4] * q[4])
-@inline times(p, v::Complex) = complex(p[1] * real(v) + p[2] * imag(v), p[3] * real(v) + p[4] * imag(v))
+@inline times(p, v::Complex) = complex(p[1] * real(v) + p[2] * imag(v), p[3] * real(v) +
+                                                                        p[4] * imag(v))
 @inline less(p, q) = (p[1] - q[1], p[2] - q[2], p[3] - q[3], p[4] - q[4])
 @inline function inverse(p)
     d = p[1] * p[4] - p[2] * p[3]
@@ -22,7 +23,8 @@ const Pair_{T} = NTuple{4, T}
 end
 "Multiplication by the complex number y, and by q after taking the conjugate."
 @inline as_pair(y) = (real(y), -imag(y), imag(y), real(y))
-@inline as_pair(y, q) = (real(y) + real(q), -imag(y) + imag(q), imag(y) + imag(q), real(y) - real(q))
+@inline as_pair(y, q) = (
+    real(y) + real(q), -imag(y) + imag(q), imag(y) + imag(q), real(y) - real(q))
 
 """
 The order in which buses are eliminated. Step `k` eliminates the bus `bus[k]`. Its neighbours that are
@@ -110,6 +112,7 @@ function substitute!(r, s, m, e::Elimination)
         s[k] = r[e.bus[k]]
     end
     @inbounds for k in 1:n, i in e.first[k]:(e.first[k + 1] - 1)
+
         s[e.later[i]] -= times(m[n + l + i], s[k])
     end
     @inbounds for k in n:-1:1
