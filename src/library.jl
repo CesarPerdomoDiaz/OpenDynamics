@@ -163,7 +163,7 @@ function rightside(ends, group, begins)
         return group == "Sources" ? phases : String[]
     end
     # what a controlled source or switch listens to goes in
-    "control_p" in ends && return filter(!startswith("control"), ends)
+    "control_p" in ends && return "a" in ends ? ["b"] : ["p", "n"]
     any(endswith("2"), ends) && !("a" in ends) && return filter(endswith("2"), ends)
     left = "p" in ends ? ("p", "n") : "in" in ends ? ("in", "n") : ("a",)
     return filter(q -> !(q in left), ends)
@@ -190,7 +190,7 @@ function partports(b, group)
              Port(; name = Symbol(q), label = rstrip("abc " * q[4:end]), kind = :phases,
         doc = "Three phases, a, b and c. The single ones can be shown") :
              Port(; name = Symbol(q),
-        label = "p" in ends ? get(PIN_LABELS, q, plainwords(q)) : plainwords(q),
+        label = "p" in ends || "control_p" in ends ? get(PIN_LABELS, q, plainwords(q)) : plainwords(q),
         kind = PIN_KINDS[kinds[q]],
         probe = q in single)
     under(q) = q in sides ? [q; String.(collect(phasesof(Symbol(q))))] : [q]

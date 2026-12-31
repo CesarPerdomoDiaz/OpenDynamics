@@ -46,7 +46,7 @@ The inputs of `b` are `supply_voltage` and `valve_gate`, in the order in which t
 | `IdealDiode` | anode, cathode | forward_voltage, resistance | |
 | `IdealThyristor` | anode, cathode | forward_voltage, resistance | gate |
 | `VariableResistor` | p, n | usual_resistance | resistance |
-| `Potentiometer` | a, b, contact | resistance, least_resistance | place |
+| `Potentiometer` | a, b, wiper | resistance, least_resistance | place |
 | `Varistor` | p, n | voltage, current, exponent | |
 | `ExponentialDiode` | anode, cathode | saturation_current, emission_coefficient, resistance, temperature | |
 | `CurveResistor` | p, n | voltages, currents | |

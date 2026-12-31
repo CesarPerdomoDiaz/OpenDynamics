@@ -693,7 +693,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.gyrator: Gyrator. The voltage of each side is proportional to the current of the other
 - library.ideal_transformer: Ideal transformer. Changes voltage and current by a fixed ratio, without losses and without any magnetising current
 - library.inductor: Inductor. Stores magnetic flux
-- library.potentiometer: Potentiometer. A resistor with a contact that slides from a to b
+- library.potentiometer: Potentiometer. A resistor with a contact, the wiper, that slides from a to b
 - library.resistor: Resistor. Voltage and current are proportional.
 - library.variable_resistor: Variable resistor. A resistor whose resistance is a signal
 

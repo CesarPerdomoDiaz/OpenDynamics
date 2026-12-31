@@ -1610,7 +1610,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Ideal transformer](../lib/ElectricalBlocks/BLOCKS.md#ideal-transformer) | `library.ideal_transformer` | Changes voltage and current by a fixed ratio, without losses and without any magnetising current. Beside an inductor it becomes a real one. |
 | [Gyrator](../lib/ElectricalBlocks/BLOCKS.md#gyrator) | `library.gyrator` | The voltage of each side is proportional to the current of the other. It loses nothing. A capacitor behind it acts as an inductor. |
 | [Variable resistor](../lib/ElectricalBlocks/BLOCKS.md#variable-resistor) | `library.variable_resistor` | A resistor whose resistance is a signal. It may be zero, and it may change at any time. |
-| [Potentiometer](../lib/ElectricalBlocks/BLOCKS.md#potentiometer) | `library.potentiometer` | A resistor with a contact that slides from a to b. Its place is a signal. |
+| [Potentiometer](../lib/ElectricalBlocks/BLOCKS.md#potentiometer) | `library.potentiometer` | A resistor with a contact, the wiper, that slides from a to b. Its place is a signal. |
 
 ### Controlled sources
 

@@ -14581,7 +14581,17 @@
       {
         "doc": "",
         "kind": "electrical",
-        "label": "control p",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c+",
         "name": "control_p",
         "optional": false,
         "probe": false,
@@ -14591,7 +14601,7 @@
       {
         "doc": "",
         "kind": "electrical",
-        "label": "control n",
+        "label": "c−",
         "name": "control_n",
         "optional": false,
         "probe": false,
@@ -14601,16 +14611,6 @@
     ],
     "origin": "OpenDynamics",
     "outputs": [
-      {
-        "doc": "",
-        "kind": "electrical",
-        "label": "a",
-        "name": "a",
-        "optional": false,
-        "probe": false,
-        "unit": "",
-        "width": 1
-      },
       {
         "doc": "",
         "kind": "electrical",
@@ -33515,7 +33515,7 @@
   },
   {
     "category": "Passive parts",
-    "doc": "A resistor with a contact that slides from a to b. Its place is a signal.",
+    "doc": "A resistor with a contact, the wiper, that slides from a to b. Its place is a signal.",
     "inputs": [
       {
         "doc": "",
@@ -33553,8 +33553,8 @@
       {
         "doc": "",
         "kind": "electrical",
-        "label": "contact",
-        "name": "contact",
+        "label": "wiper",
+        "name": "wiper",
         "optional": false,
         "probe": false,
         "unit": "",
