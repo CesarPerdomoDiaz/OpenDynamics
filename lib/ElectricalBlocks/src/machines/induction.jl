@@ -31,6 +31,7 @@ struct InductionMachine <: SignalBlock
     temperature_coefficient::Float64
     reference_temperature::Float64
 end
+const AnyInduction = Union{InductionMachine, InductionTableMachine}
 function settings(::Type{<:InductionMachine})
     [
         Setting("rotor", :choice, "cage"; options = ["cage", "wound"],
@@ -133,7 +134,7 @@ The rotor with its iron: the rates of its flux linkages, the currents into its w
 in the iron. A resistance beside the rotor flux linkage takes its share of the current. It feels the
 frequency of the field as the stator sees it, so slip does not count.
 """
-function rotor_circuit(b::InductionMachine, flux, rotor, v_rotor, speed)
+function rotor_circuit(b::AnyInduction, flux, rotor, v_rotor, speed)
     w, R = b.pole_pairs * speed, b.rotor_resistance
     alpha = v_rotor[1] - R * rotor[1] - w * flux[5]
     beta = v_rotor[2] - R * rotor[2] + w * flux[4]
@@ -152,15 +153,15 @@ function rotor_circuit(b::InductionMachine, flux, rotor, v_rotor, speed)
     1.5g * (alpha^2 + beta^2)
 end
 "Torque on the rotor, from the flux linkages of the rotor and the currents into its winding."
-function airgap_torque(b::InductionMachine, flux, rotor)
+function airgap_torque(b::AnyInduction, flux, rotor)
     1.5b.pole_pairs * (flux[5] * rotor[1] - flux[4] * rotor[2])
 end
 "Rates of the flux linkages alpha, beta and zero of the stator, with a resistance R."
-function stator_rates(b::InductionMachine, stator, v, R)
+function stator_rates(b::AnyInduction, stator, v, R)
     return (v[1] - R * stator[1], v[2] - R * stator[2],
         carries_zero(b.connection) ? v[3] - R * stator[3] : 0.0)
 end
-function copper_loss(b::InductionMachine, stator, rotor, R)
+function copper_loss(b::AnyInduction, stator, rotor, R)
     R * (1.5 * (stator[1]^2 + stator[2]^2) + 3stator[3]^2) +
     1.5b.rotor_resistance * (rotor[1]^2 + rotor[2]^2)
 end
@@ -171,19 +172,19 @@ end
 
 # A wound rotor seen from outside: its own phases a, b, c turn with it, and phase a lies on
 # phase a of the stator at the angle zero. It is a star without neutral.
-function rotor_voltages(b::InductionMachine, v, angle)
+function rotor_voltages(b::AnyInduction, v, angle)
     alpha, beta, _ = clarke(v[1], v[2], v[3])
     return unpark(b.turns_ratio * alpha, b.turns_ratio * beta, b.pole_pairs * angle)
 end
-function rotor_terminal_currents(b::InductionMachine, rotor, angle)
+function rotor_terminal_currents(b::AnyInduction, rotor, angle)
     alpha, beta = park(rotor[1], rotor[2], b.pole_pairs * angle)
     return unclarke(b.turns_ratio * alpha, b.turns_ratio * beta)
 end
 
 # ---------------------------------------------------------------- the block
 
-wound(b::InductionMachine) = b.rotor == "wound"
-function inports(b::InductionMachine)
+wound(b::AnyInduction) = b.rotor == "wound"
+function inports(b::AnyInduction)
     ports = [TERMINAL_VOLTAGE, SHAFT_ANGLE, SHAFT_SPEED]
     wound(b) && push!(ports,
         Port("rotor_voltage"; size = (3,), unit = "V",
@@ -191,7 +192,7 @@ function inports(b::InductionMachine)
     b.temperature_input && push!(ports, TEMPERATURE)
     return ports
 end
-function outports(b::InductionMachine)
+function outports(b::AnyInduction)
     ports = [TERMINAL_CURRENT, ROTOR_TORQUE,
         Port("stator_flux"; size = (2,), unit = "V*s",
             help = "Flux linkage of the stator, alpha and beta, with alpha on phase a"),
@@ -205,20 +206,20 @@ function outports(b::InductionMachine)
 end
 # The angle counts only for the terminals of a wound rotor. The current of the iron follows the
 # voltage at the flux linkage of the rotor at once, and with it the speed.
-function feedthrough(b::InductionMachine)
+function feedthrough(b::AnyInduction)
     reads = [false, wound(b), has_iron(b)]
     wound(b) && push!(reads, has_iron(b))
     b.temperature_input && push!(reads, true)
     return reads
 end
-initial_continuous(::InductionMachine) = zeros(5)
+initial_continuous(::AnyInduction) = zeros(5)
 
 "The rotor at the present inputs: see `rotor_circuit`."
-function rotor_now(b::InductionMachine, x, rotor, u)
+function rotor_now(b::AnyInduction, x, rotor, u)
     v = wound(b) ? rotor_voltages(b, u[4], u[2][]) : (0.0, 0.0)
     return rotor_circuit(b, x, rotor, v, u[3][])
 end
-function outputs!(y, b::InductionMachine, x, z, u, t)
+function outputs!(y, b::AnyInduction, x, z, u, t)
     stator, rotor, _ = currents(b, x)
     iron = 0.0
     has_iron(b) && ((_, rotor, iron) = rotor_now(b, x, rotor, u))
@@ -233,14 +234,14 @@ function outputs!(y, b::InductionMachine, x, z, u, t)
     end
     return nothing
 end
-function derivatives!(dx, b::InductionMachine, x, z, u, t)
+function derivatives!(dx, b::AnyInduction, x, z, u, t)
     stator, rotor, _ = currents(b, x)
     v = winding_voltages(b.connection, u[1])
     dx[1], dx[2], dx[3] = stator_rates(b, stator, v, b.resistance * warmth(b, u))
     (dx[4], dx[5]), _, _ = rotor_now(b, x, rotor, u)
     return nothing
 end
-function balance(b::InductionMachine, x, z, u, t)
+function balance(b::AnyInduction, x, z, u, t)
     stator, linked, main = currents(b, x)
     _, rotor, iron = rotor_now(b, x, linked, u)
     supplied = terminal_power(u[1], terminal_currents(b.connection, stator...)) -

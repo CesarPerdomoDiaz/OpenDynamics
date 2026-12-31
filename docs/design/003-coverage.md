@@ -94,7 +94,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Induction Machine Squirrel Cage | covered | `library.induction_machine`, `library.induction_motor` |  | 5 |
 | Induction Machine Wound Rotor | partly | `library.induction_motor`, `library.induction_machine` | the slip rings are signals, not terminals | 5 |
 | Induction Machine Measurement | covered | `library.machine_measurement`, `library.slip_measurement` |  | 5 |
-| FEM-Parameterized Induction Machine (Squirrel Cage), FEM-Parameterized Induction Machine (Wound Rotor) | partly | `library.induction_machine` | voltages and currents are signals, not terminals | 5 |
+| FEM-Parameterized Induction Machine (Squirrel Cage), FEM-Parameterized Induction Machine (Wound Rotor) | partly | `library.induction_table_machine` | voltages and currents are signals, not terminals | 5 |
 | Induction Machine (Single-Phase) | covered | `library.single_phase_induction_motor` |  | 5 |
 
 **Brushed Motors**
@@ -158,7 +158,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Synchronous Machine Round Rotor, Synchronous Machine GENROU | covered | `library.round_rotor_machine` |  | 6 |
 | Synchronous Machine Measurement, Simplified Synchronous Machine Measurement | partly | `machine.synchronous`, `library.grid_machine_meter` | the machine shows its own values; a second form with voltages and currents as signals | 6 |
 | Synchronous Machine Field Circuit | partly | `machine.synchronous`, `library.field_winding_scale` | field voltage is a signal; a second form with voltages and currents as signals | 6 |
-| FEM-Parameterized Synchronous Machine | partly | `library.synchronous_machine` | voltages and currents are signals, not terminals | 5 |
+| FEM-Parameterized Synchronous Machine | partly | `library.synchronous_table_machine` | voltages and currents are signals, not terminals | 5 |
 | Synchronous Machine GENTPJ, Synchronous Machine GENQEC | covered | `library.saturable_machine` |  | 6 |
 | Vectorized Synchronous Machine GENROU | partly | `library.round_rotor_machines` | voltages and currents are signals, not terminals | 6 |
 | Synchronous Machine (Six-Phase) | partly | `library.synchronous_machine` | voltages and currents are signals, not terminals | 5 |

@@ -22,8 +22,8 @@ Electromechanical,Asynchronous,Simplified Induction Motor,covered,machine.induct
 Electromechanical,Asynchronous,Induction Machine Squirrel Cage,covered,library.induction_machine library.induction_motor,,5,InductionMachine InductionMotor
 Electromechanical,Asynchronous,Induction Machine Wound Rotor,partly,library.induction_motor library.induction_machine,"the slip rings are signals, not terminals",5,InductionMachine InductionMotor
 Electromechanical,Asynchronous,Induction Machine Measurement,covered,library.machine_measurement library.slip_measurement,,5,MachineMeasurement SlipMeasurement
-Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Squirrel Cage),partly,library.induction_machine,"voltages and currents are signals, not terminals",5,InductionMachine
-Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Wound Rotor),partly,library.induction_machine,"voltages and currents are signals, not terminals",5,InductionMachine
+Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Squirrel Cage),partly,library.induction_table_machine,"voltages and currents are signals, not terminals",5,InductionTableMachine
+Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Wound Rotor),partly,library.induction_table_machine,"voltages and currents are signals, not terminals",5,InductionTableMachine
 Electromechanical,Asynchronous,Induction Machine (Single-Phase),covered,library.single_phase_induction_motor,,5,SinglePhaseInductionMotor
 Electromechanical,Brushed Motors,DC Motor,covered,library.dc_motor,,3,DCMotor
 Electromechanical,Brushed Motors,Shunt Motor,covered,library.dc_motor,,3,DCMotor
@@ -67,7 +67,7 @@ Electromechanical,Synchronous,Synchronous Machine GENROU,covered,library.round_r
 Electromechanical,Synchronous,Synchronous Machine Measurement,partly,machine.synchronous library.grid_machine_meter,the machine shows its own values; a second form with voltages and currents as signals,6,GridMachineMeter
 Electromechanical,Synchronous,Simplified Synchronous Machine Measurement,partly,machine.synchronous library.grid_machine_meter,the machine shows its own values; a second form with voltages and currents as signals,6,GridMachineMeter
 Electromechanical,Synchronous,Synchronous Machine Field Circuit,partly,machine.synchronous library.field_winding_scale,field voltage is a signal; a second form with voltages and currents as signals,6,FieldWindingScale
-Electromechanical,Synchronous,FEM-Parameterized Synchronous Machine,partly,library.synchronous_machine,"voltages and currents are signals, not terminals",5,SynchronousMachine
+Electromechanical,Synchronous,FEM-Parameterized Synchronous Machine,partly,library.synchronous_table_machine,"voltages and currents are signals, not terminals",5,SynchronousTableMachine
 Electromechanical,Synchronous,Synchronous Machine GENTPJ,covered,library.saturable_machine,,6,SaturableMachine
 Electromechanical,Synchronous,Synchronous Machine GENQEC,covered,library.saturable_machine,,6,SaturableMachine
 Electromechanical,Synchronous,Vectorized Synchronous Machine GENROU,partly,library.round_rotor_machines,"voltages and currents are signals, not terminals",6,RoundRotorMachines
