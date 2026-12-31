@@ -15,6 +15,8 @@ include("logic.jl")
 include("filters.jl")
 include("controllers.jl")
 include("convertercontrol.jl")
+include("gridmeasurements.jl")
+include("solarcontrol.jl")
 
 publish!(PulseWidthModulator, BridgeModulator, ModuleModulator, ModulationWave,
     ThyristorPulses, ClarkeTransform, ParkTransform, AxesRotation, SymmetricalComponents,
@@ -25,6 +27,7 @@ publish!(PulseWidthModulator, BridgeModulator, ModuleModulator, ModulationWave,
     VariableLowPass, SampledLowPass, VariableSecondOrderFilter, WrappedIntegrator,
     SampledWrappedIntegrator, RSTController, SmithPredictor, AdaptiveController,
     SlidingModeController, DCConverterController, ThyristorVoltageController,
-    CycloconverterController, RectifierController)
+    CycloconverterController, RectifierController, PhasorMeasurement, ImpedanceScan,
+    SolarPlantController)
 
 end

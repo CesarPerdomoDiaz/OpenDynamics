@@ -248,7 +248,8 @@ function universal()
     join!(c, "motor.shaft", "end.a")
     r = simulate(
         ["p" => CircuitBlock(c; outputs = ("motor.current", "motor.torque"))], [], 0.1;
-        maxstep = 2e-5, stops = [0.1 - 0.02], inputs = ["p.supply_voltage" => t -> 325cos(100pi * t)])
+        maxstep = 2e-5, stops = [0.1 - 0.02], inputs = ["p.supply_voltage" =>
+            t -> 325cos(100pi * t)])
     R = b.armature_resistance + b.series_resistance + b.series_constant * 300
     I = 325 / (R + 100pi * im * (b.armature_inductance + b.series_inductance))
     k = findfirst(>=(0.1 - 0.02), r.t):length(r.t)

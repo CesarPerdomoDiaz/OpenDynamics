@@ -1,7 +1,7 @@
 // Drawings for the blocks of the electrical library, by the names that its package gives them. A name without a
 // drawing shows the title of the block.
 import type { ReactNode } from 'react'
-import { Frac, big, line, machine, round } from './drawing'
+import { Frac, big, line, machine, round, spokes } from './drawing'
 
 const text = (s: ReactNode) => <span className="sym-text">{s}</span>
 const small = (s: ReactNode) => <span className="sym-text small">{s}</span>
@@ -540,6 +540,71 @@ export const librarySymbols: Record<string, ReactNode> = {
   force_source: line('M2 12h13M11 7.500l5 4.500-5 4.500M19 4v16'),
   velocity_source: line(round(12, 12, 8.5) + 'M8 8.500l4 7.500 4-7.500M1 12h2.500M20.500 12H23'),
   motion_meter: line('M2 8h20v8H2zM6 8v4M10 8v3M14 8v4M18 8v3M12 21v-3M10.500 19.500L12 18l1.500 1.500'),
+  // electronics
+  operational_amplifier: line(
+    'M6 3l14 9-14 9zM1 8h5M1 16h5M20 12h3',
+    <path d="M8 8.500h3M9.500 7v3M8 15.500h3" className="faint" />,
+  ),
+  transconductance_amplifier: line(
+    'M6 2l12 6v8L6 22zM1 8h5M1 16h5M18 12h5',
+    <path d="M8.500 12h7M13 9.500l2.500 2.500-2.500 2.500" className="faint" />,
+  ),
+  push_pull_output: line(
+    'M9 3.500v7M9 13.500v7M9 6.200l6-3.200V0M9 7.800l6 3.200v2l-6 3.200M9 17.800l6 3.200v3M15 12h8M1 12h4M5 7v10M5 7h4M5 17h4',
+  ),
+  comparator: line('M6 3l14 9-14 9zM1 8h5M1 16h5M20 12h3', <path d="M8 14.500h3v-5h3" className="faint" />),
+  logic_gate: line(
+    'M5 4h6a8 8 0 010 16H5zM1 8.500h4M1 15.500h4' + round(20.8, 12, 1.6),
+    <path d="M8 14.500h2.500v-5H13" className="faint" />,
+  ),
+  logic_memory: line(
+    'M6 3h12v18H6zM2 7.500h4M2 16.500h4M18 7.500h4M18 16.500h4M6 14.300l3.500 2.200L6 18.700',
+    <path d="M9.500 5.500v4h1.200a2 2 0 000-4z" className="faint" />,
+  ),
+  supply_rail: line('M12 22V9M5 9h14', <path d="M12 2v4.500M9.700 4.250h4.600" className="faint" />),
+  busbar: line('M6 12v7M12 12v7M18 12v7M12 4v8', <path d="M2.500 12h19" className="heavy" />),
+  // conductors and transformers of any number
+  coupled_windings: line(
+    [3.5, 10.5, 17.5].map((x) => `M${x} 3v1.500${'c4.200 0 4.200 3.750 0 3.750 '.repeat(4)}V21`).join(''),
+    <g className="solid">
+      {[1.8, 8.8, 15.8].map((x) => (
+        <circle key={x} cx={x} cy="4.500" r="0.900" />
+      ))}
+    </g>,
+  ),
+  multiconductor_line: line('M2 4.500h20M2 9.500h20M2 14.500h20M2 19.500h20M7 2L5.500 22M18.500 2L17 22'),
+  three_winding_transformer: line(round(8.2, 8.5, 6) + round(15.8, 8.5, 6) + round(12, 15.3, 6)),
+  phase_shifting_transformer: line(
+    round(9, 12, 7) + round(15, 12, 7),
+    <path d="M3 21.500L20.500 3M16.500 3h4v4" className="faint" />,
+  ),
+  three_phase_variable_load: line(
+    'M12 1v3M5 4h14M5 4v3M12 4v3M19 4v3M3.200 7h3.600v8H3.200zM10.200 7h3.600v8h-3.600zM17.200 7h3.600v8h-3.600zM5 15v3h14v-3M12 15v3',
+    <path d="M2 21.500L22 6M18.300 6H22v3.700" className="faint" />,
+  ),
+  // measurements and controllers for grids
+  phasor_measurement: line(
+    round(12, 12, 9) + 'M12 12l6-4.500M14.500 7.300l3.500.2-.8 3.400',
+    <path d="M12 3v18M3 12h18" className="faint" />,
+  ),
+  impedance_scan: line('M4.500 17c4 0 5-1.500 7-11 2 9.500 3 11 9 11', axes),
+  solar_plant_controller: small('MPP'),
+  // machines
+  single_phase_induction: machine(
+    <>
+      <path d={round(24, 24, 9.5)} />
+      <path d="M18 24c2-5 4-5 6 0s4 5 6 0" />
+    </>,
+  ),
+  switched_reluctance: machine(<path d="M20.500 14.500h7v6h6v7h-6v6h-7v-6h-6v-7h6z" />),
+  stepper: machine(
+    <>
+      <path d={round(24, 24, 6)} />
+      <path d={spokes(10, 6, 10)} />
+    </>,
+  ),
+  stepper_driver: line('M3 20h4v-4h4v-4h4V8h4V4h2', <path d="M3 13h3V9.500h3V6h3V3" className="faint" />),
+  reluctance_commutation: line('M2 7h2V3h5.500v4H22M2 14h7v-4h5.500v4H22M2 21h12v-4h5.500v4H22'),
   // a circuit as one block
   circuit: line(
     'M5 8V5h4l1-2 2 4 2-4 1 2h4v14H5v-3M5 8a4 4 0 100 8 4 4 0 000-8',

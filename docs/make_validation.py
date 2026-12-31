@@ -38,15 +38,16 @@ rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_
 L = ["# Test results", "", f"Written by `docs/make_validation.py` from the last test runs on one computer, at revision {rev}. GitHub repeats the tests [after every change](https://github.com/CesarPerdomoDiaz/OpenDynamics/actions/workflows/ci.yml). The requirements began as section 8 of the [first plan](design/004-first-plan.md). Raw values are in [validation/evidence.json](validation/evidence.json).", "",
      "Except for the PV module (B06), all cases are synthetic. They show that the software solves the stated equations, not that a model matches a real machine.", "", "## Suites", "", "| Suite | Command | Result |", "|---|---|---|"]
 for n, (logs, cmd) in SUITES.items():
-    got = total = 0; ok = found = True
+    got = total = gaps = 0; ok = found = True
     for log in logs:
         p = ROOT / "build" / log; lines = p.read_text(encoding="utf8", errors="replace").splitlines() if p.exists() else []
         c = next((x for x in lines if x.startswith(("OpenDynamics ", "ElectricalBlocks "))), "").split("|")[-1].split()
         head = next((x for x in lines if x.startswith("Test Summary")), "")
         if len(c) < 2: found = False; continue
         bad_ = "Fail" in head or "Error" in head; ok &= not bad_
-        got += int(c[0]); total += int(c[-2] if bad_ else c[1])
-    L.append(f"| {n} | `{cmd}` | " + (f"{'pass' if ok else '**FAIL**'}, {got} of {total} checks |" if found else "not run |"))
+        got += int(c[0]); total += int(next(q for q in reversed(c) if q.isdigit()))      # the last number is the total, the time follows it
+        gaps += 0 if bad_ or "Broken" not in head else int(c[1])      # tests that are marked as a known gap
+    L.append(f"| {n} | `{cmd}` | " + (f"{'pass' if ok else '**FAIL**'}, {got} of {total} checks{f', {gaps} marked as a known gap' if gaps else ''} |" if found else "not run |"))
 L.append(f"| browser | `node test/all.mjs` in `editor` | {'pass' if browser and all(b['pass'] for b in browser) else '**FAIL**' if browser else 'not run'}, {sum(b['pass'] for b in browser)} of {len(browser)} tests |")
 pk = EV / "package.json"; pack = json.loads(pk.read_text(encoding="utf8")) if pk.exists() else []
 for q in pack: q["detail"] = re.sub(r"(?:[A-Za-z]:)?[\\/][^|]*?(?=[\\/]build[\\/])", "…", q["detail"])       # no personal folders in a published report

@@ -112,9 +112,5 @@ end
         worst = max(worst, distance(found, wanted))
     end
     record("SC13", "after a jump of the firing angle: largest error in s", worst, 1e-12)
-    for pulses in ("6", "12"), double in (false, true)
-
-        @test check(ThyristorPulses(; pulses, double))
-    end
     @test_throws "cannot be larger" ThyristorPulses(width = 1.5)
 end

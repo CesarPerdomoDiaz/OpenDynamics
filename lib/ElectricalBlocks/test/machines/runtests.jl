@@ -419,6 +419,7 @@ include("control.jl")
 include("control2.jl")
 include("sensors.jl")
 include("motors.jl")
+include("motors2.jl")
 
 # after all others, because it counts the memory that is allocated
 @testset "all settings" begin
@@ -454,7 +455,13 @@ include("motors.jl")
     for b in (DCMotor(field = "separate"), DCMotor(field = "compound", coupling = 0.5),
         InductionMotor(rotor = "wound", connection = "star with neutral"),
         PermanentMagnetMotor(phases = 1), PermanentMagnetMotor(phases = 6, stars = 2),
-        BrushlessMotor(connection = "delta"))
+        BrushlessMotor(connection = "delta"), StepperMotor(windings = "four"),
+        SinglePhaseInductionMotor(start = "both capacitors"),
+        SinglePhaseInductionMotor(start = "separate windings"),
+        SwitchedReluctanceMachine(flux_from = "table"), ReluctanceCurrentController(calculation_delay = true),
+        ReluctancePulses(chopping = "both valves"), StepperDriver(windings = "four", stepping = "micro"),
+        SinglePhaseInductionControl(calculation_delay = true),
+        SinglePhaseTorqueControl(calculation_delay = true))
         @test check(b)
     end
     @test check(Shaft(torques = 3, dry_friction = 0.5)) &&

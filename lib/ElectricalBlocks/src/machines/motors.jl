@@ -8,7 +8,7 @@
 #
 # The voltage of a source counts from its first to its second node. A current into the winding
 # meets the induced voltage, which takes the power that the torque gives to the shaft.
-using ..Assemblies: Assembly, node!, add!, at
+using ..Assemblies: Assembly, node!, add!, at, until_zero!
 
 "A motor with terminals. The last terminal is the shaft."
 abstract type Motor <: TerminalBlock end

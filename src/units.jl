@@ -45,7 +45,10 @@ const UNIT_TABLE = Dict{String, Tuple{String, Float64}}(
     "S/m" => ("conductance per length", 1.0), "K" => ("absolute temperature", 1.0),
     "A/K" => ("current per temperature", 1.0), "F/V" => ("capacitance per voltage", 1.0),
     "A²·s" => ("melting integral", 1.0), "mol/s" => ("amount per time", 1.0),
-    "eV" => ("band gap", 1.0))
+    "eV" => ("band gap", 1.0), "J/K" => ("heat capacity", 1.0),
+    "K/W" => ("thermal resistance", 1.0), "W/(m·K)" => ("thermal conductivity", 1.0),
+    "W/(m²·K)" => ("heat transfer coefficient", 1.0), "N/m" => ("stiffness", 1.0),
+    "S" => ("conductance", 1.0))
 
 const UNIT_ALIAS = Dict("ohm" => "Ω", "Ohm" => "Ω", "kohm" => "kΩ",
     "mohm" => "mΩ", "uF" => "µF", "μF" => "µF", "uH" => "µH",

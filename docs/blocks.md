@@ -1,7 +1,7 @@
 <!-- Written by docs/make_blocks.jl. Change the help of the block instead. -->
 # Block reference
 
-The 307 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 115 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
+The 344 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 108 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
 
 | Group | Blocks |
 |---|---|
@@ -20,12 +20,11 @@ The 307 built-in blocks. Those of the [electrical library](#electrical-library) 
 | [Machines](#machines) | DC Machine, Induction Machine, Permanent-Magnet Machine, Synchronous Reluctance Machine, Synchronous Machine, Wound-Rotor Machine |
 | [Drives](#drives) | Field-Oriented Controller, Induction Motor Controller, Inverter, Electric Drive (system level) |
 | [Rotation](#rotation) | Flexible Shaft, Gear, Inertia, Mechanical Load, Speed Sensor, Torque Source, Wind Turbine |
-| [Grids with phasors](#grids-with-phasors) | Bus, Line, Grid Load, Grid Settings, Shunt, Stiff Grid, Grid Transformer |
 | [Vehicle](#vehicle) | Traction Battery, Drive Cycle, Driver, Vehicle Body |
 | [Microgrid](#microgrid) | DC Bus, Energy Management |
 | [Power devices](#power-devices) | Reversible Drive, Signed Generator, Dispatchable Generator, Grid Connection, Load, PV Generator, PV Array |
 | [Storage](#storage) | Battery, Battery Cell, Bidirectional Converter, Energy Store, Supercapacitor, Supercapacitor Cell |
-| [Electrical library](#electrical-library) | Passive parts, Controlled sources, Sources with terminals, Valves, Connections, Circuits as blocks, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Shafts and loads, Machines with signals, Machine measurements, Machine control, Motors, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Lines, Bridges, Converters, Switches, Transformers, Storage, Storage with signals, Protection, Loads, Meters, Loads and impedances |
+| [Electrical library](#electrical-library) | Passive parts, Controlled sources, Sources with terminals, Valves, Connections, Circuits as blocks, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Shafts and loads, Machines with signals, Machine measurements, Machine control, Motors, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Bridges, Converters, Switches, Lines, Transformers, Storage with terminals, Storage with signals, Protection, Loads and impedances, Meters, Heat, Motion, Amplifiers, Logic circuits |
 
 ## Sources
 
@@ -759,7 +758,7 @@ Outputs: `y`
 | Setting | Name | Default | Unit | Meaning |
 |---|---|---|---|---|
 | Label | `label` | port |  |  |
-| Kind | `kind` | signal |  | one of: signal, power, electrical, phases, shaft, ac, grid, rotation, translation, heat, magnetic. |
+| Kind | `kind` | signal |  | one of: signal, power, electrical, phases, shaft, ac, rotation, translation, heat, magnetic. |
 
 ### Note
 
@@ -778,7 +777,7 @@ Inputs: `u`
 | Setting | Name | Default | Unit | Meaning |
 |---|---|---|---|---|
 | Label | `label` | port |  |  |
-| Kind | `kind` | signal |  | one of: signal, power, electrical, phases, shaft, ac, grid, rotation, translation, heat, magnetic. |
+| Kind | `kind` | signal |  | one of: signal, power, electrical, phases, shaft, ac, rotation, translation, heat, magnetic. |
 
 ### Subsystem
 
@@ -814,7 +813,7 @@ Outputs: `n`, `v` [V], `i` [A]
 
 ### Ground
 
-`electrical.ground` · The reference potential. Each separate circuit needs one. It also holds what moves: joined to a shaft or to something that moves in a line, it is a wall that stands still.
+`electrical.ground` · The reference potential. Each separate circuit needs one.
 
 Inputs: `p`
 
@@ -1230,117 +1229,6 @@ Outputs: `shaft`, `p` [W], `cp` [1], `tip` [1]
 | Inertia | `J` | 5000 | kg·m² |  |
 | Initial speed | `w0` | 0 | rad/s |  |
 
-## Grids with phasors
-
-### Bus
-
-`grid.bus` · A place in a grid with one voltage. Join lines, transformers, machines and loads to it. The load flow shows its voltage.
-
-Inputs: `bus`  
-Outputs: `v` [pu], `angle` [deg], `v2` [pu], `v0` [pu]
-
-| Setting | Name | Default | Unit | Meaning |
-|---|---|---|---|---|
-| Short circuit | `fault` | none |  | one of: none, three phases, one phase to ground, two phases, two phases to ground. Between which conductors. For anything but three phases, each machine and line needs its values for unbalanced faults. |
-| Begins | `fault_from` | 1 | s | Seconds from the start of the run |
-| Ends | `fault_to` | 1.1 | s | Seconds from the start of the run |
-| Resistance | `fault_R` | 0 | pu |  |
-| Reactance | `fault_X` | 0 | pu |  |
-
-### Grid Load
-
-`grid.load` · What a town or a plant takes. The load flow uses its power as it stands. In the run, the part without a constant current or power is an impedance.
-
-Inputs: `bus`
-
-| Setting | Name | Default | Unit | Meaning |
-|---|---|---|---|---|
-| Active power | `P` | 50 | MW |  |
-| Reactive power | `Q` | 15 | Mvar |  |
-| Share with constant current | `current` | 0 |  |  |
-| Share with constant power | `power` | 0 |  |  |
-| Off for a time | `out` | false |  |  |
-| From | `out_from` | 1 | s |  |
-| To | `out_to` | 0 | s | 0 means until the end of the run |
-
-### Grid Settings
-
-`grid.settings` · What holds for all grids with phasors in the model. Without this block, the base is 100 MVA.
-
-| Setting | Name | Default | Unit | Meaning |
-|---|---|---|---|---|
-| Base power | `base` | 100 | MVA |  |
-| Loads act as impedances below | `lowest` | 0.7 | pu |  |
-| Neutrals of loads and shunts are grounded | `grounded` | false |  | Then they carry current in faults to ground |
-
-### Grid Transformer
-
-`grid.transformer` · A transformer between two buses, with a tap and a phase shift on side a.
-
-Inputs: `a`  
-Outputs: `b`, `Pa` [MW], `Qa` [Mvar], `Pb` [MW], `Qb` [Mvar]
-
-| Setting | Name | Default | Unit | Meaning |
-|---|---|---|---|---|
-| Resistance | `R` | 0 | pu |  |
-| Reactance | `X` | 0.1 | pu |  |
-| Tap ratio at a | `ratio` | 1 |  | Voltage of a per voltage of b without load, both in per unit |
-| Phase shift | `shift` | 0 | deg | Of side a ahead of side b |
-| Open for a time | `out` | false |  |  |
-| From | `out_from` | 1 | s |  |
-| To | `out_to` | 0 | s | 0 means until the end of the run |
-| Windings | `connection` | YNd |  | one of: YNyn, YNd, dYN, none. Which stars are grounded, side a first. Only faults to ground need it. |
-| Resistance | `R0` | 0 | pu |  |
-| Reactance | `X0` | 0 | pu | With 0 for both, those of the transformer count |
-
-### Line
-
-`grid.line` · A line or cable between two buses, with half of its charging at each end. A short circuit can lie along it, and it can be open for a time.
-
-Inputs: `a`  
-Outputs: `b`, `Pa` [MW], `Qa` [Mvar], `Pb` [MW], `Qb` [Mvar]
-
-| Setting | Name | Default | Unit | Meaning |
-|---|---|---|---|---|
-| Resistance | `R` | 0.01 | pu |  |
-| Reactance | `X` | 0.1 | pu |  |
-| Charging | `B` | 0 | pu | Susceptance of the whole line |
-| Short circuit | `fault` | none |  | one of: none, three phases, one phase to ground, two phases, two phases to ground. Between which conductors. For anything but three phases, each machine and line needs its values for unbalanced faults. |
-| Place | `place` | 0.5 |  | As a part of the length, from the first end |
-| Begins | `fault_from` | 1 | s | Seconds from the start of the run |
-| Ends | `fault_to` | 1.1 | s | Seconds from the start of the run |
-| Resistance | `fault_R` | 0 | pu |  |
-| Reactance | `fault_X` | 0 | pu |  |
-| Open for a time | `out` | false |  |  |
-| From | `out_from` | 1 | s |  |
-| To | `out_to` | 0 | s | 0 means until the end of the run |
-| Resistance | `R0` | 0 | pu |  |
-| Reactance | `X0` | 0 | pu | Needed for faults to ground, often two to four times that of the line |
-| Charging | `B0` | 0 | pu |  |
-
-### Shunt
-
-`grid.shunt` · A capacitor bank or a reactor at a bus. Its power grows with the square of the voltage.
-
-Inputs: `bus`
-
-| Setting | Name | Default | Unit | Meaning |
-|---|---|---|---|---|
-| Reactive power | `Q` | 20 | Mvar | Given at rated voltage. Above 0 a capacitor, below 0 a reactor |
-| Losses | `P` | 0 | MW | At rated voltage |
-
-### Stiff Grid
-
-`grid.source` · The rest of a large grid: a voltage that nothing changes. It gives or takes whatever the others leave.
-
-Inputs: `bus`
-
-| Setting | Name | Default | Unit | Meaning |
-|---|---|---|---|---|
-| Voltage | `V` | 1 | pu |  |
-| Angle | `angle` | 0 | deg | Counts only for the first stiff grid of a network. The load flow finds the others |
-| Active power | `P` | 0 | MW | What a second stiff grid gives. The first one balances the network |
-
 ## Vehicle
 
 ### Drive Cycle
@@ -1737,10 +1625,9 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 |---|---|---|
 | [Voltage source](../lib/ElectricalBlocks/BLOCKS.md#voltage-source) | `library.voltage_source` | The voltage from p to n is the input, whatever the current. |
 | [Current source](../lib/ElectricalBlocks/BLOCKS.md#current-source) | `library.current_source` | The current from p through the source to n is the input, whatever the voltage. |
-| [Load flow source](../lib/ElectricalBlocks/BLOCKS.md#load-flow-source) | `library.load_flow_source` | Three sines behind an impedance. Size and angle of the inner voltage follow from the values of a load flow at the terminals, and the currents begin with them. So if the rest of the circuit also begins there, nothing has to settle. Afterwards the inner voltage stays as it is. |
-| [Simple generator with droop](../lib/ElectricalBlocks/BLOCKS.md#simple-generator-with-droop) | `library.droop_generator` | Three sines behind an impedance, whose frequency follows from a shaft with a governor and whose size a regulator sets. Both have droop, so several of them on one network share its load without any other connection. A machine without windings of its own: good for a micro grid or as a grid with a finite strength. |
 | [Fuel cell](../lib/ElectricalBlocks/BLOCKS.md#fuel-cell) | `library.fuel_cell` | A stack of hydrogen fuel cells at a fixed temperature and pressure, with the losses of activation, resistance and gas supply, and the charge layer that holds the voltage for a moment. |
 | [Solar cells](../lib/ElectricalBlocks/BLOCKS.md#solar-cells) | `library.solar_array` | The current of a module or a field of equal modules in equal light, from its voltage, the light and the temperature. A capacitor lies across the terminals. |
+| [Supply rail](../lib/ElectricalBlocks/BLOCKS.md#supply-rail) | `library.supply_rail` | Holds its terminal at a constant voltage from the reference, whatever the current. It may be joined directly to a capacitor that begins at the same voltage. |
 | [Three-phase voltage source](../lib/ElectricalBlocks/BLOCKS.md#three-phase-voltage-source) | `library.three_phase_voltage_source` | Three voltages against the neutral n, each behind a resistance and an inductance. Any waveform can be given, also an unbalanced one. For a grid with other values for a fault to earth, set both to 0 and put a three-phase impedance in front. |
 | [Three-phase current source](../lib/ElectricalBlocks/BLOCKS.md#three-phase-current-source) | `library.three_phase_current_source` | Three currents that flow into the terminals a, b, c and out of n, whatever the voltages. The currents of a machine or a load that is a signal block fit without a change of sign. For currents that feed the network, give them a minus. |
 
@@ -1758,6 +1645,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | Block | Type | |
 |---|---|---|
 | [Open end](../lib/ElectricalBlocks/BLOCKS.md#open-end) | `library.open_end` | Marks a terminal that is left open on purpose. No current flows. |
+| [Busbar for direct current](../lib/ElectricalBlocks/BLOCKS.md#busbar-for-direct-current) | `library.dc_busbar` | Joins several circuits and measures the current of each. It can have a capacitor, and a resistance at each connection. |
 
 ### Circuits as blocks
 
@@ -1774,6 +1662,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Modulator for modules in series](../lib/ElectricalBlocks/BLOCKS.md#modulator-for-modules-in-series) | `library.module_modulator` | Turns the reference of each chain, from -1 to 1, into the gates of all its modules. Their triangles are shifted evenly, so that the ripple of N full bridges begins at 2N times the frequency. |
 | [Modulation wave](../lib/ElectricalBlocks/BLOCKS.md#modulation-wave) | `library.modulation_wave` | Adds the common mode to the references of a bridge and gives the share of a period in which each gate is on, without dead time. The pulse of an upper valve lies in the middle of the period, so it begins at (1 - duty)/2 and ends at (1 + duty)/2. |
 | [Thyristor pulses](../lib/ElectricalBlocks/BLOCKS.md#thyristor-pulses) | `library.thyristor_pulses` | Fires the valves of a bridge one after the other, a sixth of a period apart. The firing angle counts from the moment at which a diode would take over, and is limited to 0 to π. |
+| [Reluctance pulses](../lib/ElectricalBlocks/BLOCKS.md#reluctance-pulses) | `library.reluctance_pulses` | Turns the duty cycles of all phases of a switched reluctance machine into the gates of its asymmetric half bridges. A duty cycle is read once in each period, but a phase that is no longer active is switched off at once. |
 | [Gate driver](../lib/ElectricalBlocks/BLOCKS.md#gate-driver) | `library.gate_driver` | Passes a command on to one valve or to the two valves of a half bridge, with delays, a dead time, and without pulses that are too short. A pulse that the delays shorten to nothing does not reach the gate. |
 
 ### Transforms
@@ -1798,6 +1687,8 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Power of the instant](../lib/ElectricalBlocks/BLOCKS.md#power-of-the-instant) | `library.instantaneous_power` | Active and reactive power of three phases at every moment, without a window. With balanced sines both are constant. The reactive power is positive if the current lags. |
 | [Sequences of three phases](../lib/ElectricalBlocks/BLOCKS.md#sequences-of-three-phases) | `library.sequence_measurement` | Splits the fundamental of three phases, or one harmonic, into positive, negative and zero sequence. Phases are those of phase a, counted as in the block for harmonics. The results belong to the last full period and are renewed several times in each, see "parts". Before the first period has passed they show the setting "initial". |
 | [Phase-locked loop](../lib/ElectricalBlocks/BLOCKS.md#phase-locked-loop) | `library.phase_locked_loop` | Angle, frequency and amplitude of a voltage. At the start it assumes the usual frequency, the angle 0 and the amplitude 0; the outputs are right only after it has locked, some 5/(damping * natural frequency) seconds later. |
+| [Phasor measurement](../lib/ElectricalBlocks/BLOCKS.md#phasor-measurement) | `library.phasor_measurement` | Phasor of the positive sequence of three phases, frequency and its rate of change, in regular reports. All values of a report belong to the same moment: 1 + periods periods of the grid before the report. Every phasor is a weighted mean over two periods, so a sudden change is smeared over this time. Harmonics and unequal phases cancel out exactly at the rated frequency. |
+| [Impedance scan](../lib/ElectricalBlocks/BLOCKS.md#impedance-scan) | `library.impedance_scan` | Adds a small sine to the axis d, then to the axis q, for one frequency after the other, and finds the impedance from the voltages and currents that answer. The disturbance is meant for a three-phase current source beside the plant or a voltage source in series. The scan takes 2 * (settling + window) for each frequency. |
 
 ### Sources
 
@@ -1806,7 +1697,6 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Three-phase sine](../lib/ElectricalBlocks/BLOCKS.md#three-phase-sine) | `library.three_phase_sine` | Three equal sines, a third of a period apart, and their angle. |
 | [Programmed three-phase wave](../lib/ElectricalBlocks/BLOCKS.md#programmed-three-phase-wave) | `library.programmed_three_phase` | Three phases whose amplitude, frequency and phase go through points, in lines or steps: a voltage dip, a drifting grid, a jump of the angle. Harmonics and unequal phases can be added, also for a while only. The angle is the exact integral of the frequency. |
 | [Stairs](../lib/ElectricalBlocks/BLOCKS.md#stairs) | `library.stair_generator` | A value that rises or falls in equal steps, once or again and again. For any other list of values take the programmed signal. |
-| [Mechanical power](../lib/ElectricalBlocks/BLOCKS.md#mechanical-power) | `library.mechanical_power` | The torque with which a turbine, an engine or a brake turns power into motion, for the shaft of a machine. Negative power brakes a shaft that turns forward. |
 | [Programmed signal](../lib/ElectricalBlocks/BLOCKS.md#programmed-signal) | `library.programmed_signal` | Steps, ramps, pulses, or any line through points. A pulse with slopes needs four points and a period. Before the first point the first value holds, after the last point the last one. In front of a voltage or current source it makes a programmable source. |
 
 ### Logic and time
@@ -1843,6 +1733,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Voltage controller for a thyristor bridge](../lib/ElectricalBlocks/BLOCKS.md#voltage-controller-for-a-thyristor-bridge) | `library.thyristor_voltage_controller` | Turns the wanted mean voltage of a bridge with six pulses into the firing angle for the thyristor pulses. The drop by overlap is added in advance, and an integral part removes the rest. A negative voltage makes the bridge an inverter. |
 | [Voltage controller for a cycloconverter](../lib/ElectricalBlocks/BLOCKS.md#voltage-controller-for-a-cycloconverter) | `library.cycloconverter_controller` | Makes three voltages of low frequency from a grid, with a bridge for each direction of each current. Only one bridge of a phase has pulses, so no current circulates between them. When its current has ended, the other one takes over after a pause: at once if the wanted voltage has the other sign, otherwise after a sixth of a period without a current. The wanted frequency should stay below about a third of that of the grid. |
 | [Controller for a rectifier with a power factor of one](../lib/ElectricalBlocks/BLOCKS.md#controller-for-a-rectifier-with-a-power-factor-of-one) | `library.rectifier_controller` | Keeps the direct voltage of a bridge with six valves and takes sines in phase with the voltage from the grid. Power can flow back. The bridge can only raise the voltage: the direct voltage has to be above the peak value between two phases, also at the start. |
+| [Controller for a solar plant](../lib/ElectricalBlocks/BLOCKS.md#controller-for-a-solar-plant) | `library.solar_plant_controller` | Searches for the voltage at which the cells give most, by small steps, and keeps going in the direction in which the power rises. The bridge feeds what arrives into the grid, with the reactive power that is asked for. In a voltage dip the reactive current has priority, the search waits, and if the grid cannot take the power, the direct voltage rises a little and the boost converter takes less. Unequal phases are not treated separately. |
 
 ### Shafts and loads
 
@@ -1859,6 +1750,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Synchronous reluctance machine](../lib/ElectricalBlocks/BLOCKS.md#synchronous-reluctance-machine) | `library.synchronous_reluctance_machine` | A synchronous machine without magnets or a winding in the rotor. Its torque comes from the difference between the inductances in d and q. Saturation, which matters in real ones, is left out. |
 | [Machine with magnets and field winding](../lib/ElectricalBlocks/BLOCKS.md#machine-with-magnets-and-field-winding) | `library.hybrid_excitation_machine` | A synchronous machine whose field winding strengthens or weakens the flux of its magnets. All quantities of the field winding are its own, not referred to the stator. Saturation and iron loss are left out. |
 | [Brushless DC machine](../lib/ElectricalBlocks/BLOCKS.md#brushless-dc-machine) | `library.brushless_machine` | A machine with magnets whose induced voltage is a trapezoid, fed in six steps. Saturation and iron loss are left out. |
+| [Switched reluctance machine](../lib/ElectricalBlocks/BLOCKS.md#switched-reluctance-machine) | `library.switched_reluctance_machine` | A machine with teeth on stator and rotor, whose phases are fed one after the other. Its flux saturates and comes from a formula or a table. The phases do not influence each other; iron loss is left out. |
 
 ### Machine measurements
 
@@ -1873,6 +1765,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Inductive position sensor](../lib/ElectricalBlocks/BLOCKS.md#inductive-position-sensor) | `library.inductive_position_sensor` | Sine and cosine of the angle of a shaft, without the high frequency that carries them inside the sensor. Unequal amplitudes, offsets and a wrong distance of the coils can be set. The resolver converter turns the signals into an angle. |
 | [Resolver](../lib/ElectricalBlocks/BLOCKS.md#resolver) | `library.resolver` | A turning transformer. Its primary winding is fed with a high frequency, and the voltages of the two secondary windings follow the sine and the cosine of the angle. A turning shaft adds a small voltage a quarter period later. |
 | [Resolver converter](../lib/ElectricalBlocks/BLOCKS.md#resolver-converter) | `library.resolver_converter` | Angle and speed of a shaft from the sine and cosine signals of a resolver or another sensor. At a constant speed there is no lag; with a resolver, the high frequency leaves an error of about damping * natural_frequency * speed / (2 (2π excitation_frequency)^2), mostly some millionths of a turn. With more than one period in a turn, it does not know which period it is in and takes the one nearest to its first angle. |
+| [Servo pulse decoder](../lib/ElectricalBlocks/BLOCKS.md#servo-pulse-decoder) | `library.servo_pulse_decoder` | Turns the length of each pulse into the wanted angle of a servo. The angle changes when a pulse ends and stays until the next one ends. With a DC motor, a gear, a sensor and a controller this makes a complete servo. |
 
 ### Machine control
 
@@ -1897,6 +1790,12 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [DC voltage controller](../lib/ElectricalBlocks/BLOCKS.md#dc-voltage-controller) | `library.dc_voltage_controller` | Asks for the current that keeps the voltage of a capacitor, such as the one between two converters. A current controller has to provide it. The current of the load is added at once, if it is measured. |
 | [Direct torque control](../lib/ElectricalBlocks/BLOCKS.md#direct-torque-control) | `library.direct_torque_control` | Switches the valves of an inverter directly so that torque and stator flux of an induction machine stay within bands. The torque reacts at once, but it has a ripple that depends on the sampling frequency. |
 | [Direct torque control with space vectors](../lib/ElectricalBlocks/BLOCKS.md#direct-torque-control-with-space-vectors) | `library.direct_torque_vector_control` | Controls torque and stator flux of an induction machine through a modulator, with pulses of a constant frequency and little ripple. It has no regulators to tune and relies on the data of the machine. |
+| [Control of an induction motor for one phase](../lib/ElectricalBlocks/BLOCKS.md#control-of-an-induction-motor-for-one-phase) | `library.single_phase_induction_control` | Field-oriented control of a motor with a main and an auxiliary winding, each at a full bridge. The torque is steady although the windings differ, because the currents are controlled so that the rotor sees a machine with two equal phases. |
+| [Direct torque control for one phase](../lib/ElectricalBlocks/BLOCKS.md#direct-torque-control-for-one-phase) | `library.single_phase_torque_control` | Switches two full bridges directly so that torque and stator flux of a motor with a main and an auxiliary winding stay within bands. The ripple depends on the sampling frequency. |
+| [Reluctance commutation](../lib/ElectricalBlocks/BLOCKS.md#reluctance-commutation) | `library.reluctance_commutation` | Turns the phases of a switched reluctance machine on and off at given angles. To brake, it uses the mirrored angles behind the aligned position. |
+| [Reluctance hysteresis control](../lib/ElectricalBlocks/BLOCKS.md#reluctance-hysteresis-control) | `library.reluctance_hysteresis_control` | Switches the asymmetric half bridge of each active phase of a switched reluctance machine so that its current stays near the reference. A phase that is no longer active is switched off with both valves, and its current ends quickly. |
+| [Reluctance current controller](../lib/ElectricalBlocks/BLOCKS.md#reluctance-current-controller) | `library.reluctance_current_controller` | A sampled regulator for each phase of a switched reluctance machine. It gives duty cycles for the pulses of the asymmetric half bridges. The regulator of a phase that is not active starts anew. |
+| [Stepper driver](../lib/ElectricalBlocks/BLOCKS.md#stepper-driver) | `library.stepper_driver` | Counts step pulses up or down and switches the valves so that the currents of a stepper motor turn its field by one step for each pulse. Two windings: a full bridge for each. Four windings: one valve from each outer end to the lower rail, with the taps at the upper one. |
 
 ### Motors
 
@@ -1906,6 +1805,8 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Induction motor](../lib/ElectricalBlocks/BLOCKS.md#induction-motor) | `library.induction_motor` | An asynchronous machine for circuits, with a cage or a wound rotor. The slip rings of a wound rotor are signals, not terminals. Saturation, iron loss and deep rotor bars are left out; the induction machine with signals has a saturation curve. |
 | [Permanent-magnet motor](../lib/ElectricalBlocks/BLOCKS.md#permanent-magnet-motor) | `library.permanent_magnet_motor` | A synchronous machine for circuits, with magnets on the surface of the rotor and sinusoidal flux. One to six phases, or two stars of three. A single phase has no torque in some positions and does not start by itself. Saturation and iron loss are left out. |
 | [Brushless DC motor](../lib/ElectricalBlocks/BLOCKS.md#brushless-dc-motor) | `library.brushless_motor` | A machine for circuits with magnets and a trapezoidal induced voltage, fed in six steps. While a phase is off, its terminal shows the induced voltage. Saturation and iron loss are left out. |
+| [Induction motor for one phase](../lib/ElectricalBlocks/BLOCKS.md#induction-motor-for-one-phase) | `library.single_phase_induction_motor` | An asynchronous motor with a main and an auxiliary winding, a cage, capacitors and a centrifugal switch. Without the auxiliary winding it has no torque at rest. Saturation and iron loss are left out. |
+| [Stepper motor](../lib/ElectricalBlocks/BLOCKS.md#stepper-motor) | `library.stepper_motor` | A motor whose rotor goes from step to step. With a constant current in both windings it holds its position. Two windings need a full bridge each, four halves only one valve each. When such a valve opens, the current goes over to the other half, but the energy of the leakage flux needs a path of its own, such as a diode to a higher voltage. Saturation and iron loss are left out. |
 
 ### Control pieces
 
@@ -1938,7 +1839,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Static exciter with regulator of the field current](../lib/ElectricalBlocks/BLOCKS.md#static-exciter-with-regulator-of-the-field-current) | `library.static_exciter_field_current` | A controlled rectifier. The voltage regulator gives the reference for an inner regulator of the field current. A second source can add voltage from the stator current. An exciter of type ST8C, after the descriptions in its sources. |
 | [Static exciter with compound source](../lib/ElectricalBlocks/BLOCKS.md#static-exciter-with-compound-source) | `library.static_exciter_compound` | The rectifier is fed from terminal voltage and stator current together, and the regulator controls how much of it reaches the field. The field voltage never becomes negative. An exciter of type ST2C, after the description in its source. |
 | [Static exciter with loop of the field voltage](../lib/ElectricalBlocks/BLOCKS.md#static-exciter-with-loop-of-the-field-voltage) | `library.static_exciter_field_voltage` | A controlled rectifier behind a source made of terminal voltage and stator current. The voltage regulator gives the reference for a loop that holds the field voltage. An exciter of type ST3C, after the description in its source. |
-| [Static exciter with limited reference](../lib/ElectricalBlocks/BLOCKS.md#static-exciter-with-limited-reference) | `library.static_exciter_reference` | A thyristor bridge at the terminals. The limiters change the reference of the voltage, which has limits of its own, and a slow feedback of the field voltage replaces an integral. An exciter of type ST7C, after the descriptions in its sources. In both, the feedback lowers the limits behind the gain; with K_L = K_H = 1 the upper one is then below many usual operating points. |
+| [Static exciter with limited reference](../lib/ElectricalBlocks/BLOCKS.md#static-exciter-with-limited-reference) | `library.static_exciter_reference` | A thyristor bridge at the terminals. The limiters change the reference of the voltage, which has limits of its own, and a slow feedback of the field voltage replaces an integral. An exciter of type ST7C, after the description in its source. |
 | [Static exciter with differential part](../lib/ElectricalBlocks/BLOCKS.md#static-exciter-with-differential-part) | `library.static_exciter_differential` | A controlled rectifier. Fast changes of the terminal voltage act on it directly, outside a dead band. Its integral is a feedback of its own limited output, so it never runs away. An exciter of type ST9C, after the description in its source; the change between the two integral times is sharp. |
 | [Static exciter with path for the stabiliser](../lib/ElectricalBlocks/BLOCKS.md#static-exciter-with-path-for-the-stabiliser) | `library.static_exciter_stages` | A controlled rectifier. Voltage regulator, limiters and stabiliser each have two stages of lead and lag, and the stabiliser can go on working while a limiter is in charge. An exciter of type ST10C, after the description in its source. |
 
@@ -1963,30 +1864,16 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | Block | Type | |
 |---|---|---|
 | [Classical machine](../lib/ElectricalBlocks/BLOCKS.md#classical-machine) | `library.classical_machine` | The simplest synchronous machine: a constant voltage behind a reactance, and the inertia of the shaft. Good for the first swing. It does not read the field voltage. |
-| [Machine with transient windings](../lib/ElectricalBlocks/BLOCKS.md#machine-with-transient-windings) | `library.transient_machine` | A synchronous machine whose rotor has a field winding and one winding in the q axis, or the field winding alone, which is also called model 1.0. Both axes may have different transient reactances. The iron raises the field current by a factor that follows the transient voltage of the q axis. |
+| [Machine with transient windings](../lib/ElectricalBlocks/BLOCKS.md#machine-with-transient-windings) | `library.transient_machine` | A synchronous machine whose rotor has a field winding and one winding in the q axis, or the field winding alone. Both axes may have different transient reactances. Without saturation. |
 | [Machine with round rotor](../lib/ElectricalBlocks/BLOCKS.md#machine-with-round-rotor) | `library.round_rotor_machine` | A synchronous machine for steam and gas turbines: field and damper in the d axis, two windings in the q axis, and saturation of both axes. A machine of type GENROU, or GENROE with the power law, after the descriptions in its sources. |
 | [Machine with salient poles](../lib/ElectricalBlocks/BLOCKS.md#machine-with-salient-poles) | `library.salient_pole_machine` | A synchronous machine for water turbines: field and damper in the d axis, a damper in the q axis, and saturation of the d axis. A machine of type GENSAL, or GENSAE with the power law, after the descriptions in its sources. |
-| [Machine with saturated reactances](../lib/ElectricalBlocks/BLOCKS.md#machine-with-saturated-reactances) | `library.saturable_machine` | A synchronous machine with a round rotor or salient poles, in which the iron makes all reactances smaller but the leakage. A machine of type GENQEC, GENTPJ or GENTPF, after the descriptions in its sources. In the network it needs a row in the table of the saturated machines. In its stator, the speed counts as rated. |
-| [Several machines with round rotor](../lib/ElectricalBlocks/BLOCKS.md#several-machines-with-round-rotor) | `library.round_rotor_machines` | Equal machines with round rotor in one block, with lists instead of single signals. Each has its own operating point and its own place in the network. What one of them does is described at the block "Machine with round rotor". |
 | [Meter of a grid machine](../lib/ElectricalBlocks/BLOCKS.md#meter-of-a-grid-machine) | `library.grid_machine_meter` | Finds the values that need both the machine and the network, such as power, terminal voltage and field current. Exciters read them. It fits every machine for grid studies. |
-| [Scale of a field winding](../lib/ElectricalBlocks/BLOCKS.md#scale-of-a-field-winding) | `library.field_winding_scale` | Joins the field of a machine in per unit to a circuit, such as a rectifier. In the circuit the winding is a current source: it takes the current from here and gives back the voltage at its terminals. Resistance and inductance of the winding are already in the machine. |
 
 ### Networks
 
 | Block | Type | |
 |---|---|---|
 | [Network in phasors](../lib/ElectricalBlocks/BLOCKS.md#network-in-phasors) | `library.grid_network` | Lines, transformers with taps, shunts and loads, and all machines with their stators. It finds the voltages of all buses at each instant. Faults of one, two or three phases and outages begin and end at given times. The frequency counts as rated in all reactances. |
-
-### Lines
-
-| Block | Type | |
-|---|---|---|
-| [Line with travelling waves](../lib/ElectricalBlocks/BLOCKS.md#line-with-travelling-waves) | `library.travelling_wave_line` | A long line or cable for up to twelve conductors that act on each other, with the same values at all frequencies. For three phases the terminals are a1, b1, c1 and a2, b2, c2, for more it goes on with d. The waves themselves are the states, so there is no delay and no fixed step. Seen from outside the line is its characteristic impedance with a voltage behind it, so it can be joined to a source, a switch or another line directly. |
-| [Overhead line that depends on the frequency](../lib/ElectricalBlocks/BLOCKS.md#overhead-line-that-depends-on-the-frequency) | `library.overhead_line` | A long overhead line from the places of its wires, with the skin effect and the return through the ground. Both raise the resistance and lower the inductance at high frequencies, so a steep wave is worn down as on a real line. The waves themselves are the states, so there is no delay and no fixed step. Seen from outside the line is its characteristic impedance with a voltage behind it, so it can be joined to a source, a switch or another line directly. It never gives energy that it did not get. |
-| [Line or cable](../lib/ElectricalBlocks/BLOCKS.md#line-or-cable) | `library.sectioned_line` | A line for one phase, or a cable for direct current, from a to b with the return n. Resistance and inductance are those of both conductors together. It is made of sections and good for frequencies at which a section is much shorter than a wave. |
-| [Pair of coupled lines](../lib/ElectricalBlocks/BLOCKS.md#pair-of-coupled-lines) | `library.coupled_line_pair` | Two equal conductors with a common return n. The first leads from a1 to b1, the second from a2 to b2. A current or voltage of one acts on the other. It is made of sections and good for frequencies at which a section is much shorter than a wave. |
-| [Three-phase impedance](../lib/ElectricalBlocks/BLOCKS.md#three-phase-impedance) | `library.three_phase_impedance` | Resistance and inductance of three equal phases, given for balanced currents and for a current to earth. It stands for a short line or for the inside of a grid. The mutual resistance is that of the common return, a third of the difference between zero and positive sequence. It is the same at all frequencies. |
-| [Three-phase line or cable](../lib/ElectricalBlocks/BLOCKS.md#three-phase-line-or-cable) | `library.three_phase_line` | A transposed line from side 1 to side 2, with earth or the screens at the terminal n. It is made of sections and good for frequencies at which a section is much shorter than a wave. The mutual resistance is that of the common return, a third of the difference between zero and positive sequence. It is the same at all frequencies. |
 
 ### Bridges
 
@@ -2026,6 +1913,16 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Three-phase breaker](../lib/ElectricalBlocks/BLOCKS.md#three-phase-breaker) | `library.three_phase_breaker` | Closed while its gate is on. When the gate goes off, each pole opens at the next zero of its own current, as the arc in a breaker ends there. The voltage of the arc is left out, so it cannot interrupt a direct current. |
 | [Three-phase fault](../lib/ElectricalBlocks/BLOCKS.md#three-phase-fault) | `library.three_phase_fault` | Joins the chosen phases with each other while its gate is on, and with n if the fault reaches earth. All seven choices of phases are possible; one phase alone needs earth. |
 
+### Lines
+
+| Block | Type | |
+|---|---|---|
+| [Line or cable](../lib/ElectricalBlocks/BLOCKS.md#line-or-cable) | `library.sectioned_line` | A line for one phase, or a cable for direct current, from a to b with the return n. Resistance and inductance are those of both conductors together. It is made of sections and good for frequencies at which a section is much shorter than a wave. |
+| [Pair of coupled lines](../lib/ElectricalBlocks/BLOCKS.md#pair-of-coupled-lines) | `library.coupled_line_pair` | Two equal conductors with a common return n. The first leads from a1 to b1, the second from a2 to b2. A current or voltage of one acts on the other. It is made of sections and good for frequencies at which a section is much shorter than a wave. |
+| [Three-phase impedance](../lib/ElectricalBlocks/BLOCKS.md#three-phase-impedance) | `library.three_phase_impedance` | Resistance and inductance of three equal phases, given for balanced currents and for a current to earth. It stands for a short line or for the inside of a grid. The mutual resistance is that of the common return, a third of the difference between zero and positive sequence. It is the same at all frequencies. |
+| [Three-phase line or cable](../lib/ElectricalBlocks/BLOCKS.md#three-phase-line-or-cable) | `library.three_phase_line` | A transposed line from side 1 to side 2, with earth or the screens at the terminal n. It is made of sections and good for frequencies at which a section is much shorter than a wave. The mutual resistance is that of the common return, a third of the difference between zero and positive sequence. It is the same at all frequencies. |
+| [Line with several conductors](../lib/ElectricalBlocks/BLOCKS.md#line-with-several-conductors) | `library.multiconductor_line` | One to twelve conductors with a common return at n, such as phases with a neutral or two circuits on one tower. The conductors are called a, b, c, d and so on, and lead from a1 to a2, b1 to b2. They may all be different. It is made of sections and good for frequencies at which a section is much shorter than a wave. |
+
 ### Transformers
 
 | Block | Type | |
@@ -2034,8 +1931,11 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Transformer with taps](../lib/ElectricalBlocks/BLOCKS.md#transformer-with-taps) | `library.tap_changing_transformer` | The gates choose the tap of the second winding that is in use, and so its voltage. One gate is on at a time, and the current passes from one tap to the next without a gap if both gates change at once. Then the current of the first winding jumps, so a coil in front of it needs a core resistance as another path. For taps on the side of the supply, turn the block round. |
 | [Three-phase transformer](../lib/ElectricalBlocks/BLOCKS.md#three-phase-transformer) | `library.three_phase_transformer` | Two windings for each phase, in star, delta or zigzag. The clock number of a vector group such as Dyn11 is a setting: if side 1 has the higher voltage, 11 is the number in that name. The shift comes from the way the windings are joined, so it is also right for unbalanced voltages and for harmonics. The core does not saturate. |
 | [Earthing transformer](../lib/ElectricalBlocks/BLOCKS.md#earthing-transformer) | `library.earthing_transformer` | Gives a network without a neutral a point n that can be earthed. Each phase has two halves on two limbs. Equal currents in all phases cancel each other on every limb, so a current to earth passes easily, while balanced voltages drive only the magnetising current. |
+| [Three-phase transformer with three windings](../lib/ElectricalBlocks/BLOCKS.md#three-phase-transformer-with-three-windings) | `library.three_winding_transformer` | Three windings for each phase on one core, each in star, delta or zigzag and with a clock number of its own. With a star and a delta of the same voltage it feeds two rectifiers whose ripples fill each other's gaps. The leakage inductances are those of the equivalent star, which follows from three short-circuit tests. The core does not saturate. |
+| [Phase-shifting transformer](../lib/ElectricalBlocks/BLOCKS.md#phase-shifting-transformer) | `library.phase_shifting_transformer` | Side 2 is ahead of side 1 by any angle. Each of its phases has two windings in series on two limbs, and their numbers of turns make the angle, as in a zigzag with unequal halves. Several of them feed rectifiers with 18, 24 or more pulses, or drive power through one of two parallel lines. |
+| [Coupled windings](../lib/ElectricalBlocks/BLOCKS.md#coupled-windings) | `library.coupled_windings` | One to twelve windings with a mutual inductance between any two. Winding k lies between pk and nk, with its dot at pk. The currents count into the p terminals. |
 
-### Storage
+### Storage with terminals
 
 | Block | Type | |
 |---|---|---|
@@ -2056,11 +1956,16 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Fuse](../lib/ElectricalBlocks/BLOCKS.md#fuse) | `library.fuse` | Melts when the integral of its squared current reaches a limit, and stays open for ever. The voltage of the arc is left out. |
 | [Relay](../lib/ElectricalBlocks/BLOCKS.md#relay) | `library.relay_switch` | A coil between p and n that moves contacts. Pole a joins its terminal a to a1 while the relay is pulled and to a2 while it rests, pole b does the same with b1 and b2, and so on. The contacts change after the times of the relay, without bouncing. If the coil lets go before the contact has moved, nothing happens. The relay is at rest at the start. |
 
-### Loads
+### Loads and impedances
 
 | Block | Type | |
 |---|---|---|
 | [Load with constant power or current](../lib/ElectricalBlocks/BLOCKS.md#load-with-constant-power-or-current) | `library.controlled_load` | The current of a load that takes the power or the current that the input asks for. Below its lowest voltage it becomes the resistor that takes the same there. |
+| [Three-phase RLC](../lib/ElectricalBlocks/BLOCKS.md#three-phase-rlc) | `library.three_phase_rlc` | Resistor, coil and capacitor of each phase between side 1 and side 2, in series or side by side. The phases do not act on each other and may differ. A phase in which all three are 0 is left open. |
+| [Three-phase load](../lib/ElectricalBlocks/BLOCKS.md#three-phase-load) | `library.three_phase_load` | Resistor, coil and capacitor in each branch of a star or a delta, in series or side by side. The branches may differ. A branch in which all three are 0 is left open. |
+| [Three-phase load by its power](../lib/ElectricalBlocks/BLOCKS.md#three-phase-load-by-its-power) | `library.three_phase_rated_load` | Resistor, coil and capacitor in each branch of a star or a delta. Their values follow from the powers at rated voltage and frequency and then stay, so at another voltage the power changes with its square. A branch without any power is left open. |
+| [Harmonic filter](../lib/ElectricalBlocks/BLOCKS.md#harmonic-filter) | `library.harmonic_filter` | Takes harmonics out of the network and gives reactive power at the grid frequency. Capacitor, coil and resistor follow from the reactive power, the harmonic and the quality. |
+| [Three-phase load that follows signals](../lib/ElectricalBlocks/BLOCKS.md#three-phase-load-that-follows-signals) | `library.three_phase_variable_load` | Takes the active and reactive power that its inputs ask for, with constant power, constant current or constant impedance. Each branch of the star or delta looks at its own voltage, so it also fits unequal phases. It reacts within about a period and is meant for the fundamental, not for harmonics. At the start it finds the voltage first and takes little. In a star without neutral, unequal powers move the common point, and the voltages of the branches can differ a lot. |
 
 ### Meters
 
@@ -2069,11 +1974,53 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Power sensor](../lib/ElectricalBlocks/BLOCKS.md#power-sensor) | `library.power_sensor` | Measures voltage, current and power without changing the circuit. The current flows from a to b, the voltage is measured from there to n. |
 | [Three-phase meter](../lib/ElectricalBlocks/BLOCKS.md#three-phase-meter) | `library.three_phase_meter` | Put into the wires, it measures the currents from side 1 to side 2, the voltages against n and those between the phases. It takes no power and changes nothing. With the block "Power over a period" or "Power of the instant" it becomes a power meter; the power from side 1 to side 2 is positive. |
 
-### Loads and impedances
+### Heat
 
 | Block | Type | |
 |---|---|---|
-| [Three-phase RLC](../lib/ElectricalBlocks/BLOCKS.md#three-phase-rlc) | `library.three_phase_rlc` | Resistor, coil and capacitor of each phase between side 1 and side 2, in series or side by side. The phases do not act on each other and may differ. A phase in which all three are 0 is left open. |
-| [Three-phase load](../lib/ElectricalBlocks/BLOCKS.md#three-phase-load) | `library.three_phase_load` | Resistor, coil and capacitor in each branch of a star or a delta, in series or side by side. The branches may differ. A branch in which all three are 0 is left open. |
-| [Three-phase load by its power](../lib/ElectricalBlocks/BLOCKS.md#three-phase-load-by-its-power) | `library.three_phase_rated_load` | Resistor, coil and capacitor in each branch of a star or a delta. Their values follow from the powers at rated voltage and frequency and then stay, so at another voltage the power changes with its square. A branch without any power is left open. |
-| [Harmonic filter](../lib/ElectricalBlocks/BLOCKS.md#harmonic-filter) | `library.harmonic_filter` | Takes harmonics out of the network and gives reactive power at the grid frequency. Capacitor, coil and resistor follow from the reactive power, the harmonic and the quality. |
+| [Heat capacity](../lib/ElectricalBlocks/BLOCKS.md#heat-capacity) | `library.heat_capacity` | A body that stores heat and has the same temperature everywhere. |
+| [Resistance to heat](../lib/ElectricalBlocks/BLOCKS.md#resistance-to-heat) | `library.heat_resistance` | The heat flow is proportional to the difference of the temperatures. The resistance is given directly, or follows from a flat wall or from a surface in air or in a liquid. |
+| [Layers of a chip (Cauer)](../lib/ElectricalBlocks/BLOCKS.md#layers-of-a-chip-cauer) | `library.cauer_ladder` | The way of the heat from a chip to its case, layer by layer. Every node is a real place, so ladders can be joined to others and to a heat sink. |
+| [Layers of a chip (Foster)](../lib/ElectricalBlocks/BLOCKS.md#layers-of-a-chip-foster) | `library.foster_ladder` | The way of the heat from a chip to its case, from the resistances and time constants of a data sheet. Its inner nodes are no places. All heat arrives at the case at once, so with a heat sink behind it the case warms up too early; layers (Cauer) do not have this fault. Junction and case have the same temperature at the start. |
+| [Heat sink](../lib/ElectricalBlocks/BLOCKS.md#heat-sink) | `library.heat_sink` | Stores heat and gives it to the air, still or moved by a fan. The temperature of the air is an input. What the air of a closed box takes up is the output "heat_flow", for a source of heat at that box. |
+| [Resistor with heat](../lib/ElectricalBlocks/BLOCKS.md#resistor-with-heat) | `library.heating_resistor` | A resistor whose loss flows out of its terminal "heat" as heat. It stores none itself; join a heat capacity for that. |
+| [Source of heat](../lib/ElectricalBlocks/BLOCKS.md#source-of-heat) | `library.heat_source` | The input is the heat flow into the terminal, such as the losses of a machine that are known as a signal. |
+| [Surroundings](../lib/ElectricalBlocks/BLOCKS.md#surroundings) | `library.temperature_source` | Air, water or anything else whose temperature is the input, however much heat it takes. |
+| [Meter for heat](../lib/ElectricalBlocks/BLOCKS.md#meter-for-heat) | `library.heat_meter` | Measures the temperature, the heat flow from a to b, and the heat that has passed since the start. For the temperature alone, leave b at an open end. |
+
+### Motion
+
+| Block | Type | |
+|---|---|---|
+| [Inertia](../lib/ElectricalBlocks/BLOCKS.md#inertia) | `library.inertia` | A stiff body on a shaft. Its speed cannot jump. |
+| [Spring of a shaft](../lib/ElectricalBlocks/BLOCKS.md#spring-of-a-shaft) | `library.torsion_spring` | A shaft or coupling that twists under its torque, with a damper beside it if wanted. |
+| [Friction or damper of a shaft](../lib/ElectricalBlocks/BLOCKS.md#friction-or-damper-of-a-shaft) | `library.rotary_friction` | Friction between two things, or between one and the ground: a part that grows with the speed, and a dry part that does not. Dry friction holds at rest until the load exceeds it. With "friction" 0 it is a damper. |
+| [Clutch or brake](../lib/ElectricalBlocks/BLOCKS.md#clutch-or-brake) | `library.clutch` | Carries a torque by dry friction, as strong as the input presses. It slips until both sides turn alike, then it holds them together until the load exceeds what it can carry. With b at the ground it is a brake. |
+| [Gear](../lib/ElectricalBlocks/BLOCKS.md#gear) | `library.gear` | Two shafts with a fixed ratio of their speeds. Its housing stands still. Inertia, friction and springs are blocks beside it. |
+| [Rack, wheel or screw](../lib/ElectricalBlocks/BLOCKS.md#rack-wheel-or-screw) | `library.rack_drive` | Turns the motion of a shaft into motion in a line, and back, without losses or play. |
+| [Source of torque](../lib/ElectricalBlocks/BLOCKS.md#source-of-torque) | `library.torque_source` | The input is the torque on the shaft, whatever its speed. Below 0 it is a load on a shaft that turns forward. |
+| [Shaft with a given speed](../lib/ElectricalBlocks/BLOCKS.md#shaft-with-a-given-speed) | `library.speed_source` | The input is the speed, whatever torque it takes. Join it to an inertia through a spring. |
+| [Meter of a shaft](../lib/ElectricalBlocks/BLOCKS.md#meter-of-a-shaft) | `library.rotation_meter` | Measures speed and torque, and sums up the angle and the work that has passed from a to b. For speed and angle alone, leave b at an open end. |
+| [Mass](../lib/ElectricalBlocks/BLOCKS.md#mass) | `library.mass` | A stiff body that moves in a line. Its speed cannot jump. Its weight, if it counts, is a source of force beside it. |
+| [Spring](../lib/ElectricalBlocks/BLOCKS.md#spring) | `library.linear_spring` | A spring between two things that move in a line, with a damper beside it if wanted. |
+| [Friction or damper](../lib/ElectricalBlocks/BLOCKS.md#friction-or-damper) | `library.linear_friction` | Friction between two things, or between one and the ground: a part that grows with the speed, and a dry part that does not. Dry friction holds at rest until the load exceeds it. With "friction" 0 it is a damper. |
+| [Stop](../lib/ElectricalBlocks/BLOCKS.md#stop) | `library.linear_stop` | Limits the way of a against b between two stiff stops, and tells the position. In between it does nothing. A stop pushes like a spring with a damper and never pulls. |
+| [Source of force](../lib/ElectricalBlocks/BLOCKS.md#source-of-force) | `library.force_source` | The input is the force on what is joined to it, whatever its speed. |
+| [Motion with a given speed](../lib/ElectricalBlocks/BLOCKS.md#motion-with-a-given-speed) | `library.velocity_source` | The input is the speed in a line, whatever force it takes. Join it to a mass through a spring. |
+| [Meter of motion in a line](../lib/ElectricalBlocks/BLOCKS.md#meter-of-motion-in-a-line) | `library.motion_meter` | Measures speed and force, and sums up the position and the work that has passed from a to b. For speed and position alone, leave b at an open end. |
+
+### Amplifiers
+
+| Block | Type | |
+|---|---|---|
+| [Operational amplifier](../lib/ElectricalBlocks/BLOCKS.md#operational-amplifier) | `library.operational_amplifier` | Amplifies the voltage between its inputs. Gain and bandwidth are finite, and the output stays between the rails, which it can reach. Offset, slew rate and a limit of the output current are left out. If the supply is an ideal source, mark it as steady. |
+| [Transconductance amplifier](../lib/ElectricalBlocks/BLOCKS.md#transconductance-amplifier) | `library.transconductance_amplifier` | Turns the voltage between its inputs into a current out of its output. The voltage of the output stays between the rails. The current itself has no limit. If the supply is an ideal source, mark it as steady. |
+| [Push-pull output](../lib/ElectricalBlocks/BLOCKS.md#push-pull-output) | `library.push_pull_output` | Two transistors that take turns: one draws the output current from the rail p, the other leads it to the rail n. The output follows the input, less the base voltage. For small inputs neither conducts, which is the crossover distortion of such a stage. |
+
+### Logic circuits
+
+| Block | Type | |
+|---|---|---|
+| [Comparator](../lib/ElectricalBlocks/BLOCKS.md#comparator) | `library.comparator` | Its output is high while the voltage from in_p to in_n is above the threshold. In between the two thresholds of a hysteresis it keeps its state. |
+| [Logic gate](../lib/ElectricalBlocks/BLOCKS.md#logic-gate) | `library.logic_gate` | A gate with voltages at its terminals. Its inputs are compared with parts of the supply between p and n, and its output is joined to one of the rails through a resistance. With two different levels an inverter or a buffer is a Schmitt trigger. |
+| [Latch or flip-flop](../lib/ElectricalBlocks/BLOCKS.md#latch-or-flip-flop) | `library.logic_memory` | Keeps one bit. Its terminals are q and its opposite q_not, and two inputs: s and r, d and enable, or d and clock. It begins at 0. If both inputs of an SR latch are high, both outputs are low, and it is reset if both fall at once. |

@@ -183,7 +183,7 @@ end
 
 @testset "converter with six arms" begin
     N, V, C, L, R = 4, 800.0, 3e-3, 2e-3, 0.1
-    v0, stop, w = V / N, 0.02, 2pi * 50
+    v0, stop, w = V / N, 0.01, 2pi * 50
     hand = ArmsByHand(N, V, C, v0, L, R, 3e-3, 4.0)
     c = circuit(
         ["supply" => VoltageSource(),

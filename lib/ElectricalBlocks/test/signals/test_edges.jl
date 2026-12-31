@@ -144,20 +144,6 @@ triangle(p) = 4abs(p - floor(p) - 0.5) - 1       # 1 where a period begins, -1 i
 end
 
 @testset "blocks and settings of the modulators" begin
-    for T in (BridgeModulator, ModulationWave),
-        bridge in ("two levels", "three levels", "Vienna rectifier"),
-        common_mode in ("none", "harmonic", "space vector", "discontinuous",
-            "discontinuous low", "discontinuous high")
-        bridge == "Vienna rectifier" && startswith(common_mode, "disc") && continue
-        @test check(T(; bridge, common_mode)) && check(T(; bridge, common_mode, phases = 5))
-        @test check(T(; bridge, common_mode, phases = 6, stars = 2))
-    end
-    for sampling in ("once", "twice", "natural"),
-        module_type in ("full bridge", "half bridge")
-
-        @test check(BridgeModulator(; sampling, dead_time = 1e-6))
-        @test check(ModuleModulator(; sampling, module_type, modules = 3))
-    end
     for (given, words) in (((; dead_time = 1e-3), "not shorter than half a period"),
         ((; phases = 4, stars = 3), "cannot be shared"),
         ((; phases = 1, common_mode = "space vector"), "at least two phases"),

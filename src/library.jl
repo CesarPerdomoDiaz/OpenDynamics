@@ -17,7 +17,9 @@ end
 islibrary(dd::BlockDef) = dd.library !== nothing
 
 # Groups of the package that would be mixed up with groups of our own.
-const PART_GROUPS = Dict("Sources" => "Sources with terminals", "Measurements" => "Meters")
+const PART_GROUPS = Dict("Sources" => "Sources with terminals", "Measurements" => "Meters",
+    "Storage" => "Storage with terminals", "Loads" => "Loads and impedances",
+    "Logic" => "Logic circuits")
 const LIBRARY_GROUPS = Dict("Machines" => "Machines with signals",
     "Control" => "Machine control", "Circuits" => "Circuits as blocks",
     "Storage" => "Storage with signals", "Loads" => "Loads with signals")
@@ -219,7 +221,7 @@ function partshape(pins)
     signals = count(q -> q.kind === :signal, ins)
     three = any(q -> q.kind === :phases, (ins..., outs...))
     n(ins) == 1 && n(outs) <= 1 && signals <= 2 && !three && return "element"
-    n(outs) == 0 && return "terminal"
+    n(outs) == 0 && signals <= 1 && return "terminal"      # several inputs need room for their names
     return "physical"
 end
 

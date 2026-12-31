@@ -1,5 +1,5 @@
 {
- "reportRevision": "da39210",
+ "reportRevision": "a216086",
  "measured": {
   "A04": [
    {
@@ -277,8 +277,8 @@
   "BA06": [
    {
     "id": "BA06",
-    "check": "slopes of 74 blocks with states against differences",
-    "value": 3.280102509517061e-10,
+    "check": "slopes of 81 blocks with states against differences",
+    "value": 9.917890897481555e-06,
     "limit": 1e-05,
     "pass": true
    }
@@ -639,28 +639,28 @@
     "id": "D06",
     "limit": 1e-05,
     "pass": true,
-    "value": 4.677865380422008e-12
+    "value": 4.822641131535481e-12
    },
    {
     "check": "line current, rel. error",
     "id": "D06",
     "limit": 1e-05,
     "pass": true,
-    "value": 6.43169318325334e-11
+    "value": 7.639598647144186e-11
    },
    {
     "check": "power of the far load, rel. error",
     "id": "D06",
     "limit": 1e-05,
     "pass": true,
-    "value": 1.175336360375484e-10
+    "value": 1.529725611383528e-10
    },
    {
     "check": "energy balance",
     "id": "D06",
     "limit": 1e-06,
     "pass": true,
-    "value": 7.752223321630333e-14
+    "value": 7.805397327569062e-14
    },
    {
     "check": "converter power, both directions, rel. error",
@@ -736,14 +736,14 @@
     "id": "D09",
     "limit": 0.5,
     "pass": true,
-    "value": 0.3077545098160626
+    "value": 0.30775450976296703
    },
    {
     "check": "energy balance",
     "id": "D09",
     "limit": 1e-05,
     "pass": true,
-    "value": 7.012083718232286e-08
+    "value": 7.012744619437019e-08
    },
    {
     "check": "height against slope times distance [m]",
@@ -796,14 +796,14 @@
     "id": "D11",
     "limit": 0.001,
     "pass": true,
-    "value": 1.0114236241420827e-06
+    "value": 1.0114236236091755e-06
    },
    {
     "check": "reluctance machine: d and q currents equal, rel.",
     "id": "D11",
     "limit": 0.01,
     "pass": true,
-    "value": 0.004475896988389424
+    "value": 0.004475896988388594
    },
    {
     "check": "series DC machine: torque, rel. error",
@@ -817,7 +817,7 @@
     "id": "D11",
     "limit": 1e-05,
     "pass": true,
-    "value": 1.8857841604059153e-09
+    "value": 4.0796020596788273e-10
    },
    {
     "check": "magnets DC machine: torque, rel. error",
@@ -1628,6 +1628,247 @@
     "check": "gate and supply change together, current of the diode",
     "value": 0.0,
     "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "EL01": [
+   {
+    "id": "EL01",
+    "check": "inverting amplifier with a finite gain, also at its limit",
+    "value": 1.888341483180511e-09,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "EL01",
+    "check": "output current that does not come from the right rail, A",
+    "value": 1.3399008465253548e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "EL01",
+    "check": "energy balance",
+    "value": 2.0852650680226618e-16,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "EL02": [
+   {
+    "id": "EL02",
+    "check": "amplifier with a finite bandwidth, square wave, also at its limit",
+    "value": 7.370864659369166e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "EL02",
+    "check": "energy balance",
+    "value": 6.517509436537046e-11,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "EL03": [
+   {
+    "id": "EL03",
+    "check": "period of an oscillator with one amplifier, supply terminals",
+    "value": 0.00036395657962851047,
+    "limit": 0.001,
+    "pass": true
+   },
+   {
+    "id": "EL03",
+    "check": "energy balance",
+    "value": 1.5730294316349836e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "EL03",
+    "check": "period of an oscillator with one amplifier, supply fixed",
+    "value": 0.0003639565445465731,
+    "limit": 0.001,
+    "pass": true
+   },
+   {
+    "id": "EL03",
+    "check": "energy balance",
+    "value": 4.0245087583572016e-11,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "EL04": [
+   {
+    "id": "EL04",
+    "check": "amplifier with two outputs",
+    "value": 1.450636802679686e-15,
+    "limit": 1e-10,
+    "pass": true
+   },
+   {
+    "id": "EL04",
+    "check": "energy balance",
+    "value": 0.0,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "EL05": [
+   {
+    "id": "EL05",
+    "check": "transconductance amplifier into a capacitor, until the rail",
+    "value": 2.000000165480742e-09,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "EL05",
+    "check": "energy balance",
+    "value": 3.999994257363349e-09,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "EL06": [
+   {
+    "id": "EL06",
+    "check": "push-pull output between dead zone and saturation, V and A",
+    "value": 8.881784197001252e-16,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "EL06",
+    "check": "energy balance",
+    "value": 7.618741819846001e-15,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "EL07": [
+   {
+    "id": "EL07",
+    "check": "wrong lines in the truth tables of 14 gates",
+    "value": 0.0,
+    "limit": 0.0,
+    "pass": true
+   },
+   {
+    "id": "EL07",
+    "check": "voltage of the output with a load, V",
+    "value": 0.0,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "EL08": [
+   {
+    "id": "EL08",
+    "check": "edges of a gate behind a resistor, s",
+    "value": 4.0828046848841344e-18,
+    "limit": 1e-15,
+    "pass": true
+   }
+  ],
+  "EL09": [
+   {
+    "id": "EL09",
+    "check": "period of three inverters in a ring",
+    "value": 4.784617146924575e-12,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "EL09",
+    "check": "energy balance",
+    "value": 8.716840222187837e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "EL09",
+    "check": "period of a Schmitt trigger with a resistor and a capacitor",
+    "value": 2.037869872850706e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "EL09",
+    "check": "part of the period in which it is high",
+    "value": 1.9253865168877837e-10,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "EL10": [
+   {
+    "id": "EL10",
+    "check": "period behind two flip-flops, of the clock",
+    "value": 4.440892098500626e-15,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "EL10",
+    "check": "energy balance",
+    "value": 8.515061717445574e-11,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "EL11": [
+   {
+    "id": "EL11",
+    "check": "moments of a comparator with two thresholds, s",
+    "value": 5.421010862427522e-20,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "EL20": [
+   {
+    "id": "EL20",
+    "check": "amplifier and its limit, fixed, after leaving it, 7 changes",
+    "value": 2.485952006382305e-07,
+    "limit": 1e-05,
+    "pass": true
+   },
+   {
+    "id": "EL20",
+    "check": "amplifier and its limit, fixed, in the swing, 7 changes",
+    "value": 4.5971613968137e-08,
+    "limit": 1e-05,
+    "pass": true
+   },
+   {
+    "id": "EL20",
+    "check": "amplifier and its limit, fixed, at it, 8 changes",
+    "value": 1.480091710504779e-16,
+    "limit": 1e-05,
+    "pass": true
+   },
+   {
+    "id": "EL20",
+    "check": "amplifier and its limit, terminals, after leaving it, 9 changes",
+    "value": 2.3063252138982905e-07,
+    "limit": 1e-05,
+    "pass": true
+   },
+   {
+    "id": "EL20",
+    "check": "amplifier and its limit, terminals, in the swing, 9 changes",
+    "value": 7.577769291579862e-08,
+    "limit": 1e-05,
+    "pass": true
+   },
+   {
+    "id": "EL20",
+    "check": "amplifier and its limit, terminals, at it, 11 changes",
+    "value": 7.400458552524581e-16,
+    "limit": 1e-05,
     "pass": true
    }
   ],
@@ -2813,13 +3054,564 @@
     "pass": true
    }
   ],
+  "HM01": [
+   {
+    "id": "HM01",
+    "check": "body behind a wall and a surface, temperature",
+    "value": 2.6301165689801564e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "HM01",
+    "check": "heat flow through the meter",
+    "value": 1.0520481434165656e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM01",
+    "check": "difference at the surface",
+    "value": 1.0520466275920626e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM01",
+    "check": "heat that came in, less what is stored and what has left",
+    "value": 1.7442774454442164e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM01",
+    "check": "balance of the circuit",
+    "value": 7.411092695406848e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM02": [
+   {
+    "id": "HM02",
+    "check": "Cauer ladder, four layers, against a matrix exponential",
+    "value": 9.860452462724152e-09,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM02",
+    "check": "heat into the case",
+    "value": 3.509036346366519e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM02",
+    "check": "balance",
+    "value": 4.3464334209891747e-13,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM03": [
+   {
+    "id": "HM03",
+    "check": "Foster ladder against the sum of exponentials",
+    "value": 8.695169649611034e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM03",
+    "check": "balance",
+    "value": 1.3085696637064368e-12,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "HM03",
+    "check": "Foster and Cauer ladder with one impedance, pulses of power",
+    "value": 1.6233354934061539e-09,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "HM04": [
+   {
+    "id": "HM04",
+    "check": "heat sink cools in still air",
+    "value": 4.307968251132958e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "HM04",
+    "check": "its heat flow",
+    "value": 1.2904164181923395e-10,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM04",
+    "check": "difference at a constant loss",
+    "value": 2.3572788165893144e-10,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "HM05": [
+   {
+    "id": "HM05",
+    "check": "heat sink with a fan that goes faster",
+    "value": 8.889801828582604e-12,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "HM05",
+    "check": "its balance while the speed of the air rises",
+    "value": 2.249210613706938e-16,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM06": [
+   {
+    "id": "HM06",
+    "check": "resistor at a sine warms a body, rise of the temperature",
+    "value": 2.7744939679053005e-10,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM06",
+    "check": "heat that has passed the meter",
+    "value": 2.774004828843131e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM06",
+    "check": "balance",
+    "value": 3.588524788505279e-14,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM07": [
+   {
+    "id": "HM07",
+    "check": "drive with gear and twisting shaft, both speeds",
+    "value": 4.181269945180866e-10,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM07",
+    "check": "angle of the drum",
+    "value": 3.134917821619179e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM07",
+    "check": "torque in the shaft",
+    "value": 1.2130425983378496e-09,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM07",
+    "check": "work through the meter",
+    "value": 2.2744472971680807e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM07",
+    "check": "balance",
+    "value": 1.2608445651858654e-10,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM08": [
+   {
+    "id": "HM08",
+    "check": "pinion, rack, mass and spring, speed",
+    "value": 1.0696192158013739e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM08",
+    "check": "position",
+    "value": 4.241176270820508e-12,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM08",
+    "check": "balance",
+    "value": 4.0117364760012387e-11,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM09": [
+   {
+    "id": "HM09",
+    "check": "wheel behind a spring at a shaft that swings",
+    "value": 7.282568579965826e-10,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM09",
+    "check": "torque that the hand needs",
+    "value": 6.277830701249365e-10,
+    "limit": 1e-07,
+    "pass": true
+   }
+  ],
+  "HM10": [
+   {
+    "id": "HM10",
+    "check": "box on the floor, moment at which it rests, in seconds",
+    "value": 1.5286105714551468e-09,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM10",
+    "check": "its way",
+    "value": 5.780209644257184e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM10",
+    "check": "its energy is all lost",
+    "value": 9.848566406844839e-12,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM10",
+    "check": "balance",
+    "value": 9.848517063692176e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM11": [
+   {
+    "id": "HM11",
+    "check": "wheel with dry friction against the shaft of the machine library",
+    "value": 3.7463753850012144e-10,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM11",
+    "check": "balance",
+    "value": 1.1670986434636232e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM12": [
+   {
+    "id": "HM12",
+    "check": "box that sticks and slips, all moments in 4 jumps, in seconds",
+    "value": 1.7846324418258064e-10,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM12",
+    "check": "speed in the last of them",
+    "value": 1.2864082275964587e-09,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "HM12",
+    "check": "balance",
+    "value": 5.1429633549510814e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "HM12",
+    "check": "wheel that sticks and slips, all moments in 4 jumps, in seconds",
+    "value": 1.7846324418258064e-10,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM12",
+    "check": "speed in the last of them",
+    "value": 1.2864082275964587e-09,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "HM12",
+    "check": "balance",
+    "value": 5.1429633549510814e-11,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM13": [
+   {
+    "id": "HM13",
+    "check": "box at a spring stays after half a swing, start 0.025 m",
+    "value": 0.0,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM13",
+    "check": "box at a spring stays after half a swing, start 0.035 m",
+    "value": 1.7974034958813586e-10,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM13",
+    "check": "box at a spring stays after half a swing, start 0.045 m",
+    "value": 1.9317510554136183e-10,
+    "limit": 1e-07,
+    "pass": true
+   }
+  ],
+  "HM14": [
+   {
+    "id": "HM14",
+    "check": "clutch, moment at which both wheels turn alike, in seconds",
+    "value": 1.1102230246251565e-16,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM14",
+    "check": "their speed then",
+    "value": 4.440892098500626e-16,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "HM14",
+    "check": "moment at which it gives way, in seconds",
+    "value": 1.1102230246251565e-16,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM14",
+    "check": "both speeds at the end",
+    "value": 8.881784197001252e-16,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM14",
+    "check": "balance",
+    "value": 6.4360983625160755e-16,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM15": [
+   {
+    "id": "HM15",
+    "check": "brake, start at 40.0 rad/s, load 0.0 N*m, moment of rest in seconds",
+    "value": 2.500002427296977e-10,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM15",
+    "check": "balance",
+    "value": 1.5987211554596064e-15,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "HM15",
+    "check": "brake, start at 0.0 rad/s, load 0.0 N*m, moment of rest in seconds",
+    "value": 0.0,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM15",
+    "check": "brake, start at 0.0 rad/s, load -1.0 N*m, moment of rest in seconds",
+    "value": 4.9999976381442934e-11,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM15",
+    "check": "balance",
+    "value": 1.0126977686602682e-17,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "HM15",
+    "check": "brake, start at -40.0 rad/s, load 0.0 N*m, moment of rest in seconds",
+    "value": 2.500002427296977e-10,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM15",
+    "check": "balance",
+    "value": 1.5987211554596064e-15,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM16": [
+   {
+    "id": "HM16",
+    "check": "ball between two stops, position after ten bounces",
+    "value": 1.6154924620259692e-10,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM16",
+    "check": "deepest point in a stop",
+    "value": 4.5921369817847335e-08,
+    "limit": 0.001,
+    "pass": true
+   },
+   {
+    "id": "HM16",
+    "check": "balance",
+    "value": 3.134981163653321e-11,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM17": [
+   {
+    "id": "HM17",
+    "check": "ball between two stops with a damper, speed after 4 bounces",
+    "value": 2.915667707270586e-12,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM17",
+    "check": "balance",
+    "value": 1.9131134651911054e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM18": [
+   {
+    "id": "HM18",
+    "check": "pressed against the upper stop, then the lower one: positions",
+    "value": 2.498516801438533e-13,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM18",
+    "check": "balance",
+    "value": 7.928828019652495e-11,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM19": [
+   {
+    "id": "HM19",
+    "check": "motor with gear, load, friction and heat: moment at which the load leaves",
+    "value": 4.754365846328101e-13,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "HM19",
+    "check": "current at the end, against separate equations",
+    "value": 5.623501664331343e-11,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM19",
+    "check": "speed at the end, against separate equations",
+    "value": 4.776179451937423e-13,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM19",
+    "check": "way at the end, against separate equations",
+    "value": 3.7558844923069046e-13,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM19",
+    "check": "rise of the winding at the end, against separate equations",
+    "value": 2.9811375590327316e-11,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM19",
+    "check": "rise of the sink at the end, against separate equations",
+    "value": 7.302047855262117e-11,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM19",
+    "check": "balance",
+    "value": 2.229707754165086e-15,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "HM20": [
+   {
+    "id": "HM20",
+    "check": "box on a cart, moment at which it no longer slips, in seconds",
+    "value": 0.0,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM20",
+    "check": "moment at which both stop, in seconds",
+    "value": 4.440892098500626e-16,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "HM20",
+    "check": "balance",
+    "value": 3.37075399011207e-16,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
   "LB01": [
    {
-    "check": "117 blocks against the package, worst: BrushlessMachine",
+    "check": "129 blocks against the package, worst: SwitchedReluctanceMachine",
     "id": "LB01",
     "limit": 1e-07,
     "pass": true,
-    "value": 7.705814544641578e-09
+    "value": 8.066827377983536e-09
    }
   ],
   "LB02": [
@@ -2963,7 +3755,7 @@
   ],
   "LB20": [
    {
-    "check": "62 blocks with terminals against the package, worst: SolarArray",
+    "check": "106 blocks with terminals against the package, worst: SolarArray",
     "id": "LB20",
     "limit": 1e-07,
     "pass": true,
@@ -2995,27 +3787,36 @@
     "value": 1.2538661220418135e-09
    }
   ],
+  "LB23": [
+   {
+    "check": "a circuit from its file against the drawing, voltage and current",
+    "id": "LB23",
+    "limit": 1e-08,
+    "pass": true,
+    "value": 2.2022206280780665e-10
+   }
+  ],
   "levels": [
    {
     "check": "stored-energy change, dispatch against dynamic, relative to throughput",
     "id": "levels",
     "limit": 0.001,
     "pass": true,
-    "value": 8.367309526057806e-06
+    "value": 8.372301730560139e-06
    },
    {
     "check": "state of charge, store, dispatch against dynamic",
     "id": "levels",
     "limit": 0.001,
     "pass": true,
-    "value": 1.3658642161740175e-07
+    "value": 1.3644024665637744e-07
    },
    {
     "check": "state of charge, battery, dispatch against dynamic",
     "id": "levels",
     "limit": 0.001,
     "pass": true,
-    "value": 8.005572393887661e-08
+    "value": 8.010001883995699e-08
    }
   ],
   "M01": [
@@ -3208,7 +4009,7 @@
     "id": "M09",
     "limit": 0.0001,
     "pass": true,
-    "value": 1.8994550790111634e-13
+    "value": 1.3423741801347565e-13
    },
    {
     "check": "ledger residual, tighter",
@@ -3222,14 +4023,14 @@
     "id": "M09",
     "limit": 0.005,
     "pass": true,
-    "value": 3.287995326370743e-10
+    "value": 3.299871421279189e-10
    },
    {
     "check": "sc.irms, relative change under refinement",
     "id": "M09",
     "limit": 0.005,
     "pass": true,
-    "value": 4.181385311685713e-10
+    "value": 4.124589815140215e-10
    },
    {
     "check": "bus.vmin, relative change under refinement",
@@ -3243,7 +4044,7 @@
     "id": "M09",
     "limit": 0.005,
     "pass": true,
-    "value": 7.327131984266128e-10
+    "value": 7.32708670035576e-10
    }
   ],
   "MD01": [
@@ -4134,6 +4935,618 @@
     "pass": true
    }
   ],
+  "MD32": [
+   {
+    "id": "MD32",
+    "check": "DC motor, field: magnets, against one matrix equation",
+    "value": 2.998493211681609e-16,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "MD32",
+    "check": "energy balance with the shaft",
+    "value": 1.940647324245687e-12,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD32",
+    "check": "DC motor, field: separate, against one matrix equation",
+    "value": 4.137580242686658e-16,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "MD32",
+    "check": "energy balance with the shaft",
+    "value": 2.8857142403465656e-13,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD32",
+    "check": "DC motor, field: shunt, against one matrix equation",
+    "value": 4.610170405133125e-16,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "MD32",
+    "check": "energy balance with the shaft",
+    "value": 1.3128197235411382e-12,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD32",
+    "check": "DC motor, field: series, against one matrix equation",
+    "value": 5.167653178492743e-16,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "MD32",
+    "check": "energy balance with the shaft",
+    "value": 1.2240155716813047e-12,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD32",
+    "check": "DC motor, field: compound, against one matrix equation",
+    "value": 3.4385104415407063e-15,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "MD32",
+    "check": "energy balance with the shaft",
+    "value": 3.3399411183430546e-12,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD32",
+    "check": "DC motor, field: compound, fields against each other, against one matrix equation",
+    "value": 3.673247603477654e-15,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "MD32",
+    "check": "energy balance with the shaft",
+    "value": 4.808672678741612e-13,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD32",
+    "check": "DC motor at a bridge with a dead time, against the matrix equation",
+    "value": 1.4850097355637926e-16,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD32",
+    "check": "energy balance with bridge and shaft",
+    "value": 8.382838053384661e-16,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "MD32",
+    "check": "universal motor at 50 Hz against phasors",
+    "value": 1.0191059329756058e-08,
+    "limit": 1e-05,
+    "pass": true
+   }
+  ],
+  "MD33": [
+   {
+    "id": "MD33",
+    "check": "induction motor, star, against the machine with signals",
+    "value": 3.184983271961131e-08,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD33",
+    "check": "energy balance with inverter and shaft",
+    "value": 6.044400957106732e-16,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "MD33",
+    "check": "induction motor, delta, against the machine with signals",
+    "value": 1.3839673662642014e-08,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD33",
+    "check": "energy balance with inverter and shaft",
+    "value": 2.697435591698754e-16,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "MD33",
+    "check": "induction motor with slip rings, against the machine with signals",
+    "value": 2.6900123840078058e-08,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD33",
+    "check": "energy balance with inverter and shaft",
+    "value": 2.379173288250771e-15,
+    "limit": 1e-07,
+    "pass": true
+   }
+  ],
+  "MD34": [
+   {
+    "id": "MD34",
+    "check": "permanent-magnet motor, star, against the machine with signals",
+    "value": 3.9250543130626685e-07,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD34",
+    "check": "energy balance with inverter and shaft",
+    "value": 1.557164111978342e-14,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "MD34",
+    "check": "permanent-magnet motor, delta, against the machine with signals",
+    "value": 4.807129734977736e-08,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD34",
+    "check": "energy balance with inverter and shaft",
+    "value": 2.553538989943109e-15,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "MD34",
+    "check": "permanent-magnet motor, faster than its supply, against the machine with signals",
+    "value": 3.227235835558534e-08,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD34",
+    "check": "energy balance with inverter and shaft",
+    "value": 3.861763057389285e-13,
+    "limit": 1e-07,
+    "pass": true
+   }
+  ],
+  "MD35": [
+   {
+    "id": "MD35",
+    "check": "brushless motor, star, against the machine with signals",
+    "value": 2.9788275245924922e-08,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD35",
+    "check": "energy balance with inverter and shaft",
+    "value": 1.7549542131816944e-15,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "MD35",
+    "check": "brushless motor, delta, against the machine with signals",
+    "value": 6.967456835458848e-09,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD35",
+    "check": "energy balance with inverter and shaft",
+    "value": 4.839460337109264e-16,
+    "limit": 1e-07,
+    "pass": true
+   }
+  ],
+  "MD36": [
+   {
+    "id": "MD36",
+    "check": "motor with one phase, against phase quantities",
+    "value": 3.601944582633613e-11,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD36",
+    "check": "energy balance",
+    "value": 1.7055532929069363e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD36",
+    "check": "motor with two phases, against phase quantities",
+    "value": 6.781166926576199e-10,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD36",
+    "check": "energy balance",
+    "value": 2.3658048272803534e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD36",
+    "check": "motor with four phases, against phase quantities",
+    "value": 1.5210569774169004e-10,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD36",
+    "check": "energy balance",
+    "value": 6.377817592443999e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD36",
+    "check": "motor with five phases, against phase quantities",
+    "value": 3.0700263781811395e-10,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD36",
+    "check": "energy balance",
+    "value": 6.0374559386001e-11,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD36",
+    "check": "motor with five phases in delta, against phase quantities",
+    "value": 3.5483942219744044e-10,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD36",
+    "check": "energy balance",
+    "value": 1.3961526002079778e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD36",
+    "check": "motor with six phases, against phase quantities",
+    "value": 3.072462759493891e-10,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD36",
+    "check": "energy balance",
+    "value": 1.1214319163705664e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD36",
+    "check": "motor with two stars, against phase quantities",
+    "value": 5.194269440371985e-12,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD36",
+    "check": "energy balance",
+    "value": 1.7036023309356694e-12,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD36",
+    "check": "motor with two stars with neutral, against phase quantities",
+    "value": 6.386331606915739e-12,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD36",
+    "check": "energy balance",
+    "value": 5.129719751246352e-13,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "MD37": [
+   {
+    "id": "MD37",
+    "check": "motor for one phase, separate windings, against phase quantities",
+    "value": 9.550208609029124e-11,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD37",
+    "check": "energy balance",
+    "value": 6.15458411920883e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "MD37",
+    "check": "motor for one phase, run capacitor, against phase quantities",
+    "value": 7.646729672584526e-10,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD37",
+    "check": "energy balance",
+    "value": 1.531665970741043e-12,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "MD37",
+    "check": "motor for one phase, start capacitor, against phase quantities",
+    "value": 1.451418214822814e-08,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD37",
+    "check": "energy balance",
+    "value": 5.201187486353625e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "MD37",
+    "check": "speed at which the centrifugal switch opens",
+    "value": 2.220446049250313e-16,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD37",
+    "check": "current of the auxiliary winding after that",
+    "value": 0.0,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD37",
+    "check": "main winding alone, against two fields that turn against each other",
+    "value": 7.559317972694046e-07,
+    "limit": 0.0001,
+    "pass": true
+   }
+  ],
+  "MD38": [
+   {
+    "id": "MD38",
+    "check": "field-oriented: mean torque, pulses against average",
+    "value": 6.054987767645237e-05,
+    "limit": 0.002,
+    "pass": true
+   },
+   {
+    "id": "MD38",
+    "check": "mean speed",
+    "value": 7.39175752295651e-06,
+    "limit": 0.001,
+    "pass": true
+   },
+   {
+    "id": "MD38",
+    "check": "torque that is asked for, average",
+    "value": 0.0011796601434053144,
+    "limit": 0.01,
+    "pass": true
+   },
+   {
+    "id": "MD38",
+    "check": "largest distance of the torque from its mean, average, in N*m",
+    "value": 0.0007634553193116567,
+    "limit": 0.05,
+    "pass": true
+   },
+   {
+    "id": "MD38",
+    "check": "direct: distance from the mean by the width of that range",
+    "value": 0.7386867564436996,
+    "limit": 1.0,
+    "pass": true
+   },
+   {
+    "id": "MD38",
+    "check": "mean torque against the field-oriented one",
+    "value": 0.00033703463651391097,
+    "limit": 0.01,
+    "pass": true
+   }
+  ],
+  "MD39": [
+   {
+    "id": "MD39",
+    "check": "reluctance machine, formula, against a form with currents as states",
+    "value": 1.3648470420979112e-11,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD39",
+    "check": "energy balance",
+    "value": 1.2347414791821766e-12,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "MD39",
+    "check": "reluctance machine, table, against a form with currents as states",
+    "value": 8.501312701462571e-09,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD39",
+    "check": "energy balance",
+    "value": 1.991222156425974e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "MD39",
+    "check": "reluctance machine, five phases, against a form with currents as states",
+    "value": 2.8673821484660778e-11,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD39",
+    "check": "energy balance",
+    "value": 3.146645197462745e-12,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "MD40": [
+   {
+    "id": "MD40",
+    "check": "commutation at exact angles, in seconds",
+    "value": 1.7420180575822286e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD40",
+    "check": "current beyond its band, one valve and both",
+    "value": 5.190292640122607e-13,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD40",
+    "check": "regulator at a coil against 1 - exp(-bandwidth k T)",
+    "value": 9.843261279508045e-16,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "MD40",
+    "check": "pulses of all phases against single modulators",
+    "value": 0.0,
+    "limit": 0.0,
+    "pass": true
+   },
+   {
+    "id": "MD40",
+    "check": "energy balance",
+    "value": 1.0280565703352576e-09,
+    "limit": 1e-06,
+    "pass": true
+   }
+  ],
+  "MD41": [
+   {
+    "id": "MD41",
+    "check": "stepper motor with two windings against phase quantities",
+    "value": 1.0314306603986128e-09,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD41",
+    "check": "energy balance",
+    "value": 2.3415233384227924e-11,
+    "limit": 1e-08,
+    "pass": true
+   },
+   {
+    "id": "MD41",
+    "check": "stepper motor with four halves against phase quantities",
+    "value": 8.122468398373506e-14,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "MD41",
+    "check": "energy balance",
+    "value": 2.8514670091654153e-13,
+    "limit": 1e-08,
+    "pass": true
+   }
+  ],
+  "MD42": [
+   {
+    "id": "MD42",
+    "check": "micro steps forward and back: distance from the exact place, in steps",
+    "value": 6.654769102232283e-05,
+    "limit": 0.03,
+    "pass": true
+   },
+   {
+    "id": "MD42",
+    "check": "full steps under load forward and back: distance from the exact place, in steps",
+    "value": 0.0002637757947629993,
+    "limit": 0.03,
+    "pass": true
+   },
+   {
+    "id": "MD42",
+    "check": "four halves, half steps forward and back: distance from the exact place, in steps",
+    "value": 0.0001427579552804037,
+    "limit": 0.03,
+    "pass": true
+   },
+   {
+    "id": "MD42",
+    "check": "wrong places in the sequences of full and half steps",
+    "value": 0.0,
+    "limit": 0.0,
+    "pass": true
+   }
+  ],
+  "MD43": [
+   {
+    "id": "MD43",
+    "check": "wanted angle of a servo from its pulses, in rad",
+    "value": 4.596323321948148e-14,
+    "limit": 1e-12,
+    "pass": true
+   },
+   {
+    "id": "MD43",
+    "check": "angle at which it stands under load, in rad",
+    "value": 0.0028816351146125907,
+    "limit": 0.005,
+    "pass": true
+   },
+   {
+    "id": "MD43",
+    "check": "moment at which missing pulses are noticed, in seconds",
+    "value": 1.1102230246251565e-16,
+    "limit": 1e-12,
+    "pass": true
+   }
+  ],
   "N01": [
    {
     "id": "N01",
@@ -4227,6 +5640,22 @@
     "limit": 1e-06,
     "pass": true,
     "value": 1.1725020954145293e-10
+   }
+  ],
+  "P03": [
+   {
+    "check": "stiff response with the automatic choice, largest error",
+    "id": "P03",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 1.080781020235122e-10
+   },
+   {
+    "check": "sampled control, automatic against Rodas5P",
+    "id": "P03",
+    "limit": 1e-06,
+    "pass": true,
+    "value": 7.978533389518816e-10
    }
   ],
   "PE01": [
@@ -5050,6 +6479,22 @@
     "pass": true
    }
   ],
+  "PE44": [
+   {
+    "id": "PE44",
+    "check": "busbar between two rails, voltage and currents",
+    "value": 5.202291930572756e-10,
+    "limit": 1e-09,
+    "pass": true
+   },
+   {
+    "id": "PE44",
+    "check": "energy balance",
+    "value": 2.2316343108716375e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
   "SC01": [
    {
     "id": "SC01",
@@ -5733,22 +7178,43 @@
    {
     "id": "SC43",
     "check": "buck, boost, buck-boost: voltage at the end, relative",
-    "value": 0.0008886101447746301,
+    "value": 0.0008892036557755686,
     "limit": 0.001,
     "pass": true
    },
    {
     "id": "SC43",
     "check": "start and change of the load against averaged equations",
-    "value": 0.00046589693886067707,
+    "value": 0.01560427682871864,
     "limit": 0.03,
     "pass": true
    },
    {
     "id": "SC43",
     "check": "largest current with its ripple, relative to the limit",
-    "value": 0.5991824978314557,
+    "value": 0.5485265384730149,
     "limit": 1.15,
+    "pass": true
+   },
+   {
+    "id": "SC43",
+    "check": "with gaps in the current at a small load: voltage at the end, relative",
+    "value": 0.00021229256886234893,
+    "limit": 0.005,
+    "pass": true
+   },
+   {
+    "id": "SC43",
+    "check": "highest voltage, relative",
+    "value": 0.9999932170006721,
+    "limit": 1.05,
+    "pass": true
+   },
+   {
+    "id": "SC43",
+    "check": "samples without a gap, of 201",
+    "value": 0.0,
+    "limit": 0.0,
     "pass": true
    }
   ],
@@ -5756,14 +7222,14 @@
    {
     "id": "SC44",
     "check": "thyristor bridge, formula alone: mean voltage, relative",
-    "value": 0.00029948829238247315,
+    "value": 0.00029926985553332155,
     "limit": 0.005,
     "pass": true
    },
    {
     "id": "SC44",
     "check": "with the integral part",
-    "value": 3.1684177814055984e-07,
+    "value": 3.765106597606623e-05,
     "limit": 0.0005,
     "pass": true
    }
@@ -5772,7 +7238,7 @@
    {
     "id": "SC45",
     "check": "cycloconverter: first harmonic of three voltages of 10 Hz, relative",
-    "value": 0.021793882004872023,
+    "value": 0.02179388200487169,
     "limit": 0.03,
     "pass": true
    },
@@ -5795,35 +7261,35 @@
    {
     "id": "SC46",
     "check": "rectifier: direct voltage before and after a step of the load, relative",
-    "value": 0.0008543310716882908,
+    "value": 0.0008543310716944624,
     "limit": 0.001,
     "pass": true
    },
    {
     "id": "SC46",
     "check": "power from the grid against the balance, relative",
-    "value": 5.116671298033282e-05,
+    "value": 5.1166712981665086e-05,
     "limit": 0.005,
     "pass": true
    },
    {
     "id": "SC46",
     "check": "reactive power, relative to the active one",
-    "value": 0.002456595894982323,
+    "value": 0.00245659589498017,
     "limit": 0.005,
     "pass": true
    },
    {
     "id": "SC46",
     "check": "one less the power factor",
-    "value": 0.0005616031091347784,
+    "value": 0.0005616031091502105,
     "limit": 0.005,
     "pass": true
    },
    {
     "id": "SC46",
     "check": "dip of the voltage against the linear model, relative to the dip",
-    "value": 0.12696332885696193,
+    "value": 0.12696332885677916,
     "limit": 0.2,
     "pass": true
    }
@@ -5841,6 +7307,156 @@
     "check": "modulator and thyristor pulses likewise: largest error of an edge in s",
     "value": 3.469446951953614e-18,
     "limit": 1e-12,
+    "pass": true
+   }
+  ],
+  "SC48": [
+   {
+    "id": "SC48",
+    "check": "phasor in a dirty grid of the rated frequency",
+    "value": 3.552713678800501e-14,
+    "limit": 1e-11,
+    "pass": true
+   },
+   {
+    "id": "SC48",
+    "check": "between 45 and 55 Hz",
+    "value": 4.263256414560601e-14,
+    "limit": 1e-11,
+    "pass": true
+   },
+   {
+    "id": "SC48",
+    "check": "ramp of the frequency: error of the vector",
+    "value": 0.00020923497426808644,
+    "limit": 0.001,
+    "pass": true
+   },
+   {
+    "id": "SC48",
+    "check": "ramp of the frequency: error of the frequency in Hz",
+    "value": 1.1768511765097855e-07,
+    "limit": 1e-05,
+    "pass": true
+   },
+   {
+    "id": "SC48",
+    "check": "ramp of the frequency: error of its rate in Hz/s",
+    "value": 1.2281506522882069e-07,
+    "limit": 0.001,
+    "pass": true
+   }
+  ],
+  "SC49": [
+   {
+    "id": "SC49",
+    "check": "modulation of 2 Hz, against the definition for each phase",
+    "value": 1.3145040611561854e-14,
+    "limit": 1e-11,
+    "pass": true
+   },
+   {
+    "id": "SC49",
+    "check": "against the signal itself",
+    "value": 0.0006983486013998464,
+    "limit": 0.01,
+    "pass": true
+   },
+   {
+    "id": "SC49",
+    "check": "step of the angle: wrong phasors more than two periods away",
+    "value": 0.0,
+    "limit": 0.0,
+    "pass": true
+   },
+   {
+    "id": "SC49",
+    "check": "in a run with a programmed wave of 50.8 Hz",
+    "value": 2.220446049250313e-16,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "SC50": [
+   {
+    "id": "SC50",
+    "check": "impedance in d and q at three frequencies, relative",
+    "value": 1.013183962763587e-08,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "SC50",
+    "check": "by sequences",
+    "value": 1.8636471879701437e-08,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "SC50",
+    "check": "forward sequence against one phase at f + 50 Hz",
+    "value": 1.8636471864857422e-08,
+    "limit": 1e-06,
+    "pass": true
+   }
+  ],
+  "SC51": [
+   {
+    "id": "SC51",
+    "check": "solar plant: power missing from the best, full light, relative",
+    "value": 0.00032710215537234966,
+    "limit": 0.005,
+    "pass": true
+   },
+   {
+    "id": "SC51",
+    "check": "after the light has fallen to 45 %",
+    "value": 0.000553865261084252,
+    "limit": 0.005,
+    "pass": true
+   },
+   {
+    "id": "SC51",
+    "check": "reactive power that was asked for, relative",
+    "value": 8.167119733837325e-06,
+    "limit": 0.005,
+    "pass": true
+   },
+   {
+    "id": "SC51",
+    "check": "power of the cells less that of the grid and the losses, relative",
+    "value": 0.0001800220936583491,
+    "limit": 0.02,
+    "pass": true
+   }
+  ],
+  "SC52": [
+   {
+    "id": "SC52",
+    "check": "in a dip to one half: reactive current against 2 (1 - V) I, relative",
+    "value": 0.0025950060762653495,
+    "limit": 0.05,
+    "pass": true
+   },
+   {
+    "id": "SC52",
+    "check": "largest current at the samples, relative to its limit",
+    "value": 1.0007211473992548,
+    "limit": 1.1,
+    "pass": true
+   },
+   {
+    "id": "SC52",
+    "check": "largest direct voltage, relative to its reference",
+    "value": 1.0731029564583778,
+    "limit": 1.11,
+    "pass": true
+   },
+   {
+    "id": "SC52",
+    "check": "power missing 50 ms after the dip, relative to the best",
+    "value": 0.015241165220891806,
+    "limit": 0.02,
     "pass": true
    }
   ],
@@ -5896,7 +7512,7 @@
    {
     "id": "TP04",
     "check": "mutual resistance and inductance against sequences",
-    "value": 4.665037748417768e-15,
+    "value": 1.5425986356565805e-15,
     "limit": 1e-09,
     "pass": true
    }
@@ -5905,14 +7521,14 @@
    {
     "id": "TP05",
     "check": "line with uneven loads against its two-ports",
-    "value": 3.122565480579529e-13,
+    "value": 4.211434402473959e-13,
     "limit": 1e-09,
     "pass": true
    },
    {
     "id": "TP05",
     "check": "positive, negative and zero sequence alone",
-    "value": 6.786921159697144e-13,
+    "value": 8.8184037799013e-13,
     "limit": 1e-09,
     "pass": true
    }
@@ -5921,14 +7537,14 @@
    {
     "id": "TP06",
     "check": "unbalanced load in all connections and clock numbers",
-    "value": 4.245519431159905e-13,
+    "value": 3.8350861207071785e-13,
     "limit": 1e-09,
     "pass": true
    },
    {
     "id": "TP06",
     "check": "ratio and shift of the voltages without load",
-    "value": 4.0480344342340105e-08,
+    "value": 4.034676362248883e-08,
     "limit": 1e-06,
     "pass": true
    }
@@ -5955,14 +7571,14 @@
    {
     "id": "TP09",
     "check": "breaker: times of opening, s",
-    "value": 7.110739080884443e-11,
+    "value": 7.110749489225299e-11,
     "limit": 1e-09,
     "pass": true
    },
    {
     "id": "TP09",
     "check": "currents before, between and after",
-    "value": 1.1757027215034773e-08,
+    "value": 1.1757001580839153e-08,
     "limit": 1e-07,
     "pass": true
    },
@@ -6010,21 +7626,21 @@
    {
     "id": "TP12",
     "check": "fault, breaker, transformer and line against matrix exponentials",
-    "value": 1.0508205961579922e-08,
+    "value": 1.050820690509833e-08,
     "limit": 1e-07,
     "pass": true
    },
    {
     "id": "TP12",
     "check": "times at which poles and fault open, s",
-    "value": 1.5674607167781573e-09,
+    "value": 1.5674619449623783e-09,
     "limit": 1e-08,
     "pass": true
    },
    {
     "id": "TP12",
     "check": "energy balance",
-    "value": 1.3176097049121825e-12,
+    "value": 1.3175090760834765e-12,
     "limit": 1e-09,
     "pass": true
    }
@@ -6141,21 +7757,21 @@
    {
     "id": "TP18",
     "check": "mean voltage with firing angle and overlap",
-    "value": 6.311977607253993e-10,
+    "value": 6.311975386807944e-10,
     "limit": 1e-07,
     "pass": true
    },
    {
     "id": "TP18",
     "check": "harmonics 1, 3, 5, 7, 11 of the current",
-    "value": 2.535357035426955e-09,
+    "value": 2.535357346289402e-09,
     "limit": 1e-06,
     "pass": true
    },
    {
     "id": "TP18",
     "check": "its lag is the firing angle, rad",
-    "value": 5.551115123125783e-16,
+    "value": 7.771561172376096e-16,
     "limit": 1e-06,
     "pass": true
    },
@@ -6233,14 +7849,14 @@
    {
     "id": "TP22",
     "check": "converter with 24 modules: arms and capacitors",
-    "value": 2.901629616248606e-07,
+    "value": 1.3851210001374497e-07,
     "limit": 1e-06,
     "pass": true
    },
    {
     "id": "TP22",
     "check": "energy balance",
-    "value": 7.776371767144517e-13,
+    "value": 3.1318424991963854e-13,
     "limit": 1e-09,
     "pass": true
    },
@@ -6277,7 +7893,7 @@
    {
     "id": "TP23",
     "check": "distance from a bridge with pulses, of the largest ripple",
-    "value": 0.23036318762852753,
+    "value": 0.22961151376421565,
     "limit": 1.0,
     "pass": true
    }
@@ -6309,6 +7925,90 @@
     "check": "fundamental of the currents, in size and angle",
     "value": 0.00017116994175484467,
     "limit": 0.01,
+    "pass": true
+   }
+  ],
+  "TP25": [
+   {
+    "id": "TP25",
+    "check": "three windings with uneven voltages against sequences",
+    "value": 3.458586277433946e-14,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "TP26": [
+   {
+    "id": "TP26",
+    "check": "harmonics 5, 7, 11, 13 of twelve pulses",
+    "value": 6.021738974126833e-09,
+    "limit": 1e-06,
+    "pass": true
+   },
+   {
+    "id": "TP26",
+    "check": "energy balance",
+    "value": 4.060710875387616e-14,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "TP27": [
+   {
+    "id": "TP27",
+    "check": "transformer with any shift against sequences",
+    "value": 7.174460918716471e-14,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "TP28": [
+   {
+    "id": "TP28",
+    "check": "four coupled windings against their matrix",
+    "value": 3.1609099537489194e-16,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "TP29": [
+   {
+    "id": "TP29",
+    "check": "five different conductors against a chain of matrices",
+    "value": 1.5832381330053311e-12,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "TP30": [
+   {
+    "id": "TP30",
+    "check": "power, current, impedance, low voltage: against phasors",
+    "value": 3.491712085924689e-09,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "TP30",
+    "check": "energy balance",
+    "value": 2.834154054268681e-13,
+    "limit": 1e-09,
+    "pass": true
+   }
+  ],
+  "TP31": [
+   {
+    "id": "TP31",
+    "check": "step of the demand against matrix exponentials",
+    "value": 4.68762372606064e-11,
+    "limit": 1e-07,
+    "pass": true
+   },
+   {
+    "id": "TP31",
+    "check": "energy balance",
+    "value": 7.834521555171968e-13,
+    "limit": 1e-09,
     "pass": true
    }
   ],
@@ -6814,6 +8514,11 @@
    "pass": true
   },
   {
+   "file": "terminals",
+   "title": "every block with terminals has room for its pins and their labels",
+   "pass": true
+  },
+  {
    "file": "wiring",
    "title": "a wire survives the diagram being redrawn at any moment of the drag",
    "pass": true
@@ -6828,7 +8533,7 @@
   {
    "name": "the official client connects",
    "pass": true,
-   "detail": "5.8 s"
+   "detail": "6.4 s"
   },
   {
    "name": "it accepts the tool list",
@@ -6838,17 +8543,17 @@
   {
    "name": "it reads the guide",
    "pass": true,
-   "detail": "5.8 s"
+   "detail": "6.4 s"
   },
   {
    "name": "the example of the guide builds",
    "pass": true,
-   "detail": "6.0 s"
+   "detail": "6.7 s"
   },
   {
    "name": "and passes its checks",
    "pass": true,
-   "detail": "6.2 s"
+   "detail": "6.9 s"
   },
   {
    "name": "a mistake comes back as advice",
@@ -6858,7 +8563,7 @@
   {
    "name": "verifications follow each other quickly",
    "pass": true,
-   "detail": "4.0 ms each"
+   "detail": "3.0 ms each"
   },
   {
    "name": "twenty requests at once get their own answers",

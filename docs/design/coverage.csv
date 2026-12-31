@@ -1,14 +1,14 @@
 area,group,simscape_electrical_block,status,our_blocks,difference,stage,library_block
 Connectors and References,Connections,Electrical Reference,covered,electrical.ground,,0,
 Connectors and References,Connections,PS Three-Element Demux,covered,control.demux,,0,
-Connectors and References,Connections,Busbar (DC),partly,microgrid.bus,"a DC bus with capacitance, no load flow",3,
+Connectors and References,Connections,Busbar (DC),covered,library.dc_busbar,,3,DCBusbar
 Connectors and References,Connections,Cable and Connectors,missing,,,4,
-Connectors and References,Connections,Busbar,missing,,,4,
-Connectors and References,Connections,Delta Reference (Three-Phase),missing,,,4,
+Connectors and References,Connections,Busbar,buildable,library.three_phase_meter,a wire is one; the meter shows what flows,4,
+Connectors and References,Connections,Delta Reference (Three-Phase),buildable,library.earthing_transformer,gives a network without a neutral a point to earth,4,
 Connectors and References,Connections,Floating Neutral (Three-Phase),buildable,electrical.phase_splitter library.open_end,the three wires of a splitter joined,4,
 Connectors and References,Connections,Floating Reference,missing,,,1,
 Connectors and References,Connections,Grounded Neutral (Three-Phase),buildable,electrical.phase_splitter electrical.ground,the three wires of a splitter joined and earthed,4,
-Connectors and References,Connections,Neutral Port (Three-Phase),missing,,,4,
+Connectors and References,Connections,Neutral Port (Three-Phase),buildable,electrical.phase_splitter,the three wires of a splitter joined and led out,4,
 Connectors and References,Connections,Open Circuit,covered,library.open_end,,1,OpenEnd
 Connectors and References,Connections,Open Circuit (Three-Phase),buildable,electrical.phase_splitter library.open_end,an open end on each phase,4,
 Connectors and References,Connections,Phase Permute,buildable,electrical.phase_splitter,two splitters with crossed wires,4,
@@ -19,17 +19,17 @@ Electromechanical,System-Level Modeling,Simplified Generator,partly,machine.sync
 Electromechanical,System-Level Modeling,Magnetic Rotor,missing,,,7,
 Electromechanical,System-Level Modeling,Rotating Air Gap,missing,,,7,
 Electromechanical,Asynchronous,Simplified Induction Motor,covered,machine.induction,ours is the more detailed one,0,
-Electromechanical,Asynchronous,Induction Machine Squirrel Cage,partly,machine.induction library.induction_machine,"two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals",5,InductionMachine InductionMotor
-Electromechanical,Asynchronous,Induction Machine Wound Rotor,partly,machine.wound_rotor library.induction_machine,"two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals",5,InductionMachine InductionMotor
+Electromechanical,Asynchronous,Induction Machine Squirrel Cage,covered,library.induction_machine library.induction_motor,,5,InductionMachine InductionMotor
+Electromechanical,Asynchronous,Induction Machine Wound Rotor,partly,library.induction_motor library.induction_machine,"the slip rings are signals, not terminals",5,InductionMachine InductionMotor
 Electromechanical,Asynchronous,Induction Machine Measurement,covered,library.machine_measurement library.slip_measurement,,5,MachineMeasurement SlipMeasurement
 Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Squirrel Cage),missing,,,5,
 Electromechanical,Asynchronous,FEM-Parameterized Induction Machine (Wound Rotor),missing,,,5,
-Electromechanical,Asynchronous,Induction Machine (Single-Phase),missing,,,5,
-Electromechanical,Brushed Motors,DC Motor,partly,machine.dc control.dc_motor,"voltage is a signal, not a circuit terminal",3,DCMotor
-Electromechanical,Brushed Motors,Shunt Motor,partly,machine.dc,"voltage is a signal, not a circuit terminal",3,DCMotor
-Electromechanical,Brushed Motors,RC Servo,buildable,control.dc_motor control.pid,,5,
-Electromechanical,Brushed Motors,Compound Motor,missing,,,5,DCMotor
-Electromechanical,Brushed Motors,Universal Motor,missing,,,5,DCMotor
+Electromechanical,Asynchronous,Induction Machine (Single-Phase),covered,library.single_phase_induction_motor,,5,SinglePhaseInductionMotor
+Electromechanical,Brushed Motors,DC Motor,covered,library.dc_motor,,3,DCMotor
+Electromechanical,Brushed Motors,Shunt Motor,covered,library.dc_motor,,3,DCMotor
+Electromechanical,Brushed Motors,RC Servo,covered,library.servo_pulse_decoder library.dc_motor library.speed_controller library.dc_current_controller,,5,ServoPulseDecoder DCMotor SpeedController DCCurrentController
+Electromechanical,Brushed Motors,Compound Motor,covered,library.dc_motor,,5,DCMotor
+Electromechanical,Brushed Motors,Universal Motor,covered,library.dc_motor,,5,DCMotor
 Electromechanical,Mechanical,Machine Inertia,covered,shaft.inertia,,0,
 Electromechanical,Mechanical,Machine Mechanical Power,buildable,shaft.torque control.expression,,6,MechanicalPower
 Electromechanical,Mechatronic Actuators,FEM-Parameterized Linear Actuator,missing,,,7,
@@ -41,23 +41,23 @@ Electromechanical,Mechatronic Actuators,Piezo Linear Actuator,missing,,,7,
 Electromechanical,Mechatronic Actuators,Piezo Rotary Actuator,missing,,,7,
 Electromechanical,Mechatronic Actuators,Piezo Stack,missing,,,7,
 Electromechanical,Mechatronic Actuators,Solenoid,missing,,,7,
-Electromechanical,Permanent Magnet,PMSM,partly,machine.pmsm library.permanent_magnet_machine,"two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals",5,PermanentMagnetMachine PermanentMagnetMotor
-Electromechanical,Permanent Magnet,BLDC,partly,library.brushless_machine,"voltages and currents are signals, not terminals",5,BrushlessMachine BrushlessMotor
+Electromechanical,Permanent Magnet,PMSM,partly,library.permanent_magnet_motor library.permanent_magnet_machine,with terminals only for equal inductances in d and q; the form with signals has both,5,PermanentMagnetMachine PermanentMagnetMotor
+Electromechanical,Permanent Magnet,BLDC,covered,library.brushless_machine library.brushless_motor,,5,BrushlessMachine BrushlessMotor
 Electromechanical,Permanent Magnet,FEM-Parameterized PMSM,missing,,,5,
 Electromechanical,Permanent Magnet,Hybrid Excitation PMSM,partly,library.hybrid_excitation_machine,"voltages and currents are signals, not terminals",5,HybridExcitationMachine
 Electromechanical,Permanent Magnet,PMLSM,missing,,,7,
-Electromechanical,Permanent Magnet,PMSM (Single-Phase),missing,,,5,PermanentMagnetMotor
-Electromechanical,Permanent Magnet,PMSM (Four-Phase),missing,,,5,PermanentMagnetMotor
-Electromechanical,Permanent Magnet,PMSM (Five-Phase),missing,,,5,PermanentMagnetMotor
-Electromechanical,Permanent Magnet,"PMSM (Six-Phase, Symmetrical)",missing,,,5,PermanentMagnetMotor
-Electromechanical,Permanent Magnet,PMSM (Dual-Star),missing,,,5,PermanentMagnetMotor
+Electromechanical,Permanent Magnet,PMSM (Single-Phase),covered,library.permanent_magnet_motor,,5,PermanentMagnetMotor
+Electromechanical,Permanent Magnet,PMSM (Four-Phase),covered,library.permanent_magnet_motor,,5,PermanentMagnetMotor
+Electromechanical,Permanent Magnet,PMSM (Five-Phase),covered,library.permanent_magnet_motor,,5,PermanentMagnetMotor
+Electromechanical,Permanent Magnet,"PMSM (Six-Phase, Symmetrical)",covered,library.permanent_magnet_motor,,5,PermanentMagnetMotor
+Electromechanical,Permanent Magnet,PMSM (Dual-Star),covered,library.permanent_magnet_motor,,5,PermanentMagnetMotor
 Electromechanical,Reluctance and Stepper,Synchronous Reluctance Machine,partly,machine.reluctance library.synchronous_reluctance_machine,"two forms: one with terminals, balanced and without saturation; one with every phase, whose voltages and currents are signals",5,SynchronousReluctanceMachine
-Electromechanical,Reluctance and Stepper,Stepper Motor,missing,,,5,
-Electromechanical,Reluctance and Stepper,Stepper Motor Driver,missing,,,5,
-Electromechanical,Reluctance and Stepper,Switched Reluctance Machine,missing,,,5,
-Electromechanical,Reluctance and Stepper,Switched Reluctance Machine (Multi-Phase),missing,,,5,
-Electromechanical,Reluctance and Stepper,Unipolar Stepper Motor,missing,,,5,
-Electromechanical,Reluctance and Stepper,Unipolar Stepper Motor Driver,missing,,,5,
+Electromechanical,Reluctance and Stepper,Stepper Motor,covered,library.stepper_motor,,5,StepperMotor
+Electromechanical,Reluctance and Stepper,Stepper Motor Driver,partly,library.stepper_driver,"voltages and currents are signals, not terminals",5,StepperDriver
+Electromechanical,Reluctance and Stepper,Switched Reluctance Machine,partly,library.switched_reluctance_machine,"voltages and currents are signals, not terminals",5,SwitchedReluctanceMachine
+Electromechanical,Reluctance and Stepper,Switched Reluctance Machine (Multi-Phase),partly,library.switched_reluctance_machine,"voltages and currents are signals, not terminals",5,SwitchedReluctanceMachine
+Electromechanical,Reluctance and Stepper,Unipolar Stepper Motor,covered,library.stepper_motor,,5,StepperMotor
+Electromechanical,Reluctance and Stepper,Unipolar Stepper Motor Driver,partly,library.stepper_driver,"voltages and currents are signals, not terminals",5,StepperDriver
 Electromechanical,Synchronous,Simplified Synchronous Machine,covered,machine.synchronous,ours is the more detailed one,0,
 Electromechanical,Synchronous,Synchronous Machine Model 2.1,covered,machine.synchronous,"same windings, balanced in both; field voltage is a signal",0,
 Electromechanical,Synchronous,Synchronous Machine Salient Pole,partly,machine.synchronous library.salient_pole_machine,"balanced, no saturation; a second form with voltages and currents as signals",6,SalientPoleMachine
@@ -72,38 +72,38 @@ Electromechanical,Synchronous,Synchronous Machine GENTPJ,missing,,,6,SaturableMa
 Electromechanical,Synchronous,Synchronous Machine GENQEC,missing,,,6,SaturableMachine
 Electromechanical,Synchronous,Vectorized Synchronous Machine GENROU,missing,,,6,RoundRotorMachines
 Electromechanical,Synchronous,Synchronous Machine (Six-Phase),missing,,,5,
-Integrated Circuits,General Circuits,Comparator,partly,control.compare,"signals only, no circuit terminals",8,
+Integrated Circuits,General Circuits,Comparator,covered,library.comparator,,8,Comparator
 Integrated Circuits,General Circuits,Multiplier,partly,control.product,"signals only, no circuit terminals",8,
 Integrated Circuits,General Circuits,Voltage-Controlled Oscillator,buildable,control.integrator control.expression electrical.voltage_source,,8,
-Integrated Circuits,General Circuits,Band-Limited Op-Amp,missing,,,8,
+Integrated Circuits,General Circuits,Band-Limited Op-Amp,covered,library.operational_amplifier,,8,OperationalAmplifier
 Integrated Circuits,General Circuits,Controlled PWM Voltage,covered,library.pulse_width_modulator library.voltage_source,,3,PulseWidthModulator VoltageSource
-Integrated Circuits,General Circuits,Finite-Gain Op-Amp,missing,,,8,
-Integrated Circuits,General Circuits,Fully Differential Op-Amp,missing,,,8,
-Integrated Circuits,General Circuits,Operational Transconductance Amplifier,missing,,,8,
-Integrated Circuits,General Circuits,Push-Pull Output,missing,,,8,
+Integrated Circuits,General Circuits,Finite-Gain Op-Amp,covered,library.operational_amplifier,,8,OperationalAmplifier
+Integrated Circuits,General Circuits,Fully Differential Op-Amp,covered,library.operational_amplifier,,8,OperationalAmplifier
+Integrated Circuits,General Circuits,Operational Transconductance Amplifier,covered,library.transconductance_amplifier,,8,TransconductanceAmplifier
+Integrated Circuits,General Circuits,Push-Pull Output,covered,library.push_pull_output,,8,PushPullOutput
 Integrated Circuits,General Circuits,Timer,missing,,,8,
-Integrated Circuits,Logic,CMOS AND,partly,control.logic,"signals only, no circuit terminals",8,
-Integrated Circuits,Logic,CMOS NAND,partly,control.logic,"signals only, no circuit terminals",8,
-Integrated Circuits,Logic,CMOS NOR,partly,control.logic,"signals only, no circuit terminals",8,
-Integrated Circuits,Logic,CMOS NOT,partly,control.logic,"signals only, no circuit terminals",8,
-Integrated Circuits,Logic,CMOS OR,partly,control.logic,"signals only, no circuit terminals",8,
-Integrated Circuits,Logic,CMOS XOR,partly,control.logic,"signals only, no circuit terminals",8,
-Integrated Circuits,Logic,Schmitt Trigger,partly,control.relay,"signals only, no circuit terminals",8,
-Integrated Circuits,Logic,S-R Latch,buildable,control.logic control.switch control.unit_delay,"sampled, signals only",8,
-Integrated Circuits,Logic,D Latch,buildable,control.logic control.switch control.unit_delay,"sampled, signals only",8,
-Integrated Circuits,Logic,D Flip-Flop,buildable,control.logic control.switch control.unit_delay,"sampled, signals only",8,
-Integrated Circuits,Logic,CMOS Buffer,missing,,,8,
+Integrated Circuits,Logic,CMOS AND,covered,library.logic_gate,,8,LogicGate
+Integrated Circuits,Logic,CMOS NAND,covered,library.logic_gate,,8,LogicGate
+Integrated Circuits,Logic,CMOS NOR,covered,library.logic_gate,,8,LogicGate
+Integrated Circuits,Logic,CMOS NOT,covered,library.logic_gate,,8,LogicGate
+Integrated Circuits,Logic,CMOS OR,covered,library.logic_gate,,8,LogicGate
+Integrated Circuits,Logic,CMOS XOR,covered,library.logic_gate,,8,LogicGate
+Integrated Circuits,Logic,Schmitt Trigger,covered,library.logic_gate,,8,LogicGate
+Integrated Circuits,Logic,S-R Latch,covered,library.logic_memory,,8,LogicMemory
+Integrated Circuits,Logic,D Latch,covered,library.logic_memory,,8,LogicMemory
+Integrated Circuits,Logic,D Flip-Flop,covered,library.logic_memory,,8,LogicMemory
+Integrated Circuits,Logic,CMOS Buffer,covered,library.logic_gate,,8,LogicGate
 Passive,Basic,Resistor,covered,electrical.resistor,,0,Resistor
 Passive,Basic,Capacitor,covered,electrical.capacitor,,0,Capacitor
 Passive,Basic,Inductor,covered,electrical.inductor,,0,Inductor
-Passive,Basic,Constant Power Load (Three-Phase),partly,ac.load,does not turn into an impedance at low voltage,4,
+Passive,Basic,Constant Power Load (Three-Phase),covered,library.three_phase_variable_load,,4,ThreePhaseVariableLoad
 Passive,Basic,Constant Power Load,covered,library.controlled_load,,3,ControlledLoad
 Passive,Basic,Dynamic Load,covered,library.controlled_load,,3,ControlledLoad
-Passive,Basic,Dynamic Load (Three-Phase),partly,ac.load,active and reactive power scale together,4,
+Passive,Basic,Dynamic Load (Three-Phase),covered,library.three_phase_variable_load,,4,ThreePhaseVariableLoad
 Passive,Basic,Supercapacitor,covered,library.supercapacitor,,3,Supercapacitor
 Passive,Basic,Constant Current Load,covered,library.controlled_load,,3,ControlledLoad
 Passive,Basic,Crystal,buildable,electrical.resistor electrical.inductor electrical.capacitor,,8,
-Passive,Basic,Constant Current Load (Three-Phase),missing,,,4,
+Passive,Basic,Constant Current Load (Three-Phase),covered,library.three_phase_variable_load,,4,ThreePhaseVariableLoad
 Passive,Basic,Diffusion Resistor,missing,,,8,
 Passive,Basic,Eddy Current,missing,,,7,
 Passive,Basic,Incandescent Lamp,missing,,,3,
@@ -123,30 +123,30 @@ Passive,Lines,DC Cable,covered,library.sectioned_line,,3,SectionedLine
 Passive,Lines,Transmission Line,covered,library.sectioned_line,,3,SectionedLine
 Passive,Lines,Coupled Lines (Pair),covered,library.coupled_line_pair,,3,CoupledLinePair
 Passive,Lines,Coupled Lines (Three-Phase),covered,library.three_phase_impedance,,4,ThreePhaseImpedance
-Passive,Lines,Multiphase Coupled Lines,missing,,,4,
+Passive,Lines,Multiphase Coupled Lines,covered,library.multiconductor_line,,4,MulticonductorLine
 Passive,Lines,Frequency-Dependent Overhead Line (Three-Phase),missing,,,6,OverheadLine
 Passive,Lines,Multiphase Distributed Parameter Line,missing,,,6,TravellingWaveLine
 Passive,RLC Assemblies,Delta-Connected Load,covered,library.three_phase_load library.three_phase_rated_load,,4,ThreePhaseLoad ThreePhaseRatedLoad
 Passive,RLC Assemblies,Wye-Connected Load,covered,library.three_phase_load library.three_phase_rated_load,,4,ThreePhaseLoad ThreePhaseRatedLoad
-Passive,RLC Assemblies,Delta-Connected Variable Load,partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,
-Passive,RLC Assemblies,Wye-Connected Variable Load,partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,
-Passive,RLC Assemblies,Wye-Connected Variable Load (lagging),partly,ac.load,"balanced, so star and delta are the same; only a power load varies",4,
+Passive,RLC Assemblies,Delta-Connected Variable Load,covered,library.three_phase_variable_load,,4,ThreePhaseVariableLoad
+Passive,RLC Assemblies,Wye-Connected Variable Load,covered,library.three_phase_variable_load,,4,ThreePhaseVariableLoad
+Passive,RLC Assemblies,Wye-Connected Variable Load (lagging),covered,library.three_phase_variable_load,,4,ThreePhaseVariableLoad
 Passive,RLC Assemblies,RLC (Three-Phase),covered,library.three_phase_rlc,,4,ThreePhaseRLC
-Passive,Thermal,Cauer Thermal Model,buildable,control.first_order electrical.capacitor,by the analogy of heat and current,7,
-Passive,Thermal,Foster Thermal Model,buildable,control.first_order electrical.capacitor,by the analogy of heat and current,7,
-Passive,Thermal,Heatsink,missing,,,7,
-Passive,Thermal,Thermal Resistor,missing,,,7,
+Passive,Thermal,Cauer Thermal Model,covered,library.cauer_ladder,,7,CauerLadder
+Passive,Thermal,Foster Thermal Model,covered,library.foster_ladder,,7,FosterLadder
+Passive,Thermal,Heatsink,covered,library.heat_sink,,7,HeatSink
+Passive,Thermal,Thermal Resistor,partly,library.heating_resistor,its resistance does not change with its temperature,7,HeatingResistor
 Passive,Transformers,Two-Winding Transformer (Three-Phase),covered,library.three_phase_transformer,,4,ThreePhaseTransformer
 Passive,Transformers,Center-Tapped Transformer,covered,library.single_phase_transformer,,3,SinglePhaseTransformer
 Passive,Transformers,Earthing Transformer,covered,library.earthing_transformer,,4,EarthingTransformer
 Passive,Transformers,Mutual Inductor,covered,library.coupled_inductors,,1,CoupledInductors
 Passive,Transformers,Nonlinear Transformer,missing,,,3,
-Passive,Transformers,Phase-Shifting Transformer,missing,,,4,
+Passive,Transformers,Phase-Shifting Transformer,covered,library.phase_shifting_transformer,,4,PhaseShiftingTransformer
 Passive,Transformers,Tap-Changing Transformer,covered,library.tap_changing_transformer,,3,TapChangingTransformer
-Passive,Transformers,Three-Winding Mutual Inductor,missing,,,1,
+Passive,Transformers,Three-Winding Mutual Inductor,covered,library.coupled_windings,,1,CoupledWindings
 Passive,Transformers,Three-Winding Nonlinear Transformer,missing,,,3,
-Passive,Transformers,Three-Winding Transformer (Three-Phase),missing,,,4,
-Passive,Transformers,Zigzag-Delta-Wye Transformer,missing,,,4,
+Passive,Transformers,Three-Winding Transformer (Three-Phase),covered,library.three_winding_transformer,,4,ThreeWindingTransformer
+Passive,Transformers,Zigzag-Delta-Wye Transformer,covered,library.three_winding_transformer library.phase_shifting_transformer,,4,ThreeWindingTransformer PhaseShiftingTransformer
 Semiconductors and Converters,Semiconductors,Current Limiter,missing,,,3,
 Semiconductors and Converters,Semiconductors,Diode,covered,library.ideal_diode,,1,IdealDiode
 Semiconductors and Converters,Semiconductors,Gate Driver,covered,library.gate_driver,,3,GateDriver
@@ -233,8 +233,8 @@ Sources,Sources,Battery,covered,library.battery,,3,Battery
 Sources,Sources,Battery (Table-Based),partly,microgrid.battery_cell microgrid.battery ev.battery library.table_battery,on a DC bus or by signals; no temperature or ageing; a second form with voltages and currents as signals,3,TableBattery
 Sources,Sources,Solar Cell,covered,library.solar_array,,3,SolarArray
 Sources,Sources,Fuel Cell,covered,library.fuel_cell,,3,FuelCell
-Sources,Sources,Positive Supply Rail,buildable,electrical.voltage_source control.constant,,3,
-Sources,Sources,Negative Supply Rail,buildable,electrical.voltage_source control.constant,,3,
+Sources,Sources,Positive Supply Rail,covered,library.supply_rail,,3,SupplyRail
+Sources,Sources,Negative Supply Rail,covered,library.supply_rail,,3,SupplyRail
 Sources,Sources,Piecewise Linear Voltage Source,covered,library.programmed_signal library.voltage_source,,3,ProgrammedSignal VoltageSource
 Sources,Sources,Piecewise Linear Current Source,covered,library.programmed_signal library.current_source,,3,ProgrammedSignal CurrentSource
 Sources,Sources,Pulse Voltage Source,covered,library.programmed_signal library.voltage_source,,3,ProgrammedSignal VoltageSource
@@ -340,9 +340,9 @@ Control,Induction Machine Control,Induction Machine Field-Oriented Control,cover
 Control,Induction Machine Control,Induction Machine Current Controller,covered,library.current_controller,,5,CurrentController
 Control,Induction Machine Control,Induction Machine Scalar Control,covered,library.scalar_control,,5,ScalarControl
 Control,Induction Machine Control,Induction Machine Direct Torque Control,covered,library.direct_torque_control,,5,DirectTorqueControl
-Control,Induction Machine Control,Induction Machine Direct Torque Control (Single-Phase),missing,,,5,
+Control,Induction Machine Control,Induction Machine Direct Torque Control (Single-Phase),covered,library.single_phase_torque_control,,5,SinglePhaseTorqueControl
 Control,Induction Machine Control,Induction Machine Direct Torque Control with Space Vector Modulator,covered,library.direct_torque_vector_control,,5,DirectTorqueVectorControl
-Control,Induction Machine Control,Induction Machine Field-Oriented Control (Single-Phase),missing,,,5,
+Control,Induction Machine Control,Induction Machine Field-Oriented Control (Single-Phase),covered,library.single_phase_induction_control,,5,SinglePhaseInductionControl
 Control,Mathematical Transforms,Clarke Transform,covered,library.clarke_transform,,2,ClarkeTransform
 Control,Mathematical Transforms,Inverse Clarke Transform,covered,library.clarke_transform,,2,ClarkeTransform
 Control,Mathematical Transforms,Park Transform,covered,library.park_transform,,2,ParkTransform
@@ -359,7 +359,7 @@ Control,Mathematical Transforms,Inverse Symmetrical-Components Transform,covered
 Control,Mathematical Transforms,Symmetrical-Components Transform,covered,library.symmetrical_components,,2,SymmetricalComponents
 Control,Measurements,Power Measurement (Three-Phase),covered,library.power_measurement,,2,PowerMeasurement
 Control,Measurements,"Power Measurement (Three-Phase, Instantaneous)",covered,library.instantaneous_power,,2,InstantaneousPower
-Control,Measurements,"Phasor Measurement Unit (PMU, Three-Phase)",missing,,,6,
+Control,Measurements,"Phasor Measurement Unit (PMU, Three-Phase)",covered,library.phasor_measurement,,6,PhasorMeasurement
 Control,Measurements,Power Measurement,covered,library.power_measurement,,2,PowerMeasurement
 Control,Measurements,RMS Measurement,covered,library.rms_measurement,,2,RmsMeasurement
 Control,Measurements,Sequence Analyzer,covered,library.sequence_measurement,,2,SequenceMeasurement
@@ -394,8 +394,8 @@ Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Four-phase, T
 Control,Pulse Width Modulation,"PWM Timing and Waveform Generator (Five-phase, Two-level)",covered,library.modulation_wave,,2,ModulationWave
 Control,Pulse Width Modulation,Thyristor 6-Pulse Generator,covered,library.thyristor_pulses,,2,ThyristorPulses
 Control,Pulse Width Modulation,Thyristor 12-Pulse Generator,covered,library.thyristor_pulses,,2,ThyristorPulses
-Control,Renewables Control,Impedance Scan (Three-Phase),missing,,,6,
-Control,Renewables Control,Solar PV Controller (Three-Phase),missing,,,6,
+Control,Renewables Control,Impedance Scan (Three-Phase),covered,library.impedance_scan,,6,ImpedanceScan
+Control,Renewables Control,Solar PV Controller (Three-Phase),covered,library.solar_plant_controller,,6,SolarPlantController
 Control,SM Control,SM Governor with Droop,covered,library.steam_governor,,6,SteamGovernor
 Control,SM Control,SM AC1C,covered,library.ac_exciter,,6,ACExciter
 Control,SM Control,SM AC2C,covered,library.ac_exciter,,6,ACExciter
@@ -427,10 +427,10 @@ Control,SM Control,SM PSS7C,covered,library.dual_stabiliser,,6,DualStabiliser
 Control,SM Control,SM Current Controller,covered,library.field_current_controller,,5,FieldCurrentController
 Control,SM Control,SM Current Reference Generator,covered,library.field_current_reference,,5,FieldCurrentReference
 Control,SM Control,SM Field-Oriented Control,covered,library.field_winding_control,,5,FieldWindingControl
-Control,SRM Control,SRM Commutation Logic,missing,,,5,
-Control,SRM Control,SRM Current Controller,missing,,,5,
-Control,SRM Control,SRM Current Controller with PWM Generation,missing,,,5,
-Control,SRM Control,SRM Hysteresis Current Controller,missing,,,5,
+Control,SRM Control,SRM Commutation Logic,covered,library.reluctance_commutation,,5,ReluctanceCommutation
+Control,SRM Control,SRM Current Controller,covered,library.reluctance_current_controller,,5,ReluctanceCurrentController
+Control,SRM Control,SRM Current Controller with PWM Generation,covered,library.reluctance_current_controller library.reluctance_pulses,,5,ReluctanceCurrentController ReluctancePulses
+Control,SRM Control,SRM Hysteresis Current Controller,covered,library.reluctance_hysteresis_control,,5,ReluctanceHysteresisControl
 Control,Turbine-Governors Control,Controller LCFB1,covered,library.load_controller,,6,LoadController
 Control,Turbine-Governors Control,Governor Type 1,covered,library.steam_turbine_governor,,6,SteamTurbineGovernor
 Control,Turbine-Governors Control,Governor Type 3,covered,library.hydro_governor,,6,HydroGovernor
