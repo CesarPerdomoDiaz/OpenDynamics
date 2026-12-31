@@ -256,7 +256,9 @@ outports(::TwiceAtOnce) = [Port("out")]
 initial_continuous(::TwiceAtOnce) = [0.0]
 condition_count(::TwiceAtOnce) = 2
 EB.derivatives!(dx, ::TwiceAtOnce, x, z, u, t) = (dx[1] = 0; nothing)
-outputs!(y, b::TwiceAtOnce, x, z, u, t) = (y[1][] = (1.0, b.first, b.second)[round(Int, x[1]) + 1]; nothing)
+function outputs!(y, b::TwiceAtOnce, x, z, u, t)
+    (y[1][] = (1.0, b.first, b.second)[round(Int, x[1]) + 1]; nothing)
+end
 function EB.conditions!(on, ::TwiceAtOnce, x, z, u, t)
     on[1], on[2] = t >= 1 && x[1] < 0.5, 0.5 < x[1] < 1.5
     return nothing
@@ -278,12 +280,14 @@ EB.event!(x, ::TwiceAtOnce, k, on, z, u, t) = (on && (x[1] = k); nothing)
     # held there. At the same instant the voltage rises to 2, so the regulator turns back. The
     # field voltage has to fall to zero.
     b = DCExciter(; supply = "terminals", upper = 3.0, lower = -3.0)
-    r = simulate(["a" => TwiceAtOnce(0.5, 2.0), "b" => b], ["a.out" => "b.terminal_voltage"], 9.0;
+    r = simulate(
+        ["a" => TwiceAtOnce(0.5, 2.0), "b" => b], ["a.out" => "b.terminal_voltage"], 9.0;
         inputs = ["b.reference" => t -> 0.0, "b.stabiliser" => t -> 0.0])
     record("GR44", "ceiling that falls onto the state and rises again at once",
         last(r, "b.field_voltage"), 1e-12)
     # the switch of a stabiliser: its power falls and comes back within the same instant
-    b = DualStabiliser(; switched = true, washouts_1 = [0.0, 0.0], ramp_stages = 0, gain = 1.0,
+    b = DualStabiliser(;
+        switched = true, washouts_1 = [0.0, 0.0], ramp_stages = 0, gain = 1.0,
         gain_2 = 0.0, gain_3 = 0.0, leads = zeros(4), lags = zeros(4), lower = -9.0, upper = 9.0)
     for (one, two, works) in ((0.0, 1.0, true), (0.0, 0.1, false))
         r = simulate(["a" => TwiceAtOnce(one, two), "b" => b], ["a.out" => "b.power"], 2.0;
