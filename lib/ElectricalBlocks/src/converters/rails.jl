@@ -4,7 +4,9 @@
 struct RailVoltage <: SignalBlock
     voltage::Float64
 end
-outports(::RailVoltage) = [Port("rail_voltage"; unit = "V", help = "The voltage that was set")]
+function outports(::RailVoltage)
+    [Port("rail_voltage"; unit = "V", help = "The voltage that was set")]
+end
 outputs!(y, b::RailVoltage, x, z, u, t) = (y[1][] = b.voltage; nothing)
 
 """
@@ -71,7 +73,8 @@ function parts(b::DCBusbar)
     return q.list
 end
 function measures(b::DCBusbar)
-    ["voltage" => (at(b, b.capacitance > 0 ? "store" : "voltage"), :v,
+    [
+        "voltage" => (at(b, b.capacitance > 0 ? "store" : "voltage"), :v,
             "Voltage from the bar to n"),
         "current" => ([at(b, "current$k") for k in 1:(b.connections)], :i,
             "Current from each terminal into the bar")]

@@ -338,7 +338,7 @@ end
     w = 2pi * 1e4
     for (supply, extra, wires, more, offset) in (("fixed", [], String[], "", Float64[]),
         ("terminals", ["plus" => VoltageSource(), "minus" => VoltageSource()],
-            ["plus.p amp.p", "minus.p amp.n"], " plus.n minus.n", [12.0, -12.0]))
+        ["plus.p amp.p", "minus.p amp.n"], " plus.n minus.n", [12.0, -12.0]))
         ps = flat(
             [rest; "amp" => OperationalAmplifier(; gain = 1e4, supply); extra],
             [joints; wires], "in.n amp.in_p load.n" * more)
@@ -346,8 +346,8 @@ end
         s = Waves([0.0; offset], [3.0; zeros(n)], [w; zeros(n)], zeros(n + 1))
         # Only the end of a run is compared. At the limit the voltages follow from the rails alone,
         # so two runs end just after the amplifier has left it, and in the middle of the swing.
-        for (tend, place) in
-            ((1.45e-4, "after leaving it"), (1.5e-4, "in the swing"), (1.7e-4, "at it"))
+        for (tend, place) in ((1.45e-4, "after leaving it"), (1.5e-4, "in the swing"), (
+            1.7e-4, "at it"))
             e, changes = difference(ps, s, Vector{Float64}[], tend; step = "0.01u")
             record("EL20", "amplifier and its limit, $supply, $place, $changes changes", e, 1e-5)
         end

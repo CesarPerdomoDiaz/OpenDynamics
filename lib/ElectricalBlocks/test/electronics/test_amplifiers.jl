@@ -124,9 +124,11 @@ end
     M[4, 1:2] += [A / 2, -A / 2] * o
     x = M \ [g * u, 0, vc * o, vc * o]
     record("EL04", "amplifier with two outputs",
-        off([last(s, "c.load_voltage"), last(s, "c.f1_voltage"), last(s, "c.f2_voltage"),
+        off(
+            [last(s, "c.load_voltage"), last(s, "c.f1_voltage"), last(s, "c.f2_voltage"),
                 1e3last(s, "c.cell_current_p")],
-            [x[3] - x[4], x[1] - x[4], x[2] - x[3], 1e3 * ((x[3] - x[4]) * l + (x[3] - x[2]) * f)]),
+            [x[3] - x[4], x[1] - x[4], x[2] - x[3],
+                1e3 * ((x[3] - x[4]) * l + (x[3] - x[2]) * f)]),
         1e-10)
     record("EL04", "  energy balance", s.energy["c"], 1e-9)
 end
@@ -145,11 +147,13 @@ end
             outputs = ["store.voltage", "cell.current"])
         v, i = s["c.store_voltage"], s["c.cell_current"]
         k = findfirst(q -> abs(q) < 1e-9, i[3:end]) + 2
-        worst = max(worst, abs(s.t[k] / due - 1), abs(last(s, "c.store_voltage") / 12s_ - 1),
+        worst = max(
+            worst, abs(s.t[k] / due - 1), abs(last(s, "c.store_voltage") / 12s_ - 1),
             abs(v[findfirst(==(due / 3), s.t)] / 4s_ - 1), abs(i[4] / (g * u * s_) - 1))
         energy = max(energy, s.energy["c"])
     end
-    # A diode closes within 10⁻⁹ of the largest voltage, and that puts the capacitor on the rail.
+    # A diode closes within 10⁻⁹ of the largest voltage, here 24 V. That puts the capacitor on the
+    # rail, 2·10⁻⁹ of its 12 V away from where it was, and its energy changes by twice as much.
     record("EL05", "transconductance amplifier into a capacitor, until the rail", worst, 1e-8)
     record("EL05", "  energy balance", energy, 1e-8)
 end
@@ -161,7 +165,8 @@ end
     for u in (-14.0, -12.7, -3.0, -0.6, 0.0, 0.6, 0.7, 5.0, 12.4, 12.9, 14.0)
         s = amplifier(b, ["in" => VoltageSource(), "load" => Resistor(RL)],
             ["in.p cell.in", "cell.out load.p"], "in.n load.n"; stop = 1e-6,
-            inputs = ["c.in_voltage" => t -> u], outputs = ["load.voltage", "in.current", "plus.current"])
+            inputs = ["c.in_voltage" => t -> u], outputs = [
+                "load.voltage", "in.current", "plus.current"])
         # out = (B + 1) RL i, u − ub = Rb i + out, and no more than the rail
         free = max(abs(u) - ub, 0) * (B + 1) * RL / (Rb + (B + 1) * RL)
         out = sign(u) * min(free, 12.0)

@@ -124,7 +124,8 @@ end
 function measures(b::OperationalAmplifier)
     input = "input_voltage" => (1, :v, "Voltage from in_p to in_n")
     b.outputs == "one" &&
-        return [input, "current" => (at(b, "current"), :i, "Current out of the terminal out")]
+        return [
+            input, "current" => (at(b, "current"), :i, "Current out of the terminal out")]
     return [input,
         "current_p" => (at(b, "currentp"), :i, "Current out of the terminal out_p"),
         "current_n" => (at(b, "currentn"), :i, "Current out of the terminal out_n")]
@@ -214,8 +215,9 @@ function parts(b::PushPullOutput)
         x = node!(q)
         turn(a, c) = up ? (a, c) : (c, a)
         add!(q, Circuits.diode(name * "_base", turn(base, x)...; vf = b.base_voltage))
-        add!(q, Circuits.current_to_current(
-            name * "_collector", turn(rail, out)..., turn(x, out)..., b.current_gain))
+        add!(q,
+            Circuits.current_to_current(
+                name * "_collector", turn(rail, out)..., turn(x, out)..., b.current_gain))
         # saturation: a base beyond the rail gives its current to it
         add!(q, Circuits.diode(name * "_saturation", turn(base, rail)...; vf = b.base_voltage))
     end

@@ -13764,6 +13764,175 @@
     "version": 1
   },
   {
+    "category": "Logic",
+    "doc": "Its output is high while the voltage from in_p to in_n is above the threshold. In between the two thresholds of a hysteresis it keeps its state.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "in p",
+        "name": "in_p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "in n",
+        "name": "in_n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "out",
+        "name": "out",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from in_p to in_n",
+        "kind": "signal",
+        "label": "difference",
+        "name": "difference",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current out of the terminal out",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "For each output: 1 while it is joined to the rail p, 1 while it is joined to the rail n",
+        "kind": "signal",
+        "label": "gates",
+        "name": "gates",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 2
+      }
+    ],
+    "params": [
+      {
+        "default": 0,
+        "doc": "Voltage from in_p to in_n at which the output changes",
+        "group": "",
+        "kind": "real",
+        "label": "Threshold",
+        "max": null,
+        "min": null,
+        "name": "threshold",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 0,
+        "doc": "How much higher the voltage for rising is than that for falling",
+        "group": "",
+        "kind": "real",
+        "label": "Hysteresis",
+        "max": null,
+        "min": 0,
+        "name": "hysteresis",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 1.0e-7,
+        "doc": "From a change of the inputs to the output. A change that is taken back within this time does not reach the output",
+        "group": "",
+        "kind": "real",
+        "label": "Delay",
+        "max": null,
+        "min": 0,
+        "name": "delay",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": "push-pull",
+        "doc": "Push-pull: joined to p or to n. Open collector: joined to n or to nothing, so it needs a resistor to a supply",
+        "group": "",
+        "kind": "enum",
+        "label": "Output",
+        "max": null,
+        "min": null,
+        "name": "output",
+        "options": ["push-pull", "open collector"],
+        "unit": ""
+      },
+      {
+        "default": 50,
+        "doc": "Resistance between the output and the rail to which it is joined",
+        "group": "",
+        "kind": "real",
+        "label": "Output resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "output_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 10000000,
+        "doc": "Resistance between the inputs",
+        "group": "",
+        "kind": "real",
+        "label": "Input resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "input_resistance",
+        "options": [],
+        "unit": "Ω"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "comparator",
+    "title": "Comparator",
+    "type": "library.comparator",
+    "version": 1
+  },
+  {
     "category": "Loads",
     "doc": "The current of a load that takes the power or the current that the input asks for. Below its lowest voltage it becomes the resistor that takes the same there.",
     "inputs": [
@@ -15203,6 +15372,131 @@
     "symbol": "cycloconverter_controller",
     "title": "Voltage controller for a cycloconverter",
     "type": "library.cycloconverter_controller",
+    "version": 1
+  },
+  {
+    "category": "Connections",
+    "doc": "Joins several circuits and measures the current of each. It can have a capacitor, and a resistance at each connection.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "bar1",
+        "name": "bar1",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "bar3",
+        "name": "bar3",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "n",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "bar2",
+        "name": "bar2",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from the bar to n",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current from each terminal into the bar",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      }
+    ],
+    "params": [
+      {
+        "default": 3,
+        "doc": "Number of terminals at the bar",
+        "group": "",
+        "kind": "int",
+        "label": "Connections",
+        "max": 16,
+        "min": 1,
+        "name": "connections",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "Capacitor between the bar and n, 0 for none",
+        "group": "",
+        "kind": "real",
+        "label": "Capacitance",
+        "max": null,
+        "min": 0,
+        "name": "capacitance",
+        "options": [],
+        "unit": "F"
+      },
+      {
+        "default": 0,
+        "doc": "Resistance between each terminal and the bar, may be 0",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0,
+        "doc": "Voltage of the capacitor at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Start voltage",
+        "max": null,
+        "min": null,
+        "name": "start_voltage",
+        "options": [],
+        "unit": "V"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "busbar",
+    "title": "Busbar for direct current",
+    "type": "library.dc_busbar",
     "version": 1
   },
   {
@@ -23305,6 +23599,410 @@
     "version": 1
   },
   {
+    "category": "Logic",
+    "doc": "A gate with voltages at its terminals. Its inputs are compared with parts of the supply between p and n, and its output is joined to one of the rails through a resistance. With two different levels an inverter or a buffer is a Schmitt trigger.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "in1",
+        "name": "in1",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "out",
+        "name": "out",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "in2",
+        "name": "in2",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage of each input from the rail n",
+        "kind": "signal",
+        "label": "inputs",
+        "name": "inputs",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 2
+      },
+      {
+        "doc": "Voltage from p to n",
+        "kind": "signal",
+        "label": "supply",
+        "name": "supply",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current out of the terminal out",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "For each output: 1 while it is joined to the rail p, 1 while it is joined to the rail n",
+        "kind": "signal",
+        "label": "gates",
+        "name": "gates",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 2
+      }
+    ],
+    "params": [
+      {
+        "default": "NAND",
+        "doc": "When the output is high. XOR: for an odd number of high inputs",
+        "group": "",
+        "kind": "enum",
+        "label": "Operation",
+        "max": null,
+        "min": null,
+        "name": "operation",
+        "options": ["AND", "NAND", "OR", "NOR", "XOR", "XNOR", "NOT", "buffer"],
+        "unit": ""
+      },
+      {
+        "default": 2,
+        "doc": "Number of inputs, 1 for NOT and buffer",
+        "group": "",
+        "kind": "int",
+        "label": "Inputs",
+        "max": 8,
+        "min": 1,
+        "name": "inputs",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.5,
+        "doc": "Voltage above which an input counts as high, as a part of the supply",
+        "group": "",
+        "kind": "real",
+        "label": "High level",
+        "max": 1,
+        "min": 0,
+        "name": "high_level",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.5,
+        "doc": "Voltage below which it counts as low. In between it keeps its level: a Schmitt trigger",
+        "group": "",
+        "kind": "real",
+        "label": "Low level",
+        "max": 1,
+        "min": 0,
+        "name": "low_level",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1.0e-8,
+        "doc": "From a change of the inputs to the output. A change that is taken back within this time does not reach the output",
+        "group": "",
+        "kind": "real",
+        "label": "Delay",
+        "max": null,
+        "min": 0,
+        "name": "delay",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 100,
+        "doc": "Resistance between the output and the rail to which it is joined",
+        "group": "",
+        "kind": "real",
+        "label": "Output resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "output_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 1.0e-11,
+        "doc": "Capacitance from each input to the rail n, 0 for none",
+        "group": "",
+        "kind": "real",
+        "label": "Input capacitance",
+        "max": null,
+        "min": 0,
+        "name": "input_capacitance",
+        "options": [],
+        "unit": "F"
+      },
+      {
+        "default": 0,
+        "doc": "Resistance from each input to the rail n, 0 for none",
+        "group": "",
+        "kind": "real",
+        "label": "Input resistance",
+        "max": null,
+        "min": 0,
+        "name": "input_resistance",
+        "options": [],
+        "unit": "Ω"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "logic_gate",
+    "title": "Logic gate",
+    "type": "library.logic_gate",
+    "version": 1
+  },
+  {
+    "category": "Logic",
+    "doc": "Keeps one bit. Its terminals are q and its opposite q_not, and two inputs: s and r, d and enable, or d and clock. It begins at 0. If both inputs of an SR latch are high, both outputs are low, and it is reset if both fall at once.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "d",
+        "name": "d",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "clock",
+        "name": "clock",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "q",
+        "name": "q",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "q not",
+        "name": "q_not",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage of each input from the rail n",
+        "kind": "signal",
+        "label": "inputs",
+        "name": "inputs",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 2
+      },
+      {
+        "doc": "Voltage from p to n",
+        "kind": "signal",
+        "label": "supply",
+        "name": "supply",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current out of q and q_not",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 2
+      },
+      {
+        "doc": "For each output: 1 while it is joined to the rail p, 1 while it is joined to the rail n",
+        "kind": "signal",
+        "label": "gates",
+        "name": "gates",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 4
+      }
+    ],
+    "params": [
+      {
+        "default": "D flip-flop",
+        "doc": "SR latch: the first input sets, the second resets. D latch: follows the first input while the second is high. D flip-flop: takes the first input when the second rises",
+        "group": "",
+        "kind": "enum",
+        "label": "Kind",
+        "max": null,
+        "min": null,
+        "name": "kind",
+        "options": ["SR latch", "D latch", "D flip-flop"],
+        "unit": ""
+      },
+      {
+        "default": 0.5,
+        "doc": "Voltage above which an input counts as high, as a part of the supply",
+        "group": "",
+        "kind": "real",
+        "label": "High level",
+        "max": 1,
+        "min": 0,
+        "name": "high_level",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.5,
+        "doc": "Voltage below which it counts as low. In between it keeps its level: a Schmitt trigger",
+        "group": "",
+        "kind": "real",
+        "label": "Low level",
+        "max": 1,
+        "min": 0,
+        "name": "low_level",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1.0e-8,
+        "doc": "From a change of the inputs to the output. A change that is taken back within this time does not reach the output",
+        "group": "",
+        "kind": "real",
+        "label": "Delay",
+        "max": null,
+        "min": 0,
+        "name": "delay",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 100,
+        "doc": "Resistance between the output and the rail to which it is joined",
+        "group": "",
+        "kind": "real",
+        "label": "Output resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "output_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 1.0e-11,
+        "doc": "Capacitance from each input to the rail n, 0 for none",
+        "group": "",
+        "kind": "real",
+        "label": "Input capacitance",
+        "max": null,
+        "min": 0,
+        "name": "input_capacitance",
+        "options": [],
+        "unit": "F"
+      },
+      {
+        "default": 0,
+        "doc": "Resistance from each input to the rail n, 0 for none",
+        "group": "",
+        "kind": "real",
+        "label": "Input resistance",
+        "max": null,
+        "min": 0,
+        "name": "input_resistance",
+        "options": [],
+        "unit": "Ω"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "logic_memory",
+    "title": "Latch or flip-flop",
+    "type": "library.logic_memory",
+    "version": 1
+  },
+  {
     "category": "Machine measurements",
     "doc": "Power at the terminals and on the shaft, and voltages and currents in the axes d and q of the rotor. All values are those of the instant. For windings in delta, d and q belong to the terminals, not to the windings.",
     "inputs": [
@@ -24871,6 +25569,189 @@
     "version": 1
   },
   {
+    "category": "Amplifiers",
+    "doc": "Amplifies the voltage between its inputs. Gain and bandwidth are finite, and the output stays between the rails, which it can reach. Offset, slew rate and a limit of the output current are left out. If the supply is an ideal source, mark it as steady.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "in p",
+        "name": "in_p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "in n",
+        "name": "in_n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "out",
+        "name": "out",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from in_p to in_n",
+        "kind": "signal",
+        "label": "input voltage",
+        "name": "input_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current out of the terminal out",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 100000,
+        "doc": "Open-loop gain for slow signals",
+        "group": "",
+        "kind": "real",
+        "label": "Gain",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "gain",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1000000,
+        "doc": "Gain times bandwidth: the frequency at which the open-loop gain has fallen to 1. 0: the gain is the same for all frequencies",
+        "group": "",
+        "kind": "real",
+        "label": "Bandwidth",
+        "max": null,
+        "min": 0,
+        "name": "bandwidth",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": 10000000,
+        "doc": "Resistance between the inputs",
+        "group": "",
+        "kind": "real",
+        "label": "Input resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "input_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 50,
+        "doc": "Resistance in series with each output, may be 0",
+        "group": "",
+        "kind": "real",
+        "label": "Output resistance",
+        "max": null,
+        "min": 0,
+        "name": "output_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": "one",
+        "doc": "One output, or two that move in opposite directions around the voltage of the terminal common",
+        "group": "",
+        "kind": "enum",
+        "label": "Outputs",
+        "max": null,
+        "min": null,
+        "name": "outputs",
+        "options": ["one", "two"],
+        "unit": ""
+      },
+      {
+        "default": "terminals",
+        "doc": "Terminals: the rails p and n are terminals, and the output current comes from them. Fixed: the output stays between two voltages from the reference, and nobody sees where its current comes from",
+        "group": "",
+        "kind": "enum",
+        "label": "Supply",
+        "max": null,
+        "min": null,
+        "name": "supply",
+        "options": ["terminals", "fixed"],
+        "unit": ""
+      },
+      {
+        "default": 12,
+        "doc": "Upper limit of the output, only for a fixed supply",
+        "group": "",
+        "kind": "real",
+        "label": "Highest output",
+        "max": null,
+        "min": 0,
+        "name": "highest_output",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": -12,
+        "doc": "Lower limit of the output, only for a fixed supply",
+        "group": "",
+        "kind": "real",
+        "label": "Lowest output",
+        "max": 0,
+        "min": null,
+        "name": "lowest_output",
+        "options": [],
+        "unit": "V"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "operational_amplifier",
+    "title": "Operational amplifier",
+    "type": "library.operational_amplifier",
+    "version": 1
+  },
+  {
     "category": "Transforms",
     "doc": "Three phases as a vector in turning axes and a zero component, or back. The d axis lies on phase a when the angle is zero, and q is a quarter turn ahead.",
     "inputs": [
@@ -26043,6 +26924,109 @@
     "symbol": "pulses",
     "title": "Pulse-width modulator",
     "type": "library.pulse_width_modulator",
+    "version": 1
+  },
+  {
+    "category": "Amplifiers",
+    "doc": "Two transistors that take turns: one draws the output current from the rail p, the other leads it to the rail n. The output follows the input, less the base voltage. For small inputs neither conducts, which is the crossover distortion of such a stage.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "in",
+        "name": "in",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "out",
+        "name": "out",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Current out of the terminal out",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.6,
+        "doc": "Voltage between base and emitter from which a transistor conducts",
+        "group": "",
+        "kind": "real",
+        "label": "Base voltage",
+        "max": null,
+        "min": 0,
+        "name": "base_voltage",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 100,
+        "doc": "Collector current per base current",
+        "group": "",
+        "kind": "real",
+        "label": "Current gain",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "current_gain",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 10,
+        "doc": "Resistance between the input and both bases, may be 0",
+        "group": "",
+        "kind": "real",
+        "label": "Base resistance",
+        "max": null,
+        "min": 0,
+        "name": "base_resistance",
+        "options": [],
+        "unit": "Ω"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "push_pull_output",
+    "title": "Push-pull output",
+    "type": "library.push_pull_output",
     "version": 1
   },
   {
@@ -34822,6 +35806,75 @@
     "version": 1
   },
   {
+    "category": "Sources with terminals",
+    "doc": "Holds its terminal at a constant voltage from the reference, whatever the current. It may be joined directly to a capacitor that begins at the same voltage.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "v",
+        "name": "v",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Voltage of the rail",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current into the rail: negative while it gives power",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "The voltage that was set",
+        "kind": "signal",
+        "label": "rail voltage",
+        "name": "rail_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 5,
+        "doc": "Voltage of the rail from the reference, below 0 for a negative one",
+        "group": "",
+        "kind": "real",
+        "label": "Voltage",
+        "max": null,
+        "min": null,
+        "name": "voltage",
+        "options": [],
+        "unit": "V"
+      }
+    ],
+    "role": "part",
+    "shape": "element",
+    "symbol": "supply_rail",
+    "title": "Supply rail",
+    "type": "library.supply_rail",
+    "version": 1
+  },
+  {
     "category": "Transforms",
     "doc": "Phasors of three phases as positive, negative and zero sequence, all referred to phase a, or back. Phasors are given by their real and imaginary parts.",
     "inputs": [
@@ -38752,6 +39805,165 @@
     "symbol": "torque_estimator",
     "title": "Torque estimator",
     "type": "library.torque_estimator",
+    "version": 1
+  },
+  {
+    "category": "Amplifiers",
+    "doc": "Turns the voltage between its inputs into a current out of its output. The voltage of the output stays between the rails. The current itself has no limit. If the supply is an ideal source, mark it as steady.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "in p",
+        "name": "in_p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "in n",
+        "name": "in_n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "out",
+        "name": "out",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Voltage from in_p to in_n",
+        "kind": "signal",
+        "label": "input voltage",
+        "name": "input_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current out of the terminal out",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 0.001,
+        "doc": "Current out of the output per voltage from in_p to in_n",
+        "group": "",
+        "kind": "real",
+        "label": "Transconductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "transconductance",
+        "options": [],
+        "unit": "S"
+      },
+      {
+        "default": 10000000,
+        "doc": "Resistance between the inputs",
+        "group": "",
+        "kind": "real",
+        "label": "Input resistance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "input_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 1000000,
+        "doc": "Resistance from the output to the reference, 0 for none",
+        "group": "",
+        "kind": "real",
+        "label": "Output resistance",
+        "max": null,
+        "min": 0,
+        "name": "output_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": "terminals",
+        "doc": "Terminals: the rails p and n are terminals, and the output current comes from them. Fixed: the output stays between two voltages from the reference, and nobody sees where its current comes from",
+        "group": "",
+        "kind": "enum",
+        "label": "Supply",
+        "max": null,
+        "min": null,
+        "name": "supply",
+        "options": ["terminals", "fixed"],
+        "unit": ""
+      },
+      {
+        "default": 12,
+        "doc": "Upper limit of the output, only for a fixed supply",
+        "group": "",
+        "kind": "real",
+        "label": "Highest output",
+        "max": null,
+        "min": 0,
+        "name": "highest_output",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": -12,
+        "doc": "Lower limit of the output, only for a fixed supply",
+        "group": "",
+        "kind": "real",
+        "label": "Lowest output",
+        "max": 0,
+        "min": null,
+        "name": "lowest_output",
+        "options": [],
+        "unit": "V"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "transconductance_amplifier",
+    "title": "Transconductance amplifier",
+    "type": "library.transconductance_amplifier",
     "version": 1
   },
   {

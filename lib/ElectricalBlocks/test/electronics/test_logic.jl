@@ -15,7 +15,9 @@ const TRUTH = Dict("AND" => all, "NAND" => !all, "OR" => any, "NOR" => !any,
     wrong = 0
     worst = 0.0
     for (operation, truth) in TRUTH, n in (operation in ("NOT", "buffer") ? (1,) : (2, 3))
-        b = LogicGate(; operation, inputs = n, output_resistance = Ro, input_capacitance = 0.0,
+
+        b = LogicGate(;
+            operation, inputs = n, output_resistance = Ro, input_capacitance = 0.0,
             input_resistance = 1e6, delay = 1e-9)
         c = circuit(
             [["in$k" => VoltageSource() for k in 1:n]; "gate" => b;
@@ -23,11 +25,12 @@ const TRUTH = Dict("AND" => all, "NAND" => !all, "OR" => any, "NOR" => !any,
             [["in$k.p gate.in$k" for k in 1:n]; "rail.v gate.p"; "gate.out load.p"],
             join(["in$k.n" for k in 1:n], " ") * " gate.n load.n")
         block = CircuitBlock(c; outputs = ("load.voltage", "gate.gates"))
-        for word in 0:(2^n - 1)
+        for word in 0:(2 ^ n - 1)
             bits = [isodd(word >> (k - 1)) for k in 1:n]
             # first the opposite, so that every output has to come from a change
             s = simulate(["c" => block], [], 1e-7; stops = [5e-8],
-                inputs = ["c.in$(k)_voltage" => t -> (t < 5e-8) ⊻ bits[k] ? 0.8V : 0.1V for k in 1:n])
+                inputs = ["c.in$(k)_voltage" => t -> (t < 5e-8) ⊻ bits[k] ? 0.8V : 0.1V
+                          for k in 1:n])
             out = truth(bits) ? V * RL / (RL + Ro) : 0.0
             worst = max(worst, abs(last(s, "c.load_voltage") - out))
             wrong += last(s, "c.gate_gates") != [truth(bits), !truth(bits)]
@@ -47,12 +50,15 @@ end
 
         b = LogicGate(operation = "buffer", inputs = 1, high_level = high, low_level = low,
             delay = d, input_capacitance = C)
-        c = circuit(["in" => VoltageSource(), "wire" => Resistor(R), "gate" => b,
+        c = circuit(
+            ["in" => VoltageSource(), "wire" => Resistor(R), "gate" => b,
                 "rail" => SupplyRail(voltage = V), "end" => OpenEnd()],
             ["in.p wire.p", "wire.n gate.in1", "rail.v gate.p", "gate.out end.a"], "in.n gate.n")
-        s = simulate(["c" => CircuitBlock(c; outputs = ("gate.gates", "gate.inputs"))], [], 6e-7;
+        s = simulate(
+            ["c" => CircuitBlock(c; outputs = ("gate.gates", "gate.inputs"))], [], 6e-7;
             edges, stops = [on, off_, pulse...],
-            inputs = ["c.in_voltage" => t -> on <= t < off_ || pulse[1] <= t < pulse[2] ? V : 0.0])
+            inputs = ["c.in_voltage" =>
+                t -> on <= t < off_ || pulse[1] <= t < pulse[2] ? V : 0.0])
         rises, falls = edges_of(s, "c.gate_gates", 1)
         top = 1 - exp(-(off_ - on) / tau)
         # the pulse ends at the input when the voltage has fallen again, so it may be longer inside
@@ -77,20 +83,26 @@ end
     c = circuit(
         [["g$k" => LogicGate(operation = k == 1 ? "NAND" : "NOT", inputs = k == 1 ? 2 : 1,
               output_resistance = Ro, input_capacitance = C, delay = d) for k in 1:3];
-         "rail" => SupplyRail(voltage = V); "begin" => VoltageSource(); "wire" => Resistor(10.0)],
+         "rail" => SupplyRail(voltage = V); "begin" => VoltageSource();
+         "wire" => Resistor(10.0)],
         ["rail.v g1.p g2.p g3.p", "g1.out g2.in1", "g2.out g3.in1", "g3.out g1.in1",
             "begin.p wire.p", "wire.n g1.in2"], "g1.n g2.n g3.n begin.n")
-    s = simulate(["c" => CircuitBlock(c; outputs = "g1.gates"),
-            "begin" => ProgrammedSignal(times = [0.0, 1e-7], values = [0.0, V], shape = "steps")],
+    s = simulate(
+        ["c" => CircuitBlock(c; outputs = "g1.gates"),
+            "begin" =>
+                ProgrammedSignal(times = [0.0, 1e-7], values = [0.0, V], shape = "steps")],
         ["begin.value" => "c.begin_voltage"], 1.6e-6)
     rises, _ = edges_of(s, "c.g1_gates", 1)
     record("EL09", "period of three inverters in a ring",
-        abs((rises[end] - rises[3]) / (length(rises) - 3) / (6 * (d + Ro * C * log(2))) - 1), 1e-9)
+        abs((rises[end] - rises[3]) / (length(rises) - 3) / (6 * (d + Ro * C * log(2))) -
+            1), 1e-9)
     record("EL09", "  energy balance", s.energy["c"], 1e-9)
     # One Schmitt trigger with a resistor and a capacitor
     R, C, high, low = 1e4, 1e-9, 0.64, 0.31
     c = circuit(
-        ["g" => LogicGate(operation = "NOT", inputs = 1, high_level = high, low_level = low,
+        [
+            "g" => LogicGate(
+                operation = "NOT", inputs = 1, high_level = high, low_level = low,
                 output_resistance = Ro, input_capacitance = C, delay = 0.0),
             "r" => Resistor(R), "rail" => SupplyRail(voltage = V)],
         ["rail.v g.p", "g.out r.p", "r.n g.in1"], "g.n")
@@ -110,19 +122,23 @@ function remembered(kind, words, step)
     c = circuit(
         ["one" => VoltageSource(), "two" => VoltageSource(), "m" => b,
             "rail" => SupplyRail(), "e1" => OpenEnd(), "e2" => OpenEnd()],
-        ["one.p m.$(names[1])", "two.p m.$(names[2])", "rail.v m.p", "m.q e1.a", "m.q_not e2.a"],
+        ["one.p m.$(names[1])", "two.p m.$(names[2])",
+            "rail.v m.p", "m.q e1.a", "m.q_not e2.a"],
         "one.n two.n m.n")
     ends = step * eachindex(words)
-    s = simulate(["c" => CircuitBlock(c; outputs = "m.gates")], [], ends[end]; stops = ends,
+    s = simulate(
+        ["c" => CircuitBlock(c; outputs = "m.gates")], [], ends[end]; stops = ends,
         inputs = ["c.one_voltage" => stairs(ends, [5.0 * w[1] for w in words]),
             "c.two_voltage" => stairs(ends, [5.0 * w[2] for w in words])])
     g = s["c.m_gates"]
-    return [(k = searchsortedlast(s.t, prevfloat(t)); (Int(g[1, k]), Int(g[3, k]))) for t in ends]
+    return [(k = searchsortedlast(s.t, prevfloat(t)); (Int(g[1, k]), Int(g[3, k])))
+            for t in ends]
 end
 
 @testset "latches and flip-flop" begin
     off_, set, both = (0, 1), (1, 0), (0, 0)
-    @test remembered("SR latch", [(0, 0), (1, 0), (0, 0), (0, 1), (0, 0), (1, 1), (1, 0), (1, 1), (0, 0)], 1e-8) ==
+    @test remembered("SR latch",
+        [(0, 0), (1, 0), (0, 0), (0, 1), (0, 0), (1, 1), (1, 0), (1, 1), (0, 0)], 1e-8) ==
           [off_, set, set, off_, off_, both, set, both, off_]
     @test remembered("D latch", [(1, 0), (1, 1), (0, 1), (1, 1), (1, 0), (0, 0), (0, 1)], 1e-8) ==
           [off_, set, off_, set, set, set, off_]
@@ -133,9 +149,11 @@ end
     # Two flip-flops that feed their opposite back divide the clock by four.
     f = 1e7
     c = circuit(
-        ["clock" => VoltageSource(), "wire" => Resistor(10.0), "a" => LogicMemory(), "b" => LogicMemory(),
+        ["clock" => VoltageSource(), "wire" => Resistor(10.0),
+            "a" => LogicMemory(), "b" => LogicMemory(),
             "rail" => SupplyRail(), "e1" => OpenEnd(), "e2" => OpenEnd()],
-        ["clock.p wire.p", "wire.n a.clock", "a.q_not a.d b.clock", "b.q_not b.d", "rail.v a.p b.p",
+        ["clock.p wire.p", "wire.n a.clock",
+            "a.q_not a.d b.clock", "b.q_not b.d", "rail.v a.p b.p",
             "a.q e1.a", "b.q e2.a"], "clock.n a.n b.n")
     s = simulate(
         ["c" => CircuitBlock(c; outputs = ("a.gates", "b.gates")),
@@ -145,7 +163,9 @@ end
     rises = edges_of(s, "c.b_gates", 1)[1]
     # the second one also counts the moment at which q_not of the first goes up at the start
     @test counts == [10, 6]
-    record("EL10", "period behind two flip-flops, of the clock", abs(maximum(diff(rises)) * f - 4), 1e-9)
+    record(
+        "EL10", "period behind two flip-flops, of the clock", abs(maximum(diff(rises)) *
+                                                                  f - 4), 1e-9)
     record("EL10", "  energy balance", s.energy["c"], 1e-9)
 end
 
@@ -159,7 +179,8 @@ end
             ["in" => VoltageSource(), "k" => b, "rail" => SupplyRail(voltage = 12.0),
                 "pull" => Resistor(1e3)],
             ["in.p k.in_p", "rail.v k.p pull.p", "pull.n k.out"], "in.n k.in_n k.n")
-        s = simulate(["c" => CircuitBlock(c; outputs = ("k.gates", "pull.voltage"))], [], 3.4e-4;
+        s = simulate(
+            ["c" => CircuitBlock(c; outputs = ("k.gates", "pull.voltage"))], [], 3.4e-4;
             maxstep = 2e-6, inputs = ["c.in_voltage" => t -> peak * sin(w * t)])
         rises, falls = edges_of(s, "c.k_gates", 1)
         up(n) = (2pi * n + asin((mid + h / 2) / peak)) / w + d

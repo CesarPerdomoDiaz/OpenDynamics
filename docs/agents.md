@@ -327,6 +327,11 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 
 # Blocks
 
+**Amplifiers**
+- library.operational_amplifier: Operational amplifier. Amplifies the voltage between its inputs
+- library.push_pull_output: Push-pull output. Two transistors that take turns: one draws the output current from the rail p, the other leads it to the rail n
+- library.transconductance_amplifier: Transconductance amplifier. Turns the voltage between its inputs into a current out of its output
+
 **Bridges**
 - library.asymmetric_bridge: Asymmetric half bridge. One valve leads from p to a, the other from b to n, and two diodes return the current to the supply
 - library.full_bridge: Full bridge. Four valves between the rails p and n, with the load between a and b
@@ -337,6 +342,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.circuit_block: Circuit. A circuit with ideal switches, diodes and thyristors as one block.
 
 **Connections**
+- library.dc_busbar: Busbar for direct current. Joins several circuits and measures the current of each
 - library.open_end: Open end. Marks a terminal that is left open on purpose
 
 **Continuous**
@@ -474,6 +480,9 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - control.logic: Logic. Combines conditions
 - control.minmax: Minimum or Maximum. The smallest or largest of its inputs.
 - control.switch: Switch. Passes input a while the condition is at or above the threshold, else input b
+- library.comparator: Comparator. Its output is high while the voltage from in_p to in_n is above the threshold
+- library.logic_gate: Logic gate. A gate with voltages at its terminals
+- library.logic_memory: Latch or flip-flop. Keeps one bit
 
 **Logic and time**
 - library.change_detector: Change detector. Compares a signal with its value one sample before
@@ -645,6 +654,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.current_source: Current source. The current from p through the source to n is the input, whatever the voltage.
 - library.fuel_cell: Fuel cell. A stack of hydrogen fuel cells at a fixed temperature and pressure, with the losses of activation, resistance and gas supply, and the charge layer that holds the voltage for a moment.
 - library.solar_array: Solar cells. The current of a module or a field of equal modules in equal light, from its voltage, the light and the temperature
+- library.supply_rail: Supply rail. Holds its terminal at a constant voltage from the reference, whatever the current
 - library.three_phase_current_source: Three-phase current source. Three currents that flow into the terminals a, b, c and out of n, whatever the voltages
 - library.three_phase_voltage_source: Three-phase voltage source. Three voltages against the neutral n, each behind a resistance and an inductance
 - library.voltage_source: Voltage source. The voltage from p to n is the input, whatever the current.

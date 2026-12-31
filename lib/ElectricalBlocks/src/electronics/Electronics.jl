@@ -16,7 +16,8 @@ for (outer, inner) in (
     @eval about(::Type{$inner}) = about($outer)
 end
 
-publish!(OperationalAmplifier, TransconductanceAmplifier, PushPullOutput, Comparator, LogicGate,
+publish!(
+    OperationalAmplifier, TransconductanceAmplifier, PushPullOutput, Comparator, LogicGate,
     LogicMemory)
 
 end

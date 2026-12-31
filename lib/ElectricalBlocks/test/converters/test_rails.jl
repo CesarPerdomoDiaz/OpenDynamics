@@ -12,7 +12,8 @@
             "end" => OpenEnd()],
         ["plus.v wire.p", "wire.n bar.bar1", "bar.bar2 load.p", "bar.bar3 low.p",
             "low.n minus.v", "bar.bar4 end.a"], "bar.n load.n")
-    s = simulate(["c" => CircuitBlock(c; outputs = ("bar.voltage", "bar.current", "plus.current"))],
+    s = simulate(
+        ["c" => CircuitBlock(c; outputs = ("bar.voltage", "bar.current", "plus.current"))],
         [], t)
     G = [1 / (1 + r), 1 / (4 + r), 1 / (8 + r), 0.0]
     E = [24.0, 0.0, -5.0, 0.0]
@@ -30,5 +31,6 @@
         "bar.n store.n")
     s = simulate(["c" => CircuitBlock(c; outputs = ("bar.voltage", "bar.current"))], [], 1e-3)
     @test last(s, "c.bar_voltage") ≈ 5 && all(abs.(last(s, "c.bar_current")) .< 1e-12)
-    @test check(DCBusbar(capacitance = 1e-3, resistance = 0.1)) && check(SupplyRail(voltage = -12))
+    @test check(DCBusbar(capacitance = 1e-3, resistance = 0.1)) &&
+          check(SupplyRail(voltage = -12))
 end
