@@ -77,7 +77,8 @@ end
 Checks a table and makes the coenergy from it. The tables have a row for each current d and a
 column for each current q, one block of rows for each angle.
 """
-function FluxTable(T, d, q, flux_d, flux_q, angles, periods, allowed)
+function FluxTable(T, d, q, flux_d, flux_q, angles, periods, allowed; names = ("d", "q"),
+        fluxes = names)
     n, m = length(d), length(q)
     rises(v) = all(k -> v[k + 1] > v[k], 1:(length(v) - 1))
     n >= 2 && m >= 2 && rises(d) && rises(q) ||
@@ -114,7 +115,7 @@ function FluxTable(T, d, q, flux_d, flux_q, angles, periods, allowed)
     for a in 1:angles
         along_d = reduce(hcat, (gains(d, fd[:, j, a]) for j in 1:m))
         along_q = permutedims(reduce(hcat, (gains(q, fq[k, :, a]) for k in 1:n)))
-        round_trips(T, d, q, fd, fq, along_d, along_q, a, allowed)
+        round_trips(T, d, q, fd, fq, along_d, along_q, a, allowed, names, fluxes)
         w[:, :, a] = best_potential(along_d, along_q)
         zero_ = findfirst(==(0), d), findfirst(==(0), q)
         w[:, :, a] .-= w[zero_..., a]
@@ -129,18 +130,19 @@ function FluxTable(T, d, q, flux_d, flux_q, angles, periods, allowed)
         cross[:, 1, :] = (cross[:, 1, :] - cross[:, 1, opposite]) / 2
     end
     table = FluxTable(d, q, w, fd, fq, cross, periods, mirrored, 1.0)
-    least = smallest_inductance(T, table)
+    least = smallest_inductance(T, table, names)
     return FluxTable(d, q, w, fd, fq, cross, periods, mirrored, least)
 end
 """
 Refuses a table with which a round trip of the currents would give energy from nothing. It names the
 place where the table is most wrong, because a single bad value also disturbs its neighbours.
 """
-function round_trips(T, d, q, fd, fq, along_d, along_q, a, allowed)
-    place(k, j) = "between d = $(d[k]) and $(d[k + 1]) A, q = $(q[j]) and $(q[j + 1]) A" *
+function round_trips(T, d, q, fd, fq, along_d, along_q, a, allowed, names, fluxes)
+    place(k, j) = "between $(names[1]) = $(d[k]) and $(d[k + 1]) A, $(names[2]) = $(q[j]) and $(q[j + 1]) A" *
                   (size(fd, 3) > 1 ? ", angle number $a" : "")
     worst, where_, energy = 0.0, (1, 1), 0.0
-    pieces = [(k, j) for j in 1:(length(q) - 1) for k in 1:(length(d) - 1)]
+    # Large currents first: if one half is a mirror image, the place lies in the half that was given.
+    pieces = [(k, j) for j in (length(q) - 1):-1:1 for k in (length(d) - 1):-1:1]
     own_slopes(k, j) = (
         (fd[k + 1, j, a] - fd[k, j, a] + fd[k + 1, j + 1, a] - fd[k, j + 1, a]) /
         2(d[k + 1] - d[k]),
@@ -150,20 +152,20 @@ function round_trips(T, d, q, fd, fq, along_d, along_q, a, allowed)
         own_d, own_q = own_slopes(k, j)
         own_d > 0 && own_q > 0 ||
             refuse(T,
-                "$(place(k, j)) the flux linkage $(own_d > 0 ? "q" : "d") does not rise with its own current, which no machine can do.")
+                "$(place(k, j)) the flux linkage $(fluxes[own_d > 0 ? 2 : 1]) does not rise with its own current, which no machine can do.")
     end
     for (k, j) in pieces
         gain = abs(along_d[k, j] + along_q[k + 1, j] - along_d[k, j + 1] - along_q[k, j])
         part = gain / (sqrt(prod(own_slopes(k, j))) * (d[k + 1] - d[k]) * (q[j + 1] - q[j]))
-        part > worst && ((worst, where_, energy) = (part, (k, j), 1.5gain))
+        part > (1 + 1e-9) * worst && ((worst, where_, energy) = (part, (k, j), 1.5gain))
     end
     worst <= allowed ||
         refuse(T,
             "$(place(where_...)) a round trip of both currents would give $(round(energy; sigdigits = 2)) J from nothing.",
-            "The change of flux d with current q has to equal that of flux q with current d. Check these points, or allow a larger mismatch.")
+            "The change of the flux linkage $(fluxes[1]) with the $(names[2] == "q" ? "current q" : names[2]) has to equal that of the flux linkage $(fluxes[2]) with the $(names[1] == "d" ? "current d" : names[1]). Check these points, or allow a larger mismatch.")
 end
 "The smallest inductance of the table in any direction. Refuses one that is not above zero."
-function smallest_inductance(T, b::FluxTable)
+function smallest_inductance(T, b::FluxTable, names)
     least = Inf
     n = size(b.w, 3)
     for turn in (n == 1 ? (0.0,) : range(0, 2pi / b.periods; length = 4n + 1)),
@@ -174,7 +176,7 @@ function smallest_inductance(T, b::FluxTable)
         half, off = (c.dd + c.qq) / 2, hypot((c.dd - c.qq) / 2, c.dq)
         half - off > 0 ||
             refuse(T,
-                "near d = $(round(d; sigdigits = 4)) A and q = $(round(q; sigdigits = 4)) A the inductance is not above zero in every direction, so the flux linkages would not say which currents flow.",
+                "near $(names[1]) = $(round(d; sigdigits = 4)) A and $(names[2]) = $(round(q; sigdigits = 4)) A the inductance is not above zero in every direction, so the flux linkages would not say which currents flow.",
                 "Points closer together or smoother values help.")
         least = min(least, half - off)
     end
@@ -388,7 +390,7 @@ function torque_ripple(T, b::FluxTable, torque, pole_pairs, allowed)
 end
 function about(::Type{<:PermanentMagnetTableMachine})
     About("Permanent-magnet machine from tables"; group = "Machines",
-        help = "A permanent-magnet or reluctance machine whose flux linkages were calculated or measured, with saturation, cross-coupling and, with several angles, the ripple of the torque. A table that no machine can have is refused, with the place. Beyond the table it goes on with the smallest inductance in it.",
+        help = "A permanent-magnet or reluctance machine whose flux linkages were calculated or measured, with saturation, cross-coupling and, with several angles, the ripple of the torque. A table that no machine can have is refused, with the place. Beyond the table it goes on with the smallest inductance in it. Between two points of the table everything is smooth; at the points the inductance can jump a little, the less the closer they are.",
         source = "Currents and torque as slopes of one energy function: J. Li, T. Foißner, F. Martin, A. Piippo, M. Hinkkanen, Gradient Networks for Magnetic Modeling of Synchronous Machines, arXiv 2602.14947. The function through the points of a table is derived here. $IRON_SOURCE",
         symbol = "pmsm")
 end

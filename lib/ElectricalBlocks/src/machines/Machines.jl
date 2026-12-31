@@ -9,7 +9,9 @@ include("shaft.jl")
 include("windings.jl")
 include("curves.jl")
 include("tables.jl")
+include("currenttables.jl")
 include("synchronous.jl")
+include("inductiontable.jl")
 include("induction.jl")
 include("fieldmachine.jl")
 include("brushless.jl")
@@ -29,7 +31,7 @@ include("stepper.jl")
 
 publish!(Shaft, InductionMachine, PermanentMagnetMachine, SynchronousReluctanceMachine,
     HybridExcitationMachine, PermanentMagnetTableMachine, SynchronousMachine,
-    BrushlessMachine, MachineMeasurement, SlipMeasurement,
+    SynchronousTableMachine, InductionTableMachine, BrushlessMachine, MachineMeasurement, SlipMeasurement,
     CurrentController, VoltageLimiter, CurrentReference, SpeedController, SynchronousControl,
     TorqueEstimator, RotorFluxObserver, InductionControl, ScalarControl, SixStepCommutation,
     HysteresisControl, FieldCurrentController, FieldCurrentReference, FieldWindingControl,

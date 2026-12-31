@@ -68,7 +68,9 @@ struct HybridExcitationMachine <: SignalBlock
 end
 const Synchronous = Union{
     PermanentMagnetMachine, SynchronousReluctanceMachine, HybridExcitationMachine}
-const AnySynchronous = Union{Synchronous, PermanentMagnetTableMachine}
+const AnySynchronous = Union{
+    Synchronous, PermanentMagnetTableMachine, SynchronousTableMachine}
+const WithField = Union{HybridExcitationMachine, SynchronousTableMachine}
 
 # ---------------------------------------------------------------- physics
 
@@ -107,6 +109,12 @@ function magnetics(b::PermanentMagnetTableMachine, flux, turn)
              own_torque(b, m.d, m.q, turn)
     return (m.d, m.q, zero_, 0.0), torque, 1.5 * (m.energy + b.zero_inductance * zero_^2)
 end
+function magnetics(b::SynchronousTableMachine, flux, turn)
+    i, energy = from_flux(b.table, (flux[1], flux[2], flux[4] / 1.5))
+    zero_ = flux[3] / b.zero_inductance
+    return (i[1], i[2], zero_, i[3]), 1.5b.pole_pairs * (flux[1] * i[2] - flux[2] * i[1]),
+    1.5 * (energy + b.zero_inductance * zero_^2)
+end
 """
 The currents in the resistance that stands for the iron loss. The turning flux induces
 `speed * (-flux_q, flux_d)` there. What a change of the flux adds is left out, so that no current
@@ -127,14 +135,14 @@ function flux_rates(b::AnySynchronous, flux, i, v, w, R)
     return (v[1] - R * i[1] + w * flux[2], v[2] - R * i[2] - w * flux[1],
         carries_zero(b.connection) ? v[3] - R * i[3] : 0.0)
 end
-field_rate(b::HybridExcitationMachine, i, voltage) = voltage - b.field_resistance * i[4]
+field_rate(b::WithField, i, voltage) = voltage - b.field_resistance * i[4]
 
 "Heat in the windings, for a resistance R of the stator."
 function copper_loss(b::AnySynchronous, i, R)
     R * (1.5 * (i[1]^2 + i[2]^2) + 3i[3]^2) + field_loss(b, i)
 end
 field_loss(::AnySynchronous, i) = 0.0
-field_loss(b::HybridExcitationMachine, i) = b.field_resistance * i[4]^2
+field_loss(b::WithField, i) = b.field_resistance * i[4]^2
 
 "Energy that the currents store."
 function magnetic_energy(b::Synchronous, i)
@@ -204,7 +212,7 @@ function about(::Type{<:HybridExcitationMachine})
         symbol = "hybrid_excitation")
 end
 
-has_field_winding(b) = b isa HybridExcitationMachine
+has_field_winding(b) = b isa WithField
 function inports(b::AnySynchronous)
     ports = [TERMINAL_VOLTAGE, SHAFT_ANGLE, SHAFT_SPEED]
     has_field_winding(b) && push!(ports, FIELD_VOLTAGE)
@@ -232,6 +240,10 @@ function initial_continuous(b::PermanentMagnetTableMachine)
     t = b.table
     k, j = findfirst(==(0), t.d), findfirst(==(0), t.q)
     return [t.flux_d[k, j, 1], t.flux_q[k, j, 1], 0.0]
+end
+function initial_continuous(b::SynchronousTableMachine)
+    _, g, _ = coenergy(b.table, (0.0, 0.0, b.initial_field_current))
+    return [g[1], g[2], 0.0, 1.5g[3]]
 end
 "At the start no current flows, at whatever angle the rotor stands."
 function start!(x, z, b::PermanentMagnetTableMachine, u, t)

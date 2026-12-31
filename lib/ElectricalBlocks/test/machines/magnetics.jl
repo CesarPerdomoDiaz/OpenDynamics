@@ -244,7 +244,7 @@ end
     T = PermanentMagnetTableMachine
     fd, fq = copy(PHYSICS.TABLE_FLUX_D), copy(PHYSICS.TABLE_FLUX_Q)
     fd[3, 2] = fd[1, 2] - 0.1
-    @test_throws "between d = -150.0 and -100.0 A, q = 0.0 and 40.0 A" T(flux_d = fd)
+    @test_throws "between d = -150.0 and -100.0 A, q = 40.0 and 80.0 A" T(flux_d = fd)
     fd[3, 2] = PHYSICS.TABLE_FLUX_D[3, 2] - 0.02
     @test_throws r"d = -1[05]0.0 and .* J from nothing" T(flux_d = fd)
     @test_throws "J from nothing" T(flux_q = 1.6fq)
