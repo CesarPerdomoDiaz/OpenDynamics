@@ -48543,7 +48543,7 @@
   },
   {
     "category": "Machines with signals",
-    "doc": "A synchronous machine with a field winding whose flux linkages were calculated or measured over the currents d, q and field, with saturation and cross-coupling of all three. Tables that no machine can have are refused, with the place. Beyond the table it goes on with the smallest inductances in it. Between two points of the table everything is smooth; at the points the inductance can jump a little, the less the closer they are. The change with the angle and damper windings are left out.",
+    "doc": "A synchronous machine with a field winding whose flux linkages were calculated or measured over the currents d, q and field, with saturation and cross-coupling of all three. Tables that no machine can have are refused, with the place. Beyond the table it goes on with the smallest inductances in it. The change with the angle and damper windings are left out.",
     "inputs": [
       {
         "doc": "Voltages of the terminals a, b, c against a common point",

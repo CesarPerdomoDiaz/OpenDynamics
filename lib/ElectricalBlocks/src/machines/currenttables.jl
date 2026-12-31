@@ -1,8 +1,9 @@
 # Flux linkages from tables over three currents: d, q and the field winding.
 #
 # As in tables.jl, one function is made from the tables first, the coenergy, and everything follows
-# from its slopes. In each box between eight points it is a polynomial of third degree in every
-# current. At the corners its slopes are exactly the flux linkages of the tables.
+# from its slopes. In each box between eight points it is a polynomial of fifth degree in every
+# current. At the corners its slopes are exactly the flux linkages of the tables. Its second slopes, the
+# inductances, go on from box to box without a jump.
 #
 # Everything counts per 3/2, so a flux linkage of the field winding is divided by 3/2 here.
 
@@ -78,11 +79,33 @@ end
 "The coenergy over three currents at the points of a table, with its slopes."
 struct FieldFluxTable
     currents::NTuple{3, Vector{Float64}}   # d, q and field
-    nodes::Array{Float64, 4}               # first the value and its slopes, then the three places
+    nodes::Array{Float64, 4}               # value and slopes, see `all_slopes`, at the three places
     end_inductance::NTuple{3, Float64}
 end
 "Slopes along one direction of a block of numbers."
 slopes_along(x, v, dim) = mapslices(y -> slopes_of(x, y), v; dims = dim)
+"""
+The coenergy at all points with its slopes up to the second one in every current, 27 numbers for each
+point: that of order a, b, c in d, q and field is number 1 + a + 3b + 9c. The first ones are
+known. Every further one is the slope of one with a lower order, on average over all ways to it.
+"""
+function all_slopes(x, w, first_)
+    nodes = zeros(27, size(w)...)
+    number(o) = 1 + o[1] + 3o[2] + 9o[3]
+    orders = vec(collect(Iterators.product(0:2, 0:2, 0:2)))
+    for o in sort(orders; by = sum)
+        ways = [k for k in 1:3 if o[k] > 0]
+        nodes[number(o), :, :, :] = if sum(o) == 0
+            w
+        elseif sum(o) == 1
+            first_[ways[1]]
+        else
+            lower(k) = nodes[number(ntuple(j -> o[j] - (j == k), 3)), :, :, :]
+            sum(slopes_along(x[k], lower(k), k) for k in ways) / length(ways)
+        end
+    end
+    return nodes
+end
 "The values of a block times a matrix, along one direction."
 turned(M, v, dim) = mapslices(y -> M * y, v; dims = dim)
 "The coenergy at the points for which its gains along all three directions fit best."
@@ -167,11 +190,7 @@ function FieldFluxTable(T, d, q, field, flux_d, flux_q, flux_field, allowed)
     round_trips(T, X, slopes, along, allowed)
     w = best_potential(along)
     w .-= w[ntuple(k -> findfirst(==(0), X[k]), 3)...]
-    cross(j, k) = (slopes_along(X[k], slopes[j], k) + slopes_along(X[j], slopes[k], j)) / 2
-    dq, df, qf = cross(1, 2), cross(1, 3), cross(2, 3)
-    dqf = (slopes_along(X[3], dq, 3) + slopes_along(X[2], df, 2) +
-           slopes_along(X[1], qf, 1)) / 3
-    nodes = permutedims(cat(w, fd, fq, dq, ff, df, qf, dqf; dims = 4), (4, 1, 2, 3))
+    nodes = all_slopes(X, w, slopes)
     least = smallest_inductance(T, FieldFluxTable(X, nodes, (1.0, 1.0, 1.0)))
     return FieldFluxTable(X, nodes, least)
 end
@@ -231,6 +250,22 @@ function smallest_inductance(T, b::FieldFluxTable)
 end
 
 """
+Values, first and second slopes of the six polynomials for a piece with the length h: for value, slope
+and second slope at its lower end, and then at its upper end.
+"""
+function smooth_shapes(r, h)
+    r2, r3, r4, r5 = r^2, r^3, r^4, r^5
+    return (
+        (1 - 10r3 + 15r4 - 6r5, h * (r - 6r3 + 8r4 - 3r5),
+            h^2 / 2 * (r2 - 3r3 + 3r4 - r5),
+            10r3 - 15r4 + 6r5, h * (-4r3 + 7r4 - 3r5), h^2 / 2 * (r3 - 2r4 + r5)),
+        ((-30r2 + 60r3 - 30r4) / h, 1 - 18r2 + 32r3 - 15r4,
+            h / 2 * (2r - 9r2 + 12r3 - 5r4),
+            (30r2 - 60r3 + 30r4) / h, -12r2 + 28r3 - 15r4, h / 2 * (3r2 - 8r3 + 5r4)),
+        ((-60r + 180r2 - 120r3) / h^2, (-36r + 96r2 - 60r3) / h, 1 - 9r + 18r2 - 10r3,
+            (60r - 180r2 + 120r3) / h^2, (-24r + 84r2 - 60r3) / h, 3r - 12r2 + 10r3))
+end
+"""
 The coenergy at three currents, its slopes, which are the flux linkages, and its second slopes, the
 inductances for small changes, as three rows.
 """
@@ -239,25 +274,26 @@ function coenergy(b::FieldFluxTable, i::NTuple{3})
     place = map(piece_of, x, i)
     S = map(x, place, i) do v, k, s
         h = v[k + 1] - v[k]
-        return shapes((s - v[k]) / h, h)
+        return smooth_shapes((s - v[k]) / h, h)
     end
-    times(a, v) = a[1] * v[1] + a[2] * v[2] + a[3] * v[3] + a[4] * v[4]
-    # Numbers 1 and 2 are value and slope at the lower corner, 3 and 4 those at the upper one.
+    times(a, v) = a[1] * v[1] + a[2] * v[2] + a[3] * v[3] + a[4] * v[4] + a[5] * v[5] +
+                  a[6] * v[6]
+    # Numbers 1 to 3 are value and slopes at the lower corner, 4 to 6 those at the upper one.
     function node(m1, m2, m3)
-        up(m) = (m - 1) >> 1
-        slope(m) = (m - 1) & 1
-        return b.nodes[1 + slope(m1) + 2slope(m2) + 4slope(m3), place[1] + up(m1),
+        up(m) = m > 3 ? 1 : 0
+        order(m) = m > 3 ? m - 4 : m - 1
+        return b.nodes[1 + order(m1) + 3order(m2) + 9order(m3), place[1] + up(m1),
             place[2] + up(m2), place[3] + up(m3)]
     end
     # first along d, for every order of the slope, then along q, then along the field current
-    A = ntuple(Val(4)) do m3
-        ntuple(Val(4)) do m2
-            v = ntuple(m1 -> node(m1, m2, m3), Val(4))
+    A = ntuple(Val(6)) do m3
+        ntuple(Val(6)) do m2
+            v = ntuple(m1 -> node(m1, m2, m3), Val(6))
             return ntuple(o -> times(S[1][o], v), Val(3))
         end
     end
     function part(o1, o2, o3)
-        v = ntuple(m3 -> times(S[2][o2], ntuple(m2 -> A[m3][m2][o1], Val(4))), Val(4))
+        v = ntuple(m3 -> times(S[2][o2], ntuple(m2 -> A[m3][m2][o1], Val(6))), Val(6))
         return times(S[3][o3], v)
     end
     dq, df, qf = part(2, 2, 1), part(2, 1, 2), part(1, 2, 2)
@@ -370,7 +406,7 @@ function SynchronousTableMachine(
 end
 function about(::Type{<:SynchronousTableMachine})
     About("Synchronous machine from tables"; group = "Machines",
-        help = "A synchronous machine with a field winding whose flux linkages were calculated or measured over the currents d, q and field, with saturation and cross-coupling of all three. Tables that no machine can have are refused, with the place. Beyond the table it goes on with the smallest inductances in it. Between two points of the table everything is smooth; at the points the inductance can jump a little, the less the closer they are. The change with the angle and damper windings are left out.",
+        help = "A synchronous machine with a field winding whose flux linkages were calculated or measured over the currents d, q and field, with saturation and cross-coupling of all three. Tables that no machine can have are refused, with the place. Beyond the table it goes on with the smallest inductances in it. The change with the angle and damper windings are left out.",
         source = "Flux linkages over the three currents: Y. Bergheim, F. Jonczyk, R. Scheer, J. Andert, FPGA-Based Real-Time Simulation of Externally Excited Synchronous Machines, Energies 19 (2026) 1661. That they are slopes of one function, and the function through the points, is derived here as in the permanent-magnet machine from tables. $IRON_SOURCE",
         symbol = "synchronous")
 end
