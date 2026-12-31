@@ -6,7 +6,7 @@ import { Inspector } from './Inspector'
 import { Dock, download } from './Dock'
 import { isDirty, useStore } from './store'
 import { engine } from './api'
-import { emptyDoc, formatNumber, graphAt } from './doc'
+import { emptyDoc, firstSentence, formatNumber, graphAt } from './doc'
 import { ReviewPanel } from './Review'
 import { ModelTree, Ribbon } from './Ribbon'
 
@@ -290,10 +290,24 @@ function RunTools() {
   )
 }
 
+const SLOW_START = 'Julia compiles the program after an update. This takes a few minutes, once.'
+/** Has the engine been starting for longer than usual? */
+function useSlowStart(starting: boolean) {
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    setSlow(false)
+    if (!starting) return
+    const t = setTimeout(() => setSlow(true), 15_000)
+    return () => clearTimeout(t)
+  }, [starting])
+  return slow
+}
+
 function StatusBar() {
   const s = useStore(),
     { zoom } = useViewport()
   const errors = s.diagnostics.filter((d) => d.severity === 'error').length
+  const slow = useSlowStart(s.engine === 'starting' || s.engine === 'connecting')
   const status = s.running
     ? s.running.phase === 'compiling'
       ? 'Compiling…'
@@ -301,8 +315,8 @@ function StatusBar() {
         ? `${s.running.phase[0].toUpperCase()}${s.running.phase.slice(1)}…`
         : `Simulating ${Math.round(s.running.fraction * 100)} %`
     : {
-        connecting: 'Connecting…',
-        starting: 'Engine starting…',
+        connecting: slow ? SLOW_START : 'Connecting…',
+        starting: slow ? SLOW_START : 'Engine starting…',
         lost: 'Engine not reachable',
         denied: 'Open the address printed by the launcher',
         ready: '',
@@ -414,6 +428,17 @@ function Crumbs() {
   )
 }
 
+const folderNames: Record<string, string> = {
+  control: 'Control and simple circuits',
+  electrical: 'Electrical library',
+  machines: 'Machines and three-phase networks',
+  vehicle: 'Vehicles',
+  microgrid: 'Microgrids',
+  labs: 'Labs',
+}
+const folderOf = (path: string) => (path.includes('/') ? path.slice(0, path.indexOf('/')) : '')
+const rankOf = (folder: string) => Object.keys(folderNames).indexOf(folder)
+
 function Dialogs() {
   const s = useStore()
   const ref = useRef<HTMLDialogElement>(null)
@@ -438,7 +463,11 @@ function Dialogs() {
   }, [s.dialog, s.engine])
   if (!s.dialog) return null
   const close = () => s.set({ dialog: null, overwrite: false })
-  const list = s.dialog === 'examples' ? files?.examples : files?.models
+  const examples = s.dialog === 'examples'
+  const list: { path: string; name: string; description: string }[] | undefined = examples
+    ? files?.examples
+    : files?.models
+  const folders = [...new Set(list?.map((f) => folderOf(f.path)))].sort((a, b) => rankOf(a) - rankOf(b))
   return (
     <dialog
       ref={ref}
@@ -451,26 +480,33 @@ function Dialogs() {
         <>
           <h2>{s.dialog === 'open' ? 'Open a model' : 'Examples and labs'}</h2>
           {s.dialog === 'open' && <p className="quiet">{files?.home}</p>}
-          <ul className="files">
-            {list?.map((f: any) => (
-              <li key={f.path}>
-                <button
-                  data-testid={`file-${f.path}`}
-                  onClick={() =>
-                    guard(() =>
-                      s.open({ path: f.path, source: s.dialog === 'examples' ? 'example' : 'home' }),
-                    )
-                  }
-                >
-                  <strong>{f.name}</strong>
-                  <span>{f.path}</span>
-                  {f.description && <p>{f.description}</p>}
-                </button>
-              </li>
+          <div className="files">
+            {folders.map((folder) => (
+              <section key={folder}>
+                {folder && <h3>{(examples && folderNames[folder]) || folder}</h3>}
+                <ul>
+                  {list!
+                    .filter((f) => folderOf(f.path) === folder)
+                    .map((f) => (
+                      <li key={f.path}>
+                        <button
+                          data-testid={`file-${f.path}`}
+                          title={`${f.path}\n${f.description}`}
+                          onClick={() =>
+                            guard(() => s.open({ path: f.path, source: examples ? 'example' : 'home' }))
+                          }
+                        >
+                          <strong>{f.name}</strong>
+                          <span>{examples ? firstSentence(f.description) : f.path}</span>
+                        </button>
+                      </li>
+                    ))}
+                </ul>
+              </section>
             ))}
-            {list && !list.length && <li className="quiet">No models saved here yet.</li>}
-            {!list && <li className="quiet">Reading files…</li>}
-          </ul>
+            {list && !list.length && <p className="quiet">No models saved here yet.</p>}
+            {!list && <p className="quiet">Reading files…</p>}
+          </div>
         </>
       )}
       {s.dialog === 'save' && (

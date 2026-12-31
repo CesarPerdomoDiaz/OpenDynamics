@@ -403,6 +403,21 @@ kbd {
   position: relative;
   overflow-wrap: anywhere;
 }
+/* results of a search, one below the other with a sentence about each */
+.items.found {
+  grid-template-columns: 1fr;
+}
+.found .item {
+  flex-direction: row;
+  gap: 9px;
+  text-align: left;
+  font-size: 12px;
+}
+.found small {
+  display: block;
+  color: var(--ink-2);
+  font-size: 11px;
+}
 .item:hover {
   background: var(--accent-soft);
   border-color: transparent !important;
@@ -1038,7 +1053,7 @@ kbd {
 }
 .quick {
   position: absolute;
-  width: 260px;
+  width: 320px;
   background: var(--paper);
   border: 1px solid var(--line-2);
   border-radius: 8px;
@@ -1059,6 +1074,7 @@ kbd {
   border: 0;
   background: none;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   padding: 4px 7px;
 }
@@ -1067,6 +1083,13 @@ kbd {
 }
 .quick small {
   color: var(--ink-2);
+}
+.quick .says {
+  flex-basis: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
 }
 
 .inspector {
@@ -1583,30 +1606,40 @@ dialog::backdrop {
   background: rgb(10 25 28 / 0.35);
 }
 .files {
+  overflow: auto;
+}
+.files h3 {
+  margin: 14px 6px 2px;
+  font-size: 13px;
+}
+.files ul {
   list-style: none;
   margin: 0;
   padding: 0;
-  overflow: auto;
 }
 .files button {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
   width: 100%;
   text-align: left;
   border: 0;
-  border-bottom: 1px solid var(--line);
   border-radius: 0;
   background: none;
-  padding: 8px 6px;
+  padding: 5px 6px;
 }
 .files button:hover {
   background: var(--accent-soft);
 }
+.files strong {
+  flex: none;
+  font-weight: 500;
+}
 .files span {
   color: var(--ink-2);
-  margin-left: 10px;
-}
-.files p {
-  margin: 2px 0 0;
-  color: var(--ink-2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .toasts {
   position: fixed;

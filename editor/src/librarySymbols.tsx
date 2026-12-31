@@ -1,7 +1,7 @@
 // Drawings for the blocks of the electrical library, by the names that its package gives them. A name without a
 // drawing shows the title of the block.
 import type { ReactNode } from 'react'
-import { Frac, line, machine, round } from './drawing'
+import { Frac, big, line, machine, round } from './drawing'
 
 const text = (s: ReactNode) => <span className="sym-text">{s}</span>
 const small = (s: ReactNode) => <span className="sym-text small">{s}</span>
@@ -74,6 +74,13 @@ export const librarySymbols: Record<string, ReactNode> = {
   shaft: line(
     'M1 10h6v4H1zM7 5h10v14H7zM17 10h6v4h-6z',
     <path d="M9.500 5v14M14.500 5v14" className="faint" />,
+  ),
+  dc_motor: big(
+    round(24, 24, 21) + round(24, 24, 11),
+    <>
+      <path d="M8.500 18v12M39.500 18v12" className="heavy" />
+      <path d="M13 24h-3M38 24h-3M24 13v22M14.500 18.500l19 11M14.500 29.500l19-11" className="faint" />
+    </>,
   ),
   brushless: machine(<path d="M14 24l2.500-5h4l5 10h4l4.500-5" />),
   hybrid_excitation: machine(

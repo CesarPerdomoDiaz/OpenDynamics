@@ -13267,6 +13267,265 @@
     "version": 1
   },
   {
+    "category": "Motors",
+    "doc": "A machine for circuits with magnets and a trapezoidal induced voltage, fed in six steps. While a phase is off, its terminal shows the induced voltage. Saturation and iron loss are left out.",
+    "inputs": [
+      {
+        "doc": "Three phases, a, b and c. The single ones can be shown",
+        "kind": "phases",
+        "label": "abc",
+        "name": "abc",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c",
+        "name": "c",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Currents of the windings",
+        "kind": "signal",
+        "label": "winding current",
+        "name": "winding_current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Speed of the shaft",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "Voltages that the magnets induce in the windings",
+        "kind": "signal",
+        "label": "induced voltage",
+        "name": "induced_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 3
+      },
+      {
+        "doc": "Torque on the rotor, positive drives forward",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Angle of the shaft, not reduced to one turn",
+        "kind": "signal",
+        "label": "angle",
+        "name": "angle",
+        "optional": false,
+        "probe": true,
+        "unit": "rad",
+        "width": 1
+      },
+      {
+        "doc": "Currents into the terminals",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      }
+    ],
+    "params": [
+      {
+        "default": 0.2,
+        "doc": "Resistance of one phase of the stator",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.0005,
+        "doc": "Inductance of one phase less the mutual inductance to another one, or half of what is measured between two terminals of a star",
+        "group": "",
+        "kind": "real",
+        "label": "Inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.0003,
+        "doc": "Inductance for a current that is the same in all phases. It counts with a neutral or in delta",
+        "group": "",
+        "kind": "real",
+        "label": "Zero inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "zero_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.05,
+        "doc": "Flat top of the voltage induced in one phase, per speed of the shaft",
+        "group": "",
+        "kind": "real",
+        "label": "Voltage constant",
+        "max": null,
+        "min": 0,
+        "name": "voltage_constant",
+        "options": [],
+        "unit": "V*s/rad"
+      },
+      {
+        "default": 0.6666666666666666,
+        "doc": "How much of each half wave is flat. 2/3 is 120 degrees, 0 gives a triangle",
+        "group": "",
+        "kind": "real",
+        "label": "Flat part",
+        "max": 0.95,
+        "min": 0,
+        "name": "flat_part",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 4,
+        "doc": "Pairs of poles",
+        "group": "",
+        "kind": "int",
+        "label": "Pole pairs",
+        "max": null,
+        "min": 1,
+        "name": "pole_pairs",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": "star",
+        "doc": "Connection of the windings. With a neutral, voltages count against it",
+        "group": "",
+        "kind": "enum",
+        "label": "Connection",
+        "max": null,
+        "min": null,
+        "name": "connection",
+        "options": ["star", "star with neutral", "delta"],
+        "unit": ""
+      },
+      {
+        "default": 0.01,
+        "doc": "Inertia of the rotor. That of a load comes from what is joined to the shaft",
+        "group": "",
+        "kind": "real",
+        "label": "Inertia",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inertia",
+        "options": [],
+        "unit": "kg*m^2"
+      },
+      {
+        "default": 0.001,
+        "doc": "Friction torque that grows with the speed, per speed",
+        "group": "",
+        "kind": "real",
+        "label": "Viscous friction",
+        "max": null,
+        "min": 0,
+        "name": "viscous_friction",
+        "options": [],
+        "unit": "N*m*s/rad"
+      },
+      {
+        "default": 0,
+        "doc": "Speed at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "initial_speed",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 0,
+        "doc": "Angle at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Initial angle",
+        "max": null,
+        "min": null,
+        "name": "initial_angle",
+        "options": [],
+        "unit": "rad"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "brushless",
+    "title": "Brushless DC motor",
+    "type": "library.brushless_motor",
+    "version": 1
+  },
+  {
     "category": "Passive parts",
     "doc": "Stores charge. Its voltage cannot jump.",
     "inputs": [
@@ -16614,6 +16873,293 @@
     "symbol": "exciter",
     "title": "Exciter with DC machine and PID regulator",
     "type": "library.dc_exciter_pid",
+    "version": 1
+  },
+  {
+    "category": "Motors",
+    "doc": "A motor with a commutator, with magnets or a separate, shunt, series or compound field. With a series field it also runs on alternating current, as a universal motor. A series motor without a load runs away. Saturation, iron loss and the voltage of the brushes are left out.",
+    "inputs": [
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Current of the armature",
+        "kind": "signal",
+        "label": "armature current",
+        "name": "armature_current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      },
+      {
+        "doc": "Speed of the shaft",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "Voltage that the armature induces",
+        "kind": "signal",
+        "label": "induced voltage",
+        "name": "induced_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Torque on the rotor, positive drives forward",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Angle of the shaft, not reduced to one turn",
+        "kind": "signal",
+        "label": "angle",
+        "name": "angle",
+        "optional": false,
+        "probe": true,
+        "unit": "rad",
+        "width": 1
+      },
+      {
+        "doc": "Current into the terminal p",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": "magnets",
+        "doc": "Where the flux comes from. Separate: a winding with terminals of its own. Shunt: that winding beside the armature. Series: a winding in series with the armature, also for alternating current as in a universal motor. Compound: shunt and series, with the shunt winding directly at the terminals",
+        "group": "",
+        "kind": "enum",
+        "label": "Field",
+        "max": null,
+        "min": null,
+        "name": "field",
+        "options": ["magnets", "separate", "shunt", "series", "compound"],
+        "unit": ""
+      },
+      {
+        "default": 0.5,
+        "doc": "Resistance of the armature with its brushes",
+        "group": "",
+        "kind": "real",
+        "label": "Armature resistance",
+        "max": null,
+        "min": 0,
+        "name": "armature_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.005,
+        "doc": "Inductance of the armature",
+        "group": "",
+        "kind": "real",
+        "label": "Armature inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "armature_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.5,
+        "doc": "With magnets: induced voltage per speed, the same as torque per current",
+        "group": "",
+        "kind": "real",
+        "label": "Magnet constant",
+        "max": null,
+        "min": 0,
+        "name": "magnet_constant",
+        "options": [],
+        "unit": "V*s/rad"
+      },
+      {
+        "default": 0.5,
+        "doc": "With a separate, shunt or compound field: induced voltage per speed and per ampere in the field winding",
+        "group": "",
+        "kind": "real",
+        "label": "Field constant",
+        "max": null,
+        "min": 0,
+        "name": "field_constant",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 100,
+        "doc": "Resistance of the separate or shunt field winding",
+        "group": "",
+        "kind": "real",
+        "label": "Field resistance",
+        "max": null,
+        "min": 0,
+        "name": "field_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 10,
+        "doc": "Inductance of the separate or shunt field winding",
+        "group": "",
+        "kind": "real",
+        "label": "Field inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "field_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.02,
+        "doc": "With a series or compound field: induced voltage per speed and per ampere in the series winding. Negative in a compound motor whose two fields oppose each other",
+        "group": "",
+        "kind": "real",
+        "label": "Series constant",
+        "max": null,
+        "min": null,
+        "name": "series_constant",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.1,
+        "doc": "Resistance of the series field winding",
+        "group": "",
+        "kind": "real",
+        "label": "Series resistance",
+        "max": null,
+        "min": 0,
+        "name": "series_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.002,
+        "doc": "Inductance of the series field winding",
+        "group": "",
+        "kind": "real",
+        "label": "Series inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "series_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0,
+        "doc": "With a compound field: share of the flux that both field windings have in common, below 1",
+        "group": "",
+        "kind": "real",
+        "label": "Coupling",
+        "max": 0.999999999,
+        "min": 0,
+        "name": "coupling",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.01,
+        "doc": "Inertia of the rotor. That of a load comes from what is joined to the shaft",
+        "group": "",
+        "kind": "real",
+        "label": "Inertia",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inertia",
+        "options": [],
+        "unit": "kg*m^2"
+      },
+      {
+        "default": 0.001,
+        "doc": "Friction torque that grows with the speed, per speed",
+        "group": "",
+        "kind": "real",
+        "label": "Viscous friction",
+        "max": null,
+        "min": 0,
+        "name": "viscous_friction",
+        "options": [],
+        "unit": "N*m*s/rad"
+      },
+      {
+        "default": 0,
+        "doc": "Speed at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "initial_speed",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 0,
+        "doc": "Angle at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Initial angle",
+        "max": null,
+        "min": null,
+        "name": "initial_angle",
+        "options": [],
+        "unit": "rad"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "dc_motor",
+    "title": "DC motor",
+    "type": "library.dc_motor",
     "version": 1
   },
   {
@@ -22656,6 +23202,299 @@
     "version": 1
   },
   {
+    "category": "Motors",
+    "doc": "An asynchronous machine for circuits, with a cage or a wound rotor. The slip rings of a wound rotor are signals, not terminals. Saturation, iron loss and deep rotor bars are left out; the induction machine with signals has a saturation curve.",
+    "inputs": [
+      {
+        "doc": "Three phases, a, b and c. The single ones can be shown",
+        "kind": "phases",
+        "label": "abc",
+        "name": "abc",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c",
+        "name": "c",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Currents of the windings",
+        "kind": "signal",
+        "label": "winding current",
+        "name": "winding_current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Speed of the shaft",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "Voltages that the flux of the rotor induces in the windings",
+        "kind": "signal",
+        "label": "induced voltage",
+        "name": "induced_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 3
+      },
+      {
+        "doc": "Torque on the rotor, positive drives forward",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Angle of the shaft, not reduced to one turn",
+        "kind": "signal",
+        "label": "angle",
+        "name": "angle",
+        "optional": false,
+        "probe": true,
+        "unit": "rad",
+        "width": 1
+      },
+      {
+        "doc": "Currents into the terminals a, b, c",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Flux linkage of the rotor, alpha and beta, referred to the stator, with alpha on winding a",
+        "kind": "signal",
+        "label": "rotor flux",
+        "name": "rotor_flux",
+        "optional": false,
+        "probe": true,
+        "unit": "V*s",
+        "width": 2
+      }
+    ],
+    "params": [
+      {
+        "default": "cage",
+        "doc": "A cage, or a winding with slip rings and ports of its own",
+        "group": "",
+        "kind": "enum",
+        "label": "Rotor",
+        "max": null,
+        "min": null,
+        "name": "rotor",
+        "options": ["cage", "wound"],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "Resistance of one phase of the stator",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.8,
+        "doc": "Resistance of one phase of the rotor, referred to the stator",
+        "group": "",
+        "kind": "real",
+        "label": "Rotor resistance",
+        "max": null,
+        "min": 0,
+        "name": "rotor_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.005,
+        "doc": "Leakage inductance of one phase of the stator",
+        "group": "",
+        "kind": "real",
+        "label": "Leakage inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "leakage_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.005,
+        "doc": "Leakage inductance of one phase of the rotor, referred to the stator",
+        "group": "",
+        "kind": "real",
+        "label": "Rotor leakage inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "rotor_leakage_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.15,
+        "doc": "Main flux linkage per magnetising current, without saturation",
+        "group": "",
+        "kind": "real",
+        "label": "Magnetising inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "magnetising_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 1,
+        "doc": "Effective turns of the stator per turn of a wound rotor",
+        "group": "",
+        "kind": "real",
+        "label": "Turns ratio",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "turns_ratio",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 2,
+        "doc": "Pairs of poles",
+        "group": "",
+        "kind": "int",
+        "label": "Pole pairs",
+        "max": null,
+        "min": 1,
+        "name": "pole_pairs",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": "star",
+        "doc": "Connection of the windings. With a neutral, voltages count against it",
+        "group": "",
+        "kind": "enum",
+        "label": "Connection",
+        "max": null,
+        "min": null,
+        "name": "connection",
+        "options": ["star", "star with neutral", "delta"],
+        "unit": ""
+      },
+      {
+        "default": 0.01,
+        "doc": "Inertia of the rotor. That of a load comes from what is joined to the shaft",
+        "group": "",
+        "kind": "real",
+        "label": "Inertia",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inertia",
+        "options": [],
+        "unit": "kg*m^2"
+      },
+      {
+        "default": 0.001,
+        "doc": "Friction torque that grows with the speed, per speed",
+        "group": "",
+        "kind": "real",
+        "label": "Viscous friction",
+        "max": null,
+        "min": 0,
+        "name": "viscous_friction",
+        "options": [],
+        "unit": "N*m*s/rad"
+      },
+      {
+        "default": 0,
+        "doc": "Speed at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "initial_speed",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 0,
+        "doc": "Angle at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Initial angle",
+        "max": null,
+        "min": null,
+        "name": "initial_angle",
+        "options": [],
+        "unit": "rad"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "induction",
+    "title": "Induction motor",
+    "type": "library.induction_motor",
+    "version": 1
+  },
+  {
     "category": "Machine measurements",
     "doc": "Sine and cosine of the angle of a shaft, without the high frequency that carries them inside the sensor. Unequal amplitudes, offsets and a wrong distance of the coils can be set. The resolver converter turns the signals into an angle.",
     "inputs": [
@@ -25090,6 +25929,301 @@
     "symbol": "pmsm",
     "title": "Permanent-magnet machine",
     "type": "library.permanent_magnet_machine",
+    "version": 1
+  },
+  {
+    "category": "Motors",
+    "doc": "A synchronous machine for circuits, with magnets on the surface of the rotor and sinusoidal flux. One to six phases, or two stars of three. A single phase has no torque in some positions and does not start by itself. Saturation and iron loss are left out.",
+    "inputs": [
+      {
+        "doc": "Three phases, a, b and c. The single ones can be shown",
+        "kind": "phases",
+        "label": "abc",
+        "name": "abc",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c",
+        "name": "c",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "",
+        "kind": "rotation",
+        "label": "shaft",
+        "name": "shaft",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Currents of the windings",
+        "kind": "signal",
+        "label": "winding current",
+        "name": "winding_current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Speed of the shaft",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": true,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "Voltages that the magnets induce in the windings",
+        "kind": "signal",
+        "label": "induced voltage",
+        "name": "induced_voltage",
+        "optional": false,
+        "probe": true,
+        "unit": "V",
+        "width": 3
+      },
+      {
+        "doc": "Torque on the rotor, positive drives forward",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": true,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Angle of the shaft, not reduced to one turn",
+        "kind": "signal",
+        "label": "angle",
+        "name": "angle",
+        "optional": false,
+        "probe": true,
+        "unit": "rad",
+        "width": 1
+      },
+      {
+        "doc": "Currents into the terminals",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": true,
+        "unit": "A",
+        "width": 3
+      }
+    ],
+    "params": [
+      {
+        "default": 3,
+        "doc": "Number of windings. They are spread evenly over an electrical turn; two windings are a quarter turn apart",
+        "group": "",
+        "kind": "int",
+        "label": "Phases",
+        "max": 6,
+        "min": 1,
+        "name": "phases",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1,
+        "doc": "Two for six phases in two stars of three, each with a neutral point of its own",
+        "group": "",
+        "kind": "int",
+        "label": "Stars",
+        "max": 2,
+        "min": 1,
+        "name": "stars",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.5235987755982988,
+        "doc": "With two stars: electrical angle by which the second one sits ahead of the first, so that its voltages come later",
+        "group": "",
+        "kind": "real",
+        "label": "Star shift",
+        "max": null,
+        "min": null,
+        "name": "star_shift",
+        "options": [],
+        "unit": "rad"
+      },
+      {
+        "default": 0.05,
+        "doc": "Resistance of one phase of the stator",
+        "group": "",
+        "kind": "real",
+        "label": "Resistance",
+        "max": null,
+        "min": 0,
+        "name": "resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0.0005,
+        "doc": "Inductance in the d axis",
+        "group": "",
+        "kind": "real",
+        "label": "Inductance d",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inductance_d",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.0005,
+        "doc": "Inductance in the q axis",
+        "group": "",
+        "kind": "real",
+        "label": "Inductance q",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inductance_q",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.0002,
+        "doc": "Inductance for currents that make no turning field: the same in all phases or, with more than three, those that cancel in the air gap. Without effect for one or two phases",
+        "group": "",
+        "kind": "real",
+        "label": "Zero inductance",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "zero_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 0.1,
+        "doc": "Flux linkage of one phase with the magnets, largest value",
+        "group": "",
+        "kind": "real",
+        "label": "Magnet flux",
+        "max": null,
+        "min": 0,
+        "name": "magnet_flux",
+        "options": [],
+        "unit": "V*s"
+      },
+      {
+        "default": 4,
+        "doc": "Pairs of poles",
+        "group": "",
+        "kind": "int",
+        "label": "Pole pairs",
+        "max": null,
+        "min": 1,
+        "name": "pole_pairs",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": "star",
+        "doc": "Connection of the windings. With a neutral, voltages count against it",
+        "group": "",
+        "kind": "enum",
+        "label": "Connection",
+        "max": null,
+        "min": null,
+        "name": "connection",
+        "options": ["star", "star with neutral", "delta"],
+        "unit": ""
+      },
+      {
+        "default": 0.01,
+        "doc": "Inertia of the rotor. That of a load comes from what is joined to the shaft",
+        "group": "",
+        "kind": "real",
+        "label": "Inertia",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inertia",
+        "options": [],
+        "unit": "kg*m^2"
+      },
+      {
+        "default": 0.001,
+        "doc": "Friction torque that grows with the speed, per speed",
+        "group": "",
+        "kind": "real",
+        "label": "Viscous friction",
+        "max": null,
+        "min": 0,
+        "name": "viscous_friction",
+        "options": [],
+        "unit": "N*m*s/rad"
+      },
+      {
+        "default": 0,
+        "doc": "Speed at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Initial speed",
+        "max": null,
+        "min": null,
+        "name": "initial_speed",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 0,
+        "doc": "Angle at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Initial angle",
+        "max": null,
+        "min": null,
+        "name": "initial_angle",
+        "options": [],
+        "unit": "rad"
+      }
+    ],
+    "role": "part",
+    "shape": "physical",
+    "symbol": "pmsm",
+    "title": "Permanent-magnet motor",
+    "type": "library.permanent_magnet_motor",
     "version": 1
   },
   {

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useReactFlow } from '@xyflow/react'
 import { allTerminals, useStore } from './store'
 import { BlockSymbol } from './Symbol'
-import { connectionProblem, graphAt, join } from './doc'
+import { connectionProblem, firstSentence, graphAt, join } from './doc'
 import type { BlockType, End } from './types'
 
 const order = [
@@ -67,7 +67,9 @@ export function search(catalog: BlockType[], q: string): BlockType[] {
     return (
       (t.startsWith(words[0] ?? '') ? 4 : 0) +
       (words.every((w) => t.includes(w)) ? 2 : 0) +
-      (b.type.includes(words[0] ?? '') ? 1 : 0)
+      (b.type.includes(words[0] ?? '') ? 1 : 0) +
+      // of two with the same name, such as "Battery", the one that can be wired into a circuit comes first
+      (b.role === 'part' ? 0.5 : 0)
     )
   }
   return catalog
@@ -179,7 +181,7 @@ export function Palette() {
               {name}
             </button>
             {!isClosed(name, list) && (
-              <div className="items">
+              <div className={q ? 'items found' : 'items'}>
                 {list.map((b) => (
                   <button
                     key={b.type}
@@ -209,7 +211,10 @@ export function Palette() {
                         def={{ ...b, symbol: inLibrary(b) }}
                       />
                     </span>
-                    <span>{b.title}</span>
+                    <span>
+                      {b.title}
+                      {q && <small>{firstSentence(b.doc)}</small>}
+                    </span>
                     {b.origin !== 'OpenDynamics' && (
                       <span className="origin" title={`Provided by ${b.origin}`}>
                         ext
@@ -288,6 +293,7 @@ export function QuickAdd({
             >
               {b.title}
               <small>{b.category}</small>
+              <small className="says">{firstSentence(b.doc)}</small>
             </button>
           </li>
         ))}

@@ -24,6 +24,8 @@ export const emptyDoc = (): Doc => ({
 })
 
 export const join = (a: string, b: string) => (a ? a + '/' + b : b)
+/** The first sentence of a help text. */
+export const firstSentence = (s: string) => /^.*?[.!?:](?=\s|$)/.exec(s)?.[0].replace(/:$/, '.') ?? s
 export const parentOf = (p: string) => (p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '')
 export const leafOf = (p: string) => p.slice(p.lastIndexOf('/') + 1)
 
