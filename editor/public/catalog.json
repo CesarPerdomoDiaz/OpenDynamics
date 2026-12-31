@@ -37738,7 +37738,7 @@
   },
   {
     "category": "Passive parts",
-    "doc": "A resistor with a contact that slides from a to b. Its place is a signal.",
+    "doc": "A resistor with a contact, the wiper, that slides from a to b. Its place is a signal.",
     "inputs": [
       {
         "doc": "",
@@ -37776,8 +37776,8 @@
       {
         "doc": "",
         "kind": "electrical",
-        "label": "contact",
-        "name": "contact",
+        "label": "wiper",
+        "name": "wiper",
         "optional": false,
         "probe": false,
         "unit": "",
