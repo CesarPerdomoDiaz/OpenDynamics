@@ -56,7 +56,10 @@ const UNIT_TABLE = Dict{String, Tuple{String, Float64}}(
         ("voltage per temperature squared", 1.0),
     "W/K" => ("thermal conductance", 1.0), "V/V" => ("", 1.0),
     "V/(m/s²)" => ("voltage per acceleration", 1.0),
-    "V/(rad/s)" => ("voltage per speed", 1.0))
+    "V/(rad/s)" => ("voltage per speed", 1.0),
+    "1/K²" => ("temperature coefficient of second order", 1.0),
+    "A/W" => ("current per power", 1.0), "W/A" => ("power per current", 1.0),
+    "Hz/V" => ("frequency per voltage", 1.0))
 
 const UNIT_ALIAS = Dict("ohm" => "Ω", "Ohm" => "Ω", "kohm" => "kΩ",
     "mohm" => "mΩ", "uF" => "µF", "μF" => "µF", "uH" => "µH",

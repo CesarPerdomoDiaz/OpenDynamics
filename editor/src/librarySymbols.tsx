@@ -282,7 +282,10 @@ export const librarySymbols: Record<string, ReactNode> = {
       <path d="M4 2v20M2 12l2 3 2-3" />
     </>,
   ),
-  current_limiter: line('M1 12h3M20 12h3M4 5h16v14H4zM6 16h3l6-8h3', <path d="M12 7v10M6.500 12h11" className="faint" />),
+  current_limiter: line(
+    'M1 12h3M20 12h3M4 5h16v14H4zM6 16h3l6-8h3',
+    <path d="M12 7v10M6.500 12h11" className="faint" />,
+  ),
   wired_cable: line(
     'M1 7h4M1 12h4M1 17h4M19 7h4M19 12h4M19 17h4M5 4.500h3v15H5zM16 4.500h3v15h-3z',
     <path d="M8 7h8M8 12h8M8 17h8" className="faint" />,
@@ -725,6 +728,46 @@ export const librarySymbols: Record<string, ReactNode> = {
   magnetic_meter: line(
     round(12, 12, 8.5) + 'M9 8v4a3 3 0 006 0V8M1 12h2.500M20.500 12H23',
     <path d="M9 9.500h1.500M13.500 9.500H15" className="faint" />,
+  ),
+  // sensors
+  thermocouple: line(
+    'M22 5h-7L6 12l9 7h7',
+    <g className="solid">
+      <circle cx="6" cy="12" r="2.200" />
+    </g>,
+  ),
+  peltier_element: line(
+    'M3 3.500h18v3H3zM3 17.500h18v3H3zM6 6.500v11M9.500 6.500v11M14.500 6.500v11M18 6.500v11',
+    <path d="M12 15.500v-7M10.500 10l1.500-1.500 1.500 1.500" className="faint" />,
+  ),
+  accelerometer: line(
+    'M2 4h20v16H2zM9 8.500h6v7H9zM2 12h1.500l1-2.500 2 5 1-2.500H9M15 12h1.500l1-2.500 2 5 1-2.500H22',
+  ),
+  rate_gyro: line(
+    round(12, 11, 5.5) + 'M12 1.500v19',
+    <path d="M4 15.500c1.500 4.500 14.500 4.500 16 0M20 15.500l1 3M20 15.500l-3 .600" className="faint" />,
+  ),
+  proximity_sensor: line(
+    'M2 7h8v10H2zM21 4v16',
+    <path d="M12.500 9.500c1.200 1.600 1.200 3.400 0 5M15.500 7.500c2.200 3 2.200 6 0 9" className="faint" />,
+  ),
+  strain_bridge: line(
+    'M12 2l10 10-10 10L2 12z',
+    <path d="M7 12h10M15 10l2 2-2 2M9 10l-2 2 2 2" className="faint" />,
+  ),
+  pressure_transducer: line(
+    'M3 21V10h18v11M3 10c5 5.500 13 5.500 18 0',
+    <path
+      d="M7 2v5.500M5.700 6.200L7 7.500l1.300-1.300M12 2v8M10.700 8.700L12 10l1.300-1.300M17 2v5.500M15.700 6.200L17 7.500l1.300-1.300"
+      className="faint"
+    />,
+  ),
+  magnet_rotor: line(
+    round(12, 12, 10) + round(12, 12, 7.5) + 'M12 4.500v15',
+    <path
+      d="M7.500 14v-4l2.200 4v-4M16.500 10.200c-2.200-.800-2.800 1.300-1.200 1.700s1.200 2.700-1.200 1.900"
+      className="faint"
+    />,
   ),
   // actuators
   solenoid: line(
