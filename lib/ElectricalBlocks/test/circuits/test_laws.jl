@@ -162,8 +162,8 @@ function refused(c, q, x, u)
 end
 
 "A random circuit in which some parts have laws. The last input is the signal of all that need one."
-function lawful(seed)
-    q = randomcase(seed; thyristors = true, twosided = isodd(seed))
+function lawful(seed; nudge = 0)
+    q = randomcase(seed; thyristors = true, twosided = isodd(seed), nudge)
     rng, ps = Xoshiro(seed + 10^6), copy(q.circuit.parts)
     n, signal = q.circuit.nodes, q.circuit.inputs + 1
     for k in 1:rand(rng, 1:6)
@@ -181,12 +181,13 @@ function lawful(seed)
     return Network(ps; steady = findall(q.circuit.steady)), rng
 end
 
-@testset "laws in random circuits" begin
+"Random circuits with laws, each with its last digits: `(seed, nudge)`. What became of them, and the largest error."
+function lawcampaign(cases)
     seen, worst, bad, lk = Dict{Symbol, Int}(), 0.0, String[], ReentrantLock()
-    Threads.@threads :dynamic for seed in 1:1500
+    Threads.@threads :dynamic for (seed, nudge) in cases
         outcome, off = :solved, 0.0
         try
-            c, rng = lawful(seed)
+            c, rng = lawful(seed; nudge)
             x, z = initialstates(c), initialmemory(c)
             for _ in 1:4
                 gates = rand(rng, Bool, ngates(c))
@@ -222,7 +223,16 @@ end
         ["$n $k"
          for (k, n) in sort!(collect(seen); by = last, rev = true)], ", "))
     foreach(f -> println("      ! ", f), first(sort!(bad), 10))
-    record("E40", "1,500 random circuits with laws, not solved or wrong", length(bad), 0)
+    return length(bad), worst
+end
+@testset "laws in random circuits" begin
+    bad, worst = lawcampaign([(seed, 0) for seed in 1:1500])
+    record("E40", "1,500 random circuits with laws, not solved or wrong", bad, 0)
+    record("E40", "  laws of all parts", worst, 1e-8)
+    # In the circuit 938 a coil drives its current into a part that blocks. In every fourth case the
+    # refusal named the opposite reason, and only the last digits decided about that.
+    bad, worst = lawcampaign([[(seed, seed) for seed in 1:1500]; [(938, k) for k in 1:60]])
+    record("E40", "  the same with other last digits, not solved or wrong", bad, 0)
     record("E40", "  laws of all parts", worst, 1e-8)
 end
 

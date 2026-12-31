@@ -440,7 +440,10 @@ function sensible(c, p, desk, u)
     fill!(desk.d, 0)
     fill!(desk.start, 0)
     rest!(desk.e1, c, p, desk, desk.d, u, 1)               # what the laws give without any waves
-    return found <= 1e-6 * max(size_(desk.e1), size_(desk.c))
+    fine = found <= 1e-6 * max(size_(desk.e1), size_(desk.c))
+    # A refusal looks at the answers of the laws, so they have to be those of the waves found.
+    fine || rest!(desk.e, c, p, desk, desk.y, u, 1)
+    return fine
 end
 function search!(c, p, desk, u)
     fill!(desk.start, 0)
