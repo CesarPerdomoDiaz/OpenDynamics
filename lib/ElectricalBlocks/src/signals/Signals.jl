@@ -17,6 +17,7 @@ include("controllers.jl")
 include("convertercontrol.jl")
 include("gridmeasurements.jl")
 include("solarcontrol.jl")
+include("renewables.jl")
 
 publish!(PulseWidthModulator, BridgeModulator, ModuleModulator, ModulationWave,
     ThyristorPulses, ClarkeTransform, ParkTransform, AxesRotation, SymmetricalComponents,
@@ -28,6 +29,7 @@ publish!(PulseWidthModulator, BridgeModulator, ModuleModulator, ModulationWave,
     SampledWrappedIntegrator, RSTController, SmithPredictor, AdaptiveController,
     SlidingModeController, DCConverterController, ThyristorVoltageController,
     CycloconverterController, RectifierController, PhasorMeasurement, ImpedanceScan,
-    SolarPlantController)
+    SolarPlantController, WindTurbine, PitchController, PowerTracker, IslandingDetection,
+    GridFormingController)
 
 end

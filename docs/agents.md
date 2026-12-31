@@ -381,6 +381,10 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.adaptive_controller: Adaptive controller with reference model. output = gain * reference - feedback * measured + offset
 - library.cycloconverter_controller: Voltage controller for a cycloconverter. Makes three voltages of low frequency from a grid, with a bridge for each direction of each current
 - library.dc_converter_controller: Voltage controller for a DC converter. Finds the duty cycle for a wanted output voltage, through a loop for the current of the coil
+- library.grid_forming_controller: Grid-forming controller. Sets the voltage of a converter like a generator does: its frequency falls with the active power, with the inertia of a rotor that is not there, and its voltage falls with the reactive power
+- library.islanding_detection: Islanding detection. Tells a converter that the grid has been switched off and that it feeds an island: voltage, frequency or its rate of change pass a limit
+- library.pitch_controller: Pitch controller. Turns the blades of a wind turbine so that the rotor keeps its rated speed in strong wind
+- library.power_tracker: Power tracker. Finds the voltage at which solar cells give the most power and asks for it
 - library.rectifier_controller: Controller for a rectifier with a power factor of one. Keeps the direct voltage of a bridge with six valves and takes sines in phase with the voltage from the grid
 - library.rst_controller: RST controller. R output = T reference - S measured, with polynomials in the delay of one sample
 - library.sliding_mode_controller: Sliding mode controller. output = (known + slope * rate + switching_gain * sign(s)) / plant_gain, with s = rate + slope * error, where rate is that of the error
@@ -575,6 +579,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.permanent_magnet_machine: Permanent-magnet machine. A synchronous machine with magnets in the rotor and sinusoidal flux
 - library.switched_reluctance_machine: Switched reluctance machine. A machine with teeth on stator and rotor, whose phases are fed one after the other
 - library.synchronous_reluctance_machine: Synchronous reluctance machine. A synchronous machine without magnets or a winding in the rotor
+- library.wind_turbine: Wind turbine. Torque and power of the rotor of a wind turbine
 
 **Math**
 - control.convert: Unit Conversion. Converts between units of the same quantity.

@@ -350,6 +350,97 @@ initial_continuous(::Product2) = [0.0]
 outputs!(y, ::Product2, x, z, u, t) = (y[1][] = x[1]; nothing)
 derivatives!(dx, ::Product2, x, z, u, t) = (dx[1] = u[1][] * u[2][]; nothing)
 
+# ---------------------------------------------------------------- converters that form a grid
+
+const MEAN_BRIDGE = (;
+    phases = 3, resistance = 0.05, inductance = 2e-3, supply_capacitance = 0.0)
+"Two converters side by side at one load, which doubles after half of the time."
+function sharing_run(stop, f)
+    plant = wired(
+        ["dc" => VoltageSource(steady = true), "one" => AverageBridge(; MEAN_BRIDGE...),
+            "two" => AverageBridge(; MEAN_BRIDGE...),
+            "load" =>
+                ThreePhaseRLC(resistance = [30.0], inductance = [0.0], capacitance = [0.0]), "switch" =>
+                ThreePhaseSwitch(),
+            "more" =>
+                ThreePhaseRLC(resistance = [30.0], inductance = [0.0], capacitance = [0.0])],
+        [["one.$q two.$q load.$(q)1 switch.$(q)1" for q in "abc"];
+         ["switch.$(q)2 more.$(q)1" for q in "abc"];
+         "dc.p one.p two.p"; "load.a2 load.b2 load.c2"; "more.a2 more.b2 more.c2"],
+        "dc.n one.n two.n"; outputs = ("one.current", "two.current"))
+    blocks, wires, inputs = Any["plant" => plant], Pair{String, String}[],
+    Any["plant.dc_voltage" => t -> 700.0, "plant.switch_gate" => t -> Float64(t >= stop / 2)]
+    for (name, droop) in (("one", 0.02), ("two", 0.04))
+        push!(blocks,
+            "c$name" => GridFormingController(; frequency_droop = droop,
+                inertia_constant = 0.5, sampling_frequency = f))
+        append!(wires,
+            ["plant.$(name)_current" => "c$name.current",
+                "c$name.reference" => "plant.$(name)_reference"])
+        append!(inputs,
+            ["c$name.direct_voltage" => t -> 700.0, "c$name.power_reference" => t -> 0.0,
+                "c$name.reactive_reference" => t -> 0.0])
+    end
+    return simulate(blocks, wires, stop; inputs, stops = [stop / 2],
+        edges = true, reltol = 1e-7, abstol = 1e-9)
+end
+"One converter at a strong grid. The power that is asked for jumps at 0.5 s."
+function swing_run(P, stop, f; settings...)
+    plant = wired(
+        ["dc" => VoltageSource(steady = true), "one" => AverageBridge(; MEAN_BRIDGE...),
+            "grid" => ThreePhaseVoltageSource(0.1, 3e-3), "star" => OpenEnd()],
+        [["one.$q grid.$q" for q in "abc"]; "dc.p one.p"; "grid.n star.a"], "dc.n one.n"; outputs = "one.current")
+    return simulate(
+        [
+            "plant" => plant, "c" =>
+                GridFormingController(; sampling_frequency = f, settings...)],
+        ["plant.one_current" => "c.current", "c.reference" => "plant.one_reference"], stop; stops = [0.5], edges = true, reltol = 1e-7, abstol = 1e-9,
+        inputs = ["plant.dc_voltage" => t -> 700.0,
+            "plant.grid_voltage" => t -> three(GRID * t, 325.0),
+            "c.direct_voltage" => t -> 700.0,
+            "c.power_reference" => t -> t < 0.5 ? 0.0 : P, "c.reactive_reference" =>
+                t -> 0.0])
+end
+
+# ---------------------------------------------------------------- an island
+
+"A converter that feeds a current into the voltage it sees, ahead of it by an angle."
+struct Follower <: SignalBlock
+    amplitude::Float64
+end
+about(::Type{<:Follower}) = TEXTS
+inports(::Follower) = [Port("angle"), Port("ahead")]
+outports(::Follower) = [Port("current"; size = (3,))]
+function outputs!(y, b::Follower, x, z, u, t)
+    (y[1] .= .-three(u[1][] + u[2][], b.amplitude); nothing)
+end
+
+"A load that resonates at 50 Hz and takes just what the converter gives. The grid goes at `opens`."
+const ISLAND = (;
+    R = 325 / 20, C = 2.5 / (325 / 20) / GRID, L = 325 / 20 / 2.5 / GRID, opens = 0.3)
+function island_run(stop; settings...)
+    (; R, C, L, opens) = ISLAND
+    plant = wired(
+        ["grid" => ThreePhaseVoltageSource(0.5, 0.0), "switch" => ThreePhaseSwitch(),
+            "load" => ThreePhaseRLC(arrangement = "side by side", resistance = [R],
+                inductance = [L], capacitance = [C]), "converter" =>
+                ThreePhaseCurrentSource()],
+        [["grid.$q switch.$(q)1" for q in "abc"];
+         ["switch.$(q)2 load.$(q)1 converter.$q" for q in "abc"]],
+        "grid.n load.a2 load.b2 load.c2 converter.n"; outputs = "load.voltage")
+    return simulate(
+        ["plant" => plant,
+            "pll" => PhaseLockedLoop(filter = false, natural_frequency = 60.0),
+            "watch" => IslandingDetection(; settings...),
+            "converter" => Follower(20.0)],
+        ["plant.load_voltage" => "pll.voltage", "pll.angle" => "converter.angle",
+            "pll.amplitude" => "watch.amplitude", "pll.frequency" => "watch.frequency",
+            "watch.angle_shift" => "converter.ahead", "converter.current" => "plant.converter_current"], stop; stops = [opens], reltol = 1e-7, abstol = 1e-9,
+        inputs = ["plant.grid_voltage" => t -> three(GRID * t, 325.0),
+            "plant.switch_gate" => t -> Float64(t < opens),
+            "watch.reset" => t -> Float64(t < 0.2)])
+end
+
 # ---------------------------------------------------------------- all together
 
 const RECTIFIER = (; L = 5e-3, R = 0.1, C = 1e-3, f = 5e3,
@@ -366,4 +457,10 @@ const LONG = (;
         times = [0.04, 0.04, 0.1, 0.1], factors = [1.0, 0.5, 0.5, 1.0],
         start = 372.0, f = 5e3)),
     impedance = Threads.@spawn(impedance_run(SCANNED_GRID, SCANNED)),
-    gaps = Threads.@spawn(gap_runs()))
+    gaps = Threads.@spawn(gap_runs()),
+    sharing = Threads.@spawn(sharing_run(2.0, 2e3)),
+    swing = Threads.@spawn(swing_run(
+        5e3, 1.5, 4e3; voltage_droop = 0.0, virtual_resistance = 0.2)),
+    islands = Threads.@spawn([
+        island_run(1.3), island_run(1.3; chopping = 0.01, shift_gain = 0.12),
+        island_run(1.3; chopping = 0.06, lowest_frequency = 40.0, highest_frequency = 60.0)]))

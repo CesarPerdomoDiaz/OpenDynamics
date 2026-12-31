@@ -1,7 +1,7 @@
 <!-- Written by docs/make_blocks.jl. Change the help of the block instead. -->
 # Block reference
 
-The 344 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 108 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
+The 349 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 108 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
 
 | Group | Blocks |
 |---|---|
@@ -24,7 +24,7 @@ The 344 built-in blocks. Those of the [electrical library](#electrical-library) 
 | [Microgrid](#microgrid) | DC Bus, Energy Management |
 | [Power devices](#power-devices) | Reversible Drive, Signed Generator, Dispatchable Generator, Grid Connection, Load, PV Generator, PV Array |
 | [Storage](#storage) | Battery, Battery Cell, Bidirectional Converter, Energy Store, Supercapacitor, Supercapacitor Cell |
-| [Electrical library](#electrical-library) | Passive parts, Controlled sources, Sources with terminals, Valves, Connections, Circuits as blocks, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Shafts and loads, Machines with signals, Machine measurements, Machine control, Motors, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Bridges, Converters, Switches, Lines, Transformers, Storage with terminals, Storage with signals, Protection, Loads and impedances, Meters, Heat, Motion, Amplifiers, Logic circuits |
+| [Electrical library](#electrical-library) | Passive parts, Controlled sources, Sources with terminals, Valves, Connections, Circuits as blocks, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Machines with signals, Shafts and loads, Machine measurements, Machine control, Motors, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Bridges, Converters, Switches, Lines, Transformers, Storage with terminals, Storage with signals, Protection, Loads and impedances, Meters, Heat, Motion, Amplifiers, Logic circuits |
 
 ## Sources
 
@@ -1734,23 +1734,28 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Voltage controller for a cycloconverter](../lib/ElectricalBlocks/BLOCKS.md#voltage-controller-for-a-cycloconverter) | `library.cycloconverter_controller` | Makes three voltages of low frequency from a grid, with a bridge for each direction of each current. Only one bridge of a phase has pulses, so no current circulates between them. When its current has ended, the other one takes over after a pause: at once if the wanted voltage has the other sign, otherwise after a sixth of a period without a current. The wanted frequency should stay below about a third of that of the grid. |
 | [Controller for a rectifier with a power factor of one](../lib/ElectricalBlocks/BLOCKS.md#controller-for-a-rectifier-with-a-power-factor-of-one) | `library.rectifier_controller` | Keeps the direct voltage of a bridge with six valves and takes sines in phase with the voltage from the grid. Power can flow back. The bridge can only raise the voltage: the direct voltage has to be above the peak value between two phases, also at the start. |
 | [Controller for a solar plant](../lib/ElectricalBlocks/BLOCKS.md#controller-for-a-solar-plant) | `library.solar_plant_controller` | Searches for the voltage at which the cells give most, by small steps, and keeps going in the direction in which the power rises. The bridge feeds what arrives into the grid, with the reactive power that is asked for. In a voltage dip the reactive current has priority, the search waits, and if the grid cannot take the power, the direct voltage rises a little and the boost converter takes less. Unequal phases are not treated separately. |
-
-### Shafts and loads
-
-| Block | Type | |
-|---|---|---|
-| [Shaft](../lib/ElectricalBlocks/BLOCKS.md#shaft) | `library.shaft` | A stiff turning mass with friction. It adds the torques of its machines and gives angle and speed. The angle counts on over many turns. |
+| [Pitch controller](../lib/ElectricalBlocks/BLOCKS.md#pitch-controller) | `library.pitch_controller` | Turns the blades of a wind turbine so that the rotor keeps its rated speed in strong wind. In weak wind the blades stay at the smallest pitch, and the generator has to control the speed. The gains follow from natural frequency and damping, for a generator with constant torque. |
+| [Power tracker](../lib/ElectricalBlocks/BLOCKS.md#power-tracker) | `library.power_tracker` | Finds the voltage at which solar cells give the most power and asks for it. A converter with a control of its input voltage has to follow within half an interval. |
+| [Islanding detection](../lib/ElectricalBlocks/BLOCKS.md#islanding-detection) | `library.islanding_detection` | Tells a converter that the grid has been switched off and that it feeds an island: voltage, frequency or its rate of change pass a limit. If load and power match, that never happens by itself. An angle for the current that grows with the error of the frequency makes it happen, while a strong grid does not notice. |
+| [Grid-forming controller](../lib/ElectricalBlocks/BLOCKS.md#grid-forming-controller) | `library.grid_forming_controller` | Sets the voltage of a converter like a generator does: its frequency falls with the active power, with the inertia of a rotor that is not there, and its voltage falls with the reactive power. It needs no other source and no phase-locked loop. The voltage is set directly, so a coil has to follow the converter. The current is not limited: a short circuit needs a protection. |
 
 ### Machines with signals
 
 | Block | Type | |
 |---|---|---|
+| [Wind turbine](../lib/ElectricalBlocks/BLOCKS.md#wind-turbine) | `library.wind_turbine` | Torque and power of the rotor of a wind turbine. The power coefficient depends on the tip speed ratio and on the pitch of the blades; its best value is 0.438 at a ratio of 6.3 without pitch. A formula for turbines in general, not for a certain one. Below a ratio of 1 it does not hold, and the torque stays as it is there. |
 | [Induction machine](../lib/ElectricalBlocks/BLOCKS.md#induction-machine) | `library.induction_machine` | An asynchronous machine with a cage or a wound rotor. Its main flux can saturate. Iron loss and the crowding of the current in deep rotor bars are left out. |
 | [Permanent-magnet machine](../lib/ElectricalBlocks/BLOCKS.md#permanent-magnet-machine) | `library.permanent_magnet_machine` | A synchronous machine with magnets in the rotor and sinusoidal flux. Different inductances in d and q describe buried magnets. Saturation and iron loss are left out. |
 | [Synchronous reluctance machine](../lib/ElectricalBlocks/BLOCKS.md#synchronous-reluctance-machine) | `library.synchronous_reluctance_machine` | A synchronous machine without magnets or a winding in the rotor. Its torque comes from the difference between the inductances in d and q. Saturation, which matters in real ones, is left out. |
 | [Machine with magnets and field winding](../lib/ElectricalBlocks/BLOCKS.md#machine-with-magnets-and-field-winding) | `library.hybrid_excitation_machine` | A synchronous machine whose field winding strengthens or weakens the flux of its magnets. All quantities of the field winding are its own, not referred to the stator. Saturation and iron loss are left out. |
 | [Brushless DC machine](../lib/ElectricalBlocks/BLOCKS.md#brushless-dc-machine) | `library.brushless_machine` | A machine with magnets whose induced voltage is a trapezoid, fed in six steps. Saturation and iron loss are left out. |
 | [Switched reluctance machine](../lib/ElectricalBlocks/BLOCKS.md#switched-reluctance-machine) | `library.switched_reluctance_machine` | A machine with teeth on stator and rotor, whose phases are fed one after the other. Its flux saturates and comes from a formula or a table. The phases do not influence each other; iron loss is left out. |
+
+### Shafts and loads
+
+| Block | Type | |
+|---|---|---|
+| [Shaft](../lib/ElectricalBlocks/BLOCKS.md#shaft) | `library.shaft` | A stiff turning mass with friction. It adds the torques of its machines and gives angle and speed. The angle counts on over many turns. |
 
 ### Machine measurements
 

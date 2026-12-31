@@ -68,4 +68,10 @@
 
         @test check(ImpedanceScan(; axes, begins))
     end
+    for method in ("perturb and observe", "incremental conductance")
+        @test check(PowerTracker(; method))
+    end
+    @test check(IslandingDetection(shift_gain = 0.1, largest_rate = 2.0))
+    @test check(GridFormingController(inertia_constant = 0.0, virtual_resistance = 0.1,
+        virtual_inductance = 1e-3, calculation_delay = true))
 end

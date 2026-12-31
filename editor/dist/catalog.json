@@ -21570,6 +21570,269 @@
     "version": 1
   },
   {
+    "category": "Controllers",
+    "doc": "Sets the voltage of a converter like a generator does: its frequency falls with the active power, with the inertia of a rotor that is not there, and its voltage falls with the reactive power. It needs no other source and no phase-locked loop. The voltage is set directly, so a coil has to follow the converter. The current is not limited: a short circuit needs a protection.",
+    "inputs": [
+      {
+        "doc": "Currents out of the converter",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 3
+      },
+      {
+        "doc": "Direct voltage of the converter",
+        "kind": "signal",
+        "label": "direct voltage",
+        "name": "direct_voltage",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Power at the rated frequency",
+        "kind": "signal",
+        "label": "power reference",
+        "name": "power_reference",
+        "optional": false,
+        "probe": false,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "Reactive power at the rated voltage",
+        "kind": "signal",
+        "label": "reactive reference",
+        "name": "reactive_reference",
+        "optional": false,
+        "probe": false,
+        "unit": "var",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Wanted voltage of each phase for a modulator, 1 for half the direct voltage",
+        "kind": "signal",
+        "label": "reference",
+        "name": "reference",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 3
+      },
+      {
+        "doc": "Angle of the voltage before the virtual impedance, from -π to π",
+        "kind": "signal",
+        "label": "angle",
+        "name": "angle",
+        "optional": false,
+        "probe": false,
+        "unit": "rad",
+        "width": 1
+      },
+      {
+        "doc": "Its frequency",
+        "kind": "signal",
+        "label": "frequency",
+        "name": "frequency",
+        "optional": false,
+        "probe": false,
+        "unit": "Hz",
+        "width": 1
+      },
+      {
+        "doc": "Power out of the converter",
+        "kind": "signal",
+        "label": "active",
+        "name": "active",
+        "optional": false,
+        "probe": false,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "Reactive power out of the converter, positive if the current lags",
+        "kind": "signal",
+        "label": "reactive",
+        "name": "reactive",
+        "optional": false,
+        "probe": false,
+        "unit": "var",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 50,
+        "doc": "Frequency at the wanted power",
+        "group": "",
+        "kind": "real",
+        "label": "Rated frequency",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "rated_frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": 325,
+        "doc": "Peak value of a phase at the wanted reactive power",
+        "group": "",
+        "kind": "real",
+        "label": "Rated amplitude",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "rated_amplitude",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 10000,
+        "doc": "Power to which the droops refer",
+        "group": "",
+        "kind": "real",
+        "label": "Rated power",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "rated_power",
+        "options": [],
+        "unit": "W"
+      },
+      {
+        "default": 0.02,
+        "doc": "Part of the rated frequency by which it falls when the rated power is given beyond the wanted one. Converters side by side share a load in inverse proportion to it",
+        "group": "",
+        "kind": "real",
+        "label": "Frequency droop",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "frequency_droop",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0.05,
+        "doc": "The same for the voltage and the reactive power",
+        "group": "",
+        "kind": "real",
+        "label": "Voltage droop",
+        "max": null,
+        "min": 0,
+        "name": "voltage_droop",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 2,
+        "doc": "Energy that a rotor would hold, divided by the rated power. With 0 the frequency follows the power at once",
+        "group": "",
+        "kind": "real",
+        "label": "Inertia constant",
+        "max": null,
+        "min": 0,
+        "name": "inertia_constant",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0.05,
+        "doc": "Time constant with which the voltage follows the reactive power",
+        "group": "",
+        "kind": "real",
+        "label": "Voltage time",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "voltage_time",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0.2,
+        "doc": "The voltage falls with the current as if this resistance were there, without losses. It damps: with 0, converters at a short line can swing against each other more and more",
+        "group": "",
+        "kind": "real",
+        "label": "Virtual resistance",
+        "max": null,
+        "min": 0,
+        "name": "virtual_resistance",
+        "options": [],
+        "unit": "Ω"
+      },
+      {
+        "default": 0,
+        "doc": "The same with an inductance, at the present frequency. It helps converters at a short line to share",
+        "group": "",
+        "kind": "real",
+        "label": "Virtual inductance",
+        "max": null,
+        "min": 0,
+        "name": "virtual_inductance",
+        "options": [],
+        "unit": "H"
+      },
+      {
+        "default": 1.1547005383792517,
+        "doc": "Longest voltage vector, 1 for half the direct voltage. A modulator without common mode allows 1, one with space vectors or a third harmonic 1.1547",
+        "group": "",
+        "kind": "real",
+        "label": "Voltage limit",
+        "max": 1.1547005383792517,
+        "min": 0,
+        "name": "voltage_limit",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "Angle of the voltage at the start",
+        "group": "",
+        "kind": "real",
+        "label": "Start angle",
+        "max": null,
+        "min": null,
+        "name": "start_angle",
+        "options": [],
+        "unit": "rad"
+      },
+      {
+        "default": 10000,
+        "doc": "How often per second the block reads its inputs",
+        "group": "",
+        "kind": "real",
+        "label": "Sampling frequency",
+        "max": 1000000000,
+        "min": 0.001,
+        "name": "sampling_frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": false,
+        "doc": "The outputs appear one period after the inputs were read, as in a controller that needs this time to calculate",
+        "group": "",
+        "kind": "bool",
+        "label": "Calculation delay",
+        "max": null,
+        "min": null,
+        "name": "calculation_delay",
+        "options": [],
+        "unit": ""
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "grid_forming_controller",
+    "title": "Grid-forming controller",
+    "type": "library.grid_forming_controller",
+    "version": 1
+  },
+  {
     "category": "Machines for grids",
     "doc": "Finds the values that need both the machine and the network, such as power, terminal voltage and field current. Exciters read them. It fits every machine for grid studies.",
     "inputs": [
@@ -25489,6 +25752,227 @@
     "symbol": "power",
     "title": "Power of the instant",
     "type": "library.instantaneous_power",
+    "version": 1
+  },
+  {
+    "category": "Controllers",
+    "doc": "Tells a converter that the grid has been switched off and that it feeds an island: voltage, frequency or its rate of change pass a limit. If load and power match, that never happens by itself. An angle for the current that grows with the error of the frequency makes it happen, while a strong grid does not notice.",
+    "inputs": [
+      {
+        "doc": "Peak value of the voltage, from a phase-locked loop",
+        "kind": "signal",
+        "label": "amplitude",
+        "name": "amplitude",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Its frequency",
+        "kind": "signal",
+        "label": "frequency",
+        "name": "frequency",
+        "optional": false,
+        "probe": false,
+        "unit": "Hz",
+        "width": 1
+      },
+      {
+        "doc": "Above one half it takes the message back",
+        "kind": "signal",
+        "label": "reset",
+        "name": "reset",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "1 from the detection until the reset, else 0",
+        "kind": "signal",
+        "label": "island",
+        "name": "island",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "By this much the current should be ahead of the voltage",
+        "kind": "signal",
+        "label": "angle shift",
+        "name": "angle_shift",
+        "optional": false,
+        "probe": false,
+        "unit": "rad",
+        "width": 1
+      },
+      {
+        "doc": "Rate of change of the frequency",
+        "kind": "signal",
+        "label": "rate",
+        "name": "rate",
+        "optional": false,
+        "probe": false,
+        "unit": "Hz/s",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 325,
+        "doc": "Rated peak value of a phase",
+        "group": "",
+        "kind": "real",
+        "label": "Rated amplitude",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "rated_amplitude",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 50,
+        "doc": "Rated frequency",
+        "group": "",
+        "kind": "real",
+        "label": "Rated frequency",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "rated_frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": 0.88,
+        "doc": "Lower limit of the voltage, as a part of the rated one",
+        "group": "",
+        "kind": "real",
+        "label": "Lowest voltage",
+        "max": null,
+        "min": 0,
+        "name": "lowest_voltage",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 1.1,
+        "doc": "Upper limit",
+        "group": "",
+        "kind": "real",
+        "label": "Highest voltage",
+        "max": null,
+        "min": 0,
+        "name": "highest_voltage",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 49,
+        "doc": "Lower limit of the frequency",
+        "group": "",
+        "kind": "real",
+        "label": "Lowest frequency",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "lowest_frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": 51,
+        "doc": "Upper limit",
+        "group": "",
+        "kind": "real",
+        "label": "Highest frequency",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "highest_frequency",
+        "options": [],
+        "unit": "Hz"
+      },
+      {
+        "default": 0,
+        "doc": "Largest rate of change of the frequency in both directions, 0 for no limit",
+        "group": "",
+        "kind": "real",
+        "label": "Largest rate",
+        "max": null,
+        "min": 0,
+        "name": "largest_rate",
+        "options": [],
+        "unit": "Hz/s"
+      },
+      {
+        "default": 0.1,
+        "doc": "Time constant over which this rate is measured",
+        "group": "",
+        "kind": "real",
+        "label": "Rate window",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "rate_window",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0.1,
+        "doc": "How long a limit has to be passed without a break before it counts",
+        "group": "",
+        "kind": "real",
+        "label": "Delay",
+        "max": null,
+        "min": 0,
+        "name": "delay",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0,
+        "doc": "How far the current is ahead of the voltage at the rated frequency, as a part of a quarter of a turn. It moves the frequency of an island away",
+        "group": "",
+        "kind": "real",
+        "label": "Chopping",
+        "max": 0.2,
+        "min": -0.2,
+        "name": "chopping",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "By how much this part grows for each hertz above the rated frequency. Then an island drives its own frequency away. A load with the quality Q needs more than 4 Q / (π rated frequency)",
+        "group": "",
+        "kind": "real",
+        "label": "Shift gain",
+        "max": null,
+        "min": 0,
+        "name": "shift_gain",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 5000,
+        "doc": "How often per second the block reads its inputs",
+        "group": "",
+        "kind": "real",
+        "label": "Sampling frequency",
+        "max": 1000000000,
+        "min": 0.001,
+        "name": "sampling_frequency",
+        "options": [],
+        "unit": "Hz"
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "islanding_detection",
+    "title": "Islanding detection",
+    "type": "library.islanding_detection",
     "version": 1
   },
   {
@@ -29869,6 +30353,163 @@
     "version": 1
   },
   {
+    "category": "Controllers",
+    "doc": "Turns the blades of a wind turbine so that the rotor keeps its rated speed in strong wind. In weak wind the blades stay at the smallest pitch, and the generator has to control the speed. The gains follow from natural frequency and damping, for a generator with constant torque.",
+    "inputs": [
+      {
+        "doc": "Speed of the rotor",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Wanted pitch of the blades",
+        "kind": "signal",
+        "label": "pitch",
+        "name": "pitch",
+        "optional": false,
+        "probe": false,
+        "unit": "rad",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 1.9,
+        "doc": "Speed of the rotor that is held",
+        "group": "",
+        "kind": "real",
+        "label": "Rated speed",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "rated_speed",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 6000000,
+        "doc": "Inertia of rotor and generator, seen from the rotor",
+        "group": "",
+        "kind": "real",
+        "label": "Inertia",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "inertia",
+        "options": [],
+        "unit": "kg*m^2"
+      },
+      {
+        "default": 10000000,
+        "doc": "By how much the power falls for each radian of pitch, at rated speed and power and at the smallest pitch",
+        "group": "",
+        "kind": "real",
+        "label": "Sensitivity",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "sensitivity",
+        "options": [],
+        "unit": "W"
+      },
+      {
+        "default": 0.1,
+        "doc": "Pitch at which this sensitivity has doubled. The controller gets weaker in the same measure",
+        "group": "",
+        "kind": "real",
+        "label": "Doubling pitch",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "doubling_pitch",
+        "options": [],
+        "unit": "rad"
+      },
+      {
+        "default": 0.6,
+        "doc": "How fast the loop is",
+        "group": "",
+        "kind": "real",
+        "label": "Natural frequency",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "natural_frequency",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 0.7,
+        "doc": "Damping of the loop, 1 for no oscillation",
+        "group": "",
+        "kind": "real",
+        "label": "Damping",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "damping",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "Pitch in weak wind, where the turbine takes the most power",
+        "group": "",
+        "kind": "real",
+        "label": "Smallest pitch",
+        "max": null,
+        "min": 0,
+        "name": "smallest_pitch",
+        "options": [],
+        "unit": "rad"
+      },
+      {
+        "default": 1.5,
+        "doc": "Pitch at which the blades stand in the wind",
+        "group": "",
+        "kind": "real",
+        "label": "Largest pitch",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "largest_pitch",
+        "options": [],
+        "unit": "rad"
+      },
+      {
+        "default": 0.14,
+        "doc": "How fast the blades can turn",
+        "group": "",
+        "kind": "real",
+        "label": "Largest rate",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "largest_rate",
+        "options": [],
+        "unit": "rad/s"
+      },
+      {
+        "default": 100,
+        "doc": "How often per second the block reads its inputs",
+        "group": "",
+        "kind": "real",
+        "label": "Sampling frequency",
+        "max": 1000000000,
+        "min": 0.001,
+        "name": "sampling_frequency",
+        "options": [],
+        "unit": "Hz"
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "pitch_controller",
+    "title": "Pitch controller",
+    "type": "library.pitch_controller",
+    "version": 1
+  },
+  {
     "category": "Switches",
     "doc": "Turns on the gate whose number is nearest to the input. At 0, or beyond the last position, all gates are off.",
     "inputs": [
@@ -30281,6 +30922,159 @@
     "symbol": "power_sensor",
     "title": "Power sensor",
     "type": "library.power_sensor",
+    "version": 1
+  },
+  {
+    "category": "Controllers",
+    "doc": "Finds the voltage at which solar cells give the most power and asks for it. A converter with a control of its input voltage has to follow within half an interval.",
+    "inputs": [
+      {
+        "doc": "Voltage of the source",
+        "kind": "signal",
+        "label": "voltage",
+        "name": "voltage",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Current out of the source",
+        "kind": "signal",
+        "label": "current",
+        "name": "current",
+        "optional": false,
+        "probe": false,
+        "unit": "A",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Voltage that the converter should set",
+        "kind": "signal",
+        "label": "voltage reference",
+        "name": "voltage_reference",
+        "optional": false,
+        "probe": false,
+        "unit": "V",
+        "width": 1
+      },
+      {
+        "doc": "Mean power of the last interval, 0 before the first",
+        "kind": "signal",
+        "label": "power",
+        "name": "power",
+        "optional": false,
+        "probe": false,
+        "unit": "W",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": "perturb and observe",
+        "doc": "Perturb and observe: goes on as long as the power rises, and swings around the best point. Incremental conductance: compares the change of the current with the current itself, which tells the side of the best point, and rests when it has passed it",
+        "group": "",
+        "kind": "enum",
+        "label": "Method",
+        "max": null,
+        "min": null,
+        "name": "method",
+        "options": ["perturb and observe", "incremental conductance"],
+        "unit": ""
+      },
+      {
+        "default": 300,
+        "doc": "Voltage at which the search begins, a little below that without a load",
+        "group": "",
+        "kind": "real",
+        "label": "Start voltage",
+        "max": null,
+        "min": 0,
+        "name": "start_voltage",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 4,
+        "doc": "Step of the voltage",
+        "group": "",
+        "kind": "real",
+        "label": "Step",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "step",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 0.02,
+        "doc": "Time between two steps. Voltage and current count in its second half",
+        "group": "",
+        "kind": "real",
+        "label": "Interval",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "interval",
+        "options": [],
+        "unit": "s"
+      },
+      {
+        "default": 0.02,
+        "doc": "Incremental conductance: it rests until the current has changed by this part",
+        "group": "",
+        "kind": "real",
+        "label": "Tolerance",
+        "max": null,
+        "min": 0,
+        "name": "tolerance",
+        "options": [],
+        "unit": ""
+      },
+      {
+        "default": 0,
+        "doc": "The search does not go below",
+        "group": "",
+        "kind": "real",
+        "label": "Lowest voltage",
+        "max": null,
+        "min": 0,
+        "name": "lowest_voltage",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 1000,
+        "doc": "The search does not go above",
+        "group": "",
+        "kind": "real",
+        "label": "Highest voltage",
+        "max": null,
+        "min": 0,
+        "name": "highest_voltage",
+        "options": [],
+        "unit": "V"
+      },
+      {
+        "default": 10000,
+        "doc": "How often per second the block reads its inputs",
+        "group": "",
+        "kind": "real",
+        "label": "Sampling frequency",
+        "max": 1000000000,
+        "min": 0.001,
+        "name": "sampling_frequency",
+        "options": [],
+        "unit": "Hz"
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "power_tracker",
+    "title": "Power tracker",
+    "type": "library.power_tracker",
     "version": 1
   },
   {
@@ -48482,6 +49276,117 @@
     "symbol": "washout",
     "title": "Washout",
     "type": "library.washout",
+    "version": 1
+  },
+  {
+    "category": "Machines with signals",
+    "doc": "Torque and power of the rotor of a wind turbine. The power coefficient depends on the tip speed ratio and on the pitch of the blades; its best value is 0.438 at a ratio of 6.3 without pitch. A formula for turbines in general, not for a certain one. Below a ratio of 1 it does not hold, and the torque stays as it is there.",
+    "inputs": [
+      {
+        "doc": "Speed of the wind",
+        "kind": "signal",
+        "label": "wind speed",
+        "name": "wind_speed",
+        "optional": false,
+        "probe": false,
+        "unit": "m/s",
+        "width": 1
+      },
+      {
+        "doc": "Speed of the rotor",
+        "kind": "signal",
+        "label": "speed",
+        "name": "speed",
+        "optional": false,
+        "probe": false,
+        "unit": "rad/s",
+        "width": 1
+      },
+      {
+        "doc": "Pitch of the blades. Larger values take less power",
+        "kind": "signal",
+        "label": "pitch",
+        "name": "pitch",
+        "optional": false,
+        "probe": false,
+        "unit": "rad",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
+        "doc": "Torque that drives the shaft",
+        "kind": "signal",
+        "label": "torque",
+        "name": "torque",
+        "optional": false,
+        "probe": false,
+        "unit": "N*m",
+        "width": 1
+      },
+      {
+        "doc": "Power given to the shaft",
+        "kind": "signal",
+        "label": "power",
+        "name": "power",
+        "optional": false,
+        "probe": false,
+        "unit": "W",
+        "width": 1
+      },
+      {
+        "doc": "Part of the power of the wind that is taken",
+        "kind": "signal",
+        "label": "power coefficient",
+        "name": "power_coefficient",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Speed of the tips over speed of the wind",
+        "kind": "signal",
+        "label": "tip speed ratio",
+        "name": "tip_speed_ratio",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      }
+    ],
+    "params": [
+      {
+        "default": 40,
+        "doc": "Length of a blade with half of the hub",
+        "group": "",
+        "kind": "real",
+        "label": "Radius",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "radius",
+        "options": [],
+        "unit": "m"
+      },
+      {
+        "default": 1.225,
+        "doc": "Density of the air",
+        "group": "",
+        "kind": "real",
+        "label": "Air density",
+        "max": null,
+        "min": 2.2250738585072014e-308,
+        "name": "air_density",
+        "options": [],
+        "unit": "kg/m³"
+      }
+    ],
+    "role": "block",
+    "shape": "rect",
+    "symbol": "wind_turbine",
+    "title": "Wind turbine",
+    "type": "library.wind_turbine",
     "version": 1
   },
   {
