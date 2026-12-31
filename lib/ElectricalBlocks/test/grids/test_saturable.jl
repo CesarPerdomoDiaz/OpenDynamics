@@ -320,7 +320,7 @@ end
     for b in (SaturableMachine(), SaturableMachine(form = "GENTPJ", current_saturation = 0.1),
         RoundRotorMachines(), RoundRotorMachines(count = 2, start_active_power = [
         0.3, 0.9]),
-        GridNetwork(saturated_machines = [1 0.15 0.1 0.4 0.05 0.9]), DroopGenerator(),
+        GridNetwork(saturated_machines = [1 0.15 0.1 0.4 0.05 0.9], line_currents = true), DroopGenerator(),
         MechanicalPower(), FieldWindingScale(), TransientMachine(factor_10 = 0.1, factor_12 = 0.4))
         @test check(b)
     end
