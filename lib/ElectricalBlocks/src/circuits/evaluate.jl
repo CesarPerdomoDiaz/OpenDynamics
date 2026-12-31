@@ -246,3 +246,23 @@ function conducts!(on, c::Network, x, z, u, gates)
     end
     return on
 end
+
+"""
+    needs(circuit, x, z, u, gates)
+
+Is a call of [`commutate!`](@ref) due? That is so at the start and whenever a valve conducts that
+should not, or the other way round.
+"""
+function needs(c::Network, x, z, u, gates)
+    scales = view(z, (words(length(c.valves)) + 1):length(z))
+    !isempty(scales) && all(iszero, scales) && return true
+    q = position(c, z)
+    for piece in c.pieces
+        isempty(piece.valves) && continue
+        sizes = largest(c, piece, q, x, z, u)
+        for j in piece.valves
+            conducts(c, q, sizes, j, x, u, gates) == q.closed[j] || return true
+        end
+    end
+    return false
+end

@@ -115,8 +115,9 @@ end
     for seed in 1:20
         a, b = simulate(network(Xoshiro(seed); new = false)),
         simulate(network(Xoshiro(seed); new = true))
+        # only a model with a block of the package counts switchings
         @test a.status === b.status === :success &&
-              any(startswith("circuit#"), keys(b.meta["switchings"]))
+              haskey(b.meta, "switchings") && !haskey(a.meta, "switchings")
         for s in a.signals
             worst = max(worst, maximum(abs, a[s.name] .- b[s.name]) /
                                max(1.0, maximum(abs, a[s.name])))
