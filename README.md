@@ -52,7 +52,7 @@ Today it covers power converters, machines and drives, electric vehicles, three-
 The yardstick is the block list of Simscape Electrical, a commercial library.
 
 <!-- coverage:summary -->
-**339 of its 435 blocks are covered today.** We have 20 more in a simpler form, and 21 can be put together from existing blocks.
+**339 of its 435 blocks are covered today.** We have 20 more in a simpler form, and 21 can be put together from existing blocks. Another 5 are finished in the library package and wait for their place in the program.
 <!-- /coverage:summary -->
 
 [![Bars for each area, divided into covered, partly, buildable and missing](docs/images/coverage.svg)](docs/design/003-coverage.md)

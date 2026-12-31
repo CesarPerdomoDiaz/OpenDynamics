@@ -525,6 +525,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.three_phase_impedance: Three-phase impedance. Resistance and inductance of three equal phases, given for balanced currents and for a current to earth
 - library.three_phase_line: Three-phase line or cable. A transposed line from side 1 to side 2, with earth or the screens at the terminal n
 - library.travelling_wave_line: Line with travelling waves. A long line or cable for up to twelve conductors that act on each other, with the same values at all frequencies
+- library.wired_cable: Cable with plugs. Joins the terminals a1, a2 and so on to b1, b2 and so on, each through a wire and two contacts
 
 **Loads and impedances**
 - library.controlled_load: Load with constant power or current. The current of a load that takes the power or the current that the input asks for
@@ -714,6 +715,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.ideal_transformer: Ideal transformer. Changes voltage and current by a fixed ratio, without losses and without any magnetising current
 - library.inductor: Inductor. Stores magnetic flux
 - library.resistor: Resistor. Voltage and current are proportional.
+- library.scattering_network: Network from S-parameters. A linear network with several ports, such as a filter, a plug or a board, given by a sum of poles that was fitted to its S-parameters
 - library.temperature_resistor: Resistor with temperature. A resistor whose value depends on a temperature that is given as a setting, by a linear and a quadratic coefficient.
 
 **Plants**
@@ -732,6 +734,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - microgrid.pv_array: PV Array. A photovoltaic array at its maximum power point, computed from sunlight and air temperature with a single-diode model fitted to the module's data sheet
 
 **Protection**
+- library.current_limiter: Current limiter. Behaves like a small resistor until its current reaches a limit
 - library.fuse: Fuse. Melts when the integral of its squared current reaches a limit, and stays open for ever
 - library.relay_switch: Relay. A coil between p and n that moves contacts
 
@@ -814,12 +817,14 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 
 **Switches**
 - library.breaker: Circuit breaker. Closed while its gate is on
+- library.current_controlled_switch: Switch controlled by a current. Closes when the current from control_p to control_n rises above the threshold, and opens when it falls below
 - library.fault: Fault. Joins two points through a resistance while its gate is on
 - library.position_gates: Gates of a position. Turns on the gate whose number is nearest to the input
 - library.position_switch: Switch with positions. Joins the common terminal of each pole to one of its contacts, or to none
 - library.three_phase_breaker: Three-phase breaker. Closed while its gate is on
 - library.three_phase_fault: Three-phase fault. Joins the chosen phases with each other while its gate is on, and with n if the fault reaches earth
 - library.three_phase_switch: Three-phase switch. Joins side 1 and side 2 while its gate is on
+- library.voltage_controlled_switch: Switch controlled by a voltage. Closes when the voltage from control_p to control_n rises above the threshold, and opens when it falls below
 
 **Three-Phase**
 - ac.capacitor: Capacitor Bank. Capacitors that supply reactive power, for example to an induction machine

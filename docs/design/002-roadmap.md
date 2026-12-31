@@ -4,7 +4,7 @@
 
 **Yardstick.** The blocks of Simscape Electrical R2026b, [compared one by one](003-coverage.md) with ours.
 <!-- coverage:summary -->
-**339 of its 435 blocks are covered today.** We have 20 more in a simpler form, and 21 can be put together from existing blocks.
+**339 of its 435 blocks are covered today.** We have 20 more in a simpler form, and 21 can be put together from existing blocks. Another 5 are finished in the library package and wait for their place in the program.
 <!-- /coverage:summary -->
 
 Written on 30 December 2026. It replaces the limits of the [first development plan](004-first-plan.md), which left out switching converters and three-phase transients.
@@ -61,7 +61,7 @@ The order follows what depends on what. Stages 2, 5 and 6 begin with blocks that
 Switches, diodes and nonlinear parts become parts of a circuit. **Done so far:** the package [ElectricalBlocks](../../lib/ElectricalBlocks/README.md) with the circuit core and the thyristor, circuits as one signal block with settings and text files, and the comparison with ngspice in the automatic tests. Gyrators and controlled sources work inside loops, and small circuits keep their accuracy beside large ones. The adapter for OpenDynamics Studio takes all blocks, and circuits can be drawn. Parts whose value is a signal and parts with a curved law are next.
 
 <!-- coverage:done-1 -->
-**Done so far:** 6 of 22 blocks are covered. Types: `OpenEnd`, `CoupledInductors`, `CoupledWindings`, `IdealDiode`, `IdealSwitch`.
+**Done so far:** 6 of 22 blocks are covered. Another 2 are finished in the package. Types: `OpenEnd`, `CoupledInductors`, `CoupledWindings`, `IdealDiode`, `IdealSwitch`, `CurrentControlledSwitch`, `VoltageControlledSwitch`.
 <!-- /coverage:done-1 -->
 
 | Work | |
@@ -101,7 +101,7 @@ Pulse generators for two and three levels and for several phases, transforms bet
 Switches, breakers with and without arc, relays and fuses; thyristor, GTO, IGBT and MOSFET as ideal valves; buck, boost, buck-boost, choppers and H-bridges with their averaged twins; battery, solar cell, supercapacitor, fuel cell and electrolyser with real terminals; the DC machine in a circuit; single-phase lines and transformers, with saturation.
 
 <!-- coverage:done-3 -->
-**Done so far:** 54 of 63 blocks are covered, and 2 more are there in a simpler form. Types: `DCBusbar`, `DCMotor`, `PulseWidthModulator`, `VoltageSource`, `ControlledLoad`, `Supercapacitor`, `SectionedLine`, `CoupledLinePair`, `SinglePhaseTransformer`, `TapChangingTransformer`, `GateDriver`, `GatedValve`, `HalfBridge`, `IdealThyristor`, `AverageDCConverter`, `AverageBridge`, `DCConverter`, `FullBridge`, `OneQuadrantChopper`, `AsymmetricBridge`, `PowerSensor`, `ProgrammedSignal`, `Battery`, `TableBattery`, `SolarArray`, `FuelCell`, `SupplyRail`, `CurrentSource`, `Electrolyser`, `Breaker`, `PositionSwitch`, `Fuse`, `RelaySwitch`, `Fault`, `DCConverterController`.
+**Done so far:** 54 of 63 blocks are covered, and 2 more are there in a simpler form. Another 1 are finished in the package. Types: `DCBusbar`, `DCMotor`, `PulseWidthModulator`, `VoltageSource`, `ControlledLoad`, `Supercapacitor`, `SectionedLine`, `CoupledLinePair`, `SinglePhaseTransformer`, `TapChangingTransformer`, `CurrentLimiter`, `GateDriver`, `GatedValve`, `HalfBridge`, `IdealThyristor`, `AverageDCConverter`, `AverageBridge`, `DCConverter`, `FullBridge`, `OneQuadrantChopper`, `AsymmetricBridge`, `PowerSensor`, `ProgrammedSignal`, `Battery`, `TableBattery`, `SolarArray`, `FuelCell`, `SupplyRail`, `CurrentSource`, `Electrolyser`, `Breaker`, `PositionSwitch`, `Fuse`, `RelaySwitch`, `Fault`, `DCConverterController`.
 <!-- /coverage:done-3 -->
 
 **In the engine:** plots that show ripple honestly. Where the signal is faster than the plot, a band from the smallest to the largest value is drawn instead of a slow wave that does not exist.
@@ -113,7 +113,7 @@ Switches, breakers with and without arc, relays and fuses; thyristor, GTO, IGBT 
 A three-phase wire with a conductor per phase, neutral points, coupled lines, transformers with their vector groups, breakers, all kinds of faults, sensors, two-level, three-level and modular multilevel converters, diode and thyristor rectifiers.
 
 <!-- coverage:done-4 -->
-**Done so far:** 44 of 57 blocks are covered, and 2 more are there in a simpler form. Types: `ThreePhaseVariableLoad`, `HarmonicFilter`, `ThreePhaseLine`, `ThreePhaseImpedance`, `MulticonductorLine`, `ThreePhaseLoad`, `ThreePhaseRatedLoad`, `ThreePhaseRLC`, `ThreePhaseTransformer`, `EarthingTransformer`, `PhaseShiftingTransformer`, `ThreeWindingTransformer`, `AverageBridge`, `AverageRectifier`, `ThreePhaseBridge`, `ModularArm`, `ModularLeg`, `ModularConverter`, `DiodeRectifier`, `ThyristorBridge`, `ThreeLevelBridge`, `ViennaRectifier`, `ThreePhaseMeter`, `PowerMeasurement`, `InstantaneousPower`, `ThreePhaseSine`, `ThreePhaseVoltageSource`, `ProgrammedThreePhase`, `ThreePhaseCurrentSource`, `ThreePhaseBreaker`, `PositionSwitch`, `ThreePhaseSwitch`, `ThreePhaseFault`, `CycloconverterController`, `RectifierController`, `ThyristorVoltageController`.
+**Done so far:** 44 of 57 blocks are covered, and 2 more are there in a simpler form. Another 1 are finished in the package. Types: `WiredCable`, `ThreePhaseVariableLoad`, `HarmonicFilter`, `ThreePhaseLine`, `ThreePhaseImpedance`, `MulticonductorLine`, `ThreePhaseLoad`, `ThreePhaseRatedLoad`, `ThreePhaseRLC`, `ThreePhaseTransformer`, `EarthingTransformer`, `PhaseShiftingTransformer`, `ThreeWindingTransformer`, `AverageBridge`, `AverageRectifier`, `ThreePhaseBridge`, `ModularArm`, `ModularLeg`, `ModularConverter`, `DiodeRectifier`, `ThyristorBridge`, `ThreeLevelBridge`, `ViennaRectifier`, `ThreePhaseMeter`, `PowerMeasurement`, `InstantaneousPower`, `ThreePhaseSine`, `ThreePhaseVoltageSource`, `ProgrammedThreePhase`, `ThreePhaseCurrentSource`, `ThreePhaseBreaker`, `PositionSwitch`, `ThreePhaseSwitch`, `ThreePhaseFault`, `CycloconverterController`, `RectifierController`, `ThyristorVoltageController`.
 <!-- /coverage:done-4 -->
 
 **Checks:** single-phase, two-phase and three-phase faults against symmetrical components. Phase shift of every vector group. Harmonics of 6-pulse and 12-pulse rectifiers and of two-level and three-level inverters against their formulas. A balanced system must agree with the present network within 10⁻⁶.
@@ -157,7 +157,7 @@ Thermal parts and optional heat terminals on parts that lose power, magnetic cir
 Bipolar, field-effect and insulated-gate transistors with their stored charges, operational amplifiers, logic and timers, light-emitting and photodiodes, and the usual sources and parts of circuit simulators.
 
 <!-- coverage:done-8 -->
-**Done so far:** 38 of 60 blocks are covered. Types: `Comparator`, `AnalogMultiplier`, `VoltageControlledOscillator`, `OperationalAmplifier`, `TransconductanceAmplifier`, `PushPullOutput`, `ThresholdTimer`, `LogicGate`, `LogicMemory`, `Crystal`, `Optocoupler`, `GateThyristor`, `LightEmittingDiode`, `Photodiode`, `TemperatureResistor`, `WaveVoltageSource`, `WaveCurrentSource`.
+**Done so far:** 38 of 60 blocks are covered. Another 1 are finished in the package. Types: `Comparator`, `AnalogMultiplier`, `VoltageControlledOscillator`, `OperationalAmplifier`, `TransconductanceAmplifier`, `PushPullOutput`, `ThresholdTimer`, `LogicGate`, `LogicMemory`, `Crystal`, `ScatteringNetwork`, `Optocoupler`, `GateThyristor`, `LightEmittingDiode`, `Photodiode`, `TemperatureResistor`, `WaveVoltageSource`, `WaveCurrentSource`.
 <!-- /coverage:done-8 -->
 
 **In the engine:** an implicit solver that uses the sparse structure of larger circuits, and a start from the operating point.

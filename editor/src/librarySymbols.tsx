@@ -267,6 +267,29 @@ export const librarySymbols: Record<string, ReactNode> = {
   gated_valve: line(
     'M1 12h5V7M6 12v5M8.500 6v12M15.500 6v12M18 12h5M8.500 8h7M8.500 16h7M12 0v4M8.500 4h7M13.500 14l2 2-2 2',
   ),
+  // switches that listen to a voltage or a current, on their left
+  voltage_controlled_switch: line(
+    'M19 1v5.500M19 17.500V23M19 17.500L14 8',
+    <>
+      <path d="M8 12h7.500" className="faint" strokeDasharray="1.500 1.500" />
+      <path d="M1 5h4M3 3v4M1 19h4" />
+    </>,
+  ),
+  current_controlled_switch: line(
+    'M19 1v5.500M19 17.500V23M19 17.500L14 8',
+    <>
+      <path d="M8 12h7.500" className="faint" strokeDasharray="1.500 1.500" />
+      <path d="M4 2v20M2 12l2 3 2-3" />
+    </>,
+  ),
+  current_limiter: line('M1 12h3M20 12h3M4 5h16v14H4zM6 16h3l6-8h3', <path d="M12 7v10M6.500 12h11" className="faint" />),
+  wired_cable: line(
+    'M1 7h4M1 12h4M1 17h4M19 7h4M19 12h4M19 17h4M5 4.500h3v15H5zM16 4.500h3v15h-3z',
+    <path d="M8 7h8M8 12h8M8 17h8" className="faint" />,
+  ),
+  scattering_network: line(
+    'M6 4h12v16H6zM1 8h5M1 16h5M18 8h5M18 16h5M14.500 9a2.500 2 0 10-2.500 3 2.500 2 0 11-2.500 3',
+  ),
   breaker: line(
     'M1 12h5l11-6M17.500 12H23M16 10.500l3 3M19 10.500l-3 3',
     <path d="M12 0v8.500" className="faint" />,
