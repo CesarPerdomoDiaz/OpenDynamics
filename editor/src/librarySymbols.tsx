@@ -589,6 +589,36 @@ export const librarySymbols: Record<string, ReactNode> = {
   ),
   impedance_scan: line('M4.500 17c4 0 5-1.500 7-11 2 9.500 3 11 9 11', axes),
   solar_plant_controller: small('MPP'),
+  wind_turbine: line(
+    'M12 9.500V1.500M12 9.500l7 4M12 9.500l-7 4',
+    <>
+      <path d="M11.500 11.500L10.500 23h3l-1-11.500" className="faint" />
+      <circle cx="12" cy="9.500" r="1.300" className="solid" />
+    </>,
+  ),
+  pitch_controller: line(
+    'M5 19C6 12 12 6 19 5c-1 7-7 13-14 14z',
+    <path d="M14.500 20.500a10 10 0 006-6M18.300 15.700l2.200-1.200 1.200 2.200" className="faint" />,
+  ),
+  power_tracker: line(
+    'M4 20C9 18 11 6 14.500 6c3 0 3.500 8 4.500 14',
+    <>
+      {axes}
+      <circle cx="14.500" cy="6" r="1.500" className="solid" />
+      <path d="M8 9l2.500-3M10.500 9V6H7.500" className="faint" />
+    </>,
+  ),
+  islanding_detection: line(
+    'M2 7v10M2 12h4M6 12l5-4.500M11 12h1.500M22.500 12a5 5 0 11-10 0 5 5 0 0110 0z',
+    <path d="M15 12c.800-2.500 1.700-2.500 2.500 0s1.700 2.500 2.500 0" className="faint" />,
+  ),
+  grid_forming_controller: line(
+    'M6 5l13 6',
+    <>
+      {axes}
+      <path d="M7 16c1-3 2-3 3 0s2 3 3 0 2-3 3 0 2 3 3 0" />
+    </>,
+  ),
   // machines
   single_phase_induction: machine(
     <>
