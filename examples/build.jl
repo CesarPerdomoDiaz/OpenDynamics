@@ -1362,4 +1362,65 @@ put("electrical/solar-plant-with-fault",
             (id = "balance", kind = "energy_balance"))
         m
     end)
+put("electrical/timer-oscillator",
+    let m = Model("A blinking light with a timer")
+        m.description = "The capacitor is charged through both resistors and discharged through the lower one. The timer turns round at one and at two thirds of the supply, so the light is on for 0.693 (R1 + R2) C = 0.52 s and off for 0.693 R2 C = 0.33 s, whatever the supply is. Change the capacitor and count again."
+        # The timer has all pins but those of its supply on the right. Each branch has a rail and a
+        # ground of its own, so that the wires stay short.
+        add_block!(m, "supply", "library.supply_rail";
+            name = "9 V", voltage = 9.0, at = (40, 110))
+        flip!(m, "supply")
+        add_block!(m, "timer", "library.threshold_timer"; name = "Timer", at = (200, 120))
+        add_block!(m, "earth", "electrical.ground"; name = "Ground", at = (110, 300))
+        add_block!(m, "store", "library.capacitor"; name = "C, 10 µF",
+            capacitance = 1e-5, at = (420, 0))
+        add_block!(m, "earth_c", "electrical.ground"; name = "Ground", at = (560, 40))
+        add_block!(m, "lower", "library.resistor"; name = "R2, 47 kΩ",
+            resistance = 47e3, at = (420, 100))
+        add_block!(m, "upper", "library.resistor"; name = "R1, 27 kΩ",
+            resistance = 27e3, at = (600, 100))
+        flip!(m, "lower")
+        flip!(m, "upper")
+        add_block!(m, "supply_r", "library.supply_rail";
+            name = "9 V", voltage = 9.0, at = (760, 90))
+        add_block!(m, "control", "library.open_end"; name = "Not used", at = (420, 190))
+        add_block!(m, "series", "library.resistor"; name = "R3, 680 Ω",
+            resistance = 680.0, at = (420, 300))
+        add_block!(
+            m, "light", "library.light_emitting_diode"; name = "Light", at = (580, 300))
+        add_block!(m, "earth_l", "electrical.ground"; name = "Ground", at = (720, 340))
+        show!(m, "store", "voltage")
+        show!(m, "light", "current")
+        scope!(m, "voltage", "Voltage of the capacitor", 900, 0, "store.voltage")
+        scope!(m, "shine", "Current of the light", 900, 290, "light.current")
+        wire!(m, "supply.v" => "timer.p", "timer.n" => "earth.p",
+            "timer.trigger" => "store.p", "timer.threshold" => "store.p",
+            "store.n" => "earth_c.p", "store.p" => "lower.n", "lower.p" => "upper.n",
+            "timer.discharge" => "lower.p", "upper.p" => "supply_r.v",
+            "timer.reset" => "supply_r.v", "timer.control" => "control.a",
+            "timer.out" => "series.p", "series.n" => "light.anode",
+            "light.cathode" => "earth_l.p")
+        experiment!(m; tStop = 5.0, outputInterval = 2e-3)
+        # Four periods from the first time that the light goes out: 1.0986 · 0.74 s = 0.813 s
+        on, off = log(2) * 74e3 * 1e-5, log(2) * 47e3 * 1e-5
+        current = (9.0 - 1.8) / (680 + 10 + 10)
+        first_, period = log(3) * 74e3 * 1e-5, on + off
+        demand!(m,
+            (id = "share of the time with light",
+                kind = "mean", signal = "light.current",
+                from = first_, to = first_ + 4period,
+                lower = 0.995 * current * on / period, upper = 1.005 * current * on /
+                                                               period),
+            (id = "dark before the end of a period",
+                kind = "maximum", signal = "light.current",
+                limit = 1e-6, from = first_ + 3period + 0.01, to = first_ + 3period + off -
+                                                                   0.01),
+            (id = "light after it", kind = "minimum", signal = "light.current",
+                limit = 0.99current, from = first_ + 3period + off + 0.01,
+                to = first_ + 4period - 0.01),
+            (id = "thresholds", kind = "between", signal = "store.voltage",
+                lower = 2.99, upper = 6.01, from = first_),
+            (id = "balance", kind = "energy_balance"))
+        m
+    end)
 println(length(DONE), " example files written")

@@ -73,15 +73,15 @@ Electromechanical,Synchronous,Synchronous Machine GENQEC,partly,library.saturabl
 Electromechanical,Synchronous,Vectorized Synchronous Machine GENROU,partly,library.round_rotor_machines,"voltages and currents are signals, not terminals",6,RoundRotorMachines
 Electromechanical,Synchronous,Synchronous Machine (Six-Phase),missing,,,5,SynchronousMachine
 Integrated Circuits,General Circuits,Comparator,covered,library.comparator,,8,Comparator
-Integrated Circuits,General Circuits,Multiplier,partly,control.product,"signals only, no circuit terminals",8,
-Integrated Circuits,General Circuits,Voltage-Controlled Oscillator,buildable,control.integrator control.expression electrical.voltage_source,,8,
+Integrated Circuits,General Circuits,Multiplier,partly,control.product,"signals only, no circuit terminals",8,AnalogMultiplier
+Integrated Circuits,General Circuits,Voltage-Controlled Oscillator,buildable,control.integrator control.expression electrical.voltage_source,,8,VoltageControlledOscillator
 Integrated Circuits,General Circuits,Band-Limited Op-Amp,covered,library.operational_amplifier,,8,OperationalAmplifier
 Integrated Circuits,General Circuits,Controlled PWM Voltage,covered,library.pulse_width_modulator library.voltage_source,,3,PulseWidthModulator VoltageSource
 Integrated Circuits,General Circuits,Finite-Gain Op-Amp,covered,library.operational_amplifier,,8,OperationalAmplifier
 Integrated Circuits,General Circuits,Fully Differential Op-Amp,covered,library.operational_amplifier,,8,OperationalAmplifier
 Integrated Circuits,General Circuits,Operational Transconductance Amplifier,covered,library.transconductance_amplifier,,8,TransconductanceAmplifier
 Integrated Circuits,General Circuits,Push-Pull Output,covered,library.push_pull_output,,8,PushPullOutput
-Integrated Circuits,General Circuits,Timer,missing,,,8,
+Integrated Circuits,General Circuits,Timer,missing,,,8,ThresholdTimer
 Integrated Circuits,Logic,CMOS AND,covered,library.logic_gate,,8,LogicGate
 Integrated Circuits,Logic,CMOS NAND,covered,library.logic_gate,,8,LogicGate
 Integrated Circuits,Logic,CMOS NOR,covered,library.logic_gate,,8,LogicGate
@@ -102,7 +102,7 @@ Passive,Basic,Dynamic Load,covered,library.controlled_load,,3,ControlledLoad
 Passive,Basic,Dynamic Load (Three-Phase),covered,library.three_phase_variable_load,,4,ThreePhaseVariableLoad
 Passive,Basic,Supercapacitor,covered,library.supercapacitor,,3,Supercapacitor
 Passive,Basic,Constant Current Load,covered,library.controlled_load,,3,ControlledLoad
-Passive,Basic,Crystal,buildable,electrical.resistor electrical.inductor electrical.capacitor,,8,
+Passive,Basic,Crystal,buildable,electrical.resistor electrical.inductor electrical.capacitor,,8,Crystal
 Passive,Basic,Constant Current Load (Three-Phase),covered,library.three_phase_variable_load,,4,ThreePhaseVariableLoad
 Passive,Basic,Diffusion Resistor,missing,,,8,
 Passive,Basic,Eddy Current,covered,library.eddy_currents,,7,EddyCurrents
@@ -162,7 +162,7 @@ Semiconductors and Converters,Semiconductors,N-Channel LDMOS FET,missing,,,8,
 Semiconductors and Converters,Semiconductors,N-Channel MOSFET,missing,,,8,
 Semiconductors and Converters,Semiconductors,NMOS Capacitor,missing,,,8,
 Semiconductors and Converters,Semiconductors,NPN Bipolar Transistor,missing,,,8,
-Semiconductors and Converters,Semiconductors,Optocoupler,missing,,,8,
+Semiconductors and Converters,Semiconductors,Optocoupler,missing,,,8,Optocoupler
 Semiconductors and Converters,Semiconductors,P-Channel JFET,missing,,,8,
 Semiconductors and Converters,Semiconductors,P-Channel LDMOS FET,missing,,,8,
 Semiconductors and Converters,Semiconductors,P-Channel MOSFET,missing,,,8,
@@ -170,7 +170,7 @@ Semiconductors and Converters,Semiconductors,PMOS Capacitor,missing,,,8,
 Semiconductors and Converters,Semiconductors,PNP Bipolar Transistor,missing,,,8,
 Semiconductors and Converters,Semiconductors,Semiconductor Switch Selector,covered,library.gated_valve,,3,GatedValve
 Semiconductors and Converters,Semiconductors,SPICE-Imported MOSFET,missing,,,8,
-Semiconductors and Converters,Semiconductors,Thyristor,missing,,,8,
+Semiconductors and Converters,Semiconductors,Thyristor,missing,,,8,GateThyristor
 Semiconductors and Converters,Semiconductors,Thyristor (Piecewise Linear),covered,library.ideal_thyristor,,3,IdealThyristor
 Semiconductors and Converters,Converters,Average-Value Inverter (Three-Phase),covered,drive.inverter,,0,
 Semiconductors and Converters,Converters,Average-Value Voltage Source Converter (Three-Phase),covered,drive.inverter ac.converter,no diode mode when blocked,0,
@@ -214,9 +214,9 @@ Sensors and Transducers,Sensors,Proximity Sensor,missing,,,7,
 Sensors and Transducers,Encoders and Transducers,Incremental Shaft Encoder,covered,library.incremental_encoder,,5,IncrementalEncoder
 Sensors and Transducers,Encoders and Transducers,Hall-Effect Rotary Encoder,covered,library.hall_sensors,,5,HallSensors
 Sensors and Transducers,Encoders and Transducers,Inductive Rotor Position Sensor,covered,library.inductive_position_sensor,,5,InductivePositionSensor
-Sensors and Transducers,Encoders and Transducers,Light-Emitting Diode,missing,,,8,
+Sensors and Transducers,Encoders and Transducers,Light-Emitting Diode,missing,,,8,LightEmittingDiode
 Sensors and Transducers,Encoders and Transducers,Peltier Device,missing,,,7,
-Sensors and Transducers,Encoders and Transducers,Photodiode,missing,,,8,
+Sensors and Transducers,Encoders and Transducers,Photodiode,missing,,,8,Photodiode
 Sensors and Transducers,Encoders and Transducers,Pressure Transducer,missing,,,7,
 Sensors and Transducers,Encoders and Transducers,PTC Thermistor,missing,,,7,
 Sensors and Transducers,Encoders and Transducers,Resolver,partly,library.resolver,"voltages and currents are signals, not terminals",5,Resolver
@@ -263,7 +263,7 @@ DQ0 Components,DQ0 Components,"Converter (Three-Phase, DQ0)",covered,drive.inver
 DQ0 Components,DQ0 Components,PMSM (DQ0),covered,control.pmsm,"constant inductances, no iron loss",0,
 DQ0 Components,DQ0 Components,"Dynamic Load (Three-Phase, DQ0)",partly,ac.load,active and reactive power scale together,4,
 DQ0 Components,DQ0 Components,Hybrid Excitation PMSM (DQ0),missing,,,5,
-Additional Components (SPICE),SPICE and cosimulation,SPICE Resistor,partly,electrical.resistor,no temperature,8,
+Additional Components (SPICE),SPICE and cosimulation,SPICE Resistor,partly,electrical.resistor,no temperature,8,TemperatureResistor
 Additional Components (SPICE),SPICE and cosimulation,DC Voltage Source,covered,library.wave_voltage_source,,8,WaveVoltageSource
 Additional Components (SPICE),SPICE and cosimulation,Exponential Voltage Source,covered,library.wave_voltage_source,,8,WaveVoltageSource
 Additional Components (SPICE),SPICE and cosimulation,Piecewise Linear Voltage Source,covered,library.wave_voltage_source,,8,WaveVoltageSource
