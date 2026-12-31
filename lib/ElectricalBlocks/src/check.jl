@@ -26,8 +26,9 @@ Test what every simulator relies on, and explain the first thing that is wrong i
 - `start!` and `outputs!` read no input without feedthrough.
 - Every output and rate is written, with a finite number. Nothing else is changed.
 - An event that is reported twice changes nothing the second time.
-- If the inputs change several times at one instant, because other blocks have events too, nothing
-  that is due stays hidden behind a condition that held before.
+- What the inputs ask for at the start is done just after it. If they change several times at one
+  instant, because other blocks have events too, nothing that is due stays hidden behind a condition
+  that held before.
 - Small changes of all states, as implicit solvers make them, do no harm, and states that are no
   numbers, as a step leaves them that has to be repeated, do not end the run with an error.
 - Between events no memory is allocated.
@@ -146,6 +147,12 @@ function checkinstant(@nospecialize(b), @nospecialize(cases), start, @nospeciali
         return isequal(x, before)
     end
     rest!(x, z, u, t) = any(_ -> look!(x, z, u, t), 1:10) || fail("its events do not come to rest")
+    function idle(x, z, u, t)
+        before = copy(x)
+        conditions!(on, b, x, z, u, t)
+        foreach(k -> event!(x, b, k, on[k], z, u, t), 1:n)
+        return isequal(x, before)
+    end
     for one in cases, two in cases, three in cases
         (one === two || two === three) && continue
         x0, z = initial_continuous(b), initial_discrete(b)
@@ -158,12 +165,11 @@ function checkinstant(@nospecialize(b), @nospecialize(cases), start, @nospeciali
             x = copy(x0)
             seen .= atstart
             rest!(x, z, one, t)
+            idle(x, z, one, t) ||
+                fail("what its inputs ask for at the start is never done, because a simulator takes a condition that holds at the start as handled. Let it begin to hold just after the start: `t > z[1]`, with the start in `z[1]`")
             look!(x, z, two, t)
             rest!(x, z, three, t)
-            before = copy(x)
-            conditions!(on, b, x, z, three, t)
-            foreach(k -> event!(x, b, k, on[k], z, three, t), 1:n)
-            isequal(x, before) ||
+            idle(x, z, three, t) ||
                 fail("if its inputs change twice at the same instant, something stays due and no condition shows it, so a simulator never calls `event!` for it. Give it a condition for each direction, or make it a `DueBlock`")
         end
     end

@@ -285,16 +285,22 @@ struct CountsTwice <: Wrong end
 initial_continuous(::CountsTwice) = [0.0]
 condition_count(::CountsTwice) = 1
 event!(x, ::CountsTwice, k, on, z, u, t) = (x[1] += 1; nothing)
-# On or off like its input, by an event. "Something is due" can hold before and after another block
-# has changed the input at the same instant.
+# On or off like its input, by an event.
 abstract type Follows <: Wrong end
 feedthrough(::Follows) = [false]
+initial_continuous(::Follows) = [0.0]
+condition_count(::Follows) = 1
 outputs!(y, ::Follows, x, z, u, t) = (y[1][] = x[1]; nothing)
+follow(x, u) = (u[1][] > 0.5) != (x[1] > 0.5)
+event!(x, ::Follows, k, on, z, u, t) = (x[1] = u[1][] > 0.5; nothing)
+"An input that is on at the start is never noticed."
+struct MissesTheStart <: Follows end
+conditions!(on, ::MissesTheStart, x, z, u, t) = (on[1] = follow(x, u); nothing)
+"Something can be due before and after another block has changed the input at the same instant."
 struct Freezes <: Follows end
-initial_continuous(::Freezes) = [0.0]
-condition_count(::Freezes) = 1
-conditions!(on, ::Freezes, x, z, u, t) = (on[1] = (u[1][] > 0.5) != (x[1] > 0.5); nothing)
-event!(x, ::Freezes, k, on, z, u, t) = (x[1] = u[1][] > 0.5; nothing)
+initial_discrete(::Freezes) = [0.0]
+start!(x, z, ::Freezes, u, t) = (z[1] = t; nothing)
+conditions!(on, ::Freezes, x, z, u, t) = (on[1] = t > z[1] && follow(x, u); nothing)
 "The same, right: with two conditions that take turns."
 struct TakesTurns <: ElectricalBlocks.DueBlock end
 about(::Type{TakesTurns}) = TEXTS
@@ -302,8 +308,10 @@ inports(::TakesTurns) = [Port("in")]
 outports(::TakesTurns) = [Port("out")]
 feedthrough(::TakesTurns) = [false]
 initial_continuous(::TakesTurns) = [0.0, 1.0]
+initial_discrete(::TakesTurns) = [0.0]
+start!(x, z, ::TakesTurns, u, t) = (z[1] = t; nothing)
 outputs!(y, ::TakesTurns, x, z, u, t) = (y[1][] = x[1]; nothing)
-ElectricalBlocks.is_due(::TakesTurns, x, z, u, t) = (u[1][] > 0.5) != (x[1] > 0.5)
+ElectricalBlocks.is_due(::TakesTurns, x, z, u, t) = t > z[1] && follow(x, u)
 ElectricalBlocks.handle!(x, ::TakesTurns, z, u, t) = (x[1] = u[1][] > 0.5; nothing)
 struct AnswersForNoInput <: Wrong end
 feedthrough(::AnswersForNoInput) = Bool[]
@@ -326,6 +334,7 @@ settings(::Type{<:ForgetsASetting}) = [Setting("gain", :number, 1.0; help = "Fac
         (ForgetsAnOutput, "the output \"out\" is NaN"),
         (Divides, "the output \"out\" is Inf"), (ChangesItsInput, "changes its arguments"),
         (Allocates, "allocates memory"), (CountsTwice, "do not come to rest"),
+        (MissesTheStart, "what its inputs ask for at the start is never done"),
         (Freezes, "something stays due and no condition shows it"),
         (AnswersForNoInput, "answer for each of the 1 inputs"), (
         WithoutHelp, "\"gain\" has no help"),

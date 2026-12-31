@@ -194,11 +194,11 @@ Semiconductors and Converters,Converters,One-Quadrant Chopper,covered,library.on
 Semiconductors and Converters,Converters,Rectifier (Three-Phase),missing,,,4,DiodeRectifier ThyristorBridge
 Semiconductors and Converters,Converters,Three-Level Converter (Three-Phase),missing,,,4,ThreeLevelBridge ViennaRectifier
 Semiconductors and Converters,Converters,Two-Quadrant Chopper,covered,library.half_bridge library.asymmetric_bridge,,3,HalfBridge AsymmetricBridge
-Semiconductors and Converters,Converters,Four-Pulse Gate Multiplexer,missing,,,3,
-Semiconductors and Converters,Converters,Six-Pulse Gate Multiplexer,missing,,,4,
-Semiconductors and Converters,Converters,Eight-Pulse Gate Multiplexer,missing,,,4,
-Semiconductors and Converters,Converters,Twelve-Pulse Gate Multiplexer,missing,,,4,
-Semiconductors and Converters,Converters,Two-Pulse Gate Multiplexer,missing,,,3,
+Semiconductors and Converters,Converters,Four-Pulse Gate Multiplexer,buildable,control.mux,all gates of a bridge are one port; a Mux joins single signals,3,
+Semiconductors and Converters,Converters,Six-Pulse Gate Multiplexer,buildable,control.mux,all gates of a bridge are one port; a Mux joins single signals,4,
+Semiconductors and Converters,Converters,Eight-Pulse Gate Multiplexer,buildable,control.mux,all gates of a bridge are one port; a Mux joins single signals,4,
+Semiconductors and Converters,Converters,Twelve-Pulse Gate Multiplexer,buildable,control.mux,all gates of a bridge are one port; a Mux joins single signals,4,
+Semiconductors and Converters,Converters,Two-Pulse Gate Multiplexer,buildable,control.mux,all gates of a bridge are one port; a Mux joins single signals,3,
 Sensors and Transducers,Sensors,Current Sensor,covered,electrical.ammeter,,0,
 Sensors and Transducers,Sensors,Voltage Sensor,covered,electrical.voltmeter,,0,
 Sensors and Transducers,Sensors,Current Sensor (Three-Phase),covered,library.three_phase_meter,,4,ThreePhaseMeter
