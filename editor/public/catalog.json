@@ -11678,6 +11678,39 @@
     "doc": "A voltage source converter as it behaves on average over the pulses, for long runs and for the design of controllers. It takes the references of the modulator, not gates. Between p and n the legs draw as much power as they give to a, b, c. Dead time and a bridge with all gates off are not described.",
     "inputs": [
       {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Mean voltage of each leg: −1 at the rail n, 1 at the rail p. Limited to this range",
+        "kind": "signal",
+        "label": "reference",
+        "name": "reference",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 3
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
         "doc": "Three phases, a, b and c. The single ones can be shown",
         "kind": "phases",
         "label": "abc",
@@ -11717,39 +11750,6 @@
         "unit": "",
         "width": 1
       },
-      {
-        "doc": "",
-        "kind": "electrical",
-        "label": "+",
-        "name": "p",
-        "optional": false,
-        "probe": false,
-        "unit": "",
-        "width": 1
-      },
-      {
-        "doc": "",
-        "kind": "electrical",
-        "label": "−",
-        "name": "n",
-        "optional": false,
-        "probe": false,
-        "unit": "",
-        "width": 1
-      },
-      {
-        "doc": "Mean voltage of each leg: −1 at the rail n, 1 at the rail p. Limited to this range",
-        "kind": "signal",
-        "label": "reference",
-        "name": "reference",
-        "optional": false,
-        "probe": false,
-        "unit": "",
-        "width": 3
-      }
-    ],
-    "origin": "OpenDynamics",
-    "outputs": [
       {
         "doc": "Voltage from p to n",
         "kind": "signal",
@@ -11854,7 +11854,7 @@
       }
     ],
     "role": "part",
-    "shape": "terminal",
+    "shape": "physical",
     "symbol": "average_bridge",
     "title": "Bridge, mean values",
     "type": "library.average_bridge",
@@ -12188,6 +12188,19 @@
         "width": 1
       },
       {
+        "doc": "Firing angle, 0 to π. It counts from the moment at which a diode would take over",
+        "kind": "signal",
+        "label": "firing",
+        "name": "firing",
+        "optional": false,
+        "probe": false,
+        "unit": "rad",
+        "width": 1
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
         "doc": "",
         "kind": "electrical",
         "label": "+",
@@ -12207,19 +12220,6 @@
         "unit": "",
         "width": 1
       },
-      {
-        "doc": "Firing angle, 0 to π. It counts from the moment at which a diode would take over",
-        "kind": "signal",
-        "label": "firing",
-        "name": "firing",
-        "optional": false,
-        "probe": false,
-        "unit": "rad",
-        "width": 1
-      }
-    ],
-    "origin": "OpenDynamics",
-    "outputs": [
       {
         "doc": "Voltage from p to n",
         "kind": "signal",
@@ -12378,7 +12378,7 @@
       }
     ],
     "role": "part",
-    "shape": "terminal",
+    "shape": "physical",
     "symbol": "average_rectifier",
     "title": "Three-phase rectifier, mean values",
     "type": "library.average_rectifier",
@@ -17334,7 +17334,10 @@
         "probe": true,
         "unit": "",
         "width": 1
-      },
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
       {
         "doc": "",
         "kind": "electrical",
@@ -17354,10 +17357,7 @@
         "probe": false,
         "unit": "",
         "width": 1
-      }
-    ],
-    "origin": "OpenDynamics",
-    "outputs": [
+      },
       {
         "doc": "Voltage from p to n",
         "kind": "signal",
@@ -17440,7 +17440,7 @@
       }
     ],
     "role": "part",
-    "shape": "terminal",
+    "shape": "physical",
     "symbol": "diode_rectifier",
     "title": "Three-phase diode rectifier",
     "type": "library.diode_rectifier",
@@ -24492,6 +24492,39 @@
     "doc": "Three legs of modules between p and n, with the phases a, b, c. The arms are in the order upper a, lower a, upper b, and so on. The modulator for modules in series gives the gates. Nothing here keeps the capacitors at the same voltage, that is the task of a controller.",
     "inputs": [
       {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Arm by arm, module by module, leg by leg, upper valve before lower valve. On above one half",
+        "kind": "signal",
+        "label": "gates",
+        "name": "gates",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 48
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
         "doc": "Three phases, a, b and c. The single ones can be shown",
         "kind": "phases",
         "label": "abc",
@@ -24531,39 +24564,6 @@
         "unit": "",
         "width": 1
       },
-      {
-        "doc": "",
-        "kind": "electrical",
-        "label": "+",
-        "name": "p",
-        "optional": false,
-        "probe": false,
-        "unit": "",
-        "width": 1
-      },
-      {
-        "doc": "",
-        "kind": "electrical",
-        "label": "−",
-        "name": "n",
-        "optional": false,
-        "probe": false,
-        "unit": "",
-        "width": 1
-      },
-      {
-        "doc": "Arm by arm, module by module, leg by leg, upper valve before lower valve. On above one half",
-        "kind": "signal",
-        "label": "gates",
-        "name": "gates",
-        "optional": false,
-        "probe": false,
-        "unit": "",
-        "width": 48
-      }
-    ],
-    "origin": "OpenDynamics",
-    "outputs": [
       {
         "doc": "Currents of the arms from the upper to the lower end: upper_a, lower_a, upper_b, lower_b, upper_c, lower_c",
         "kind": "signal",
@@ -24726,7 +24726,7 @@
       }
     ],
     "role": "part",
-    "shape": "terminal",
+    "shape": "physical",
     "symbol": "modular_converter",
     "title": "Modular multilevel converter",
     "type": "library.modular_converter",
@@ -36825,46 +36825,6 @@
     "doc": "Joins each phase to the upper rail p, the middle m or the lower rail n. For p the first two gates of a phase are on, for m the two in the middle, for n the last two. The currents count into a, b, c, so an inverter that feeds a load shows them with a minus.",
     "inputs": [
       {
-        "doc": "Three phases, a, b and c. The single ones can be shown",
-        "kind": "phases",
-        "label": "abc",
-        "name": "abc",
-        "optional": false,
-        "probe": false,
-        "unit": "",
-        "width": 1
-      },
-      {
-        "doc": "",
-        "kind": "electrical",
-        "label": "a",
-        "name": "a",
-        "optional": false,
-        "probe": true,
-        "unit": "",
-        "width": 1
-      },
-      {
-        "doc": "",
-        "kind": "electrical",
-        "label": "b",
-        "name": "b",
-        "optional": false,
-        "probe": true,
-        "unit": "",
-        "width": 1
-      },
-      {
-        "doc": "",
-        "kind": "electrical",
-        "label": "c",
-        "name": "c",
-        "optional": false,
-        "probe": true,
-        "unit": "",
-        "width": 1
-      },
-      {
         "doc": "",
         "kind": "electrical",
         "label": "+",
@@ -36907,6 +36867,46 @@
     ],
     "origin": "OpenDynamics",
     "outputs": [
+      {
+        "doc": "Three phases, a, b and c. The single ones can be shown",
+        "kind": "phases",
+        "label": "abc",
+        "name": "abc",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c",
+        "name": "c",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
       {
         "doc": "Voltages of the terminals a, b, c against m",
         "kind": "signal",
@@ -37037,7 +37037,7 @@
       }
     ],
     "role": "part",
-    "shape": "terminal",
+    "shape": "physical",
     "symbol": "three_level_bridge",
     "title": "Three-phase bridge with three levels",
     "type": "library.three_level_bridge",
@@ -37199,6 +37199,39 @@
     "doc": "Six valves between the rails p and n: an inverter, or a rectifier that can also give energy back. The currents count into a, b, c, so an inverter that feeds a load shows them with a minus. If both gates of a leg are on, the supply is shorted.",
     "inputs": [
       {
+        "doc": "",
+        "kind": "electrical",
+        "label": "+",
+        "name": "p",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "−",
+        "name": "n",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "Phase by phase, upper valve before lower valve. On above one half",
+        "kind": "signal",
+        "label": "gates",
+        "name": "gates",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 6
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
         "doc": "Three phases, a, b and c. The single ones can be shown",
         "kind": "phases",
         "label": "abc",
@@ -37238,39 +37271,6 @@
         "unit": "",
         "width": 1
       },
-      {
-        "doc": "",
-        "kind": "electrical",
-        "label": "+",
-        "name": "p",
-        "optional": false,
-        "probe": false,
-        "unit": "",
-        "width": 1
-      },
-      {
-        "doc": "",
-        "kind": "electrical",
-        "label": "−",
-        "name": "n",
-        "optional": false,
-        "probe": false,
-        "unit": "",
-        "width": 1
-      },
-      {
-        "doc": "Phase by phase, upper valve before lower valve. On above one half",
-        "kind": "signal",
-        "label": "gates",
-        "name": "gates",
-        "optional": false,
-        "probe": false,
-        "unit": "",
-        "width": 6
-      }
-    ],
-    "origin": "OpenDynamics",
-    "outputs": [
       {
         "doc": "Voltages of the terminals a, b, c against n",
         "kind": "signal",
@@ -37389,7 +37389,7 @@
       }
     ],
     "role": "part",
-    "shape": "terminal",
+    "shape": "physical",
     "symbol": "three_phase_bridge",
     "title": "Three-phase bridge",
     "type": "library.three_phase_bridge",
@@ -39417,6 +39417,19 @@
         "width": 1
       },
       {
+        "doc": "Phase by phase, the thyristor at p before the one at n. On above one half",
+        "kind": "signal",
+        "label": "gates",
+        "name": "gates",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 6
+      }
+    ],
+    "origin": "OpenDynamics",
+    "outputs": [
+      {
         "doc": "",
         "kind": "electrical",
         "label": "+",
@@ -39436,19 +39449,6 @@
         "unit": "",
         "width": 1
       },
-      {
-        "doc": "Phase by phase, the thyristor at p before the one at n. On above one half",
-        "kind": "signal",
-        "label": "gates",
-        "name": "gates",
-        "optional": false,
-        "probe": false,
-        "unit": "",
-        "width": 6
-      }
-    ],
-    "origin": "OpenDynamics",
-    "outputs": [
       {
         "doc": "Voltage from p to n",
         "kind": "signal",
@@ -39531,7 +39531,7 @@
       }
     ],
     "role": "part",
-    "shape": "terminal",
+    "shape": "physical",
     "symbol": "thyristor_bridge",
     "title": "Three-phase thyristor bridge",
     "type": "library.thyristor_bridge",
@@ -40377,46 +40377,6 @@
     "doc": "Six diodes and one switch in each phase. While the switch is on, the phase is joined to the middle m and the current of its coil grows. When it is off, the coil drives its current through a diode into p or out of n. Power flows only into the output.",
     "inputs": [
       {
-        "doc": "Three phases, a, b and c. The single ones can be shown",
-        "kind": "phases",
-        "label": "abc",
-        "name": "abc",
-        "optional": false,
-        "probe": false,
-        "unit": "",
-        "width": 1
-      },
-      {
-        "doc": "",
-        "kind": "electrical",
-        "label": "a",
-        "name": "a",
-        "optional": false,
-        "probe": true,
-        "unit": "",
-        "width": 1
-      },
-      {
-        "doc": "",
-        "kind": "electrical",
-        "label": "b",
-        "name": "b",
-        "optional": false,
-        "probe": true,
-        "unit": "",
-        "width": 1
-      },
-      {
-        "doc": "",
-        "kind": "electrical",
-        "label": "c",
-        "name": "c",
-        "optional": false,
-        "probe": true,
-        "unit": "",
-        "width": 1
-      },
-      {
         "doc": "",
         "kind": "electrical",
         "label": "+",
@@ -40459,6 +40419,46 @@
     ],
     "origin": "OpenDynamics",
     "outputs": [
+      {
+        "doc": "Three phases, a, b and c. The single ones can be shown",
+        "kind": "phases",
+        "label": "abc",
+        "name": "abc",
+        "optional": false,
+        "probe": false,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "a",
+        "name": "a",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "b",
+        "name": "b",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
+      {
+        "doc": "",
+        "kind": "electrical",
+        "label": "c",
+        "name": "c",
+        "optional": false,
+        "probe": true,
+        "unit": "",
+        "width": 1
+      },
       {
         "doc": "Voltages of the terminals a, b, c against m",
         "kind": "signal",
@@ -40529,7 +40529,7 @@
       }
     ],
     "role": "part",
-    "shape": "terminal",
+    "shape": "physical",
     "symbol": "vienna_rectifier",
     "title": "Vienna rectifier",
     "type": "library.vienna_rectifier",

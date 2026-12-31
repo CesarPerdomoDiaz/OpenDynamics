@@ -2391,6 +2391,11 @@ circle.measured {
   stroke: var(--ink-2);
   stroke-width: 1.2;
 }
+/* a block that hangs from several pins has their labels above its drawing */
+.shape-terminal.labelled .face {
+  padding-top: 14px;
+}
+
 /* ---- machines, three-phase parts and shafts */
 .sym.big {
   width: 60px;

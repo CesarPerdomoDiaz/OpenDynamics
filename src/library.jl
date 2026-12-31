@@ -160,11 +160,12 @@ function rightside(ends, group, begins)
         "p" in ends && return begins == "a" ? setdiff(ends, phases) : phases
         return group == "Sources" ? phases : String[]
     end
+    "control_p" in ends && return ["p", "n"]         # what a controlled source listens to goes in
     any(endswith("2"), ends) && !("a" in ends) && return filter(endswith("2"), ends)
     left = "p" in ends ? ("p", "n") : "in" in ends ? ("in", "n") : ("a",)
     return filter(q -> !(q in left), ends)
 end
-const PIN_LABELS = Dict("p" => "+", "n" => "−")
+const PIN_LABELS = Dict("p" => "+", "n" => "−", "control_p" => "c+", "control_n" => "c−")
 
 """
 Pins, signals and measured values of a block with terminals. Three phases are one pin; the single ones exist beside it

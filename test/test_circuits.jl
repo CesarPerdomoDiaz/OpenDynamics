@@ -320,7 +320,9 @@ end
     for name in ("buck-converter", "grid-with-fault", "inverter-with-valves")
         m = loadmodel(joinpath(@__DIR__, "..", "examples", "electrical", name * ".od.json"))
         space = Module()
-        Base.include_string(space, LC.exportcircuit(m; script = true))
+        redirect_stdout(devnull) do
+            Base.include_string(space, LC.exportcircuit(m; script = true))
+        end
         drawn = EB.circuittext(EB.readcircuit(LC.exportcircuit(m)))
         @test EB.circuittext(Base.invokelatest(getglobal, space, :c)) == drawn
     end
