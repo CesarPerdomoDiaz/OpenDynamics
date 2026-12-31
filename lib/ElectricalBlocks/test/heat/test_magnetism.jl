@@ -108,10 +108,9 @@ end
     r = run(alone(there), ("magnet.magnet", "gap.flux_density"), 1.0)
     record("HM23", "magnet and air gap at rest, flux density",
         abs(last(r, "c.gap_flux_density") / (there / A) - 1), 1e-12)
-    # The same fault as for the box on a belt in test_motion.jl: beside a steady source, the output of
-    # a capacitor is wrong as long as nothing else asks for the source.
+    # The same if nothing asks for the source that stands for the magnet
     r = run(alone(there), ("gap.flux_density",), 1.0)
-    @test_broken last(r, "c.gap_flux_density") ≈ there / A
+    @test last(r, "c.gap_flux_density") ≈ there / A
     # A winding with a shorted resistor: from no flux on it builds up, and the charge is known.
     N, r_ = 80.0, 0.5
     c = circuit(

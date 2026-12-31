@@ -3,7 +3,7 @@
 The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Electrical R2026b, read on 30 December 2026, against the blocks of OpenDynamics Studio. The numbers and tables come from one list, [coverage.csv](coverage.csv).
 
 <!-- coverage:result -->
-**Of 435 blocks, 294 are covered, 24 partly, 36 can be put together from blocks we have, and 81 are missing.**
+**Of 435 blocks, 320 are covered, 27 partly, 23 can be put together from blocks we have, and 65 are missing.**
 <!-- /coverage:result -->
 
 ![Bars for each area, divided into covered, partly, buildable and missing](../images/coverage.svg)
@@ -12,18 +12,18 @@ The yardstick of our [roadmap](002-roadmap.md): the block pages of Simscape Elec
 | Area | Blocks | Covered | Partly | Buildable | Missing |
 |---|--:|--:|--:|--:|--:|
 | Connectors and References | 14 | 5 | 0 | 7 | 2 |
-| Electromechanical | 59 | 22 | 16 | 1 | 20 |
+| Electromechanical | 59 | 31 | 19 | 0 | 9 |
 | Integrated Circuits | 21 | 18 | 1 | 1 | 1 |
-| Passive | 54 | 36 | 1 | 1 | 16 |
+| Passive | 54 | 40 | 1 | 1 | 12 |
 | Semiconductors and Converters | 52 | 30 | 2 | 5 | 15 |
 | Sensors and Transducers | 24 | 11 | 1 | 1 | 11 |
-| Sources | 20 | 18 | 1 | 0 | 1 |
+| Sources | 20 | 19 | 1 | 0 | 0 |
 | Switches and Breakers | 13 | 12 | 0 | 0 | 1 |
 | Utilities | 3 | 2 | 0 | 0 | 1 |
 | DQ0 Components | 4 | 2 | 1 | 0 | 1 |
-| Additional Components (SPICE) | 32 | 0 | 1 | 20 | 11 |
+| Additional Components (SPICE) | 32 | 12 | 1 | 8 | 11 |
 | Control | 139 | 138 | 0 | 0 | 1 |
-| **Total** | **435** | **294** | **24** | **36** | **81** |
+| **Total** | **435** | **320** | **27** | **23** | **65** |
 <!-- /coverage:areas -->
 
 - **Covered:** one of our blocks does the same job in ordinary use. Options such as thermal terminals may be absent.
@@ -83,7 +83,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 |---|---|---|---|--:|
 | Motor & Drive (System Level) | covered | `drive.motor` | losses by a formula, no efficiency map |  |
 | Wind Turbine (Mechanical) | covered | `shaft.wind_turbine` |  |  |
-| Simplified Generator | partly | `machine.synchronous` | no built-in droop | 6 |
+| Simplified Generator | covered | `library.droop_generator` |  | 6 |
 | Magnetic Rotor, Rotating Air Gap | missing |  |  | 7 |
 
 **Asynchronous**
@@ -110,13 +110,20 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
 | Machine Inertia | covered | `shaft.inertia` |  |  |
-| Machine Mechanical Power | buildable | `shaft.torque`, `control.expression` |  | 6 |
+| Machine Mechanical Power | partly | `shaft.torque`, `control.expression`, `library.mechanical_power` | voltages and currents are signals, not terminals | 6 |
 
 **Mechatronic Actuators**
 
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
-| FEM-Parameterized Linear Actuator, FEM-Parameterized Rotary Actuator, Generic Linear Actuator, Generic Rotary Actuator, Piezo Bender, Piezo Linear Actuator, Piezo Rotary Actuator, Piezo Stack, Solenoid | missing |  |  | 7 |
+| FEM-Parameterized Linear Actuator, FEM-Parameterized Rotary Actuator | missing |  |  | 7 |
+| Generic Linear Actuator | covered | `library.linear_actuator` |  | 7 |
+| Generic Rotary Actuator | covered | `library.rotary_actuator` |  | 7 |
+| Piezo Bender | covered | `library.piezo_bender` |  | 7 |
+| Piezo Linear Actuator | covered | `library.piezo_stack` |  | 7 |
+| Piezo Rotary Actuator | covered | `library.piezo_rotor` |  | 7 |
+| Piezo Stack | covered | `library.piezo_stack` |  | 7 |
+| Solenoid | covered | `library.solenoid` |  | 7 |
 
 **Permanent Magnet**
 
@@ -126,7 +133,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | BLDC | covered | `library.brushless_machine`, `library.brushless_motor` |  | 5 |
 | FEM-Parameterized PMSM | missing |  |  | 5 |
 | Hybrid Excitation PMSM | partly | `library.hybrid_excitation_machine` | voltages and currents are signals, not terminals | 5 |
-| PMLSM | missing |  |  | 7 |
+| PMLSM | covered | `library.linear_motor` |  | 7 |
 | PMSM (Single-Phase), PMSM (Four-Phase), PMSM (Five-Phase), PMSM (Six-Phase, Symmetrical), PMSM (Dual-Star) | covered | `library.permanent_magnet_motor` |  | 5 |
 
 **Reluctance and Stepper**
@@ -147,12 +154,13 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Simplified Synchronous Machine | covered | `machine.synchronous` | ours is the more detailed one |  |
 | Synchronous Machine Model 2.1 | covered | `machine.synchronous` | same windings, balanced in both; field voltage is a signal |  |
 | Synchronous Machine Salient Pole | partly | `machine.synchronous`, `library.salient_pole_machine` | balanced, no saturation; a second form with voltages and currents as signals | 6 |
-| Synchronous Machine Model 1.0 | partly | `machine.synchronous` | other number of dampers; no saturation | 6 |
+| Synchronous Machine Model 1.0 | partly | `machine.synchronous`, `library.transient_machine` | other number of dampers; no saturation; a second form with voltages and currents as signals | 6 |
 | Synchronous Machine Round Rotor, Synchronous Machine GENROU | partly | `machine.synchronous`, `library.round_rotor_machine` | other number of dampers; no saturation; a second form with voltages and currents as signals | 6 |
 | Synchronous Machine Measurement, Simplified Synchronous Machine Measurement | partly | `machine.synchronous`, `library.grid_machine_meter` | the machine shows its own values; a second form with voltages and currents as signals | 6 |
-| Synchronous Machine Field Circuit | partly | `machine.synchronous` | field voltage is a signal | 6 |
+| Synchronous Machine Field Circuit | partly | `machine.synchronous`, `library.field_winding_scale` | field voltage is a signal; a second form with voltages and currents as signals | 6 |
 | FEM-Parameterized Synchronous Machine | missing |  |  | 5 |
-| Synchronous Machine GENTPJ, Synchronous Machine GENQEC, Vectorized Synchronous Machine GENROU | missing |  |  | 6 |
+| Synchronous Machine GENTPJ, Synchronous Machine GENQEC | partly | `library.saturable_machine` | voltages and currents are signals, not terminals | 6 |
+| Vectorized Synchronous Machine GENROU | partly | `library.round_rotor_machines` | voltages and currents are signals, not terminals | 6 |
 | Synchronous Machine (Six-Phase) | missing |  |  | 5 |
 
 ### Integrated Circuits
@@ -196,7 +204,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Crystal | buildable | `electrical.resistor`, `electrical.inductor`, `electrical.capacitor` |  | 8 |
 | Constant Current Load (Three-Phase) | covered | `library.three_phase_variable_load` |  | 4 |
 | Diffusion Resistor | missing |  |  | 8 |
-| Eddy Current | missing |  |  | 7 |
+| Eddy Current | covered | `library.eddy_currents` |  | 7 |
 | Incandescent Lamp | missing |  |  | 3 |
 | Magnetic Core | missing |  |  | 7 |
 | Nonlinear Inductor | missing |  |  | 1 |
@@ -205,7 +213,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Potentiometer | missing |  |  | 1 |
 | S-Parameter Rational Fit | missing |  |  | 8 |
 | Variable Capacitor, Variable Inductor, Varistor | missing |  |  | 1 |
-| Winding | missing |  |  | 7 |
+| Winding | covered | `library.winding` |  | 7 |
 
 **Lines**
 
@@ -216,7 +224,8 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Coupled Lines (Pair) | covered | `library.coupled_line_pair` |  | 3 |
 | Coupled Lines (Three-Phase) | covered | `library.three_phase_impedance` |  | 4 |
 | Multiphase Coupled Lines | covered | `library.multiconductor_line` |  | 4 |
-| Frequency-Dependent Overhead Line (Three-Phase), Multiphase Distributed Parameter Line | missing |  |  | 6 |
+| Frequency-Dependent Overhead Line (Three-Phase) | covered | `library.overhead_line` |  | 6 |
+| Multiphase Distributed Parameter Line | covered | `library.travelling_wave_line` |  | 6 |
 
 **RLC Assemblies**
 
@@ -352,7 +361,7 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Controlled Current Source (Three-Phase) | covered | `library.three_phase_current_source` |  | 4 |
 | Current Source (Three-Phase) | covered | `library.three_phase_sine`, `library.three_phase_current_source` |  | 4 |
 | Electrolyzer | covered | `library.electrolyser` |  | 3 |
-| Load Flow Source | missing |  |  | 6 |
+| Load Flow Source | covered | `library.load_flow_source` |  | 6 |
 
 ### Switches and Breakers
 
@@ -392,8 +401,8 @@ The number of blocks is not a measure of usefulness. Among the 435 are 17 varian
 | Simscape Electrical | Status | Ours | Difference | Stage |
 |---|---|---|---|--:|
 | SPICE Resistor | partly | `electrical.resistor` | no temperature | 8 |
-| DC Voltage Source, Exponential Voltage Source, Piecewise Linear Voltage Source, Pulse Voltage Source, SFFM Voltage Source, Sinusoidal Voltage Source | buildable | `electrical.voltage_source`, `control.expression` | with a signal block | 8 |
-| DC Current Source, Exponential Current Source, Piecewise Linear Current Source, Pulse Current Source, SFFM Current Source, Sinusoidal Current Source | buildable | `electrical.current_source`, `control.expression` | with a signal block | 8 |
+| DC Voltage Source, Exponential Voltage Source, Piecewise Linear Voltage Source, Pulse Voltage Source, SFFM Voltage Source, Sinusoidal Voltage Source | covered | `library.wave_voltage_source` |  | 8 |
+| DC Current Source, Exponential Current Source, Piecewise Linear Current Source, Pulse Current Source, SFFM Current Source, Sinusoidal Current Source | covered | `library.wave_current_source` |  | 8 |
 | PCCCS, PCCCS2, PCCVS, PCCVS2, PVCCS, PVCCS2, PVCVS, PVCVS2 | buildable | `electrical.voltmeter`, `electrical.ammeter`, `control.expression`, `electrical.voltage_source`, `electrical.current_source` | refused if the source acts back on what it reads without a delay between | 1 |
 | SIMetrix Cosimulation Interface | missing |  |  | - |
 | Current-Controlled Switch, Voltage-Controlled Switch | missing |  |  | 1 |
