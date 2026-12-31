@@ -29,8 +29,9 @@ test('every block with terminals has room for its pins and their labels', async 
     return parts.length
   })
   expect(count).toBeGreaterThan(50)
-  await expect(page.locator('.blk')).toHaveCount(count)
+  // with more than 150 blocks only those in view are drawn, so all have to be in view first
   await page.locator('.react-flow__controls-fitview').click()
+  await expect(page.locator('.blk')).toHaveCount(count)
   await page.waitForTimeout(500)
   mkdirSync('../build/evidence', { recursive: true })
   await page.getByTestId('canvas').screenshot({ path: '../build/evidence/terminals.png' })
