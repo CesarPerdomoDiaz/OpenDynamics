@@ -34,7 +34,7 @@ struct Potentiometer <: TerminalBlock
 end
 function about(::Type{Potentiometer})
     About("Potentiometer", "Passive parts",
-        "A resistor with a contact that slides from a to b. Its place is a signal.",
+        "A resistor with a contact, the wiper, that slides from a to b. Its place is a signal.",
         "Ohm's law for the two parts of the track", "potentiometer")
 end
 function settings(::Type{Potentiometer})
@@ -43,7 +43,7 @@ function settings(::Type{Potentiometer})
         Setting("least_resistance", :number, 0.0; unit = "Ω",
             help = "Resistance between the contact and an end when it stands there", NONNEGATIVE...)]
 end
-terminals(::Potentiometer) = ["a", "b", "contact"]
+terminals(::Potentiometer) = ["a", "b", "wiper"]
 function inports(::Potentiometer)
     [Port("place"; help = "Place of the contact, from 0 at a to 1 at b")]
 end

@@ -734,7 +734,7 @@ A plain number is in the unit the block declares. {"value": 20, "unit": "ms"} is
 - library.gyrator: Gyrator. The voltage of each side is proportional to the current of the other
 - library.ideal_transformer: Ideal transformer. Changes voltage and current by a fixed ratio, without losses and without any magnetising current
 - library.inductor: Inductor. Stores magnetic flux
-- library.potentiometer: Potentiometer. A resistor with a contact that slides from a to b
+- library.potentiometer: Potentiometer. A resistor with a contact, the wiper, that slides from a to b
 - library.resistor: Resistor. Voltage and current are proportional.
 - library.scattering_network: Network from S-parameters. A linear network with several ports, such as a filter, a plug or a board, given by a sum of poles that was fitted to its S-parameters
 - library.temperature_resistor: Resistor with temperature. A resistor whose value depends on a temperature that is given as a setting, by a linear and a quadratic coefficient.

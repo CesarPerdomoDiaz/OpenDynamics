@@ -66,7 +66,7 @@ end
     place!(c, "track", Potentiometer(1e3, 0.0))
     place!(c, "load", Resistor(500.0))
     join!(c, "supply.p", "track.a")
-    join!(c, "track.contact", "load.p")
+    join!(c, "track.wiper", "load.p")
     ground!(c, "supply.n", "track.b", "load.n")
     b = CircuitBlock(c; outputs = "load.voltage")
     y, x, z = (fill(0.0),), EB.initial_continuous(b), [0.0]

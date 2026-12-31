@@ -125,9 +125,9 @@ Written by `docs/make_library.jl` from the package itself. 306 blocks so far. In
 
 #### Potentiometer
 
-`Potentiometer`. A resistor with a contact that slides from a to b. Its place is a signal.
+`Potentiometer`. A resistor with a contact, the wiper, that slides from a to b. Its place is a signal.
 
-**Terminals:** a, b, contact
+**Terminals:** a, b, wiper
 
 **Inputs:** `place`
 
