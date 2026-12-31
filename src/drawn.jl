@@ -203,42 +203,50 @@ function drawcircuit!(flat::Flat, parts, grounds, nets, nodeof)
 end
 
 """
-The speeds at which older shafts start in a circuit. What turns together has to start together, as nothing can turn at
-two speeds. An older part with the start speed 0 leaves it to the others, as it does among older parts.
+The speeds at which older shafts start in a circuit. What turns together has to start together, and the package refuses
+a circuit where it does not. Then the older shafts with the start speed 0 leave it to the others, as they do among older
+parts. Returns nothing, or what contradicts.
 """
 function startshafts!(c, parts)
-    shafts = sort([k for (k, i) in enumerate(parts) if i.def === JOINED];
-        by = k -> parts[k].prm[:w0] != 0)
-    for k in shafts
-        i, own = parts[k], c.blocks[k]::DrawnShaft
-        w = try
-            startspeed(c, "$(c.names[k]).speed")
-        catch e                 # two inertias on one shaft that disagree: without its own, it shows the speed of the others
-            e isa EB.Refusal && own.inertia > 0 || rethrow()
-            c.blocks[k] = DrawnShaft(0.0, 0.0, own.speeds)
-            startspeed(c, "$(c.names[k]).speed")
+    shafts = [k for (k, i) in enumerate(parts) if i.def === JOINED]
+    isempty(shafts) && return nothing
+    given = [c.blocks[k]::DrawnShaft for k in shafts]
+    massless!(k, b) = c.blocks[k] = DrawnShaft(0.0, 0.0, b.speeds)
+    speeds = startspeeds(c, shafts)
+    if speeds === nothing
+        free = [b.start == 0 for b in given]
+        foreach(massless!, shafts[free], given[free])
+        for (k, b) in zip(shafts[.!free], given[.!free])         # which of the others does not fit?
+            massless!(k, b)
+            w = startspeeds(c, [k])
+            c.blocks[k] = b
+            w === nothing || isapprox(w[1], b.start; rtol = 1e-3) || return (
+                "$(parts[k].name) starts at $(short(b.start)) rad/s, but what it is wired to starts at $(short(w[1])) rad/s.",
+                "Give both the same start speed. 0 counts as not given for the older parts, but not for those of the electrical library.",
+                [parts[k]])
         end
-        own.start == 0 || isapprox(w, own.start; rtol = 1e-3) || return (
-            "$(i.name) starts at $(short(own.start)) rad/s, but what it is wired to starts at $(short(w)) rad/s.",
-            "Give both the same start speed. 0 counts as not given for the older parts, but not for those of the electrical library.",
-            [i])
-        w = own.start == 0 ? w : own.start
-        c.blocks[k] = DrawnShaft(own.inertia, w, own.speeds)
-        for (prm, key, factor) in i.prm[:starts]
-            prm[key] = w * factor
-        end
+        speeds = something(startspeeds(c, shafts), [b.start for b in given])
+        foreach((k, b, w) -> c.blocks[k] = DrawnShaft(b.inertia, w, b.speeds), shafts, given, speeds)
+    end
+    for (k, w) in zip(shafts, speeds), (prm, key, factor) in parts[k].prm[:starts]
+        prm[key] = w * factor
     end
     return nothing
 end
-"A measured value of the circuit just after the start, with nothing at its inputs."
-function startspeed(c, name)
-    b = EB.CircuitBlock(c; outputs = [name])
-    x, z = EB.initial_continuous(b), EB.initial_discrete(b)
-    u, y = arrays(b, EB.inports(b)), arrays(b, EB.outports(b))
-    EB.start!(x, z, b, u, 0.0)
-    EB.event!(x, b, 1, true, z, u, nextfloat(0.0))
-    EB.outputs!(y, b, x, z, u, nextfloat(0.0))
-    return y[1][]
+"The speeds of some shafts just after the start, with nothing at the inputs of the circuit, or `nothing` if it is refused."
+function startspeeds(c, shafts)
+    try
+        b = EB.CircuitBlock(c; outputs = ["$(c.names[k]).speed" for k in shafts])
+        x, z = EB.initial_continuous(b), EB.initial_discrete(b)
+        u, y = arrays(b, EB.inports(b)), arrays(b, EB.outports(b))
+        EB.start!(x, z, b, u, 0.0)
+        EB.condition_count(b) > 0 && EB.event!(x, b, 1, true, z, u, nextfloat(0.0))
+        EB.outputs!(y, b, x, z, u, nextfloat(0.0))
+        return [y[k][] for k in eachindex(shafts)]
+    catch e
+        e isa EB.Refusal || rethrow()
+        return nothing
+    end
 end
 
 "Report pins without a partner, three phases as one."
