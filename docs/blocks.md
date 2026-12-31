@@ -1,7 +1,7 @@
 <!-- Written by docs/make_blocks.jl. Change the help of the block instead. -->
 # Block reference
 
-The 344 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 108 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
+The 347 built-in blocks. Those of the [electrical library](#electrical-library) are at the end, the 108 others come first with their terminals and settings. Numbers accept units, such as `20 ms`. In the editor, the same help appears when a block is selected; `opendynamics blocks <word>` searches it from a terminal.
 
 | Group | Blocks |
 |---|---|
@@ -24,7 +24,7 @@ The 344 built-in blocks. Those of the [electrical library](#electrical-library) 
 | [Microgrid](#microgrid) | DC Bus, Energy Management |
 | [Power devices](#power-devices) | Reversible Drive, Signed Generator, Dispatchable Generator, Grid Connection, Load, PV Generator, PV Array |
 | [Storage](#storage) | Battery, Battery Cell, Bidirectional Converter, Energy Store, Supercapacitor, Supercapacitor Cell |
-| [Electrical library](#electrical-library) | Passive parts, Controlled sources, Sources with terminals, Valves, Connections, Circuits as blocks, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Shafts and loads, Machines with signals, Machine measurements, Machine control, Motors, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Bridges, Converters, Switches, Lines, Transformers, Storage with terminals, Storage with signals, Protection, Loads and impedances, Meters, Heat, Motion, Amplifiers, Logic circuits |
+| [Electrical library](#electrical-library) | Passive parts, Controlled sources, Sources with terminals, Valves, Connections, Circuits as blocks, Pulses, Transforms, Measurements, Sources, Logic and time, Filters, Controllers, Shafts and loads, Machines with signals, Machine measurements, Machine control, Motors, Bridges, Control pieces, Exciters, Stabilisers, Governors, Machines for grids, Networks, Converters, Switches, Lines, Transformers, Storage with terminals, Storage with signals, Protection, Loads and impedances, Meters, Heat, Motion, Amplifiers, Logic circuits |
 
 ## Sources
 
@@ -1795,7 +1795,7 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Reluctance commutation](../lib/ElectricalBlocks/BLOCKS.md#reluctance-commutation) | `library.reluctance_commutation` | Turns the phases of a switched reluctance machine on and off at given angles. To brake, it uses the mirrored angles behind the aligned position. |
 | [Reluctance hysteresis control](../lib/ElectricalBlocks/BLOCKS.md#reluctance-hysteresis-control) | `library.reluctance_hysteresis_control` | Switches the asymmetric half bridge of each active phase of a switched reluctance machine so that its current stays near the reference. A phase that is no longer active is switched off with both valves, and its current ends quickly. |
 | [Reluctance current controller](../lib/ElectricalBlocks/BLOCKS.md#reluctance-current-controller) | `library.reluctance_current_controller` | A sampled regulator for each phase of a switched reluctance machine. It gives duty cycles for the pulses of the asymmetric half bridges. The regulator of a phase that is not active starts anew. |
-| [Stepper driver](../lib/ElectricalBlocks/BLOCKS.md#stepper-driver) | `library.stepper_driver` | Counts step pulses up or down and switches the valves so that the currents of a stepper motor turn its field by one step for each pulse. Two windings: a full bridge for each. Four windings: one valve from each outer end to the lower rail, with the taps at the upper one. |
+| [Stepper driver logic](../lib/ElectricalBlocks/BLOCKS.md#stepper-driver-logic) | `library.stepper_driver` | Counts step pulses up or down and switches the valves so that the currents of a stepper motor turn its field by one step for each pulse. Two windings: a full bridge for each. Four windings: one valve from each outer end to the lower rail, with the taps at the upper one. The stepper motor driver has the valves inside. |
 
 ### Motors
 
@@ -1807,6 +1807,18 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | [Brushless DC motor](../lib/ElectricalBlocks/BLOCKS.md#brushless-dc-motor) | `library.brushless_motor` | A machine for circuits with magnets and a trapezoidal induced voltage, fed in six steps. While a phase is off, its terminal shows the induced voltage. Saturation and iron loss are left out. |
 | [Induction motor for one phase](../lib/ElectricalBlocks/BLOCKS.md#induction-motor-for-one-phase) | `library.single_phase_induction_motor` | An asynchronous motor with a main and an auxiliary winding, a cage, capacitors and a centrifugal switch. Without the auxiliary winding it has no torque at rest. Saturation and iron loss are left out. |
 | [Stepper motor](../lib/ElectricalBlocks/BLOCKS.md#stepper-motor) | `library.stepper_motor` | A motor whose rotor goes from step to step. With a constant current in both windings it holds its position. Two windings need a full bridge each, four halves only one valve each. When such a valve opens, the current goes over to the other half, but the energy of the leakage flux needs a path of its own, such as a diode to a higher voltage. Saturation and iron loss are left out. |
+| [Switched reluctance motor](../lib/ElectricalBlocks/BLOCKS.md#switched-reluctance-motor) | `library.switched_reluctance_motor` | A motor for circuits with teeth on stator and rotor, whose phases are fed one after the other. Its flux saturates and comes from a formula or a table. A resistance beside the turns stands for the loss in the iron. The phases do not influence each other. |
+
+### Bridges
+
+| Block | Type | |
+|---|---|---|
+| [Reluctance bridge](../lib/ElectricalBlocks/BLOCKS.md#reluctance-bridge) | `library.reluctance_bridge` | Two valves and two diodes for each phase of a switched reluctance motor. The current of a phase keeps its direction. With both valves the phase gets the supply voltage, with one of them none, and with neither the current goes back to the supply. It takes the gates as the reluctance controllers give them. |
+| [Stepper motor driver](../lib/ElectricalBlocks/BLOCKS.md#stepper-motor-driver) | `library.stepper_motor_driver` | Moves a stepper motor on by one step for each pulse, and limits its currents by switching. Two windings: a full bridge for each. Four windings: one valve from each outer end to n, with a clamp for the leakage flux; the taps of the motor are joined to the supply. |
+| [Half bridge](../lib/ElectricalBlocks/BLOCKS.md#half-bridge) | `library.half_bridge` | Two valves between the rails p and n, with the output between them. Current can flow in both directions, the voltage has one sign: a chopper for two quadrants. If both gates are on, the supply is shorted. |
+| [Full bridge](../lib/ElectricalBlocks/BLOCKS.md#full-bridge) | `library.full_bridge` | Four valves between the rails p and n, with the load between a and b. Voltage and current can have both signs: a chopper for four quadrants, or an inverter for one phase. |
+| [Asymmetric half bridge](../lib/ElectricalBlocks/BLOCKS.md#asymmetric-half-bridge) | `library.asymmetric_bridge` | One valve leads from p to a, the other from b to n, and two diodes return the current to the supply. Current flows only from a through the load to b, the voltage can have both signs: a chopper for two quadrants. |
+| [Chopper for one quadrant](../lib/ElectricalBlocks/BLOCKS.md#chopper-for-one-quadrant) | `library.one_quadrant_chopper` | One valve and one diode between the rails p and n, with the output between them. For one quadrant only, choose a GTO: the diode beside another valve lets a load with a higher voltage than the supply feed back. |
 
 ### Control pieces
 
@@ -1874,15 +1886,6 @@ Blocks of the package ElectricalBlocks, which other simulators can use too. Its 
 | Block | Type | |
 |---|---|---|
 | [Network in phasors](../lib/ElectricalBlocks/BLOCKS.md#network-in-phasors) | `library.grid_network` | Lines, transformers with taps, shunts and loads, and all machines with their stators. It finds the voltages of all buses at each instant. Faults of one, two or three phases and outages begin and end at given times. The frequency counts as rated in all reactances. |
-
-### Bridges
-
-| Block | Type | |
-|---|---|---|
-| [Half bridge](../lib/ElectricalBlocks/BLOCKS.md#half-bridge) | `library.half_bridge` | Two valves between the rails p and n, with the output between them. Current can flow in both directions, the voltage has one sign: a chopper for two quadrants. If both gates are on, the supply is shorted. |
-| [Full bridge](../lib/ElectricalBlocks/BLOCKS.md#full-bridge) | `library.full_bridge` | Four valves between the rails p and n, with the load between a and b. Voltage and current can have both signs: a chopper for four quadrants, or an inverter for one phase. |
-| [Asymmetric half bridge](../lib/ElectricalBlocks/BLOCKS.md#asymmetric-half-bridge) | `library.asymmetric_bridge` | One valve leads from p to a, the other from b to n, and two diodes return the current to the supply. Current flows only from a through the load to b, the voltage can have both signs: a chopper for two quadrants. |
-| [Chopper for one quadrant](../lib/ElectricalBlocks/BLOCKS.md#chopper-for-one-quadrant) | `library.one_quadrant_chopper` | One valve and one diode between the rails p and n, with the output between them. For one quadrant only, choose a GTO: the diode beside another valve lets a load with a higher voltage than the supply feed back. |
 
 ### Converters
 

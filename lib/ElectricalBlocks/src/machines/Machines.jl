@@ -22,6 +22,7 @@ include("sensors.jl")
 include("motors.jl")
 include("singlephase.jl")
 include("reluctance.jl")
+include("reluctancemotor.jl")
 include("stepper.jl")
 
 publish!(Shaft, InductionMachine, PermanentMagnetMachine, SynchronousReluctanceMachine,
@@ -35,6 +36,7 @@ publish!(Shaft, InductionMachine, PermanentMagnetMachine, SynchronousReluctanceM
     DCMotor, InductionMotor, PermanentMagnetMotor, BrushlessMotor,
     SinglePhaseInductionMotor, SinglePhaseInductionControl, SinglePhaseTorqueControl,
     SwitchedReluctanceMachine, ReluctanceCommutation, ReluctanceHysteresisControl,
-    ReluctanceCurrentController, ReluctancePulses, StepperMotor, StepperDriver, ServoPulseDecoder)
+    ReluctanceCurrentController, ReluctancePulses, StepperMotor, StepperDriver, ServoPulseDecoder,
+    SwitchedReluctanceMotor, ReluctanceBridge, StepperMotorDriver)
 
 end

@@ -158,8 +158,8 @@ function settings(::Type{<:StepperDriver})
             help = "The valves switch when a current is this far from its reference")]
 end
 function about(::Type{<:StepperDriver})
-    About("Stepper driver"; group = "Control",
-        help = "Counts step pulses up or down and switches the valves so that the currents of a stepper motor turn its field by one step for each pulse. Two windings: a full bridge for each. Four windings: one valve from each outer end to the lower rail, with the taps at the upper one.",
+    About("Stepper driver logic"; group = "Control",
+        help = "Counts step pulses up or down and switches the valves so that the currents of a stepper motor turn its field by one step for each pulse. Two windings: a full bridge for each. Four windings: one valve from each outer end to the lower rail, with the taps at the upper one. The stepper motor driver has the valves inside.",
         source = "The sequences follow from the currents that hold the rotor at an angle: sine and cosine of it, or only their signs. Derived here",
         symbol = "stepper_driver")
 end
@@ -248,4 +248,76 @@ end
 function handle!(x, b::StepperDriver, z, u, t)
     x[1], x[2], x[3] = driver_state(b, x, u)
     return nothing
+end
+
+# ---------------------------------------------------------------- the driver with its valves
+
+"""
+A stepper driver with its valves, from the supply to the terminals of the motor. The signal block above
+is its behaviour: it counts the pulses, looks at the currents and gives the gates.
+"""
+struct StepperMotorDriver <: TerminalBlock
+    windings::String
+    stepping::String
+    microsteps::Int
+    peak_current::Float64
+    band::Float64
+    clamp_voltage::Float64
+    valve::String
+    resistance::Float64
+    forward_voltage::Float64
+    diode_voltage::Float64
+    diode_resistance::Float64
+    snubber_capacitance::Float64
+    snubber_resistance::Float64
+end
+function settings(::Type{<:StepperMotorDriver})
+    [settings(StepperDriver);
+     Setting("clamp_voltage", :number, 60.0; unit = "V", POSITIVE...,
+         help = "With four windings: how far an outer end can rise above the supply before a clamp takes its current. The clamp turns the energy of the leakage flux into heat. It has to be larger than the supply voltage, because the halves act on each other like a transformer");
+     BRIDGE_SETTINGS]
+end
+function make(T::Type{<:StepperMotorDriver}, given...)
+    b = T(given...)
+    check_valve(T, b.valve, b.forward_voltage)
+    return b
+end
+function about(::Type{<:StepperMotorDriver})
+    About("Stepper motor driver"; group = "Bridges",
+        help = "Moves a stepper motor on by one step for each pulse, and limits its currents by switching. Two windings: a full bridge for each. Four windings: one valve from each outer end to n, with a clamp for the leakage flux; the taps of the motor are joined to the supply.",
+        source = about(StepperDriver).source, symbol = "stepper_driver")
+end
+terminals(::StepperMotorDriver) = ["p", "n", "a1", "a2", "b1", "b2"]
+function behaviour(b::StepperMotorDriver)
+    StepperDriver(b.windings, b.stepping, b.microsteps, b.peak_current, b.band)
+end
+function assembly(b::StepperMotorDriver)
+    q, gate = Assembly(b), 4                      # after step, direction and enable
+    if halves(b) == 1
+        for (name, one, other) in (("a", 3, 4), ("b", 5, 6))
+            from = ammeter_to!(q, name * "1_current", one)
+            for (end_, place) in ((1, from), (2, other))
+                valve!(q, b, "$name$(end_)_upper", 1, place, gate)
+                valve!(q, b, "$name$(end_)_lower", place, 2, gate + 1)
+                gate += 2
+            end
+        end
+        return q
+    end
+    for (k, name) in enumerate(("a1", "a2", "b1", "b2"))
+        # the motor counts from the first end to the tap, and from the tap to the second end
+        place = isodd(k) ? ammeter_to!(q, name * "_current", k + 2) :
+                ammeter!(q, name * "_current", k + 2)
+        valve!(q, b, name * "_lower", place, 2, gate)
+        add!(q, Circuits.diode(name * "_clamp", place, 1; vf = b.clamp_voltage))
+        gate += 1
+    end
+    return q
+end
+parts(b::StepperMotorDriver) = assembly(b).list
+function measures(b::StepperMotorDriver)
+    names = halves(b) == 1 ? ("a1", "b1") : ("a1", "a2", "b1", "b2")
+    text = halves(b) == 1 ? "Currents of the windings, out of a1 and out of b1" :
+           "Currents of the halves: out of a1, into a2, out of b1, into b2"
+    return ["current" => ([at(b, name * "_current") for name in names], :i, text)]
 end

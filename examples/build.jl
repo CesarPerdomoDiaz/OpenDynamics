@@ -1057,4 +1057,51 @@ put("electrical/inverter-with-valves",
             (id = "balance", kind = "energy_balance"))
         m
     end)
+put("electrical/stepper-motor",
+    let m = Model("A stepper motor turns a load by half a turn")
+        m.description = "Each pulse moves the motor on by 1.8 degrees, so 100 pulses make half a turn. The driver counts the pulses and switches its valves so that the currents stay near 2 A. After the last pulse the motor holds its place against the load, only a little behind the exact angle. With a larger inertia or faster pulses it loses steps, which the driver does not notice."
+        add_block!(m, "pulses", "control.pulse"; name = "128 pulses/s", period = 1 / 128,
+            duty = 0.5, delay = 1 / 32, at = (0, 0))
+        add_block!(m, "end", "control.step"; name = "Stop after 100", time = 0.81,
+            initial = 1.0, final = 0.0, at = (0, 90))
+        add_block!(m, "steps", "control.product"; name = "Steps", at = (150, 40))
+        add_block!(m, "on", "control.constant"; name = "Forward and on", value = 1.0,
+            at = (150, 130))
+        add_block!(m, "value", "control.constant"; name = "24 V", value = 24.0, unit = "V",
+            at = (0, 220))
+        add_block!(m, "supply", "library.voltage_source"; name = "Supply", at = (130, 230))
+        add_block!(m, "earth", "electrical.ground"; name = "Ground", at = (200, 340))
+        add_block!(m, "driver", "library.stepper_motor_driver"; name = "Driver",
+            stepping = "one winding", peak_current = 2.0, band = 0.1, at = (330, 100))
+        add_block!(
+            m, "motor", "library.stepper_motor"; name = "Stepper motor", at = (530, 100))
+        add_block!(m, "wheel", "shaft.inertia"; name = "Load",
+            J = 1e-4, b = 0.01, at = (700, 100))
+        add_block!(m, "weight", "shaft.torque"; name = "Weight", at = (860, 100))
+        flip!(m, "weight")
+        add_block!(m, "pull", "control.constant"; name = "Pulls back", value = -0.1,
+            unit = "N·m", at = (1000, 110))
+        flip!(m, "pull")
+        scope!(
+            m, "currents", "Currents of the windings", 480, 270, "motor.winding_current")
+        scope!(m, "angle", "Angle of the shaft", 640, 270, "motor.angle")
+        scope!(m, "count", "Pulses counted", 330, 270, "driver.position")
+        wire!(
+            m, "pulses.y" => "steps.u1", "end.y" => "steps.u2", "steps.y" => "driver.step",
+            "on.y" => "driver.direction", "on.y" => "driver.enable", "value.y" => "supply.voltage",
+            "supply.p" => "driver.p", "supply.n" => "driver.n", "supply.n" => "earth.p",
+            "driver.a1" => "motor.a1", "driver.a2" => "motor.a2", "driver.b1" => "motor.b1",
+            "driver.b2" => "motor.b2", "motor.shaft" => "wheel.shaft",
+            "wheel.shaft" => "weight.shaft", "pull.y" => "weight.tau")
+        experiment!(m; tStop = 1, outputInterval = 2e-4)
+        demand!(m,
+            (id = "all pulses counted", kind = "final", signal = "driver.position",
+                target = 100, tolerance = 0.1),
+            (id = "half a turn", kind = "final", signal = "motor.angle",
+                target = 3.1416, tolerance = 0.005),
+            (id = "current", kind = "magnitude",
+                signal = "motor.winding_current[1]", limit = 2.2),
+            (id = "balance", kind = "energy_balance"))
+        m
+    end)
 println(length(DONE), " example files written")
